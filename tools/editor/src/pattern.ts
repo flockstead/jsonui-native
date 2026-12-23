@@ -1,4 +1,4 @@
-// `matches(text, pattern)` の正規表現（仕様 5.6 節。両実装の JsonUIPattern と同じ作り）。
+// `matches(text, pattern)` の正規表現（仕様 5.6 節。両実装の SduiPattern と同じ作り）。
 // プラットフォームの正規表現は細部が違い、書き方によって時間が指数的に伸びるので、小さな文法をコードポイントの並びに対して
 // 自前で解釈する。照合は状態の集合を進める方式（Thompson / Pike VM）で、時間は「文字列の長さ × 命令の数」に比例する。
 // 表は schema/samples/expressions/patterns.json。

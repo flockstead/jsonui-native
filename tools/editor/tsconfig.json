@@ -13,5 +13,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["src/catalog.ts", "src/field-value.ts", "src/validate.ts", "src/hosting-client.ts", "src/board.ts", "src/json.ts", "src/tree.ts", "src/history.ts", "src/navigation.ts", "src/workspace.ts", "src/preview-style.ts", "src/group.ts", "src/panel.ts", "src/select.ts", "src/drop.ts", "src/sample.ts", "src/sample-data.ts", "src/steps.ts", "src/html-import.ts", "src/html-style.ts", "test/**/*.ts"]
+  "include": ["src/catalog.ts", "src/validate.ts", "src/hosting-client.ts", "src/board.ts", "src/json.ts", "src/tree.ts", "src/workspace.ts", "src/preview-style.ts", "src/select.ts", "src/drop.ts", "src/sample.ts", "src/sample-data.ts", "src/html-import.ts", "src/html-style.ts", "test/**/*.ts"]
 }

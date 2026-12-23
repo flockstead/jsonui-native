@@ -1,21 +1,18 @@
 {
   "name": "jsonui-editor",
   "private": true,
-  "description": "JsonUI の画面ドキュメントをブラウザで組み立てる Web エディタ（React Flow）",
+  "description": "sdui-json-native の画面ドキュメントの検査・HTML の取り込み・見本の描画",
   "type": "module",
   "engines": {
     "node": ">=22.18"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
     "build:preview": "vite build --config vite.preview.config.ts",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.app.json",
     "check-screens": "node --experimental-strip-types --no-warnings scripts/check-screens.ts",
     "test": "node --experimental-strip-types --no-warnings --stack-size=3000 --test test/*.test.ts"
   },
   "dependencies": {
-    "@xyflow/react": "13.0.2",
     "ajv": "8.20.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

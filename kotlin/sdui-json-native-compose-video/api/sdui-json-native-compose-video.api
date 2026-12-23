@@ -1,0 +1,4 @@
+public final class io/github/flockstead/sdui/compose/video/SduiMedia3VideoKt {
+	public static final fun SduiMedia3Video (Lio/github/flockstead/sdui/compose/SduiVideoState;Landroidx/compose/ui/Modifier;Landroidx/media3/exoplayer/source/MediaSource$Factory;Landroidx/compose/runtime/Composer;II)V
+}
+

@@ -1,6 +1,6 @@
 import Foundation
-import JsonUI
-@testable import JsonUIExample
+import SduiNative
+@testable import SduiExample
 import XCTest
 
 /// 公開画面の `env`（``publishedEnv(_:now:counts:)``）。Android の `ScreenEnvTest` と同じことを確かめる。

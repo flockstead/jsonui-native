@@ -5,7 +5,7 @@
 // （文字を横に残すと、toggle が残りの幅を取って箱と文字が離れ、押せるのも箱だけで、読み上げに名前も付かない）。
 // ページが描いた箱の地・枠線・大きさは写さない。React にも DOM にも触れない。
 
-import type { FigmaNode } from "../../figma-plugin/src/figma-tree.ts";
+import type { FigmaNode } from "./layout-tree.ts";
 import { becomeField, fieldLook } from "./html-field.ts";
 import type { SnapshotBox } from "./html-snapshot-types.ts";
 import { opacityOf } from "./html-style.ts";

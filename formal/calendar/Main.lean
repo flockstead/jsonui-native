@@ -1,13 +1,13 @@
 /-
   差分テストの表を作る実行ファイル。
-  使い方: jsonui-calendar-model <件数> <乱数の種>
+  使い方: sdui-calendar-model <件数> <乱数の種>
   `calendar` の selection・selectable・select・mark・weeks・opening・move に、でたらめな入力を与え、模型（Calendar.lean）で
   期待値を決めて、1 行に 1 件の JSON を出す（整形は difftest/table.py）。
 -/
 import Lean.Data.Json
-import JsonUICalendarModel
+import SduiCalendarModel
 
-open Lean JsonUICalendarModel
+open Lean SduiCalendarModel
 
 abbrev Gen := StateM UInt64
 
@@ -168,4 +168,4 @@ def main (args : List String) : IO Unit := do
     let (rows, _) := g.run (seed.toNat!.toUInt64 + 1)
     for r in rows do
       IO.println r.compress
-  | _ => IO.eprintln "usage: jsonui-calendar-model <count> <seed>"
+  | _ => IO.eprintln "usage: sdui-calendar-model <count> <seed>"

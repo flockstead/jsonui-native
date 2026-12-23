@@ -1,8 +1,8 @@
-"""アプリの骨格（JsonUIAppDocument・JsonUITabNavigation。仕様 18 節）のテスト表を作る。
+"""アプリの骨格（SduiAppDocument・SduiTabNavigation。仕様 18 節）のテスト表を作る。
 
 - schema/samples/app/app.json: 読み方と、ラベル・バッジの評価（env で評価した結果）
 - schema/samples/app/tabs.json: タブごとの履歴の操作（出来事の列）
-- schema/samples/app/links.json: URL から開く画面の対応表（JsonUIDeepLinks。仕様 18.2 節）の読み方と当て方（期待値は仕様から手で書く）
+- schema/samples/app/links.json: URL から開く画面の対応表（SduiDeepLinks。仕様 18.2 節）の読み方と当て方（期待値は仕様から手で書く）
 
 期待値はこのスクリプトの小さな参照実装で出す（仕様 18 節をそのまま書いたもの）。
 python3 schema/tools/gen_app.py で書き直す。--check なら差分だけを確かめる。
@@ -457,7 +457,7 @@ case("empty tabs", {"tabs": []}, error="noTabs")
 case("no usable tab", {"tabs": [{"id": "a"}]}, error="noTabs", issues=["invalidApp@tabs.0.label"])
 
 app_table = {
-    "description": "アプリの骨格のドキュメント（JsonUIAppDocument。仕様 18 節）の読み方と、ラベル・バッジの評価。app を parse し、appearance（無ければ null。テーマに従う）・theme（無ければ null。ホストの既定のテーマ）・tabTransition（無ければ standard）・tabBar（無ければ null。色は #RRGGBBAA。@color/ のトークンは theme（無ければテーマなし）を JsonUITheme.parse で読み、scheme（light・dark。無ければ light）の見た目の色で引いた結果）・navigationBar（無ければ null。background・tint・title を tabBar と同じ読み方で読む。書いていない色は null）と、env（無ければ {}）を式の env に入れて resolve した結果が expect（initialTab は添字、tabs は JsonUIAppTab。badge の null は出さない・空文字は印だけ。links（あれば）は読めた対応の pattern を書いた順に並べたもの。当て方は links.json）。error は parse の失敗（rootIsNotAnObject・noTabs）。issues は parse と resolve の報告（code@場所。noTabs なら失敗に付いた報告）",
+    "description": "アプリの骨格のドキュメント（SduiAppDocument。仕様 18 節）の読み方と、ラベル・バッジの評価。app を parse し、appearance（無ければ null。テーマに従う）・theme（無ければ null。ホストの既定のテーマ）・tabTransition（無ければ standard）・tabBar（無ければ null。色は #RRGGBBAA。@color/ のトークンは theme（無ければテーマなし）を SduiTheme.parse で読み、scheme（light・dark。無ければ light）の見た目の色で引いた結果）・navigationBar（無ければ null。background・tint・title を tabBar と同じ読み方で読む。書いていない色は null）と、env（無ければ {}）を式の env に入れて resolve した結果が expect（initialTab は添字、tabs は SduiAppTab。badge の null は出さない・空文字は印だけ。links（あれば）は読めた対応の pattern を書いた順に並べたもの。当て方は links.json）。error は parse の失敗（rootIsNotAnObject・noTabs）。issues は parse と resolve の報告（code@場所。noTabs なら失敗に付いた報告）",
     "cases": app_cases,
 }
 
@@ -642,7 +642,7 @@ for name, roots, selected, events in tab_specs:
     tab_cases.append({"name": name, "roots": roots, "selected": selected, "initial": t0.snapshot(), "steps": steps})
 
 tabs_table = {
-    "description": "タブごとの画面の履歴（JsonUITabNavigation。仕様 18.1 節）。roots（タブの最初の画面の route・params）と selected で作り、steps の event を順に当てる。event は [select, 添字]・[navigate, route, params?, presentation?, detents?]（params の {} は JSON で params を書かなかった navigate がパーサーから届く形）・[back]・[dismiss]（back・dismiss は選んでいるタブの履歴に当てる）・[backToStart, 添字]（OS の戻る操作を選んでいるタブの最初の画面で受けた。最初の画面だけなら添字のタブに移る）。changed は選択か履歴が変わったか。stacks はタブごとの履歴を navigation-stack と同じ形（\"id route\"、モーダルは route の前に +、params があれば後ろに正規化した JSON、シートの始まりはさらに後ろに sheet:高さ）で書いたもの",
+    "description": "タブごとの画面の履歴（SduiTabNavigation。仕様 18.1 節）。roots（タブの最初の画面の route・params）と selected で作り、steps の event を順に当てる。event は [select, 添字]・[navigate, route, params?, presentation?, detents?]（params の {} は JSON で params を書かなかった navigate がパーサーから届く形）・[back]・[dismiss]（back・dismiss は選んでいるタブの履歴に当てる）・[backToStart, 添字]（OS の戻る操作を選んでいるタブの最初の画面で受けた。最初の画面だけなら添字のタブに移る）。changed は選択か履歴が変わったか。stacks はタブごとの履歴を navigation-stack と同じ形（\"id route\"、モーダルは route の前に +、params があれば後ろに正規化した JSON、シートの始まりはさらに後ろに sheet:高さ）で書いたもの",
     "cases": tab_cases,
 }
 
@@ -822,7 +822,7 @@ links_cases = [
 ]
 
 links_table = {
-    "description": "URL から開く画面の対応表（JsonUIDeepLinks。仕様 18.2 節）。links（アプリの骨格の links の値）を JsonUIDeepLinks.parse で読んだ報告が issues（code@場所）。matches の url を match に渡した結果が expect（route・params・presentation。当たらなければ null）。canOpen があれば、その route だけを開けるとする（無ければどれも開ける）。",
+    "description": "URL から開く画面の対応表（SduiDeepLinks。仕様 18.2 節）。links（アプリの骨格の links の値）を SduiDeepLinks.parse で読んだ報告が issues（code@場所）。matches の url を match に渡した結果が expect（route・params・presentation。当たらなければ null）。canOpen があれば、その route だけを開けるとする（無ければどれも開ける）。",
     "cases": links_cases,
 }
 

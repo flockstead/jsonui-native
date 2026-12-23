@@ -1,4 +1,4 @@
-// 見本の SVG の画像（#679。アプリの画像ローダーが jsonui-compose-svg / JsonUISVG で描く見本）。手で書いた架空の印。
+// 見本の SVG の画像（#679。アプリの画像ローダーが sdui-json-native-compose-svg / SduiNativeSVG で描く見本）。手で書いた架空の印。
 // 中身を変えるときは SVG を書き直して base64 にする（python3 -c "import base64,sys;print(base64.b64encode(open(sys.argv[1],'rb').read()).decode())" mark.svg）。
 
 /** 見本の SVG の名前 → 中身（base64）と種類。 */

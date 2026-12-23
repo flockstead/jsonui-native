@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="t d">
-  <title id="t">JsonUI が JSON をネイティブの UI にする流れ</title>
+  <title id="t">sdui-json-native が JSON をネイティブの UI にする流れ</title>
   <desc id="d">サーバの画面の JSON を、共通のコアがパースして Store・式・アクションで動かし、iOS は SwiftUI、Android は Jetpack Compose のネイティブの部品で描く。タップなどの操作はアクションとしてコアに戻り、変わったキーを読むノードだけを描き直す。通信・画面の行き先・独自の処理はアプリが渡す。</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
@@ -27,7 +27,7 @@
   </style>
 
   <rect x="0" y="0" width="1200" height="720" rx="16" fill="#ffffff"/>
-  <text class="h" x="30" y="46">JsonUI が 1 つの JSON を iOS・Android のネイティブの UI にする流れ</text>
+  <text class="h" x="30" y="46">sdui-json-native が 1 つの JSON を iOS・Android のネイティブの UI にする流れ</text>
 
   <!-- サーバ -->
   <rect x="30" y="80" width="230" height="400" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
@@ -43,8 +43,8 @@
   <text class="m" x="82" y="290">"onTap": {…}</text>
   <text class="m" x="70" y="310">}</text>
   <text class="m" x="58" y="328">}</text>
-  <text class="s" x="48" y="366">作り方：Web エディタ、</text>
-  <text class="s" x="48" y="386">Figma・HTML の取り込み、</text>
+  <text class="s" x="48" y="366">作り方：手で書く、</text>
+  <text class="s" x="48" y="386">HTML の取り込み、</text>
   <text class="s" x="48" y="406">AI（MCP サーバ）</text>
   <text class="s" x="48" y="436">配信：tools/hosting</text>
   <text class="s" x="48" y="456">（公開・巻き戻し・A/B）</text>
@@ -52,11 +52,11 @@
   <!-- コア -->
   <rect x="300" y="80" width="540" height="400" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
   <text class="t" x="318" y="110">② コア（両 OS で同じ判定・UI に触らない）</text>
-  <text class="m" x="318" y="132">JsonUICore（Swift） / jsonui-core（Kotlin）</text>
+  <text class="m" x="318" y="132">SduiNativeCore（Swift） / sdui-json-native-core（Kotlin）</text>
 
   <rect x="318" y="150" width="230" height="100" rx="8" fill="#ffffff" stroke="#93c5fd"/>
   <text class="t" x="332" y="176">パース</text>
-  <text class="m" x="332" y="198">JsonUIDocument.parse</text>
+  <text class="m" x="332" y="198">SduiDocument.parse</text>
   <text class="s" x="332" y="220">部品の木・部品の束の展開</text>
   <text class="s" x="332" y="240">知らない type は飛ばして報告</text>
 
@@ -97,14 +97,14 @@
 
   <rect x="896" y="150" width="258" height="130" rx="8" fill="#ffffff" stroke="#0ea5e9"/>
   <text class="t" x="910" y="176">iOS：SwiftUI</text>
-  <text class="m" x="910" y="200">JsonUIView</text>
+  <text class="m" x="910" y="200">SduiView</text>
   <text class="s" x="910" y="224">VStack・LazyVStack・TextField・</text>
   <text class="s" x="910" y="244">Toggle・NavigationStack など</text>
   <text class="s" x="910" y="266">OS 標準の部品で描く</text>
 
   <rect x="896" y="296" width="258" height="130" rx="8" fill="#ffffff" stroke="#16a34a"/>
   <text class="t" x="910" y="322">Android：Jetpack Compose</text>
-  <text class="m" x="910" y="346">JsonUIView</text>
+  <text class="m" x="910" y="346">SduiView</text>
   <text class="s" x="910" y="370">Column・LazyColumn・TextField・</text>
   <text class="s" x="910" y="390">Switch・Navigation 3 など</text>
   <text class="s" x="910" y="412">Compose の部品で描く</text>

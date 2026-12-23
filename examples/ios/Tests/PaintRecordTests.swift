@@ -1,20 +1,20 @@
-import JsonUI
+import SduiNative
 import XCTest
 
 /// 描画の記録の書き方と比べ方（``PaintRecord``。Android の `PaintRecordTest` と同じ）。
 final class PaintRecordTests: XCTestCase {
     func testWritesOnlyWhatIsSet() {
-        XCTAssertEqual(PaintRecord.style(JsonUIStyle()), "")
-        var style = JsonUIStyle()
-        style.padding = JsonUIEdgeInsets(top: 8, start: 12, bottom: 8, end: 16)
-        style.background = JsonUIColor(red: 255, green: 0, blue: 0, alpha: 128)
+        XCTAssertEqual(PaintRecord.style(SduiStyle()), "")
+        var style = SduiStyle()
+        style.padding = SduiEdgeInsets(top: 8, start: 12, bottom: 8, end: 16)
+        style.background = SduiColor(red: 255, green: 0, blue: 0, alpha: 128)
         style.cornerRadius = 12
-        style.border = JsonUIBorder(width: 1.5, color: JsonUIColor(red: 0, green: 0, blue: 0))
+        style.border = SduiBorder(width: 1.5, color: SduiColor(red: 0, green: 0, blue: 0))
         XCTAssertEqual(PaintRecord.style(style), "pad=8,16,8,12 bg=#FF000080 r=12 border=1.5#000000")
-        var text = JsonUITextStyle()
+        var text = SduiTextStyle()
         text.fontSize = 15
         text.fontWeight = 700
-        text.color = JsonUIColor(red: 0x11, green: 0x22, blue: 0x33)
+        text.color = SduiColor(red: 0x11, green: 0x22, blue: 0x33)
         XCTAssertEqual(PaintRecord.textStyle(text), "font=15 weight=700 color=#112233")
         XCTAssertEqual(PaintRecord.num(1.0 / 3), "0.33")
     }

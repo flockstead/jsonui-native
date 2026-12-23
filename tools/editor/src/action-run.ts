@@ -1,4 +1,4 @@
-// アクション列を実行する。両実装の JsonUIActionRunner と同じ決まり（仕様 9 節・共有の表 schema/samples/actions）。
+// アクション列を実行する。両実装の SduiActionRunner と同じ決まり（仕様 9 節・共有の表 schema/samples/actions）。
 // - 列は順に実行し、前のアクションの完了を待ってから次に進む。失敗したらそこで止まり、finally は成功しても失敗しても実行する。
 // - パラメータの `${}` は、そのアクションを実行する直前に評価する（前のアクションの書き込みが見える）。
 // - アプリに渡すもの（navigate・custom・toast など）は、評価した中身を AppAction にして handler に渡す。
@@ -68,7 +68,7 @@ export const MAX_CALL_DEPTH = 32;
 export const MAX_ACTIONS = 1000;
 export const MAX_STATE_PATH_SEGMENTS = 256;
 
-/** setState が書いた後の state の上限（仕様 9 節。両実装の JsonUIStateLimits）。 */
+/** setState が書いた後の state の上限（仕様 9 節。両実装の SduiStateLimits）。 */
 const MAX_STATE_DEPTH = 512;
 const MAX_STATE_VALUES = 100_000;
 const MAX_STATE_STRING_LENGTH = 1_000_000;

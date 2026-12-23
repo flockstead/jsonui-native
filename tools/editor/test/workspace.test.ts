@@ -270,7 +270,7 @@ test("dropPart: ノードだけの画面と画面ドキュメントをまたい�
 test("blankScreen はスキーマに合う（日本語の名前でも）", async () => {
   const { readFileSync } = await import("node:fs");
   const { createValidator } = await import("../src/validate.ts");
-  const schema = JSON.parse(readFileSync(new URL("../../../schema/jsonui.schema.json", import.meta.url), "utf8")) as Json;
+  const schema = JSON.parse(readFileSync(new URL("../../../schema/sdui.schema.json", import.meta.url), "utf8")) as Json;
   const validate = createValidator(schema);
   assert.deepEqual(validate(blankScreen("screen2")), []);
   assert.deepEqual(validate(blankScreen("ホーム")), []);

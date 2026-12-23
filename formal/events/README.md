@@ -1,13 +1,13 @@
 # 連打の扱いの模型（Lean 4）
 
-仕様 10 節の「連打の扱い」（`concurrency`・`debounceMs`。実装は両方のコアの `JsonUIEventGate`）を Lean 4 で書き直したもの。
+仕様 10 節の「連打の扱い」（`concurrency`・`debounceMs`。実装は両方のコアの `SduiEventGate`）を Lean 4 で書き直したもの。
 時刻（ミリ秒）を受け取ってレンダラへの指示（`start`・`cancel`・`schedule`）を返すだけの状態機械なので、そのまま写せる。
 時刻の足し算の溢れ（2^63-1 に丸める）は模型では扱わない（各実装のテストで確かめている）。
 
 | ファイル | 中身 |
 | --- | --- |
-| `JsonUIEventsModel/Gate.lean` | 模型。`step`（`trigger`・`tick`・`finished`）と、レンダラが指示どおりに動いたときの走っている実行の集まり |
-| `JsonUIEventsModel/Proofs.lean` | 証明した性質（下の表） |
+| `SduiEventsModel/Gate.lean` | 模型。`step`（`trigger`・`tick`・`finished`）と、レンダラが指示どおりに動いたときの走っている実行の集まり |
+| `SduiEventsModel/Proofs.lean` | 証明した性質（下の表） |
 | `Main.lean` | 差分テストの表を作る実行ファイル |
 | `difftest/` | `run.sh <件数> <種> <出力>` で `schema/samples/events/gate-model-random.json` を作り直す |
 
@@ -40,7 +40,7 @@ difftest/run.sh 400 20261208 ../../schema/samples/events/gate-model-random.json
 
 ## 締め切りのイベント（Expiry.lean）
 
-仕様 1.1 節の「締め切りのイベント」（`expiresAt` と `onExpire`。実装は `JsonUIExpiry.decide`）の模型。
+仕様 1.1 節の「締め切りのイベント」（`expiresAt` と `onExpire`。実装は `SduiExpiry.decide`）の模型。
 値は、締め切りの数値（エポックからのミリ秒）・`null`・読めない値に絞る。
 
 | 定理 | 意味 |
@@ -60,5 +60,5 @@ Kotlin は 300 件と、別の種の 5000 件で一致した。表の `fires` �
 ```sh
 cd formal/events
 lake build
-.lake/build/bin/jsonui-events-model expire 300 20261208 | python3 difftest/expire.py > ../../schema/samples/events/expire-model-random.json
+.lake/build/bin/sdui-events-model expire 300 20261208 | python3 difftest/expire.py > ../../schema/samples/events/expire-model-random.json
 ```

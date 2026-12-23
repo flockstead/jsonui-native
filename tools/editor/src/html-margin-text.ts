@@ -3,7 +3,7 @@
 // 読み取りは margin を描いた位置からしか持たないので、文字が真ん中に寄っているだけに見え、中身なりの文字になる。中身なりの文字は
 // 端末・プレビューでは枠の幅いっぱいまで 1 行に伸びるので、ブラウザで 2 行に折れていた商品名（3 列の商品カード）が 1 行になる。
 
-import type { FigmaNode } from "../../figma-plugin/src/figma-tree.ts";
+import type { FigmaNode } from "./layout-tree.ts";
 import type { SnapshotBox } from "./html-snapshot-types.ts";
 import { leadingGutter } from "./html-geometry.ts";
 import { innerWidth, px } from "./html-style.ts";

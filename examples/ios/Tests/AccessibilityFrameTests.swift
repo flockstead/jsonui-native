@@ -1,9 +1,9 @@
-import JsonUI
+import SduiNative
 import SwiftUI
 import UIKit
 import XCTest
 
-/// 読み上げの木の要素の範囲（`accessibilityFrame`）を、窓に描いた JsonUI の画面から確かめる（#472）。
+/// 読み上げの木の要素の範囲（`accessibilityFrame`）を、窓に描いた sdui-json-native の画面から確かめる（#472）。
 ///
 /// 背景のある枠の中に読み上げの要素が 1 つだけあると、SwiftUI はその要素の範囲を枠（背景）いっぱいに広げていた
 /// （部品カタログの「シートを開く」のボタンが 370×72pt になった）。ライブラリは背景のある枠を読み上げの入れ物にして、
@@ -256,14 +256,14 @@ final class AccessibilityFrameTests: XCTestCase {
     }
 
     /// `row` で残りを分け合って `toggle` の取り分がスイッチより狭くなっても、スイッチを潰さず、末尾（行の終わり）に揃えたまま
-    /// にする（仕様 13.1 節。`JsonUIMinimumWidthLayout`。#331）。取り分を 10pt にしたときの幅を最小の幅 m とみなし、
+    /// にする（仕様 13.1 節。`SduiMinimumWidthLayout`。#331）。取り分を 10pt にしたときの幅を最小の幅 m とみなし、
     /// m − 1・m・m + 1 と広い取り分で、要素の末尾の位置が変わらず、幅が m を下回らないこと（m の前後では高さも変わらないこと）を見る。
     func testToggleKeepsItsMinimumWidthInANarrowShare() throws {
         try checkToggleMinimumWidth(rightToLeft: false)
     }
 
     /// 右から左の言語でも、末尾（左）に揃えたまま、足りない分は先頭側（右）に出す（Compose の `placeRelative` と同じ。
-    /// Android は `JsonUIStableLayoutTest.aToggleKeepsTheSwitchWidthRightToLeft`。#234）。
+    /// Android は `SduiStableLayoutTest.aToggleKeepsTheSwitchWidthRightToLeft`。#234）。
     func testToggleKeepsItsMinimumWidthInANarrowShareRightToLeft() throws {
         try checkToggleMinimumWidth(rightToLeft: true)
     }
@@ -279,8 +279,8 @@ final class AccessibilityFrameTests: XCTestCase {
               ]}
             ]}}
             """
-            let document = try JsonUIDocument.parse(Data(json.utf8))
-            let view = JsonUIView(document: document).environment(\.layoutDirection, rightToLeft ? .rightToLeft : .leftToRight)
+            let document = try SduiDocument.parse(Data(json.utf8))
+            let view = SduiView(document: document).environment(\.layoutDirection, rightToLeft ? .rightToLeft : .leftToRight)
             let frames = try render(view: view, until: { Self.element(labeled: "通知", in: $0) != nil }) { window in
                 Self.elements(in: window).filter { $0.accessibilityLabel == "通知" }.map(\.accessibilityFrame)
             }
@@ -303,7 +303,7 @@ final class AccessibilityFrameTests: XCTestCase {
         }
     }
 
-    /// スイッチを押しても、スイッチ自身と下の部品の位置は変わらない（Android の `JsonUIStableLayoutTest` と同じ形。#331）。
+    /// スイッチを押しても、スイッチ自身と下の部品の位置は変わらない（Android の `SduiStableLayoutTest` と同じ形。#331）。
     func testSwitchingDoesNotMoveNeighbours() throws {
         let json = """
         {"version": 1, "state": {"on": false}, "body": {"type": "column", "children": [
@@ -327,7 +327,7 @@ final class AccessibilityFrameTests: XCTestCase {
 
     /**
      * 絵を入れ替えるアイコン（`heart` → `heart.fill`。出すほうは `transition: scale`）を切り替えても、行と下の部品は動かない
-     * （#232 で、出し入れの間に下の要素がずれた。Android の `JsonUIStableLayoutTest` と同じ形。#331）。
+     * （#232 で、出し入れの間に下の要素がずれた。Android の `SduiStableLayoutTest` と同じ形。#331）。
      */
     func testSwappingAnIconDoesNotMoveNeighbours() throws {
         let json = """
@@ -364,16 +364,16 @@ final class AccessibilityFrameTests: XCTestCase {
     }
 
     /// タブを切り替えて戻っても、前のタブの画面を作り直さない（データを取り直さず、スクロールの位置も残す。仕様 18.1 節。
-    /// Android の `JsonUITabHostTest.returningToATabKeepsItsScreen` と同じ形。#331）。
+    /// Android の `SduiTabHostTest.returningToATabKeepsItsScreen` と同じ形。#331）。
     func testReturningToATabKeepsItsScreen() throws {
-        let app = try JsonUIAppDocument.parse(Data("""
+        let app = try SduiAppDocument.parse(Data("""
         {"version": 1, "tabs": [
           {"id": "a", "label": "タブA", "icon": "house", "route": "a"},
           {"id": "b", "label": "タブB", "icon": "magnifyingglass", "route": "b"}
         ]}
         """.utf8))
         let fetcher = CountingFetcher()
-        func screen(_ route: String) throws -> JsonUIDocument {
+        func screen(_ route: String) throws -> SduiDocument {
             let other = route == "a" ? "b" : "a"
             var rows: [String] = []
             for index in 0 ..< 30 {
@@ -388,17 +388,19 @@ final class AccessibilityFrameTests: XCTestCase {
                {"type": "scroll", "props": {"width": "fill", "height": "fill"}, "children": [\(rows.joined(separator: ","))]}
              ]}}
             """
-            return try JsonUIDocument.parse(Data(json.utf8))
+            return try SduiDocument.parse(Data(json.utf8))
         }
         let documents = ["a": try screen("a"), "b": try screen("b")]
-        let host = JsonUITabHost(app: app) { entry, _ in
+        let navigators = TabNavigators()
+        let host = SduiTabHost(app: app) { entry, navigator in
+            let _ = navigators.keep(navigator, for: entry.route)
             if let document = documents[entry.route] {
-                JsonUIView(document: document)
+                SduiView(document: document)
             } else {
                 Text(verbatim: "知らない画面 \(entry.route)")
             }
         }
-        .jsonUIDataFetcher(fetcher)
+        .sduiDataFetcher(fetcher)
         try render(view: host, until: { Self.element(labeled: "hello a", in: $0) != nil }) { window in
             let scroll = try XCTUnwrap(Self.scrollViews(in: window).first, "タブA のスクロールが無い")
             scroll.setContentOffset(CGPoint(x: 0, y: 200), animated: false)
@@ -408,7 +410,15 @@ final class AccessibilityFrameTests: XCTestCase {
             // タブB に移ったかは、タブB の画面が取得したかで見る（読み上げの木は、新しく出たタブの分が揃うまで遅れることがある。CI で 3 秒では見えなかった）。
             Self.waitUntil { fetcher.counts()["b"] == 1 }
             XCTAssertEqual(fetcher.counts()["b"], 1, "タブB に移らない")
-            XCTAssertTrue(try XCTUnwrap(Self.element(labeled: "a へ", in: window), "a へ のボタンが無い").accessibilityActivate())
+            // 取得はタブが入れ替わる前にも走りうるので、タブB のスクロールが窓に出てから戻る（タブA が隠れないまま通さない）。
+            let shown = { Self.scrollViews(in: window).contains { $0 !== scroll } }
+            Self.waitUntil(shown)
+            XCTAssertTrue(shown(), "タブB の画面が出ない")
+            Self.wait(seconds: 0.3)
+            // 戻りは、タブB の画面を開く係から移る（ボタンの `navigate` と同じ入り口）。タブB の読み上げの木は混んだ CI で遅れて揃い、
+            // 「a へ」のボタンを探すと見つからずに落ちた（#1776）。
+            let opener = try XCTUnwrap(navigators["b"], "タブB の画面を開く係が無い")
+            XCTAssertTrue(opener.navigate("a", presentation: .root), "タブA に移れない")
             Self.waitUntil { Self.element(labeled: "hello a", in: window) != nil }
             Self.wait(seconds: 0.3)
             XCTAssertNotNil(Self.element(labeled: "hello a", in: window), "タブA に戻らない")
@@ -420,7 +430,7 @@ final class AccessibilityFrameTests: XCTestCase {
     }
 
     /// 引っ張って更新で `onRefresh` の列が 1 回だけ走り、インジケータが消えて元の位置に戻る（#331）。
-    /// Android は `JsonUIRefreshTest.pullingAVerticalListRunsTheList`。
+    /// Android は `SduiRefreshTest.pullingAVerticalListRunsTheList`。
     ///
     /// 指で引っ張る操作はアプリの中のテストからは出せないので、SwiftUI の `refreshable` が置く `UIRefreshControl` に、
     /// 指を離したときと同じ `valueChanged` を送る。
@@ -430,7 +440,7 @@ final class AccessibilityFrameTests: XCTestCase {
         for index in 0 ..< 30 {
             rows.append(##"{"type": "text", "props": {"text": "行 \##(index)", "height": 44}}"##)
         }
-        let document = try JsonUIDocument.parse(Data("""
+        let document = try SduiDocument.parse(Data("""
         {"version": 1, "data": {"greeting": {"request": {"endpoint": "greeting", "params": {"route": "r"}}}},
          "body": {"type": "column", "props": {"width": "fill", "height": "fill"}, "children": [
            {"type": "async", "source": "greeting", "content": {"type": "text", "props": {"text": "${data.greeting.value}"}}},
@@ -438,7 +448,7 @@ final class AccessibilityFrameTests: XCTestCase {
             "onRefresh": {"type": "reload", "source": "greeting"}}
          ]}}
         """.utf8))
-        let view = JsonUIView(document: document).jsonUIDataFetcher(fetcher)
+        let view = SduiView(document: document).sduiDataFetcher(fetcher)
         try render(view: view, until: { _ in fetcher.counts()["r"] == 1 }) { window in
             let scroll = try XCTUnwrap(Self.scrollViews(in: window).first, "スクロールが無い")
             let control = try XCTUnwrap(scroll.refreshControl, "引っ張って更新の UIRefreshControl が無い")
@@ -455,9 +465,9 @@ final class AccessibilityFrameTests: XCTestCase {
         }
     }
 
-    /// [condition] が真になるまで（3 秒まで）待つ。
+    /// [condition] が真になるまで（10 秒まで。混んだ CI の Mac でも足りる長さ）待つ。
     private static func waitUntil(_ condition: () -> Bool) {
-        let deadline = Date().addingTimeInterval(3)
+        let deadline = Date().addingTimeInterval(10)
         while !condition(), Date() < deadline {
             wait(seconds: 0.05)
         }
@@ -472,8 +482,8 @@ final class AccessibilityFrameTests: XCTestCase {
 
     /// 新しい窓に描き、[ready] が真になるまで（5 秒まで）待ってから [read] で読む。
     private func render<T>(_ json: String, until ready: (UIWindow) -> Bool, read: (UIWindow) throws -> T) throws -> T {
-        let document = try JsonUIDocument.parse(Data(json.utf8))
-        return try render(view: JsonUIView(document: document), until: ready, read: read)
+        let document = try SduiDocument.parse(Data(json.utf8))
+        return try render(view: SduiView(document: document), until: ready, read: read)
     }
 
     /// [view] を新しい窓に描き、[ready] が真になるまで（5 秒まで）待ってから [read] で読む。
@@ -584,8 +594,20 @@ struct TestSetupError: Error, CustomStringConvertible {
     }
 }
 
+/// 描いた画面の route ごとに、その画面を開く係を持つ。
+@MainActor
+private final class TabNavigators {
+    private var values: [String: SduiNavigator] = [:]
+
+    func keep(_ navigator: SduiNavigator, for route: String) {
+        values[route] = navigator
+    }
+
+    subscript(route: String) -> SduiNavigator? { values[route] }
+}
+
 /// route ごとの取得の回数を数え、`hello <route>` を返す取得。
-private final class CountingFetcher: JsonUIDataFetcher, @unchecked Sendable {
+private final class CountingFetcher: SduiDataFetcher, @unchecked Sendable {
     private let lock = NSLock()
     private var values: [String: Int] = [:]
 

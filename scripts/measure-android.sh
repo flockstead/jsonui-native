@@ -6,7 +6,7 @@
 #
 # - 見本のアプリを benchmark のビルド（debuggable を外し、debug の鍵で署名したもの）で作って入れる。debuggable なビルドは
 #   ベースラインプロファイルも機械語への変換も効かず、数倍遅く出る（docs/guide/performance.md）。
-# - 画面ごとに、アプリを止めてから URL（jsonui-example://…。examples/shared/links.json）で開き、`am start -W` の TotalTime
+# - 画面ごとに、アプリを止めてから URL（sdui-example://…。examples/shared/links.json）で開き、`am start -W` の TotalTime
 #   （起動から最初の描画まで）を n 回測って、中央値・最小・最大を出す。
 # - あわせて、見本のアプリのログから「中身まで」（ReportDrawn の Fully drawn）・部品の束の取得待ち・パースの時間を読み、
 #   中身までから取得待ちを引いた「取得待ちを除く」（目標と比べる値）の中央値を出す。保存した版がある状態で測る（無い回と、
@@ -15,7 +15,7 @@
 # - 結果は標準出力に表で出す（そのまま PR・Issue に貼れる）。
 set -euo pipefail
 
-PACKAGE=io.github.flockstead.jsonui.example
+PACKAGE=io.github.flockstead.sdui.example
 ACTIVITY=$PACKAGE/.MainActivity
 RUNS=5
 SERIAL=""
@@ -33,7 +33,7 @@ while [ $# -gt 0 ]; do
 done
 # 既定の画面: 長いランディングページ・旅のアプリの最初の画面・カタログのアプリ・アイコンのカタログ（目標と比べる画面）。
 if [ ${#SCREENS[@]} -eq 0 ]; then
-  SCREENS=("jsonui-example://catalog" "jsonui-example://catalog-icon")
+  SCREENS=("sdui-example://catalog" "sdui-example://catalog-icon")
 fi
 
 ADB="${ADB:-}"
@@ -49,7 +49,7 @@ adb_() { if [ -n "$SERIAL" ]; then "$ADB" -s "$SERIAL" "$@"; else "$ADB" "$@"; f
 if [ "$BUILD" = 1 ]; then
   # 新しい worktree には kotlin/local.properties が無いので、SDK の場所を環境変数で渡す（macOS の既定の場所）。
   if [ -z "${ANDROID_HOME:-}" ] && [ ! -f kotlin/local.properties ]; then export ANDROID_HOME="$HOME/Library/Android/sdk"; fi
-  (cd kotlin && ./gradlew -q :example-android:assembleBenchmark -Pjsonui.benchmark=true)
+  (cd kotlin && ./gradlew -q :example-android:assembleBenchmark -Psdui.benchmark=true)
   APK=$(find examples/android/build/outputs/apk/benchmark -name '*.apk' | head -n 1)
   adb_ install -r -t "$APK" >/dev/null
 fi
@@ -83,7 +83,7 @@ for url in "${SCREENS[@]}"; do
     log=""
     for _ in $(seq 1 20); do
       sleep 1
-      log=$(adb_ logcat -d -s ActivityTaskManager JsonUIPerf | tr -d '\r' || true)
+      log=$(adb_ logcat -d -s ActivityTaskManager SduiPerf | tr -d '\r' || true)
       echo "$log" | grep -q 'Fully drawn' && break
     done
     # 中身を描き終えた時間（見本のアプリが ReportDrawn で知らせた「Fully drawn …: +1s234ms」）。

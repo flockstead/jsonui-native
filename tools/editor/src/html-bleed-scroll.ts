@@ -27,7 +27,7 @@ const beyond = (a: number, b: number, side: Side): number => (side === "left" ? 
 const scrollsX = (box: SnapshotBox): boolean => box.style["overflow-x"] === "auto" || box.style["overflow-x"] === "scroll";
 
 /** 地・背景の画像・影・枠線を描く箱か（広げると見た目が変わる）。 */
-function paints(box: SnapshotBox): boolean {
+export function paints(box: SnapshotBox): boolean {
   const background = box.style["background-color"];
   if (background !== undefined && background !== "transparent" && !/^rgba\([^)]*,\s*0\)$/.test(background)) return true;
   const image = box.style["background-image"];

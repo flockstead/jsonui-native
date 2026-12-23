@@ -1,5 +1,5 @@
 // `text` の `format: markdown`（仕様 13.6 節）の見本: 文の中の記法（太字・斜体・取り消し線・コード・リンク）を部分の並びにする。
-// コアの `JsonUIMarkdown.inline` を写したもので、共有の表（schema/samples/components/text-format.json）で同じ結果になることを確かめる。
+// コアの `SduiMarkdown.inline` を写したもので、共有の表（schema/samples/components/text-format.json）で同じ結果になることを確かめる。
 // React に触れない（Node のテストで確かめる）。
 
 /** 埋め込んだ値の ASCII の記号の前に置く印（U+FFFF）。印の直後の記号は、どこにあってもただの文字。 */

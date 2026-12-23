@@ -2,7 +2,7 @@
 // 生き残った変異を落とすためのもの。境目は cap-1・cap・cap+1 で見る。
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { FigmaNode } from "../../figma-plugin/src/figma-tree.ts";
+import type { FigmaNode } from "../src/layout-tree.ts";
 import { alignedColumns, bottomBarInset, bounds, columnsOf, crossAlign, emptyLayer, extent, gapOf, gridCells, invisible, justified, outside, splitRows, spread, verticalGaps, wrapLineAlign } from "../src/html-geometry.ts";
 import type { SnapshotBox } from "../src/html-import.ts";
 

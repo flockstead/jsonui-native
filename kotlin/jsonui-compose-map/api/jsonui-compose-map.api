@@ -1,4 +1,0 @@
-public final class io/github/flockstead/jsonui/compose/map/JsonUIGoogleMapKt {
-	public static final fun JsonUIGoogleMap (Lio/github/flockstead/jsonui/compose/JsonUIMapState;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
-}
-

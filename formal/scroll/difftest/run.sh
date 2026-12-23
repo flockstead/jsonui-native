@@ -5,6 +5,6 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 count=$1 seed=$2 spy=$3 end=$4
-.lake/build/bin/jsonui-scroll-model spy "$count" "$seed" | python3 difftest/table.py spy > "$spy"
-.lake/build/bin/jsonui-scroll-model end "$count" "$seed" | python3 difftest/table.py end > "$end"
+.lake/build/bin/sdui-scroll-model spy "$count" "$seed" | python3 difftest/table.py spy > "$spy"
+.lake/build/bin/sdui-scroll-model end "$count" "$seed" | python3 difftest/table.py end > "$end"
 echo "wrote $spy and $end ($count cases each)"

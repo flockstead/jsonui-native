@@ -1,14 +1,14 @@
 /-
   差分テストの表を作る実行ファイル。
-  使い方: jsonui-components-model <件数> <乱数の種>
+  使い方: sdui-components-model <件数> <乱数の種>
   でたらめな部品の表（画面の `components` と、ときどき部品の束）と画面の `body` を作り、模型（Expand.lean）で
   outline と報告を決めて、`schema/samples/parse/component-library.json` と同じ形の JSON を標準出力に出す（整形は difftest/table.py）。
   展開の上限に届く形（使う数を掛け算で増やす・深い入れ子の部品を 8 段つなぐ・循環）を多めに混ぜる。
 -/
 import Lean.Data.Json
-import JsonUIComponentsModel
+import SduiComponentsModel
 
-open Lean JsonUIComponentsModel
+open Lean SduiComponentsModel
 
 abbrev Gen := StateM UInt64
 
@@ -158,7 +158,7 @@ def genCase (i : Nat) : Gen Json := do
   return Json.mkObj ([("name", .str s!"model {i}")] ++ lib ++ [("input", input), ("expect", expect)])
 
 def main (args : List String) : IO UInt32 := do
-  let [countText, seedText] := args | IO.eprintln "usage: jsonui-components-model <count> <seed>"; return 2
+  let [countText, seedText] := args | IO.eprintln "usage: sdui-components-model <count> <seed>"; return 2
   let gen : Gen (Array Json) := do
     let mut cases := #[]
     for i in [0:countText.toNat!] do cases := cases.push (← genCase i)

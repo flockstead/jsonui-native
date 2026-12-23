@@ -1,9 +1,9 @@
-import JsonUI
+import SduiNative
 import SwiftUI
 import XCTest
-@testable import JsonUIExample
+@testable import SduiExample
 
-/// エディタの見本のアプリ（`tools/editor/samples`）の全画面を、見本のアプリと同じ部品（下のタブ・画面の履歴・上のバー）で描き、
+/// 見本のアプリ（`tools/editor/samples`）の全画面を、見本のアプリと同じ部品（下のタブ・画面の履歴・上のバー）で描き、
 /// 前に撮った画像（`examples/ios/screenshots`）と比べる（#237。Android の `SampleScreenshotTest` と同じ）。
 ///
 /// - 下のタブのあるアプリは、骨格の最初のタブから、タブの画面ならタブを切り替え、ほかの画面は積んで開く（見本のアプリで開いたときと同じ）。
@@ -53,8 +53,10 @@ final class SampleScreenshotTests: XCTestCase {
         let recorded = recordsPaint(sample)
         var previous: [String]?
         var retried = false
-        for attempt in 0...(recorded ? retries + 1 : 0) {
-            let last = !recorded || attempt == retries + 1 || rerenders.left == 0
+        // 記録を比べない画面も、混んだ Mac でアイコンが描かれる前の絵を見ることがあるので、1 回だけ作り直す（#1776）。
+        let attempts = recorded ? retries + 1 : 1
+        for attempt in 0...attempts {
+            let last = attempt == attempts || rerenders.left == 0
             let shot: (found: [String], lines: [String])
             do {
                 shot = try autoreleasepool {
@@ -108,8 +110,8 @@ final class SampleScreenshotTests: XCTestCase {
             for screen in try SampleScreens.screens(app) {
                 let sample = SampleCase(app: app, screen: screen, size: .accessibility2, dark: false)
                 do {
-                    let words = try autoreleasepool {
-                        try render(sample, compare: false) { window, recorder in
+                    let words = try foundTwice(sample) {
+                        try self.render(sample, compare: false) { window, recorder in
                             // 読み上げの木は描いたあとに少し遅れて揃うので、一呼吸置いてから読む。
                             RunLoop.main.run(until: Date().addingTimeInterval(0.3))
                             // 配置の検査（#1075。Android の SampleLargeFontTest と同じく、いちばん大きい文字にも当てる）。
@@ -141,6 +143,17 @@ final class SampleScreenshotTests: XCTestCase {
         try checkWindowScreens(narrow: false, "幅 768pt の画面")
     }
 
+    /// [draw] で描いて検査し、見つかったものを返す。混んだ Mac でアイコンが描かれる前の絵を落ち着いたと見ることがある（#1768）ので、
+    /// 見つけたら窓から作り直してもう 1 回だけ描く。本当の崩れは 2 回目にも出る。
+    private func foundTwice(_ sample: SampleCase, _ draw: () throws -> [String]) throws -> [String] {
+        let found = try autoreleasepool { try draw() }
+        guard !found.isEmpty, rerenders.left > 0 else { return found }
+        rerenders.left -= 1
+        let again = try autoreleasepool { try draw() }
+        if again.isEmpty { ScreenshotFile.noteRetried("\(sample.app)/\(sample)", attempts: 2) }
+        return again
+    }
+
     /// 窓の大きさだけを変えて（``narrowWindow``・``wideWindow``）全画面を描き、配置の検査と色の検査を当てる。
     private func checkWindowScreens(narrow: Bool, _ what: String) throws {
         // 撮り直し（record）では回さない（撮り直しの run を、絵と関係の無い崩れの検査で落とさない）。
@@ -151,20 +164,10 @@ final class SampleScreenshotTests: XCTestCase {
             for screen in try SampleScreens.screens(app) {
                 let sample = SampleCase(app: app, screen: screen, size: .large, dark: false, narrow: narrow, wide: !narrow)
                 do {
-                    let draw = {
-                        try autoreleasepool {
-                            try self.render(sample, compare: false) { window, recorder in
-                                layoutFindings(sample, recorder, window) + paintFindings(recorder, window, screen: bandScreen(sample))
-                            }.inspected
-                        }
-                    }
-                    var found = try draw()
-                    // 混んだ Mac でアイコンが描かれる前の絵を落ち着いたと見ることがある（#1768）。見つけたら窓から作り直してもう 1 回だけ
-                    // 描く。本当の崩れは 2 回目にも出る。
-                    if !found.isEmpty, rerenders.left > 0 {
-                        rerenders.left -= 1
-                        found = try draw()
-                        if found.isEmpty { ScreenshotFile.noteRetried("\(app)/\(sample)", attempts: 2) }
+                    let found = try foundTwice(sample) {
+                        try self.render(sample, compare: false) { window, recorder in
+                            layoutFindings(sample, recorder, window) + paintFindings(recorder, window, screen: bandScreen(sample))
+                        }.inspected
                     }
                     broken += found.map { "\(sample): \($0)" }
                 } catch let failure as RenderFailure {
@@ -274,12 +277,12 @@ final class SampleScreenshotTests: XCTestCase {
     /// 新しい窓に描いて、落ち着いてから撮り、窓を閉じる前に [inspect] で窓とノードの配置の記録を読む。[compare] が false なら
     /// 期待画像と比べて撮り直さない（絵を使わないとき）。
     private func render<T>(
-        _ sample: SampleCase, compare: Bool, mutate: ((NSMutableDictionary) -> Void)? = nil, inspect: (UIWindow, JsonUILayoutRecorder) -> T
+        _ sample: SampleCase, compare: Bool, mutate: ((NSMutableDictionary) -> Void)? = nil, inspect: (UIWindow, SduiLayoutRecorder) -> T
     ) throws -> (image: UIImage, bars: [CGRect], inspected: T) {
         let started = Date()
         let settlesBefore = timing.settles
         let app = try SampleScreens.appDocument(sample.app)
-        var documents: [String: JsonUIDocument] = [:]
+        var documents: [String: SduiDocument] = [:]
         for screen in try SampleScreens.screens(sample.app) {
             if let mutate, screen == sample.screen {
                 documents[screen] = try SampleScreens.document(sample.app, screen, mutate: mutate)
@@ -337,7 +340,7 @@ final class SampleScreenshotTests: XCTestCase {
             try waitForNavigator(navigator, sample)
         }
         if sample.screen != first {
-            let presentation: JsonUIPresentation = if app?.tabs.contains(where: { $0.route == sample.screen }) == true {
+            let presentation: SduiPresentation = if app?.tabs.contains(where: { $0.route == sample.screen }) == true {
                 .root
             } else {
                 presentations[sample.screen] ?? .push()
@@ -424,7 +427,7 @@ final class SampleScreenshotTests: XCTestCase {
 
 /// 配置の検査（``LayoutCheck``・揃いと高さの ``AlignCheck``）の結果から、わざと見せている崩れ（``intendedLayout``）を除いたもの。
 @MainActor
-private func layoutFindings(_ sample: SampleCase, _ recorder: JsonUILayoutRecorder, _ window: UIWindow) -> [String] {
+private func layoutFindings(_ sample: SampleCase, _ recorder: SduiLayoutRecorder, _ window: UIWindow) -> [String] {
     (LayoutCheck.check(LayoutCheck.boxes(recorder), viewport: window.bounds) + AlignCheck.check(AlignCheck.nodes(recorder), viewport: window.bounds, heights: sample.size != .accessibility2)).filter { found in
         !(intendedLayout[sample.screen] ?? []).contains { found.contains($0) }
     }
@@ -437,13 +440,13 @@ private func recordsPaint(_ sample: SampleCase) -> Bool {
 }
 
 /// 描画の記録の違い（``recordsPaint(_:)`` の見本だけ）。
-@MainActor private func paintRecordFindings(_ sample: SampleCase, _ recorder: JsonUILayoutRecorder, _ window: UIWindow) -> [String] {
+@MainActor private func paintRecordFindings(_ sample: SampleCase, _ recorder: SduiLayoutRecorder, _ window: UIWindow) -> [String] {
     guard recordsPaint(sample) else { return [] }
     return PaintRecord.verify("\(sample.app)/\(sample)", paintRecordLines(recorder, window))
 }
 
 /// 描いた窓の描画の記録の行（``PaintRecord/lines(_:pixels:scale:hidden:)``）。
-@MainActor private func paintRecordLines(_ recorder: JsonUILayoutRecorder, _ window: UIWindow) -> [String] {
+@MainActor private func paintRecordLines(_ recorder: SduiLayoutRecorder, _ window: UIWindow) -> [String] {
     // シートを開いた画面は、シートの下の塗りを絵から読まない（Android もパネルの窓を開いた画面は読まない）。
     let pixels = window.rootViewController?.presentedViewController == nil ? settledPixels.pixels(of: window) : nil
     return PaintRecord.lines(recorder, pixels: pixels, scale: ScreenshotFile.scale, hidden: ScreenshotFile.barFrames(window))
@@ -452,7 +455,7 @@ private func recordsPaint(_ sample: SampleCase) -> Bool {
 /// 文字・塗った印・アイコンが地に溶けていないかの検査（#1107・#1179。``ContrastCheck``・``FillCheck``・``IconCheck``。Android の `SampleScreenshotTest` と同じく、配置の検査と同じ所に当てる）。
 /// [screen]（描いた画面の JSON）を渡すと、状態バーの帯の段差（``BandCheck``。iOS だけ）も見る。
 @MainActor
-private func paintFindings(_ recorder: JsonUILayoutRecorder, _ window: UIWindow, screen: NSDictionary? = nil) -> [String] {
+private func paintFindings(_ recorder: SduiLayoutRecorder, _ window: UIWindow, screen: NSDictionary? = nil) -> [String] {
     guard let pixels = settledPixels.pixels(of: window) else { return ["文字の色の検査: 窓を撮れない"] }
     let nodes = ContrastCheck.nodes(recorder)
     return ContrastCheck.check(nodes, pixels: pixels, scale: ScreenshotFile.scale, viewport: window.bounds)
@@ -465,7 +468,7 @@ private func paintFindings(_ recorder: JsonUILayoutRecorder, _ window: UIWindow,
 /// 押せる部品が状態バーの帯・ホームのバーの所に掛かっていないか（``SafeAreaCheck``。#1252。iOS だけ）。[screen] は描いた画面の JSON
 /// （nil なら見ない）。シート・パネルを開いた画面は見ない。OS のバーが上にある画面は上の縁を見ない。
 @MainActor
-private func safeAreaFindings(_ window: UIWindow, _ recorder: JsonUILayoutRecorder, _ screen: NSDictionary?) -> [String] {
+private func safeAreaFindings(_ window: UIWindow, _ recorder: SduiLayoutRecorder, _ screen: NSDictionary?) -> [String] {
     guard let screen, window.rootViewController?.presentedViewController == nil else { return [] }
     let safe = window.bounds.inset(by: window.safeAreaInsets)
     let types = Dictionary(recorder.frames.map { ($0.location, $0.type) }, uniquingKeysWith: { first, _ in first })
@@ -483,7 +486,7 @@ private func safeAreaFindings(_ window: UIWindow, _ recorder: JsonUILayoutRecord
 /// 状態バーの帯と画面の上端の段差（``BandCheck``）。[screen] は描いた画面の JSON（nil なら見ない）。OS のバーが上にある画面と、
 /// パネル・シートを開いた画面は見ない。
 @MainActor
-private func bandFindings(_ pixels: ScreenshotFile.Pixels, _ window: UIWindow, _ recorder: JsonUILayoutRecorder, _ screen: NSDictionary?) -> [String] {
+private func bandFindings(_ pixels: ScreenshotFile.Pixels, _ window: UIWindow, _ recorder: SduiLayoutRecorder, _ screen: NSDictionary?) -> [String] {
     guard let screen else { return [] }
     let top = window.safeAreaInsets.top
     if ScreenshotFile.barFrames(window).contains(where: { $0.minY <= top + 1 }) { return [] }
@@ -595,13 +598,13 @@ private let stackRoots: [String: String] = {
 func stackRoot(_ app: String) -> String { stackRoots[app] ?? "\(app)-home" }
 
 /// 見本の画面の、`navigate` の `presentation`（積む以外で開く画面だけ）。見本のアプリで開いたときと同じ見た目にする。
-private let presentations: [String: JsonUIPresentation] = [
+private let presentations: [String: SduiPresentation] = [
     "catalog-modal": .modal(), "catalog-pick": .modal(),
 ]
 
 /// スクロールの下の端のぼかし（iOS 26 からの scroll edge effect）を、撮るときだけ消す。下の端に重なった文字・部品の
 /// ぼかし方が run ごとに 2 通りになり、同じ画面でも比べが揺れる（#286。違う画素は画面の下の端の 60 pt ほどに集まり、
-/// 色の差は 1〜10 ほど）。ぼかしは OS が描くもので、JsonUI の描き方ではないので、見た目のテストからは外す。
+/// 色の差は 1〜10 ほど）。ぼかしは OS が描くもので、sdui-json-native の描き方ではないので、見た目のテストからは外す。
 private struct HiddenBottomScrollEdge: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
@@ -614,12 +617,12 @@ private struct HiddenBottomScrollEdge: ViewModifier {
 
 /// 見本のアプリと同じ形で描く（骨格があれば下のタブ、無ければ画面の履歴）。端末の流れのテスト（``DeviceFlowTests``）も使う。
 struct SampleRoot: View {
-    let app: JsonUIAppDocument?
+    let app: SduiAppDocument?
     /// 骨格が無いときの最初の画面。
     let stackRoot: String
-    let documents: [String: JsonUIDocument]
-    let theme: JsonUITheme
-    let fetcher: any JsonUIDataFetcher
+    let documents: [String: SduiDocument]
+    let theme: SduiTheme
+    let fetcher: any SduiDataFetcher
     let navigator: NavigatorHolder
     let issues: IssueLog
     let recorders: LayoutRecorders
@@ -627,27 +630,27 @@ struct SampleRoot: View {
     var body: some View {
         Group {
             if let app {
-                JsonUITabHost(app: app, canOpen: { [documents] in documents[$0] != nil }) { entry, navigator in
+                SduiTabHost(app: app, canOpen: { [documents] in documents[$0] != nil }) { entry, navigator in
                     screen(entry, navigator)
                 }
             } else {
-                JsonUINavigationHost(root: stackRoot, canOpen: { [documents] in documents[$0] != nil }) { entry, navigator in
+                SduiNavigationHost(root: stackRoot, canOpen: { [documents] in documents[$0] != nil }) { entry, navigator in
                     screen(entry, navigator)
                 }
             }
         }
-        .jsonUITheme(theme)
-        .jsonUIDataFetcher(fetcher)
-        .jsonUIIssueReporter { [issues] in issues.add("\($0)") }
+        .sduiTheme(theme)
+        .sduiDataFetcher(fetcher)
+        .sduiIssueReporter { [issues] in issues.add("\($0)") }
     }
 
     @ViewBuilder
-    private func screen(_ entry: JsonUINavigationStack.Entry, _ navigator: JsonUINavigator) -> some View {
+    private func screen(_ entry: SduiNavigationStack.Entry, _ navigator: SduiNavigator) -> some View {
         let _ = self.navigator.keep(navigator)
         if let document = documents[entry.route] {
             PublishedScreenBody(document: document, theme: theme, params: entry.params, now: SampleScreens.fixedNow)
                 .navigationBarTitleDisplayMode(.inline)
-                .jsonUILayoutRecording(recorders.recorder(for: entry.route))
+                .sduiLayoutRecording(recorders.recorder(for: entry.route))
         } else {
             let _ = issues.add("unknown route \(entry.route)")
             Text(entry.route)
@@ -658,22 +661,22 @@ struct SampleRoot: View {
 /// 画面ごとの配置の記録係（``LayoutCheck``。Android の `recorders` と同じ）。
 @MainActor
 final class LayoutRecorders {
-    private var recorders: [String: JsonUILayoutRecorder] = [:]
+    private var recorders: [String: SduiLayoutRecorder] = [:]
 
-    func recorder(for screen: String) -> JsonUILayoutRecorder {
+    func recorder(for screen: String) -> SduiLayoutRecorder {
         if let recorder = recorders[screen] { return recorder }
-        let recorder = JsonUILayoutRecorder()
+        let recorder = SduiLayoutRecorder()
         recorders[screen] = recorder
         return recorder
     }
 }
 
-/// 最初に描いた画面の ``JsonUINavigator``（そこから撮る画面を開く）。
+/// 最初に描いた画面の ``SduiNavigator``（そこから撮る画面を開く）。
 @MainActor
 final class NavigatorHolder {
-    private(set) var value: JsonUINavigator?
+    private(set) var value: SduiNavigator?
 
-    func keep(_ navigator: JsonUINavigator) {
+    func keep(_ navigator: SduiNavigator) {
         if value == nil { value = navigator }
     }
 }

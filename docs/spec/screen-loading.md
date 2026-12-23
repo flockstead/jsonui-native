@@ -1,7 +1,7 @@
 # 画面の取得（キャッシュ・フォールバック）
 
 サーバから画面のドキュメント（JSON）を取得して出すまでの決まり。どの順にキャッシュを読み、いつ取得し、失敗したら何を出すかを、
-純粋な状態 `JsonUIScreenLoadState`（Swift・Kotlin のコア）が決める。取得とキャッシュの読み書きはアプリが渡す実装で行う
+純粋な状態 `SduiScreenLoadState`（Swift・Kotlin のコア）が決める。取得とキャッシュの読み書きはアプリが渡す実装で行う
 （ライブラリは HTTP を叩かない）。表は `schema/samples/screen/load.json`。
 
 ## 1. 設定
@@ -9,7 +9,7 @@
 | 設定 | 意味 |
 | --- | --- |
 | `maxAge` | キャッシュを新しいとみなす秒数。`nil` / `null` なら、キャッシュを出しても必ず取得し直す（stale-while-revalidate） |
-| `fallback` | 取得に失敗し、キャッシュも無いときに出すドキュメント（アプリに同梱したもの）。無ければ `failed` になる |
+| `fallback` | 取得に失敗し、キャッシュも無いときに出す画面の JSON（`JsonValue`。アプリに同梱したもの）。無ければ `failed` になる |
 
 ## 2. 状態
 
@@ -38,16 +38,16 @@
 
 表示されていない（`stop` の後）ときに取得が要るとわかったら（キャッシュが後から届いた・`refresh`）、すぐには取得せず、次の `start` で取得する。
 
-## 4. 読み込み役（`JsonUIScreenLoader`）
+## 4. 読み込み役（`SduiScreenLoader`）
 
 状態の指示どおりにキャッシュを読み書きし、取得を始める・取り消す配管。Swift は `@MainActor` のクラスで、今の状態を `snapshot`、変わるたびの値を `snapshots()` で出す。
-Kotlin は渡した `CoroutineScope`（メインスレッドなど 1 本のスレッドで動くもの。`Dispatchers.Main.immediate` のようにその場で走るものでもよい）の中で動き、`snapshot`（`StateFlow`）で出す。どちらも、出すドキュメントはパースしたもの（`JsonUIDocument`）。
+Kotlin は渡した `CoroutineScope`（メインスレッドなど 1 本のスレッドで動くもの。`Dispatchers.Main.immediate` のようにその場で走るものでもよい）の中で動き、`snapshot`（`StateFlow`）で出す。どちらも、出すドキュメントはパースしたもの（`SduiDocument`）。
 
 | 渡すもの | 意味 |
 | --- | --- |
 | `request` | Fetcher に渡すリクエストで、キャッシュの鍵 |
-| `fetcher` | ドキュメントを取得する（`JsonUIDataFetcher` の `fetch` だけを使い、購読しない） |
-| `cache` | `JsonUIScreenCache`（`read` は `{document, storedAt}` か無し、`write` は取得したドキュメントを書く）。無ければ読まず・書かない。メモリだけの `JsonUIMemoryScreenCache` を同梱する |
+| `fetcher` | ドキュメントを取得する（`SduiDataFetcher` の `fetch` だけを使い、購読しない） |
+| `cache` | `SduiScreenCache`（`read` は `{document, storedAt}` か無し、`write` は取得したドキュメントを書く）。無ければ読まず・書かない。メモリだけの `SduiMemoryScreenCache` を同梱する |
 | `maxAge`・`fallback` | 1 節のとおり |
 | `now` | キャッシュの経過（`age` = 今 − `storedAt`、秒）を測る時計 |
 
@@ -56,18 +56,18 @@ Kotlin は渡した `CoroutineScope`（メインスレッドなど 1 本のス�
 出すもの（`Snapshot`）は 2 節の `phase`・`source`・`document`（パースしたもの）・`error`・`refreshing` と、`documentRevision`（出すドキュメントが差し替わるたびに 1 増える番号。0 は出していない。ビューを作り直すかの判定に使う）。
 
 - キャッシュ・取得の結果・フォールバックはパースしてから状態に渡す。パースできない（ルートがオブジェクトでない・`body` が読めない）ものは `screenLoadFailed` を報告する。キャッシュなら無しとして取得し、取得の結果なら `message` が `invalid document` の失敗にし（キャッシュに書かない）、フォールバックなら作った時点で無いものとする。
-- 取得の失敗が `JsonUIError` ならそのまま `error` にし、報告しない。それ以外は `message` を固定の `request failed` にし、中身を `screenLoadFailed` で報告する（データソースと同じ）。
+- 取得の失敗が `SduiError` ならそのまま `error` にし、報告しない。それ以外は `message` を固定の `request failed` にし、中身を `screenLoadFailed` で報告する（データソースと同じ）。
 - キャッシュの読み書きで投げたら `screenLoadFailed` を報告する。読めなければ無しとして続ける。
 - 書き込みは、画面が消えても取り消さない（Kotlin では、スコープが取り消された直後でも始める）。1 つの読み込み役は、前の書き込みが終わってから次の書き込みを呼ぶ（指示の順に 1 つずつ。遅れて終わった古い取得の結果で新しいものを上書きしない。Lean の模型 `formal/screen` は、`writeCache` が出るのはいつも一番新しく始めた取得の成功からだけであることを証明する）。別の画面の読み込み役が同じリクエストを同時に書くことはあるので、その間の順はキャッシュの実装が守る。`write` が戻らないと、その読み込み役の後の書き込みは呼ばれない（キャッシュの実装は必ず戻る）。キャッシュの読み込みは `stop` で取り消し、後から届いた結果は使わない。
 
 報告の場所は、取得が `screen`、キャッシュが `screen.cache`、フォールバックが `screen.fallback`。
 
-## 5. 入口のビュー（`JsonUIScreenView`）
+## 5. 入口のビュー（`SduiScreenView`）
 
 SwiftUI・Compose に、リクエストを渡すと読み込み役に従って描くビューを置く。
 
-- fetcher と報告先は、データソースと同じアプリの設定（SwiftUI の環境・Compose の `JsonUIConfiguration`）から、取得のたびに引く。
-- 出すドキュメントがあれば `JsonUIView` で描く。`documentRevision` が変わったら作り直す（`state` は初めから）。
+- fetcher と報告先は、データソースと同じアプリの設定（SwiftUI の環境・Compose の `SduiConfiguration`）から、取得のたびに引く。
+- 出すドキュメントがあれば `SduiView` で描く。`documentRevision` が変わったら作り直す（`state` は初めから）。
 - 出すものが無ければ、アプリのプレースホルダ（`async` と同じもの）に `loading`（`idle`・`loading`）か `error`（`failed`）と、取得し直す `retry`（`refresh`）を渡す。プレースホルダが無ければ、`loading` は既定の読み込み中の表示、`error` は何も描かない。
 - リクエストか部品の束が変わったら、読み込み役を作り直す（文字列は合成の違いも区別し、束は中身で比べる）。
 - 表示されたら `start`、表示から外れたら `stop`。

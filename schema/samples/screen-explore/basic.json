@@ -8414,6 +8414,538 @@
         "truncatedBy": [],
         "notExplored": []
       }
+    },
+    {
+      "name": "ノードの data は取得しないので、子孫からは読み込む前の値に見える（読んでも undefinedRead にしない。#1754）。それで出し分けるボタンは neverOperable にしない。宣言したノード自身と兄弟からは見えないので、読めば undefinedRead",
+      "screen": {
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "column",
+              "props": {
+                "id": "${data.n.value.own}"
+              },
+              "data": {
+                "n": {
+                  "request": {
+                    "endpoint": "n"
+                  }
+                }
+              },
+              "children": [
+                {
+                  "type": "async",
+                  "source": "n",
+                  "content": {
+                    "type": "text",
+                    "id": "name",
+                    "props": {
+                      "text": "${data.n.value.name}"
+                    }
+                  }
+                },
+                {
+                  "type": "button",
+                  "id": "buy",
+                  "props": {
+                    "title": "buy"
+                  },
+                  "onTap": [
+                    {
+                      "type": "setState",
+                      "path": "name",
+                      "value": "${data.n.value.name}"
+                    }
+                  ],
+                  "visible": "${data.n.status == 'success'}"
+                },
+                {
+                  "type": "button",
+                  "id": "again",
+                  "props": {
+                    "title": "again"
+                  },
+                  "onTap": [
+                    {
+                      "type": "call",
+                      "name": "copy"
+                    }
+                  ]
+                },
+                {
+                  "type": "@component/label",
+                  "id": "label"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "sibling",
+              "props": {
+                "text": "${data.n.value.name}"
+              }
+            }
+          ]
+        },
+        "actions": {
+          "copy": [
+            {
+              "type": "setState",
+              "path": "copied",
+              "value": "${data.n.error.message}"
+            }
+          ]
+        },
+        "components": {
+          "label": {
+            "body": {
+              "type": "text",
+              "id": "inner",
+              "props": {
+                "text": "${data.n.value.title}"
+              }
+            }
+          }
+        },
+        "state": {
+          "name": null,
+          "copied": null
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "kind": "undefinedRead",
+            "code": "data.n",
+            "location": "body.children.0.props.id",
+            "steps": [],
+            "test": {
+              "name": "data.n を読む（body.children.0.props.id）のは確かめない。直した後の表示を expect に足す",
+              "steps": [
+                {
+                  "expect": {
+                    "state": {
+                      "name": null,
+                      "copied": null
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "undefinedRead",
+            "code": "data.n",
+            "location": "body.children.1.props.text",
+            "steps": [],
+            "test": {
+              "name": "data.n を読む（body.children.1.props.text）のは確かめない。直した後の表示を expect に足す",
+              "steps": [
+                {
+                  "expect": {
+                    "state": {
+                      "name": null,
+                      "copied": null
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "states": 1,
+        "truncated": false,
+        "truncatedBy": [],
+        "notExplored": [],
+        "returns": []
+      }
+    },
+    {
+      "name": "ノードの data は同じ名前の画面の data を隠す。中は画面に届いた値を読まない（initial の値は見える）",
+      "screen": {
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "column",
+              "data": {
+                "d": {
+                  "request": {
+                    "endpoint": "n"
+                  },
+                  "initial": {
+                    "a": 1
+                  }
+                }
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "id": "in",
+                  "props": {
+                    "text": "${data.d.value.a}"
+                  }
+                },
+                {
+                  "type": "text",
+                  "id": "inMissing",
+                  "props": {
+                    "text": "${data.d.value.b}"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "out",
+              "props": {
+                "text": "${data.d.value.b}"
+              }
+            },
+            {
+              "type": "text",
+              "id": "outMissing",
+              "props": {
+                "text": "${data.d.value.a}"
+              }
+            }
+          ]
+        },
+        "data": {
+          "d": {
+            "request": {
+              "endpoint": "d"
+            }
+          }
+        }
+      },
+      "responses": {
+        "d": [
+          {
+            "b": 1
+          }
+        ]
+      },
+      "expect": {
+        "findings": [
+          {
+            "kind": "undefinedRead",
+            "code": "data.d.value.b",
+            "location": "body.children.0.children.1.props.text",
+            "steps": [],
+            "test": {
+              "name": "data.d.value.b を読む（body.children.0.children.1.props.text）のは確かめない。直した後の表示を expect に足す",
+              "steps": [
+                {
+                  "expect": {
+                    "state": {}
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "undefinedRead",
+            "code": "data.d.value.a",
+            "location": "body.children.2.props.text",
+            "steps": [
+              {
+                "node": null,
+                "location": "data.d",
+                "event": "data",
+                "outcomes": [],
+                "value": {
+                  "status": "success",
+                  "value": {
+                    "b": 1
+                  },
+                  "error": null
+                }
+              }
+            ],
+            "test": {
+              "name": "data.d.value.a を読む（body.children.2.props.text）のは確かめない。直した後の表示を expect に足す",
+              "steps": [
+                {
+                  "data": {
+                    "d": {
+                      "status": "success",
+                      "value": {
+                        "b": 1
+                      },
+                      "error": null
+                    }
+                  }
+                },
+                {
+                  "expect": {
+                    "state": {}
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "states": 6,
+        "truncated": false,
+        "truncatedBy": [],
+        "notExplored": [],
+        "returns": []
+      }
+    },
+    {
+      "name": "出し分けている兄弟の visible からは、親に書いた data が読み込む前の値に見える（0 番目は出ないので visibleOverlap にしない）",
+      "screen": {
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "column",
+              "data": {
+                "n": {
+                  "request": {
+                    "endpoint": "n"
+                  }
+                }
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "id": "a",
+                  "props": {
+                    "text": "A"
+                  },
+                  "visible": "${(state.t == 'a' || state.t == 'c') && data.n.status != 'idle'}"
+                },
+                {
+                  "type": "text",
+                  "id": "b",
+                  "props": {
+                    "text": "B"
+                  },
+                  "visible": "${state.t == 'a' && data.n.status != 'success'}"
+                },
+                {
+                  "type": "text",
+                  "id": "c",
+                  "props": {
+                    "text": "C"
+                  },
+                  "visible": "${state.t == 'b' && data.n.status != 'success'}"
+                }
+              ]
+            },
+            {
+              "type": "button",
+              "id": "toa",
+              "props": {
+                "title": "toa"
+              },
+              "onTap": [
+                {
+                  "type": "setState",
+                  "path": "t",
+                  "value": "a"
+                }
+              ]
+            },
+            {
+              "type": "button",
+              "id": "tob",
+              "props": {
+                "title": "tob"
+              },
+              "onTap": [
+                {
+                  "type": "setState",
+                  "path": "t",
+                  "value": "b"
+                }
+              ]
+            },
+            {
+              "type": "button",
+              "id": "toc",
+              "props": {
+                "title": "toc"
+              },
+              "onTap": [
+                {
+                  "type": "setState",
+                  "path": "t",
+                  "value": "c"
+                }
+              ]
+            }
+          ]
+        },
+        "state": {
+          "t": "a"
+        }
+      },
+      "expect": {
+        "findings": [],
+        "states": 3,
+        "truncated": false,
+        "truncatedBy": [],
+        "notExplored": [],
+        "returns": []
+      }
+    },
+    {
+      "name": "given.data で値を渡したノードの data はその値で決まるので、それで押せないボタンは neverOperable にする",
+      "screen": {
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "column",
+              "data": {
+                "n": {
+                  "request": {
+                    "endpoint": "n"
+                  }
+                }
+              },
+              "children": [
+                {
+                  "type": "button",
+                  "id": "buy",
+                  "props": {
+                    "title": "buy"
+                  },
+                  "onTap": [
+                    {
+                      "type": "setState",
+                      "path": "done",
+                      "value": true
+                    }
+                  ],
+                  "visible": "${data.n.status == 'error'}"
+                }
+              ]
+            }
+          ]
+        },
+        "state": {
+          "done": false
+        }
+      },
+      "given": {
+        "data": {
+          "n": {
+            "status": "success",
+            "value": {
+              "a": 1
+            },
+            "error": null
+          }
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "kind": "neverOperable",
+            "code": "buy",
+            "location": "body.children.0.children.0",
+            "steps": [],
+            "test": null
+          }
+        ],
+        "states": 1,
+        "truncated": false,
+        "truncatedBy": [],
+        "notExplored": [],
+        "returns": []
+      }
+    },
+    {
+      "name": "画面の data に無いノードの data の名前に given.data で値を渡せば、その値で描く",
+      "screen": {
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "column",
+              "data": {
+                "n": {
+                  "request": {
+                    "endpoint": "n"
+                  }
+                }
+              },
+              "children": [
+                {
+                  "type": "async",
+                  "source": "n",
+                  "loading": {
+                    "type": "text",
+                    "id": "l",
+                    "props": {
+                      "text": "${state.nokey}"
+                    }
+                  },
+                  "content": {
+                    "type": "text",
+                    "id": "c",
+                    "props": {
+                      "text": "${data.n.value.b}"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "given": {
+        "data": {
+          "n": {
+            "status": "success",
+            "value": {
+              "a": 1
+            },
+            "error": null
+          }
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "kind": "undefinedRead",
+            "code": "data.n.value.b",
+            "location": "body.children.0.children.0.content.props.text",
+            "steps": [],
+            "test": {
+              "name": "data.n.value.b を読む（body.children.0.children.0.content.props.text）のは確かめない。直した後の表示を expect に足す",
+              "given": {
+                "data": {
+                  "n": {
+                    "status": "success",
+                    "value": {
+                      "a": 1
+                    },
+                    "error": null
+                  }
+                }
+              },
+              "steps": [
+                {
+                  "expect": {
+                    "state": {}
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "states": 1,
+        "truncated": false,
+        "truncatedBy": [],
+        "notExplored": [],
+        "returns": []
+      }
     }
   ]
 }

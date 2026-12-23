@@ -1,5 +1,5 @@
 {
-  "description": "締め切りのイベント（expiresAt と onExpire。JsonUIExpiry。仕様 1.1 節「締め切りのイベント」）。decide は 1 つのノードで判定を順に呼んだときに走るか。steps の各段で、expiresAt（評価した値）と now（式から見える env.now）を渡し、fires（onExpire を今走らせるか）と issues（その段で報告する数）と fired（返った Mark の走った締め切り。null はまだ走っていない）を比べる。前の段が返した Mark を次の段に渡し、最初の段は null。読めない expiresAt は、前の段と値が違うときだけ報告する。時刻はエポックからのミリ秒（1700000000000 は 2023-11-14T22:13:20Z）。watches は、ノードの JSON（components があれば、それを部品に持つ画面）をパースしたノードが締め切りのイベントを持つか（JsonUIExpiry.watches。持つノードは env.now を読むとみなす）。",
+  "description": "締め切りのイベント（expiresAt と onExpire。SduiExpiry。仕様 1.1 節「締め切りのイベント」）。decide は 1 つのノードで判定を順に呼んだときに走るか。steps の各段で、expiresAt（評価した値）と now（式から見える env.now）を渡し、fires（onExpire を今走らせるか）と issues（その段で報告する数）と fired（返った Mark の走った締め切り。null はまだ走っていない）を比べる。前の段が返した Mark を次の段に渡し、最初の段は null。読めない expiresAt は、前の段と値が違うときだけ報告する。時刻はエポックからのミリ秒（1700000000000 は 2023-11-14T22:13:20Z）。watches は、ノードの JSON（components があれば、それを部品に持つ画面）をパースしたノードが締め切りのイベントを持つか（SduiExpiry.watches。持つノードは env.now を読むとみなす）。",
   "decide": [
     {
       "name": "one millisecond before the deadline does not fire",

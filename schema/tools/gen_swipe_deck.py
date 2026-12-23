@@ -1,4 +1,4 @@
-"""swipeCards の、指の動きから決めること（JsonUISwipeDeck）のテスト表を作る。
+"""swipeCards の、指の動きから決めること（SduiSwipeDeck）のテスト表を作る。
 
 期待値は仕様（docs/spec/schema-v1.md の 14.4 節）の式から決める。式の順（割ってから掛ける）は仕様と両実装で同じ。
 
@@ -188,7 +188,7 @@ for direction, width in [("right", 300), ("left", 300), ("right", 0), ("left", -
 with open(sys.argv[1], "w", encoding="utf-8") as f:
     json.dump({
         "description": (
-            "swipeCards（仕様 14.4 節）の JsonUISwipeDeck。top は bind の値と項目の数からいちばん上のカードの番号（reported は invalidProp の報告）。current は描くときの番号（pending は払い終えて書いた番号、null は無し）。"
+            "swipeCards（仕様 14.4 節）の SduiSwipeDeck。top は bind の値と項目の数からいちばん上のカードの番号（reported は invalidProp の報告）。current は描くときの番号（pending は払い終えて書いた番号、null は無し）。"
             "decide は指を離したときの横の動き・速さ・幅・割合から払った向き（null は戻す）。shape は横の動きからの進み具合・傾き（度）・"
             "左右に重ねる絵の不透明度。stack は上から depth 枚下のカードの縮め方とずらし。exit は飛ばす先。"
             "数の \"Infinity\"・\"NaN\" は文字列で書く（数に戻して渡す）。数は 1e-9 までの差を同じとみなす"

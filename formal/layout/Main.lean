@@ -1,15 +1,15 @@
 /-
   差分テストの表を作る実行ファイル。
-  使い方: jsonui-layout-model <件数> <乱数の種>
+  使い方: sdui-layout-model <件数> <乱数の種>
   でたらめな子の大きさ・行の幅・間隔を作り、模型（Flow.lean）で置き方を決めて JSON で出す。
   長さは 1/4 pt を 1 とする整数のまま出す（pt への直しと整形は difftest/table.py）。
   高さは 0.5 pt の倍数にして、真ん中揃えのずれ（差の半分）も 1/4 pt の倍数になるようにする。
   幅は「ちょうど入る・ゆらぎ 0.5 pt でぎりぎり入る・入らない」が出やすいように、少ない値から選ぶ。
 -/
 import Lean.Data.Json
-import JsonUILayoutModel
+import SduiLayoutModel
 
-open Lean JsonUILayoutModel
+open Lean SduiLayoutModel
 
 abbrev Gen := StateM UInt64
 
@@ -316,7 +316,7 @@ def main (args : List String) : IO UInt32 := do
   if args == ["sizing"] then
     IO.println (Json.compress (Json.mkObj [("cases", .arr sizingTable)]))
     return 0
-  let [countText, seedText] := args | IO.eprintln "usage: jsonui-layout-model <count> <seed> | sizing | keep <count> <seed>"; return 2
+  let [countText, seedText] := args | IO.eprintln "usage: sdui-layout-model <count> <seed> | sizing | keep <count> <seed>"; return 2
   let gen : Gen (Array Json) := do
     let mut cases := #[]
     for _ in [0:countText.toNat!] do cases := cases.push (← genCase)

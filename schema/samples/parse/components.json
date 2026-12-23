@@ -1,5 +1,5 @@
 {
-  "description": "画面の components の部品の展開（仕様 1.6 節）。読み飛ばしたノードは outline の添字に数えない。outline は JsonUIDocument.outline() の行（outlineLines は行の数だけを比べる）、issues は code@location の集合（順序は問わない）、locals は at の場所（outline の場所）のノードの componentArgs を scope で評価した args",
+  "description": "画面の components の部品の展開（仕様 1.6 節）。読み飛ばしたノードは outline の添字に数えない。outline は SduiDocument.outline() の行（outlineLines は行の数だけを比べる）、issues は code@location の集合（順序は問わない）、locals は at の場所（outline の場所）のノードの componentArgs を scope で評価した args",
   "cases": [
     {
       "name": "部品を使う所に展開する。中のイベントも読む。id は使う側に無ければ部品のもの",

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { componentView, componentViewArgs, realDocs, viewDocs, writeBackComponent } from "../src/component-edit.ts";
+import { componentView, componentViewArgs, firstUseArgs, realDocs, viewDocs, viewedComponent, writeBackComponent } from "../src/component-edit.ts";
 import type { Json, JsonObject } from "../src/json.ts";
 import type { Docs } from "../src/workspace.ts";
 
@@ -95,4 +95,21 @@ test("表: 直している画面だけを写しにし、戻すと本物になる
   assert.equal(realDocs(real, view, editing), real);
   // 部品が消えていれば、本物の表のまま。
   assert.equal(realDocs(real, view, { screen: "menu", name: "nope" }), real);
+});
+
+test("写しの見本: 使っている所の値を既定値に重ね、式の値は呼び名の目印にする。宣言に無い引数は入れない", () => {
+  const args = (sample: JsonObject) => componentViewArgs(componentView(screen(), "row", sample));
+  assert.deepEqual(args({ title: "抹茶ラテ🍵", other: 1 }), { title: "抹茶ラテ🍵" });
+  assert.deepEqual(args({ title: "${data.item.value.title}" }), { title: "‹見出し›" });
+  assert.deepEqual(args({}), { title: "無題 ☕" });
+  assert.equal(viewedComponent(componentView(screen(), "row")), "row");
+  assert.equal(viewedComponent(screen()), null);
+});
+
+test("初めに使う所の引数: 開いた画面を先に見て、無ければほかの画面、どこにも無ければ空", () => {
+  const use = (title: string): JsonObject => ({ body: { type: "column", children: [{ type: "@component/row", args: { title } }] } });
+  const docs: Docs = new Map<string, Json | null>([["a", use("あ")], ["b", use("い")], ["c", { body: t("c") }], ["d", null]]);
+  assert.deepEqual(firstUseArgs("row", "b", docs), { title: "い" });
+  assert.deepEqual(firstUseArgs("row", "c", docs), { title: "あ" });
+  assert.deepEqual(firstUseArgs("nope", "a", docs), {});
 });

@@ -5,7 +5,7 @@
 //
 // D1 は配信用の Worker の GET /v1/export で読む（Cloudflare の鍵は使わない）。送るのは GitHub Actions の OIDC トークンで、
 // ジョブに `permissions: id-token: write` が要る（環境変数 ACTIONS_ID_TOKEN_REQUEST_URL・ACTIONS_ID_TOKEN_REQUEST_TOKEN を GitHub が入れる）。
-// 環境変数 JSONUI_EXPORT_URL に、Worker の `https://…/v1/export` を入れる。トークンは出力に出さない。
+// 環境変数 SDUI_EXPORT_URL に、Worker の `https://…/v1/export` を入れる。トークンは出力に出さない。
 // 書き出す先の、書き出しが持つファイル（screens/・apps/ の下、theme.*.json・index.json・board.json）のうち、今の D1 に無いものは消す
 // （消した画面がブランチに残らないように）。それ以外のファイル（README など）には触らない。
 
@@ -15,7 +15,7 @@ import { EXPORT_AUDIENCE } from "../src/export-api.ts";
 import { EXPORT_BODIES_PER_REQUEST, exportFiles, isExportDump, referencedHashes, type ExportDump } from "../src/export.ts";
 
 const out = process.argv[2];
-const exportUrl = process.env.JSONUI_EXPORT_URL ?? "";
+const exportUrl = process.env.SDUI_EXPORT_URL ?? "";
 const requestUrl = process.env.ACTIONS_ID_TOKEN_REQUEST_URL ?? "";
 const requestToken = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN ?? "";
 if (out === undefined || out === "") {
@@ -23,7 +23,7 @@ if (out === undefined || out === "") {
   process.exit(1);
 }
 if (!exportUrl.startsWith("https://") || requestUrl === "" || requestToken === "") {
-  console.error("JSONUI_EXPORT_URL（https）と、GitHub Actions の OIDC（ジョブに permissions: id-token: write）が要る");
+  console.error("SDUI_EXPORT_URL（https）と、GitHub Actions の OIDC（ジョブに permissions: id-token: write）が要る");
   process.exit(1);
 }
 

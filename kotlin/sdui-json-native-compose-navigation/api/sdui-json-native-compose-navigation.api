@@ -1,0 +1,32 @@
+public final class io/github/flockstead/sdui/compose/navigation/SduiNavigationHostKt {
+	public static final fun SduiNavigationHost (Ljava/lang/String;Landroidx/compose/ui/Modifier;Lio/github/flockstead/sdui/core/JsonValue;Lkotlin/jvm/functions/Function1;Lio/github/flockstead/sdui/core/document/SduiDeepLinks;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function6;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class io/github/flockstead/sdui/compose/navigation/SduiNavigationIcon : java/lang/Enum {
+	public static final field BACK Lio/github/flockstead/sdui/compose/navigation/SduiNavigationIcon;
+	public static final field CLOSE Lio/github/flockstead/sdui/compose/navigation/SduiNavigationIcon;
+	public static final field NONE Lio/github/flockstead/sdui/compose/navigation/SduiNavigationIcon;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/flockstead/sdui/compose/navigation/SduiNavigationIcon;
+	public static fun values ()[Lio/github/flockstead/sdui/compose/navigation/SduiNavigationIcon;
+}
+
+public final class io/github/flockstead/sdui/compose/navigation/SduiNavigator {
+	public static final field $stable I
+	public final fun back ()Z
+	public final fun back (Lio/github/flockstead/sdui/core/JsonValue;)Z
+	public final fun close (J)Z
+	public final fun dismiss ()Z
+	public final fun getStack ()Lio/github/flockstead/sdui/core/document/SduiNavigationStack;
+	public final fun navigate (Ljava/lang/String;Lio/github/flockstead/sdui/core/JsonValue;Lio/github/flockstead/sdui/core/document/SduiPresentation;)Z
+	public static synthetic fun navigate$default (Lio/github/flockstead/sdui/compose/navigation/SduiNavigator;Ljava/lang/String;Lio/github/flockstead/sdui/core/JsonValue;Lio/github/flockstead/sdui/core/document/SduiPresentation;ILjava/lang/Object;)Z
+}
+
+public final class io/github/flockstead/sdui/compose/navigation/SduiTabHostKt {
+	public static final fun SduiTabHost (Lio/github/flockstead/sdui/core/document/SduiAppDocument;Landroidx/compose/ui/Modifier;Lio/github/flockstead/sdui/core/JsonValue;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function6;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class io/github/flockstead/sdui/compose/navigation/SduiTopAppBarKt {
+	public static final fun SduiTopAppBar-WMdw5o4 (Lio/github/flockstead/sdui/compose/SduiNavigationBarState;Landroidx/compose/ui/Modifier;Lio/github/flockstead/sdui/compose/navigation/SduiNavigationIcon;Lkotlin/jvm/functions/Function0;Ljava/lang/String;JJLandroidx/compose/runtime/Composer;II)V
+}
+

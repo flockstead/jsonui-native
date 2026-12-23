@@ -1,11 +1,11 @@
 import AVFoundation
 import AVKit
-import JsonUI
+import SduiNative
 import SwiftUI
 import UIKit
 import XCTest
 
-/// `pager` の中の自動再生の `video`（仕様 13 節・14.3 節、#1628）。同梱のプロバイダ（`JsonUIAVPlayerVideo`）で、めくった先の動画を
+/// `pager` の中の自動再生の `video`（仕様 13 節・14.3 節、#1628）。同梱のプロバイダ（`SduiAVPlayerVideo`）で、めくった先の動画を
 /// 本当に再生するかを `AVPlayer` で確かめる。ライブラリの判定（どれを再生するか）が正しくても、プロバイダが受け取った新しい
 /// `shouldPlay` を読まずに 1 つ前の値で動くと、めくりの後に描き直しが続かない画面（店の商品の写真）では再生しない。
 extension DeviceFlowTests {
@@ -28,10 +28,10 @@ extension DeviceFlowTests {
         ]}]}}
         """#
         // 自前の窓の UIHostingController には場面が scenePhase を渡さないので、前面にいることにする（アプリの中の画面と同じ）。
-        let root = JsonUIView(document: try JsonUIDocument.parse(json))
+        let root = SduiView(document: try SduiDocument.parse(json))
             .environment(\.scenePhase, .active)
-            .jsonUIVideoProvider { state in
-                AnyView(JsonUIAVPlayerVideo(state: state) { _ in clip.asset() })
+            .sduiVideoProvider { state in
+                AnyView(SduiAVPlayerVideo(state: state) { _ in clip.asset() })
             }
         guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else {
             throw XCTSkip("窓の場面が無い（テストはアプリの中で回す）")
@@ -116,7 +116,7 @@ private final class InMemoryClip: NSObject, AVAssetResourceLoaderDelegate, @unch
 
     /// 委譲は弱く持たれるので、このクリップを生かしておく間だけ読める。
     func asset() -> AVURLAsset {
-        let asset = AVURLAsset(url: URL(string: "jsonui-test-clip://clip/clip.mp4")!)
+        let asset = AVURLAsset(url: URL(string: "sdui-test-clip://clip/clip.mp4")!)
         asset.resourceLoader.setDelegate(self, queue: queue)
         return asset
     }

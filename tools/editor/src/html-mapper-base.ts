@@ -1,7 +1,7 @@
 // HTML の取り込み（html-import.ts）の Mapper の土台：集める知らせ・後から足す手直し・URL の解決・取り込みの途中の状態。
 // 箱を写す本体（root・node・container など）は html-import.ts の Mapper が、この土台を継いで持つ。React にも DOM にも触れない。
 
-import type { FigmaNode, FigmaPaint } from "../../figma-plugin/src/figma-tree.ts";
+import type { FigmaNode, FigmaPaint } from "./layout-tree.ts";
 import type { JsonObject } from "./json.ts";
 import { clipsText, corners, paints, radius } from "./html-style.ts";
 import { absoluteUrl, isRelativeUrl } from "./html-geometry.ts";

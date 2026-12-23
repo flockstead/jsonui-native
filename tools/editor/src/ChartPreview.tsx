@@ -3,7 +3,7 @@
 import { useId, type CSSProperties, type ReactElement } from "react";
 import { isObject, type Json } from "./json.ts";
 import { chartAxis, chartSmooth } from "./chart-layout.ts";
-import { color } from "./preview-style.ts";
+import { color, type PartAttributes } from "./preview-style.ts";
 
 const PALETTE = ["#4E79A7", "#F28E2B", "#E15759", "#76B7B2", "#59A14F", "#EDC948", "#B07AA1", "#FF9DA7"];
 const MAX_ITEMS = 200;
@@ -50,7 +50,7 @@ function tickText(value: number, digits: number, prefix: string, suffix: string)
  * グラフ（`chart`）。幅は親いっぱい（`grow` と `style`）、高さは書かなければ 200。項目の名前と値は `label`・`series` の `value` の
  * パスで引く。`items` が見本の配列でなければ（取得したデータなど）、枠だけを描く。
  */
-export function ChartView({ props: p, style, grow }: { props: Record<string, Json | undefined>; style: CSSProperties; grow: CSSProperties }): ReactElement {
+export function ChartView({ props: p, style, grow, ...rest }: { props: Record<string, Json | undefined>; style: CSSProperties; grow: CSSProperties } & PartAttributes): ReactElement {
   const variant: Variant = p.variant === "line" || p.variant === "area" || p.variant === "pie" || p.variant === "donut" ? p.variant : "bar";
   const items = (Array.isArray(p.items) ? p.items : []).slice(0, MAX_ITEMS).filter(isObject);
   const labelPath = typeof p.label === "string" && p.label !== "" ? p.label : undefined;
@@ -77,7 +77,7 @@ export function ChartView({ props: p, style, grow }: { props: Record<string, Jso
   const height = p.height === undefined && p.aspectRatio === undefined ? DEFAULT_HEIGHT : undefined;
   const frame: CSSProperties = { ...grow, height, ...style, display: "flex", flexDirection: "column", gap: 8, flexShrink: 0, fontSize: 11, color: AXIS_TEXT, minHeight: 0 };
   return (
-    <div style={frame}>
+    <div {...rest} style={frame}>
       <div style={{ flex: 1, minHeight: 0, display: "flex" }}>{circular ? <Pie values={series[0]?.values ?? []} donut={variant === "donut"} /> : <Cartesian variant={variant} labels={labels} series={series} props={p} />}</div>
       {showLegend && legend.length > 0 && (
         <div style={{ display: "flex", flexWrap: "wrap", columnGap: 12, rowGap: 4, fontSize: 12 }}>

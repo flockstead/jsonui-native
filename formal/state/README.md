@@ -1,13 +1,13 @@
 # setState の書き込みの模型（Lean 4）
 
 仕様 7 節（正規等価なキー）と 9 節（`setState` と、書いた後の `state` の上限）のうち、パスへの書き込みと上限の判定を
-Lean 4 で書き直したもの。実装は `JsonValue.setting`・`JsonUIStateLimits`・`JsonUIActionRunner` の `setState`（Kotlin も同じ名前）。
+Lean 4 で書き直したもの。実装は `JsonValue.setting`・`SduiStateLimits`・`SduiActionRunner` の `setState`（Kotlin も同じ名前）。
 `${}` の評価は扱わず、書く値は決まったものとする（表を作るときだけ、`"${state.x}"` を書く直前の値の写しとして扱う）。
 
 | ファイル | 中身 |
 | --- | --- |
-| `JsonUIStateModel/Write.lean` | 模型。値 `V`、書き込み `set`、完全一致の読み出し `get`、書き込みと同じ引き方の `getC`、大きさ `size`、上限の判定 `write` |
-| `JsonUIStateModel/Proofs.lean` | 証明した性質（下の表） |
+| `SduiStateModel/Write.lean` | 模型。値 `V`、書き込み `set`、完全一致の読み出し `get`、書き込みと同じ引き方の `getC`、大きさ `size`、上限の判定 `write` |
+| `SduiStateModel/Proofs.lean` | 証明した性質（下の表） |
 | `Main.lean` | 差分テストの表を作る実行ファイル |
 | `difftest/` | `run.sh <件数> <種> <出力>` で `schema/samples/actions/setstate-model-random.json` を作り直す |
 

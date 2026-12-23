@@ -1,11 +1,11 @@
 import CoreGraphics
 import Foundation
-import JsonUI
-import JsonUICore
+import SduiNative
+import SduiNativeCore
 
 /// 文字が地に溶けていないかの検査（#1107。Android の `ContrastCheck` と同じ判定）。期待画像と比べずに、描いた絵の上で規則として見る。
 ///
-/// 文字のノードごとに、JSON に書いた文字の色（``JsonUILayoutRecorder/Frame/textColor``。テーマ・明暗を通した後）と見分けられない
+/// 文字のノードごとに、JSON に書いた文字の色（``SduiLayoutRecorder/Frame/textColor``。テーマ・明暗を通した後）と見分けられない
 /// 画素（濃さの比が ``minRatio`` に満たず、色も近い（各色の差が ``maxChannelDiff`` 以下）画素）が、その文字の見えている所の
 /// ほとんど（見分けられる画素が ``minVisibleShare`` 未満）を占めたら、文字が地に溶けたとする（#763：ダークで NEW の札の地が
 /// 文字と同じ白になって消えた）。描かれていない文字（スクロールで隠れた所）は、地が文字の色と違えば通る。
@@ -40,7 +40,7 @@ enum ContrastCheck {
         var alpha: Double = 1
     }
 
-    /// 1 つのノード（``JsonUILayoutRecorder/Frame`` の判定に使う所だけ。枠は窓の pt）。
+    /// 1 つのノード（``SduiLayoutRecorder/Frame`` の判定に使う所だけ。枠は窓の pt）。
     struct Node {
         var location: String
         var itemKeys: [String] = []
@@ -48,14 +48,14 @@ enum ContrastCheck {
         var bounds: CGRect
         var text: String? = nil
         var color: Ink? = nil
-        /// 塗りの色（``JsonUILayoutRecorder/Frame/background``。``FillCheck`` が見る）。
+        /// 塗りの色（``SduiLayoutRecorder/Frame/background``。``FillCheck`` が見る）。
         var fill: Ink? = nil
         /// ノードの `id`（報告の名前）。
         var id: String? = nil
     }
 
     @MainActor
-    static func nodes(_ recorder: JsonUILayoutRecorder) -> [Node] {
+    static func nodes(_ recorder: SduiLayoutRecorder) -> [Node] {
         recorder.frames.map { frame in
             Node(
                 location: frame.location, itemKeys: frame.itemKeys, type: frame.type, bounds: frame.bounds, text: frame.text,
@@ -64,7 +64,7 @@ enum ContrastCheck {
         }
     }
 
-    private static func ink(_ color: JsonUIColor) -> Ink {
+    private static func ink(_ color: SduiColor) -> Ink {
         Ink(rgb: UInt32(color.red) << 16 | UInt32(color.green) << 8 | UInt32(color.blue), alpha: Double(color.alpha) / 255)
     }
 

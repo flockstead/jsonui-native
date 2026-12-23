@@ -1,5 +1,5 @@
 {
-  "description": "URL から開く画面の対応表（JsonUIDeepLinks。仕様 18.2 節）。links（アプリの骨格の links の値）を JsonUIDeepLinks.parse で読んだ報告が issues（code@場所）。matches の url を match に渡した結果が expect（route・params・presentation。当たらなければ null）。canOpen があれば、その route だけを開けるとする（無ければどれも開ける）。",
+  "description": "URL から開く画面の対応表（SduiDeepLinks。仕様 18.2 節）。links（アプリの骨格の links の値）を SduiDeepLinks.parse で読んだ報告が issues（code@場所）。matches の url を match に渡した結果が expect（route・params・presentation。当たらなければ null）。canOpen があれば、その route だけを開けるとする（無ければどれも開ける）。",
   "cases": [
     {
       "name": "path patterns from web, custom-scheme and bare-path URLs",

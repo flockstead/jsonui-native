@@ -3,7 +3,7 @@
 // 見た目の正は実機。テーマ（トークン・名前付きのスタイル）はエディタでは解かないので、その値は指定なしとして描く。式は見本の値で描く（sample.ts）。
 
 import type { InlineSpan } from "./inline-markdown.ts";
-import type { CSSProperties } from "react";
+import type { CSSProperties, HTMLAttributes } from "react";
 import { isObject, type Json, type JsonObject } from "./json.ts";
 import type { Scope } from "./sample.ts";
 import { partsText, sampleParts } from "./sample-data.ts";
@@ -491,7 +491,7 @@ export function markdownHeadingSize(level: number): number {
 export const MAX_MARKDOWN_LENGTH = 20_000;
 
 /**
- * `markdown` の文字を、見本に描くかたまりに分ける。端末の描き方（コアの `JsonUIMarkdown`）を簡単になぞったもので、
+ * `markdown` の文字を、見本に描くかたまりに分ける。端末の描き方（コアの `SduiMarkdown`）を簡単になぞったもので、
  * 強調・リンクの記号は外して文字だけにする（見た目の確かめは端末で行う）。入れ子・CommonMark の細かい決まりはなぞらない。
  */
 export function markdownPreview(text: string): MarkdownPreviewBlock[] {
@@ -684,10 +684,10 @@ export const CANVAS_COLORS: Readonly<Record<"light" | "dark", Readonly<Record<Pl
   },
 };
 
-/** 既定の文字の色。画面の枠が見た目に合わせて `--jsonui-fg` を決める（無ければ黒）。 */
-export const CANVAS_FOREGROUND = "var(--jsonui-fg, #000000)";
-/** 既定の区切り線の色。画面の枠が `--jsonui-divider` を決める。 */
-export const CANVAS_DIVIDER = "var(--jsonui-divider, rgba(60, 60, 67, 0.18))";
+/** 既定の文字の色。画面の枠が見た目に合わせて `--sdui-fg` を決める（無ければ黒）。 */
+export const CANVAS_FOREGROUND = "var(--sdui-fg, #000000)";
+/** 既定の区切り線の色。画面の枠が `--sdui-divider` を決める。 */
+export const CANVAS_DIVIDER = "var(--sdui-divider, rgba(60, 60, 67, 0.18))";
 
 /** picker・datePicker の、どれも選んでいないときの薄い文字の不透明度（両方のレンダラで 0.5）。 */
 export const PICKER_PLACEHOLDER_OPACITY = 0.5;
@@ -696,6 +696,9 @@ export const PICKER_PLACEHOLDER_OPACITY = 0.5;
 export const SWITCH = { width: 51, height: 31, knob: 27, on: "#34C759", off: "rgba(120, 120, 128, 0.16)" } as const;
 /** Android の Material 3 のスイッチ（地 52×32、切ったときのつまみ 16・入れたとき 24、枠 2）。 */
 export const M3_SWITCH = { width: 52, height: 32, knobOff: 16, knobOn: 24, on: "#6750A4", off: "#E6E0E9", outline: "#79747E" } as const;
+
+/** 選ぶ印・押す・つかむ（ScreenPreview の Node が付ける data-path・onClick など）。部品の絵のいちばん外の要素に渡す（渡し忘れると、キャンバスで選べない）。 */
+export type PartAttributes = Omit<HTMLAttributes<HTMLElement>, "style" | "color">;
 
 export const placeholder: CSSProperties = {
   border: "1px dashed #aaa",

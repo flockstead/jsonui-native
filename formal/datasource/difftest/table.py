@@ -1,4 +1,4 @@
-"""模型（jsonui-data-model）の出力を、schema/samples/data/ の表の形に整える。
+"""模型（sdui-data-model）の出力を、schema/samples/data/ の表の形に整える。
 
 使い方: python3 difftest/table.py <模型の出力> > <表>
 差分が読みやすいように 1 行に 1 件で書く。見えない文字（結合文字・異体字セレクタなど）は \\u で書く。

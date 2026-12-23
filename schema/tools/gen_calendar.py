@@ -2,7 +2,7 @@
 
 - schema/samples/components/calendar.json: props の解釈（表の形は components/basic.json と同じ）。
 - schema/samples/calendar/behavior.json: 升目・選んでいる日の読み方・押したときに書く値・印・初めに出す月・月の送り・名前
-  （仕様 13.1 節。JsonUIComponent.Calendar）。
+  （仕様 13.1 節。SduiComponent.Calendar）。
 
 期待値は仕様から決めて、下の Python（datetime は先発グレゴリオ暦）で数えている。
 

@@ -1,14 +1,14 @@
 # 仕組み：JSON からネイティブの UI になるまで
 
-JsonUI は、サーバから届いた画面の JSON を、iOS では SwiftUI、Android では Jetpack Compose の部品で描きます。Web ビューは使いません。このページは、その流れと、動的な値の扱いを図で示します。決まりの全体は [設計](../design/state-actions-data.md) と [仕様](../spec/schema-v1.md) にあります。
+sdui-json-native は、サーバから届いた画面の JSON を、iOS では SwiftUI、Android では Jetpack Compose の部品で描きます。Web ビューは使いません。このページは、その流れと、動的な値の扱いを図で示します。決まりの全体は [設計](../design/state-actions-data.md) と [仕様](../spec/schema-v1.md) にあります。
 
 ## 描画の流れ
 
-![JsonUI が 1 つの JSON を iOS・Android のネイティブの UI にする流れ](../images/rendering-flow.svg)
+![sdui-json-native が 1 つの JSON を iOS・Android のネイティブの UI にする流れ](../images/rendering-flow.svg)
 
-1. **サーバ** が画面の JSON（`state`・`data`・`actions`・`body`）を配ります。JSON は Web エディタ・Figma・HTML の取り込み・AI（MCP サーバ）で作り、`tools/hosting` で公開します。
-2. **コア**（`JsonUICore` / `jsonui-core`）が JSON をパースし、値を Store に集め、式を評価し、アクションを実行します。何をするかの判定はここに置くので、iOS と Android で同じ結果になります。両方のテストが `schema/samples` の同じ表を読み、式・アクション・並べ方などは Lean 4 の模型が期待値を決めます。
-3. **レンダラ**（`JsonUIView`）は、Store の変化を購読して OS の部品で描くだけです。スタイルを書かない部品は、各 OS の標準の見た目になります。
+1. **サーバ** が画面の JSON（`state`・`data`・`actions`・`body`）を配ります。JSON は手で書くか、HTML の取り込み・AI（MCP サーバ）で作り、`tools/hosting` で公開します。
+2. **コア**（`SduiNativeCore` / `sdui-json-native-core`）が JSON をパースし、値を Store に集め、式を評価し、アクションを実行します。何をするかの判定はここに置くので、iOS と Android で同じ結果になります。両方のテストが `schema/samples` の同じ表を読み、式・アクション・並べ方などは Lean 4 の模型が期待値を決めます。
+3. **レンダラ**（`SduiView`）は、Store の変化を購読して OS の部品で描くだけです。スタイルを書かない部品は、各 OS の標準の見た目になります。
 4. **タップ・入力** はイベント（`onTap` など）からアクションとしてコアに戻り、Store が変わると、変わったキーを読むノードだけを描き直します。
 
 通信・画面の行き先・独自の処理はアプリが渡します（ライブラリは HTTP を叩きません）。詳しくは [アプリが受け持つこと](app-responsibilities.md)。

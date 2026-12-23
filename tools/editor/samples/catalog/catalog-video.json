@@ -53,22 +53,22 @@
                   {
                     "type": "video",
                     "props": {
-                      "url": "https://jsonui-cdn.jsonui.workers.dev/v1/demo/videos/ripple.mp4",
+                      "url": "https://raw.githubusercontent.com/flockstead/sdui-json-native/0.2.0/docs/images/demo/ripple.mp4",
                       "width": "fill",
                       "aspectRatio": 1.7778,
                       "cornerRadius": 8,
-                      "poster": "https://jsonui-cdn.jsonui.workers.dev/v1/demo/images/ripple.jpg",
+                      "poster": "https://raw.githubusercontent.com/flockstead/sdui-json-native/0.2.0/docs/images/demo/ripple.jpg",
                       "autoplay": true,
                       "loop": true,
                       "controls": false,
                       "contentMode": "fill",
-                      "alt": "湯気の立つコーヒー☕️の動画"
+                      "alt": "水面に広がる波紋の動画"
                     }
                   },
                   {
                     "type": "text",
                     "props": {
-                      "text": "こもれび珈琲の朝の一杯",
+                      "text": "水面に広がる波紋",
                       "fontSize": 15,
                       "fontWeight": "semibold",
                       "color": "@color/text"
@@ -132,13 +132,13 @@
                   {
                     "type": "video",
                     "props": {
-                      "url": "https://jsonui-cdn.jsonui.workers.dev/v1/demo/videos/ripple.mp4",
+                      "url": "https://raw.githubusercontent.com/flockstead/sdui-json-native/0.2.0/docs/images/demo/ripple.mp4",
                       "width": "fill",
                       "aspectRatio": 1.7778,
                       "cornerRadius": 8,
-                      "poster": "https://jsonui-cdn.jsonui.workers.dev/v1/demo/images/ripple.jpg",
+                      "poster": "https://raw.githubusercontent.com/flockstead/sdui-json-native/0.2.0/docs/images/demo/ripple.jpg",
                       "contentMode": "fit",
-                      "alt": "ハンドドリップの淹れ方"
+                      "alt": "押して再生する波紋の動画"
                     }
                   }
                 ]
@@ -199,7 +199,7 @@
                   {
                     "type": "video",
                     "props": {
-                      "url": "https://jsonui-cdn.jsonui.workers.dev/v1/demo/videos/ripple.mp4",
+                      "url": "https://raw.githubusercontent.com/flockstead/sdui-json-native/0.2.0/docs/images/demo/ripple.mp4",
                       "width": "fill",
                       "aspectRatio": 1.7778,
                       "cornerRadius": 8

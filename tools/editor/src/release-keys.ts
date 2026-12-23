@@ -10,7 +10,7 @@
 // 後から足した props・パラメータ（能力表の additions）も知っているキーに数える。
 
 import capabilities from "../../../schema/capabilities.json" with { type: "json" };
-import schema from "../../../schema/jsonui.schema.json" with { type: "json" };
+import schema from "../../../schema/sdui.schema.json" with { type: "json" };
 import { isObject, type Json } from "./json.ts";
 import { suggestion, walkDocument } from "./release-types.ts";
 
@@ -42,7 +42,7 @@ type NodeRule = { if?: { properties?: { type?: { const?: string; enum?: string[]
 const COMMON_NODE_KEYS = new Set(Object.keys((schema as { $defs: { node: { properties: Record<string, unknown> } } }).$defs.node.properties));
 /** 部品の type → そのノードだけに書けるキー（スキーマの $defs.nodeRules。list の template・async の source など）。 */
 const NODE_KEYS = new Map<string, Set<string>>();
-// スキーマの JSON の中の形（$defs.nodeRules.allOf）は、このリポジトリの schema/jsonui.schema.json で決まっている。
+// スキーマの JSON の中の形（$defs.nodeRules.allOf）は、このリポジトリの schema/sdui.schema.json で決まっている。
 for (const rule of (schema as unknown as { $defs: { nodeRules: { allOf: NodeRule[] } } }).$defs.nodeRules.allOf) {
   const type = rule.if?.properties?.type;
   const keys = Object.keys(rule.then?.properties ?? {});

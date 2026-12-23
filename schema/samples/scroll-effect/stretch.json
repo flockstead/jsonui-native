@@ -1,5 +1,5 @@
 {
-  "description": "scroll のすぐ中の子のうち、引き伸ばす子の添字（仕様 13.9 節。JsonUIScrollEffect.stretchIndex）。shown は子ごとに見えているか（visible の値）。見えている最初の子が sticky を書かず stretch を持つときだけその添字、onRefresh のある scroll では null",
+  "description": "scroll のすぐ中の子のうち、引き伸ばす子の添字（仕様 13.9 節。SduiScrollEffect.stretchIndex）。shown は子ごとに見えているか（visible の値）。見えている最初の子が sticky を書かず stretch を持つときだけその添字、onRefresh のある scroll では null",
   "rows": [
     {
       "name": "最初の子が stretch なら 0",

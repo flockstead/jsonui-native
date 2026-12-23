@@ -1,18 +1,18 @@
 # 画面の履歴とタブごとの履歴の模型（Lean 4）
 
-仕様 1.5 節「ライブラリ標準の画面の遷移」（実装は `JsonUINavigationStack`）を Lean 4 で書き直したもの。
+仕様 1.5 節「ライブラリ標準の画面の遷移」（実装は `SduiNavigationStack`）を Lean 4 で書き直したもの。
 `navigate`（push・modal・sheet・root・知らない値は push）、`back`（結果つきも）、`close`、`dismiss`、`popTo`、
 `onResult` 付きの `navigate`（送った画面 `from` も）、結果の受け取り、保存からの読み戻しを扱う。
 `params` は正規化した JSON の文字列として持ち、シートの高さは既定だけを扱う。結果の値は中身を見ないので、表の値の番号として持つ。
 
 | ファイル | 中身 |
 | --- | --- |
-| `JsonUINavModel/Stack.lean` | 模型。並び `entries`、次の番号 `next`、結果を待つ画面 `reqs`、読み戻しで失った画面 `lost`、受け取っていない結果 `pending` と、出来事を当てる `step` |
-| `JsonUINavModel/Proofs.lean` | 証明した性質（下の表） |
-| `JsonUINavModel/Tabs.lean` | タブごとの履歴（仕様 18.1 節、`JsonUITabNavigation`）。タブを選ぶ・もう一度選ぶ・`root` でのタブの移動・OS の戻る操作ではじめのタブへ |
-| `JsonUINavModel/TabsProofs.lean` | タブの性質の証明（下の 2 つめの表） |
+| `SduiNavModel/Stack.lean` | 模型。並び `entries`、次の番号 `next`、結果を待つ画面 `reqs`、読み戻しで失った画面 `lost`、受け取っていない結果 `pending` と、出来事を当てる `step` |
+| `SduiNavModel/Proofs.lean` | 証明した性質（下の表） |
+| `SduiNavModel/Tabs.lean` | タブごとの履歴（仕様 18.1 節、`SduiTabNavigation`）。タブを選ぶ・もう一度選ぶ・`root` でのタブの移動・OS の戻る操作ではじめのタブへ |
+| `SduiNavModel/TabsProofs.lean` | タブの性質の証明（下の 2 つめの表） |
 | `Main.lean` | 差分テストの表を作る実行ファイル（出来事の列をでたらめに作って当てる） |
-| `difftest/` | `run.sh <件数> <種> <出力>` で `schema/samples/navigation-stack/model-random.json` を、`jsonui-nav-model tabs <件数> <種> \| python3 difftest/tabs.py` で `schema/samples/app/tabs-model-random.json` を作り直す |
+| `difftest/` | `run.sh <件数> <種> <出力>` で `schema/samples/navigation-stack/model-random.json` を、`sdui-nav-model tabs <件数> <種> \| python3 difftest/tabs.py` で `schema/samples/app/tabs-model-random.json` を作り直す |
 
 ## 証明した性質
 

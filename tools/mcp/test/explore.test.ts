@@ -1,5 +1,5 @@
 // 状態をたどる道具（explore.ts）。jar への引数と結果の読み方は偽のプロセスで、本物の判定は jar があるときだけ確かめる
-// （jar は (cd kotlin && ./gradlew :jsonui-test-cli:cliJar) で作るか JSONUI_TEST_JAR で指す。無ければ飛ばす）。
+// （jar は (cd kotlin && ./gradlew :sdui-json-native-test-cli:cliJar) で作るか SDUI_TEST_JAR で指す。無ければ飛ばす）。
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -25,7 +25,7 @@ async function connect(explore: ToolDeps["explore"]): Promise<Client> {
   return client;
 }
 
-const call = async (client: Client, args: Record<string, unknown>): Promise<CallToolResult> => (await client.callTool({ name: "explore_jsonui_screen", arguments: args })) as CallToolResult;
+const call = async (client: Client, args: Record<string, unknown>): Promise<CallToolResult> => (await client.callTool({ name: "explore_sdui_screen", arguments: args })) as CallToolResult;
 
 // 押すと無いキーを読む画面（表 schema/samples/screen-explore の 2 行目と同じ形）。
 const broken: Json = {
@@ -39,14 +39,14 @@ const broken: Json = {
   state: { opened: false },
 };
 
-test("jar が無ければ理由を返し、JSONUI_TEST_JAR・JSONUI_JAVA を読む", () => {
+test("jar が無ければ理由を返し、SDUI_TEST_JAR・SDUI_JAVA を読む", () => {
   const dir = mkdtempSync(join(tmpdir(), "explore-env-"));
   const missing = exploreRuntimeFromEnv({}, dir);
   assert.ok(!missing.ok && missing.error.includes("cliJar"));
   const jar = join(dir, "x.jar");
   writeFileSync(jar, "");
-  assert.deepEqual(exploreRuntimeFromEnv({ JSONUI_TEST_JAR: jar, JSONUI_JAVA: "/opt/java/bin/java" }, "/nowhere"), { ok: true, value: { jar, java: "/opt/java/bin/java" } });
-  assert.deepEqual(exploreRuntimeFromEnv({ JSONUI_TEST_JAR: jar }, "/nowhere"), { ok: true, value: { jar, java: "java" } });
+  assert.deepEqual(exploreRuntimeFromEnv({ SDUI_TEST_JAR: jar, SDUI_JAVA: "/opt/java/bin/java" }, "/nowhere"), { ok: true, value: { jar, java: "/opt/java/bin/java" } });
+  assert.deepEqual(exploreRuntimeFromEnv({ SDUI_TEST_JAR: jar }, "/nowhere"), { ok: true, value: { jar, java: "java" } });
 });
 
 test("jar に画面・契約・束・上限を渡し、--json の結果を読む", async () => {
@@ -78,7 +78,7 @@ test("jar の誤り（終わりの番号 2）は、JVM の知らせと一時の�
   const outcome = await exploreScreen({ java: "java", jar: "t.jar" }, { screen: {} }, run);
   assert.ok(!outcome.ok);
   assert.ok(outcome.error.startsWith("screen.json: 画面のルートが読めない"), outcome.error);
-  assert.ok(!outcome.error.includes("jsonui-explore-"), outcome.error);
+  assert.ok(!outcome.error.includes("sdui-explore-"), outcome.error);
   const crashed = await exploreScreen({ java: "java", jar: "t.jar" }, { screen: {} }, async () => ({ code: null, stdout: "", stderr: "" }));
   assert.ok(!crashed.ok && crashed.error.includes("時間切れ"));
 });
@@ -88,9 +88,9 @@ test("出力に画面が無ければ（ルートに body も type も無い）�
   assert.equal(parseExploreOutput("not json").ok, false);
 });
 
-test("道具 explore_jsonui_screen は jar があるときだけ出て、要約と結果を返す", async () => {
+test("道具 explore_sdui_screen は jar があるときだけ出て、要約と結果を返す", async () => {
   const none = await connect(undefined);
-  assert.ok(!(await none.listTools()).tools.some((t) => t.name === "explore_jsonui_screen"));
+  assert.ok(!(await none.listTools()).tools.some((t) => t.name === "explore_sdui_screen"));
   await none.close();
   const client = await connect(async (request) => {
     assert.deepEqual(request.limits, { maxDepth: 3, maxStates: undefined, maxRuns: undefined });
@@ -99,7 +99,7 @@ test("道具 explore_jsonui_screen は jar があるときだけ出て、要約�
   const result = await call(client, { screen: broken, maxDepth: 3 });
   assert.ok(!result.isError);
   assert.equal(result.content[0]?.type === "text" ? result.content[0].text : "", "状態 2 個・見つけたもの 0 件");
-  const failed = await (await connect(async () => ({ ok: false, error: "読めない" }))).callTool({ name: "explore_jsonui_screen", arguments: { screen: {} } });
+  const failed = await (await connect(async () => ({ ok: false, error: "読めない" }))).callTool({ name: "explore_sdui_screen", arguments: { screen: {} } });
   assert.equal(failed.isError, true);
   await client.close();
 });

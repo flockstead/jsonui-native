@@ -1,13 +1,13 @@
 /-
   差分テストの表を作る実行ファイル。
-  使い方: jsonui-markdown-model <件数> <乱数の種>
+  使い方: sdui-markdown-model <件数> <乱数の種>
   見出し・箇条書き・区切り線・コードの囲み・段落・空行の行を、境目の書き方（字下げ 0〜5、# の数 0〜8、10 桁の番号、閉じの短い囲みなど）で
   でたらめに並べ、模型（Blocks.lean）でかたまりを決めて、1 行に 1 件の JSON を出す（整形は difftest/table.py）。
 -/
 import Lean.Data.Json
-import JsonUIMarkdownModel
+import SduiMarkdownModel
 
-open Lean JsonUIMarkdownModel
+open Lean SduiMarkdownModel
 
 abbrev Gen := StateM UInt64
 
@@ -82,7 +82,7 @@ def inlineTexts : Block → List String
 /-! ## 文の中（`format: markdown`） -/
 
 namespace InlineGen
-open JsonUIMarkdownModel.Inline
+open SduiMarkdownModel.Inline
 
 def cpStr (cs : List Nat) : String := String.mk (cs.map Char.ofNat)
 
@@ -137,7 +137,7 @@ def genRow (i : Nat) : Gen (Option Json) := do
   if !authored then
     template := template ++ "a"
     input := input ++ [0x61]
-  let (spans, _) := JsonUIMarkdownModel.Inline.inline input
+  let (spans, _) := SduiMarkdownModel.Inline.inline input
   if spans.isEmpty then return none
   let state := Json.mkObj ((List.range 3).map (fun k => (s!"v{k}", Json.str (cpStr (values.getD k [])))))
   return some (Json.mkObj [("name", .str s!"markdown inline: random {i}"), ("type", "text"),

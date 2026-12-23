@@ -1,7 +1,7 @@
 {
-  "name": "jsonui-tools",
+  "name": "sdui-tools",
   "private": true,
-  "description": "tools/ の TypeScript のパッケージ（Figma プラグイン・Web エディタ・配信の Worker）を pnpm のワークスペースでまとめる",
+  "description": "tools/ の TypeScript のパッケージ（画面の検査と取り込み・MCP サーバ・配信の Worker）を pnpm のワークスペースでまとめる",
   "packageManager": "pnpm@11.28.11",
   "engines": {
     "node": ">=22.18"

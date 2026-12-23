@@ -1,4 +1,4 @@
-import JsonUI
+import SduiNative
 import SwiftUI
 import UIKit
 import XCTest
@@ -6,7 +6,7 @@ import XCTest
 /// 縦の `scroll` の中でも、間か自分に高さの数（`height`・`aspectRatio`）があれば、中の縦の `scroll`・`list` は上限のある枠の中で
 /// 自分でスクロールする（仕様 13 節。Compose は測る制約に上限があればスクロールする）。前の iOS は外側の `scroll` が並べている向きを
 /// 固定の大きさでも外さず、中の `scroll` が中身の高さまで伸びて（枠の外は切れて）スクロールせず、`list` は項目を全部並べていた。
-/// Compose の同じ確かめは `JsonUINestedScrollTest`。
+/// Compose の同じ確かめは `SduiNestedScrollTest`。
 @MainActor
 final class NestedScrollTests: XCTestCase {
     /// 高さ 240 の `column` の中の `scroll`（高さ `fill`）は 240 の枠でスクロールする（部品カタログの「上に重ねたヘッダー」の形）。
@@ -65,7 +65,7 @@ final class NestedScrollTests: XCTestCase {
     }.joined(separator: ",")
 
     /// 縦の `scroll` の中に [inner] を置いて描き、ノードの配置を返す。
-    private func layout(inner: String) throws -> [JsonUILayoutRecorder.Frame] {
+    private func layout(inner: String) throws -> [SduiLayoutRecorder.Frame] {
         try render(body: """
         {"type": "scroll", "props": {"width": "fill", "height": "fill"}, "children": [
           {"type": "column", "props": {"width": "fill", "spacing": 16}, "children": [
@@ -78,15 +78,15 @@ final class NestedScrollTests: XCTestCase {
     }
 
     /// [body] を画面のルートにして描き、ノードの配置を返す。
-    private func render(body: String) throws -> [JsonUILayoutRecorder.Frame] {
+    private func render(body: String) throws -> [SduiLayoutRecorder.Frame] {
         let json = #"{"version": 1, "body": "# + body + "}"
-        let document = try JsonUIDocument.parse(Data(json.utf8))
+        let document = try SduiDocument.parse(Data(json.utf8))
         guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else {
             throw XCTSkip("窓の場面が無い（テストはアプリの中で回す）")
         }
-        let recorder = JsonUILayoutRecorder()
+        let recorder = SduiLayoutRecorder()
         let window = UIWindow(windowScene: scene)
-        window.rootViewController = UIHostingController(rootView: JsonUIView(document: document).jsonUILayoutRecording(recorder))
+        window.rootViewController = UIHostingController(rootView: SduiView(document: document).sduiLayoutRecording(recorder))
         window.makeKeyAndVisible()
         defer {
             window.isHidden = true

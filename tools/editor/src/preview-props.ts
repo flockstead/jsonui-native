@@ -60,3 +60,46 @@ function sampledValue(written: Json, scope: Scope, colors: ReadonlyMap<string, s
   }
   return out ?? written;
 }
+
+/** 大きさの決め方（`fill`・固定の長さ・比）を決める props。 */
+const SIZE_PROPS = ["width", "height", "aspectRatio"];
+const NO_COLORS: ReadonlyMap<string, string> = new Map();
+
+/**
+ * 大きさの props を見本の値で評価した写し（端末は評価してから大きさを決めるので、`"height": "${80}"` も固定の高さ。#1762）。
+ * 取得したデータで決まる値はそのまま。置き換えるものが無ければ同じ値を返す。
+ */
+export function withSampledSizes(node: Json | undefined, scope: Scope): Json | undefined {
+  if (!isObject(node) || !isObject(node.props)) return node;
+  let props: JsonObject | null = null;
+  for (const key of SIZE_PROPS) {
+    const written = node.props[key];
+    if (written === undefined || (typeof written !== "string" && written !== null)) continue;
+    const evaluated = sampledValue(written, scope, NO_COLORS, 0);
+    if (evaluated === written && written !== null) continue;
+    props ??= { ...node.props };
+    // null は書いていないのと同じ（大きさを決めない）。
+    if (evaluated === null) delete props[key];
+    else props[key] = evaluated;
+  }
+  return props === null ? node : { ...node, props };
+}
+
+/**
+ * 親が並べ方を決めるときに見る子の形（中の `column`・`row` の子や `async` の content の大きさも見る）の、大きさを評価した写し。
+ * 置き換えるものが無ければ同じ値を返す。
+ */
+export function withSampledShape(node: Json, scope: Scope, depth = 0): Json {
+  const own = withSampledSizes(node, scope) as Json;
+  if (!isObject(own) || depth >= MAX_DEPTH) return own;
+  let out = own;
+  if (Array.isArray(own.children)) {
+    const children = own.children.map((child) => withSampledShape(child, scope, depth + 1));
+    if (children.some((child, i) => child !== (own.children as Json[])[i])) out = { ...out, children };
+  }
+  if (own.type === "async" && isObject(own.content)) {
+    const content = withSampledShape(own.content, scope, depth + 1);
+    if (content !== own.content) out = { ...out, content };
+  }
+  return out;
+}

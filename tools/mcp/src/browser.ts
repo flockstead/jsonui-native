@@ -58,15 +58,15 @@ export interface RenderResult {
 }
 
 /**
- * Chromium を立ち上げる。`JSONUI_MCP_CHROMIUM` に実行ファイルの場所があればそれ、無ければ Playwright の入れたもの、それも無ければ端末の Chrome。
+ * Chromium を立ち上げる。`SDUI_MCP_CHROMIUM` に実行ファイルの場所があればそれ、無ければ Playwright の入れたもの、それも無ければ端末の Chrome。
  * 信用できないページの JS を動かすので、Chromium のサンドボックスを付ける。サンドボックスが立たない環境（root で動くコンテナなど）だけ、
- * `JSONUI_MCP_NO_SANDBOX=1` で明示して外す。
+ * `SDUI_MCP_NO_SANDBOX=1` で明示して外す。
  */
 export async function launchBrowser(env: NodeJS.ProcessEnv = process.env): Promise<Browser> {
-  const chromiumSandbox = env.JSONUI_MCP_NO_SANDBOX !== "1";
+  const chromiumSandbox = env.SDUI_MCP_NO_SANDBOX !== "1";
   // 環境変数のプロキシを Chromium に渡す（Playwright の Chromium は自分では読まない）。
   const proxy = proxyFromEnv(env);
-  const executablePath = env.JSONUI_MCP_CHROMIUM;
+  const executablePath = env.SDUI_MCP_CHROMIUM;
   if (executablePath !== undefined && executablePath !== "") return chromium.launch({ executablePath, chromiumSandbox, proxy });
   try {
     return await chromium.launch({ chromiumSandbox, proxy });
@@ -75,7 +75,7 @@ export async function launchBrowser(env: NodeJS.ProcessEnv = process.env): Promi
       return await chromium.launch({ channel: "chrome", chromiumSandbox, proxy });
     } catch {
       throw new Error(
-        `Chromium が立ち上がらない。JSONUI_MCP_CHROMIUM に実行ファイルの場所を書くか、Chrome を入れるか、\`pnpm --filter jsonui-mcp exec playwright-core install chromium\` で入れる。サンドボックスが立たない環境なら JSONUI_MCP_NO_SANDBOX=1（${String(first).split("\n")[0]}）`,
+        `Chromium が立ち上がらない。SDUI_MCP_CHROMIUM に実行ファイルの場所を書くか、Chrome を入れるか、\`pnpm --filter sdui-mcp exec playwright-core install chromium\` で入れる。サンドボックスが立たない環境なら SDUI_MCP_NO_SANDBOX=1（${String(first).split("\n")[0]}）`,
       );
     }
   }
@@ -99,7 +99,7 @@ export async function renderSnapshot(browser: Browser, request: RenderRequest): 
   // 開く先が止める先なら、ブラウザの「ERR_BLOCKED_BY_CLIENT」ではなく理由を返す。
   if (target !== undefined && (await policyOf(request)(target.href)) === "block") {
     throw new Error(
-      `${target.hostname} は開かない：手元の機械・私的なアドレスに向いているか、名前を引けない（プロキシの内側なら HTTPS_PROXY を設定する。自分の開発中のサイトなら JSONUI_MCP_ALLOW_PRIVATE=1）`,
+      `${target.hostname} は開かない：手元の機械・私的なアドレスに向いているか、名前を引けない（プロキシの内側なら HTTPS_PROXY を設定する。自分の開発中のサイトなら SDUI_MCP_ALLOW_PRIVATE=1）`,
     );
   }
   const context = await browser.newContext({

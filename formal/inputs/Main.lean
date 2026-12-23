@@ -1,13 +1,13 @@
 /-
   差分テストの表を作る実行ファイル。
-  使い方: jsonui-inputs-model <件数> <乱数の種>
+  使い方: sdui-inputs-model <件数> <乱数の種>
   `textField` の受け付け（edit・accept・syncsDisplay）と `datePicker` の日付（date・pickDate・opening）に、でたらめな入力を与え、
   模型（TextField.lean・DatePicker.lean）で期待値を決めて、1 行に 1 件の JSON を出す（整形は difftest/table.py）。
 -/
 import Lean.Data.Json
-import JsonUIInputsModel
+import SduiInputsModel
 
-open Lean JsonUIInputsModel
+open Lean SduiInputsModel
 
 abbrev Gen := StateM UInt64
 
@@ -82,7 +82,7 @@ def pad (w n : Nat) : List Nat :=
   let ds := (Nat.toDigits 10 n).map Char.toNat
   List.replicate (w - ds.length) 0x30 ++ ds
 
-def JsonUIInputsModel.Date.text (d : Date) : List Nat := pad 4 d.year ++ [0x2D] ++ pad 2 d.month ++ [0x2D] ++ pad 2 d.day
+def SduiInputsModel.Date.text (d : Date) : List Nat := pad 4 d.year ++ [0x2D] ++ pad 2 d.month ++ [0x2D] ++ pad 2 d.day
 
 def dateJson (d : Date) : Json := str d.text
 
@@ -167,7 +167,7 @@ def genDate (i : Nat) : Gen Json := do
 /-! ## picker -/
 
 namespace PickerGen
-open JsonUIInputsModel.Picker
+open SduiInputsModel.Picker
 
 def strPool : List (List Nat) :=
   [[0x73], [0x6D], [0x31], [0x74, 0x72, 0x75, 0x65], [], [0x304C], [0x304B, 0x3099], [0x2764, 0xFE0F], [0x2764], [0x1F600], [0x30B5, 0x30A4, 0x30BA]]
@@ -291,4 +291,4 @@ def main (args : List String) : IO Unit := do
     let (rows, _) := gen.run (seed.toNat!.toUInt64 + 1)
     for r in rows do
       IO.println r.compress
-  | _ => IO.eprintln "usage: jsonui-inputs-model <count> <seed> | picker <count> <seed>"
+  | _ => IO.eprintln "usage: sdui-inputs-model <count> <seed> | picker <count> <seed>"

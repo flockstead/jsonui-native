@@ -46,7 +46,7 @@ tasks.register<JavaExec>("ktlintFormat") {
     args(listOf("--relative", "--format") + ktlintSources + listOf("!**/build/**"))
 }
 
-// AGP の組み込みの Kotlin で作る Android のライブラリ（jsonui-compose・-navigation・-video・-map）では、KGP 2.4 の abiValidation の設定の
+// AGP の組み込みの Kotlin で作る Android のライブラリ（sdui-json-native-compose・-navigation・-video・-map）では、KGP 2.4 の abiValidation の設定の
 // 後半（基準の置き場 api/・release のクラスと filters を dump に渡す・check から checkKotlinAbi を回す）が走らない（KGP の kotlin("android") の
 // プラグインが回す段取りで、AGP の組み込みの Kotlin では回らない）。各モジュールの abiValidation {} が作った作業に、その後半だけを補う。
 // dump の作業の型（KotlinAbiDumpTaskImpl）は KGP の internal なので名前で触る。KGP を上げて前提が崩れたら、黙って比べないままにせず
@@ -114,7 +114,7 @@ subprojects {
 }
 
 // 公開するモジュールを、作る側より古い Kotlin のアプリからも読めるようにする（#1751）。Kotlin のコンパイラは、自分より 2 つ以上新しい
-// 版のメタデータを読めない（2.2 は 2.3 まで）ので、下限（libs.versions.toml の kotlin-floor）の版の言語・API で作り、JsonUI 自身が求める
+// 版のメタデータを読めない（2.2 は 2.3 まで）ので、下限（libs.versions.toml の kotlin-floor）の版の言語・API で作り、sdui-json-native 自身が求める
 // kotlin-stdlib も下限の版にする（ほかの依存がもっと新しい版を引くことはあるが、下限から読める 2.3 までにとどめる）。
 // 当てたモジュールは、下限のコンパイラで作る検査（consumer-check）の依存にも足す。
 val kotlinFloor = libs.versions.kotlin.floor.get()
@@ -140,7 +140,7 @@ subprojects {
 }
 
 // Maven Central（Central Portal）に出すための共通の設定（#10）。maven-publish を使うモジュールすべてに当てる。
-// - POM の URL・SCM は公開用のリポジトリ（flockstead/jsonui-native）を指す。
+// - POM の URL・SCM は公開用のリポジトリ（flockstead/sdui-json-native）を指す。
 // - POM に名前・説明・URL・SCM・開発者・ライセンスを入れる。ライセンス（Apache License 2.0）は
 //   gradle.properties の POM_LICENSE_NAME・POM_LICENSE_URL から読む。無いときは束（centralBundle）を作らずに止める。
 // - Central は Javadoc の jar を求めるが、Kotlin のソースには Javadoc が無いので、案内の 1 枚と LICENSE・NOTICE を入れた jar を付ける。
@@ -153,7 +153,6 @@ val pomLicenseName = providers.gradleProperty("POM_LICENSE_NAME")
 val pomLicenseUrl = providers.gradleProperty("POM_LICENSE_URL")
 val signingKey = providers.environmentVariable("JSONUI_SIGNING_KEY")
 val signingPassword = providers.environmentVariable("JSONUI_SIGNING_PASSWORD")
-val gitHubPackagesUrl = "https://maven.pkg.github.com/flockstead/jsonui"
 
 subprojects {
     pluginManager.withPlugin("maven-publish") {
@@ -169,29 +168,19 @@ subprojects {
         }
         val stagingTask = "${project.path}:publishAllPublicationsToCentralStagingRepository"
         rootProject.tasks.named("centralBundle") { dependsOn(stagingTask) }
-        val gitHubPackagesTask = "${project.path}:publishAllPublicationsToGitHubPackagesRepository"
-        rootProject.tasks.named("publishGitHubPackages") { dependsOn(gitHubPackagesTask) }
         extensions.configure<PublishingExtension> {
             repositories {
                 maven {
                     name = "centralStaging"
                     url = uri(centralStaging)
                 }
-                // GitHub Packages（非公開の Maven）。リポジトリに入れる人だけに、まだ出していない版を配る。
-                // 資格は Gradle のプロパティ gitHubPackagesUsername・gitHubPackagesPassword から読む（ワークフローは
-                // ORG_GRADLE_PROJECT_ の環境変数で渡す）。このリポジトリへの公開を頼んだときだけ要る。
-                maven {
-                    name = "gitHubPackages"
-                    url = uri(gitHubPackagesUrl)
-                    credentials(PasswordCredentials::class)
-                }
             }
             publications.withType<MavenPublication>().configureEach {
                 artifact(javadocJar)
                 pom {
                     name.set(moduleName)
-                    description.set("JsonUI: JSON から SwiftUI / Jetpack Compose の画面を組み立てるサーバ駆動 UI のライブラリ（$moduleName）")
-                    url.set("https://github.com/flockstead/jsonui-native")
+                    description.set("sdui-json-native: JSON から SwiftUI / Jetpack Compose の画面を組み立てるサーバ駆動 UI のライブラリ（$moduleName）")
+                    url.set("https://github.com/flockstead/sdui-json-native")
                     if (pomLicenseName.isPresent) {
                         licenses {
                             license {
@@ -208,9 +197,9 @@ subprojects {
                         }
                     }
                     scm {
-                        url.set("https://github.com/flockstead/jsonui-native")
-                        connection.set("scm:git:https://github.com/flockstead/jsonui-native.git")
-                        developerConnection.set("scm:git:ssh://git@github.com/flockstead/jsonui-native.git")
+                        url.set("https://github.com/flockstead/sdui-json-native")
+                        connection.set("scm:git:https://github.com/flockstead/sdui-json-native.git")
+                        developerConnection.set("scm:git:ssh://git@github.com/flockstead/sdui-json-native.git")
                     }
                 }
             }
@@ -247,12 +236,4 @@ tasks.register<Zip>("centralBundle") {
             throw GradleException("JSONUI_SIGNING_KEY が無い。Central に出す束は署名が要る。")
         }
     }
-}
-
-// GitHub Packages に 9 つの成果物を出す（.github/workflows/android-packages.yml が手動で回す。docs/maintainers/publishing.md）。
-// GitHub Packages は同じ版を上書きできないので、ワークフローは -PVERSION_NAME=<版>-dev.<日時>.g<commit> で毎回違う版にする。
-tasks.register("publishGitHubPackages") {
-    group = "publishing"
-    description = "GitHub Packages（$gitHubPackagesUrl）に公開する成果物をすべて出す"
-    // 各モジュールの publishAllPublicationsToGitHubPackagesRepository は、上の maven-publish の設定が足す。
 }

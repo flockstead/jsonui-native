@@ -1,14 +1,14 @@
-import JsonUI
+import SduiNative
 import SwiftUI
 import UIKit
 import XCTest
 
 /// `textField` からフォーカスが外れたら `onBlur` を実行する（仕様 13.1 節。#1427）。ほかの欄へ移ったとき、確定キーで外したとき
-/// （`onSubmit` の後）、`onSubmit` の `focus` で次の欄へ移ったとき（移った後に前の欄の `onBlur`）。Android は `JsonUIFocusTest` が同じ形で見る。
+/// （`onSubmit` の後）、`onSubmit` の `focus` で次の欄へ移ったとき（移った後に前の欄の `onBlur`）。Android は `SduiFocusTest` が同じ形で見る。
 @MainActor
 final class TextFieldBlurTests: XCTestCase {
     func testLosingTheFocusRunsOnBlurAfterOnSubmit() throws {
-        let document = try JsonUIDocument.parse(Data("""
+        let document = try SduiDocument.parse(Data("""
         {"version": 1, "state": {"a": "", "b": ""},
          "body": {"type": "column", "children": [
            {"type": "textField", "props": {"bind": "a", "placeholder": "一つ目", "submitLabel": "next"},
@@ -20,7 +20,7 @@ final class TextFieldBlurTests: XCTestCase {
          ]}}
         """.utf8))
         let recorder = BlurRecorder()
-        try render(view: JsonUIView(document: document).jsonUIActionHandler(recorder)) { window in
+        try render(view: SduiView(document: document).sduiActionHandler(recorder)) { window in
             let first = try field("一つ目", in: window)
             let second = try field("二つ目", in: window)
             XCTAssertTrue(first.becomeFirstResponder(), "一つ目の欄にフォーカスが移らない")
@@ -93,10 +93,10 @@ final class TextFieldBlurTests: XCTestCase {
 
 /// `track` の名前を届いた順に残す。
 @MainActor
-private final class BlurRecorder: JsonUIActionHandler {
+private final class BlurRecorder: SduiActionHandler {
     private(set) var names: [String] = []
 
-    func handle(_ action: JsonUIAction) async -> JsonUIActionResult {
+    func handle(_ action: SduiAction) async -> SduiActionResult {
         guard case let .track(name, _) = action, let text = name.stringValue else { return .notHandled }
         names.append(text)
         return .handled()

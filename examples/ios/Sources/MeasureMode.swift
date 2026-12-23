@@ -5,16 +5,16 @@ import UIKit
 
 /// 画面を開く時間とスクロールの滑らかさを測るモード（#18。`scripts/measure-ios.sh` が使う。環境変数があるときだけ動く）。
 ///
-/// - `JSONUI_MEASURE_URL`（`jsonui-example://…`）か `JSONUI_MEASURE_APP`（公開したアプリの名前）で、起動したら開く画面を決める。
+/// - `SDUI_MEASURE_URL`（`sdui-example://…`）か `SDUI_MEASURE_APP`（公開したアプリの名前）で、起動したら開く画面を決める。
 /// - 起動から最初のフレームまでと、公開画面の中身を初めて描いたフレームまでの時間（プロセスの起動から）を測る。
 /// - 中身を描いてから少し待ち、いちばん大きい縦のスクロールを表示のリンクで 10 回払うように動かし、そのあいだの
 ///   フレームの数・遅れたフレーム（間隔が 1.5 フレームを超えたもの）・落ちたフレーム・引っかかり（1 フレームを超えた遅れの合計）・
 ///   メインスレッドの CPU 時間を測る。
-/// - 結果は標準出力に `JSONUI_MEASURE {…}` の 1 行で出す（スクリプトが読む）。
+/// - 結果は標準出力に `SDUI_MEASURE {…}` の 1 行で出す（スクリプトが読む）。
 @MainActor
 enum MeasureMode {
-    nonisolated static let url: String? = ProcessInfo.processInfo.environment["JSONUI_MEASURE_URL"]
-    nonisolated static let app: String? = ProcessInfo.processInfo.environment["JSONUI_MEASURE_APP"]
+    nonisolated static let url: String? = ProcessInfo.processInfo.environment["SDUI_MEASURE_URL"]
+    nonisolated static let app: String? = ProcessInfo.processInfo.environment["SDUI_MEASURE_APP"]
     nonisolated static var isOn: Bool { url != nil || app != nil }
 
     private static var firstFrameMs: Double?
@@ -82,7 +82,7 @@ enum MeasureMode {
             "\"wallMs\":\(Int(wall * 1000))",
         ]
         if let note { fields.append("\"note\":\"\(note)\"") }
-        print("JSONUI_MEASURE {\(fields.joined(separator: ","))}")
+        print("SDUI_MEASURE {\(fields.joined(separator: ","))}")
         fflush(stdout)
     }
 

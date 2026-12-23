@@ -1,5 +1,5 @@
 {
-  "description": "ライブラリ標準の画面の履歴（JsonUINavigationStack。仕様 1.5 節）。root（と params）で作り、steps の event を順に当てる。event は [push, route, params?]・[present, route, params?]・[reset, route, params?]・[navigate, route, params, presentation, detents?]（detents は sheet の高さの配列。無ければ既定）・[back]・[dismiss]・[popTo, id]。changed は履歴が変わったか。repeat があれば同じ event をその回数当て、どれも同じ changed になる。stack は \"id route\"（モーダルの始まりは route の前に +、params があれば後ろに正規化した JSON、シートの始まりはさらに後ろに sheet:高さ,高さ）、leading は画面ごとの左上のボタン（none・back・close）、sheetLayers はシートごとの並び（JsonUINavigationStack.sheetLayers）の id。画面が多いときは count（画面の数）と top（いちばん上の項目）だけを比べる",
+  "description": "ライブラリ標準の画面の履歴（SduiNavigationStack。仕様 1.5 節）。root（と params）で作り、steps の event を順に当てる。event は [push, route, params?]・[present, route, params?]・[reset, route, params?]・[navigate, route, params, presentation, detents?]（detents は sheet の高さの配列。無ければ既定）・[back]・[dismiss]・[popTo, id]。changed は履歴が変わったか。repeat があれば同じ event をその回数当て、どれも同じ changed になる。stack は \"id route\"（モーダルの始まりは route の前に +、params があれば後ろに正規化した JSON、シートの始まりはさらに後ろに sheet:高さ,高さ）、leading は画面ごとの左上のボタン（none・back・close）、sheetLayers はシートごとの並び（SduiNavigationStack.sheetLayers）の id。画面が多いときは count（画面の数）と top（いちばん上の項目）だけを比べる",
   "cases": [
     {
       "name": "only the root: back and dismiss do nothing",

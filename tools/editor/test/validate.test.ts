@@ -7,7 +7,7 @@ import type { Json } from "../src/json.ts";
 import { createValidator } from "../src/validate.ts";
 
 const repo = join(import.meta.dirname, "..", "..", "..");
-const schema = JSON.parse(readFileSync(join(repo, "schema", "jsonui.schema.json"), "utf8")) as Json;
+const schema = JSON.parse(readFileSync(join(repo, "schema", "sdui.schema.json"), "utf8")) as Json;
 const validate = createValidator(schema);
 
 test("共有の見本はスキーマに通る（ノード単体の JSON も）", () => {
@@ -41,7 +41,7 @@ test("深い画面（JSON の 512 段近く）も、小さいスタックで検�
   const script = `
     import { readFileSync } from "node:fs";
     import { createValidator } from ${JSON.stringify(join(import.meta.dirname, "..", "src", "validate.ts"))};
-    const validate = createValidator(JSON.parse(readFileSync(${JSON.stringify(join(repo, "schema", "jsonui.schema.json"))}, "utf8")));
+    const validate = createValidator(JSON.parse(readFileSync(${JSON.stringify(join(repo, "schema", "sdui.schema.json"))}, "utf8")));
     let node = { type: "text", props: { text: "が❤️" } };
     for (let i = 0; i < 250; i++) node = { type: "column", children: [node] };
     process.stdout.write(JSON.stringify(validate({ version: 1, body: node })));

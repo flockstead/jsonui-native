@@ -1,6 +1,6 @@
-"""模型（jsonui-events-model）の出力を schema/samples/events/gate-model-random.json の形に整える。
+"""模型（sdui-events-model）の出力を schema/samples/events/gate-model-random.json の形に整える。
 
-使い方: .lake/build/bin/jsonui-events-model <件数> <乱数の種> | python3 difftest/table.py > ../../schema/samples/events/gate-model-random.json
+使い方: .lake/build/bin/sdui-events-model <件数> <乱数の種> | python3 difftest/table.py > ../../schema/samples/events/gate-model-random.json
 形は gate.json と同じ（両実装のテストが gate.json と一緒に読む）。
 """
 import json

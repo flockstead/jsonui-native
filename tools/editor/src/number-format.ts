@@ -1,4 +1,4 @@
-// 数値・金額の整形（仕様 5.4 節の formatNumber・formatCurrency）。コアの JsonUINumberFormat と同じ規則で、見本の評価器が使う。
+// 数値・金額の整形（仕様 5.4 節の formatNumber・formatCurrency）。コアの SduiNumberFormat と同じ規則で、見本の評価器が使う。
 // JavaScript の Number#toString は、コアの JsonNumberFormat.canonical と同じ最短の表記（指数表記の境目も同じ）。
 import type { Json } from "./json.ts";
 

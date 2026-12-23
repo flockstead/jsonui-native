@@ -44,7 +44,7 @@ strings = {
     "max-1": "{2147483646}",
     "max": "{2147483647}",
     "max+1": "{2147483648}",
-    # 結果の長さの上限（JsonUITemplate.maxLength = 1,000,000。UTF-16 で数える）の境界
+    # 結果の長さの上限（SduiTemplate.maxLength = 1,000,000。UTF-16 で数える）の境界
     "fill": "{0}" * 1000,
     "fillPlus": "{0}" * 1000 + "!",
     "fillMinus": "{0}" * 999 + "{1}",

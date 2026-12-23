@@ -1,9 +1,9 @@
-// HTML 取り込み：CSS の font-family を JsonUI の fontFamily（仕様 12 節）に写す（#868）。html-import.ts から呼ぶ純粋な関数。
-// JsonUI の書体は汎用の system・serif・monospace・rounded と、アプリが登録する @font/名前。Web フォントの名前をそのまま @font/ に書くと、
+// HTML 取り込み：CSS の font-family を sdui-json-native の fontFamily（仕様 12 節）に写す（#868）。html-import.ts から呼ぶ純粋な関数。
+// sdui-json-native の書体は汎用の system・serif・monospace・rounded と、アプリが登録する @font/名前。Web フォントの名前をそのまま @font/ に書くと、
 // アプリが登録していなければ標準の書体に落ち、serif の見出しが sans になる。なので汎用の分類（並びの最後の汎用名）だけを写し、
 // 名前のある書体は知らせに出す（アプリに登録すれば @font/名前 で同じ書体にできる）。
 
-/** CSS の汎用の書体名と、JsonUI の fontFamily。sans-serif・system-ui は標準の書体なので書かない。 */
+/** CSS の汎用の書体名と、sdui-json-native の fontFamily。sans-serif・system-ui は標準の書体なので書かない。 */
 const GENERIC: Readonly<Record<string, "serif" | "monospace" | "rounded" | null>> = {
   serif: "serif",
   "ui-serif": "serif",

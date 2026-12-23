@@ -1,8 +1,8 @@
-import JsonUI
+import SduiNative
 import SwiftUI
 import UIKit
 
-/// 既存の UIKit のアプリに、JsonUI の画面を 1 つだけ入れる形の見本（#893。ガイドは `docs/guide/coexistence.md`）。
+/// 既存の UIKit のアプリに、sdui-json-native の画面を 1 つだけ入れる形の見本（#893。ガイドは `docs/guide/coexistence.md`）。
 ///
 /// アプリの画面（`CampaignHostViewController`）は `UINavigationController` の最初の画面で、ボタンで JSON の画面
 /// （同梱の `embedded-campaign.json`。Android の `EmbeddedCampaignFragment` と同じ JSON）を `UIHostingController` で積む。
@@ -61,7 +61,7 @@ final class CampaignHostViewController: UIViewController {
             return
         }
         let router = CampaignRouter(host: self)
-        let hosting = UIHostingController(rootView: JsonUIView(document: document).jsonUIActionHandler(router))
+        let hosting = UIHostingController(rootView: SduiView(document: document).sduiActionHandler(router))
         navigationController?.pushViewController(hosting, animated: true)
     }
 
@@ -75,15 +75,15 @@ final class CampaignHostViewController: UIViewController {
     }
 
     /// 同梱の `embedded-campaign.json`。
-    static func campaignDocument() -> JsonUIDocument? {
+    static func campaignDocument() -> SduiDocument? {
         guard let url = Bundle.main.url(forResource: "embedded-campaign", withExtension: "json") else {
-            print("JsonUI: embedded-campaign.json が無い")
+            print("SduiNative: embedded-campaign.json が無い")
             return nil
         }
         do {
-            return try JsonUIDocument.parse(Data(contentsOf: url))
+            return try SduiDocument.parse(Data(contentsOf: url))
         } catch {
-            print("JsonUI: embedded-campaign.json を読めない:", error)
+            print("SduiNative: embedded-campaign.json を読めない:", error)
             return nil
         }
     }
@@ -91,14 +91,14 @@ final class CampaignHostViewController: UIViewController {
 
 /// JSON の画面のアクションのうち、遷移を UIKit の履歴に写すアプリのハンドラ。ほかはライブラリの既定に任せる。
 @MainActor
-final class CampaignRouter: JsonUIActionHandler {
+final class CampaignRouter: SduiActionHandler {
     private weak var host: CampaignHostViewController?
 
     init(host: CampaignHostViewController) {
         self.host = host
     }
 
-    func handle(_ action: JsonUIAction) async -> JsonUIActionResult {
+    func handle(_ action: SduiAction) async -> SduiActionResult {
         switch action {
         case let .back(result):
             host?.campaignFinished(result: result)

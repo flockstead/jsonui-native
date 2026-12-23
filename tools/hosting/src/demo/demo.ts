@@ -5,7 +5,7 @@
 //   GET /v1/demo/videos/<名前>          見本の動画（ripple.mp4。media.ts に埋め込んだもの。Range で一部だけも返す）
 //
 // 本物のアプリでは、ここはアプリ自身の API になる。画面の JSON は `request` の `endpoint` と `params` を書くだけで、
-// どの URL を読むかはアプリの取得係（JsonUIDataFetcher）が決める。
+// どの URL を読むかはアプリの取得係（SduiDataFetcher）が決める。
 
 import { DEMO_IMAGES } from "./images.ts";
 import { DEMO_MEDIA } from "./media.ts";

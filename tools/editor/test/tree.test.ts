@@ -157,7 +157,7 @@ test("1 つ前・後ろへ・複製", () => {
 });
 
 test("新しい部品: 組み込みのどれを置いても、スキーマの必須を満たす", () => {
-  const validate = createValidator(JSON.parse(readFileSync(join(repo, "schema", "jsonui.schema.json"), "utf8")) as Json);
+  const validate = createValidator(JSON.parse(readFileSync(join(repo, "schema", "sdui.schema.json"), "utf8")) as Json);
   for (const type of BUILTIN_TYPES) assert.deepEqual(validate({ version: 1, body: newNode(type) }), [], type);
   assert.deepEqual(validate({ version: 1, body: newNode("productCard") }), []);
 });
@@ -171,17 +171,13 @@ test("新しい部品: 並べる部品は空の children を持つ", () => {
   assert.equal(hasChildren("panel"), true);
 });
 
-/** 共有の見本（スキーマのサンプル・旧形式・Figma プラグインの期待値・パースの表の境界の形）。 */
+/** 共有の見本（スキーマのサンプル・旧形式・道具の期待値・パースの表の境界の形）。 */
 function sharedDocuments(): Array<[string, Json]> {
   const result: Array<[string, Json]> = [];
   for (const dir of ["schema/samples/documents", "schema/samples/compat/v1"]) {
     for (const name of readdirSync(join(repo, dir)).filter((n) => n.endsWith(".json")).sort()) {
       result.push([`${dir}/${name}`, JSON.parse(readFileSync(join(repo, dir, name), "utf8")) as Json]);
     }
-  }
-  const figma = "tools/figma-plugin/test/samples";
-  for (const name of readdirSync(join(repo, figma)).filter((n) => n.endsWith(".expected.json")).sort()) {
-    result.push([`${figma}/${name}`, (JSON.parse(readFileSync(join(repo, figma, name), "utf8")) as { document: Json }).document]);
   }
   const table = JSON.parse(readFileSync(join(repo, "schema/samples/parse/documents.json"), "utf8")) as { cases: Array<{ name: string; input: Json }> };
   for (const c of table.cases) result.push([`parse/${c.name}`, c.input]);

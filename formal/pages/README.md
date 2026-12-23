@@ -1,12 +1,12 @@
 # pager・swipeCards の番号の模型（Lean 4）
 
 `pager` の今のページ（仕様 14.3 節）と `swipeCards` のいちばん上のカード（14.4 節）の番号の決め方、指を離したときに払い切ったかの判定を、
-Lean 4 の関数（`page`・`settle`・`top`・`current`・`decide`）として書き直したもの。Swift・Kotlin の `JsonUIComponent.Pager`・`JsonUISwipeDeck` と同じ名前。
+Lean 4 の関数（`page`・`settle`・`top`・`current`・`decide`）として書き直したもの。Swift・Kotlin の `SduiComponent.Pager`・`SduiSwipeDeck` と同じ名前。
 Lean の標準ライブラリだけで動く（版は `lean-toolchain`）。
 
 | ファイル | 中身 |
 | --- | --- |
-| `JsonUIPagesModel/Pages.lean` | 模型と証明 |
+| `SduiPagesModel/Pages.lean` | 模型と証明 |
 | `Main.lean` | 差分テストの表を作る実行ファイル |
 | `difftest/` | `run.sh <件数> <種> <pager の表> <swipeCards の表>` で 2 つの表を作り直す。`table.py` は整形 |
 

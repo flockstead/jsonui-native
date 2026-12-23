@@ -223,7 +223,7 @@ test("1 行に限る文字は折り返さずに字の途中で「…」にする
 test("文字の既定は 17・黒・regular・先頭揃え", () => {
   const style = textStyleOf({});
   assert.equal(style.fontSize, 17);
-  assert.equal(style.color, "var(--jsonui-fg, #000000)");
+  assert.equal(style.color, "var(--sdui-fg, #000000)");
   assert.equal(style.fontWeight, 400);
   assert.equal(style.textAlign, "start");
   const custom = textStyleOf({ fontSize: 24, fontWeight: "bold", color: "#FF0000", textAlign: "center", maxLines: 2 });

@@ -1,5 +1,5 @@
 {
-  "description": "タブごとの画面の履歴（JsonUITabNavigation。仕様 18.1 節）。roots（タブの最初の画面の route・params）と selected で作り、steps の event を順に当てる。event は [select, 添字]・[navigate, route, params?, presentation?, detents?]（params の {} は JSON で params を書かなかった navigate がパーサーから届く形）・[back]・[dismiss]（back・dismiss は選んでいるタブの履歴に当てる）・[backToStart, 添字]（OS の戻る操作を選んでいるタブの最初の画面で受けた。最初の画面だけなら添字のタブに移る）。changed は選択か履歴が変わったか。stacks はタブごとの履歴を navigation-stack と同じ形（\"id route\"、モーダルは route の前に +、params があれば後ろに正規化した JSON、シートの始まりはさらに後ろに sheet:高さ）で書いたもの",
+  "description": "タブごとの画面の履歴（SduiTabNavigation。仕様 18.1 節）。roots（タブの最初の画面の route・params）と selected で作り、steps の event を順に当てる。event は [select, 添字]・[navigate, route, params?, presentation?, detents?]（params の {} は JSON で params を書かなかった navigate がパーサーから届く形）・[back]・[dismiss]（back・dismiss は選んでいるタブの履歴に当てる）・[backToStart, 添字]（OS の戻る操作を選んでいるタブの最初の画面で受けた。最初の画面だけなら添字のタブに移る）。changed は選択か履歴が変わったか。stacks はタブごとの履歴を navigation-stack と同じ形（\"id route\"、モーダルは route の前に +、params があれば後ろに正規化した JSON、シートの始まりはさらに後ろに sheet:高さ）で書いたもの",
   "cases": [
     {
       "name": "start on initial tab; out of range falls back to the first",

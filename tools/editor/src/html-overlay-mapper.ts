@@ -1,7 +1,7 @@
 // HTML の取り込み（html-import.ts）の Mapper の、流れから外した子（absolute・fixed）を枠の上に重ねる部分。
 // 箱を写す本体は html-import.ts の Mapper が、この層を継いで持つ。React にも DOM にも触れない。
-import { convert } from "../../figma-plugin/src/convert.ts";
-import type { FigmaNode } from "../../figma-plugin/src/figma-tree.ts";
+import { convert } from "./layout-convert.ts";
+import type { FigmaNode } from "./layout-tree.ts";
 import type { JsonObject } from "./json.ts";
 import { anchorOf } from "./html-style.ts";
 import { FIGMA_ONLY } from "./html-tables.ts";
@@ -11,7 +11,7 @@ import { MapperBase } from "./html-mapper-base.ts";
 import { flowLayerZ, insertByZ, zIndexOf } from "./html-z-order.ts";
 import type { SnapshotBox } from "./html-snapshot-types.ts";
 
-/** 長さの上限（schema/jsonui.schema.json の lengthValue の maximum）。 */
+/** 長さの上限（schema/sdui.schema.json の lengthValue の maximum）。 */
 const MAX_LENGTH = 10000;
 
 /** 近い辺に寄せた置き方を、上の辺からの距離で置き直す（横の寄せ方はそのまま）。 */

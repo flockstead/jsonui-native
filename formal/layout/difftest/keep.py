@@ -1,6 +1,6 @@
-"""模型（jsonui-layout-model keep）の出力を schema/samples/layout/keep-position.json の形に整える。
+"""模型（sdui-layout-model keep）の出力を schema/samples/layout/keep-position.json の形に整える。
 
-使い方: .lake/build/bin/jsonui-layout-model keep <件数> <乱数の種> | python3 difftest/keep.py > ../../schema/samples/layout/keep-position.json
+使い方: .lake/build/bin/sdui-layout-model keep <件数> <乱数の種> | python3 difftest/keep.py > ../../schema/samples/layout/keep-position.json
 長さは 1/4 pt を 1 とする整数から pt に直す（1/4 の倍数なので小数でも誤差が出ない）。比（anchorY）は分数から小数にする。
 項目のキーは番号から、日本語・結合文字（NFD の「か + U+3099」）・異体字セレクタ付きの絵文字を含む文字列にする。
 """
@@ -57,7 +57,7 @@ def main() -> None:
             "placed": placed,
             "expect": None if c["expect"] is None else rat(c["expect"]),
         })
-    desc = ("前に項目が入っても見ている項目の位置を保つ判定（仕様 14.1 節。SwiftUI のレンダラの JsonUIKeepPosition。"
+    desc = ("前に項目が入っても見ている項目の位置を保つ判定（仕様 14.1 節。SwiftUI のレンダラの SduiKeepPosition。"
             "Compose の Lazy の並びは自分で保つので Kotlin には無い）。Lean の模型（formal/layout の KeepPosition.lean）が期待値を決めた。"
             "cases は 1 つの場面：frame [高さ, 上の余白, 下の余白] の枠で entries を受け取り、rows を順に測り（[キー, null] は忘れる）、"
             "willDraw が真なら next を描く前に書き留め、after を測り直してから next を受け取る。expect.restore は戻す先（無ければ null）、"

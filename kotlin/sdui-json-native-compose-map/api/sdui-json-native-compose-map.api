@@ -1,0 +1,4 @@
+public final class io/github/flockstead/sdui/compose/map/SduiGoogleMapKt {
+	public static final fun SduiGoogleMap (Lio/github/flockstead/sdui/compose/SduiMapState;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+}
+

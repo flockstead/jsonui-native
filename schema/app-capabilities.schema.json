@@ -1,14 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/flockstead/jsonui-native/schema/app-capabilities.schema.json",
-  "title": "JsonUI のアプリの能力宣言",
+  "$id": "https://github.com/flockstead/sdui-json-native/schema/app-capabilities.schema.json",
+  "title": "sdui-json-native のアプリの能力宣言",
   "description": "アプリが登録したカスタムコンポーネント・受けるアクション・custom の名前・式の関数・自分で描く画面の行き先・env のキー・アイコンの名前と、同梱するライブラリの版（#1069）。公開前の検査（tools/editor の check-screens --capabilities）が読み、宣言に無いものを使う画面を知らせる。項目を省くとその項目は見ない（空のオブジェクトは「何も無い」）。",
   "type": "object",
   "additionalProperties": false,
   "properties": {
     "$schema": { "type": "string" },
     "version": { "const": 1, "description": "宣言の書式の版。今は 1。" },
-    "library": { "type": "string", "pattern": "^[0-9]{1,9}\\.[0-9]{1,9}\\.[0-9]{1,9}$", "description": "アプリが同梱するライブラリの版（Swift JsonUI.version・Kotlin JsonUI.VERSION）。これより新しい能力を使う画面を知らせる。" },
+    "library": { "type": "string", "pattern": "^[0-9]{1,9}\\.[0-9]{1,9}\\.[0-9]{1,9}$", "description": "アプリが同梱するライブラリの版（Swift SduiNative.version・Kotlin SduiNative.VERSION）。これより新しい能力を使う画面を知らせる。" },
     "components": {
       "type": "object",
       "description": "カスタムコンポーネントの type → 決まり。props を書くと、それ以外の props のキーを知らせる。",
@@ -54,7 +54,7 @@
     },
     "icons": {
       "type": "array",
-      "description": "アプリが登録したアイコンの名前（仕様 13.5 節。Swift .jsonUIIcons・Compose JsonUIConfiguration(icons)）。組み込みにもここにも無い名前を使う画面を知らせる。",
+      "description": "アプリが登録したアイコンの名前（仕様 13.5 節。Swift .sduiIcons・Compose SduiConfiguration(icons)）。組み込みにもここにも無い名前を使う画面を知らせる。",
       "items": { "type": "string", "minLength": 1 },
       "uniqueItems": true
     }

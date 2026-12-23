@@ -1,10 +1,10 @@
-name = "jsonui-link-model"
+name = "sdui-link-model"
 version = "0.1.0"
-defaultTargets = ["jsonui-link-model"]
+defaultTargets = ["sdui-link-model"]
 
 [[lean_lib]]
-name = "JsonUILinkModel"
+name = "SduiLinkModel"
 
 [[lean_exe]]
-name = "jsonui-link-model"
+name = "sdui-link-model"
 root = "Main"

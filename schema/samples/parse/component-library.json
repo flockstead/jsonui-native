@@ -1,5 +1,5 @@
 {
-  "description": "画面とは別に配る部品の束（JsonUIComponentLibrary。仕様 1.6 節「部品の束」）。library を JsonUIComponentLibrary.parse で読み、input をその束を使ってパースする。expect の outline・issues・locals は components.json と同じ。libraryIssues は束の issues（code@location の集合）。readsNow があれば JsonUIDocument.readsNow と比べる。",
+  "description": "画面とは別に配る部品の束（SduiComponentLibrary。仕様 1.6 節「部品の束」）。library を SduiComponentLibrary.parse で読み、input をその束を使ってパースする。expect の outline・issues・locals は components.json と同じ。libraryIssues は束の issues（code@location の集合）。readsNow があれば SduiDocument.readsNow と比べる。",
   "cases": [
     {
       "name": "束の部品を画面から使う。args の既定値も束のもの",

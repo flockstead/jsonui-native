@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { componentIcon, componentLabel, screenLabel, screenTitle, shopComponents, slotLabel } from "../src/component-labels.ts";
+import { componentIcon, componentLabel, distinctScreenLabel, screenLabel, screenTitle, shopComponents, slotLabel } from "../src/component-labels.ts";
 
 test("よくあるコンポーネントの名前は呼び名に、分からない名前はそのまま", () => {
   assert.equal(componentLabel("productShelf"), "商品の棚");
@@ -45,4 +45,10 @@ test("題の無い画面は名前で呼ぶ", () => {
   assert.equal(screenLabel("screen", { navigation: { title: "新春" }, body: { type: "column" } }), "新春");
   assert.equal(screenLabel("screen", null), "screen");
   assert.equal(screenLabel("screen", undefined), "screen");
+});
+
+test("同じ呼び名の画面が並ぶときだけ、画面の名前を添える", () => {
+  const titled = (title: string) => ({ body: { type: "text", props: { text: title } } });
+  const screens = new Map([["screen", titled("新しい画面")], ["screen2", titled("新しい画面")], ["home", titled("ホーム")]]);
+  assert.deepEqual(["screen", "screen2", "home", "none"].map((name) => distinctScreenLabel(name, screens)), ["新しい画面（screen）", "新しい画面（screen2）", "ホーム", "none"]);
 });

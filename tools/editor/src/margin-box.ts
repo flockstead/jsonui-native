@@ -4,12 +4,12 @@
 import { isObject, type Json, type JsonObject } from "./json.ts";
 import { duplicateAt, nodeAt, nudge, removeAt, type Path } from "./tree.ts";
 
-/** 余白を自分の内側に取る部品（地や枠があるので、padding では端から離れない）。外側に余白だけの箱を置く。 */
-export const BOXED: ReadonlySet<string> = new Set(["button", "textField", "toggle", "picker", "datePicker", "slider"]);
+/** 余白を自分の内側に取る部品（地や枠があるもの・決まった大きさで描くもの。padding では端から離れないか、絵が縮む）。外側に余白だけの箱を置く。 */
+export const BOXED: ReadonlySet<string> = new Set(["button", "textField", "toggle", "picker", "datePicker", "slider", "qrCode", "barcode"]);
 
 const BOX_PROPS: ReadonlySet<string> = new Set(["padding", "width", "height", "alignment"]);
 
-/** 余白だけの箱か（ボタンか入力欄が 1 つだけ入り、余白と寄せ方のほかに何も決めていない column）。 */
+/** 余白だけの箱か（ボタン・入力欄・コードが 1 つだけ入り、余白と寄せ方のほかに何も決めていない column）。 */
 export function isMarginBox(node: Json | null): boolean {
   if (!isObject(node) || node.type !== "column" || !isObject(node.props) || !isObject(node.props.padding)) return false;
   if (!Array.isArray(node.children) || node.children.length !== 1) return false;
@@ -44,14 +44,22 @@ export function nudgeUnit(root: Json, path: Path, delta: -1 | 1): Edited {
 }
 
 /** 複製してすぐ後ろに置く（余白だけの箱ごと）。 */
-export function duplicateUnit(root: Json, path: Path): Edited {
+export function duplicateUnit(root: Json, path: Path, components: readonly Json[] = []): Edited {
   const unit = unitPath(root, path);
-  return selected(duplicateAt(root, unit), path, unit);
+  return selected(duplicateAt(root, unit, components), path, unit);
 }
 
-/** 消す（余白だけの箱ごと）。path は、消した後に選ぶ親。 */
+/**
+ * 消す（余白だけの箱ごと）。path は、消した後に選ぶ所: 同じ並びの次の部品（最後を消したら前の部品）、無ければ親。
+ * 並びが残っているのに親を選ぶと、続けて消したときに、画面の中身を包む枠ごと全部消えてしまう。
+ */
 export function removeUnit(root: Json, path: Path): Edited {
   const unit = unitPath(root, path);
   const removed = removeAt(root, unit);
-  return removed === null ? null : { root: removed.root, path: unit.slice(0, -1) };
+  if (removed === null) return null;
+  const parent = unit.slice(0, -1);
+  const step = unit[unit.length - 1];
+  const siblings = nodeAt(removed.root, parent)?.children;
+  if (step?.slot !== "children" || step.index === undefined || !Array.isArray(siblings) || siblings.length === 0) return { root: removed.root, path: parent };
+  return { root: removed.root, path: [...parent, { slot: "children", index: Math.min(step.index, siblings.length - 1) }] };
 }

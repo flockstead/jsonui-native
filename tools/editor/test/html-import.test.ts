@@ -7,7 +7,7 @@ import type { Json, JsonObject } from "../src/json.ts";
 import { createValidator } from "../src/validate.ts";
 
 const repo = join(import.meta.dirname, "..", "..", "..");
-const validate = createValidator(JSON.parse(readFileSync(join(repo, "schema", "jsonui.schema.json"), "utf8")) as Json);
+const validate = createValidator(JSON.parse(readFileSync(join(repo, "schema", "sdui.schema.json"), "utf8")) as Json);
 const snapshot = (name: string): SnapshotBox => JSON.parse(readFileSync(join(import.meta.dirname, "html", `${name}.snapshot.json`), "utf8")) as SnapshotBox;
 
 /** 木の中のノードを上から順に全部並べる。 */

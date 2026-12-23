@@ -38,7 +38,7 @@ export interface GateInput {
   apps?: readonly NamedDocument[];
   libraries?: readonly NamedDocument[];
   themes?: readonly NamedDocument[];
-  /** 画面のテスト。document は `{"screen", "tests"}`（jsonui-test.jar のファイルと同じ）。 */
+  /** 画面のテスト。document は `{"screen", "tests"}`（sdui-test.jar のファイルと同じ）。 */
   tests?: ReadonlyArray<{ screen: string; document: Json }>;
   /** データの契約（schema/data-contract.schema.json）。 */
   contract?: Json;

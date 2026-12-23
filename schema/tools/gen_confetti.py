@@ -1,7 +1,7 @@
 """紙吹雪（confetti）のテスト表を作る。
 
 - schema/samples/components/confetti.json: props の解釈（表の形は components/basic.json と同じ）。
-- schema/samples/confetti/frames.json: 時刻 → 各片の位置・向き・色（仕様 13 節。JsonUIComponent.Confetti の pieces）。
+- schema/samples/confetti/frames.json: 時刻 → 各片の位置・向き・色（仕様 13 節。SduiComponent.Confetti の pieces）。
 
 期待値は仕様から決めて、下の式で書いている（両実装はこの式を写す）。
 
@@ -225,7 +225,7 @@ def finite_or_string(value):
 
 with open("schema/samples/confetti/frames.json", "w", encoding="utf-8") as f:
     json.dump({
-        "description": "confetti の、流し始めてから ms ミリ秒の片（仕様 13 節。JsonUIComponent.Confetti の pieces）。width・height は紙吹雪の枠（pt / dp）。pieces は見えている片だけ（index は何番目の片か）。x・y は片の中心（枠の左上から）、width・height は片の大きさ、rotation は面の中の回転（ラジアン。時計回りが正）、squash は縦の縮み（裏返る見かけ。0.08 以上 1 以下）、color は陰と薄くなる分を掛けた色（#RRGGBBAA）。数は小数 6 桁で、色は 1 違いまで許して比べる。乱数は mulberry32（seed から）。数でない値は \"Infinity\"・\"NaN\" と書く",
+        "description": "confetti の、流し始めてから ms ミリ秒の片（仕様 13 節。SduiComponent.Confetti の pieces）。width・height は紙吹雪の枠（pt / dp）。pieces は見えている片だけ（index は何番目の片か）。x・y は片の中心（枠の左上から）、width・height は片の大きさ、rotation は面の中の回転（ラジアン。時計回りが正）、squash は縦の縮み（裏返る見かけ。0.08 以上 1 以下）、color は陰と薄くなる分を掛けた色（#RRGGBBAA）。数は小数 6 桁で、色は 1 違いまで許して比べる。乱数は mulberry32（seed から）。数でない値は \"Infinity\"・\"NaN\" と書く",
         "rows": [{k: finite_or_string(v) for k, v in r.items()} for r in rows],
     }, f, ensure_ascii=False, indent=2)
     f.write("\n")

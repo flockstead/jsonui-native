@@ -1,5 +1,5 @@
 {
-  "description": "SVG の見分け（#679。JsonUISvg.isSvg / JsonUISVG.isSVG）。中身の先頭 1024 バイトを UTF-8 として読み、先頭の BOM・空白（スペース・タブ・CR・LF）と、XML 宣言・処理命令（<? … ?>）・コメント（<!-- … -->）・DOCTYPE（<!DOCTYPE … >。内部サブセット [ … ] は ] まで飛ばす）を飛ばした後が、<svg の直後に空白・> ・/ のどれかが続く形なら SVG。拡張子・Content-Type は見ない。入力は text（UTF-8 にする）か base64。",
+  "description": "SVG の見分け（#679。SduiSvg.isSvg / SduiNativeSVG.isSVG）。中身の先頭 1024 バイトを UTF-8 として読み、先頭の BOM・空白（スペース・タブ・CR・LF）と、XML 宣言・処理命令（<? … ?>）・コメント（<!-- … -->）・DOCTYPE（<!DOCTYPE … >。内部サブセット [ … ] は ] まで飛ばす）を飛ばした後が、<svg の直後に空白・> ・/ のどれかが続く形なら SVG。拡張子・Content-Type は見ない。入力は text（UTF-8 にする）か base64。",
   "cases": [
     {
       "name": "svg だけ",

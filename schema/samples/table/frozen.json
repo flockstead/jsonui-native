@@ -1,5 +1,5 @@
 {
-  "description": "止める表（frozenColumns）を横にスクロールさせるか、させるなら何列を止めるか（仕様 13 節の「止める列」、JsonUITableLayout.frozenColumns）。widths は上限なしの幅で決めた列の幅、available は使える幅（null は上限なし）、frozen は書いた frozenColumns。expect は止める列の数で、null はスクロールしない",
+  "description": "止める表（frozenColumns）を横にスクロールさせるか、させるなら何列を止めるか（仕様 13 節の「止める列」、SduiTableLayout.frozenColumns）。widths は上限なしの幅で決めた列の幅、available は使える幅（null は上限なし）、frozen は書いた frozenColumns。expect は止める列の数で、null はスクロールしない",
   "cases": [
     {
       "name": "fits exactly: no scroll",

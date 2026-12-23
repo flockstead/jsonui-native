@@ -19,6 +19,8 @@ export interface ExploreNode {
   readonly locations: readonly string[];
   readonly viaTemplate: readonly boolean[];
   readonly slotKeys: ReadonlyArray<string | null>;
+  /** 道の各ノードから見える、先祖のノードの data（名前 → 読み込む前の値。内側が優先）。 */
+  readonly nodeData: ReadonlyArray<ReadonlyMap<string, Json>>;
   readonly inTemplate: boolean;
   readonly templateDepth: number;
   readonly inSectionHeader: boolean;

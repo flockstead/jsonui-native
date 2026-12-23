@@ -1,5 +1,5 @@
 {
-  "description": "画面の中で再生する動画の選び方（仕様 13 節「動画の再生」。JsonUIVideoPlayback.next）。各 case は空の状態（表に出ている）から steps の event を順に渡し、渡した後の playing（再生する id。null は何もしない）と、書いてあれば startedByUser を比べる。event は {visible, fraction, top, leading, autoplay}・{play}・{pause}・{ended}・{removed}・{active} と、同じコマに届いた出来事のまとめ {batch: [event, ...]}（中を順に受け、自動の再生はまとめの終わりに 1 度だけ選ぶ）のどれか。fraction の \"NaN\"・\"Infinity\" は数でない値。自動の再生の下限は 0.5（ちょうどは再生）。書いてあれば prepared（準備してよい動画の id。コードポイントの順）と notPrepared（準備しない id）も比べる。準備するのは割合が 0 より大きい動画・再生している動画・見えなくなった動画のうち新しい 2 本まで（再生できなかった動画は除く）",
+  "description": "画面の中で再生する動画の選び方（仕様 13 節「動画の再生」。SduiVideoPlayback.next）。各 case は空の状態（表に出ている）から steps の event を順に渡し、渡した後の playing（再生する id。null は何もしない）と、書いてあれば startedByUser を比べる。event は {visible, fraction, top, leading, autoplay}・{play}・{pause}・{ended}・{removed}・{active} と、同じコマに届いた出来事のまとめ {batch: [event, ...]}（中を順に受け、自動の再生はまとめの終わりに 1 度だけ選ぶ）のどれか。fraction の \"NaN\"・\"Infinity\" は数でない値。自動の再生の下限は 0.5（ちょうどは再生）。書いてあれば prepared（準備してよい動画の id。コードポイントの順）と notPrepared（準備しない id）も比べる。準備するのは割合が 0 より大きい動画・再生している動画・見えなくなった動画のうち新しい 2 本まで（再生できなかった動画は除く）",
   "cases": [
     {
       "name": "nothing plays before any video is seen",

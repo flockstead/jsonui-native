@@ -12,15 +12,15 @@ junit = "4.13.2"
 robolectric = "4.14.1"
 lifecycle = "2.10.0"
 activity = "1.10.1"
-# 既存の Fragment のアプリに JsonUI の画面を入れる見本（examples/android だけ。#893）。
+# 既存の Fragment のアプリに sdui-json-native の画面を入れる見本（examples/android だけ。#893）。
 fragment = "1.8.9"
 navigation3 = "1.2.2"
 # navigation3-ui が引いてくる版にそろえる（タブの戻る操作を、選んでいないタブで止めるのに使う）。
 navigationevent = "1.1.1"
 ktlint = "1.8.0"
-# video の再生（jsonui-compose-video だけ。#192）。
+# video の再生（sdui-json-native-compose-video だけ。#192）。
 media3 = "1.11.0"
-# map を Google の地図で描く（jsonui-compose-map だけ。#672）。9.x は compose-bom 2026.09 を要るので、今の compose-bom に合う 8.x にとどめる。
+# map を Google の地図で描く（sdui-json-native-compose-map だけ。#672）。9.x は compose-bom 2026.09 を要るので、今の compose-bom に合う 8.x にとどめる。
 # 8.4.0 からは Kotlin 2.4 で作られていて、下限（kotlin-floor）のアプリが読めないので、8.3.x にとどめる（#1751）。
 maps-compose = "8.3.1"
 # スクショの比較（#237）。Robolectric の上で描いた Compose を PNG にして、前に撮った画像と比べる（テストだけ）。

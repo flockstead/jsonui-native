@@ -1,5 +1,5 @@
 {
-  "description": "props に書いた読み上げの指定（JsonUIAccessibility）の解釈（仕様 12.1 節）。props は評価済みの値。expect は指定されたものだけ（label・hint は文字列、hidden・heading・selected は true / false）。issues は invalidProp の場所（props の下）",
+  "description": "props に書いた読み上げの指定（SduiAccessibility）の解釈（仕様 12.1 節）。props は評価済みの値。expect は指定されたものだけ（label・hint は文字列、hidden・heading・selected は true / false）。issues は invalidProp の場所（props の下）",
   "cases": [
     {
       "name": "empty props",

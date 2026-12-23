@@ -1,6 +1,6 @@
 {
   "type": "column",
   "children": [
-    { "type": "text", "props": { "text": "Hello, JsonUI!" } }
+    { "type": "text", "props": { "text": "Hello, sdui-json-native!" } }
   ]
 }

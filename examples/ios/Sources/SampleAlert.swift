@@ -1,4 +1,4 @@
-import JsonUI
+import SduiNative
 import UIKit
 
 /// `alert` アクションを iOS の標準のアラート（`UIAlertController`）で出し、選ばれたボタンの番号（0 から）を返す
@@ -7,9 +7,9 @@ import UIKit
 /// 出す画面が見つからなければ失敗にする。
 @MainActor
 func showAlert(
-    title: JsonValue, message: JsonValue, buttons: [JsonUIAlertButton], style: JsonUIAlertStyle = .alert
-) async -> JsonUIActionResult {
-    guard let presenter = topViewController() else { return .failed(JsonUIError("no screen to present the alert")) }
+    title: JsonValue, message: JsonValue, buttons: [SduiAlertButton], style: SduiAlertStyle = .alert
+) async -> SduiActionResult {
+    guard let presenter = topViewController() else { return .failed(SduiError("no screen to present the alert")) }
     let text = alertLabel(message)
     let heading = alertLabel(title)
     let controller = UIAlertController(

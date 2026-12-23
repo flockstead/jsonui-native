@@ -15,11 +15,11 @@ export function useModalDialog(enabled = true): [RefObject<HTMLDialogElement | n
   return [ref, attach];
 }
 
-/** ポップオーバーの要素を描いたらすぐ出し、中の最初のボタンにフォーカスする。 */
+/** ポップオーバーの要素を描いたらすぐ出し、中の最初の押せるボタンにフォーカスする。 */
 export function showPopoverOnMount(menu: HTMLElement | null): void {
   if (menu === null) return;
   menu.showPopover();
-  menu.querySelector("button")?.focus();
+  menu.querySelector<HTMLButtonElement>("button:enabled")?.focus();
 }
 
 /** 文字の欄を描いたらすぐフォーカスし、中を全部選ぶ（続けて打てば置き換わる）。 */

@@ -1,4 +1,4 @@
-"""模型（jsonui-components-model）の出力を、schema/samples/parse/component-library.json と同じ形の表に整える。
+"""模型（sdui-components-model）の出力を、schema/samples/parse/component-library.json と同じ形の表に整える。
 
 使い方: python3 difftest/table.py <模型の出力> > <表>
 差分が読みやすいように 1 行に 1 件で書く。

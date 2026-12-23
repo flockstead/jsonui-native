@@ -9,7 +9,7 @@ import { createValidator, type SchemaProblem } from "../src/validate.ts";
 import { DraftSaver } from "../src/workspace.ts";
 
 const repo = join(import.meta.dirname, "..", "..", "..");
-const validate = createValidator(JSON.parse(readFileSync(join(repo, "schema", "jsonui.schema.json"), "utf8")) as Json);
+const validate = createValidator(JSON.parse(readFileSync(join(repo, "schema", "sdui.schema.json"), "utf8")) as Json);
 
 /** 部品を depth 段だけ入れ子にした画面の JSON の文字列（ファイルから読み込む形）。 */
 function nestedText(depth: number, open: string, close: string): string {

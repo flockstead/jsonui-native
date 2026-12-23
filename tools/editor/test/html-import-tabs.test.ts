@@ -8,7 +8,7 @@ import { htmlToDocument, type SnapshotBox } from "../src/html-import.ts";
 import type { Json, JsonObject } from "../src/json.ts";
 import { createValidator } from "../src/validate.ts";
 
-const validate = createValidator(JSON.parse(readFileSync(join(import.meta.dirname, "..", "..", "..", "schema", "jsonui.schema.json"), "utf8")) as Json);
+const validate = createValidator(JSON.parse(readFileSync(join(import.meta.dirname, "..", "..", "..", "schema", "sdui.schema.json"), "utf8")) as Json);
 const snapshot = (): SnapshotBox => JSON.parse(readFileSync(join(import.meta.dirname, "html", "tabs.snapshot.json"), "utf8")) as SnapshotBox;
 
 /** 文字（text の props.text）を持つノードと、その祖先の列を、文字から引けるようにする。 */

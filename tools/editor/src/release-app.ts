@@ -15,7 +15,7 @@
 // release-check の行き先）に渡して見る。React に触れない。
 
 import capabilitiesTable from "../../../schema/capabilities.json" with { type: "json" };
-import schema from "../../../schema/jsonui.schema.json" with { type: "json" };
+import schema from "../../../schema/sdui.schema.json" with { type: "json" };
 import { isObject, type Json } from "./json.ts";
 import { forEachExpressionString } from "./release-expressions.ts";
 import { parseLibraryVersion } from "./release-library.ts";

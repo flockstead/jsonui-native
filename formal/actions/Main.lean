@@ -1,15 +1,15 @@
 /-
   差分テストの表を作る実行ファイル。
-  使い方: jsonui-action-model <件数> <乱数の種>
+  使い方: sdui-action-model <件数> <乱数の種>
   でたらめなアクション列（custom・if・call と、配列・1 つだけ・do / finally の書き方）と actions の表を作り、
   模型（Run.lean）で実行して、共有のテスト表 schema/samples/actions/run.json と同じ形の行を JSON で出す。
   custom の名前で返事を決める（ok は handled、ng は failed、nh はハンドラに無い＝notHandled）。
   call は自分や互いを呼べるので、入れ子の上限（32 段）とアクションの数の上限（1000 個）にもよく届く。
 -/
 import Lean.Data.Json
-import JsonUIActionModel
+import SduiActionModel
 
-open Lean JsonUIActionModel
+open Lean SduiActionModel
 
 abbrev Gen := StateM UInt64
 
@@ -115,7 +115,7 @@ def genCase (i : Nat) : Gen (Option Json) := do
       defs := defs ++ [(n, ← genList 2 true)]
   let run ← genList 3 true
   let fuel := 100000
-  let (o, s) := JsonUIActionModel.run defs fuel run
+  let (o, s) := SduiActionModel.run defs fuel run
   if s.fuelOut then return none
   let names := (listNames run ++ defs.flatMap (fun d => listNames d.2)).eraseDups
   let handler := names.filterMap fun (id, r) =>

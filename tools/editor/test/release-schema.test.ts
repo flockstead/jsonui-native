@@ -11,7 +11,7 @@ import { checkSchema } from "../src/release-schema.ts";
 import { createReleaseValidators } from "../src/validate.ts";
 
 const repo = join(import.meta.dirname, "..", "..", "..");
-const schema = JSON.parse(readFileSync(join(repo, "schema", "jsonui.schema.json"), "utf8")) as Json;
+const schema = JSON.parse(readFileSync(join(repo, "schema", "sdui.schema.json"), "utf8")) as Json;
 const validators = createReleaseValidators(schema);
 const doc = (body: unknown) => [{ name: "a", document: { version: 1, body } as Json }];
 const lines = (issues: { screen: string; path: string; message: string }[]) => issues.map((i) => `${i.screen} ${i.path}: ${i.message}`);

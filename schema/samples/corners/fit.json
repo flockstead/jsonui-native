@@ -1,5 +1,5 @@
 {
-  "description": "cornerRadius の角ごとの半径を、幅 width・高さ height の枠に収めた半径（仕様 12 節。JsonUICornerRadii.fitted）。corners と expect は topStart・topEnd・bottomStart・bottomEnd。負の角・大きさは 0 とみなす。小数の比べは 1e-9 まで。数は \"Infinity\" / \"NaN\" とも書く（アプリがコードで作った値）",
+  "description": "cornerRadius の角ごとの半径を、幅 width・高さ height の枠に収めた半径（仕様 12 節。SduiCornerRadii.fitted）。corners と expect は topStart・topEnd・bottomStart・bottomEnd。負の角・大きさは 0 とみなす。小数の比べは 1e-9 まで。数は \"Infinity\" / \"NaN\" とも書く（アプリがコードで作った値）",
   "cases": [
     {
       "name": "fits: unchanged",

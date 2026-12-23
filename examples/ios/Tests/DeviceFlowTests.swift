@@ -5,7 +5,7 @@ import XCTest
 /// Android の `examples/android/src/androidTest` と同じ役目）。確かめることごとに、ファイルを分けて extension に書く。
 ///
 /// スクショのテスト（``SampleScreenshotTests``）とは別に、動きを止めない形で回す（`scripts/ci-ios-device.sh`。
-/// スクショの run は「視差効果を減らす」と `JSONUI_PAUSE_ANIMATIONS` で流れる帯などを止めるので、フレームの重さが分からない）。
+/// スクショの run は「視差効果を減らす」と `SDUI_PAUSE_ANIMATIONS` で流れる帯などを止めるので、フレームの重さが分からない）。
 /// スクショの run（`scripts/ci-ios-screenshots.sh`）はこのクラスを飛ばす。
 ///
 /// シートは OS のシート（`UISheetPresentationController`）が状態バー・ホームの印との間を決めるので、ここでは見ない

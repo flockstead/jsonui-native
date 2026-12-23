@@ -1,4 +1,4 @@
-// HTML 取り込み：box-shadow を JsonUI の shadow（仕様 12 節）に写す。React にも DOM にも触れない。
+// HTML 取り込み：box-shadow を sdui-json-native の shadow（仕様 12 節）に写す。React にも DOM にも触れない。
 // 前は影をまるごと飛ばしていて、白い地の商品カードが白いページに溶け、札の縁が見えなくなっていた（12-09）。
 
 import type { JsonObject } from "./json.ts";

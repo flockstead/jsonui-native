@@ -1,5 +1,5 @@
 // 画面の言語の版（#1626。仕様 16 節）：言語タグの読み方と、配信が版を選ぶ規則。配信の Worker（tools/hosting/src/locale.ts）も使う。
-// 表は schema/samples/locale/tags.json（読み方。Swift・Kotlin の JsonUILocale と同じ）と match.json（選び方）。
+// 表は schema/samples/locale/tags.json（読み方。Swift・Kotlin の SduiLocale と同じ）と match.json（選び方）。
 
 /** 言語タグの長さの上限（文字数）。 */
 export const MAX_LOCALE_LENGTH = 64;

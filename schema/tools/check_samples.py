@@ -1,4 +1,4 @@
-"""共有の見本・テスト表の入力を、JSON Schema（schema/jsonui.schema.json）にかけて確かめる。
+"""共有の見本・テスト表の入力を、JSON Schema（schema/sdui.schema.json）にかけて確かめる。
 
 スキーマと両実装の読み方がずれていないかを見る（仕様 6 節の「スキーマと報告の関係」）。
 
@@ -25,7 +25,7 @@ import jsonschema
 sys.setrecursionlimit(20000)
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-with open(os.path.join(ROOT, "jsonui.schema.json"), encoding="utf-8") as f:
+with open(os.path.join(ROOT, "sdui.schema.json"), encoding="utf-8") as f:
     SCHEMA = json.load(f)
 jsonschema.Draft202012Validator.check_schema(SCHEMA)
 

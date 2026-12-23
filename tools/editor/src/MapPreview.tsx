@@ -3,12 +3,12 @@
 // （端末は座標が枠の外のピンを描かないので、枠の縁のピンの見え方だけが違う）。動かせない。
 import type { CSSProperties, ReactElement } from "react";
 import { isObject, type Json } from "./json.ts";
-import { color } from "./preview-style.ts";
+import { color, type PartAttributes } from "./preview-style.ts";
 
 const MAX_LATITUDE = 85.05112878;
 const PIN = 28;
 
-/** zoom の段の世界の正方形の中の位置（コアの JsonUIMapCamera.project と同じ）。 */
+/** zoom の段の世界の正方形の中の位置（コアの SduiMapCamera.project と同じ）。 */
 function project(latitude: number, longitude: number, zoom: number): [number, number] {
   const size = 256 * 2 ** zoom;
   const lon = Math.min(Math.max(longitude, -180), 180);
@@ -20,14 +20,14 @@ function numberIn(value: Json | undefined, min: number, max: number): number | u
   return typeof value === "number" && value >= min && value <= max ? value : undefined;
 }
 
-export function MapPreview({ latitude, longitude, zoom, pins, style }: { latitude: Json | undefined; longitude: Json | undefined; zoom: Json | undefined; pins: Json | undefined; style: CSSProperties }): ReactElement {
+export function MapPreview({ latitude, longitude, zoom, pins, style, ...rest }: { latitude: Json | undefined; longitude: Json | undefined; zoom: Json | undefined; pins: Json | undefined; style: CSSProperties } & PartAttributes): ReactElement {
   const z = typeof zoom === "number" ? Math.min(Math.max(zoom, 0), 20) : 14;
   const size = 256 * 2 ** z;
   const [cx, cy] = project(numberIn(latitude, -90, 90) ?? 0, numberIn(longitude, -180, 180) ?? 0, z);
   const list = Array.isArray(pins) ? pins.slice(0, 500) : [];
   return (
     // 下地は端末と同じ #E8EAED（明るい表示）/ #3C4043（暗い表示）。画面の枠の color-scheme に従う（#1460）。
-    <div style={{ position: "relative", overflow: "hidden", background: "light-dark(#E8EAED, #3C4043)", ...style }}>
+    <div {...rest} style={{ position: "relative", overflow: "hidden", background: "light-dark(#E8EAED, #3C4043)", ...style }}>
       {list.map((pin, i) => {
         if (!isObject(pin)) return null;
         const lat = numberIn(pin.latitude, -90, 90);

@@ -1,5 +1,5 @@
 {
-  "description": "カスタムコンポーネント（仕様 13.3 節）の props を JsonUIProps で読んだ結果。props（評価済み）から read.key を read.kind で読み、結果（読めない・無い・null は null。色は #RRGGBBAA の大文字）と報告を比べる。range は [下限, 上限]（両端を含む）、names は choice の名前。kind が props なら、その中を inner の読み方で読む。数値は -0 と 0 を区別して比べる。issues は invalidProp の場所（props の下）。theme があればテーマとして渡す",
+  "description": "カスタムコンポーネント（仕様 13.3 節）の props を SduiProps で読んだ結果。props（評価済み）から read.key を read.kind で読み、結果（読めない・無い・null は null。色は #RRGGBBAA の大文字）と報告を比べる。range は [下限, 上限]（両端を含む）、names は choice の名前。kind が props なら、その中を inner の読み方で読む。数値は -0 と 0 を区別して比べる。issues は invalidProp の場所（props の下）。theme があればテーマとして渡す",
   "cases": [
     {
       "name": "value: missing is null and not reported",

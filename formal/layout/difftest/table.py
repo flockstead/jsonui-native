@@ -1,4 +1,4 @@
-"""模型（jsonui-layout-model）の出力を、schema/samples/layout/flow.json と同じ形の表にする。
+"""模型（sdui-layout-model）の出力を、schema/samples/layout/flow.json と同じ形の表にする。
 
 使い方: python3 difftest/table.py <模型の出力> > <表>
 模型の長さは 1/4 pt を 1 とする整数なので、4 で割って pt にする（0.25 の倍数は浮動小数でも誤差が出ない）。

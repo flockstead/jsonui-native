@@ -7,6 +7,6 @@ cd "$(dirname "$0")/.."
 count=$1 seed=$2 out=$3
 work=$(mktemp -d)
 python3 difftest/gen.py "$count" "$seed" > "$work/in.json"
-.lake/build/bin/jsonui-link-model "$work/in.json" > "$work/out.txt"
+.lake/build/bin/sdui-link-model "$work/in.json" > "$work/out.txt"
 python3 difftest/table.py "$work/in.json" "$work/out.txt" > "$out"
 echo "wrote $out ($count cases)"

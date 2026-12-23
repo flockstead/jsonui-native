@@ -1,5 +1,5 @@
 // HTML 取り込み：文字の部分（runs）を text の spans にする。html-import.ts から分けた（1 ファイル 1,000 行の決まり）。
-import { hex, literal } from "../../figma-plugin/src/convert.ts";
+import { hex, literal } from "./layout-convert.ts";
 import type { JsonObject } from "./json.ts";
 import { isRelativeUrl } from "./html-geometry.ts";
 import type { SnapshotBox } from "./html-snapshot-types.ts";

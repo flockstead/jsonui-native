@@ -1,38 +1,38 @@
-package io.github.flockstead.jsonui.consumercheck
+package io.github.flockstead.sdui.consumercheck
 
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import io.github.flockstead.jsonui.compose.JsonUIConfiguration
-import io.github.flockstead.jsonui.compose.JsonUIView
-import io.github.flockstead.jsonui.compose.map.JsonUIGoogleMap
-import io.github.flockstead.jsonui.compose.navigation.JsonUINavigationHost
-import io.github.flockstead.jsonui.compose.svg.JsonUISvg
-import io.github.flockstead.jsonui.compose.video.JsonUIMedia3Video
-import io.github.flockstead.jsonui.core.document.JsonUIDocument
-import io.github.flockstead.jsonui.serialization.JsonUIAppAction
-import io.github.flockstead.jsonui.serialization.jsonUIAppActions
 import io.github.flockstead.minisvg.SvgDocument
+import io.github.flockstead.sdui.compose.SduiConfiguration
+import io.github.flockstead.sdui.compose.SduiView
+import io.github.flockstead.sdui.compose.map.SduiGoogleMap
+import io.github.flockstead.sdui.compose.navigation.SduiNavigationHost
+import io.github.flockstead.sdui.compose.svg.SduiSvg
+import io.github.flockstead.sdui.compose.video.SduiMedia3Video
+import io.github.flockstead.sdui.core.document.SduiDocument
+import io.github.flockstead.sdui.serialization.SduiAppAction
+import io.github.flockstead.sdui.serialization.sduiAppActions
 import kotlinx.serialization.Serializable
 
 // 公開する成果物を使う、いちばん小さいアプリ（回さない。下限の Kotlin で作れるかだけを見る）。
 @Serializable
-sealed interface FloorAction : JsonUIAppAction {
+sealed interface FloorAction : SduiAppAction {
     @Serializable
     data class AddFavorite(val id: String) : FloorAction
 }
 
-private val document = JsonUIDocument.parse("""{"version": 1, "body": {"type": "text", "props": {"text": "Hello"}}}""")
+private val document = SduiDocument.parse("""{"version": 1, "body": {"type": "text", "props": {"text": "Hello"}}}""")
 
 @Composable
 fun FloorApp() {
-    JsonUIConfiguration(
-        actionHandler = jsonUIAppActions<FloorAction> { },
-        videoProvider = { state -> JsonUIMedia3Video(state) },
-        mapProvider = { state -> JsonUIGoogleMap(state) },
+    SduiConfiguration(
+        actionHandler = sduiAppActions<FloorAction> { },
+        videoProvider = { state -> SduiMedia3Video(state) },
+        mapProvider = { state -> SduiGoogleMap(state) },
     ) {
-        JsonUINavigationHost(root = "home", modifier = Modifier) { _, _ -> JsonUIView(document) }
+        SduiNavigationHost(root = "home", modifier = Modifier) { _, _ -> SduiView(document) }
     }
 }
 
-fun floorBitmap(bytes: ByteArray): Bitmap? = if (SvgDocument.parse(bytes).issues.isEmpty()) JsonUISvg.decode(bytes) else null
+fun floorBitmap(bytes: ByteArray): Bitmap? = if (SvgDocument.parse(bytes).issues.isEmpty()) SduiSvg.decode(bytes) else null

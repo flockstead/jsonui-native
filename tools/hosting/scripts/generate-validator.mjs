@@ -1,4 +1,4 @@
-// schema/jsonui.schema.json から、画面ドキュメントとテーマの検査関数を JS のコードとして書き出す。
+// schema/sdui.schema.json から、画面ドキュメントとテーマの検査関数を JS のコードとして書き出す。
 // Workers は実行時のコード生成（new Function）を許さないので、Ajv の検査関数を前もって作っておく。
 // 出力（src/generated/）はリポジトリに入れず、typecheck・test・dev・deploy の前に毎回作る。
 
@@ -9,7 +9,7 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import standaloneCode from "ajv/dist/standalone/index.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const schemaPath = join(here, "../../../schema/jsonui.schema.json");
+const schemaPath = join(here, "../../../schema/sdui.schema.json");
 const outDir = join(here, "../src/generated");
 
 const schema = JSON.parse(readFileSync(schemaPath, "utf8"));

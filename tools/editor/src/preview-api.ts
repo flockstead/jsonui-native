@@ -21,6 +21,6 @@ export interface PreviewRequest {
 declare global {
   interface Window {
     /** 描画のページを読み込んだ後だけある。描き終えてから戻る。 */
-    renderJsonUI?: (request: PreviewRequest) => void;
+    renderSduiNative?: (request: PreviewRequest) => void;
   }
 }

@@ -1,8 +1,8 @@
 {
-  "name": "jsonui-mcp",
+  "name": "sdui-mcp",
   "version": "0.1.0",
   "private": true,
-  "description": "AI が JsonUI の画面ドキュメントを作るための MCP サーバ（HTML の取り込みと、言葉から組むための参照の道具）",
+  "description": "AI が sdui-json-native の画面ドキュメントを作るための MCP サーバ（HTML の取り込みと、言葉から組むための参照の道具）",
   "type": "module",
   "engines": {
     "node": ">=22.18"

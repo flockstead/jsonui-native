@@ -128,28 +128,11 @@ function ownerLocation(doc: ScreenDocument | null, location: string): string {
 }
 
 /**
- * 式の場所から見える、ノードの `data` のデータソースか（その場所を持つノードの祖先が宣言した名前。11.1 節）。
- * たどる検査はノードの `data` を取得しない（docs/spec/screen-explore.md）ので、読むと「無い」に見えるが、実際には届く。
- */
-function readsNodeData(doc: ScreenDocument | null, location: string, code: string): boolean {
-  if (doc === null || !code.startsWith("data.")) return false;
-  const name = code.slice("data.".length);
-  const owner = ownerLocation(doc, location).split(".");
-  // 持ち主のノード自身は含めない（自分の data は子孫からだけ見える）。
-  for (let end = owner.length - 1; end > 0; end--) {
-    if (nodeAt(doc, owner.slice(0, end).join("."))?.nodeData.includes(name) === true) return true;
-  }
-  return false;
-}
-
-/**
  * 見つけたものが、検査に渡していない材料のせいか（知らせない）。hasSamples は画面のデータソースの全部に見本を渡してたどったか。
  * - 見本が無いと、データが届いた後にだけ出る入口をたどれないので、データを読む画面の「ずっと押せない」は決められない。
- * - ノードの `data` は取得しないので、読むと「無い」に見える。
  */
 export function isUncertainFinding(doc: ScreenDocument | null, finding: ExploreFinding, hasSamples: boolean): boolean {
-  if (finding.kind === "neverOperable") return doc === null || (!hasSamples && doc.data.length > 0);
-  return finding.kind === "undefinedRead" && readsNodeData(doc, finding.location, finding.code);
+  return finding.kind === "neverOperable" && (doc === null || (!hasSamples && doc.data.length > 0));
 }
 
 /** 部品を人に見せる名前（見える文字 → 種類の名前）。 */

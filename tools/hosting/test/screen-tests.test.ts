@@ -7,7 +7,7 @@ import { entryView, parseReleaseInput } from "../src/release-api.ts";
 import { Store } from "../src/store.ts";
 import { createTestDatabase } from "./sqlite-d1.ts";
 
-// 画面のテスト（#1159）。札 `_tests.<画面名>` に、jsonui-test.jar が読むファイルの形で置く。下書き・リリースでの公開・戻すは
+// 画面のテスト（#1159）。札 `_tests.<画面名>` に、sdui-test.jar が読むファイルの形で置く。下書き・リリースでの公開・戻すは
 // 画面と同じ仕組みで、アプリには配らない（配信の API・manifest に出さない）。
 
 const ORIGIN = "https://hosting.example";
@@ -127,7 +127,7 @@ test("画面のテストの札の名前・リリースの種類・書き出し�
   await call("PUT", "/v1/admin/tests/home/draft", { body: tests("home"), headers: { "If-None-Match": "*" } });
   const files = await exportSnapshot(store);
   const file = files.find((f) => f.path === "screen-tests/home.draft.json");
-  // 書き出しは jsonui-test.jar がそのまま読むファイルの形。
+  // 書き出しは sdui-test.jar がそのまま読むファイルの形。
   assert.deepEqual(JSON.parse(file?.text ?? "null"), JSON.parse(tests("home")));
 });
 

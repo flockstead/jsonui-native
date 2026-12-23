@@ -1,5 +1,5 @@
 {
-  "description": "開いた画面から結果を返す（JsonUINavigationStack の onResult・result。仕様 1.5 節）。stack.json と同じ形で、event に [open, route, presentation, onResult, from?]（onResult はアクション列の JSON。navigate に onResult を付けて当てる。from は navigate を送った画面の id）・[back, result]（2 つめがあれば result 付きの back。null も値）・[close, id, result?]（id の画面から上を閉じる）・[take, id]（id の画面への結果を受け取る。changed は受け取れたか）を足す。pending は受け取っていない結果（無ければ null）で、entry は受け取る画面の id、result は返した値、onResult は預けた列の長さ。[restore] は今の並びと awaitingResults から作り直す（保存からの読み戻し。changed はいつも true）。awaiting は開いた側が値を待っている画面の id（小さい順）、loses は読み戻しで onResult を失った画面の id（小さい順）",
+  "description": "開いた画面から結果を返す（SduiNavigationStack の onResult・result。仕様 1.5 節）。stack.json と同じ形で、event に [open, route, presentation, onResult, from?]（onResult はアクション列の JSON。navigate に onResult を付けて当てる。from は navigate を送った画面の id）・[back, result]（2 つめがあれば result 付きの back。null も値）・[close, id, result?]（id の画面から上を閉じる）・[take, id]（id の画面への結果を受け取る。changed は受け取れたか）を足す。pending は受け取っていない結果（無ければ null）で、entry は受け取る画面の id、result は返した値、onResult は預けた列の長さ。[restore] は今の並びと awaitingResults から作り直す（保存からの読み戻し。changed はいつも true）。awaiting は開いた側が値を待っている画面の id（小さい順）、loses は読み戻しで onResult を失った画面の id（小さい順）",
   "cases": [
     {
       "name": "back with result returns it to the screen that opened with onResult, and it is taken once",

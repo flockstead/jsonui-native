@@ -1,10 +1,10 @@
-name = "jsonui-nav-model"
+name = "sdui-nav-model"
 version = "0.1.0"
-defaultTargets = ["jsonui-nav-model"]
+defaultTargets = ["sdui-nav-model"]
 
 [[lean_lib]]
-name = "JsonUINavModel"
+name = "SduiNavModel"
 
 [[lean_exe]]
-name = "jsonui-nav-model"
+name = "sdui-nav-model"
 root = "Main"

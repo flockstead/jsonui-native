@@ -14,10 +14,10 @@
 //   （data.<名前>.value.…・list の項目の item.…・部品に渡した args.…）と、見本の値の型と食い違う式（数と文字の + など）を知らせる。--component-library を渡すと、画面が使う束の部品の中身も見る（式の型の検査も、束の部品が書く state を数える。渡さないと束の部品を使う画面の state の型は見ない）。
 //   --theme はアプリのテーマ（仕様 15 節の JSON）。テーマに無い名前を指す @color/・@space/・@radius/・@typography/・@style/ のトークン
 //   （画面・骨格・部品の束）と、テーマの defaults が styles に無い名前を指す所を知らせる。
-//   --tests は画面のテスト（docs/spec/screen-tests.md。jsonui-test.jar と同じファイル）も回す。--data の見本の応答を given.data の既定にする。
+//   --tests は画面のテスト（docs/spec/screen-tests.md。sdui-test.jar と同じファイル）も回す。--data の見本の応答を given.data の既定にする。
 //   --explore は画面の状態をたどる検査（docs/spec/screen-explore.md）も回す。--tests・--explore のどちらも、画面かデータの契約が読めずに回せなかった・
 //   上限で途中までしか見ていない画面を「見ていない」と出す（終了コードは変えない）。
-//   画面・骨格・部品の束・テーマが JsonUI の JSON Schema（schema/jsonui.schema.json）に通るかもいつも見る（場所ごとに 1 行）。
+//   画面・骨格・部品の束・テーマが sdui-json-native の JSON Schema（schema/sdui.schema.json）に通るかもいつも見る（場所ごとに 1 行）。
 //   見つけたものを 1 行ずつ出し、1 つでもあれば終了コード 1。
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -90,7 +90,7 @@ const report = await checkForRelease(
     ...(capabilities === undefined ? {} : { capabilities }),
   },
   {
-    validators: createReleaseValidators(read(fileURLToPath(new URL("../../../schema/jsonui.schema.json", import.meta.url)))),
+    validators: createReleaseValidators(read(fileURLToPath(new URL("../../../schema/sdui.schema.json", import.meta.url)))),
     explore: args.includes("--explore"),
     check: {
       checkRoutes: !args.includes("--no-routes"),

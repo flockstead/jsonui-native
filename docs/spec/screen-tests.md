@@ -1,6 +1,6 @@
 # 仕様: 画面ドキュメントのユニットテスト
 
-画面ドキュメント（1 節）を描かずに、コアの Store・アクションの実行（9 節）・式の評価（5 節）だけで「操作 → 状態・アクション・表示」を確かめるテストの書式と、実行器 `JsonUIScreenTest`（Kotlin はコアの `io.github.flockstead.jsonui.core.testing`、Swift は `JsonUICore` の `JsonUIScreenTest`）の決まり。アプリを出し直さずに画面 JSON を足す・変えるとき、実機で触らずに振る舞いを確かめるためのもの（#1064）。
+画面ドキュメント（1 節）を描かずに、コアの Store・アクションの実行（9 節）・式の評価（5 節）だけで「操作 → 状態・アクション・表示」を確かめるテストの書式と、実行器 `SduiScreenTest`（Kotlin はコアの `io.github.flockstead.sdui.core.testing`、Swift は `SduiNativeCore` の `SduiScreenTest`）の決まり。アプリを出し直さずに画面 JSON を足す・変えるとき、実機で触らずに振る舞いを確かめるためのもの。
 
 - 実行器はレンダラを使わない。アプリのハンドラと取得は、テストに書いた返事を返す偽物に置き換える（ネットワークに出ない）。
 - 両実装は同じテストで同じ失敗を返す。表は `schema/samples/screen-tests/`（生成は `schema/tools/gen_screen_tests.py`）。失敗は手順の番号・確かめ・先で比べ、文言は比べない。
@@ -82,12 +82,12 @@
 
 確かめは `state` → `visible` → `hidden` → `enabled` → `disabled` → `text` → `props` → `actions` → `requests` → `issues` の順に行い、`state` のキーと `text`・`props` の `id`・`props` のキーは UTF-16 の順に見る（失敗の並びを両実装でそろえるため）。`expect` の知らないキー・型の違う値は手順の失敗。
 
-## コマンド（`jsonui-test.jar`）
+## コマンド（`sdui-test.jar`）
 
-画面 JSON をリポジトリで持つ利用者の CI 向けに、依存を全部入れた jar 1 つで回せる（`kotlin/jsonui-test-cli`。作るのは `./gradlew :jsonui-test-cli:cliJar`、出るのは `build/libs/jsonui-test.jar`）。
+画面 JSON をリポジトリで持つ利用者の CI 向けに、依存を全部入れた jar 1 つで回せる（`kotlin/sdui-json-native-test-cli`。作るのは `./gradlew :sdui-json-native-test-cli:cliJar`、出るのは `build/libs/sdui-test.jar`）。
 
 ```sh
-java -jar jsonui-test.jar <画面のフォルダ> <テストのフォルダ> [--json] [--data <データの契約>] [--component-library <部品の束>]
+java -jar sdui-test.jar <画面のフォルダ> <テストのフォルダ> [--json] [--data <データの契約>] [--component-library <部品の束>]
 ```
 
 - テストのフォルダの下の `*.json`（入れ子のフォルダも、パスの順）を読む。ファイルは `{"screen": "<画面の名前>", "tests": [テスト…]}` で、画面は `<画面のフォルダ>/<画面の名前>.json`（フォルダの外を指す名前は断る）。
@@ -106,6 +106,6 @@ java -jar jsonui-test.jar <画面のフォルダ> <テストのフォルダ> [--
 - `scrollTo`・`focus`・`swipeCard` はレンダラが受け持つので、`actionNotHandled` の報告になる。
 - `navigate`（`root` を除く）に空でない `onResult` があり、`given.actions` の `navigate` の返事が `{"handled": 値}` で値が `null` でなければ、その値を開いた画面が `back` の `result` で返した値とみなし、その手順の後に `onResult` を一時スコープの `result` に値を入れて走らせる（報告の場所は描画と同じ `onResult`。返事を配列で書けば `navigate` が来るたびに順に使う）。返事が無い・`handled` が `null`・失敗なら走らせない（`result` の無い `back`・戻る操作で閉じたのと同じ）。`onResult` の中の `navigate` が結果を返し続けても、1 つの手順で 16 回走らせたら残りを捨てて手順の失敗にする。
 - `reload`・`loadMore` は取得をせず、アプリに渡ったアクションと同じく `actions` に `{"type": "reload", "source": <名前>}`（`loadMore` も同じ形）で記録する。返事は `given.actions` の同じ `type`（`"reload": {"failed": "…"}` など。書かなければ成功）で、データソースの値は変わらない（読み直した後の様子は `data` の手順で書く）。
-- `visible` は `visible` の式と、描画と同じスロットの出し分け（`async` の `content`・`loading`・`error` は `data.<source>` で選んだもの（14.2 節の `JsonUIAsyncPhase.of`）だけ、`list`・`grid`・`pager`・`swipeCards` の `empty` は項目が無いとき（`swipeCards` は `bind` の番号が項目の数に届いたときも）だけ、`panel` の中身は `bind` が `true` の間だけ出ている）を見る。`bind` の無い `swipeCards` の払い終え、`pager` の見えるページは見ない。出ていないノードは押せない（手順の失敗）。
-- `issues` はアクションの実行と式の評価で出た報告だけ（パースの報告は `JsonUIDocument.issues` で見る）。
+- `visible` は `visible` の式と、描画と同じスロットの出し分け（`async` の `content`・`loading`・`error` は `data.<source>` で選んだもの（14.2 節の `SduiAsyncPhase.of`）だけ、`list`・`grid`・`pager`・`swipeCards` の `empty` は項目が無いとき（`swipeCards` は `bind` の番号が項目の数に届いたときも）だけ、`panel` の中身は `bind` が `true` の間だけ出ている）を見る。`bind` の無い `swipeCards` の払い終え、`pager` の見えるページは見ない。出ていないノードは押せない（手順の失敗）。
+- `issues` はアクションの実行と式の評価で出た報告だけ（パースの報告は `SduiDocument.issues` で見る）。
 - `menu` の項目・`swipeActions` のボタンの `label` は確かめない（押す手順だけ）。`sectionHeader` の中の項目ごとの評価は指せない。

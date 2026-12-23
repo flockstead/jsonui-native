@@ -1,4 +1,4 @@
-// 公開の前の検査で、画面・骨格・部品の束・テーマが JsonUI の JSON Schema（schema/jsonui.schema.json）に通るかを見る（#1397）。
+// 公開の前の検査で、画面・骨格・部品の束・テーマが sdui-json-native の JSON Schema（schema/sdui.schema.json）に通るかを見る（#1397）。
 // エディタは書き出すときにスキーマで検査するが、画面 JSON をリポジトリで持つ利用者は check-screens だけを回すので、ここでも見る。
 // 誤りの絞り込み（anyOf の枝ごとの誤りを外す・使えるキーを添える）は validate.ts がする（#1377）。
 

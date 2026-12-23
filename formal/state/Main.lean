@@ -5,9 +5,9 @@
   出力（標準出力）：1 行に 1 つ、{"state": 書いた後の state, "failedAt": 失敗した番号か null}。
 -/
 import Lean.Data.Json
-import JsonUIStateModel
+import SduiStateModel
 
-open Lean JsonUIStateModel
+open Lean SduiStateModel
 
 /-- 表で使う正規等価：NFD の「か + U+3099」と NFC の「が」、KELVIN SIGN と `K`。 -/
 def canon (s : String) : String :=
@@ -57,7 +57,7 @@ def runCase (s : V) : List (String × Json) → Nat → V × Option Nat
     | some s' => runCase s' rest (i + 1)
 
 def main (args : List String) : IO Unit := do
-  let some file := args.head? | throw (IO.userError "usage: jsonui-state-model <input.json>")
+  let some file := args.head? | throw (IO.userError "usage: sdui-state-model <input.json>")
   let text ← IO.FS.readFile file
   let json ← IO.ofExcept (Json.parse text)
   let cases ← IO.ofExcept (json.getObjValAs? (Array Json) "cases")

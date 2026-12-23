@@ -1,7 +1,7 @@
 // 画面の簡易表示（ScreenPreview.tsx）の枠まわり（端末の上下の帯・スクロールの箱・はみ出しの知らせ・下に寄せる一覧・遷移の取っ手）。1 ファイル 1,000 行の決まりのために分けた。
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject, type CSSProperties, type ReactElement, type ReactNode } from "react";
-import { LOOKS, type Platform } from "./preview-style.ts";
+import { LOOKS, type PartAttributes, type Platform } from "./preview-style.ts";
 import { endLink, startLink } from "./dnd.ts";
 import type { Path } from "./tree.ts";
 
@@ -9,7 +9,7 @@ import type { Path } from "./tree.ts";
  * 下から並べる縦の list（`anchor: "bottom"`。14.1 節）。端末と同じく、項目が枠に収まれば上から並べ、はみ出すときは
  * 末尾の項目が枠の下端に付くように描く（はみ出した上の分を切る）。項目の並びの高さを測って決める（枠の寄せ方で並びの高さは変わらない）。
  */
-export function BottomAnchoredList({ gap, frame, mark, children }: { gap: number; frame: CSSProperties; mark: ReactNode; children: ReactNode }): ReactElement {
+export function BottomAnchoredList({ gap, frame, mark, children, ...rest }: { gap: number; frame: CSSProperties; mark: ReactNode; children: ReactNode } & PartAttributes): ReactElement {
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = useState(false);
@@ -26,7 +26,7 @@ export function BottomAnchoredList({ gap, frame, mark, children }: { gap: number
     return () => observer.disconnect();
   }, []);
   return (
-    <div ref={outer} style={{ display: "flex", flexDirection: "column", justifyContent: overflows ? "flex-end" : "flex-start", ...frame }}>
+    <div ref={outer} {...rest} style={{ display: "flex", flexDirection: "column", justifyContent: overflows ? "flex-end" : "flex-start", ...frame }}>
       <div ref={inner} style={{ display: "flex", flexDirection: "column", alignItems: "stretch", gap, flexShrink: 0 }}>
         {children}
       </div>

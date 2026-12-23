@@ -1,10 +1,10 @@
-@testable import JsonUIExample
-import JsonUI
+@testable import SduiExample
+import SduiNative
 import SwiftUI
 import UIKit
 import XCTest
 
-/// 既存の UIKit のアプリに JsonUI の画面を 1 つ入れる見本（`CampaignHostViewController`。#893）を、本物の
+/// 既存の UIKit のアプリに sdui-json-native の画面を 1 つ入れる見本（`CampaignHostViewController`。#893）を、本物の
 /// `UINavigationController` で確かめる。Android は `EmbeddedCampaignFragmentTest` が同じ JSON（`embedded-campaign.json`）で見る。
 @MainActor
 final class UIKitHostingTests: XCTestCase {

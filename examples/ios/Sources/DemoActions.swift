@@ -1,10 +1,10 @@
-import JsonUI
+import SduiNative
 
-/// サンプルの画面が `custom` で呼ぶアプリの処理（`JsonUIAppActions` で型として受ける。Android の `DemoAction` と同じ宣言）。
-/// case の名前が JSON の `name`、値のラベルが `params` のキー。ここに無い名前（エディタで公開した画面の `custom` など）は、
+/// サンプルの画面が `custom` で呼ぶアプリの処理（`SduiAppActions` で型として受ける。Android の `DemoAction` と同じ宣言）。
+/// case の名前が JSON の `name`、値のラベルが `params` のキー。ここに無い名前（公開した画面の `custom` など）は、
 /// 外側の `DemoHandler` が受ける。処理は出した知らせの文言を返し、画面の `onSuccess` が `result` で読む（部品カタログの
 /// 「アプリのアクション」の画面）。
-enum DemoAction: JsonUIAppAction {
+enum DemoAction: SduiAppAction {
     case showToast(message: String)
     case share(id: String)
     case play(id: String)

@@ -1,5 +1,5 @@
 {
-  "description": "focus アクションが引く、描いている textField の表（JsonUIFocusRegistry）。steps を順に行い、register は番号（1 から順に振り、使い回さない）を、target は {field: 番号} / \"none\" / {ambiguous: 数} を期待する。id はコードポイントの並びで比べる（正規化しない）。",
+  "description": "focus アクションが引く、描いている textField の表（SduiFocusRegistry）。steps を順に行い、register は番号（1 から順に振り、使い回さない）を、target は {field: 番号} / \"none\" / {ambiguous: 数} を期待する。id はコードポイントの並びで比べる（正規化しない）。",
   "cases": [
     {
       "name": "empty: no field",

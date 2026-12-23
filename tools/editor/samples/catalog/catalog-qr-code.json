@@ -160,7 +160,7 @@
                                   {
                                     "type": "qrCode",
                                     "props": {
-                                      "value": "JsonUI",
+                                      "value": "sdui-json-native",
                                       "errorCorrection": "low",
                                       "width": 64
                                     }
@@ -196,7 +196,7 @@
                                   {
                                     "type": "qrCode",
                                     "props": {
-                                      "value": "JsonUI",
+                                      "value": "sdui-json-native",
                                       "errorCorrection": "medium",
                                       "width": 64
                                     }
@@ -241,7 +241,7 @@
                                   {
                                     "type": "qrCode",
                                     "props": {
-                                      "value": "JsonUI",
+                                      "value": "sdui-json-native",
                                       "errorCorrection": "quartile",
                                       "width": 64
                                     }
@@ -277,7 +277,7 @@
                                   {
                                     "type": "qrCode",
                                     "props": {
-                                      "value": "JsonUI",
+                                      "value": "sdui-json-native",
                                       "errorCorrection": "high",
                                       "width": 64
                                     }
@@ -303,7 +303,7 @@
               {
                 "type": "text",
                 "props": {
-                  "text": "{ \"value\": \"JsonUI\", \"errorCorrection\": \"high\", \"width\": 64 }",
+                  "text": "{ \"value\": \"sdui-json-native\", \"errorCorrection\": \"high\", \"width\": 64 }",
                   "fontFamily": "monospace",
                   "fontSize": 12,
                   "color": "@color/textSecondary",

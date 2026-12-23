@@ -2,7 +2,7 @@
 
 使い方:
   python3 difftest/reads.py gen <件数> <乱数の種> > in.json        # 埋め込みの文字列を作る（gen.py の式の作り方を使う）
-  python3 difftest/reads.py table in.json out.txt > 表.json        # 模型（jsonui-model reads）の出力から表にする
+  python3 difftest/reads.py table in.json out.txt > 表.json        # 模型（sdui-model reads）の出力から表にする
 
 表は schema/samples/screen/reads-model-random.json。形は state-reads.json の nodes・dataNodes と同じ
 （text のノードを column に並べた画面と、場所 → 読むキーの並び（UTF-16 の順で重なりなし）か "all"）。

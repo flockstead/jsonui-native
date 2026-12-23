@@ -25,8 +25,8 @@ def test_name(f):
     return f"{kind} {code}（{loc}）"
 
 
-def col(*children, state=None):
-    doc = {"body": {"type": "column", "children": list(children)}}
+def col(*children, state=None, **root):
+    doc = {"body": {"type": "column", "children": list(children)}, **root}
     if state is not None:
         doc["state"] = state
     return doc
@@ -152,5 +152,70 @@ cases = [
                       button("cancel", [{"type": "back"}]),
                       button("clear", [{"type": "back", "result": None}]), state={"slot": None}),
         "expect": {"findings": [], "states": 2, "truncated": False, "returns": [{"label": None}, {"label": "午前"}]},
+    },
+    {
+        "name": "ノードの data は取得しないので、子孫からは読み込む前の値に見える（読んでも undefinedRead にしない。#1754）。それで出し分けるボタンは neverOperable にしない。宣言したノード自身と兄弟からは見えないので、読めば undefinedRead",
+        "screen": col(
+            {"type": "column", "props": {"id": "${data.n.value.own}"}, "data": {"n": {"request": {"endpoint": "n"}}}, "children": [
+                {"type": "async", "source": "n", "content": text("name", "${data.n.value.name}")},
+                button("buy", [set_state("name", "${data.n.value.name}")], visible="${data.n.status == 'success'}"),
+                button("again", [{"type": "call", "name": "copy"}]),
+                {"type": "@component/label", "id": "label"}]},
+            text("sibling", "${data.n.value.name}"),
+            state={"name": None, "copied": None},
+            actions={"copy": [set_state("copied", "${data.n.error.message}")]},
+            components={"label": {"body": text("inner", "${data.n.value.title}")}}),
+        "expect": {"findings": [
+            {"kind": "undefinedRead", "code": "data.n", "location": "body.children.0.props.id",
+             "steps": [], "test": {"steps": [{"expect": {"state": {"name": None, "copied": None}}}]}},
+            {"kind": "undefinedRead", "code": "data.n", "location": "body.children.1.props.text",
+             "steps": [], "test": {"steps": [{"expect": {"state": {"name": None, "copied": None}}}]}},
+        ], "states": 1, "truncated": False},
+    },
+    {
+        "name": "ノードの data は同じ名前の画面の data を隠す。中は画面に届いた値を読まない（initial の値は見える）",
+        "screen": col(
+            {"type": "column", "data": {"d": {"request": {"endpoint": "n"}, "initial": {"a": 1}}}, "children": [
+                text("in", "${data.d.value.a}"), text("inMissing", "${data.d.value.b}")]},
+            text("out", "${data.d.value.b}"), text("outMissing", "${data.d.value.a}"),
+            data={"d": {"request": {"endpoint": "d"}}}),
+        "responses": {"d": [{"b": 1}]},
+        "expect": {"findings": [
+            {"kind": "undefinedRead", "code": "data.d.value.b", "location": "body.children.0.children.1.props.text",
+             "steps": [], "test": {"steps": [{"expect": {"state": {}}}]}},
+            {"kind": "undefinedRead", "code": "data.d.value.a", "location": "body.children.2.props.text",
+             "steps": [step(None, "data.d", "data", value={"status": "success", "value": {"b": 1}, "error": None})],
+             "test": {"steps": [{"data": {"d": {"status": "success", "value": {"b": 1}, "error": None}}}, {"expect": {"state": {}}}]}},
+        ], "states": 6, "truncated": False},
+    },
+    {
+        "name": "出し分けている兄弟の visible からは、親に書いた data が読み込む前の値に見える（0 番目は出ないので visibleOverlap にしない）",
+        "screen": col(
+            {"type": "column", "data": {"n": {"request": {"endpoint": "n"}}}, "children": [
+                text("a", "A", visible="${(state.t == 'a' || state.t == 'c') && data.n.status != 'idle'}"),
+                text("b", "B", visible="${state.t == 'a' && data.n.status != 'success'}"),
+                text("c", "C", visible="${state.t == 'b' && data.n.status != 'success'}")]},
+            *[button(f"to{t}", [set_state("t", t)]) for t in "abc"],
+            state={"t": "a"}),
+        "expect": {"findings": [], "states": 3, "truncated": False},
+    },
+    {
+        "name": "given.data で値を渡したノードの data はその値で決まるので、それで押せないボタンは neverOperable にする",
+        "screen": col({"type": "column", "data": {"n": {"request": {"endpoint": "n"}}}, "children": [
+            button("buy", [set_state("done", True)], visible="${data.n.status == 'error'}")]}, state={"done": False}),
+        "given": {"data": {"n": {"status": "success", "value": {"a": 1}, "error": None}}},
+        "expect": {"findings": [
+            {"kind": "neverOperable", "code": "buy", "location": "body.children.0.children.0", "steps": [], "test": None},
+        ], "states": 1, "truncated": False},
+    },
+    {
+        "name": "画面の data に無いノードの data の名前に given.data で値を渡せば、その値で描く",
+        "screen": col({"type": "column", "data": {"n": {"request": {"endpoint": "n"}}}, "children": [
+            {"type": "async", "source": "n", "loading": text("l", "${state.nokey}"), "content": text("c", "${data.n.value.b}")}]}),
+        "given": {"data": {"n": {"status": "success", "value": {"a": 1}, "error": None}}},
+        "expect": {"findings": [
+            {"kind": "undefinedRead", "code": "data.n.value.b", "location": "body.children.0.children.0.content.props.text",
+             "steps": [], "test": {"given": {"data": {"n": {"status": "success", "value": {"a": 1}, "error": None}}}, "steps": [{"expect": {"state": {}}}]}},
+        ], "states": 1, "truncated": False},
     },
 ]

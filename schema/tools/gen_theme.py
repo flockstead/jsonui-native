@@ -1,4 +1,4 @@
-"""テーマ（JsonUITheme の JSON の形）の読み方のテスト表（schema/samples/theme/theme.json）を作る。
+"""テーマ（SduiTheme の JSON の形）の読み方のテスト表（schema/samples/theme/theme.json）を作る。
 
 期待値は仕様（docs/spec/schema-v1.md の 15 節）から決めて手で書いている。
 

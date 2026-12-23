@@ -306,6 +306,11 @@ export function copyName(name: string, taken: ReadonlySet<string>): string {
   }
 }
 
+/** 複製の名前の候補。呼び名のある画面は「冬のセールのコピー」（画面の名前は作るときに自動で付く）、無ければ `copyName`。 */
+export function suggestCopyName(name: string, label: string, taken: ReadonlySet<string>): string {
+  return label === name ? copyName(name, taken) : `${label}のコピー`;
+}
+
 /** 複製に付ける整理の情報：タグは引き継ぎ、期間は空にして付け直してもらう。アーカイブはしない。 */
 export function copyMeta(meta: EntryMeta): MetaPatch {
   return { tags: [...meta.tags], startsAt: null, endsAt: null, archived: false };

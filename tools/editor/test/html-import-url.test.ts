@@ -11,7 +11,7 @@ import { parseSnapshotMessage, SNAPSHOT_MESSAGE_TYPE } from "../src/html-snapsho
 import { createValidator } from "../src/validate.ts";
 
 const repo = join(import.meta.dirname, "..", "..", "..");
-const validate = createValidator(JSON.parse(readFileSync(join(repo, "schema", "jsonui.schema.json"), "utf8")) as Json);
+const validate = createValidator(JSON.parse(readFileSync(join(repo, "schema", "sdui.schema.json"), "utf8")) as Json);
 const load = (name: string): SnapshotBox => JSON.parse(readFileSync(join(import.meta.dirname, "html", `${name}.snapshot.json`), "utf8")) as SnapshotBox;
 function nodes(value: unknown): JsonObject[] {
   const out: JsonObject[] = [];

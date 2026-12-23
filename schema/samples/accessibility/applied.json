@@ -1,5 +1,5 @@
 {
-  "description": "読んだ指定のうち、type のノードに実際に掛けるもの（JsonUIAccessibility.applied。仕様 12.1 節）。props を resolve してから applied を呼ぶ（表の props に報告は無い）。expect は指定のあるものだけ",
+  "description": "読んだ指定のうち、type のノードに実際に掛けるもの（SduiAccessibility.applied。仕様 12.1 節）。props を resolve してから applied を呼ぶ（表の props に報告は無い）。expect は指定のあるものだけ",
   "cases": [
     {
       "name": "button keeps label, hint, heading and selected",

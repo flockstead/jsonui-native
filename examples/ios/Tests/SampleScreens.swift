@@ -1,8 +1,8 @@
 import Foundation
-import JsonUI
-@testable import JsonUIExample
+import SduiNative
+@testable import SduiExample
 
-/// スクショのテストが描く、エディタの見本（`tools/editor/samples`）の読み込み（Android の `SampleScreens` と同じ）。
+/// スクショのテストが描く、見本の画面（`tools/editor/samples`）の読み込み（Android の `SampleScreens` と同じ）。
 ///
 /// シミュレータの上のテストは Mac のファイルを読めるので、リポジトリの中の見本をそのまま読む（バンドルに写さない）。
 /// 見本の画面はファイル名が画面名で、`<アプリ>.app.json` があるアプリは下のタブの骨格で描く。
@@ -47,9 +47,9 @@ enum SampleScreens {
 
     /// 画面を読む。読んだものは覚えて使い回す（スクショのテストは 1 枚描くたびにアプリの全画面を読み直していて、部品カタログ（約 65 画面）では
     /// 1 枚あたり 65 回、全部の段で 2 万回ほど読んでいた。見本のファイルはテストの間に変わらない）。
-    static func document(_ app: String, _ screen: String) throws -> JsonUIDocument {
+    static func document(_ app: String, _ screen: String) throws -> SduiDocument {
         try documents.value("\(app)/\(screen)") {
-            try JsonUIDocument.parse(Data(contentsOf: samples.appendingPathComponent("\(app)/\(screen).json")), componentLibrary: componentLibrary)
+            try SduiDocument.parse(Data(contentsOf: samples.appendingPathComponent("\(app)/\(screen).json")), componentLibrary: componentLibrary)
         }
     }
 
@@ -57,8 +57,8 @@ enum SampleScreens {
     private static let documents = DocumentCache()
 
     /// 画面の JSON を [mutate] で書き換えてから読む（過去の崩れを戻した版。``SampleScreenshotTests`` の `testDarkBadgeRegression`）。
-    static func document(_ app: String, _ screen: String, mutate: (NSMutableDictionary) -> Void) throws -> JsonUIDocument {
-        try JsonUIDocument.parse(JSONSerialization.data(withJSONObject: json(app, screen, mutate: mutate)), componentLibrary: componentLibrary)
+    static func document(_ app: String, _ screen: String, mutate: (NSMutableDictionary) -> Void) throws -> SduiDocument {
+        try SduiDocument.parse(JSONSerialization.data(withJSONObject: json(app, screen, mutate: mutate)), componentLibrary: componentLibrary)
     }
 
     /// 画面の JSON そのもの（[mutate] で書き換えた後）。テストが書いた props を場所から引く（``BandCheck``）。
@@ -72,7 +72,7 @@ enum SampleScreens {
     }
 
     /// 配信の部品の束（`<名前>.components.json`、`/v1/components/<名前>` に置くもの）を、アプリと同じく 1 つにまとめたもの。
-    static let componentLibrary: JsonUIComponentLibrary = {
+    static let componentLibrary: SduiComponentLibrary = {
         let files = (try? FileManager.default.contentsOfDirectory(atPath: samples.path)) ?? []
         let libraries = files.filter { $0.hasSuffix(".components.json") }.compactMap { file -> (name: String, json: JsonValue)? in
             guard let data = try? Data(contentsOf: samples.appendingPathComponent(file)), let json = try? JsonValue.parse(data) else { return nil }
@@ -82,28 +82,28 @@ enum SampleScreens {
     }()
 
     /// スクショのテストの取得係。
-    static func fetcher() throws -> any JsonUIDataFetcher {
+    static func fetcher() throws -> any SduiDataFetcher {
         try SampleTableFetcher()
     }
 
     /// アプリの骨格（無ければ `nil`。骨格の無い見本は画面の履歴だけで描く）。
-    static func appDocument(_ app: String) throws -> JsonUIAppDocument? {
+    static func appDocument(_ app: String) throws -> SduiAppDocument? {
         let url = samples.appendingPathComponent("\(app).app.json")
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }
-        return try JsonUIAppDocument.parse(Data(contentsOf: url))
+        return try SduiAppDocument.parse(Data(contentsOf: url))
     }
 
     /// アプリの画面を描くテーマ。骨格が `theme` を書いていればその名前のテーマ（`<名前>.theme.json`、配信の `/v1/themes/<名前>`）、
     /// 書いていなければ既定のテーマ（`catalog.theme.json`、配信の `/v1/theme`）。見本のアプリと同じ選び方。
-    static func theme(_ app: String, report: @escaping JsonUIIssueReporter) throws -> JsonUITheme {
+    static func theme(_ app: String, report: @escaping SduiIssueReporter) throws -> SduiTheme {
         let file = try appDocument(app)?.theme.map { "\($0).theme.json" } ?? "catalog.theme.json"
         let data = try Data(contentsOf: samples.appendingPathComponent(file))
-        return JsonUITheme.parse(try JsonValue.parse(data), report: report)
+        return SduiTheme.parse(try JsonValue.parse(data), report: report)
     }
 }
 
 /// 見本のアプリの取得係（``DemoFetcher`` と同じ答え）を、ネットワークを使わず待たずに返す。`demo-responses.json` の値を `endpoint` で引く。
-struct SampleTableFetcher: JsonUIDataFetcher {
+struct SampleTableFetcher: SduiDataFetcher {
     private let responses: JsonValue
 
     init() throws {
@@ -112,8 +112,8 @@ struct SampleTableFetcher: JsonUIDataFetcher {
     }
 
     func fetch(_ request: JsonValue) async throws -> JsonValue {
-        guard let endpoint = request["endpoint"]?.stringValue else { throw JsonUIError("request has no endpoint") }
-        guard let value = responses[endpoint] else { throw JsonUIError("unknown endpoint: \(endpoint)") }
+        guard let endpoint = request["endpoint"]?.stringValue else { throw SduiError("request has no endpoint") }
+        guard let value = responses[endpoint] else { throw SduiError("unknown endpoint: \(endpoint)") }
         return value
     }
 }
@@ -121,9 +121,9 @@ struct SampleTableFetcher: JsonUIDataFetcher {
 /// 読んだ画面を覚える箱（テストはメインスレッドの外からも読むので、鍵をかけて使う）。
 private final class DocumentCache: @unchecked Sendable {
     private let lock = NSLock()
-    private var documents: [String: JsonUIDocument] = [:]
+    private var documents: [String: SduiDocument] = [:]
 
-    func value(_ key: String, _ make: () throws -> JsonUIDocument) throws -> JsonUIDocument {
+    func value(_ key: String, _ make: () throws -> SduiDocument) throws -> SduiDocument {
         lock.lock()
         defer { lock.unlock() }
         if let document = documents[key] { return document }

@@ -1,4 +1,4 @@
-// 公開の前の検査のうち、文字を出さない部品に書いた文字の見た目（仕様 12 節の JsonUITextStyle）を見つける純粋な関数。
+// 公開の前の検査のうち、文字を出さない部品に書いた文字の見た目（仕様 12 節の SduiTextStyle）を見つける純粋な関数。
 //
 // 文字の見た目（fontSize・color・maxLines など）は、文字を出す部品（text・button・markdown・入力・選択）が自分の props から
 // 読むだけで、子へは受け継がない（両 OS とも）。column・image などに書いても何も変わらず、報告もしない。
@@ -15,7 +15,7 @@ export interface TextStyleIssue {
   message: string;
 }
 
-/** 仕様 12 節の文字の見た目のキー（JsonUITextStyle）。 */
+/** 仕様 12 節の文字の見た目のキー（SduiTextStyle）。 */
 export const TEXT_STYLE_KEYS: readonly string[] = [
   "fontSize",
   "fontWeight",
@@ -30,7 +30,7 @@ export const TEXT_STYLE_KEYS: readonly string[] = [
   "textDecoration",
 ];
 
-/** 文字の見た目を読まない組み込みの部品（両 OS のレンダラで JsonUITextStyle を読まないもの）。 */
+/** 文字の見た目を読まない組み込みの部品（両 OS のレンダラで SduiTextStyle を読まないもの）。 */
 export const NO_TEXT_COMPONENTS: ReadonlySet<string> = new Set([
   "column",
   "row",

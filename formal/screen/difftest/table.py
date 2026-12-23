@@ -6,7 +6,7 @@ import sys
 cases = json.loads(sys.stdin.read())
 table = {
     "description": (
-        "画面のドキュメントの取得の状態の移り変わり（JsonUIScreenLoadState）を、Lean の模型（formal/screen）が"
+        "画面のドキュメントの取得の状態の移り変わり（SduiScreenLoadState）を、Lean の模型（formal/screen）が"
         "でたらめな出来事の列で決めた表。形は load.json と同じ。遅れて終わった古い取得の succeeded・failed"
         "（今の取得でない番号）を多めに混ぜる。cache は writeCache を出た順に当てたあとのキャッシュの中身"
         "（模型の証明では、最後に書くのはいつも一番新しく始めた取得の結果）。作り直しは formal/screen/difftest/run.sh。"

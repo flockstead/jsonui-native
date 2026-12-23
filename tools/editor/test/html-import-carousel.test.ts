@@ -9,7 +9,7 @@ import { createValidator } from "../src/validate.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const validate = createValidator(JSON.parse(readFileSync(join(import.meta.dirname, "..", "..", "..", "schema", "jsonui.schema.json"), "utf8")) as Json);
+const validate = createValidator(JSON.parse(readFileSync(join(import.meta.dirname, "..", "..", "..", "schema", "sdui.schema.json"), "utf8")) as Json);
 
 const box = (partial: Partial<SnapshotBox>): SnapshotBox => ({ tag: "div", name: "div", kind: "element", x: 0, y: 0, width: 390, height: 100, style: {}, children: [], ...partial });
 const text = (t: string, x: number, y: number): SnapshotBox => box({ kind: "text", tag: "span", name: "span", text: t, x, y, width: 200, height: 20, style: { "font-size": "16px" } });

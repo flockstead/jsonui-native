@@ -5,5 +5,5 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 count=$1 seed=$2 out=$3
-.lake/build/bin/jsonui-events-model "$count" "$seed" | python3 difftest/table.py > "$out"
+.lake/build/bin/sdui-events-model "$count" "$seed" | python3 difftest/table.py > "$out"
 echo "wrote $out ($count cases)"

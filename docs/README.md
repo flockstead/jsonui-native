@@ -8,12 +8,17 @@
 
 - [仕組み（描画の流れと動的な値）](guide/how-it-works.md)
 - [導入ガイド](guide/getting-started.md)
+- [画面の JSON の書き方（入門）](guide/writing-screens.md)
+- [取り込み方と版](guide/installation.md)
 - [カスタムコンポーネント](guide/custom-components.md)
 - [解析イベントと報告](guide/analytics.md)
 - [アプリが受け持つこと（キャッシュ・認証・テーマ・多言語・遷移・運用）](guide/app-responsibilities.md)
+- [既存のアプリとの共存（1 画面ずつ入れる）](guide/coexistence.md)
 - [既存のアプリから移す（画面の選び方・切り替え・配信の運用）](guide/migration.md)
-- [Figma から書き出す](../tools/figma-plugin/README.md)
-- [Web エディタで組み立てる](../tools/editor/README.md)
+- [公開の前に画面を検査する](guide/check-screens.md)
+- [性能](guide/performance.md)
+- [AI に言葉から画面を組ませる](guide/ai-compose.md)
+- [検査の道具と見本の画面](../tools/editor/README.md)
 - [保存・公開・配信（Cloudflare Worker）](../tools/hosting/README.md)
 
 ## 仕様（リファレンス）

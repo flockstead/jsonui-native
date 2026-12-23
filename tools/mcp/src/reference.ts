@@ -1,4 +1,4 @@
-// 画面を組む AI が読む、JsonUI の部品・アクション・関数・仕様・見本の参照（#1262）。MCP に触らない純粋な部分。
+// 画面を組む AI が読む、sdui-json-native の部品・アクション・関数・仕様・見本の参照（#1262）。MCP に触らない純粋な部分。
 // 中身はリポジトリの正本（能力表 schema/capabilities.json・JSON Schema・仕様 docs/spec・エディタの部品の一覧とテンプレ・
 // 見本 tools/editor/samples）から毎回組み立て、ここに部品の説明を写して持たない（写すと正本とずれる）。
 
@@ -52,7 +52,7 @@ export function repoSources(): ReferenceSources {
   const read = (...parts: string[]): string => readFileSync(join(REPO_ROOT, ...parts), "utf8");
   cached = {
     capabilities: JSON.parse(read("schema", "capabilities.json")) as Capabilities,
-    schema: JSON.parse(read("schema", "jsonui.schema.json")) as JsonObject,
+    schema: JSON.parse(read("schema", "sdui.schema.json")) as JsonObject,
     specs: Object.fromEntries(SPEC_FILES.map((file) => [file, read("docs", "spec", `${file}.md`)])) as Record<SpecFile, string>,
     samplesDir: join(REPO_ROOT, "tools", "editor", "samples"),
     testsDir: join(REPO_ROOT, "tools", "editor", "screen-tests"),
@@ -182,7 +182,7 @@ function specSectionsNaming(sources: ReferenceSources, name: string): Array<{ id
 /** 見本の 1 組（アプリ 1 つ）。 */
 export interface ExampleSet {
   name: string;
-  /** 骨格・テーマ・部品の束があれば、read_jsonui_example で読む名前。 */
+  /** 骨格・テーマ・部品の束があれば、read_sdui_example で読む名前。 */
   app: string | null;
   theme: string | null;
   components: string | null;
@@ -245,7 +245,7 @@ export type ExampleRead = Result<{ name: string; pointer: string; json: Json; no
  */
 export function readExample(sources: ReferenceSources, name: string, pointer = ""): ExampleRead {
   const path = examplePaths(sources).get(name.trim());
-  if (path === undefined) return fail(`見本「${name}」は無い（list_jsonui_examples の名前を使う）`);
+  if (path === undefined) return fail(`見本「${name}」は無い（list_sdui_examples の名前を使う）`);
   let whole: Json;
   try {
     whole = JSON.parse(readFileSync(path, "utf8")) as Json;
@@ -272,7 +272,7 @@ export function testsNote(sources: ReferenceSources, name: string): string | nul
   if (match === null) return null;
   const set = exampleSets(sources).find((s) => s.name === match[1]);
   const library = set?.components ?? null;
-  return `このテストは run_jsonui_screen_tests に data としてデータの契約の見本（read_jsonui_example の contract）を${library === null ? "" : `、componentLibrary として ${library} を`}渡して回す（渡さないと data を読む画面のテストが落ちる）。`;
+  return `このテストは run_sdui_screen_tests に data としてデータの契約の見本（read_sdui_example の contract）を${library === null ? "" : `、componentLibrary として ${library} を`}渡して回す（渡さないと data を読む画面のテストが落ちる）。`;
 }
 
 /** JSON Pointer（RFC 6901）で引く。無ければ undefined。 */
@@ -328,7 +328,7 @@ function readScreen(sources: ReferenceSources, screen: string): Json | null {
   try {
     return JSON.parse(readFileSync(join(sources.samplesDir, `${screen}.json`), "utf8")) as Json;
   } catch (e) {
-    console.error(`jsonui-mcp: 見本 ${screen} を読めない`, e);
+    console.error(`sdui-mcp: 見本 ${screen} を読めない`, e);
     return null;
   }
 }
@@ -406,7 +406,7 @@ export interface Overview {
   styleProps: readonly string[];
   actions: Array<{ type: string; params: string[]; since: string }>;
   functions: Array<{ name: string; args: string; since: string }>;
-  /** よく使う形の組み合わせ（describe_jsonui の template で中身を読む）。 */
+  /** よく使う形の組み合わせ（describe_sdui の template で中身を読む）。 */
   templates: Array<{ id: string; label: string; description: string }>;
   examples: Array<{ name: string; screens: number; app: boolean; theme: boolean; components: boolean; tests: number }>;
   spec: Array<{ id: string; title: string }>;
@@ -488,7 +488,7 @@ function nodeKeysOf(sources: ReferenceSources, defs: JsonObject, type: string, p
     const section = specSections(text).find((sec) => sec.title.endsWith(` \`${type}\``));
     if (section !== undefined) {
       const body = lines.slice(section.start + 1, section.end).join("\n").trim();
-      out.specText = body.length > SPEC_TEXT_LIMIT ? `${body.slice(0, SPEC_TEXT_LIMIT)}…（続きは read_jsonui_spec の section ${section.id}）` : body;
+      out.specText = body.length > SPEC_TEXT_LIMIT ? `${body.slice(0, SPEC_TEXT_LIMIT)}…（続きは read_sdui_spec の section ${section.id}）` : body;
     }
   }
   return out;
@@ -529,7 +529,7 @@ export const COMPONENT_EVENTS: Readonly<Record<string, ReadonlyArray<{ name: str
 /** 部品の詳しい説明。 */
 export function describeComponent(sources: ReferenceSources, type: string): Description {
   const entry = sources.capabilities.components.find((c) => c.type === type);
-  if (entry === undefined) return fail(`組み込みの部品「${type}」は無い（jsonui_overview の components を見る。アプリのカスタムコンポーネントはアプリの能力宣言で決まる）`);
+  if (entry === undefined) return fail(`組み込みの部品「${type}」は無い（sdui_overview の components を見る。アプリのカスタムコンポーネントはアプリの能力宣言で決まる）`);
   const info = partInfo(type);
   const defs = (sources.schema.$defs ?? {}) as JsonObject;
   const used = usage(sources).components.get(type) ?? [];
@@ -543,7 +543,7 @@ export function describeComponent(sources: ReferenceSources, type: string): Desc
     props: entry.props,
     editorProps: builtin === null ? [] : [...COMPONENT_PROPS[builtin]],
     slots: builtin === null ? [] : [...(NODE_SLOTS[builtin] ?? [])],
-    styleProps: "どの部品にも書ける（jsonui_overview の styleProps、仕様 12 節）",
+    styleProps: "どの部品にも書ける（sdui_overview の styleProps、仕様 12 節）",
     enums: sources.capabilities.enums.filter((e) => e.component === type).map((e) => ({ prop: e.prop ?? null, values: e.values })),
     additions: sources.capabilities.additions.filter((a) => a.component === type),
     schema: nodeRule(defs, type),
@@ -560,7 +560,7 @@ export function describeComponent(sources: ReferenceSources, type: string): Desc
 /** アクションの詳しい説明。 */
 export function describeAction(sources: ReferenceSources, type: string): Description {
   const entry = sources.capabilities.actions.find((a) => a.type === type);
-  if (entry === undefined) return fail(`組み込みのアクション「${type}」は無い（jsonui_overview の actions を見る）`);
+  if (entry === undefined) return fail(`組み込みのアクション「${type}」は無い（sdui_overview の actions を見る）`);
   const used = usage(sources).actions.get(type) ?? [];
   return ok({
     type,
@@ -579,7 +579,7 @@ export function describeAction(sources: ReferenceSources, type: string): Descrip
 /** 式の関数の詳しい説明。 */
 export function describeFunction(sources: ReferenceSources, name: string): Description {
   const entry = sources.capabilities.functions.find((f) => f.name === name);
-  if (entry === undefined) return fail(`組み込みの関数「${name}」は無い（jsonui_overview の functions を見る）`);
+  if (entry === undefined) return fail(`組み込みの関数「${name}」は無い（sdui_overview の functions を見る）`);
   return ok({
     name,
     minArgs: entry.minArgs,
@@ -594,15 +594,15 @@ export function describeFunction(sources: ReferenceSources, name: string): Descr
 /** テンプレ（よく使う形の組み合わせ）の中身。 */
 export function describeTemplate(id: string): Description {
   const template = TEMPLATES.find((t) => t.id === id);
-  if (template === undefined) return fail(`テンプレ「${id}」は無い（jsonui_overview の templates を見る）`);
+  if (template === undefined) return fail(`テンプレ「${id}」は無い（sdui_overview の templates を見る）`);
   return ok({ id: template.id, label: template.label, description: template.description, node: template.node });
 }
 
-/** アプリの材料の書式（check_jsonui などに渡すもの）。 */
+/** アプリの材料の書式（check_sdui などに渡すもの）。 */
 export const FORMATS = ["app-capabilities", "data-contract"] as const;
 export type FormatName = (typeof FORMATS)[number];
 
-/** 見本の契約から返す応答の数（長い見本は先頭だけ。全部は read_jsonui_example の contract）。 */
+/** 見本の契約から返す応答の数（長い見本は先頭だけ。全部は read_sdui_example の contract）。 */
 const FORMAT_EXAMPLE_RESPONSES = 3;
 
 /**
@@ -619,15 +619,15 @@ export function describeFormat(name: string): Description {
   const trimmed = Array.isArray(responses) && responses.length > FORMAT_EXAMPLE_RESPONSES ? { ...example, responses: responses.slice(0, FORMAT_EXAMPLE_RESPONSES) } : example;
   const usedBy =
     name === "app-capabilities"
-      ? "check_jsonui の capabilities"
-      : "check_jsonui・run_jsonui_screen_tests・explore_jsonui_screen・render_jsonui_screen の data";
+      ? "check_sdui の capabilities"
+      : "check_sdui・run_sdui_screen_tests・explore_sdui_screen・render_sdui_screen の data";
   return ok({
     format: name,
     usedBy,
     keys: Object.keys((schema.properties ?? {}) as JsonObject).filter((k) => k !== "$schema"),
     schema,
     example: trimmed,
-    ...(trimmed !== example ? { exampleNote: `見本の応答は先頭 ${FORMAT_EXAMPLE_RESPONSES} つだけ（全部は read_jsonui_example の name contract）` } : {}),
+    ...(trimmed !== example ? { exampleNote: `見本の応答は先頭 ${FORMAT_EXAMPLE_RESPONSES} つだけ（全部は read_sdui_example の name contract）` } : {}),
   });
 }
 

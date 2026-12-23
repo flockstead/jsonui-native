@@ -1,6 +1,6 @@
 {"version": "1.2.0",
  "packagesDir": ".lake/packages",
  "packages": [],
- "name": "«jsonui-scroll-model»",
+ "name": "«sdui-scroll-model»",
  "lakeDir": ".lake",
  "fixedToolchain": false}

@@ -1,5 +1,5 @@
 {
-  "description": "アプリの骨格のドキュメント（JsonUIAppDocument。仕様 18 節）の読み方と、ラベル・バッジの評価。app を parse し、appearance（無ければ null。テーマに従う）・theme（無ければ null。ホストの既定のテーマ）・tabTransition（無ければ standard）・tabBar（無ければ null。色は #RRGGBBAA。@color/ のトークンは theme（無ければテーマなし）を JsonUITheme.parse で読み、scheme（light・dark。無ければ light）の見た目の色で引いた結果）・navigationBar（無ければ null。background・tint・title を tabBar と同じ読み方で読む。書いていない色は null）と、env（無ければ {}）を式の env に入れて resolve した結果が expect（initialTab は添字、tabs は JsonUIAppTab。badge の null は出さない・空文字は印だけ。links（あれば）は読めた対応の pattern を書いた順に並べたもの。当て方は links.json）。error は parse の失敗（rootIsNotAnObject・noTabs）。issues は parse と resolve の報告（code@場所。noTabs なら失敗に付いた報告）",
+  "description": "アプリの骨格のドキュメント（SduiAppDocument。仕様 18 節）の読み方と、ラベル・バッジの評価。app を parse し、appearance（無ければ null。テーマに従う）・theme（無ければ null。ホストの既定のテーマ）・tabTransition（無ければ standard）・tabBar（無ければ null。色は #RRGGBBAA。@color/ のトークンは theme（無ければテーマなし）を SduiTheme.parse で読み、scheme（light・dark。無ければ light）の見た目の色で引いた結果）・navigationBar（無ければ null。background・tint・title を tabBar と同じ読み方で読む。書いていない色は null）と、env（無ければ {}）を式の env に入れて resolve した結果が expect（initialTab は添字、tabs は SduiAppTab。badge の null は出さない・空文字は印だけ。links（あれば）は読めた対応の pattern を書いた順に並べたもの。当て方は links.json）。error は parse の失敗（rootIsNotAnObject・noTabs）。issues は parse と resolve の報告（code@場所。noTabs なら失敗に付いた報告）",
   "cases": [
     {
       "name": "two tabs with icons, params and an env badge",

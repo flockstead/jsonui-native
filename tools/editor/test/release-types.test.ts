@@ -14,7 +14,7 @@ test("能力表の部品・アクションに主な組み込みが入ってい�
 });
 
 test("NODE_SLOTS はスキーマの nodeRules で node を値に持つキーと同じ", () => {
-  const schema = JSON.parse(readFileSync(new URL("../../../schema/jsonui.schema.json", import.meta.url), "utf8"));
+  const schema = JSON.parse(readFileSync(new URL("../../../schema/sdui.schema.json", import.meta.url), "utf8"));
   const found = new Set<string>();
   for (const rule of schema.$defs.nodeRules.allOf as Array<{ then?: { properties?: Record<string, unknown> } }>) {
     for (const [key, value] of Object.entries(rule.then?.properties ?? {})) {

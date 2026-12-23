@@ -1,6 +1,6 @@
-// 折り返す横並び（display: flex と flex-wrap: wrap）を、JsonUI の折り返す row（wrap）に写す（#788）。
+// 折り返す横並び（display: flex と flex-wrap: wrap）を、sdui-json-native の折り返す row（wrap）に写す（#788）。
 // 純粋な関数（DOM に触らない）。行の分け方は端末が決め直すので、画面の幅が変わっても子が流れ直す。
-import type { FigmaCounterAlign, FigmaNode } from "../../figma-plugin/src/figma-tree.ts";
+import type { FigmaCounterAlign, FigmaNode } from "./layout-tree.ts";
 import { bounds, crossAlign, fillsInside, gapOf, hugSingleLineTexts, mainAlign, singleLine, sortBy } from "./html-geometry.ts";
 import type { SnapshotBox } from "./html-snapshot-types.ts";
 import { innerWidth } from "./html-style.ts";

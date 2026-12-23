@@ -1,5 +1,5 @@
 {
-  "description": "text の format: markdown（文の中の記法だけを読む。仕様 13.6 節）。表の形は spans.json と同じ（expect の text は部分をつないだ文字）。state のある行は、type と props（評価前）をノードとして読み、state を入れて描くときの props（JsonUINode.resolvedProps）にしてから読む。textRepeat [文字, 数, 後ろに足す文字] の行は props.text をその繰り返しにして読み、expect の length（部分の文字数の和。コードポイント）・spanCount・lastSpan（あれば最後の部分）と報告だけを比べる。色は #RRGGBBAA（大文字）。issues は invalidProp の場所（props の下）",
+  "description": "text の format: markdown（文の中の記法だけを読む。仕様 13.6 節）。表の形は spans.json と同じ（expect の text は部分をつないだ文字）。state のある行は、type と props（評価前）をノードとして読み、state を入れて描くときの props（SduiNode.resolvedProps）にしてから読む。textRepeat [文字, 数, 後ろに足す文字] の行は props.text をその繰り返しにして読み、expect の length（部分の文字数の和。コードポイント）・spanCount・lastSpan（あれば最後の部分）と報告だけを比べる。色は #RRGGBBAA（大文字）。issues は invalidProp の場所（props の下）",
   "cases": [
     {
       "name": "format: missing keeps marks as text",

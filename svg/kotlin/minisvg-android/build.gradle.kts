@@ -3,7 +3,7 @@ plugins {
     `maven-publish`
 }
 
-// MiniSVG の Android の描き手（読み手 :minisvg の木を android.graphics.Canvas でなぞる）。JsonUI にも Compose にも依存しない。
+// MiniSVG の Android の描き手（読み手 :minisvg の木を android.graphics.Canvas でなぞる）。sdui-json-native にも Compose にも依存しない。
 // いつでも別のリポジトリに移せるように svg/ に置く。公開 API の互換の検査（abiValidation）は、期待のファイルを Gradle のビルドの外に
 // 置けないので付けない（kotlin/build.gradle.kts の Android のライブラリの補いからも外す）。別のリポジトリに移すときに足す。
 android {
@@ -54,7 +54,7 @@ tasks.withType<Test>().configureEach {
     }
 }
 
-// io.github.ryusei1026:minisvg-android:<VERSION_NAME>。jsonui-compose-svg が使うので、いっしょに mavenLocal に出す（#23）。
+// io.github.ryusei1026:minisvg-android:<VERSION_NAME>。sdui-json-native-compose-svg が使うので、いっしょに mavenLocal に出す（#23）。
 afterEvaluate {
     publishing {
         publications {

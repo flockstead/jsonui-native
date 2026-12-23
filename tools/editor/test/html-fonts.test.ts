@@ -1,4 +1,4 @@
-// CSS の font-family を JsonUI の fontFamily に写す（#868）。汎用の分類だけを写し、名前のある書体は知らせに回す。
+// CSS の font-family を sdui-json-native の fontFamily に写す（#868）。汎用の分類だけを写し、名前のある書体は知らせに回す。
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fontFamilyOf } from "../src/html-fonts.ts";

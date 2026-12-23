@@ -72,7 +72,7 @@ text "value が空なら何も描きません（枠の大きさは保ちます�
 text "value は式でも書けます。値が変わると描き直します。" @0,0 0x0 size=12 color=#A89C8F align=Left lines=1
 text "{ \"type\": \"qrCode\", \"props\": { \"value\": …" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=2
 text "{ \"type\": \"qrCode\", \"props\": { \"value\": …" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=2
-text "{ \"value\": \"JsonUI\", \"errorCorrection\": …" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=2
+text "{ \"value\": \"sdui-json-native\", \"errorCor…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=2
 text "{ \"value\": \"会員番号 0042 🎫\", \"color\": \"#1E3…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=2
 text "か゛❤️（NFD）" @0,0 0x0 size=12 color=#A89C8F align=Left lines=1
 text "会員番号 0042 🎫" @0,0 0x0 size=12 color=#A89C8F align=Left lines=1

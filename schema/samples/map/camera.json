@@ -1,5 +1,5 @@
 {
-  "description": "地図の縮尺（Web メルカトル。zoom の段で世界の一辺は 256 × 2^zoom）と、ピンを大きさ size（[幅, 高さ]）の枠のどこに置くか（仕様 13 節「地図」。JsonUIMapCamera）。point は左上を 0 にした [x, y]、contains は枠の中（両端を含む）か。span は枠に見える経度・緯度の幅（度）。浮動小数の計算なので 1e-6 の差まで同じとみなす",
+  "description": "地図の縮尺（Web メルカトル。zoom の段で世界の一辺は 256 × 2^zoom）と、ピンを大きさ size（[幅, 高さ]）の枠のどこに置くか（仕様 13 節「地図」。SduiMapCamera）。point は左上を 0 にした [x, y]、contains は枠の中（両端を含む）か。span は枠に見える経度・緯度の幅（度）。浮動小数の計算なので 1e-6 の差まで同じとみなす",
   "cases": [
     {
       "name": "the center is the middle of the frame",

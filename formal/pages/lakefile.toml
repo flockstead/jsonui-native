@@ -1,10 +1,10 @@
-name = "jsonui-pages-model"
+name = "sdui-pages-model"
 version = "0.1.0"
-defaultTargets = ["jsonui-pages-model"]
+defaultTargets = ["sdui-pages-model"]
 
 [[lean_lib]]
-name = "JsonUIPagesModel"
+name = "SduiPagesModel"
 
 [[lean_exe]]
-name = "jsonui-pages-model"
+name = "sdui-pages-model"
 root = "Main"

@@ -123,22 +123,22 @@ test("見本：画面のテストを読むと、回すのに渡すもの（契�
 
 test("道具：一覧・説明・仕様・見本を MCP の客から読める。説明は 1 つだけ渡す", async () => {
   const client = await connect();
-  const o = await call(client, "jsonui_overview", {});
+  const o = await call(client, "sdui_overview", {});
   assert.notEqual(o.isError, true);
   assert.ok(Array.isArray((o.structuredContent as { components?: unknown[] }).components));
-  const d = await call(client, "describe_jsonui", { component: "list" });
+  const d = await call(client, "describe_sdui", { component: "list" });
   assert.notEqual(d.isError, true);
   assert.equal(((d.structuredContent as { description: { type: string } }).description).type, "list");
-  assert.equal((await call(client, "describe_jsonui", { component: "list", action: "navigate" })).isError, true);
-  assert.equal((await call(client, "describe_jsonui", {})).isError, true);
-  assert.equal((await call(client, "describe_jsonui", { template: "listRow" })).isError, undefined);
-  const s = await call(client, "read_jsonui_spec", { section: "15" });
+  assert.equal((await call(client, "describe_sdui", { component: "list", action: "navigate" })).isError, true);
+  assert.equal((await call(client, "describe_sdui", {})).isError, true);
+  assert.equal((await call(client, "describe_sdui", { template: "listRow" })).isError, undefined);
+  const s = await call(client, "read_sdui_spec", { section: "15" });
   assert.match((s.structuredContent as { title: string }).title, /テーマ/);
-  const l = await call(client, "list_jsonui_examples", {});
+  const l = await call(client, "list_sdui_examples", {});
   assert.ok(((l.structuredContent as { sets: unknown[] }).sets).length > 0);
-  const e = await call(client, "read_jsonui_example", { name: "catalog/catalog-list" });
+  const e = await call(client, "read_sdui_example", { name: "catalog/catalog-list" });
   assert.notEqual(e.isError, true);
-  assert.equal((await call(client, "read_jsonui_example", { name: "../x" })).isError, true);
+  assert.equal((await call(client, "read_sdui_example", { name: "../x" })).isError, true);
   await client.close();
 });
 
@@ -195,11 +195,11 @@ test("見本の大きいものは断り、pointer で一部を読める", () => 
 
 test("道具：アクション・関数の説明、仕様の見出しの一覧、無い節は失敗", async () => {
   const client = await connect();
-  for (const args of [{ action: "navigate" }, { function: "length" }]) assert.notEqual((await call(client, "describe_jsonui", args)).isError, true);
-  const index = await call(client, "read_jsonui_spec", { file: "screen-tests" });
+  for (const args of [{ action: "navigate" }, { function: "length" }]) assert.notEqual((await call(client, "describe_sdui", args)).isError, true);
+  const index = await call(client, "read_sdui_spec", { file: "screen-tests" });
   assert.ok(Array.isArray((index.structuredContent as { sections?: unknown[] }).sections));
-  assert.equal((await call(client, "read_jsonui_spec", { section: "99.9" })).isError, true);
-  assert.notEqual((await call(client, "read_jsonui_example", { name: "catalog/catalog-icon", pointer: "/body/props" })).isError, true);
+  assert.equal((await call(client, "read_sdui_spec", { section: "99.9" })).isError, true);
+  assert.notEqual((await call(client, "read_sdui_example", { name: "catalog/catalog-icon", pointer: "/body/props" })).isError, true);
   await client.close();
 });
 
@@ -223,7 +223,7 @@ test("データの契約の見本は、当てる request と説明を一覧に�
   await server.connect(b);
   const client = new Client({ name: "t", version: "0" });
   await client.connect(a);
-  const listed = (await client.callTool({ name: "list_jsonui_examples", arguments: {} })) as CallToolResult;
+  const listed = (await client.callTool({ name: "list_sdui_examples", arguments: {} })) as CallToolResult;
   assert.deepEqual((listed.structuredContent as { contract: unknown }).contract, contract);
   await client.close();
 });

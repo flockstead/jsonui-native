@@ -1,4 +1,4 @@
-"""模型（jsonui-version-model）の出力を、共有の表 schema/samples/version/model-random.json の形に整える。
+"""模型（sdui-version-model）の出力を、共有の表 schema/samples/version/model-random.json の形に整える。
 
 使い方: python3 difftest/table.py <模型の出力> > <表>
 差分が読みやすいように 1 行に 1 件で書く。

@@ -1,4 +1,4 @@
-"""schema/jsonui.schema.json から、サーバで JSON を組み立てるための TypeScript の型（schema/types/jsonui.d.ts）を作る。
+"""schema/sdui.schema.json から、サーバで JSON を組み立てるための TypeScript の型（schema/types/sdui.d.ts）を作る。
 
     python3 schema/tools/gen_types.py           # 書き出す
     python3 schema/tools/gen_types.py --check   # 書き出したものが最新か、見本が型に合うかを確かめる（tsc が要る）
@@ -7,9 +7,9 @@
 additionalProperties・patternProperties・allOf の if/then による type ごとの分岐）だけを扱う。
 
 - 型はスキーマより厳しい: 知らないキーを書くと TypeScript の余分なプロパティの検査で誤りになる
-  （書き間違いを見つけるため）。アプリが登録したコンポーネント・アクションは JsonUIAppNodes /
-  JsonUIAppActions に足して使う（declare module での宣言のマージ）。
-- 値の範囲（minimum など）・正規表現の多くは型に出ない。${式} は JsonUIExpression（"${" を含む文字列）。
+  （書き間違いを見つけるため）。アプリが登録したコンポーネント・アクションは SduiAppNodes /
+  SduiAppActions に足して使う（declare module での宣言のマージ）。
+- 値の範囲（minimum など）・正規表現の多くは型に出ない。${式} は SduiExpression（"${" を含む文字列）。
 """
 import json
 import os
@@ -21,15 +21,15 @@ import tempfile
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(TOOLS, "..")
-OUT = os.path.join(ROOT, "types", "jsonui.d.ts")
+OUT = os.path.join(ROOT, "types", "sdui.d.ts")
 
-with open(os.path.join(ROOT, "jsonui.schema.json"), encoding="utf-8") as f:
+with open(os.path.join(ROOT, "sdui.schema.json"), encoding="utf-8") as f:
     SCHEMA = json.load(f)
 DEFS = SCHEMA["$defs"]
 
 # 正規表現の形が決まっているものは、テンプレートリテラル型にする。
 PATTERNS = {
-    "\\$\\{": "JsonUIExpression",
+    "\\$\\{": "SduiExpression",
     "^@color/[\\s\\S]+": "`@color/${string}`",
     "^@(?:space|radius)/[\\s\\S]+": "`@space/${string}` | `@radius/${string}`",
     "^@style/[\\s\\S]+": "`@style/${string}`",
@@ -39,7 +39,7 @@ PATTERNS = {
 
 
 def type_name(ref_name):
-    return "JsonUI" + ref_name[0].upper() + ref_name[1:]
+    return "Sdui" + ref_name[0].upper() + ref_name[1:]
 
 
 def ref(schema):
@@ -147,7 +147,7 @@ def object_type(schema, indent, extra=(), closed=False):
     for pattern, v in schema.get("patternProperties", {}).items():
         if pattern == "^on[A-Z]":
             lines.append(f"{inner}/** イベント（on + 大文字で始まるキー）。 */")
-            lines.append(f"{inner}[event: `on${{JsonUIUpperLetter}}${{string}}`]: {ts(v, inner)} | undefined;")
+            lines.append(f"{inner}[event: `on${{SduiUpperLetter}}${{string}}`]: {ts(v, inner)} | undefined;")
     additional = schema.get("additionalProperties")
     if isinstance(additional, dict):
         lines.append(f"{inner}[key: string]: {ts(additional, inner)}{'' if not props else ' | undefined'};")
@@ -238,23 +238,23 @@ def object_type_with(shape, literal):
 
 def generate():
     out = [
-        "// このファイルは schema/tools/gen_types.py が schema/jsonui.schema.json から作る。手で書き換えない。\n",
+        "// このファイルは schema/tools/gen_types.py が schema/sdui.schema.json から作る。手で書き換えない。\n",
         "// サーバで画面の JSON を組み立てるときの型（仕様 17 節・#20 の試作）。\n\n",
         "/** 評価してから読む ${式} を含む文字列。 */\n",
-        "export type JsonUIExpression = `${string}\\${${string}`;\n\n",
+        "export type SduiExpression = `${string}\\${${string}`;\n\n",
         "/** イベントのキー（on の後）の先頭に書ける文字。ASCII の大文字だけ（仕様 1.1 節）。 */\n",
-        "export type JsonUIUpperLetter =\n  | " + "\n  | ".join(json.dumps(chr(c)) for c in range(ord("A"), ord("Z") + 1)) + ";\n\n",
+        "export type SduiUpperLetter =\n  | " + "\n  | ".join(json.dumps(chr(c)) for c in range(ord("A"), ord("Z") + 1)) + ";\n\n",
         "/**\n * アプリが登録したカスタムコンポーネント。`declare module` で足す（キーは何でもよく、値がノードの型）。\n",
-        " *\n * ```ts\n * declare module \"./jsonui\" {\n *   interface JsonUIAppNodes {\n",
-        " *     productCard: JsonUINodeBase & { type: \"productCard\"; props?: { productId: string } };\n",
+        " *\n * ```ts\n * declare module \"./sdui\" {\n *   interface SduiAppNodes {\n",
+        " *     productCard: SduiNodeBase & { type: \"productCard\"; props?: { productId: string } };\n",
         " *   }\n * }\n * ```\n */\n",
         "// eslint-disable-next-line @typescript-eslint/no-empty-interface\n",
-        "export interface JsonUIAppNodes {}\n",
-        "export type JsonUIAppNode = JsonUIAppNodes[keyof JsonUIAppNodes];\n\n",
-        "/** アプリが処理する、組み込みでないアクションの type（`custom` で書けないもの）。足し方は JsonUIAppNodes と同じ。 */\n",
+        "export interface SduiAppNodes {}\n",
+        "export type SduiAppNode = SduiAppNodes[keyof SduiAppNodes];\n\n",
+        "/** アプリが処理する、組み込みでないアクションの type（`custom` で書けないもの）。足し方は SduiAppNodes と同じ。 */\n",
         "// eslint-disable-next-line @typescript-eslint/no-empty-interface\n",
-        "export interface JsonUIAppActions {}\n",
-        "export type JsonUIAppAction = JsonUIAppActions[keyof JsonUIAppActions];\n\n",
+        "export interface SduiAppActions {}\n",
+        "export type SduiAppAction = SduiAppActions[keyof SduiAppActions];\n\n",
     ]
     for name, schema in DEFS.items():
         if name in SPLIT_DEFS:
@@ -267,9 +267,9 @@ def generate():
             if name == "node":
                 base_shape["properties"] = base_props
             out.append(doc(schema, ""))
-            # 基底は閉じる（type ごとの形で知っているキーだけを書けるように。知らない type は JsonUIApp*）。
+            # 基底は閉じる（type ごとの形で知っているキーだけを書けるように。知らない type は SduiApp*）。
             out.append(f"export interface {tname}Base {object_type(base_shape, '', closed=True)}\n\n")
-            vs, members = variants(name[0].upper() + name[1:], schema, f"{tname}Base", f"JsonUIApp{name[0].upper() + name[1:]}")
+            vs, members = variants(name[0].upper() + name[1:], schema, f"{tname}Base", f"SduiApp{name[0].upper() + name[1:]}")
             out.extend(v + "\n" for v in vs)
             out.append(f"export type {tname} =\n  | " + "\n  | ".join(members) + ";\n\n")
             continue
@@ -280,7 +280,7 @@ def generate():
         else:
             out.append(f"export type {tname} = {body};\n\n")
     out.append(doc(SCHEMA, ""))
-    out.append("export type JsonUIScreen = JsonUIDocument | JsonUINode;\n")
+    out.append("export type SduiScreen = SduiDocument | SduiNode;\n")
     return "".join(out)
 
 
@@ -309,21 +309,21 @@ def load_samples():
         for n in sorted(os.listdir(d)):
             if n.endswith(".json"):
                 with open(os.path.join(d, n), encoding="utf-8") as f:
-                    out.append((os.path.relpath(os.path.join(d, n), samples), "JsonUIScreen", json.load(f)))
+                    out.append((os.path.relpath(os.path.join(d, n), samples), "SduiScreen", json.load(f)))
     for table in ("documents.json", "components.json"):
         with open(os.path.join(samples, "parse", table), encoding="utf-8") as f:
             for c in json.load(f)["cases"]:
                 # 入れ子が数百段の見本（部品の展開の深さの表）は、tsc の型の確かめが終わらないので除く（形は浅い見本で確かめる）。
                 if "error" not in c and not c["expect"].get("issues") and json_depth(c["input"]) <= MAX_TYPECHECK_DEPTH:
-                    out.append(("parse: " + c["name"], "JsonUIScreen", c["input"]))
+                    out.append(("parse: " + c["name"], "SduiScreen", c["input"]))
     with open(os.path.join(samples, "actions", "run.json"), encoding="utf-8") as f:
         for c in json.load(f)["cases"]:
             # 読むときに報告が出る列（parseIssues）は、スキーマと同じく型でも断る。
             if c.get("parseIssues"):
                 continue
-            out.append(("actions: " + c["name"], "JsonUIActionList", c["run"]))
+            out.append(("actions: " + c["name"], "SduiActionList", c["run"]))
             for name, value in c.get("actions", {}).items():
-                out.append((f"actions: {c['name']}: actions.{name}", "JsonUIActionList", value))
+                out.append((f"actions: {c['name']}: actions.{name}", "SduiActionList", value))
     names = {name for name, _, _ in out}
     missing = [n for n in STRICTER if n not in names]
     if missing:
@@ -343,7 +343,7 @@ def typecheck(text):
         print(f"too few samples: {len(samples)}", file=sys.stderr)
         return False
     with tempfile.TemporaryDirectory() as tmp:
-        with open(os.path.join(tmp, "jsonui.d.ts"), "w", encoding="utf-8") as f:
+        with open(os.path.join(tmp, "sdui.d.ts"), "w", encoding="utf-8") as f:
             f.write(text)
         lines = CHECK_HEADER.count("\n")
         starts = []
@@ -392,15 +392,15 @@ STRICTER = {
 
 
 # 見本で使うカスタムコンポーネント（skeleton）とアプリのアクション（vibrate・shareSheet）を登録する。宣言のマージの使い方の例にもなる。
-CHECK_HEADER = """import type { JsonUIScreen, JsonUINode, JsonUINodeBase, JsonUIActionBase, JsonUIActionList, JsonUITheme } from "./jsonui";
+CHECK_HEADER = """import type { SduiScreen, SduiNode, SduiNodeBase, SduiActionBase, SduiActionList, SduiTheme } from "./sdui";
 
-declare module "./jsonui" {
-  interface JsonUIAppNodes {
-    skeleton: JsonUINodeBase & { type: "skeleton"; props?: { lines?: number } };
+declare module "./sdui" {
+  interface SduiAppNodes {
+    skeleton: SduiNodeBase & { type: "skeleton"; props?: { lines?: number } };
   }
-  interface JsonUIAppActions {
-    vibrate: JsonUIActionBase & { type: "vibrate"; level?: unknown; strength?: unknown };
-    shareSheet: JsonUIActionBase & { type: "shareSheet"; text: unknown };
+  interface SduiAppActions {
+    vibrate: SduiActionBase & { type: "vibrate"; level?: unknown; strength?: unknown };
+    shareSheet: SduiActionBase & { type: "shareSheet"; text: unknown };
   }
 }
 
@@ -409,47 +409,47 @@ declare module "./jsonui" {
 # 型で断られるべき誤り。どれかが通ってしまうと、@ts-expect-error が使われずに tsc が失敗する。
 CHECK_ERRORS = """// 型で断る誤り
 // @ts-expect-error text の props.text に配列は書けない
-export const bad0: JsonUINode = { type: "text", props: { text: ["a"] } };
+export const bad0: SduiNode = { type: "text", props: { text: ["a"] } };
 // @ts-expect-error image には props.url が要る
-export const bad1: JsonUINode = { type: "image" };
+export const bad1: SduiNode = { type: "image" };
 // @ts-expect-error navigate には route が要る
-export const bad2: JsonUIActionList = { type: "navigate" };
+export const bad2: SduiActionList = { type: "navigate" };
 // @ts-expect-error alert の role は default・cancel・destructive だけ
-export const bad3: JsonUIActionList = { type: "alert", title: "x", buttons: [{ label: "OK", role: "primary" }] };
+export const bad3: SduiActionList = { type: "alert", title: "x", buttons: [{ label: "OK", role: "primary" }] };
 // @ts-expect-error 登録していないカスタムコンポーネント
-export const bad4: JsonUINode = { type: "carousel" };
+export const bad4: SduiNode = { type: "carousel" };
 // @ts-expect-error props の書き間違い（prop）
-export const bad5: JsonUINode = { type: "text", prop: { text: "a" } };
+export const bad5: SduiNode = { type: "text", prop: { text: "a" } };
 // @ts-expect-error textField には bind が要る
-export const bad6: JsonUINode = { type: "textField", props: {} };
+export const bad6: SduiNode = { type: "textField", props: {} };
 // @ts-expect-error list には template が要る
-export const bad7: JsonUINode = { type: "list", props: { items: [] } };
+export const bad7: SduiNode = { type: "list", props: { items: [] } };
 // @ts-expect-error アクションのキーの書き間違い（presentaton）
-export const bad8: JsonUIActionList = { type: "navigate", route: "x", presentaton: "modal" };
+export const bad8: SduiActionList = { type: "navigate", route: "x", presentaton: "modal" };
 // @ts-expect-error 列の中のアクションのキーの書き間違い（valeu）
-export const bad9: JsonUIActionList = [{ type: "setState", path: "a", valeu: 1 }];
+export const bad9: SduiActionList = [{ type: "setState", path: "a", valeu: 1 }];
 // @ts-expect-error alert の title に null は書けない
-export const bad10: JsonUIActionList = { type: "alert", title: null };
+export const bad10: SduiActionList = { type: "alert", title: null };
 // @ts-expect-error toast の message に null は書けない
-export const bad11: JsonUIActionList = { type: "toast", message: null };
+export const bad11: SduiActionList = { type: "toast", message: null };
 // @ts-expect-error navigate の route に null は書けない
-export const bad12: JsonUIActionList = { type: "navigate", route: null };
+export const bad12: SduiActionList = { type: "navigate", route: null };
 // @ts-expect-error { do, finally } の形には do か finally が要る
-export const bad13: JsonUIActionList = { concurrency: "drop" };
+export const bad13: SduiActionList = { concurrency: "drop" };
 // @ts-expect-error 空のオブジェクトはアクション列でない
-export const bad14: JsonUIActionList = {};
+export const bad14: SduiActionList = {};
 // @ts-expect-error 色は #RRGGBB などか @color/名前（色の名前は書けない）
-export const bad15: JsonUINode = { type: "text", props: { color: "red" } };
+export const bad15: SduiNode = { type: "text", props: { color: "red" } };
 // @ts-expect-error イベントは on の後が ASCII の大文字（on1 はイベントでなく、知らないキー）
-export const bad16: JsonUINode = { type: "button", on1: { type: "back" } };
-export const ok0: JsonUINode = { type: "text", props: { text: "${state.name}", color: "@color/primary", padding: "@space/m" } };
-export const ok1: JsonUINode = { type: "button", onTap: [{ type: "back" }, { type: "custom", name: "share", params: { id: 1 } }] };
+export const bad16: SduiNode = { type: "button", on1: { type: "back" } };
+export const ok0: SduiNode = { type: "text", props: { text: "${state.name}", color: "@color/primary", padding: "@space/m" } };
+export const ok1: SduiNode = { type: "button", onTap: [{ type: "back" }, { type: "custom", name: "share", params: { id: 1 } }] };
 // @ts-expect-error 名前付きのスタイルに書けるのはスタイルのキーだけ（bind は書けない）
-export const bad17: JsonUITheme = { styles: { primary: { bind: "state.x" } } };
+export const bad17: SduiTheme = { styles: { primary: { bind: "state.x" } } };
 // @ts-expect-error props.style は @style/名前
-export const bad18: JsonUINode = { type: "button", props: { style: "primary" } };
-export const ok2: JsonUITheme = { styles: { primary: { background: "#fff", padding: 8, color: "@color/brand" } }, defaults: { button: "@style/primary" } };
-export const ok3: JsonUINode = { type: "button", props: { style: ["@style/primary", null, "${state.x}"] } };
+export const bad18: SduiNode = { type: "button", props: { style: "primary" } };
+export const ok2: SduiTheme = { styles: { primary: { background: "#fff", padding: 8, color: "@color/brand" } }, defaults: { button: "@style/primary" } };
+export const ok3: SduiNode = { type: "button", props: { style: ["@style/primary", null, "${state.x}"] } };
 """
 
 
@@ -462,7 +462,7 @@ def main():
         except FileNotFoundError:
             current = None
         if current != text:
-            print("schema/types/jsonui.d.ts is out of date: run python3 schema/tools/gen_types.py", file=sys.stderr)
+            print("schema/types/sdui.d.ts is out of date: run python3 schema/tools/gen_types.py", file=sys.stderr)
             sys.exit(1)
         sys.exit(0 if typecheck(text) else 1)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

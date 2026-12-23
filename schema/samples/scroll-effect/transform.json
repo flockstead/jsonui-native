@@ -1,5 +1,5 @@
 {
-  "description": "scrollEffect の見た目の変化（仕様 13.9 節。JsonUIScrollEffect.transform）。s = scrolled を 0〜height に収めたもの、d = stretch のときの pulled（負・有限でなければ 0）として、scale = (height + d) ÷ height、translateY = s × parallax、opacity = fade なら 1 − s ÷ height（でなければ 1）。reduceMotion・height が 0 以下・有限でないときは scale 1・translateY 0・opacity 1。scrolled が NaN なら 0。effect に書かないキーは既定値（stretch・fade は false、parallax は 0）。数は小数 9 桁で比べ、\"Infinity\"・\"-Infinity\"・\"NaN\" と書いた数も読む",
+  "description": "scrollEffect の見た目の変化（仕様 13.9 節。SduiScrollEffect.transform）。s = scrolled を 0〜height に収めたもの、d = stretch のときの pulled（負・有限でなければ 0）として、scale = (height + d) ÷ height、translateY = s × parallax、opacity = fade なら 1 − s ÷ height（でなければ 1）。reduceMotion・height が 0 以下・有限でないときは scale 1・translateY 0・opacity 1。scrolled が NaN なら 0。effect に書かないキーは既定値（stretch・fade は false、parallax は 0）。数は小数 9 桁で比べ、\"Infinity\"・\"-Infinity\"・\"NaN\" と書いた数も読む",
   "rows": [
     {
       "effect": {

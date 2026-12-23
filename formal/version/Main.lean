@@ -1,14 +1,14 @@
 /-
   差分テストの表を作る実行ファイル。
-  使い方: jsonui-version-model <件数> <乱数の種>
+  使い方: sdui-version-model <件数> <乱数の種>
   画面ドキュメント・アプリの骨格・部品の束の `version` に、でたらめな値（書き方を変えた数・範囲の境目・数でない値・無い）を書き、
   模型（Version.lean）で読んだ版と報告を決めて、JSON を標準出力に出す（整形は difftest/table.py）。
   値は JSON の書き方のまま（`versionText`）出し、テストはそれをそのまま埋め込んだ文書を読む（`1.0`・`1e6`・`-0` を区別するため）。
 -/
 import Lean.Data.Json
-import JsonUIVersionModel
+import SduiVersionModel
 
-open Lean JsonUIVersionModel
+open Lean SduiVersionModel
 
 abbrev Gen := StateM UInt64
 
@@ -80,7 +80,7 @@ def genCase (i : Nat) : Gen Json := do
     ("expected", toJson n), ("issues", issueJson issue)]
 
 def main (args : List String) : IO UInt32 := do
-  let [countText, seedText] := args | IO.eprintln "usage: jsonui-version-model <count> <seed>"; return 2
+  let [countText, seedText] := args | IO.eprintln "usage: sdui-version-model <count> <seed>"; return 2
   let gen : Gen (Array Json) := do
     let mut cases := #[]
     for i in [0:countText.toNat!] do cases := cases.push (← genCase i)

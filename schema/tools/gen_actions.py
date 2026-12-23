@@ -545,7 +545,7 @@ doc = {
         "アクション列の実行。run を場所 run のアクション列として実行し、終わったときの state・アプリへの呼び出し・報告を比べる。"
         "handler はアプリのハンドラの返事（キーは type。custom は custom:名前。{handled: 値} / {failed: 文言} / それ以外は notHandled）。"
         "reload はデータソースの取り直しの返事（handler と同じ形。キーが無ければ取り直しの仕組みなし）。"
-        "fetch は Fetcher の返事を順に並べたもの（{ok: 値} / {fail: 文言, data: 値} は JsonUIError / {throw: 文言} はそれ以外のエラー。キーが無ければ Fetcher なし）。"
+        "fetch は Fetcher の返事を順に並べたもの（{ok: 値} / {fail: 文言, data: 値} は SduiError / {throw: 文言} はそれ以外のエラー。キーが無ければ Fetcher なし）。"
         "locals は外側の一時スコープ。strings は t() の文言の表。calls は「type と正規化した JSON」の形。parseIssues は run を読んだときの報告（無ければ報告なし。issues は実行の報告）。取り消しは両実装の API が違う（Swift は .cancelled、Kotlin は例外）ので、この表では比べない。"
     ),
     "cases": cases,

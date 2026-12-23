@@ -1,4 +1,4 @@
-// 画面ドキュメントのユニットテストの実行器（仕様 docs/spec/screen-tests.md）。両実装の JsonUIScreenTest と同じ書式・同じ判定で、
+// 画面ドキュメントのユニットテストの実行器（仕様 docs/spec/screen-tests.md）。両実装の SduiScreenTest と同じ書式・同じ判定で、
 // 共有の表 schema/samples/screen-tests と見本のテスト tools/editor/screen-tests で一致を確かめる（#1067）。
 // 描かずに、state・data・env とアクションの実行器（action-run.ts）と式の評価（sample.ts）だけで「操作 → 状態・アクション・表示」を見る。
 // アプリのハンドラ・取得は、テストの given に書いた返事を返す偽物に置き換える。React に触れない。
@@ -52,7 +52,7 @@ const SCOPE = "/";
 const ASYNC_SLOTS = new Set(["content", "loading", "error"]);
 const COLLECTIONS = new Set(["list", "grid", "pager", "swipeCards"]);
 
-/** async が描くスロット（両実装の JsonUIAsyncPhase.of と同じ。仕様 14.2 節）。 */
+/** async が描くスロット（両実装の SduiAsyncPhase.of と同じ。仕様 14.2 節）。 */
 function asyncPhase(published: Json | undefined): "content" | "loading" | "error" {
   if (!isObject(published)) return "loading";
   const hasValue = published.value !== undefined && published.value !== null;
@@ -531,7 +531,7 @@ class Run {
     const deckKey = location + target.indices.map((i) => `[${i}]`).join("");
     let top: number;
     if (bind !== null) {
-      // JsonUISwipeDeck.top：null は 0、整数は 0〜項目の数に収め、整数でない値は invalidProp を報告して 0。
+      // SduiSwipeDeck.top：null は 0、整数は 0〜項目の数に収め、整数でない値は invalidProp を報告して 0。
       const v = valueAt(this.state, bind) ?? null;
       if (v === null) top = 0;
       else if (typeof v === "number" && Number.isInteger(v)) top = Math.min(Math.max(v, 0), items.length);
@@ -812,7 +812,7 @@ export async function runScreenTest(doc: ScreenDocument, test: Json, options: Sc
 }
 
 /**
- * データの契約（schema/data-contract.schema.json）の見本の応答を given.data の既定にしたテスト（jsonui-test.jar --data と同じ）。
+ * データの契約（schema/data-contract.schema.json）の見本の応答を given.data の既定にしたテスト（sdui-test.jar --data と同じ）。
  * 画面の data のうち、request が契約の match に当たり、given.data に書いていないものを `{status: success, value: 見本}` で始める。
  */
 export function withContractDefaults(doc: ScreenDocument, test: Json, responses: ReadonlyArray<{ match: Readonly<Record<string, Json>>; sample: Json }>): Json {

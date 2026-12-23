@@ -21,7 +21,7 @@ export interface ImportOutcome {
   document: Json;
   /** 写せなかった・近い形にしたもの。決めきれないものはここを見て判断する。 */
   warnings: HtmlImportWarning[];
-  /** JsonUI の JSON Schema に合わない所（空なら合っている）。 */
+  /** sdui-json-native の JSON Schema に合わない所（空なら合っている）。 */
   schemaProblems: SchemaProblem[];
   /**
    * 公開の前の検査（エディタの公開・check-screens と同じ checkRelease）で見つかったもの。スキーマには通るが画面が成り立たない所
@@ -132,7 +132,7 @@ let cachedValidator: DocumentValidator | null = null;
 /** リポジトリの JSON Schema で検査する関数（一度だけ読む）。 */
 export function schemaValidator(): DocumentValidator {
   if (cachedValidator === null) {
-    const path = join(import.meta.dirname, "..", "..", "..", "schema", "jsonui.schema.json");
+    const path = join(import.meta.dirname, "..", "..", "..", "schema", "sdui.schema.json");
     cachedValidator = createValidator(JSON.parse(readFileSync(path, "utf8")) as Json);
   }
   return cachedValidator;
@@ -143,7 +143,7 @@ export function schemaValidator(): DocumentValidator {
  * ページの中で作られたものは信用できない入力なので、エディタが枠から受け取るときと同じ検査（大きさ・深さ・型）を通す。
  */
 export function parseSnapshotJson(json: string): Result<SnapshotBox> {
-  const nonce = "jsonui-mcp";
+  const nonce = "sdui-mcp";
   const parsed = parseSnapshotMessage({ type: SNAPSHOT_MESSAGE_TYPE, nonce, json }, nonce);
   if (parsed === null) return fail("箱の木を読めない");
   return parsed.kind === "box" ? ok(parsed.box) : fail(parsed.reason);

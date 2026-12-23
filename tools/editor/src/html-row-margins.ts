@@ -2,7 +2,7 @@
 // 横並びの間隔はいちばん多いすき間 1 つ（gapOf）なので、1 つの子にだけ付いた大きな margin（`margin-right: 182px` で検索ボタンを左に、
 // 残りのボタンを右に置くヘッダー）が消え、子がくっついて並んでいた。
 
-import type { FigmaNode } from "../../figma-plugin/src/figma-tree.ts";
+import type { FigmaNode } from "./layout-tree.ts";
 import type { SnapshotBox } from "./html-snapshot-types.ts";
 import { px } from "./html-style.ts";
 

@@ -1,6 +1,6 @@
 // HTML の取り込み（#343）の、箱の位置と見え方の判定（純粋な関数）。実際のページで崩れた所（#666）を見分ける。
 
-import type { FigmaCounterAlign, FigmaNode, FigmaPrimaryAlign } from "../../figma-plugin/src/figma-tree.ts";
+import type { FigmaCounterAlign, FigmaNode, FigmaPrimaryAlign } from "./layout-tree.ts";
 import type { SnapshotBox } from "./html-import.ts";
 import { border, px } from "./html-style.ts";
 import type { JsonObject } from "./json.ts";
@@ -695,4 +695,12 @@ export function inlineAlign(boxes: readonly Rect[], parent: SnapshotBox): FigmaP
   if (wanted === "MIN") return "MIN";
   // inline-block の margin も行の中身なので、margin の外側の箱で比べる（項目みなに margin-left を付けた真ん中寄せのリンクの並び）。
   return crossAlign([outerBounds(boxes)], parent, "x") === wanted ? wanted : "MIN";
+}
+
+/** transform が回転を含むか（matrix の b・c が 0 でない）。拡大・移動だけなら false。 */
+export function rotated(transform: string | undefined): boolean {
+  const m = /^matrix\(([^)]*)\)$/.exec(transform ?? "");
+  if (m === null) return false;
+  const [, b, c] = m[1]!.split(",").map((v) => Number.parseFloat(v));
+  return Math.abs(b ?? 0) > 1e-3 || Math.abs(c ?? 0) > 1e-3;
 }

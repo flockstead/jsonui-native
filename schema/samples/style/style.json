@@ -1,5 +1,5 @@
 {
-  "description": "props に書いたスタイル（全コンポーネント共通の JsonUIStyle と、文字の JsonUITextStyle）の解釈。props は評価済みの値。expect は解釈した結果を 1 つのオブジェクトにまとめたもの（指定されたものだけ）。色は #RRGGBBAA（大文字）。issues は invalidProp の場所（props の下）。theme があればそれをテーマとして渡す（JsonUITheme の JSON の形）",
+  "description": "props に書いたスタイル（全コンポーネント共通の SduiStyle と、文字の SduiTextStyle）の解釈。props は評価済みの値。expect は解釈した結果を 1 つのオブジェクトにまとめたもの（指定されたものだけ）。色は #RRGGBBAA（大文字）。issues は invalidProp の場所（props の下）。theme があればそれをテーマとして渡す（SduiTheme の JSON の形）",
   "cases": [
     {
       "name": "empty props",

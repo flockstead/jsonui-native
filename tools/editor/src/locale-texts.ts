@@ -142,9 +142,9 @@ export function localeLabel(tag: string): string {
   return known === undefined ? tag : `${known.name}（${tag}）`;
 }
 
-/** 言語の版の元の札を、公開の窓の札の名前（release.ts の entryLabel）と同じ言葉で読む名前にする（画面「home」・アプリ「shop」・部品の束「shop」）。 */
+/** 言語の版の元の札を、公開の窓の札の名前（release.ts の entryLabel）と同じ言葉で読む名前にする（画面「home」・アプリ全体の設定「shop」・店の共通のコンポーネント「shop」）。 */
 export function localeBaseLabel(base: string): string {
-  if (base.startsWith("_app.")) return `アプリ「${base.slice("_app.".length)}」`;
-  if (base.startsWith("_components.")) return `部品の束「${base.slice("_components.".length)}」`;
+  if (base.startsWith("_app.")) return `アプリ全体の設定「${base.slice("_app.".length)}」`;
+  if (base.startsWith("_components.")) return `店の共通のコンポーネント「${base.slice("_components.".length)}」`;
   return `画面「${base}」`;
 }

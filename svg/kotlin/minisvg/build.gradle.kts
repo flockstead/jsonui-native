@@ -1,6 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// MiniSVG の読み手（純 Kotlin/JVM。JsonUI にも Android にも依存しない。いつでも別のリポジトリに移せるように svg/ に置く）。
+// MiniSVG の読み手（純 Kotlin/JVM。sdui-json-native にも Android にも依存しない。いつでも別のリポジトリに移せるように svg/ に置く）。
 plugins {
     alias(libs.plugins.kotlin.jvm)
     `maven-publish`
@@ -33,7 +33,7 @@ tasks.test {
     inputs.dir(tables).withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
-// io.github.ryusei1026:minisvg:<VERSION_NAME>。jsonui-compose-svg が使うので、いっしょに mavenLocal に出す（#23）。
+// io.github.ryusei1026:minisvg:<VERSION_NAME>。sdui-json-native-compose-svg が使うので、いっしょに mavenLocal に出す（#23）。
 publishing {
     publications {
         create<MavenPublication>("release") {

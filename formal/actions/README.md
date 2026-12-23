@@ -1,13 +1,13 @@
 # アクション列の実行の模型（Lean 4）
 
-仕様 9 節の「アクションの実行」（実装は `JsonUIActionRunner`）のうち、どの順に実行し、どこで止まるかを Lean 4 で書き直したもの。
+仕様 9 節の「アクションの実行」（実装は `SduiActionRunner`）のうち、どの順に実行し、どこで止まるかを Lean 4 で書き直したもの。
 値の評価は扱わず、アクションを 3 種類に絞る（`custom` の返事には「待っている間に取り消された」も入れる。取り消しは両実装で API が違うので、表には出さず証明だけ）：アプリに渡す `custom`（返事は名前で決める）、条件を書いた値そのものにした `if`、`actions` の名前を呼ぶ `call`。
 列の書き方（配列・1 つだけ・`{"do", "finally"}` と、その中の 1 つだけ）は報告の場所を変えるので、模型に入れる。
 
 | ファイル | 中身 |
 | --- | --- |
-| `JsonUIActionModel/Run.lean` | 模型。列を実行する `execList`、`do` / `finally` の本体を順に実行する `execSteps`、1 つを実行する `perform` |
-| `JsonUIActionModel/Proofs.lean` | 証明した性質（下の表） |
+| `SduiActionModel/Run.lean` | 模型。列を実行する `execList`、`do` / `finally` の本体を順に実行する `execSteps`、1 つを実行する `perform` |
+| `SduiActionModel/Proofs.lean` | 証明した性質（下の表） |
 | `Main.lean` | 差分テストの表を作る実行ファイル |
 | `difftest/` | `run.sh <件数> <種> <出力>` で `schema/samples/actions/run-model-random.json` を作り直す |
 

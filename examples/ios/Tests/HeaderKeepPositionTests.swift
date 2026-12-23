@@ -1,10 +1,10 @@
-import JsonUI
+import SduiNative
 import SwiftUI
 import UIKit
 import XCTest
 
 /// `list` の頭（`header`）が見えている間に `onStartReached` で前へ項目を足しても、頭の次に見えていた項目の位置を保つ
-/// （頭と足した項目は上の枠の外へ出る。仕様 14.1 節。#761。grid は #807）。Android は `JsonUIKeepPositionTest` が同じ形の JSON で見る。
+/// （頭と足した項目は上の枠の外へ出る。仕様 14.1 節。#761。grid は #807）。Android は `SduiKeepPositionTest` が同じ形の JSON で見る。
 @MainActor
 final class HeaderKeepPositionTests: XCTestCase {
     func testPrependingWhileTheHeaderShowsKeepsTheItemBelowIt() throws {
@@ -32,7 +32,7 @@ final class HeaderKeepPositionTests: XCTestCase {
         let items = (0 ..< (columns == nil ? 20 : 60)).map { #"{"id": \#($0)}"# }.joined(separator: ",")
         let older = (-10 ... -1).map { #"{"id": \#($0)}"# }.joined(separator: ",")
         let kind = columns.map { #""type": "grid", "id": "list", "props": {"columns": \#($0), "# } ?? #""type": "list", "id": "list", "props": {"#
-        let document = try JsonUIDocument.parse(Data("""
+        let document = try SduiDocument.parse(Data("""
         {"version": 1, "state": {"items": [\(items)], "older": [\(older)], "loaded": false},
          "body": {"type": "column", "props": {"width": "fill", "height": "fill"}, "children": [
            {"type": "probe", "props": {"text": "目印", "height": 20}},
@@ -48,12 +48,12 @@ final class HeaderKeepPositionTests: XCTestCase {
         """.utf8))
         let frames = FrameRecorder()
         let handler = TrackRecorder()
-        var components = JsonUIComponents()
+        var components = SduiComponents()
         components.register("probe") { node in
             let name = node.props.string("text") ?? ""
             return AnyView(Probe(name: name, frames: frames))
         }
-        let view = JsonUIView(document: document).jsonUIActionHandler(handler).jsonUIComponents(components)
+        let view = SduiView(document: document).sduiActionHandler(handler).sduiComponents(components)
         try render(view: view) { window in
             Self.waitUntil(seconds: 4) { handler.names.contains("loaded") }
             Self.wait(seconds: 0.5)
@@ -140,10 +140,10 @@ private struct Probe: View {
 
 /// `track` の名前を順に残す。
 @MainActor
-private final class TrackRecorder: JsonUIActionHandler {
+private final class TrackRecorder: SduiActionHandler {
     private(set) var names: [String] = []
 
-    func handle(_ action: JsonUIAction) async -> JsonUIActionResult {
+    func handle(_ action: SduiAction) async -> SduiActionResult {
         guard case let .track(name, _) = action, let text = name.stringValue else { return .notHandled }
         names.append(text)
         return .handled()

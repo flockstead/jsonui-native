@@ -1,10 +1,10 @@
 import Foundation
 import CoreGraphics
-import JsonUI
-import JsonUICore
+import SduiNative
+import SduiNativeCore
 
 /// 揃いと高さの不揃いの検査（#1075 の続き。Android の `AlignCheck` と同じ規則）。期待画像と比べずに、JSON に書いた揃え・大きさ
-/// （``JsonUILayoutRecorder/Frame/props``）と、描いた枠を比べる。
+/// （``SduiLayoutRecorder/Frame/props``）と、描いた枠を比べる。
 ///
 /// - 真ん中のずれ：固定の小さい箱（column・row・stack で、`width`・`height` が ``maxMark`` 以下の数）に `alignment: center` を書いたのに、
 ///   中身（すぐ中のノードの枠を合わせた枠）の真ん中が箱の真ん中から縦か横に ``minOff`` と箱の短い辺の ``offShare`` の大きいほうより
@@ -53,7 +53,7 @@ enum AlignCheck {
     private static let scrolling: Set<String> = ["scroll", "list", "grid", "pager", "swipeCards", "marquee"]
 
     @MainActor
-    static func nodes(_ recorder: JsonUILayoutRecorder) -> [Node] {
+    static func nodes(_ recorder: SduiLayoutRecorder) -> [Node] {
         recorder.frames.map { frame in
             let props = frame.props
             let height = props["height"]

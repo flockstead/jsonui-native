@@ -18244,6 +18244,698 @@
           480
         ]
       }
+    },
+    {
+      "name": "a list in the page of a pager with a fixed height in a vertical scroll shares the page's height and leaves room for the child below (#1757)",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "id": "root",
+          "props": {
+            "width": "fill",
+            "height": "fill"
+          },
+          "children": [
+            {
+              "type": "pager",
+              "id": "p",
+              "props": {
+                "items": [
+                  1
+                ],
+                "height": 200
+              },
+              "template": {
+                "type": "column",
+                "id": "page",
+                "props": {
+                  "width": "fill",
+                  "height": "fill"
+                },
+                "children": [
+                  {
+                    "type": "list",
+                    "id": "l",
+                    "props": {
+                      "items": [
+                        1,
+                        2,
+                        3
+                      ]
+                    },
+                    "template": {
+                      "type": "stack",
+                      "props": {
+                        "width": 40,
+                        "height": 100
+                      }
+                    }
+                  },
+                  {
+                    "type": "stack",
+                    "id": "b",
+                    "props": {
+                      "width": 10,
+                      "height": 20
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "stack",
+              "id": "after",
+              "props": {
+                "width": 10,
+                "height": 10
+              }
+            }
+          ]
+        }
+      },
+      "frames": {
+        "p": [
+          0,
+          0,
+          320,
+          200
+        ],
+        "page": [
+          0,
+          0,
+          320,
+          200
+        ],
+        "l": [
+          0,
+          0,
+          320,
+          180
+        ],
+        "b": [
+          0,
+          180,
+          10,
+          20
+        ],
+        "after": [
+          0,
+          200,
+          10,
+          10
+        ]
+      }
+    },
+    {
+      "name": "a scroll in the page of a pager with an aspectRatio in a vertical scroll shares the page's height (#1757)",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "id": "root",
+          "props": {
+            "width": "fill",
+            "height": "fill"
+          },
+          "children": [
+            {
+              "type": "pager",
+              "id": "p",
+              "props": {
+                "items": [
+                  1
+                ],
+                "aspectRatio": 2
+              },
+              "template": {
+                "type": "column",
+                "id": "page",
+                "props": {
+                  "width": "fill",
+                  "height": "fill"
+                },
+                "children": [
+                  {
+                    "type": "scroll",
+                    "id": "s",
+                    "children": [
+                      {
+                        "type": "stack",
+                        "props": {
+                          "width": 40,
+                          "height": 400
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "stack",
+                    "id": "b",
+                    "props": {
+                      "width": 10,
+                      "height": 20
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "frames": {
+        "p": [
+          0,
+          0,
+          320,
+          160
+        ],
+        "s": [
+          0,
+          0,
+          320,
+          140
+        ],
+        "b": [
+          0,
+          140,
+          10,
+          20
+        ]
+      }
+    },
+    {
+      "name": "a list in a filling column in a stack with a fixed height in a vertical scroll shares the stack's height (#1757)",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "id": "root",
+          "props": {
+            "width": "fill",
+            "height": "fill"
+          },
+          "children": [
+            {
+              "type": "stack",
+              "id": "box",
+              "props": {
+                "width": "fill",
+                "height": 200
+              },
+              "children": [
+                {
+                  "type": "column",
+                  "id": "page",
+                  "props": {
+                    "width": "fill",
+                    "height": "fill"
+                  },
+                  "children": [
+                    {
+                      "type": "list",
+                      "id": "l",
+                      "props": {
+                        "items": [
+                          1,
+                          2,
+                          3
+                        ]
+                      },
+                      "template": {
+                        "type": "stack",
+                        "props": {
+                          "width": 40,
+                          "height": 100
+                        }
+                      }
+                    },
+                    {
+                      "type": "stack",
+                      "id": "b",
+                      "props": {
+                        "width": 10,
+                        "height": 20
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "frames": {
+        "box": [
+          0,
+          0,
+          320,
+          200
+        ],
+        "l": [
+          0,
+          0,
+          320,
+          180
+        ],
+        "b": [
+          0,
+          180,
+          10,
+          20
+        ]
+      }
+    },
+    {
+      "name": "a column with an aspectRatio in a vertical scroll has a height, so its spacer takes the remainder (#1757)",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "id": "root",
+          "props": {
+            "width": "fill",
+            "height": "fill"
+          },
+          "children": [
+            {
+              "type": "column",
+              "id": "col",
+              "props": {
+                "width": 200,
+                "aspectRatio": 2
+              },
+              "children": [
+                {
+                  "type": "stack",
+                  "id": "a",
+                  "props": {
+                    "width": 10,
+                    "height": 10
+                  }
+                },
+                {
+                  "type": "spacer"
+                },
+                {
+                  "type": "stack",
+                  "id": "b",
+                  "props": {
+                    "width": 10,
+                    "height": 20
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "frames": {
+        "col": [
+          0,
+          0,
+          200,
+          100
+        ],
+        "a": [
+          0,
+          0,
+          10,
+          10
+        ],
+        "b": [
+          0,
+          80,
+          10,
+          20
+        ]
+      }
+    },
+    {
+      "name": "a filling row in a stack with a fixed width in a horizontal scroll shares the stack's width (#1757)",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "id": "root",
+          "props": {
+            "axis": "horizontal",
+            "width": "fill",
+            "height": 100
+          },
+          "children": [
+            {
+              "type": "stack",
+              "id": "box",
+              "props": {
+                "width": 200,
+                "height": 50
+              },
+              "children": [
+                {
+                  "type": "row",
+                  "id": "row",
+                  "props": {
+                    "width": "fill",
+                    "height": "fill",
+                    "alignment": "start"
+                  },
+                  "children": [
+                    {
+                      "type": "scroll",
+                      "id": "s",
+                      "props": {
+                        "axis": "horizontal"
+                      },
+                      "children": [
+                        {
+                          "type": "stack",
+                          "props": {
+                            "width": 400,
+                            "height": 10
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "stack",
+                      "id": "b",
+                      "props": {
+                        "width": 20,
+                        "height": 10
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "frames": {
+        "box": [
+          0,
+          0,
+          200,
+          50
+        ],
+        "s": [
+          0,
+          0,
+          180,
+          50
+        ],
+        "b": [
+          180,
+          0,
+          20,
+          10
+        ]
+      }
+    },
+    {
+      "name": "a vertical scroll in a column in a list item takes its content's height, since a list item has no height limit (#1757)",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "list",
+          "id": "root",
+          "props": {
+            "items": [
+              1
+            ],
+            "width": "fill",
+            "height": "fill"
+          },
+          "template": {
+            "type": "column",
+            "id": "rowItem",
+            "props": {
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "scroll",
+                "id": "s",
+                "props": {},
+                "children": [
+                  {
+                    "type": "stack",
+                    "props": {
+                      "width": 60,
+                      "height": 100
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "stack",
+                "id": "b",
+                "props": {
+                  "width": 10,
+                  "height": 20
+                }
+              }
+            ]
+          }
+        }
+      },
+      "frames": {
+        "rowItem": [
+          0,
+          0,
+          320,
+          120
+        ],
+        "s": [
+          0,
+          0,
+          320,
+          100
+        ],
+        "b": [
+          0,
+          100,
+          10,
+          20
+        ]
+      }
+    },
+    {
+      "name": "a vertical scroll in a column in a grid cell takes its content's height (#1757)",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "grid",
+          "id": "root",
+          "props": {
+            "items": [
+              1
+            ],
+            "columns": 2,
+            "width": "fill",
+            "height": "fill"
+          },
+          "template": {
+            "type": "column",
+            "id": "rowItem",
+            "props": {
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "scroll",
+                "id": "s",
+                "props": {},
+                "children": [
+                  {
+                    "type": "stack",
+                    "props": {
+                      "width": 60,
+                      "height": 100
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "stack",
+                "id": "b",
+                "props": {
+                  "width": 10,
+                  "height": 20
+                }
+              }
+            ]
+          }
+        }
+      },
+      "frames": {
+        "rowItem": [
+          0,
+          0,
+          160,
+          120
+        ],
+        "s": [
+          0,
+          0,
+          160,
+          100
+        ],
+        "b": [
+          0,
+          100,
+          10,
+          20
+        ]
+      }
+    },
+    {
+      "name": "a horizontal scroll in a row in a horizontal list item takes its content's width (#1757)",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "list",
+          "id": "root",
+          "props": {
+            "items": [
+              1
+            ],
+            "axis": "horizontal",
+            "width": "fill",
+            "height": 100
+          },
+          "template": {
+            "type": "row",
+            "id": "rowItem",
+            "props": {
+              "height": 50,
+              "alignment": "start"
+            },
+            "children": [
+              {
+                "type": "scroll",
+                "id": "s",
+                "props": {
+                  "axis": "horizontal"
+                },
+                "children": [
+                  {
+                    "type": "stack",
+                    "props": {
+                      "width": 60,
+                      "height": 100
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "stack",
+                "id": "b",
+                "props": {
+                  "width": 20,
+                  "height": 10
+                }
+              }
+            ]
+          }
+        }
+      },
+      "frames": {
+        "s": [
+          0,
+          0,
+          60,
+          50
+        ],
+        "b": [
+          60,
+          0,
+          20,
+          10
+        ]
+      }
+    },
+    {
+      "name": "a scroll in the empty slot of a list with no items shares the list's height and leaves room for the child below (#1757)",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "list",
+          "id": "root",
+          "props": {
+            "items": [],
+            "width": "fill",
+            "height": 200
+          },
+          "template": {
+            "type": "stack",
+            "id": "t",
+            "props": {
+              "width": 10,
+              "height": 10
+            }
+          },
+          "empty": {
+            "type": "column",
+            "id": "e",
+            "props": {
+              "width": "fill",
+              "height": "fill"
+            },
+            "children": [
+              {
+                "type": "scroll",
+                "id": "s",
+                "children": [
+                  {
+                    "type": "stack",
+                    "id": "a",
+                    "props": {
+                      "width": 40,
+                      "height": 300
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "stack",
+                "id": "b",
+                "props": {
+                  "width": 10,
+                  "height": 20
+                }
+              }
+            ]
+          }
+        }
+      },
+      "frames": {
+        "root": [
+          0,
+          0,
+          320,
+          200
+        ],
+        "e": [
+          0,
+          0,
+          320,
+          200
+        ],
+        "s": [
+          0,
+          0,
+          320,
+          180
+        ],
+        "b": [
+          0,
+          180,
+          10,
+          20
+        ]
+      }
     }
   ]
 }

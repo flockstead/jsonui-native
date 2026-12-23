@@ -5,9 +5,9 @@
   数値は丸めの差が出ないように {"__num__": "<IEEE 754 のビットの 10 進>"} で出す（読む側で数に戻す）。
 -/
 import Lean.Data.Json
-import JsonUIModel
+import SduiModel
 
-open Lean JsonUIModel
+open Lean SduiModel
 
 partial def ofJson : Json → Value
   | .null => .null
@@ -51,7 +51,7 @@ def main (args : List String) : IO UInt32 := do
       out.putStrLn (Json.compress (Json.mkObj [("state", readsJson (templateReads "state" t)),
         ("data", readsJson (templateReads "data" t))]))
     return 0
-  let some path := args.head? | IO.eprintln "usage: jsonui-model [reads] <input.json>"; return 2
+  let some path := args.head? | IO.eprintln "usage: sdui-model [reads] <input.json>"; return 2
   let text ← IO.FS.readFile path
   let input ← IO.ofExcept (Json.parse text)
   let scope := match input.getObjValD "scope" |> ofJson with

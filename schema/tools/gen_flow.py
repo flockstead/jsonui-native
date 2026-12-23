@@ -1,6 +1,6 @@
 """折り返しの並び（row の wrap）の置き方の表（schema/samples/layout/flow.json）を作る。
 
-仕様 13 節の「折り返しの並び」。期待値は仕様から決めて、下の place で書いている（両 OS の JsonUIFlowLayout と同じ決まり）。
+仕様 13 節の「折り返しの並び」。期待値は仕様から決めて、下の place で書いている（両 OS の SduiFlowLayout と同じ決まり）。
 
     python3 schema/tools/gen_flow.py
 """

@@ -151,7 +151,7 @@ body.children.0.children.1.children.45 divider @16,1766 370x1 pad=0,0,0,52 | col
 body.children.0.children.1.children.46 row @16,1767 370x77 pad=12,16,12,16 w=fill
 body.children.0.children.1.children.46.children.0 icon @32,1794 22x22 | color=#D9B08C
 body.children.0.children.1.children.46.children.1 column @68,1779 272x53 w=fill
-body.children.0.children.1.children.46.children.1.children.0 text @68,1779 140x19 | font=16 color=#EDE6DC
+body.children.0.children.1.children.46.children.1.children.0 text @68,1779 90x19 | font=16 color=#EDE6DC
 body.children.0.children.1.children.46.children.1.children.1 text @68,1800 268x31 | font=13 color=#A89C8F maxLines=2
 body.children.0.children.1.children.46.children.2 icon @354,1797 16x16 | color=#A89C8F
 body.children.0.children.1.children.47 divider @16,1844 370x1 pad=0,0,0,52 | color=#3A332C

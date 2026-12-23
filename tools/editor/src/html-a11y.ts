@@ -4,7 +4,7 @@
 // 読み上げで「ボタン」としか読まない（公開の前の検査 release-a11y.ts が知らせる）。a の aria-label・title、無ければ中の文字
 // （箱の木の label）を accessibilityLabel にする。見える文字・alt がもうあれば、その名前で読むので何もしない。
 
-import { literal } from "../../figma-plugin/src/convert.ts";
+import { literal } from "./layout-convert.ts";
 
 /** 書き出したノード（JSON）の中に、読み上げの名前になる文字・alt・accessibilityLabel があるか（深さ 64 まで）。 */
 export function spokenName(node: unknown, depth = 0): boolean {

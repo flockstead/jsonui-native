@@ -5,13 +5,6 @@
   "name": "jsonui-editor",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
-  // /v1/ は Worker、それ以外はエディタの静的ファイル（先に tools/editor で pnpm run build する）。
-  "assets": {
-    "directory": "../editor/dist",
-    "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/v1/*", "/v1"]
-  },
   "d1_databases": [
     {
       "binding": "DB",

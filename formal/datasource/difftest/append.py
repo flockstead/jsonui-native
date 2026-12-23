@@ -1,4 +1,4 @@
-"""模型（jsonui-data-model append）の出力を、schema/samples/stream/append.json と同じ形の表に整える。
+"""模型（sdui-data-model append）の出力を、schema/samples/stream/append.json と同じ形の表に整える。
 
 使い方: python3 difftest/append.py <模型の出力> > <表>
 1 行に 1 件で書き、見えない文字は \\u で書く（table.py と同じ）。

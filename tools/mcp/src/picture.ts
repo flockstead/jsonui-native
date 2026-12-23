@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Browser } from "playwright-core";
 import type { Json } from "../../editor/src/json.ts";
-// window.renderJsonUI の型（描画のページと同じもの）。
+// window.renderSduiNative の型（描画のページと同じもの）。
 import type {} from "../../editor/src/preview-api.ts";
 import { guardRequests, type GuardOptions } from "./browser.ts";
 import { decodeImages } from "./prepare.ts";
@@ -74,8 +74,8 @@ async function shoot(context: Awaited<ReturnType<Browser["newContext"]>>, script
   const failed = await page.evaluate(
     (input) => {
       try {
-        const render = window.renderJsonUI;
-        if (render === undefined) return "描画のページが読み込めていない（renderJsonUI が無い）";
+        const render = window.renderSduiNative;
+        if (render === undefined) return "描画のページが読み込めていない（renderSduiNative が無い）";
         render(JSON.parse(input));
         return null;
       } catch (e) {
@@ -94,14 +94,14 @@ async function shoot(context: Awaited<ReturnType<Browser["newContext"]>>, script
     images.push(await root.screenshot({ type: "png", animations: "disabled" }));
     if (index + 1 >= request.pages) break;
     // いちばん長いスクロールを 1 画面ぶん送る。もう送れなければやめる。
-    // 自分でスクロールする縦の list・grid（見本の描画が data-jsonui-scroll の印を付ける。枠は切るだけ）も送る（#1507）。
+    // 自分でスクロールする縦の list・grid（見本の描画が data-sdui-scroll の印を付ける。枠は切るだけ）も送る（#1507）。
     const moved = await page.evaluate(() => {
-      const scrollers = Array.from(document.querySelectorAll<HTMLElement>("#root *")).filter((el) => el.scrollHeight > el.clientHeight + 1 && (el.dataset.jsonuiScroll === "vertical" || /(auto|scroll)/.test(getComputedStyle(el).overflowY)));
+      const scrollers = Array.from(document.querySelectorAll<HTMLElement>("#root *")).filter((el) => el.scrollHeight > el.clientHeight + 1 && (el.dataset.sduiScroll === "vertical" || /(auto|scroll)/.test(getComputedStyle(el).overflowY)));
       const longest = scrollers.sort((a, b) => b.scrollHeight - a.scrollHeight)[0];
       if (longest === undefined) return null;
       const before = longest.scrollTop;
       longest.scrollTop = before + longest.clientHeight;
-      return { moved: longest.scrollTop > before, shown: Number(longest.dataset.jsonuiShown ?? 0), more: Number(longest.dataset.jsonuiMore ?? 0) };
+      return { moved: longest.scrollTop > before, shown: Number(longest.dataset.sduiShown ?? 0), more: Number(longest.dataset.sduiMore ?? 0) };
     });
     if (moved !== null && moved.more > 0 && !notes.some((n) => n.startsWith("送った list"))) notes.push(`送った list は見本なので項目を ${moved.shown} 個まで描いた（残り ${moved.more} 個は描いていない）`);
     if (moved === null || !moved.moved) {

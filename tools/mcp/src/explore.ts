@@ -1,5 +1,5 @@
 // 画面の状態をたどる検査（docs/spec/screen-explore.md）を MCP から回す（#1354）。探索器は Kotlin・Swift のコアにだけあるので、
-// jsonui-test.jar の explore を子のプロセスで呼ぶ（jar・両実装と同じ判定）。画面・データの契約・部品の束は一時のフォルダに書いて渡す。
+// sdui-test.jar の explore を子のプロセスで呼ぶ（jar・両実装と同じ判定）。画面・データの契約・部品の束は一時のフォルダに書いて渡す。
 
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -75,19 +75,19 @@ export interface ExploreRuntime {
 }
 
 /**
- * jar と Java を探す。jar は JSONUI_TEST_JAR、無ければリポジトリの kotlin/jsonui-test-cli/build/libs/jsonui-test.jar。
- * Java は JSONUI_JAVA、無ければ PATH の java（在るかは道具を呼ぶまで分からない）。jar が無ければ理由を返す。
+ * jar と Java を探す。jar は SDUI_TEST_JAR、無ければリポジトリの kotlin/sdui-json-native-test-cli/build/libs/sdui-test.jar。
+ * Java は SDUI_JAVA、無ければ PATH の java（在るかは道具を呼ぶまで分からない）。jar が無ければ理由を返す。
  */
 export function exploreRuntimeFromEnv(env: NodeJS.ProcessEnv, repoRoot: string): Result<ExploreRuntime> {
-  const jar = env.JSONUI_TEST_JAR !== undefined && env.JSONUI_TEST_JAR !== "" ? resolve(env.JSONUI_TEST_JAR) : join(repoRoot, "kotlin", "jsonui-test-cli", "build", "libs", "jsonui-test.jar");
-  if (!existsSync(jar)) return fail(`jsonui-test.jar が無い（${jar}）。(cd kotlin && ./gradlew :jsonui-test-cli:cliJar) で作るか JSONUI_TEST_JAR で指す`);
-  const java = env.JSONUI_JAVA !== undefined && env.JSONUI_JAVA !== "" ? env.JSONUI_JAVA : "java";
+  const jar = env.SDUI_TEST_JAR !== undefined && env.SDUI_TEST_JAR !== "" ? resolve(env.SDUI_TEST_JAR) : join(repoRoot, "kotlin", "sdui-json-native-test-cli", "build", "libs", "sdui-test.jar");
+  if (!existsSync(jar)) return fail(`sdui-test.jar が無い（${jar}）。(cd kotlin && ./gradlew :sdui-json-native-test-cli:cliJar) で作るか SDUI_TEST_JAR で指す`);
+  const java = env.SDUI_JAVA !== undefined && env.SDUI_JAVA !== "" ? env.SDUI_JAVA : "java";
   return ok({ java, jar });
 }
 
 /** 画面 1 つの状態をたどる。jar が引数・ファイルの誤り（終わりの番号 2）で止まったら error。 */
 export async function exploreScreen(runtime: ExploreRuntime, request: ExploreRequest, run: ProcessRunner = runProcess): Promise<Result<ExploreOutcome>> {
-  const dir = await mkdtemp(join(tmpdir(), "jsonui-explore-"));
+  const dir = await mkdtemp(join(tmpdir(), "sdui-explore-"));
   try {
     const screens = join(dir, "screens");
     await mkdir(screens);
@@ -112,7 +112,7 @@ export async function exploreScreen(runtime: ExploreRuntime, request: ExploreReq
     const result = await run(runtime.java, args, EXPLORE_TIMEOUT_MS);
     if (result.code !== 0 && result.code !== 1) {
       const detail = stripJavaNoise(result.stderr) || `終わりの番号 ${result.code ?? "なし（時間切れか止められた）"}`;
-      return fail(result.code === 2 ? detail.replaceAll(screens, "画面").replaceAll(dir, "") : `jsonui-test.jar の explore が失敗した: ${detail}`);
+      return fail(result.code === 2 ? detail.replaceAll(screens, "画面").replaceAll(dir, "") : `sdui-test.jar の explore が失敗した: ${detail}`);
     }
     return parseExploreOutput(result.stdout);
   } finally {
@@ -123,12 +123,12 @@ export async function exploreScreen(runtime: ExploreRuntime, request: ExploreReq
 /** jar の --json の出力（{screens: [...]}）から 1 画面の結果を読む。 */
 export function parseExploreOutput(stdout: string): Result<ExploreOutcome> {
   const line = stdout.split("\n").find((l) => l.startsWith("{"));
-  if (line === undefined) return fail("jsonui-test.jar の explore の出力に JSON が無い");
+  if (line === undefined) return fail("sdui-test.jar の explore の出力に JSON が無い");
   let parsed: unknown;
   try {
     parsed = JSON.parse(line);
   } catch {
-    return fail("jsonui-test.jar の explore の出力が JSON として読めない");
+    return fail("sdui-test.jar の explore の出力が JSON として読めない");
   }
   const screen = (parsed as { screens?: unknown[] }).screens?.[0] as Partial<ExploreOutcome> | undefined;
   if (screen === undefined) return fail("画面として読めない（ルートに body か type が要る）");
@@ -161,7 +161,7 @@ export const runProcess: ProcessRunner = (command, args, timeoutMs) =>
     const timer = setTimeout(() => child.kill("SIGKILL"), timeoutMs);
     child.on("error", (e) => {
       clearTimeout(timer);
-      done({ code: null, stdout, stderr: `${command} を起動できない（${e.message}）。Java 17 以上を入れるか JSONUI_JAVA で指す` });
+      done({ code: null, stdout, stderr: `${command} を起動できない（${e.message}）。Java 17 以上を入れるか SDUI_JAVA で指す` });
     });
     child.on("close", (code) => {
       clearTimeout(timer);

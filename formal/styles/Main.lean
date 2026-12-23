@@ -1,14 +1,14 @@
 /-
   差分テストの表を作る実行ファイル。
-  使い方: jsonui-styles-model <件数> <乱数の種>
+  使い方: sdui-styles-model <件数> <乱数の種>
   でたらめなテーマ（名前付きのスタイルと `defaults`）・`type`・ノードの `props`（`props.style` の参照・`null`・面の見た目のキー）を作り、
   模型（Styles.lean）で重ねた `props` と報告の場所を、iOS と Android の組み込みの既定でそれぞれ決めて、1 行に 1 件の JSON を出す
   （整形は difftest/table.py）。
 -/
 import Lean.Data.Json
-import JsonUIStylesModel
+import SduiStylesModel
 
-open Lean JsonUIStylesModel
+open Lean SduiStylesModel
 
 abbrev Gen := StateM UInt64
 

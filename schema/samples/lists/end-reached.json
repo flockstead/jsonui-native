@@ -1,5 +1,5 @@
 {
-  "description": "list・grid の onEndReached（仕様 14.1 節）を実行するかの判定（JsonUIEndReachedGate）。steps を順に与え、appeared（添字 i の項目が描かれた。項目の数 count）が fire（実行する）を返すかを比べる。disappeared は項目が消えた。dropped は直前の fire を列のゲートが捨てた（前の列がまだ走っている）。idle は列が終わった（fire は捨てた実行をやり直すか）。edge が start の行は先頭の範囲（onStartReached。添字はそのままの添字で書き、disappeared の count はそのときの項目の数）。thresholds は props.endThreshold（edge が start なら startThreshold）の読み方（場所は props）",
+  "description": "list・grid の onEndReached（仕様 14.1 節）を実行するかの判定（SduiEndReachedGate）。steps を順に与え、appeared（添字 i の項目が描かれた。項目の数 count）が fire（実行する）を返すかを比べる。disappeared は項目が消えた。dropped は直前の fire を列のゲートが捨てた（前の列がまだ走っている）。idle は列が終わった（fire は捨てた実行をやり直すか）。edge が start の行は先頭の範囲（onStartReached。添字はそのままの添字で書き、disappeared の count はそのときの項目の数）。thresholds は props.endThreshold（edge が start なら startThreshold）の読み方（場所は props）",
   "cases": [
     {
       "name": "entering the last 5 items fires once; moving inside the zone does not",

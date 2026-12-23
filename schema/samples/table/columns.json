@@ -1,5 +1,5 @@
 {
-  "description": "表（table）の列の幅（仕様 13 節の「表の列の幅」、JsonUITableLayout.columnWidths）。natural は列ごとの中身の幅（セルの余白を含む）、fixed は固定の幅（null は中身から決める）、available は使える幅（null は上限なし）。expect は列ごとの幅で、0.001 の差まで同じとみなす",
+  "description": "表（table）の列の幅（仕様 13 節の「表の列の幅」、SduiTableLayout.columnWidths）。natural は列ごとの中身の幅（セルの余白を含む）、fixed は固定の幅（null は中身から決める）、available は使える幅（null は上限なし）。expect は列ごとの幅で、0.001 の差まで同じとみなす",
   "cases": [
     {
       "name": "fits: extra is shared in proportion to the natural widths",

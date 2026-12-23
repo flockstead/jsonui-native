@@ -1,6 +1,6 @@
 {"version": "1.2.0",
  "packagesDir": ".lake/packages",
  "packages": [],
- "name": "«jsonui-inputs-model»",
+ "name": "«sdui-inputs-model»",
  "lakeDir": ".lake",
  "fixedToolchain": false}

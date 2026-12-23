@@ -2,14 +2,14 @@
 
 `textField` が打たれた文字を受け付けるか・表示を戻すか・`bind` の値に表示を合わせるか（仕様 13.1 節）と、
 `datePicker` の日付の読み方・選べる範囲・開くときの日・選んだ日を書くか、`picker` の `options` の読み方・選んでいる選択肢・選んだときに書くか（13.1 節）を、Lean 4 の関数として書き直したもの。
-Swift・Kotlin の `JsonUIComponent.TextField`（`edit`・`accept`・`syncsDisplay`）・`JsonUIComponent.DatePicker`（`pickableRange`・`openingDay`・`clamp`・`select`）・`JsonUIDate` と同じ名前。
+Swift・Kotlin の `SduiComponent.TextField`（`edit`・`accept`・`syncsDisplay`）・`SduiComponent.DatePicker`（`pickableRange`・`openingDay`・`clamp`・`select`）・`SduiDate` と同じ名前。
 Lean の標準ライブラリだけで動く（版は `lean-toolchain`）。文字はコードポイントの列で持ち、正規化しない（実装も同じ）。
 
 | ファイル | 中身 |
 | --- | --- |
-| `JsonUIInputsModel/TextField.lean` | 文字の受け付けの模型と証明。欄の値・表示・変換中の移り変わり（`step`）も |
-| `JsonUIInputsModel/DatePicker.lean` | 日付の模型と証明 |
-| `JsonUIInputsModel/Picker.lean` | picker の模型と証明（数値は 1/4 刻み、`-0` は印だけ持つ） |
+| `SduiInputsModel/TextField.lean` | 文字の受け付けの模型と証明。欄の値・表示・変換中の移り変わり（`step`）も |
+| `SduiInputsModel/DatePicker.lean` | 日付の模型と証明 |
+| `SduiInputsModel/Picker.lean` | picker の模型と証明（数値は 1/4 刻み、`-0` は印だけ持つ） |
 | `Main.lean` | 差分テストの表を作る実行ファイル |
 | `difftest/` | `run.sh <件数> <種> <表> [picker の件数 <options の表> <選択の表>]` で表を作り直す。`table.py`・`picker.py` は整形 |
 

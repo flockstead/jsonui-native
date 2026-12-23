@@ -1,6 +1,6 @@
-"""模型（jsonui-data-model scope）の出力を schema/samples/datascope/scope-model-random.json の形に整える。
+"""模型（sdui-data-model scope）の出力を schema/samples/datascope/scope-model-random.json の形に整える。
 
-使い方: .lake/build/bin/jsonui-data-model scope <件数> <乱数の種> | python3 difftest/scope.py > ../../schema/samples/datascope/scope-model-random.json
+使い方: .lake/build/bin/sdui-data-model scope <件数> <乱数の種> | python3 difftest/scope.py > ../../schema/samples/datascope/scope-model-random.json
 形は scope.json と同じ（両実装のテストが scope.json と一緒に読む）。名前の番号と綴りは Main.lean の scopeNf と同じ順。
 """
 import json

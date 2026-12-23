@@ -1,4 +1,4 @@
-// 画面の状態をたどる検査（仕様 docs/spec/screen-explore.md、#1085）。両実装の JsonUIScreenExplorer と同じ決まりで、共有の表
+// 画面の状態をたどる検査（仕様 docs/spec/screen-explore.md、#1085）。両実装の SduiScreenExplorer と同じ決まりで、共有の表
 // schema/samples/screen-explore で一致を確かめる。画面の state・data・env を、押す・入れる・データの応答・アプリの返事の組で幅優先に
 // たどり、黙って崩れる所（報告・無いキーの読み・型の合わない演算・行き止まり・出し分けの重なり・押せないノード）を集める。
 // 描かずに、アクションの実行器（action-run.ts）と式の評価（sample.ts）だけを使う。公開の窓が裏で回す。React に触れない。
@@ -26,6 +26,7 @@ import {
   texts,
   type SkippedInput,
 } from "./explore-inputs.ts";
+import { asyncPhase, collect, dataVisibleAt, idleData, setData } from "./explore-nodes.ts";
 import {
   Chooser,
   DEFAULT_FAILURE,
@@ -118,7 +119,6 @@ const INDEX_SUFFIX = /\[(0|[1-9][0-9]*)\]$/;
 const MAX_RESULTS_PER_STEP = 16;
 const SEARCH = "navigation.search";
 const LIMIT_NAMES = ["maxDepth", "maxStates", "maxRuns"];
-const MAX_TREE_DEPTH = 512;
 
 /** 探索の状態（Store の値と、bind の無い swipeCards の払った数）。 */
 interface Snapshot {
@@ -144,51 +144,6 @@ function constantProp(node: ScreenNode, key: string): Json | undefined {
   if (!Object.hasOwn(node.props, key)) return undefined;
   const v = node.props[key] as Json;
   return isConstant(v) ? v : undefined;
-}
-
-/** async が描くスロット（両実装の JsonUIAsyncPhase.of。仕様 14.2 節）。 */
-function asyncPhase(published: Json | undefined): string {
-  if (!isObject(published)) return "loading";
-  const hasValue = published.value !== undefined && published.value !== null;
-  switch (published.status) {
-    case "success":
-      return "content";
-    case "idle":
-    case "loading":
-      return hasValue ? "content" : "loading";
-    case "error":
-      return hasValue ? "content" : "error";
-    default:
-      return "loading";
-  }
-}
-
-function collect(root: ScreenNode): ExploreNode[] {
-  const out: ExploreNode[] = [];
-  const visit = (node: ScreenNode, location: string, ancestors: ScreenNode[], locations: string[], via: boolean[], slots: Array<string | null>, depth: number) => {
-    if (depth > MAX_TREE_DEPTH) return;
-    const path = [...ancestors, node];
-    const locs = [...locations, location];
-    const parts = location.split(".");
-    const id = node.id;
-    const uses = path.slice(0, -1).filter((n) => n.componentArgs !== null && n.id !== null).map((n) => n.id as string);
-    out.push({
-      node,
-      location,
-      path,
-      locations: locs,
-      viaTemplate: via,
-      slotKeys: slots,
-      inTemplate: via.some(Boolean),
-      templateDepth: parts.filter((p) => p === "template").length,
-      inSectionHeader: parts.includes("sectionHeader"),
-      scopedId: id === null || uses.length === 0 ? null : [...uses, id].join("/"),
-    });
-    node.children.forEach((child, i) => visit(child, `${location}.children.${i}`, path, locs, [...via, false], [...slots, null], depth + 1));
-    for (const [key, slot] of node.slots) visit(slot, `${location}.${key}`, path, locs, [...via, key === "template" || key === "sectionHeader"], [...slots, key], depth + 1);
-  };
-  visit(root, "body", [], [], [false], [null], 0);
-  return out;
 }
 
 type Report = ((issue: { code: string; location: string }) => void) | null;
@@ -263,7 +218,8 @@ class Exploration {
     this.given = isObject(options.given) ? options.given : {};
     this.requests = options.requests ?? [];
     this.results = options.results ?? new Map();
-    this.nodes = collect(doc.body);
+    const provided = Object.keys(isObject(this.given.data) ? this.given.data : {}).filter((name) => !doc.data.some(([n]) => n === name));
+    this.nodes = collect(doc.body, new Set(provided));
 
     // 押す手順で指せるノードの場所 → テストに書く名前。
     const counts = new Map<string, number>();
@@ -357,17 +313,19 @@ class Exploration {
       const parent = i > 0 ? (entry.path[i - 1] as ScreenNode) : null;
       // async の中は、今の data.<source> で描くスロットの中だけが出ている。
       if (parent?.type === "async") {
-        const drawn = this.asyncSlot(parent, pass.scope);
+        const drawn = (entry.nodeData[i - 1] as Map<string, Json>).has(parent.source ?? "") ? null : this.asyncSlot(parent, pass.scope);
         if (drawn !== null && entry.slotKeys[i] !== drawn) return null;
       }
       // panel の中身は bind が true の間だけ描く。bind は部品の args も足したスコープで評価する。
       if (parent?.type === "panel" && entry.slotKeys[i] === null && !this.panelOpen(parent, entry.locations[i - 1] as string, pass, locals)) return null;
+      const data = dataVisibleAt(entry, i, pass.scope.data);
+      if (data !== null) locals = { ...locals, data };
       if (n.visible !== undefined && !truthy(this.evaluate(n.visible, pass, locals, `${at}.visible`, report))) return null;
       if (n.componentArgs !== null && (ownArgs || i < entry.path.length - 1)) {
         const given = this.evaluate(n.componentArgs.given, pass, locals, `${at}.args`, report);
         const args: JsonObject = isObject(given) ? { ...given } : {};
         for (const [k, v] of Object.entries(n.componentArgs.defaults)) if (!Object.hasOwn(args, k)) define(args, k, v as Json);
-        locals = { args };
+        locals = data === null ? { args } : { args, data };
       }
     }
     return locals;
@@ -501,9 +459,7 @@ class Exploration {
     const state = merge(this.doc.state, isObject(this.given.state) ? this.given.state : {});
     let data: JsonObject = {};
     for (const [name, declared] of this.doc.data) {
-      const idle: JsonObject = { status: "idle", value: declared.initial, error: null };
-      if (declared.paging) Object.assign(idle, { loadingMore: false, hasMore: false, moreError: null });
-      data = setData(data, name, idle);
+      data = setData(data, name, idleData(declared));
     }
     if (isObject(this.given.data)) for (const [name, value] of Object.entries(this.given.data)) data = setData(data, name, value as Json);
     return { state, data, env: Object.hasOwn(this.given, "env") ? (this.given.env as Json) : {}, decks: {} };
@@ -704,7 +660,8 @@ class Exploration {
       setState: (next) => {
         state = next;
       },
-      scope: () => ({ data, env }),
+      // ノードの data を隠した data は、call の先からも見える（11.1 節）。
+      scope: () => ({ data: op.locals.data ?? data, env }),
       actions: this.doc.actions,
       ...(this.options.functions === undefined ? {} : { functions: this.options.functions }),
       ...(this.options.strings === undefined ? {} : { strings: this.options.strings }),
@@ -786,7 +743,11 @@ class Exploration {
     for (const group of this.groups) {
       const parentLocals = this.locals(group.parent, plain);
       if (parentLocals === null) continue;
-      const shown = group.members.map(([, m]) => m.node.visible === undefined || truthy(this.evaluate(m.node.visible, plain, parentLocals, "", null)));
+      // 兄弟からは、親に書いた data も見える（親自身からは見えない）。
+      const member = group.members[0]?.[1];
+      const data = member === undefined ? null : dataVisibleAt(member, member.path.length - 1, plain.scope.data);
+      const locals = data === null ? parentLocals : { ...parentLocals, data };
+      const shown = group.members.map(([, m]) => m.node.visible === undefined || truthy(this.evaluate(m.node.visible, plain, locals, "", null)));
       if (shown.filter(Boolean).length >= 2) group.samples.set(group.rows.length, [path, snapshot]);
       group.rows.push(shown);
     }
@@ -859,6 +820,7 @@ class Exploration {
     ];
     const unexplored = [
       ...this.dataCandidates.filter(([, s]) => s.length === 0).map(([n]) => `data.${n}`),
+      ...[...(entry.nodeData.at(-1)?.keys() ?? [])].map((name) => `data.${name}`),
       "env",
       ...this.freeInputs,
       ...this.freeWritten,
@@ -970,12 +932,6 @@ class Exploration {
 /** データソースの値（`data.<名前>` で読める形）。base のほかのキーは残す。 */
 function published(base: JsonObject, status: string, value: Json, error: Json): Json {
   return { ...base, status, value, error };
-}
-
-function setData(data: JsonObject, name: string, value: Json): JsonObject {
-  const out = { ...data };
-  define(out, existingKey(out, name) ?? name, value);
-  return out;
 }
 
 /** ノードの visible・アクションの condition（props の中は除く）か、ノードの props.disabled の場所か。 */

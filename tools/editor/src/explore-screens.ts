@@ -1,4 +1,4 @@
-// いくつもの画面をまとめて状態をたどる（jsonui-test.jar explore と同じ回し方。docs/spec/screen-explore.md の「コマンド」）。
+// いくつもの画面をまとめて状態をたどる（sdui-test.jar explore と同じ回し方。docs/spec/screen-explore.md の「コマンド」）。
 // データの契約の見本を、データソースの値の候補と request の応答に渡し、全部を 1 回たどった後、onResult を持つ画面を、同じフォルダの
 // 行き先の画面が back で返した値でたどり直す。公開の窓と見本のテストが使う。React に触れない。
 

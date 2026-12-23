@@ -381,7 +381,7 @@ function translate(args: Json[], context: EvaluationContext): Json {
   return text;
 }
 
-/** 文言の `{番号}` を引数で置き換える（`{{`・`}}` は `{`・`}`）。長さの上限を超えたら null。両実装の JsonUIStrings.format と同じ。 */
+/** 文言の `{番号}` を引数で置き換える（`{{`・`}}` は `{`・`}`）。長さの上限を超えたら null。両実装の SduiStrings.format と同じ。 */
 function formatString(template: string, args: Json[], missing: number[]): string | null {
   let out = "";
   let i = 0;
@@ -575,7 +575,7 @@ export function pathText(node: Ast): string | null {
 }
 
 /**
- * 式の評価が黙って null・false にしたもの（画面の状態をたどる検査が集める。両実装の JsonUIEvaluationNote）。
+ * 式の評価が黙って null・false にしたもの（画面の状態をたどる検査が集める。両実装の SduiEvaluationNote）。
  * kind は undefinedRead（無いキー・中を持たない値のメンバを読んだ。detail は読んだパス）・typeMismatch（detail は演算子）・
  * comparedText（文字の定数と == ・!= で比べた。detail はその文字）。wholePath は式の全体がパス 1 つか。
  */
@@ -660,7 +660,7 @@ function parseUncached(source: string): Ast | string {
 
 /**
  * 値の中の `${}` を、両実装と同じ報告を出して評価する（文字列全体が 1 つの式なら式の値、混ざれば埋め込んだ文字列、
- * 配列・オブジェクトは中まで）。両実装の JsonUIBinding と同じく、先に値全体を読んで構文の報告を出し（閉じていない `${` は
+ * 配列・オブジェクトは中まで）。両実装の SduiBinding と同じく、先に値全体を読んで構文の報告を出し（閉じていない `${` は
  * 文字のまま残して expressionSyntax）、そのあと評価の報告を出す。報告は report(code, 場所) に出す（場所は配列・オブジェクトの
  * 中なら `location.0`・`location.key`）。オブジェクトのキーは JSON.parse が作った順に回す（整数に見えるキーが先になるのは JS の決まり）。
  */

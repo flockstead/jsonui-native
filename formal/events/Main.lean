@@ -1,13 +1,13 @@
 /-
   差分テストの表を作る実行ファイル。
-  使い方: jsonui-events-model <件数> <乱数の種>（締め切りのイベントは jsonui-events-model expire <件数> <乱数の種>）
+  使い方: sdui-events-model <件数> <乱数の種>（締め切りのイベントは sdui-events-model expire <件数> <乱数の種>）
   でたらめな出来事の列（イベントが来た・予約した時刻になった・実行が終わった）を作り、模型（Gate.lean）で各段の指示を決めて、
   schema/samples/events/gate.json と同じ形の JSON で出す（整形は difftest/table.py）。
 -/
 import Lean.Data.Json
-import JsonUIEventsModel
+import SduiEventsModel
 
-open Lean JsonUIEventsModel
+open Lean SduiEventsModel
 
 abbrev Gen := StateM UInt64
 
@@ -73,7 +73,7 @@ def genCase (idx : Nat) : Gen Json := do
 
 /-! ## 締め切りのイベント（Expiry.lean）の表
 
-`jsonui-events-model expire <件数> <乱数の種>`。締め切り・`env.now` を、基準の時刻 1700000000000 の前後の少ない値から選び、
+`sdui-events-model expire <件数> <乱数の種>`。締め切り・`env.now` を、基準の時刻 1700000000000 の前後の少ない値から選び、
 同じ値が続く・戻る・読めない値（番号 0〜3）・`null` が出やすいようにする。読めない値の JSON への直しは difftest/expire.py。
 -/
 
@@ -114,7 +114,7 @@ def main (args : List String) : IO UInt32 := do
     let (cases, _) := gen.run (UInt64.ofNat seedText.toNat! ||| 1)
     IO.println (Json.compress (Json.mkObj [("decide", .arr cases)]))
     return 0
-  let [countText, seedText] := args | IO.eprintln "usage: jsonui-events-model [expire] <count> <seed>"; return 2
+  let [countText, seedText] := args | IO.eprintln "usage: sdui-events-model [expire] <count> <seed>"; return 2
   let gen : Gen (Array Json) := do
     let mut cases := #[]
     for i in [0:countText.toNat!] do cases := cases.push (← genCase i)

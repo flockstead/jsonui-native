@@ -3,7 +3,7 @@
 // transform で送る帯（帯を 1 枚ずつ包む枠が何段かあってもよい）・横の scroll に並べたスライドのどちらも同じ形になる。
 import type { SnapshotBox } from "./html-import.ts";
 import type { JsonObject } from "./json.ts";
-import type { FigmaNode } from "../../figma-plugin/src/figma-tree.ts";
+import type { FigmaNode } from "./layout-tree.ts";
 
 /** 位置・幅がそろっているとみなす差（px）。 */
 const SLACK = 2;

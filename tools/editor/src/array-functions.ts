@@ -1,4 +1,4 @@
-// 配列を作り替える組み込み関数（仕様 5.4 節）。両実装の JsonUIArrayFunctions と同じ決まり。どれも新しい配列を返し、元の値は変えない。
+// 配列を作り替える組み込み関数（仕様 5.4 節）。両実装の SduiArrayFunctions と同じ決まり。どれも新しい配列を返し、元の値は変えない。
 // 1 つ目の引数の null は空の配列として読む。配列でも null でもない値・整数でない添字は null。React に触れない。
 
 import { isObject, type Json } from "./json.ts";

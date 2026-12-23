@@ -1,11 +1,11 @@
-// アクション（onTap などに書くもの）を読む。両実装の JsonUIAction.parse・JsonUIActionList.parse と同じ決まりで、
+// アクション（onTap などに書くもの）を読む。両実装の SduiAction.parse・SduiActionList.parse と同じ決まりで、
 // 不正なものは invalidAction を報告して読み飛ばす。値の中の `${}` はここでは評価しない（実行するときに評価する）。
 // 画面のテストの実行器（#1067）が使う。React に触れない。
 
 import { isObject, type Json, type JsonObject } from "./json.ts";
 import { parsePath } from "./array-functions.ts";
 
-/** 報告（両実装の JsonUIIssue と同じ code と場所）。 */
+/** 報告（両実装の SduiIssue と同じ code と場所）。 */
 export interface Issue {
   code: string;
   location: string;

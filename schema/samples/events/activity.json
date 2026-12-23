@@ -1,5 +1,5 @@
 {
-  "description": "入力欄の値を書いたのがその欄の入力の流れか、ほかのアクションかの見分け（JsonUIChainActivity。仕様 13.1 節）。steps を順に行う。record はキーの列（またはその欄の入力）が path に書いた（repeat があればその回数）、mark は今の位置を取る（その case で最後に取ったもの）、outside は最後の mark の後に own 以外のキーが path（の中・path を含む所）に書いたか（expected）。覚えるのは最近の 32 個の書き込みで、それより前の書き込みが mark の後にあれば真（確かめられないので合わせる側に倒す）。",
+  "description": "入力欄の値を書いたのがその欄の入力の流れか、ほかのアクションかの見分け（SduiChainActivity。仕様 13.1 節）。steps を順に行う。record はキーの列（またはその欄の入力）が path に書いた（repeat があればその回数）、mark は今の位置を取る（その case で最後に取ったもの）、outside は最後の mark の後に own 以外のキーが path（の中・path を含む所）に書いたか（expected）。覚えるのは最近の 32 個の書き込みで、それより前の書き込みが mark の後にあれば真（確かめられないので合わせる側に倒す）。",
   "cases": [
     {
       "name": "nothing written is not outside",

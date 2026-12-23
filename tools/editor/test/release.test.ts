@@ -23,7 +23,7 @@ test("まとめて公開の候補は、公開中と違う下書きのある札�
   const library = { name: "shop", draftHash: "c".repeat(64), publishedHash: null, updatedAt: "" };
   const screen = { name: "home", draftHash: "d".repeat(64), publishedHash: null, updatedAt: "" };
   assert.deepEqual(releaseCandidates([screen], null, [], [library]).map((c) => [c.kind, c.name]), [["components", "shop"], ["screen", "home"]]);
-  assert.equal(entryLabel({ kind: "components", name: "shop" }), "部品の束「shop」");
+  assert.equal(entryLabel({ kind: "components", name: "shop" }), "店の共通のコンポーネント「shop」");
   assert.equal(entryKey({ kind: "components", name: "shop" }), "components:shop");
   // 名前付きのテーマは既定のテーマの後、骨格の前（骨格が指すテーマを先に公開する）。
   const named = { name: "shop", draftHash: "e".repeat(64), publishedHash: null, updatedAt: "" };
@@ -42,7 +42,7 @@ test("まとめて公開の候補は、公開中と違う下書きのある札�
 test("札の名前と鍵：同じ名前の画面とアプリは別の札。日本語・絵文字の名前もそのまま", () => {
   assert.equal(entryLabel({ kind: "screen", name: "home" }), "画面「home」");
   assert.equal(entryLabel({ kind: "theme", name: null }), "テーマ");
-  assert.equal(entryLabel({ kind: "app", name: "ひとこと📱" }), "アプリ「ひとこと📱」");
+  assert.equal(entryLabel({ kind: "app", name: "ひとこと📱" }), "アプリ全体の設定「ひとこと📱」");
   assert.notEqual(entryKey({ kind: "screen", name: "x" }), entryKey({ kind: "app", name: "x" }));
   assert.equal(entryKey({ kind: "theme", name: null }), "theme");
 });

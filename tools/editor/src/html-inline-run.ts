@@ -5,7 +5,7 @@ import { splitRows } from "./html-geometry.ts";
 import { iconGlyph } from "./html-icons.ts";
 import type { SnapshotBox, SnapshotRun } from "./html-snapshot-types.ts";
 import { cssGap, hasBox, innerWidth, px } from "./html-style.ts";
-import type { FigmaNode } from "../../figma-plugin/src/figma-tree.ts";
+import type { FigmaNode } from "./layout-tree.ts";
 
 /** 子どうしがくっついているとみなす間（px）。字の箱の丸め。 */
 const TOUCH = 1;

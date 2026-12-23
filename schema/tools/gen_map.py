@@ -1,7 +1,7 @@
 """地図（map）のテスト表を作る。
 
 - schema/samples/components/map.json: props の解釈（表の形は components/basic.json と同じ）。
-- schema/samples/map/camera.json: Web メルカトルの縮尺と、ピンを枠のどこに置くか（仕様 13 節「地図」。JsonUIMapCamera）。
+- schema/samples/map/camera.json: Web メルカトルの縮尺と、ピンを枠のどこに置くか（仕様 13 節「地図」。SduiMapCamera）。
   値は浮動小数の計算なので、テストは 1e-6 の差まで同じとみなす。
 
     python3 schema/tools/gen_map.py
@@ -191,7 +191,7 @@ cam_span("the latitude span stops at the Mercator limit", 80, 1, 100, 2000)
 
 camera_doc = {
     "description": "地図の縮尺（Web メルカトル。zoom の段で世界の一辺は 256 × 2^zoom）と、ピンを大きさ size（[幅, 高さ]）の枠のどこに置くか（仕様 13 節「地図」。"
-                   "JsonUIMapCamera）。point は左上を 0 にした [x, y]、contains は枠の中（両端を含む）か。span は枠に見える経度・緯度の幅（度）。"
+                   "SduiMapCamera）。point は左上を 0 にした [x, y]、contains は枠の中（両端を含む）か。span は枠に見える経度・緯度の幅（度）。"
                    "浮動小数の計算なので 1e-6 の差まで同じとみなす",
     "cases": camera,
 }

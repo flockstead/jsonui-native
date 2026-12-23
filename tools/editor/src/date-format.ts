@@ -1,4 +1,4 @@
-// 日付と時刻の整形（仕様 5.4 節の formatDate）。コアの JsonUIDateFunctions・JsonUIDateFormat と同じ規則で、見本の評価器が使う。
+// 日付と時刻の整形（仕様 5.4 節の formatDate）。コアの SduiDateFunctions・SduiDateFormat と同じ規則で、見本の評価器が使う。
 // 端末のロケール・タイムゾーンは使わない（Date も使わない。暦の計算は下の整数の式だけ）。
 import type { Json } from "./json.ts";
 

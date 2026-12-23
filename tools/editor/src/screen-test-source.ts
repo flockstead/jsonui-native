@@ -1,6 +1,6 @@
 // エディタの画面で書いた画面のテスト（docs/spec/screen-tests.md）を読み、選んだ画面に回す（#1067）。
 // JSON は両実装のパーサと同じ規則（入れ子の深さ・有限な数・結合文字の続く長さ・正規等価なキーをまとめる）で読み、
-// jsonui-test.jar と同じ結果になるようにする。書き出す形は jar が読むファイル（`{"screen", "tests"}`）と同じ。React に触れない。
+// sdui-test.jar と同じ結果になるようにする。書き出す形は jar が読むファイル（`{"screen", "tests"}`）と同じ。React に触れない。
 
 import { isObject, type Json } from "./json.ts";
 import { mergeEquivalentKeys } from "./json-keys.ts";
@@ -70,7 +70,7 @@ export function readTests(text: string): Result<Json[]> {
 
 /**
  * 画面にテストを回した結果。画面が読めなければ error。responses（データの契約の行）を渡すと、当たるデータソースの見本の応答を
- * `given.data` の既定にする（jsonui-test.jar --data と同じ）。
+ * `given.data` の既定にする（sdui-test.jar --data と同じ）。
  */
 export async function runTests(
   document: Json,
@@ -90,7 +90,7 @@ export async function runTests(
   return ok(results);
 }
 
-/** jsonui-test.jar が読むファイルの中身（リポジトリに置いて CI で回す）。 */
+/** sdui-test.jar が読むファイルの中身（リポジトリに置いて CI で回す）。 */
 export function testFile(screen: string, tests: readonly Json[]): string {
   return `${JSON.stringify({ screen, tests }, null, 2)}\n`;
 }
@@ -102,7 +102,7 @@ export function describeResult(result: ScreenTestResult, index: number): { passe
   return { passed: result.failures.length === 0, title, lines };
 }
 
-/** 配信に置く画面のテストの本文（jsonui-test.jar のファイルと同じ形。#1159）。 */
+/** 配信に置く画面のテストの本文（sdui-test.jar のファイルと同じ形。#1159）。 */
 export function testFileValue(screen: string, tests: readonly Json[]): Json {
   return { screen, tests: [...tests] };
 }

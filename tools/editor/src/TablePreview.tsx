@@ -3,7 +3,7 @@
 import type { CSSProperties, ReactElement } from "react";
 import { ICON_PATHS } from "./icons.generated.ts";
 import { isObject, type Json } from "./json.ts";
-import { CANVAS_DIVIDER, color, paddingOf } from "./preview-style.ts";
+import { CANVAS_DIVIDER, color, paddingOf, type PartAttributes } from "./preview-style.ts";
 import { readTableSort, tableSortOrder } from "./table-sort.ts";
 
 /** 見出しの行・縞の行の塗りの既定（端末と同じ）。 */
@@ -28,7 +28,7 @@ interface Column {
   sortable: boolean;
 }
 
-/** 見た目付きのセル（端末の `JsonUITableCell` と同じ。読めない値は書かなかったものとする）。 */
+/** 見た目付きのセル（端末の `SduiTableCell` と同じ。読めない値は書かなかったものとする）。 */
 interface Cell {
   text: string;
   icon: string | undefined;
@@ -120,7 +120,7 @@ function fillsCss(fills: string[]): string | undefined {
  * 表（`table`）。幅は親いっぱい（`grow` と `style`）、列の幅は HTML の表の自動の決め方（中身の幅に比べて分ける。端末に近い）。
  * セルは文字で、ノードの文字の見た目（`text`）を使い、見出しは semibold。
  */
-export function TableView({ props: p, text, style, grow, bound }: { props: Record<string, Json | undefined>; text: CSSProperties; style: CSSProperties; grow: CSSProperties; bound?: Json }): ReactElement | null {
+export function TableView({ props: p, text, style, grow, bound, ...rest }: { props: Record<string, Json | undefined>; text: CSSProperties; style: CSSProperties; grow: CSSProperties; bound?: Json } & PartAttributes): ReactElement | null {
   const columns = columnsOf(p.columns);
   if (columns.length === 0) return null;
   const written = rowsOf(p.rows, columns);
@@ -168,7 +168,7 @@ export function TableView({ props: p, text, style, grow, bound }: { props: Recor
     return at;
   };
   return (
-    <div style={{ ...grow, ...style, flexShrink: 0, ...(frozen > 0 ? { overflowX: "auto" } : {}) }}>
+    <div {...rest} style={{ ...grow, ...style, flexShrink: 0, ...(frozen > 0 ? { overflowX: "auto" } : {}) }}>
       <table style={{ width: frozen > 0 ? "max-content" : "100%", minWidth: "100%", borderCollapse: "collapse", borderSpacing: 0, whiteSpace: frozen > 0 ? "nowrap" : undefined }}>
         <tbody>
           {lines.map((l, r) => (

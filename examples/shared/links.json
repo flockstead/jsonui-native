@@ -6,7 +6,7 @@
   },
   {
     "pattern": "/published",
-    "route": "Web エディタで公開した画面"
+    "route": "公開した画面"
   },
   {
     "pattern": "/catalog-icon",

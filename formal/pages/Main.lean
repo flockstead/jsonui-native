@@ -1,14 +1,14 @@
 /-
   差分テストの表を作る実行ファイル。
-  使い方: jsonui-pages-model <件数> <乱数の種>
+  使い方: sdui-pages-model <件数> <乱数の種>
   `pager` のページ（page・settle）と `swipeCards` の番号（top・current）・払い切ったかの判定（decide）に、でたらめな入力を与え、
   模型（Pages.lean）で期待値を決めて、1 行に 1 件の JSON を出す（整形は difftest/table.py）。
   数は倍精度でちょうど表せるもの（整数と、分母が 2 の累乗の小数）だけを作る。
 -/
 import Lean.Data.Json
-import JsonUIPagesModel
+import SduiPagesModel
 
-open Lean JsonUIPagesModel
+open Lean SduiPagesModel
 
 abbrev Gen := StateM UInt64
 

@@ -1,4 +1,4 @@
-"""能力表 schema/capabilities.json の部品（components）とアクション（actions）を、スキーマ jsonui.schema.json から作り直す（#1068）。
+"""能力表 schema/capabilities.json の部品（components）とアクション（actions）を、スキーマ sdui.schema.json から作り直す（#1068）。
 
 使い方: python3 schema/tools/gen_capabilities.py        # 書き直す
         python3 schema/tools/gen_capabilities.py --check  # 作り直した表と同じか確かめるだけ（check_samples.py も回す）
@@ -16,7 +16,7 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SCHEMA_PATH = os.path.join(HERE, "..", "jsonui.schema.json")
+SCHEMA_PATH = os.path.join(HERE, "..", "sdui.schema.json")
 TABLE_PATH = os.path.join(HERE, "..", "capabilities.json")
 BASE_VERSION = "0.1.0"
 # ライブラリの版の形（エディタの release-library.ts の parseLibraryVersion と同じ）。

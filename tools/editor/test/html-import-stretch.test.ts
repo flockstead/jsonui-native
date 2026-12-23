@@ -2,7 +2,7 @@
 // 「SHOP MEN」「SHOP WOMEN」の 2 つのボタンの行が中身なりになり、ボタンが文字の幅まで縮んで真ん中に寄っていた。
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { FigmaNode } from "../../figma-plugin/src/figma-tree.ts";
+import type { FigmaNode } from "../src/layout-tree.ts";
 import { htmlToDocument, type SnapshotBox } from "../src/html-import.ts";
 import { stretchedRow } from "../src/html-stretch.ts";
 import type { JsonObject } from "../src/json.ts";

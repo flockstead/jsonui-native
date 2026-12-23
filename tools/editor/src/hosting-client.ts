@@ -224,7 +224,7 @@ export function createHostingClient(fetchImpl: Fetch) {
     saveNamedTheme: (name: string, theme: Json, baseHash?: string) =>
       call<{ draftHash: string }>("PUT", `${namedThemePath(name)}/draft`, JSON.stringify(theme), preconditions(baseHash)),
     publishNamedTheme: (name: string, hash: string) => publishOne({ kind: "namedTheme", name, hash }),
-    /** 画面のテスト（#1159。本文は jsonui-test.jar のファイルの形 `{"screen", "tests"}`）の札の一覧。名前は画面名。 */
+    /** 画面のテスト（#1159。本文は sdui-test.jar のファイルの形 `{"screen", "tests"}`）の札の一覧。名前は画面名。 */
     listScreenTests: () => call<{ tests: HostingScreen[] }>("GET", "/v1/admin/tests"),
     /** 画面のテストの札・下書き・履歴。まだ無ければ 404。 */
     getScreenTests: (name: string) => call<HostingScreenDetail>("GET", testsPath(name)),

@@ -1,10 +1,10 @@
-import JsonUI
+import SduiNative
 import SwiftUI
 import UIKit
 import XCTest
 
 /// 読むデータソースの 1 ページ目が別の `request` の結果に替わったら、`list`・`grid` を先頭に戻す（仕様 14.1 節。#768）。
-/// 同じ `request` の取り直しでは位置を変えない。Android は `JsonUIReplacedListTest` が同じ形の JSON で見る。
+/// 同じ `request` の取り直しでは位置を変えない。Android は `SduiReplacedListTest` が同じ形の JSON で見る。
 /// 押す代わりに、開いたときのアクション列で 下へ → 読み直す → 並べ替える と進め、各段の後にアプリのハンドラ（`track`）が待つ間に枠を読む。
 @MainActor
 final class ReplacedListTests: XCTestCase {
@@ -17,7 +17,7 @@ final class ReplacedListTests: XCTestCase {
     }
 
     private func check(type: String, extra: String) throws {
-        let document = try JsonUIDocument.parse(Data("""
+        let document = try SduiDocument.parse(Data("""
         {"version": 1, "state": {"sort": "新着"},
          "data": {"p": {"request": {"sort": "${state.sort}"}, "reloadOn": ["state.sort"], "initial": {"items": []}}},
          "body": {"type": "column", "props": {"width": "fill", "height": "fill"}, "children": [
@@ -36,7 +36,7 @@ final class ReplacedListTests: XCTestCase {
         """.utf8))
         let frames = FrameRecorder()
         let handler = StepRecorder()
-        var components = JsonUIComponents()
+        var components = SduiComponents()
         components.register("probe") { node in
             let name = node.props.string("text") ?? ""
             return AnyView(GeometryReader { proxy in
@@ -45,10 +45,10 @@ final class ReplacedListTests: XCTestCase {
                     .onDisappear { frames.frames[name] = nil }
             })
         }
-        let view = JsonUIView(document: document)
-            .jsonUIActionHandler(handler)
-            .jsonUIComponents(components)
-            .jsonUIDataFetcher(SortFetcher())
+        let view = SduiView(document: document)
+            .sduiActionHandler(handler)
+            .sduiComponents(components)
+            .sduiDataFetcher(SortFetcher())
         try render(view: view) { window in
             let visible = { (name: String) -> Bool in
                 frames.frames[name].map { $0.maxY > window.bounds.minY && $0.minY < window.bounds.maxY } ?? false
@@ -96,7 +96,7 @@ final class ReplacedListTests: XCTestCase {
 }
 
 /// `sort` の値を頭に付けた 40 件（名前は `新着 0`・`新着 1`…、キーは `新着-0`…）。
-private struct SortFetcher: JsonUIDataFetcher {
+private struct SortFetcher: SduiDataFetcher {
     func fetch(_ request: JsonValue) async throws -> JsonValue {
         let sort = request["sort"]?.stringValue ?? "?"
         // キーに sort を含め、並べ替えたら別の項目にする（同じ位置の項目を作り直し、枠を測り直す）。
@@ -112,10 +112,10 @@ private final class FrameRecorder {
 
 /// `track` の名前を順に残し、1 秒待ってから返す（その間にテストが枠を読む）。
 @MainActor
-private final class StepRecorder: JsonUIActionHandler {
+private final class StepRecorder: SduiActionHandler {
     private(set) var names: [String] = []
 
-    func handle(_ action: JsonUIAction) async -> JsonUIActionResult {
+    func handle(_ action: SduiAction) async -> SduiActionResult {
         guard case let .track(name, _) = action, let text = name.stringValue else { return .notHandled }
         names.append(text)
         try? await Task.sleep(nanoseconds: 1_000_000_000)

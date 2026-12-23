@@ -105,28 +105,43 @@ export function shopComponents(names: readonly string[], query: string): string[
  * 式を含む・無いときは null（呼ぶ側は画面の名前を出す）。
  */
 export function screenTitle(document: Json | null): string | null {
+  return screenTitleAt(document)?.title ?? null;
+}
+
+/** `screenTitle` の文字と、その場所（ドキュメントの根から）。無ければ null。 */
+export function screenTitleAt(document: Json | null): { title: string; path: Array<string | number> } | null {
   if (!isObject(document)) return null;
   const navigation = document.navigation;
   const plain = (value: Json | undefined) => (typeof value === "string" && value.trim() !== "" && !value.includes("${") ? value.trim() : null);
   if (isObject(navigation)) {
     const title = plain(navigation.title);
-    if (title !== null) return title;
+    if (title !== null) return { title, path: ["navigation", "title"] };
   }
-  let found: string | null = null;
+  let found: { title: string; path: Array<string | number> } | null = null;
   let steps = 0;
-  const visit = (value: Json | undefined): void => {
+  const visit = (value: Json | undefined, path: Array<string | number>): void => {
     if (found !== null || ++steps > 2000 || !isObject(value)) return;
     if (value.type === "text" && isObject(value.props)) {
-      found = plain(value.props.text);
-      if (found !== null) return;
+      const title = plain(value.props.text);
+      if (title !== null) {
+        found = { title, path: [...path, "props", "text"] };
+        return;
+      }
     }
-    if (Array.isArray(value.children)) for (const child of value.children) visit(child);
+    if (Array.isArray(value.children)) value.children.forEach((child, i) => visit(child, [...path, "children", i]));
   };
-  visit(document.body);
+  visit(document.body, ["body"]);
   return found;
 }
 
 /** 運営の人に見せる画面の呼び名。題が無ければ画面の名前。 */
 export function screenLabel(name: string, document: Json | null | undefined): string {
   return screenTitle(document ?? null) ?? name;
+}
+
+/** 同じ呼び名の画面がほかにもあれば、画面の名前を添えた呼び名（「新しい画面（screen2）」）。並べて知らせる所で、どの画面か分かるようにする。 */
+export function distinctScreenLabel(name: string, documents: ReadonlyMap<string, Json | null>): string {
+  const label = screenLabel(name, documents.get(name));
+  const shared = label !== name && [...documents].some(([other, document]) => other !== name && screenLabel(other, document) === label);
+  return shared ? `${label}（${name}）` : label;
 }

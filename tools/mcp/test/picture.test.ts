@@ -1,5 +1,5 @@
 // 見本の絵（picture.ts）を本物の Chromium で撮る。Chromium が無い・見本の描画をまとめていない環境（CI のランナー）では飛ばす。
-// 手元では `pnpm --filter jsonui-editor run build:preview` のあと、JSONUI_MCP_CHROMIUM を渡して回す。
+// 手元では `pnpm --filter jsonui-editor run build:preview` のあと、SDUI_MCP_CHROMIUM を渡して回す。
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -95,7 +95,7 @@ test("見本の部品カタログの画面をテーマで撮れ、道具は画�
   const client = new Client({ name: "test", version: "0" });
   await client.connect(clientSide);
   const result = (await client.callTool({
-    name: "render_jsonui_screen",
+    name: "render_sdui_screen",
     arguments: { screen: read("tools", "editor", "samples", "catalog", "catalog-column-row.json"), theme: read("tools", "editor", "samples", "catalog.theme.json"), platform: "android" },
   })) as CallToolResult;
   assert.notEqual(result.isError, true, JSON.stringify(result.content).slice(0, 300));
@@ -117,7 +117,7 @@ test("row で spacer と残りを分けた picker の文字は折り返さず 1 
       body: { type: "column", props: { padding: 16 }, children: [{ type: "row", props: { width: "fill", spacing: 8, padding: { start: 34 } }, children: [{ type: "text", props: { text: "交換するサイズ" } }, { type: "spacer" }, { type: "picker", props: { bind: "s", placeholder: "選んでくださいませ、お好きなサイズを", options: [{ value: "S" }] } }] }] },
     };
     const lines = await page.evaluate((input) => {
-      (window as unknown as { renderJsonUI: (r: unknown) => void }).renderJsonUI(JSON.parse(input));
+      (window as unknown as { renderSduiNative: (r: unknown) => void }).renderSduiNative(JSON.parse(input));
       const span = [...window.document.querySelectorAll("span")].find((s) => s.textContent?.startsWith("選んで"));
       if (span === undefined) return null;
       const style = getComputedStyle(span);
@@ -151,7 +151,7 @@ test("道具に渡した env・state で描き、env を渡さずに env を読�
     },
   };
   const shoot = async (extra: Record<string, unknown>): Promise<{ png: Buffer; text: string }> => {
-    const result = (await client.callTool({ name: "render_jsonui_screen", arguments: { screen, ...extra } })) as CallToolResult;
+    const result = (await client.callTool({ name: "render_sdui_screen", arguments: { screen, ...extra } })) as CallToolResult;
     assert.notEqual(result.isError, true, JSON.stringify(result.content).slice(0, 300));
     const image = result.content.find((c) => c.type === "image");
     const text = result.content.find((c) => c.type === "text");
@@ -191,7 +191,7 @@ test("toggle のスイッチは tint で塗り、Android では Material 3 の�
     };
     const look = (platform: string) =>
       page.evaluate((input) => {
-        (window as unknown as { renderJsonUI: (r: unknown) => void }).renderJsonUI(JSON.parse(input));
+        (window as unknown as { renderSduiNative: (r: unknown) => void }).renderSduiNative(JSON.parse(input));
         return [...window.document.querySelectorAll("[data-switch]")].map((s) => ({ kind: s.getAttribute("data-switch"), background: getComputedStyle(s).backgroundColor, width: s.getBoundingClientRect().width, height: s.getBoundingClientRect().height }));
       }, JSON.stringify({ document, platform }));
     const ios = await look("ios");
@@ -213,7 +213,7 @@ test("縦の scroll の中の大きさを書かない async の list は中身�
     const button = { type: "button", props: { title: "末尾のボタン" } };
     const top = (body: unknown) =>
       page.evaluate((input) => {
-        (window as unknown as { renderJsonUI: (r: unknown) => void }).renderJsonUI(JSON.parse(input));
+        (window as unknown as { renderSduiNative: (r: unknown) => void }).renderSduiNative(JSON.parse(input));
         const found = [...window.document.querySelectorAll("body *")].find((e) => e.childElementCount === 0 && e.textContent === "末尾のボタン");
         return found === undefined ? null : Math.round(found.getBoundingClientRect().top);
       }, JSON.stringify({ document: { version: 1, data: { x: { request: { endpoint: "x" } } }, body }, platform: "ios" }));
@@ -245,7 +245,7 @@ test("縦の scroll の中でも、row の高さ fill の column の中の高さ
     };
     const line = (body: unknown) =>
       page.evaluate((input) => {
-        (window as unknown as { renderJsonUI: (r: unknown) => void }).renderJsonUI(JSON.parse(input));
+        (window as unknown as { renderSduiNative: (r: unknown) => void }).renderSduiNative(JSON.parse(input));
         const found = [...window.document.querySelectorAll<HTMLElement>("body *")].find((e) => getComputedStyle(e).backgroundColor === "rgb(255, 0, 0)");
         return found === undefined ? null : Math.round(found.getBoundingClientRect().height);
       }, JSON.stringify({ document: { version: 1, body }, platform: "ios" }));
@@ -253,6 +253,36 @@ test("縦の scroll の中でも、row の高さ fill の column の中の高さ
     const inside = await line({ type: "scroll", props: { height: "fill" }, children: [{ type: "column", props: { width: "fill" }, children: [row] }] });
     assert.ok(outside !== null && outside > 40, `scroll の外の線の高さ ${outside}`);
     assert.equal(inside, outside);
+  } finally {
+    await page.close();
+  }
+});
+
+test("縦の scroll の中の箱の高さを式で書いても、数で書いたときと同じく中の fill が箱いっぱいに広がる（13 節、#1762）", async (t) => {
+  if (skip !== false || browser === null) return t.skip(String(skip));
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.setContent('<!doctype html><html lang="ja"><body style="margin:0"><div id="root"></div></body></html>');
+    await page.addScriptTag({ content: readFileSync(PREVIEW_SCRIPT, "utf8") });
+    const red = (body: unknown, components: unknown = {}) =>
+      page.evaluate((input) => {
+        (window as unknown as { renderSduiNative: (r: unknown) => void }).renderSduiNative(JSON.parse(input));
+        return [...window.document.querySelectorAll<HTMLElement>("body *")]
+          .filter((e) => getComputedStyle(e).backgroundColor === "rgb(255, 0, 0)")
+          .map((e) => [e.getBoundingClientRect().width, e.getBoundingClientRect().height].map(Math.round));
+      }, JSON.stringify({ document: { version: 1, state: { h: 80, tall: true }, components, body }, platform: "ios" }));
+    const fill = (size: unknown) => ({ type: "column", props: { width: "fill", height: size, background: "#FF0000" }, children: [{ type: "text", props: { text: "x" } }] });
+    const box = (type: string, height: unknown, size: unknown) => ({ type, props: { width: 200, height, background: "#DDDDDD" }, children: [fill(size)] });
+    const heights = [80, "${80}", "${40 * 2}", "${state.h}"];
+    const scroll = (children: unknown[]) => ({ type: "scroll", props: { width: "fill", height: "fill" }, children });
+    assert.deepEqual(await red(scroll(heights.map((h) => box("stack", h, "fill")))), heights.map(() => [200, 80]));
+    assert.deepEqual(await red(scroll(heights.map((h) => box("column", h, "${state.tall ? 'fill' : null}")))), heights.map(() => [200, 80]));
+    // 式で書いた幅の fill も、row の残りを取る。
+    assert.deepEqual(await red({ type: "row", props: { width: 200 }, children: [{ type: "stack", props: { width: 50, height: 10 } }, { type: "column", props: { width: "${'fill'}", height: "${20}", background: "#FF0000" } }] }), [[150, 20]]);
+    // 部品の body に式で書いた大きさも、args を足した範囲で評価して並べる。
+    const components = { box: { args: { w: null }, body: { type: "column", props: { width: "${args.w}", height: "${20}", background: "#FF0000" } } } };
+    const use = { type: "@component/box", args: { w: "fill" } };
+    assert.deepEqual(await red({ type: "row", props: { width: 200 }, children: [{ type: "stack", props: { width: 50, height: 10 } }, use] }, components), [[150, 20]]);
   } finally {
     await page.close();
   }
@@ -266,7 +296,7 @@ test("地図の下地は端末と同じく、ダークでは #3C4043 で描く�
     await page.addScriptTag({ content: readFileSync(PREVIEW_SCRIPT, "utf8") });
     const ground = (scheme: string) =>
       page.evaluate((input) => {
-        (window as unknown as { renderJsonUI: (r: unknown) => void }).renderJsonUI(JSON.parse(input));
+        (window as unknown as { renderSduiNative: (r: unknown) => void }).renderSduiNative(JSON.parse(input));
         const map = [...window.document.querySelectorAll<HTMLElement>("body *")].find((e) => e.style.background.startsWith("light-dark"));
         return map === undefined ? null : getComputedStyle(map).backgroundColor;
       }, JSON.stringify({ document: { version: 1, body: { type: "map", props: { latitude: 35.68, longitude: 139.76, height: 200 } } }, platform: "ios", scheme }));
@@ -299,7 +329,7 @@ test("見本の描画のカレンダーは min・max の外の日と、送れな
     await page.addScriptTag({ content: readFileSync(PREVIEW_SCRIPT, "utf8") });
     const faded = () =>
       page.evaluate((input) => {
-        (window as unknown as { renderJsonUI: (r: unknown) => void }).renderJsonUI(JSON.parse(input));
+        (window as unknown as { renderSduiNative: (r: unknown) => void }).renderSduiNative(JSON.parse(input));
         const leaves = [...window.document.querySelectorAll<HTMLElement>("body span")].filter((e) => e.childElementCount === 0);
         // 日の数字の升目（数字の span の 2 つ上）と矢印の薄さ。
         const day = (n: string) => getComputedStyle(leaves.find((e) => e.textContent === n)!.parentElement!.parentElement!).opacity;
@@ -336,7 +366,7 @@ test("list の template の中の list は、外の 2 つ目からの項目で�
       ],
     };
     const texts = await page.evaluate((input) => {
-      (window as unknown as { renderJsonUI: (r: unknown) => void }).renderJsonUI(JSON.parse(input));
+      (window as unknown as { renderSduiNative: (r: unknown) => void }).renderSduiNative(JSON.parse(input));
       return [...window.document.querySelectorAll<HTMLElement>("body *")].filter((e) => e.children.length === 0 && /^・[a-d]\d$/.test(e.textContent ?? "")).map((e) => e.textContent);
     }, JSON.stringify({ document: { version: 1, state: { groups }, body }, platform: "ios" }));
     assert.deepEqual(texts, groups.flatMap((g) => g.lines.map((l) => `・${l}`)));
@@ -352,7 +382,7 @@ test("絵には async の取得の札と点線の枠（編集の印）を描か�
     await page.setContent('<!doctype html><html lang="ja"><body style="margin:0"><div id="root"></div></body></html>');
     await page.addScriptTag({ content: readFileSync(PREVIEW_SCRIPT, "utf8") });
     const seen = await page.evaluate((input) => {
-      (window as unknown as { renderJsonUI: (r: unknown) => void }).renderJsonUI(JSON.parse(input));
+      (window as unknown as { renderSduiNative: (r: unknown) => void }).renderSduiNative(JSON.parse(input));
       const all = [...window.document.querySelectorAll<HTMLElement>("body *")];
       return {
         badge: all.some((e) => e.childElementCount === 0 && (e.textContent ?? "").includes("を取得")),
@@ -374,7 +404,7 @@ test("見本の描画で、部品を使うノードも部品の中身の fill �
     await page.addScriptTag({ content: readFileSync(PREVIEW_SCRIPT, "utf8") });
     const tile = { type: "stack", props: { width: "fill", height: "fill", background: "#CCE0FF" }, children: [{ type: "text", props: { text: "x" } }] };
     const sizes = await page.evaluate((input) => {
-      (window as unknown as { renderJsonUI: (r: unknown) => void }).renderJsonUI(JSON.parse(input));
+      (window as unknown as { renderSduiNative: (r: unknown) => void }).renderSduiNative(JSON.parse(input));
       return [...window.document.querySelectorAll<HTMLElement>("body *")]
         .filter((e) => getComputedStyle(e).backgroundColor === "rgb(204, 224, 255)")
         .map((e) => `${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`);
@@ -409,7 +439,7 @@ test("list の header・sectionHeader・footer を描き、項目が無いとき
     });
     const texts = (items: unknown[]) =>
       page.evaluate((input) => {
-        (window as unknown as { renderJsonUI: (r: unknown) => void }).renderJsonUI(JSON.parse(input));
+        (window as unknown as { renderSduiNative: (r: unknown) => void }).renderSduiNative(JSON.parse(input));
         return [...window.document.querySelectorAll("body *")].filter((e) => e.childElementCount === 0 && /^(頭|末尾|空|見出し .+|[一二三])$/.test(e.textContent ?? "")).map((e) => e.textContent);
       }, JSON.stringify({ document: { version: 1, body: list(items) }, platform: "ios" }));
     const items = [{ id: "a", m: "1月", t: "一" }, { id: "b", m: "1月", t: "二" }, { id: "c", m: "2月", t: "三" }];
@@ -439,7 +469,7 @@ test("取得の様子（dataStates）で async の読み込み中・失敗・中
     };
     const shown = (states: JsonObject | null) =>
       page.evaluate((input) => {
-        (window as unknown as { renderJsonUI: (r: unknown) => void }).renderJsonUI(JSON.parse(input));
+        (window as unknown as { renderSduiNative: (r: unknown) => void }).renderSduiNative(JSON.parse(input));
         return ["中身", "読み込み中", "見つからない", "失敗"].filter((label) => [...window.document.querySelectorAll("body *")].some((e) => e.childElementCount === 0 && e.textContent === label));
       }, JSON.stringify({ document: states === null ? screen : withDataStates(screen as Json, states).document, platform: "ios" }));
     assert.deepEqual(await shown(null), ["中身"]);
@@ -462,7 +492,7 @@ test("値（契約の見本）のあるデータソースの null で出し分�
     // 絵の道具は契約の見本を initial に入れて描く（picture-data.ts）。
     const shown = (initial: unknown) =>
       page.evaluate((input) => {
-        (window as unknown as { renderJsonUI: (r: unknown) => void }).renderJsonUI(JSON.parse(input));
+        (window as unknown as { renderSduiNative: (r: unknown) => void }).renderSduiNative(JSON.parse(input));
         return [...window.document.querySelectorAll("body *")].filter((e) => e.childElementCount === 0 && /^(ある|ない)$/.test(e.textContent ?? "")).map((e) => e.textContent);
       }, JSON.stringify({
         document: {
@@ -492,7 +522,7 @@ test("calendar の選んだ日の数字は、塗りが明るければ黒・暗�
     await page.addScriptTag({ content: readFileSync(PREVIEW_SCRIPT, "utf8") });
     const digit = (tint: string | null) =>
       page.evaluate((input) => {
-        (window as unknown as { renderJsonUI: (r: unknown) => void }).renderJsonUI(JSON.parse(input));
+        (window as unknown as { renderSduiNative: (r: unknown) => void }).renderSduiNative(JSON.parse(input));
         const found = [...window.document.querySelectorAll("body span")].find((e) => e.childElementCount === 0 && e.textContent === "18");
         return found === undefined ? null : getComputedStyle(found).color;
       }, JSON.stringify({ document: { version: 1, state: { day: "2026-12-18" }, body: { type: "calendar", props: { bind: "day", today: "2026-12-01", ...(tint === null ? {} : { tint }) } } }, platform: "ios" }));

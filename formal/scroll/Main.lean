@@ -1,14 +1,14 @@
 /-
   差分テストの表を作る実行ファイル。
   使い方:
-    jsonui-scroll-model spy <件数> <乱数の種>   … scroll-spy.json と同じ形（cases・holds）
-    jsonui-scroll-model end <件数> <乱数の種>   … end-reached.json と同じ形（cases）
+    sdui-scroll-model spy <件数> <乱数の種>   … scroll-spy.json と同じ形（cases・holds）
+    sdui-scroll-model end <件数> <乱数の種>   … end-reached.json と同じ形（cases）
   長さは 1/4 pt、時刻は 1/4 秒の整数で決め、JSON には 4 で割った数で書く。
 -/
 import Lean.Data.Json
-import JsonUIScrollModel
+import SduiScrollModel
 
-open Lean JsonUIScrollModel
+open Lean SduiScrollModel
 
 abbrev Gen := StateM UInt64
 
@@ -179,4 +179,4 @@ def main (args : List String) : IO Unit := do
       let (cases, _) := run genEnd count 0 s
       IO.println (Json.mkObj [("cases", .arr cases)]).compress
     | _ => throw (IO.userError "kind は spy か end")
-  | _ => throw (IO.userError "使い方: jsonui-scroll-model spy|end <件数> <乱数の種>")
+  | _ => throw (IO.userError "使い方: sdui-scroll-model spy|end <件数> <乱数の種>")

@@ -2,7 +2,7 @@
 // 計算済みの grid-template-columns（px の並び）と描いた箱から、セルが列の幅いっぱいに伸びているか、中身なりの幅か、
 // 列の組がどこに寄せてあるか（justify-content）を決める。
 
-import type { FigmaPrimaryAlign } from "../../figma-plugin/src/figma-tree.ts";
+import type { FigmaPrimaryAlign } from "./layout-tree.ts";
 import type { SnapshotBox } from "./html-snapshot-types.ts";
 import { bounds, crossAlign, mainAlign } from "./html-geometry.ts";
 import { border, innerWidth, px } from "./html-style.ts";

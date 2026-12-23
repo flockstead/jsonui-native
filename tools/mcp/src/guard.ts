@@ -1,6 +1,6 @@
 // 取り込むページの届け先の制限（#1038）。MCP の道具は AI が呼ぶので、渡される URL は信用できない入力として扱う。
 // http・https だけを開き、既定では手元の機械・社内の網（localhost・私的なアドレス）へは読み込まない（ページの中の画像・CSS・JS も同じ）。
-// 自分の開発中のサイトを取り込むときだけ、環境変数 JSONUI_MCP_ALLOW_PRIVATE=1 で許す。
+// 自分の開発中のサイトを取り込むときだけ、環境変数 SDUI_MCP_ALLOW_PRIVATE=1 で許す。
 
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
@@ -17,7 +17,7 @@ export function checkUrl(raw: string, allowPrivate: boolean): Result<URL> {
   if (url.protocol !== "http:" && url.protocol !== "https:") return fail(`http と https の URL だけを開く（${url.protocol} は開かない）`);
   if (url.username !== "" || url.password !== "") return fail("利用者名・パスワードの入った URL は開かない");
   if (!allowPrivate && isPrivateHost(url.hostname)) {
-    return fail(`手元の機械・私的なアドレス（${url.hostname}）は開かない（自分の開発中のサイトなら JSONUI_MCP_ALLOW_PRIVATE=1 で許す）`);
+    return fail(`手元の機械・私的なアドレス（${url.hostname}）は開かない（自分の開発中のサイトなら SDUI_MCP_ALLOW_PRIVATE=1 で許す）`);
   }
   return ok(url);
 }

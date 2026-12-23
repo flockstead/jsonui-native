@@ -1,8 +1,8 @@
-"""模型（jsonui-scroll-model）の出力を、共有のテスト表の形に整える。
+"""模型（sdui-scroll-model）の出力を、共有のテスト表の形に整える。
 
 使い方:
-  .lake/build/bin/jsonui-scroll-model spy <件数> <乱数の種> | python3 difftest/table.py spy > ../../schema/samples/layout/scroll-spy-model-random.json
-  .lake/build/bin/jsonui-scroll-model end <件数> <乱数の種> | python3 difftest/table.py end > ../../schema/samples/lists/end-reached-model-random.json
+  .lake/build/bin/sdui-scroll-model spy <件数> <乱数の種> | python3 difftest/table.py spy > ../../schema/samples/layout/scroll-spy-model-random.json
+  .lake/build/bin/sdui-scroll-model end <件数> <乱数の種> | python3 difftest/table.py end > ../../schema/samples/lists/end-reached-model-random.json
 形は scroll-spy.json・end-reached.json と同じ（両実装のテストが手の表と一緒に読む）。
 """
 import json

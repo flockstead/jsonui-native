@@ -1,16 +1,16 @@
 # 式の評価の模型（Lean 4）
 
 仕様 `docs/spec/schema-v1.md` の 3 節（`${}` の埋め込み）・4 節（数値の文字列表現）・5 節（式言語）を、Lean 4 で書き直した模型。
-模型を正解として、でたらめに作った式で Swift・Kotlin・エディタの見本の評価器と突き合わせる（差分テスト）。
-模型そのものの性質（比べる演算子は真偽値を返す、`&&` の短絡、`toggle` の働きなど）は `JsonUIModel/Proofs.lean` で証明している。
+模型を正解として、でたらめに作った式で Swift・Kotlin・`tools/editor` の見本の評価器と突き合わせる（差分テスト）。
+模型そのものの性質（比べる演算子は真偽値を返す、`&&` の短絡、`toggle` の働きなど）は `SduiModel/Proofs.lean` で証明している。
 
 | ファイル | 中身 |
 | --- | --- |
-| `JsonUIModel/Value.lean` | 値と `==`（数値の等しさは IEEE 754 をビットで書いたもの）・真偽・UTF-16 の順 |
-| `JsonUIModel/Syntax.lean` | 字句と構文（優先順位） |
-| `JsonUIModel/Eval.lean` | 評価（全域関数。訪れたノード数の上限つき）と配列の関数 |
-| `JsonUIModel/Template.lean` | `${}` の埋め込みと、JavaScript の `Number#toString` と同じ数値の文字列化 |
-| `JsonUIModel/Proofs.lean` | 証明した性質 |
+| `SduiModel/Value.lean` | 値と `==`（数値の等しさは IEEE 754 をビットで書いたもの）・真偽・UTF-16 の順 |
+| `SduiModel/Syntax.lean` | 字句と構文（優先順位） |
+| `SduiModel/Eval.lean` | 評価（全域関数。訪れたノード数の上限つき）と配列の関数 |
+| `SduiModel/Template.lean` | `${}` の埋め込みと、JavaScript の `Number#toString` と同じ数値の文字列化 |
+| `SduiModel/Proofs.lean` | 証明した性質 |
 | `Main.lean` | 差分テストの実行ファイル（JSON の入力を読み、模型の結果を 1 行ずつ出す） |
 | `difftest/` | 式をでたらめに作る `gen.py`、模型の結果を共有の表にする `table.py`、まとめて回す `run.sh` |
 
@@ -27,7 +27,7 @@ difftest/run.sh 5000 20261208 ../../schema/samples/expressions/model-random.json
 ```
 
 `schema/samples/expressions/model-random.json` は、Swift・Kotlin の共有の表のテスト（`SharedTableTests`・`SharedTableTest`）と、
-エディタの見本の評価器のテスト（`tools/editor/test/sample.test.ts`。見本が持たない配列の関数の行は飛ばす）がそのまま読む。
+`tools/editor` の見本の評価器のテスト（`tools/editor/test/sample.test.ts`。見本が持たない配列の関数の行は飛ばす）がそのまま読む。
 模型・生成器・仕様を変えたら、表を作り直して同じ PR に入れる。
 
 ## 見つかったこと（2026-12）
@@ -39,7 +39,7 @@ difftest/run.sh 5000 20261208 ../../schema/samples/expressions/model-random.json
 
 ## 描き直す範囲：式が読むキー（Reads.lean）
 
-仕様 2.2 節の「描き直す範囲」のうち、式が `state`（`data`）のどのすぐ下のキーを読むかの判定（実装は `JsonUIStateReads`）。
+仕様 2.2 節の「描き直す範囲」のうち、式が `state`（`data`）のどのすぐ下のキーを読むかの判定（実装は `SduiStateReads`）。
 `state.<キー>`・`state['<キー>']` はそのキー、`state` を丸ごと・`state[式]` で引く式は全部（`all`）、構文エラー・長すぎる・深すぎる式は読まない。
 
 | 定理 | 意味 |
@@ -57,7 +57,7 @@ Kotlin は 600 件と、別の種の 6000 件で一致した。表のキーを 1
 cd formal/expression
 lake build
 python3 difftest/reads.py gen 600 20261208 > /tmp/in.json
-.lake/build/bin/jsonui-model reads /tmp/in.json > /tmp/out.txt
+.lake/build/bin/sdui-model reads /tmp/in.json > /tmp/out.txt
 python3 difftest/reads.py table /tmp/in.json /tmp/out.txt > ../../schema/samples/screen/reads-model-random.json
 ```
 

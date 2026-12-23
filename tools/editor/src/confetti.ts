@@ -1,5 +1,5 @@
 /**
- * 紙吹雪（`confetti`。仕様 13 節）の片の位置・向き・色。両 OS のコアの `JsonUIComponent.Confetti.pieces` と同じ式で、
+ * 紙吹雪（`confetti`。仕様 13 節）の片の位置・向き・色。両 OS のコアの `SduiComponent.Confetti.pieces` と同じ式で、
  * キャンバスでは動きを止めた一コマ（`STILL_MILLISECONDS`。見本のスクショのテストと同じ時刻）を描くのに使う。
  * 期待値は共有の表 `schema/samples/confetti/frames.json`。React に触らない。
  */

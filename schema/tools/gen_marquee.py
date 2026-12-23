@@ -1,7 +1,7 @@
 """横に流れ続ける帯（marquee）のテスト表を作る。
 
 - schema/samples/components/marquee.json: props の解釈（表の形は components/basic.json と同じ）。
-- schema/samples/marquee/offset.json: 時刻 → 中身の位置（仕様 13 節。JsonUIComponent.Marquee の offset）。
+- schema/samples/marquee/offset.json: 時刻 → 中身の位置（仕様 13 節。SduiComponent.Marquee の offset）。
 
 期待値は仕様から決めて、下の式で書いている。
 
@@ -109,7 +109,7 @@ def finite_or_string(value):
 
 with open("schema/samples/marquee/offset.json", "w", encoding="utf-8") as f:
     json.dump({
-        "description": "marquee の中身の位置（仕様 13 節。JsonUIComponent.Marquee の offset）。offset は中身の先頭の、帯の先頭からの位置（書き終わりの向きが正。小数 9 桁で比べる）。1 周は中身の幅 + 帯の幅を speed で進む時間。start は 0 から中身が先頭の端の外へ出切るまで進み、出切ったら末尾の端の外から入って 0 に戻る。end はその逆。paused（視差効果を減らす・裏にいる・スクショのテスト）、0 秒以下、幅が 0 以下、数でない値（\"Infinity\"・\"NaN\" と書く）は 0。speed は部品を作るときにならす（0 以下・数でなければ 30、1000 を超えれば 1000）",
+        "description": "marquee の中身の位置（仕様 13 節。SduiComponent.Marquee の offset）。offset は中身の先頭の、帯の先頭からの位置（書き終わりの向きが正。小数 9 桁で比べる）。1 周は中身の幅 + 帯の幅を speed で進む時間。start は 0 から中身が先頭の端の外へ出切るまで進み、出切ったら末尾の端の外から入って 0 に戻る。end はその逆。paused（視差効果を減らす・裏にいる・スクショのテスト）、0 秒以下、幅が 0 以下、数でない値（\"Infinity\"・\"NaN\" と書く）は 0。speed は部品を作るときにならす（0 以下・数でなければ 30、1000 を超えれば 1000）",
         "rows": [{k: finite_or_string(v) for k, v in r.items()} for r in rows],
     }, f, ensure_ascii=False, indent=2)
     f.write("\n")

@@ -1,4 +1,4 @@
-// 言葉から組む手順（compose-prompt.ts と skills/jsonui-compose/SKILL.md）を確かめる。
+// 言葉から組む手順（compose-prompt.ts と skills/sdui-compose/SKILL.md）を確かめる。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -20,10 +20,10 @@ async function connect(): Promise<Client> {
 
 test("SKILL.md は名前と説明の前置きを持ち、本文は前置きを除いたもの", () => {
   const text = readFileSync(COMPOSE_SKILL, "utf8");
-  assert.match(text, /^---\nname: jsonui-compose\ndescription: .+\n---\n/);
+  assert.match(text, /^---\nname: sdui-compose\ndescription: .+\n---\n/);
   const guide = composeGuide(text);
-  assert.ok(guide.startsWith("# 言葉から JsonUI の画面を組む"));
-  assert.ok(!guide.includes("name: jsonui-compose"));
+  assert.ok(guide.startsWith("# 言葉から sdui-json-native の画面を組む"));
+  assert.ok(!guide.includes("name: sdui-compose"));
 });
 
 test("手順に出てくる道具はどれもサーバにあり、組むのに使う道具は全部手順に出てくる", async () => {
@@ -31,9 +31,9 @@ test("手順に出てくる道具はどれもサーバにあり、組むのに�
   const { tools } = await client.listTools();
   const names = new Set(tools.map((t) => t.name));
   const guide = composeGuide();
-  const mentioned = [...guide.matchAll(/`([a-z_]+_jsonui[a-z_]*|jsonui_[a-z_]+|[a-z]+_jsonui_[a-z_]+)`/g)].map((m) => m[1] ?? "");
+  const mentioned = [...guide.matchAll(/`([a-z_]+_sdui[a-z_]*|sdui_[a-z_]+|[a-z]+_sdui_[a-z_]+)`/g)].map((m) => m[1] ?? "");
   for (const name of mentioned) assert.ok(names.has(name), `手順の ${name} がサーバに無い`);
-  for (const name of ["jsonui_overview", "describe_jsonui", "read_jsonui_spec", "list_jsonui_examples", "read_jsonui_example", "check_jsonui", "run_jsonui_screen_tests", "explore_jsonui_screen", "render_jsonui_screen"]) {
+  for (const name of ["sdui_overview", "describe_sdui", "read_sdui_spec", "list_sdui_examples", "read_sdui_example", "check_sdui", "run_sdui_screen_tests", "explore_sdui_screen", "render_sdui_screen"]) {
     assert.ok(names.has(name), name);
     assert.ok(mentioned.includes(name), `手順に ${name} が無い`);
   }
@@ -46,7 +46,7 @@ test("prompt は依頼・画面の名前・見本の組を本文の頭に入れ�
   assert.match(text, /依頼：冬のセールの LP/);
   assert.match(text, /見本の組「shop」/);
   const client = await connect();
-  const result = await client.getPrompt({ name: "compose_jsonui_screen", arguments: { request: "冬のセールの LP" } });
+  const result = await client.getPrompt({ name: "compose_sdui_screen", arguments: { request: "冬のセールの LP" } });
   const message = result.messages[0]?.content;
   assert.ok(message?.type === "text" && message.text.includes("画面「composed」") && !message.text.includes("見本の組「"));
   await client.close();

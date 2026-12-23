@@ -1,4 +1,4 @@
-// 書き出す画面ドキュメントを JsonUI の JSON Schema（schema/jsonui.schema.json）で検査する。
+// 書き出す画面ドキュメントを sdui-json-native の JSON Schema（schema/sdui.schema.json）で検査する。
 // スキーマは呼び出し側が渡す（ブラウザは Vite が取り込み、テストはファイルから読む）。
 
 import { Ajv2020, type ErrorObject } from "ajv/dist/2020.js";

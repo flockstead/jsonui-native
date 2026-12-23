@@ -3,7 +3,7 @@
 // 使った値（auto でも px）になるので、指定からは見分けられない。描いた形から見分ける：左右の空きがそろい、中の子が行の端から端まで
 // 並んでいる横並びは、中身なりでなく左右に張った行。中身なりにすると、子が文字の幅まで縮んで真ん中に寄る。
 
-import type { FigmaNode } from "../../figma-plugin/src/figma-tree.ts";
+import type { FigmaNode } from "./layout-tree.ts";
 import type { SnapshotBox } from "./html-snapshot-types.ts";
 import { bounds, fillsInside } from "./html-geometry.ts";
 import { border, clipsText, innerWidth, parseColor, present, px } from "./html-style.ts";

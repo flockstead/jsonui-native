@@ -1,14 +1,14 @@
 /-
   差分テストの表を作る実行ファイル。
-  使い方: jsonui-data-model <件数> <乱数の種>（足し方だけの表は jsonui-data-model append <件数> <乱数の種>）
+  使い方: sdui-data-model <件数> <乱数の種>（足し方だけの表は sdui-data-model append <件数> <乱数の種>）
   でたらめなデータソースの宣言と出来事の列を作り、模型（State.lean）で各段の指示・published・refreshDelay・page を決め、
   `schema/samples/data/` の表と同じ形の JSON を標準出力に出す（整形は difftest/table.py）。
   出来事の番号は、今の取得・続きの取得・古い番号・まだ無い番号から選ぶ（取り消した古い取得の結果も混ぜる）。
 -/
 import Lean.Data.Json
-import JsonUIDataModel
+import SduiDataModel
 
-open Lean JsonUIDataModel
+open Lean SduiDataModel
 
 /-! ## 乱数（xorshift64*） -/
 
@@ -305,7 +305,7 @@ def main (args : List String) : IO UInt32 := do
     let (cases, _) := gen.run (UInt64.ofNat seedText.toNat! ||| 1)
     IO.println (Json.compress (Json.mkObj [("cases", .arr cases)]))
     return 0
-  let [countText, seedText] := args | IO.eprintln "usage: jsonui-data-model <count> <seed> | append <count> <seed> | scope <count> <seed>"; return 2
+  let [countText, seedText] := args | IO.eprintln "usage: sdui-data-model <count> <seed> | append <count> <seed> | scope <count> <seed>"; return 2
   let count := countText.toNat!
   let seed := seedText.toNat!
   let gen : Gen (Array Json) := do

@@ -1,10 +1,10 @@
-name = "jsonui-layout-model"
+name = "sdui-layout-model"
 version = "0.1.0"
-defaultTargets = ["jsonui-layout-model"]
+defaultTargets = ["sdui-layout-model"]
 
 [[lean_lib]]
-name = "JsonUILayoutModel"
+name = "SduiLayoutModel"
 
 [[lean_exe]]
-name = "jsonui-layout-model"
+name = "sdui-layout-model"
 root = "Main"

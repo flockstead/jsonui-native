@@ -6,9 +6,9 @@ Lean の標準ライブラリだけで動く（版は `lean-toolchain`）。
 
 | ファイル | 中身 |
 | --- | --- |
-| `JsonUIDataModel/State.lean` | 模型。状態・出来事・`step`・`published`・`refreshDelay`・`page`・足していく値（11.4 節） |
-| `JsonUIDataModel/Proofs.lean` | 証明した性質（下の表） |
-| `JsonUIDataModel/Append.lean` | 値を足していく規則（続きのページのつなぎ方・`mode: "append"` の足し方と切り方）の証明 |
+| `SduiDataModel/State.lean` | 模型。状態・出来事・`step`・`published`・`refreshDelay`・`page`・足していく値（11.4 節） |
+| `SduiDataModel/Proofs.lean` | 証明した性質（下の表） |
+| `SduiDataModel/Append.lean` | 値を足していく規則（続きのページのつなぎ方・`mode: "append"` の足し方と切り方）の証明 |
 | `Main.lean` | 差分テストの表を作る実行ファイル。でたらめな宣言と出来事の列を作り、模型で各段の期待値を決める |
 | `difftest/` | `run.sh <件数> <種> <出力> [足し方の表]` で `schema/samples/data/model-random.json` と `schema/samples/stream/append-model-random.json` を作り直す。`table.py`・`append.py` は整形 |
 
@@ -61,14 +61,14 @@ Swift・Kotlin のデータソースの表のテストがそのまま読む（`r
 cd formal/datasource
 lake build                                            # 模型と証明を確かめる
 difftest/run.sh 300 20261208 ../../schema/samples/data/model-random.json ../../schema/samples/stream/append-model-random.json
-.lake/build/bin/jsonui-data-model scope 150 20261208 | python3 difftest/scope.py > ../../schema/samples/datascope/scope-model-random.json
+.lake/build/bin/sdui-data-model scope 150 20261208 | python3 difftest/scope.py > ../../schema/samples/datascope/scope-model-random.json
 ```
 
 先に Lean 4（`lean-toolchain` の版）を入れておく。
 
 ## ノードの data の見える範囲（Scope.lean）
 
-仕様 11.1 節。両方のコアの `JsonUIDataScope` は、2 つの別の道で同じ答えを出す必要がある。名前からデータソースを引く
+仕様 11.1 節。両方のコアの `SduiDataScope` は、2 つの別の道で同じ答えを出す必要がある。名前からデータソースを引く
 `target`（`reload`・`async` の `source` が使う）と、式から見える `data` を作る `overlay` である。食い違うと、
 `${data.x}` で見える値と `reload` が取り直すデータソースが別のものになる。模型では名前を番号にし、正規等価は
 「同じ代表に写す」関数 `nf` で表す（NFC と NFD、KELVIN SIGN と `K`）。
@@ -78,7 +78,7 @@ difftest/run.sh 300 20261208 ../../schema/samples/data/model-random.json ../../s
 | `lookup_applyLayer` | 段を 1 つ重ねた後の引き方：段にあればその値、正規等価な名前があれば無し、どちらでもなければ前のまま |
 | `overlay_matches_target` | どの段の重ね方・どの名前でも、`target` が指すもの（画面・ノード・隠された）と式から見える値が合う（各段の名前が互いに正規等価でなければ） |
 
-`jsonui-data-model scope` は、K・KELVIN SIGN・é（NFC・NFD）・が（NFC・NFD）・全角ｋ・k・❤・❤️・cart・Cart から名前を選んで
+`sdui-data-model scope` は、K・KELVIN SIGN・é（NFC・NFD）・が（NFC・NFD）・全角ｋ・k・❤・❤️・cart・Cart から名前を選んで
 段を 0〜3 つ重ねた 150 件を作り、`schema/samples/datascope/scope-model-random.json`（`scope.json` と同じ形）に書き出す。
 両実装の `DataScopeTests` / `DataScopeTest` が `scope.json` と一緒に読む（12 の名前すべてについて、式の値と持ち主を比べる）。
 Kotlin は一致し、正規等価な内側の名前で外側を隠すのをやめた Kotlin が、この表だけで赤になるのを見た。

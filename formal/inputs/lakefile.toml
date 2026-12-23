@@ -1,10 +1,10 @@
-name = "jsonui-inputs-model"
+name = "sdui-inputs-model"
 version = "0.1.0"
-defaultTargets = ["jsonui-inputs-model"]
+defaultTargets = ["sdui-inputs-model"]
 
 [[lean_lib]]
-name = "JsonUIInputsModel"
+name = "SduiInputsModel"
 
 [[lean_exe]]
-name = "jsonui-inputs-model"
+name = "sdui-inputs-model"
 root = "Main"

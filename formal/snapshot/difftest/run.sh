@@ -6,6 +6,6 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 count=$1 seed=$2 out=$3
 work=$(mktemp -d)
-.lake/build/bin/jsonui-snapshot-model "$count" "$seed" > "$work/out.json"
+.lake/build/bin/sdui-snapshot-model "$count" "$seed" > "$work/out.json"
 python3 difftest/table.py "$work/out.json" > "$out"
 echo "wrote $out ($(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["cases"]))' "$out") rows)"

@@ -1,5 +1,5 @@
 {
-  "description": "aspectRatio の枠の大きさ（JsonUIAspectRatioFit。仕様 12 節）。ratio は幅 ÷ 高さ、width・height は親が使わせてよい長さ（null は決まっていない）、limit は長さの上限（省けば 10000）。expect は [幅, 高さ]（相対の差 1e-9 までは同じとみなす）。使わせてよい長さを上限までに抑え、その中に比を保って収まるいちばん大きい枠（まず幅いっぱい、高さが足りなければ高さいっぱい）",
+  "description": "aspectRatio の枠の大きさ（SduiAspectRatioFit。仕様 12 節）。ratio は幅 ÷ 高さ、width・height は親が使わせてよい長さ（null は決まっていない）、limit は長さの上限（省けば 10000）。expect は [幅, 高さ]（相対の差 1e-9 までは同じとみなす）。使わせてよい長さを上限までに抑え、その中に比を保って収まるいちばん大きい枠（まず幅いっぱい、高さが足りなければ高さいっぱい）",
   "cases": [
     {
       "name": "square fills the width",

@@ -153,7 +153,7 @@ test("知らない関数・Object の組み込みの名前は null（関数の�
   assert.equal(evaluate("uppercase('a', 'b')", {}), null);
 });
 
-test("resolveReporting: 構文の報告を先に、評価の報告を後に出し、__proto__ のキーも残す（両実装の JsonUIBinding と同じ）", () => {
+test("resolveReporting: 構文の報告を先に、評価の報告を後に出し、__proto__ のキーも残す（両実装の SduiBinding と同じ）", () => {
   const reported: string[] = [];
   const report = (code: string, at: string) => reported.push(`${code}@${at}`);
   assert.equal(resolveReporting("${foo()} ${(}", {}, {}, "v", report), " ");

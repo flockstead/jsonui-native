@@ -34,7 +34,7 @@ def case(name, props, text, spans, link_color=None, issues=(), theme=None, resol
     if theme is not None:
         c["theme"] = theme
     if resolved is not None:
-        # 部分ごとに描く文字の見た目（ノードの props の文字の見た目に部分の指定を重ねたもの。JsonUITextSpan.style）。
+        # 部分ごとに描く文字の見た目（ノードの props の文字の見た目に部分の指定を重ねたもの。SduiTextSpan.style）。
         c["resolved"] = [{k: r.get(k) for k in STYLE_KEYS} for r in resolved]
     cases.append(c)
 

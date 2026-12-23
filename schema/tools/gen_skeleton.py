@@ -77,7 +77,7 @@ import os
 os.makedirs("schema/samples/skeleton", exist_ok=True)
 with open("schema/samples/skeleton/pulse.json", "w", encoding="utf-8") as f:
     json.dump({
-        "description": "skeleton の明滅と文字の行（仕様 13 節。JsonUIComponent.Skeleton）。pulse は時刻（秒）→ 不透明度（0.7 + 0.3 × cos(2π × 秒 ÷ 1.6)。小数 9 桁で比べる）。reduceMotion なら 1。lines は行の数 → 高さ（12 × 行 + 8 × (行 - 1)）と、各行の幅の割合（2 行以上の最後の行だけ 0.6）",
+        "description": "skeleton の明滅と文字の行（仕様 13 節。SduiComponent.Skeleton）。pulse は時刻（秒）→ 不透明度（0.7 + 0.3 × cos(2π × 秒 ÷ 1.6)。小数 9 桁で比べる）。reduceMotion なら 1。lines は行の数 → 高さ（12 × 行 + 8 × (行 - 1)）と、各行の幅の割合（2 行以上の最後の行だけ 0.6）",
         "pulse": pulse,
         "lines": lines,
     }, f, ensure_ascii=False, indent=2)

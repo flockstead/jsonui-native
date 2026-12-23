@@ -71,16 +71,16 @@ test("種類ごとのパスに置き、名前の形・配信の検査の失敗�
 
 test("設定：URL が無ければ道具を出さず、https（手元だけ http://localhost）だけを受ける。手元はトークン無し", () => {
   assert.equal(hostingFromEnv({}), null);
-  assert.equal(hostingFromEnv({ JSONUI_HOSTING_URL: "http://editor.example" })?.ok, false);
-  assert.equal(hostingFromEnv({ JSONUI_HOSTING_URL: "https://u:p@editor.example" })?.ok, false);
-  assert.equal(hostingFromEnv({ JSONUI_HOSTING_URL: "::" })?.ok, false);
-  const local = hostingFromEnv({ JSONUI_HOSTING_URL: "http://localhost:8787" });
+  assert.equal(hostingFromEnv({ SDUI_HOSTING_URL: "http://editor.example" })?.ok, false);
+  assert.equal(hostingFromEnv({ SDUI_HOSTING_URL: "https://u:p@editor.example" })?.ok, false);
+  assert.equal(hostingFromEnv({ SDUI_HOSTING_URL: "::" })?.ok, false);
+  const local = hostingFromEnv({ SDUI_HOSTING_URL: "http://localhost:8787" });
   assert.ok(local?.ok === true && local.value.token === null);
-  const fixed = hostingFromEnv({ JSONUI_HOSTING_URL: "https://editor.example", JSONUI_HOSTING_TOKEN: "abc" });
+  const fixed = hostingFromEnv({ SDUI_HOSTING_URL: "https://editor.example", SDUI_HOSTING_TOKEN: "abc" });
   assert.ok(fixed?.ok === true && fixed.value.token !== null);
 });
 
-test("道具：設定があるときだけ save_jsonui_draft が出て、置いた結果を返す", async () => {
+test("道具：設定があるときだけ save_sdui_draft が出て、置いた結果を返す", async () => {
   const connect = async (hosting?: HostingConfig): Promise<Client> => {
     const server = createServer({ render: async () => ({ json: "{}", notes: [] }), allowPrivate: false, hosting }, "0.0.0-test");
     const [a, b] = InMemoryTransport.createLinkedPair();
@@ -90,17 +90,17 @@ test("道具：設定があるときだけ save_jsonui_draft が出て、置い�
     return client;
   };
   const without = await connect();
-  assert.ok(!(await without.listTools()).tools.some((t) => t.name === "save_jsonui_draft"));
+  assert.ok(!(await without.listTools()).tools.some((t) => t.name === "save_sdui_draft"));
   await without.close();
   const { config } = fakeHosting();
   const client = await connect(config);
-  const tool = (await client.listTools()).tools.find((t) => t.name === "save_jsonui_draft");
+  const tool = (await client.listTools()).tools.find((t) => t.name === "save_sdui_draft");
   assert.equal(tool?.annotations?.readOnlyHint, false);
   assert.equal(tool?.annotations?.destructiveHint, false);
-  const result = (await client.callTool({ name: "save_jsonui_draft", arguments: { kind: "screen", name: "winter-sale", document: screen } })) as CallToolResult;
+  const result = (await client.callTool({ name: "save_sdui_draft", arguments: { kind: "screen", name: "winter-sale", document: screen } })) as CallToolResult;
   assert.notEqual(result.isError, true);
   assert.equal((result.structuredContent as { name: string }).name, "winter-sale");
-  const twice = (await client.callTool({ name: "save_jsonui_draft", arguments: { kind: "screen", name: "winter-sale", document: screen } })) as CallToolResult;
+  const twice = (await client.callTool({ name: "save_sdui_draft", arguments: { kind: "screen", name: "winter-sale", document: screen } })) as CallToolResult;
   assert.equal(twice.isError, true);
   await client.close();
 });

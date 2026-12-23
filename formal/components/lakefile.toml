@@ -1,10 +1,10 @@
-name = "jsonui-components-model"
+name = "sdui-components-model"
 version = "0.1.0"
-defaultTargets = ["jsonui-components-model"]
+defaultTargets = ["sdui-components-model"]
 
 [[lean_lib]]
-name = "JsonUIComponentsModel"
+name = "SduiComponentsModel"
 
 [[lean_exe]]
-name = "jsonui-components-model"
+name = "sdui-components-model"
 root = "Main"

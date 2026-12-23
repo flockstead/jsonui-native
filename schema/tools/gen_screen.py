@@ -201,7 +201,7 @@ case("the state carries the document without looking into it", [
 if len(sys.argv) != 2:
     sys.exit("usage: python3 schema/tools/gen_screen.py <load.json>")
 doc = {
-    "description": "画面のドキュメントの取得の状態の移り変わり（JsonUIScreenLoadState。docs/spec/screen-loading.md）。"
+    "description": "画面のドキュメントの取得の状態の移り変わり（SduiScreenLoadState。docs/spec/screen-loading.md）。"
                    "maxAge・fallback は作るときの設定。steps の event を順に与え、出る指示（readCache・fetch N・cancel N・writeCache。writeCache が書くのは直前の succeeded の document）と、"
                    "そのあとの状態（published: phase・source・document・refreshing・error）を比べる。event は start・stop・refresh・"
                    "{cacheLoaded: {document, age} か null}・{succeeded: N, document}・{failed: N, message, data}。取得の番号は 1 から",

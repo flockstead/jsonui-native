@@ -2,12 +2,11 @@
 // GitHub Actions の「Deploy hosting」（手動実行だけ）からも同じように動く。
 //
 // 1. D1 のデータベース jsonui-hosting を作る（あれば使う）し、表（migrations/）を当てる。
-// 2. ログインの門（Access）のアプリをエディタ用 Worker の住所に作る（あれば許可するメールを合わせる）。
+// 2. ログインの門（Access）のアプリを管理 API の Worker の住所に作る（あれば許可するメールを合わせる）。
 // 3. Worker を 2 つ置く。
-//    - jsonui-editor: エディタと管理 API（Access の内側）。配信 API も返す。
+//    - jsonui-editor: 管理 API（Access の内側。エディタを build してあればそれも）。配信 API も返す。
 //    - jsonui-cdn: 配信 API だけ（ROLE=public。アプリはこちらを読む）。
 // 4. リポジトリの見本（tools/editor/samples と画面のテスト tools/editor/screen-tests）のうち、公開中から変わったものを公開する（scripts/publish-samples.ts）。
-// 5. 本物の D1 で、まとめて公開と戻すを 1 回だけ確かめる（scripts/release-check.ts。済んでいれば何もしない）。
 //
 // 要る環境変数（Workers Builds の「ビルド変数とシークレット」、または GitHub の Environment「cloudflare」の Secrets）:
 //   CLOUDFLARE_API_TOKEN・CLOUDFLARE_ACCOUNT_ID・ACCESS_ALLOWED_EMAILS（カンマ区切り）
@@ -17,18 +16,19 @@
 // 秘密ではないので、wrangler の出力や最後のまとめに出る）。
 
 import { spawnSync } from "node:child_process";
-import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { publicWorkerConfig } from "./public-config.mjs";
+import { deploySettings } from "./settings.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DATABASE = "jsonui-hosting";
-const EDITOR_WORKER = "jsonui-editor";
-const PUBLIC_WORKER = "jsonui-cdn";
-// D1 の書き出しを取りに来てよい GitHub のリポジトリ（そのリポジトリの OIDC トークンを Worker が確かめる。#720）。
-// 名前は取り直せるので、変わらない数字の ID も見る（gh api repos/flockstead/jsonui --jq .id）。
-const EXPORT_REPOSITORY = "flockstead/JsonUI";
-const EXPORT_REPOSITORY_ID = "1461028849";
+// 名前と、D1 の書き出しを読んでよいリポジトリは、置く人ごとの設定から読む（無ければ既定の名前で、書き出しは閉じたまま。#720）。
+const settingsPath = join(root, "deploy.settings.json");
+const settings = deploySettings(existsSync(settingsPath) ? readFileSync(settingsPath, "utf8") : null);
+const EDITOR_WORKER = settings.adminWorker;
+const PUBLIC_WORKER = settings.publicWorker;
 const ACCESS_APP = "JsonUI editor";
 
 const token = process.env.CLOUDFLARE_API_TOKEN ?? "";
@@ -59,6 +59,12 @@ if (token === "" || account === "" || emails.length === 0) {
   }
   summary(`Cloudflare の準備がまだ（${missing} が無い）ので、デプロイを飛ばした。`);
   process.exit(0);
+}
+
+// 途中で止まって、データベースや Access のアプリだけができた状態を残さない。
+if (!existsSync(join(root, "src", "generated", "document-validator.js"))) {
+  console.error("検査関数が無い。先に tools/hosting で pnpm run generate を回す。");
+  process.exit(1);
 }
 
 async function api(method, path, body) {
@@ -114,15 +120,7 @@ const base = readBaseConfig();
 base.d1_databases = base.d1_databases.map((db) => ({ ...db, database_id: database.uuid }));
 
 const editorConfig = writeConfig("wrangler.editor.generated.json", { ...base, name: EDITOR_WORKER, workers_dev: true, preview_urls: false });
-const { assets: _assets, ...withoutAssets } = base;
-const publicConfig = writeConfig("wrangler.public.generated.json", {
-  ...withoutAssets,
-  name: PUBLIC_WORKER,
-  workers_dev: true,
-  preview_urls: false,
-  // EXPORT_REPOSITORY: D1 の書き出し（GET /v1/export）を、このリポジトリの main の GitHub Actions にだけ返す（#720）。
-  vars: { ...base.vars, ROLE: "public", EXPORT_REPOSITORY, EXPORT_REPOSITORY_ID },
-});
+const publicConfig = writeConfig("wrangler.public.generated.json", publicWorkerConfig(base, { name: PUBLIC_WORKER, vars: settings.exportVars }));
 wrangler(["d1", "migrations", "apply", DATABASE, "--remote", "-c", editorConfig]);
 
 // 2. ログインの門
@@ -186,12 +184,12 @@ const policy = policies.find((candidate) => candidate.name === policyBody.name);
 if (policy === undefined) await api("POST", `/access/apps/${app.id}/policies`, policyBody);
 else await api("PUT", `/access/apps/${app.id}/policies/${policy.id}`, policyBody);
 
-// 3. Worker（エディタの静的ファイルには、よそのサイトの iframe に入れさせないヘッダーを付ける）
-copyFileSync(join(root, "assets", "_headers"), join(root, base.assets.directory, "_headers"));
+// 3. Worker（静的ファイル（エディタ）を返すときは、よそのサイトの iframe に入れさせないヘッダーを付ける）
+if (base.assets) copyFileSync(join(root, "assets", "_headers"), join(root, base.assets.directory, "_headers"));
 wrangler(["deploy", "-c", editorConfig, "--var", `ACCESS_TEAM_DOMAIN:${teamDomain}`, "--var", `ACCESS_AUD:${app.aud}`]);
 wrangler(["deploy", "-c", publicConfig], { otherWorker: true });
 
-summary(`エディタ: https://${editorHost}/ （Access でログイン）`);
+summary(`管理: https://${editorHost}/ （Access でログイン）`);
 summary(`配信: https://${publicHost}/v1/manifest`);
 
 // 4. 見本の公開。Worker を置いた後に行う（新しい部品を使う見本を、それを知らない Worker より先に配らない）。
@@ -210,7 +208,7 @@ const published = spawnSync(process.execPath, ["--experimental-strip-types", "--
     PATH: process.env.PATH ?? "",
     CLOUDFLARE_API_TOKEN: token,
     CLOUDFLARE_ACCOUNT_ID: account,
-    JSONUI_D1_DATABASE_ID: database.uuid,
+    SDUI_D1_DATABASE_ID: database.uuid,
     WORKERS_CI_COMMIT_SHA: process.env.WORKERS_CI_COMMIT_SHA ?? "",
     GITHUB_SHA: process.env.GITHUB_SHA ?? "",
     ...(summaryPath ? { GITHUB_STEP_SUMMARY: summaryPath } : {}),
@@ -220,18 +218,3 @@ if (published.status !== 0) {
   console.error(`見本の公開が失敗した（${published.status}）。上の一覧を見る。`);
   process.exit(1);
 }
-
-// 5. 本物の D1 で、まとめて公開と戻すを 1 回だけ確かめる（済んでいれば何もしない。#719）。失敗してもデプロイは失敗にしない
-//    （Worker と見本はもう置いてある。結果は D1 の書き出しの index.json で見る）。
-const checked = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/release-check.ts"], {
-  cwd: root,
-  stdio: "inherit",
-  env: {
-    PATH: process.env.PATH ?? "",
-    CLOUDFLARE_API_TOKEN: token,
-    CLOUDFLARE_ACCOUNT_ID: account,
-    JSONUI_D1_DATABASE_ID: database.uuid,
-    ...(summaryPath ? { GITHUB_STEP_SUMMARY: summaryPath } : {}),
-  },
-});
-if (checked.status !== 0) summary(`リリースの確かめが失敗した（${checked.status}）。上のログを見る。`);

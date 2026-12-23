@@ -64,7 +64,7 @@ function visit(box: SnapshotBox, depth: number, clipped: boolean): SnapshotBox {
   children = children.map((c) => (inFlow(c) ? { ...c, style: { ...c.style, position: "absolute" } } : c));
   // 子を外へ出すので、枠は位置指定の箱にする（子を枠に対して置く）。
   const position = box.style.position === undefined || box.style.position === "static" ? "relative" : box.style.position;
-  // 外の枠が切り取るなら、枠の下へはみ出した中身（縦横比の枠より高い画像）は見えていない。JsonUI の枠ははみ出しを切らないので、
+  // 外の枠が切り取るなら、枠の下へはみ出した中身（縦横比の枠より高い画像）は見えていない。sdui-json-native の枠ははみ出しを切らないので、
   // 中身の高さを枠の下の端までに詰める（詰めないと、次の段の上に画像が重なる）。
   if (clipped || clips(box)) children = children.map((c) => clampBottom(c, box.y + box.height, depth + 1));
   return { ...box, style: { ...box.style, position }, children };

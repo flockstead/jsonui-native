@@ -1,0 +1,109 @@
+public abstract interface class io/github/flockstead/sdui/serialization/SduiAppAction {
+}
+
+public final class io/github/flockstead/sdui/serialization/SduiAppActions : io/github/flockstead/sdui/core/action/SduiActionHandler {
+	public fun <init> (Lkotlinx/serialization/KSerializer;Lio/github/flockstead/sdui/core/action/SduiActionHandler;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)V
+	public synthetic fun <init> (Lkotlinx/serialization/KSerializer;Lio/github/flockstead/sdui/core/action/SduiActionHandler;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lkotlinx/serialization/KSerializer;Lkotlin/jvm/functions/Function2;Lio/github/flockstead/sdui/core/action/SduiActionHandler;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lkotlinx/serialization/KSerializer;Lkotlin/jvm/functions/Function2;Lio/github/flockstead/sdui/core/action/SduiActionHandler;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun handle (Lio/github/flockstead/sdui/core/document/SduiAction;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/flockstead/sdui/serialization/SduiAppCapabilities {
+	public static final field INSTANCE Lio/github/flockstead/sdui/serialization/SduiAppCapabilities;
+	public final fun declaration (Lkotlinx/serialization/KSerializer;Lkotlinx/serialization/KSerializer;Ljava/util/Map;Ljava/util/Map;Ljava/util/List;Ljava/lang/String;)Lio/github/flockstead/sdui/core/JsonValue;
+	public static synthetic fun declaration$default (Lio/github/flockstead/sdui/serialization/SduiAppCapabilities;Lkotlinx/serialization/KSerializer;Lkotlinx/serialization/KSerializer;Ljava/util/Map;Ljava/util/Map;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/JsonValue;
+	public final fun differences (Lio/github/flockstead/sdui/core/JsonValue;Lkotlinx/serialization/KSerializer;Lkotlinx/serialization/KSerializer;)Ljava/util/List;
+	public static synthetic fun differences$default (Lio/github/flockstead/sdui/serialization/SduiAppCapabilities;Lio/github/flockstead/sdui/core/JsonValue;Lkotlinx/serialization/KSerializer;Lkotlinx/serialization/KSerializer;ILjava/lang/Object;)Ljava/util/List;
+}
+
+public abstract interface class io/github/flockstead/sdui/serialization/SduiAppRequest {
+}
+
+public final class io/github/flockstead/sdui/serialization/SduiAppRequests : io/github/flockstead/sdui/core/action/SduiDataFetcher {
+	public fun <init> (Lkotlinx/serialization/KSerializer;Lio/github/flockstead/sdui/core/action/SduiDataFetcher;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)V
+	public synthetic fun <init> (Lkotlinx/serialization/KSerializer;Lio/github/flockstead/sdui/core/action/SduiDataFetcher;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun fetch (Lio/github/flockstead/sdui/core/JsonValue;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun values (Lio/github/flockstead/sdui/core/JsonValue;)Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class io/github/flockstead/sdui/serialization/SduiAppRequestsKt {
+	public static final fun sduiValue (Lkotlinx/serialization/SerializationStrategy;Ljava/lang/Object;)Lio/github/flockstead/sdui/core/JsonValue;
+}
+
+public abstract interface class io/github/flockstead/sdui/serialization/SduiAppRoute {
+}
+
+public abstract interface class io/github/flockstead/sdui/serialization/SduiAppRouteMatch {
+}
+
+public final class io/github/flockstead/sdui/serialization/SduiAppRouteMatch$Invalid : io/github/flockstead/sdui/serialization/SduiAppRouteMatch {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/github/flockstead/sdui/serialization/SduiAppRouteMatch$Invalid;
+	public static synthetic fun copy$default (Lio/github/flockstead/sdui/serialization/SduiAppRouteMatch$Invalid;Ljava/lang/String;ILjava/lang/Object;)Lio/github/flockstead/sdui/serialization/SduiAppRouteMatch$Invalid;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/flockstead/sdui/serialization/SduiAppRouteMatch$Other : io/github/flockstead/sdui/serialization/SduiAppRouteMatch {
+	public static final field INSTANCE Lio/github/flockstead/sdui/serialization/SduiAppRouteMatch$Other;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/flockstead/sdui/serialization/SduiAppRouteMatch$Route : io/github/flockstead/sdui/serialization/SduiAppRouteMatch {
+	public fun <init> (Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/Object;)Lio/github/flockstead/sdui/serialization/SduiAppRouteMatch$Route;
+	public static synthetic fun copy$default (Lio/github/flockstead/sdui/serialization/SduiAppRouteMatch$Route;Ljava/lang/Object;ILjava/lang/Object;)Lio/github/flockstead/sdui/serialization/SduiAppRouteMatch$Route;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRoute ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/flockstead/sdui/serialization/SduiAppRouteTarget {
+	public fun <init> (Ljava/lang/String;Lio/github/flockstead/sdui/core/JsonValue;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lio/github/flockstead/sdui/core/JsonValue;
+	public final fun copy (Ljava/lang/String;Lio/github/flockstead/sdui/core/JsonValue;)Lio/github/flockstead/sdui/serialization/SduiAppRouteTarget;
+	public static synthetic fun copy$default (Lio/github/flockstead/sdui/serialization/SduiAppRouteTarget;Ljava/lang/String;Lio/github/flockstead/sdui/core/JsonValue;ILjava/lang/Object;)Lio/github/flockstead/sdui/serialization/SduiAppRouteTarget;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getParams ()Lio/github/flockstead/sdui/core/JsonValue;
+	public final fun getRoute ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/flockstead/sdui/serialization/SduiAppRoutes {
+	public fun <init> (Lkotlinx/serialization/KSerializer;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lkotlinx/serialization/KSerializer;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun contains (Ljava/lang/String;)Z
+	public final fun match (Lio/github/flockstead/sdui/core/document/SduiNavigationStack$Entry;)Lio/github/flockstead/sdui/serialization/SduiAppRouteMatch;
+	public final fun match (Ljava/lang/String;Lio/github/flockstead/sdui/core/JsonValue;)Lio/github/flockstead/sdui/serialization/SduiAppRouteMatch;
+	public static synthetic fun match$default (Lio/github/flockstead/sdui/serialization/SduiAppRoutes;Ljava/lang/String;Lio/github/flockstead/sdui/core/JsonValue;ILjava/lang/Object;)Lio/github/flockstead/sdui/serialization/SduiAppRouteMatch;
+	public final fun target (Lio/github/flockstead/sdui/serialization/SduiAppRoute;)Lio/github/flockstead/sdui/serialization/SduiAppRouteTarget;
+}
+
+public final class io/github/flockstead/sdui/serialization/SduiFunctionArity {
+	public fun <init> (ILjava/lang/Integer;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMaxArgs ()Ljava/lang/Integer;
+	public final fun getMinArgs ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/flockstead/sdui/serialization/SduiValueSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lio/github/flockstead/sdui/serialization/SduiValueSerializer;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/flockstead/sdui/core/JsonValue;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/flockstead/sdui/core/JsonValue;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+

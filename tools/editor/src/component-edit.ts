@@ -3,8 +3,10 @@
 // 写しへの変更を本物の部品の定義に書き戻す（取り消しの段・保存は本物のドキュメントのまま）。
 
 import { componentName, componentsOf, declaredArgs } from "./components.ts";
+import { readableText } from "./expression-words.ts";
 import { copyObject, isObject, put, type Json, type JsonObject } from "./json.ts";
-import { isNode } from "./tree.ts";
+import { usedComponents } from "./release.ts";
+import { isNode, nodeAt, rootOf, treeRows } from "./tree.ts";
 import { withDoc, type Docs } from "./workspace.ts";
 
 /**
@@ -15,16 +17,43 @@ export interface EditingComponent {
   screen: string;
   name: string;
   library?: string;
+  /** 中身を開いた所で渡していた引数（写しの見本に使う。何も渡さない見本だと、文字が空で中身が見えない）。 */
+  sample?: JsonObject;
 }
 
-/** 写しごとの、見本で使う引数（宣言した既定値）。写しの JSON には書かない（保存しないため）。 */
-const viewArgs = new WeakMap<object, JsonObject>();
+/** 直しているコンポーネント [editing] を使っている画面の名前（[screens] の順）。画面のものなら、その画面だけ。 */
+export function screensUsing(editing: EditingComponent, screens: Iterable<readonly [string, Json | null]>, library: Readonly<Record<string, Json>>): string[] {
+  if (editing.library === undefined) return [editing.screen];
+  return [...screens].filter(([, document]) => usedComponents([document], library).has(editing.name)).map(([name]) => name);
+}
+
+/** 写しごとの、直している部品の名前と見本で使う引数。写しの JSON には書かない（保存しないため）。 */
+const views = new WeakMap<object, { name: string; args: JsonObject }>();
+
+/** 見本の引数: 宣言した既定値に、使っている所で渡す値を重ねる。画面の中身で決まる式の値は、ここでは決まらないので呼び名の目印にする。 */
+function sampleArgs(definition: Json | undefined, sample: JsonObject): JsonObject {
+  const args = copyObject(declaredArgs(definition));
+  for (const [key, value] of Object.entries(sample)) if (Object.hasOwn(args, key)) put(args, key, typeof value === "string" ? readableText(value) : (value ?? null));
+  return args;
+}
+
+/** 部品 [name] を使っている初めの所で渡す引数（画面 [first] を先に見る）。無ければ空。 */
+export function firstUseArgs(name: string, first: string, docs: Docs): JsonObject {
+  for (const document of [docs.get(first), ...docs.values()]) {
+    const root = rootOf(document ?? null);
+    const rows = root === null ? [] : treeRows(root.node);
+    const row = rows.find((r) => componentName(r.type) === name);
+    const node = root === null || row === undefined ? null : nodeAt(root.node, row.path);
+    if (node !== null && isObject(node.args)) return node.args;
+  }
+  return {};
+}
 
 /**
  * 画面 [document] の部品 [name] の中身を直すための写し。body を部品の body にする。ほかのキー（navigation・state・data・
  * components など）はそのまま見え、右の画面の欄で直せる。部品が無い・body がノードでなければ null。
  */
-export function componentView(document: Json | null | undefined, name: string): JsonObject | null {
+export function componentView(document: Json | null | undefined, name: string, sample: JsonObject = {}): JsonObject | null {
   if (!isObject(document)) return null;
   const components = componentsOf(document);
   if (!Object.hasOwn(components, name)) return null;
@@ -33,13 +62,18 @@ export function componentView(document: Json | null | undefined, name: string): 
   if (!isNode(body)) return null;
   const view = copyObject(document);
   put(view, "body", body);
-  viewArgs.set(view, declaredArgs(definition));
+  views.set(view, { name, args: sampleArgs(definition, sample) });
   return view;
 }
 
-/** [document] が部品の中身の写しなら、見本で使う引数（宣言した既定値）。写しでなければ undefined。 */
+/** [document] が部品の中身の写しなら、見本で使う引数。写しでなければ undefined。 */
 export function componentViewArgs(document: Json | null | undefined): JsonObject | undefined {
-  return isObject(document) ? viewArgs.get(document) : undefined;
+  return isObject(document) ? views.get(document)?.args : undefined;
+}
+
+/** [document] が部品の中身の写しなら、その部品の名前。写しでなければ null。 */
+export function viewedComponent(document: Json | null | undefined): string | null {
+  return isObject(document) ? (views.get(document)?.name ?? null) : null;
 }
 
 /**
@@ -86,7 +120,7 @@ export function canViewComponent(docs: Docs, editing: EditingComponent, librarie
 /** 見せる画面の表: 直している部品の画面だけを写しに差し替える（直していない・部品が無ければ本物のまま）。 */
 export function viewDocs(docs: Docs, editing: EditingComponent | null, libraries: Docs = new Map()): Docs {
   if (editing === null || !docs.has(editing.screen)) return docs;
-  const view = componentView(definingDoc(docs, editing, libraries), editing.name);
+  const view = componentView(definingDoc(docs, editing, libraries), editing.name, editing.sample);
   return view === null ? docs : withDoc(docs, editing.screen, view);
 }
 

@@ -1,10 +1,10 @@
-name = "jsonui-styles-model"
+name = "sdui-styles-model"
 version = "0.1.0"
-defaultTargets = ["jsonui-styles-model"]
+defaultTargets = ["sdui-styles-model"]
 
 [[lean_lib]]
-name = "JsonUIStylesModel"
+name = "SduiStylesModel"
 
 [[lean_exe]]
-name = "jsonui-styles-model"
+name = "sdui-styles-model"
 root = "Main"

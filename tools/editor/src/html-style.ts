@@ -1,8 +1,8 @@
-// HTML の取り込み（html-import.ts）が使う、CSS の計算済みの値を JsonUI の値に変える純粋な関数。
+// HTML の取り込み（html-import.ts）が使う、CSS の計算済みの値を sdui-json-native の値に変える純粋な関数。
 // 色・グラデーション（background の linear・radial）・重ねて置いた要素の寄せ先（stack の alignment と余白）。React にも DOM にも触れない。
 
-import { hex } from "../../figma-plugin/src/convert.ts";
-import type { FigmaNode, FigmaPaint } from "../../figma-plugin/src/figma-tree.ts";
+import { hex } from "./layout-convert.ts";
+import type { FigmaNode, FigmaPaint } from "./layout-tree.ts";
 import type { HtmlImportWarning, SnapshotBox, SnapshotStyle } from "./html-import.ts";
 import type { JsonObject } from "./json.ts";
 import { parseCssColor, type Rgba } from "./html-color.ts";
@@ -15,7 +15,7 @@ export function parseColor(value: string | undefined): Rgba | undefined {
   return parseCssColor(value);
 }
 
-/** 色を JsonUI の `#RRGGBB`・`#RRGGBBAA` にする。 */
+/** 色を sdui-json-native の `#RRGGBB`・`#RRGGBBAA` にする。 */
 export function colorHex(color: Rgba): string {
   return hex(color.r, color.g, color.b, color.a);
 }
@@ -90,7 +90,7 @@ export function parseGradient(value: string, aspect = 1, size?: { width: number;
       Object.assign(out, shape);
     }
   } else if (kind === "radial") {
-    // 既定は真ん中の farthest-corner の楕円（角まで届く）。JsonUI の半径は辺に接して 0.5 なので、角まで 0.71。
+    // 既定は真ん中の farthest-corner の楕円（角まで届く）。sdui-json-native の半径は辺に接して 0.5 なので、角まで 0.71。
     out.radius = 0.71;
   }
   const stops = colorStops(args, notes, kind === "linear" && size !== undefined ? gradientLine(lead, size) : undefined);
@@ -193,7 +193,7 @@ function radialShape(arg: string, notes: string[]): JsonObject | null {
   const rx = pick(cx, 1 - cx) * factor;
   const ry = pick(cy, 1 - cy) * factor;
   if (Math.min(rx, ry) <= 0) return null;
-  // JsonUI の半径は横・縦で同じ比なので、違うときは大きい方にして知らせる。
+  // sdui-json-native の半径は横・縦で同じ比なので、違うときは大きい方にして知らせる。
   if (Math.abs(rx - ry) > 0.01) notes.push(`放射状のグラデーションの大きさは、横と縦の比が違う（${rx.toFixed(2)}・${ry.toFixed(2)}）ので大きい方にした`);
   out.radius = Math.min(10, Math.round(Math.max(rx, ry) * 100) / 100);
   return out;

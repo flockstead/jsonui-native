@@ -1,5 +1,5 @@
 {
-  "description": "SVG を描く大きさ（画素。#679。JsonUISvg.decode / JsonUISVG.decode）。width・height（無ければ viewBox で補う。片方だけなら viewBox の縦横比で補う）を CSS の px とみなして density 倍し、長い辺が maxSide を超えるなら縦横比を保って縮める（四捨五入、各辺 1 以上）。決まらない・書いた値（width・height・viewBox）が 0 以下か有限でない・掛けた結果が有限でないなら null（描かない）。density が 0 以下なら 1。maxSide は 1〜16384 に収める。",
+  "description": "SVG を描く大きさ（画素。#679。SduiSvg.decode / SduiNativeSVG.decode）。width・height（無ければ viewBox で補う。片方だけなら viewBox の縦横比で補う）を CSS の px とみなして density 倍し、長い辺が maxSide を超えるなら縦横比を保って縮める（四捨五入、各辺 1 以上）。決まらない・書いた値（width・height・viewBox）が 0 以下か有限でない・掛けた結果が有限でないなら null（描かない）。density が 0 以下なら 1。maxSide は 1〜16384 に収める。",
   "cases": [
     {
       "name": "width と height",

@@ -32,16 +32,16 @@ const getBrowser = async (): Promise<Browser> => {
 
 // プロキシの内側では名前をプロキシが引くので、手元で引けない名前を止めない（literal の私的なアドレス・localhost は止める）。
 const behindProxy = proxyFromEnv(process.env) !== undefined;
-const allowPrivate = process.env.JSONUI_MCP_ALLOW_PRIVATE === "1";
+const allowPrivate = process.env.SDUI_MCP_ALLOW_PRIVATE === "1";
 
-// 配信に下書きを置く道具は、JSONUI_HOSTING_URL があるときだけ出す。読めなければ道具を出さずに理由をログに出す。
+// 配信に下書きを置く道具は、SDUI_HOSTING_URL があるときだけ出す。読めなければ道具を出さずに理由をログに出す。
 const hostingConfig = hostingFromEnv(process.env);
-if (hostingConfig?.ok === false) console.error(`jsonui-mcp: ${hostingConfig.error}（下書きを置く道具は出さない）`);
+if (hostingConfig?.ok === false) console.error(`sdui-mcp: ${hostingConfig.error}（下書きを置く道具は出さない）`);
 const hosting = hostingConfig?.ok === true ? hostingConfig.value : undefined;
 
-// 状態をたどる道具は jsonui-test.jar があるときだけ出す。無ければ道具を出さずに理由をログに出す。
+// 状態をたどる道具は sdui-test.jar があるときだけ出す。無ければ道具を出さずに理由をログに出す。
 const exploreRuntime = exploreRuntimeFromEnv(process.env, REPO_ROOT);
-if (!exploreRuntime.ok) console.error(`jsonui-mcp: ${exploreRuntime.error}（状態をたどる道具は出さない）`);
+if (!exploreRuntime.ok) console.error(`sdui-mcp: ${exploreRuntime.error}（状態をたどる道具は出さない）`);
 
 const server = createServer(
   {
@@ -65,4 +65,4 @@ process.on("SIGTERM", () => void shutdown());
 process.stdin.on("end", () => void shutdown());
 
 await server.connect(new StdioServerTransport());
-console.error("jsonui-mcp: 標準入出力で待っている");
+console.error("sdui-mcp: 標準入出力で待っている");

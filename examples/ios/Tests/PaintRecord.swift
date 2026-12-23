@@ -1,24 +1,24 @@
 import Foundation
-import JsonUI
-import JsonUICore
+import SduiNative
+import SduiNativeCore
 
 /// 描画の記録（#1107。Android の `PaintRecord` と同じ）。見本の画面で、部品が実際に使った大きさ・位置・塗り・角丸・枠線・
 /// 余白・文字の見た目を、絵でなく文字で書き出し、前に書き出したもの（`examples/ios/paint/<アプリ>/<画面>.txt`）と比べる。
 /// どの部品の何が変わったかがそのまま差分に出て、画素のゆらぎで落ちない。
 ///
 /// ノード 1 つに 1 行（場所の順）：`<場所>[<項目のキー>] <type>[ #id] @<x>,<y> <幅>x<高さ>` に、レンダラがその枠に掛けたスタイル
-/// （``JsonUILayoutRecorder/Frame/style``）と文字の見た目（``JsonUILayoutRecorder/Frame/textStyle``）のうち書いたものを足す
+/// （``SduiLayoutRecorder/Frame/style``）と文字の見た目（``SduiLayoutRecorder/Frame/textStyle``）のうち書いたものを足す
 /// （Android と同じ書き方。大きさは OS の文字の幅で違うので、比べるのは同じ OS の記録どうし）。SwiftUI は描いた文字の見た目を
 /// 外から読めないので、Android の `text "…"` の行は無い。
 ///
 /// 長さは pt（四捨五入）。位置と大きさ（`@x,y`・`幅x高さ`）は 1 までの違いを同じとみなす（丸めのゆらぎ）。ほかの値は文字どおりに比べる。
-/// 書き出すのはスクショを撮り直すとき（`JSONUI_RECORD_SCREENSHOTS=1`。PR のラベル `record-screenshots`）。違うときだけ書き換える。
+/// 書き出すのはスクショを撮り直すとき（`SDUI_RECORD_SCREENSHOTS=1`。PR のラベル `record-screenshots`）。違うときだけ書き換える。
 enum PaintRecord {
     static let directory = SampleScreens.repository.appendingPathComponent("examples/ios/paint")
 
     /// 画面の記録。[pixels] は窓の絵（倍率 [scale]。nil なら塗りの色を絵から読まない）。
     @MainActor
-    static func lines(_ recorder: JsonUILayoutRecorder, pixels: ScreenshotFile.Pixels?, scale: CGFloat, hidden: [CGRect] = []) -> [String] {
+    static func lines(_ recorder: SduiLayoutRecorder, pixels: ScreenshotFile.Pixels?, scale: CGFloat, hidden: [CGRect] = []) -> [String] {
         let frames = recorder.frames
         let lazy = frames.filter { lazyTypes.contains($0.type) }.map { Placed(location: $0.location, itemKeys: $0.itemKeys, bounds: $0.bounds) }
         return frames
@@ -55,7 +55,7 @@ enum PaintRecord {
     }
 
     /// ノード 1 つの行。
-    static func node(_ frame: JsonUILayoutRecorder.Frame) -> String {
+    static func node(_ frame: SduiLayoutRecorder.Frame) -> String {
         var line = frame.location
         if !frame.itemKeys.isEmpty { line += "[" + frame.itemKeys.joined(separator: ",") + "]" }
         line += " " + frame.type
@@ -72,7 +72,7 @@ enum PaintRecord {
     /// OS のバー（[hidden]、pt）の上の画素は読まない（ガラスのバーは run ごとに 2 通りに描き、下のノードの色でもない）。文字は
     /// バーにかかれば読まない。
     static func drawn(
-        _ frame: JsonUILayoutRecorder.Frame, _ frames: [JsonUILayoutRecorder.Frame], _ pixels: ScreenshotFile.Pixels, scale: CGFloat,
+        _ frame: SduiLayoutRecorder.Frame, _ frames: [SduiLayoutRecorder.Frame], _ pixels: ScreenshotFile.Pixels, scale: CGFloat,
         hidden: [CGRect] = []
     ) -> String {
         if frame.type == "text" {
@@ -117,7 +117,7 @@ enum PaintRecord {
 
     /// 文字のノードの、描いた文字の色（`ink=`。枠の中でいちばん多い色＝地から、いちばん離れた画素の色）。SwiftUI は描いた文字の
     /// 見た目を外から読めないので、絵から読む（Android は Text に渡った色を `text` の行に書く）。塗りも書いていれば塗りの色も書く。
-    private static func ink(_ frame: JsonUILayoutRecorder.Frame, _ pixels: ScreenshotFile.Pixels, scale: CGFloat) -> String {
+    private static func ink(_ frame: SduiLayoutRecorder.Frame, _ pixels: ScreenshotFile.Pixels, scale: CGFloat) -> String {
         guard let text = frame.text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return "" }
         let b = frame.bounds
         let left = Int((b.minX * scale).rounded())
@@ -160,7 +160,7 @@ enum PaintRecord {
     private static func rgb(_ value: UInt32) -> String { String(format: "#%06X", value & 0xFFFFFF) }
 
     /// スタイルのうち書いたもの（Android の `PaintRecord.style` と同じ書き方）。
-    static func style(_ style: JsonUIStyle) -> String {
+    static func style(_ style: SduiStyle) -> String {
         var parts: [String] = []
         if let p = style.padding { parts.append("pad=\(num(p.top)),\(num(p.end)),\(num(p.bottom)),\(num(p.start))") }
         if let w = style.width { parts.append("w=\(size(w))") }
@@ -183,7 +183,7 @@ enum PaintRecord {
     }
 
     /// 文字の見た目のうち書いたもの（Android の `PaintRecord.textStyle` と同じ書き方）。
-    static func textStyle(_ style: JsonUITextStyle) -> String {
+    static func textStyle(_ style: SduiTextStyle) -> String {
         var parts: [String] = []
         if let v = style.fontSize { parts.append("font=\(num(v))") }
         if let v = style.fontWeight { parts.append("weight=\(v)") }
@@ -278,14 +278,14 @@ enum PaintRecord {
 
     private static func round(_ value: CGFloat) -> Int { value.isFinite && abs(value) < 1e9 ? Int(value.rounded()) : 0 }
 
-    private static func size(_ size: JsonUISize) -> String {
+    private static func size(_ size: SduiSize) -> String {
         switch size {
         case let .fixed(value): num(value)
         case .fill: "fill"
         }
     }
 
-    private static func gradient(_ gradient: JsonUIGradient) -> String {
+    private static func gradient(_ gradient: SduiGradient) -> String {
         (gradient.radial != nil ? "radial(" : "linear(") + gradient.stops.map { hex($0.color) }.joined(separator: ">") + ")"
     }
 
@@ -299,7 +299,7 @@ enum PaintRecord {
         return text
     }
 
-    static func hex(_ color: JsonUIColor) -> String {
+    static func hex(_ color: SduiColor) -> String {
         String(format: "#%02X%02X%02X", color.red, color.green, color.blue) + (color.alpha == 255 ? "" : String(format: "%02X", color.alpha))
     }
 }

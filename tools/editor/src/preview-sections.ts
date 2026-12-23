@@ -1,4 +1,4 @@
-// 見本の描画で、縦の list の項目を `section` の値でかたまりに分ける（仕様 14.1 節の「見出しで区切る」。コアの JsonUIListSection.sections と同じ考え）。
+// 見本の描画で、縦の list の項目を `section` の値でかたまりに分ける（仕様 14.1 節の「見出しで区切る」。コアの SduiListSection.sections と同じ考え）。
 // React に触れない。
 import { canonicalJson } from "./canonical-json.ts";
 import { valueAt } from "./array-functions.ts";

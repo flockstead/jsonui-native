@@ -9,7 +9,7 @@ import type { Json, JsonObject } from "../src/json.ts";
 import { createValidator } from "../src/validate.ts";
 
 const repo = join(import.meta.dirname, "..", "..", "..");
-const validate = createValidator(JSON.parse(readFileSync(join(repo, "schema", "jsonui.schema.json"), "utf8")) as Json);
+const validate = createValidator(JSON.parse(readFileSync(join(repo, "schema", "sdui.schema.json"), "utf8")) as Json);
 const snapshot = JSON.parse(readFileSync(join(import.meta.dirname, "html", "select.snapshot.json"), "utf8")) as SnapshotBox;
 
 const pickers = (node: unknown, out: JsonObject[] = []): JsonObject[] => {

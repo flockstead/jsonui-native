@@ -9,7 +9,7 @@ import { createTestDatabase } from "./sqlite-d1.ts";
 
 const NOW = Date.UTC(2026, 11, 6, 6, 0, 0);
 const seconds = NOW / 1000;
-const config = { audience: "jsonui-hosting-export", repository: "flockstead/JsonUI", repositoryId: "42", workflow: ".github/workflows/deploy-hosting.yml" };
+const config = { audience: "jsonui-hosting-export", repository: "Example-Org/Screens", repositoryId: "42", workflow: ".github/workflows/deploy-hosting.yml" };
 
 async function makeKey(kid: string) {
   const pair = (await crypto.subtle.generateKey(
@@ -29,13 +29,13 @@ async function sign(privateKey: CryptoKey, payload: object, header: object = { a
 const good = {
   iss: GITHUB_OIDC_ISSUER,
   aud: "jsonui-hosting-export",
-  repository: "flockstead/JsonUI",
+  repository: "Example-Org/Screens",
   repository_id: "42",
   ref: "refs/heads/main",
-  workflow_ref: "flockstead/JsonUI/.github/workflows/deploy-hosting.yml@refs/heads/main",
-  job_workflow_ref: "flockstead/JsonUI/.github/workflows/deploy-hosting.yml@refs/heads/main",
+  workflow_ref: "Example-Org/Screens/.github/workflows/deploy-hosting.yml@refs/heads/main",
+  job_workflow_ref: "Example-Org/Screens/.github/workflows/deploy-hosting.yml@refs/heads/main",
   event_name: "schedule",
-  actor: "ryusei1026",
+  actor: "example-user",
   exp: seconds + 300,
   nbf: seconds - 5,
 };
@@ -43,8 +43,8 @@ const good = {
 test("main の deploy-hosting.yml の定期実行・手動実行のトークンは通す。リポジトリ名の大文字小文字は区別しない", async () => {
   const key = await makeKey("k1");
   const verify = createGithubOidcVerifier(config, async () => [key.jwk], () => NOW);
-  assert.deepEqual(await verify(await sign(key.pair.privateKey, good)), { ok: true, actor: "ryusei1026" });
-  const lower = { ...good, repository: "flockstead/jsonui", event_name: "workflow_dispatch", workflow_ref: good.workflow_ref.toLowerCase() };
+  assert.deepEqual(await verify(await sign(key.pair.privateKey, good)), { ok: true, actor: "example-user" });
+  const lower = { ...good, repository: "example-org/screens", event_name: "workflow_dispatch", workflow_ref: good.workflow_ref.toLowerCase() };
   assert.equal((await verify(await sign(key.pair.privateKey, lower))).ok, true);
 });
 
@@ -52,7 +52,7 @@ test("別のリポジトリ・ブランチ・workflow・きっかけ・宛先・
   const key = await makeKey("k1");
   const verify = createGithubOidcVerifier(config, async () => [key.jwk], () => NOW);
   const cases: Array<[object, string]> = [
-    [{ repository: "someone/JsonUI" }, "別のリポジトリのトークン"],
+    [{ repository: "someone/Screens" }, "別のリポジトリのトークン"],
     [{ repository: undefined }, "別のリポジトリのトークン"],
     // 名前は合っていても、消された名前を取り直した別のリポジトリ（ID が違う）は断る。
     [{ repository_id: "43" }, "別のリポジトリのトークン"],
@@ -60,8 +60,8 @@ test("別のリポジトリ・ブランチ・workflow・きっかけ・宛先・
     [{ repository_id: undefined }, "別のリポジトリのトークン"],
     [{ ref: "refs/heads/feature" }, "main でないトークン"],
     [{ ref: "refs/pull/1/merge" }, "main でないトークン"],
-    [{ workflow_ref: "flockstead/JsonUI/.github/workflows/ci.yml@refs/heads/main" }, "別の workflow のトークン"],
-    [{ workflow_ref: "flockstead/JsonUI/.github/workflows/deploy-hosting.yml@refs/heads/other" }, "別の workflow のトークン"],
+    [{ workflow_ref: "Example-Org/Screens/.github/workflows/ci.yml@refs/heads/main" }, "別の workflow のトークン"],
+    [{ workflow_ref: "Example-Org/Screens/.github/workflows/deploy-hosting.yml@refs/heads/other" }, "別の workflow のトークン"],
     [{ job_workflow_ref: "evil/repo/.github/workflows/x.yml@refs/heads/main" }, "別の workflow のトークン"],
     [{ job_workflow_ref: undefined }, "別の workflow のトークン"],
     [{ event_name: "pull_request" }, "受けないきっかけのトークン"],

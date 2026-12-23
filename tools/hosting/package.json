@@ -1,7 +1,7 @@
 {
   "name": "jsonui-hosting",
   "private": true,
-  "description": "JsonUI の画面ドキュメントを保存・公開・配信する Cloudflare Worker",
+  "description": "sdui-json-native の画面ドキュメントを保存・公開・配信する Cloudflare Worker",
   "type": "module",
   "engines": {
     "node": ">=22.18"

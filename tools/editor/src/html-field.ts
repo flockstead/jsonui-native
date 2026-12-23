@@ -1,7 +1,7 @@
 // HTML 取り込み：入力欄（input・textarea）の見た目。両 OS の textField は枠も地も無い素の欄なので、ページが描いた地の色・枠線・余白・
 // 文字の色と大きさを写す（html-import.ts の field から呼ぶ）。React にも DOM にも触れない。
 
-import type { FigmaNode } from "../../figma-plugin/src/figma-tree.ts";
+import type { FigmaNode } from "./layout-tree.ts";
 import { fontFamilyOf } from "./html-fonts.ts";
 import type { HtmlImportWarning, SnapshotBox, SnapshotStyle } from "./html-import.ts";
 import { background, border, colorHex, paints, parseColor, px } from "./html-style.ts";

@@ -2,14 +2,14 @@
 
 スクロールで「今いる区切り」（`scrollSpy`。どの節が線にかかっているか、節へ動かしている間の行き先の持ち方）と、
 端に届いたときの呼び出し（`onEndReached`。範囲・取りこぼし・繰り返さない決まり）を Lean 4 の関数として書き直したもの。
-Swift・Kotlin の `JsonUIScrollSpy`・`JsonUIEndReachedGate` と同じ名前・同じ判定。長さは 1/4 pt、時刻は 1/4 秒の整数で数える。
+Swift・Kotlin の `SduiScrollSpy`・`SduiEndReachedGate` と同じ名前・同じ判定。長さは 1/4 pt、時刻は 1/4 秒の整数で数える。
 Lean の標準ライブラリだけで動く（版は `lean-toolchain`）。
 
 | ファイル | 中身 |
 | --- | --- |
-| `JsonUIScrollModel/Spy.lean` | 今いる区切りの模型（線の位置、遅延描画で描かれていない節、行き先の持ち方） |
-| `JsonUIScrollModel/EndReached.lean` | 端の呼び出しの模型（範囲、描かれた・消えた・止まった） |
-| `JsonUIScrollModel/Proofs.lean` | 証明 |
+| `SduiScrollModel/Spy.lean` | 今いる区切りの模型（線の位置、遅延描画で描かれていない節、行き先の持ち方） |
+| `SduiScrollModel/EndReached.lean` | 端の呼び出しの模型（範囲、描かれた・消えた・止まった） |
+| `SduiScrollModel/Proofs.lean` | 証明 |
 | `Main.lean` | 差分テストの表を作る実行ファイル（`spy`・`end`） |
 | `difftest/` | `run.sh <件数> <種> <節の表> <端の表>` で表を作り直す。`table.py` は整形 |
 

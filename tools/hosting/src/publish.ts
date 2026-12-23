@@ -1,10 +1,10 @@
 // リポジトリの見本（tools/editor/samples）を、そのまま配信に公開する手順。main に入ったときに Workers Builds の
-// デプロイ（scripts/deploy.mjs → scripts/publish-samples.ts）から動く。エディタの管理 API と同じ検査（document.ts）と
+// デプロイ（scripts/deploy.mjs → scripts/publish-samples.ts）から動く。管理 API と同じ検査（document.ts）と
 // 同じ札の張り替え（store.ts）を使い、D1 への道だけが違う（Worker の中の D1 ではなく、Cloudflare の API）。
 //
 // 何をするかは planEntry が決める（純粋な関数）。中身のハッシュで比べるので、公開中と同じものは何もしない。
-// リポジトリのファイルがある名前は、リポジトリが正（エディタで直した下書きより優先する）。ただし、上書きするのは
-// リポジトリの中身が公開中から変わったときだけで、変わっていなければエディタの下書きには触らない。上書きした下書きの
+// リポジトリのファイルがある名前は、リポジトリが正（管理 API で直した下書きより優先する）。ただし、上書きするのは
+// リポジトリの中身が公開中から変わったときだけで、変わっていなければ管理 API の下書きには触らない。上書きした下書きの
 // 中身は消えない（blobs に残り、履歴に「下書き」として残る）。
 
 import { checkApp, checkComponentLibrary, checkDocument, checkScreenTests, checkTheme, type CheckedDocument } from "./document.ts";
@@ -24,11 +24,11 @@ export interface SampleEntry {
 /**
  * 1 つの見本をどうするか。
  * - `unchanged`: 公開中も下書きもリポジトリと同じ
- * - `keepDraft`: 公開中はリポジトリと同じで、エディタの下書きだけが違う（リポジトリは変わっていないので触らない）
+ * - `keepDraft`: 公開中はリポジトリと同じで、管理 API の下書きだけが違う（リポジトリは変わっていないので触らない）
  * - `publishDraft`: 下書きがすでにリポジトリと同じなので、公開だけする
  * - `create`: 配信にまだ無い
  * - `update`: 公開中から変わった（下書きは公開中と同じか無い）
- * - `overwriteDraft`: 公開中から変わり、エディタの公開していない下書きもある。リポジトリで上書きする
+ * - `overwriteDraft`: 公開中から変わり、管理 API の公開していない下書きもある。リポジトリで上書きする
  */
 export type Plan = "unchanged" | "keepDraft" | "publishDraft" | "create" | "update" | "overwriteDraft";
 
@@ -48,7 +48,7 @@ export interface EntryReport {
   /** `invalid`（検査で断った）・`conflict`（途中で別の保存が入った）・`failed`（D1 の失敗）は失敗として数える。 */
   result: Plan | "invalid" | "conflict" | "failed";
   hash?: string;
-  /** 上書きした・残したエディタの下書きのハッシュ。 */
+  /** 上書きした・残した管理 API の下書きのハッシュ。 */
   draftHash?: string;
   message?: string;
 }
@@ -225,8 +225,8 @@ export async function publishSamples(
         continue;
       }
       if (plan !== "publishDraft") {
-        // 読んだ下書きのときだけ張り替える（読んでから今までにエディタで保存されていたら conflict にして触らない）。
-        // まだ無ければ作るだけ（その間にエディタで作られていたら conflict）。
+        // 読んだ下書きのときだけ張り替える（読んでから今までに管理 API で保存されていたら conflict にして触らない）。
+        // まだ無ければ作るだけ（その間に管理 API で作られていたら conflict）。
         const saved =
           current === null
             ? await store.createDraft(key, checked, options.actor, options.now())
@@ -234,13 +234,13 @@ export async function publishSamples(
               ? await store.saveDraft(key, checked, options.actor, options.now())
               : await store.saveDraft(key, checked, options.actor, options.now(), current.draftHash);
         if (saved !== "ok") {
-          reports.push({ ...report, result: "conflict", message: "読んだ後にエディタで保存された" });
+          reports.push({ ...report, result: "conflict", message: "読んだ後に管理 API で保存された" });
           continue;
         }
       }
       const published = await store.publish(key, checked.hash, options.actor, options.now());
       if (published !== "ok") {
-        reports.push({ ...report, result: "conflict", message: "公開の直前にエディタで保存された" });
+        reports.push({ ...report, result: "conflict", message: "公開の直前に管理 API で保存された" });
         continue;
       }
       // D1 への道が違うので、札が本当に張り替わったかを読み直して確かめる。
@@ -259,13 +259,13 @@ export async function publishSamples(
 
 const LABELS: Record<EntryReport["result"], string> = {
   unchanged: "同じ",
-  keepDraft: "同じ（エディタの下書きはそのまま）",
+  keepDraft: "同じ（管理 API の下書きはそのまま）",
   publishDraft: "公開した（下書きが同じだった）",
   create: "新しく公開した",
   update: "公開した",
-  overwriteDraft: "公開した（エディタの下書きを上書き）",
+  overwriteDraft: "公開した（管理 API の下書きを上書き）",
   invalid: "検査で断った",
-  conflict: "飛ばした（エディタで保存中）",
+  conflict: "飛ばした（ほかの人が保存中）",
   failed: "失敗",
 };
 

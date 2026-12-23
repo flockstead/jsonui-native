@@ -1,5 +1,5 @@
 {
-  "description": "data・request アクションの request を、アプリのリクエストの型（Swift の JsonUIAppRequest の enum・Kotlin の JsonUIAppRequest の sealed）で取得した結果（JsonUIAppRequests.fetch）。request は {\"endpoint\": 名前, \"params\": {…}} の形で、名前と params の読み方は app-types/actions.json と同じ（params が無ければ空のオブジェクト）。両方のテストが同じ型を宣言し、同じ応答を返す: product(id: String) → Item(id, name: \"珈琲\", price: 480（32 ビット）, tags: [\"hot\", \"🍵\"], note: String?（nil）, rating: 4.5, inStock: true)・reviews(id: String, cursor: String?) → Page(items: [Review(stars: 5, text: id, helpful: 0（既定値）)], next: cursor)・featured（値なし）→ [\"が\", \"❤️\"]・count(limit: 32 ビットの整数) → limit（-1 なら NaN を返す）・raw（値なし）→ JsonUI の値 {\"a\": null, \"b\": [1, {\"c\": \"が\"}]} をそのまま・ごはん（値なし。名前は日本語）→ [\"🍚\"]・spellings（値なし）→ 正規等価な 2 つの綴りのキーを、NFC の「が」（U+304C）→ 1、NFD の「か + U+3099」→ 2 の順に書いた辞書（JsonUI の値は正規等価なキーを 2 つ持たないので、パースと同じく最初の綴りのキーで後の値になる。仕様 8 節）。Item には counts: 文字列キーの辞書 {\"hot\": 1, \"珈琲\": 2} もある。expect は response（応答を JSON にした値。nil の Optional はキーを書かない。既定値は書く）・next（型に無い。next の Fetcher に渡す）・mismatch（名前はあるが params の形が合わない。fetch を呼ばずに \"<名前>: params do not match: …\" の失敗）・error（その文言の失敗）。名前は大文字小文字・全角・正規化（NFC と NFD）を区別して比べる。購読（values）は、next の行だけ next の購読に渡し、ほかの行は使わない（nil）。",
+  "description": "data・request アクションの request を、アプリのリクエストの型（Swift の SduiAppRequest の enum・Kotlin の SduiAppRequest の sealed）で取得した結果（SduiAppRequests.fetch）。request は {\"endpoint\": 名前, \"params\": {…}} の形で、名前と params の読み方は app-types/actions.json と同じ（params が無ければ空のオブジェクト）。両方のテストが同じ型を宣言し、同じ応答を返す: product(id: String) → Item(id, name: \"珈琲\", price: 480（32 ビット）, tags: [\"hot\", \"🍵\"], note: String?（nil）, rating: 4.5, inStock: true)・reviews(id: String, cursor: String?) → Page(items: [Review(stars: 5, text: id, helpful: 0（既定値）)], next: cursor)・featured（値なし）→ [\"が\", \"❤️\"]・count(limit: 32 ビットの整数) → limit（-1 なら NaN を返す）・raw（値なし）→ sdui-json-native の値 {\"a\": null, \"b\": [1, {\"c\": \"が\"}]} をそのまま・ごはん（値なし。名前は日本語）→ [\"🍚\"]・spellings（値なし）→ 正規等価な 2 つの綴りのキーを、NFC の「が」（U+304C）→ 1、NFD の「か + U+3099」→ 2 の順に書いた辞書（sdui-json-native の値は正規等価なキーを 2 つ持たないので、パースと同じく最初の綴りのキーで後の値になる。仕様 8 節）。Item には counts: 文字列キーの辞書 {\"hot\": 1, \"珈琲\": 2} もある。expect は response（応答を JSON にした値。nil の Optional はキーを書かない。既定値は書く）・next（型に無い。next の Fetcher に渡す）・mismatch（名前はあるが params の形が合わない。fetch を呼ばずに \"<名前>: params do not match: …\" の失敗）・error（その文言の失敗）。名前は大文字小文字・全角・正規化（NFC と NFD）を区別して比べる。購読（values）は、next の行だけ next の購読に渡し、ほかの行は使わない（nil）。",
   "cases": [
     {
       "name": "product reads id and returns the item (note is nil, so no key)",
@@ -348,7 +348,7 @@
       }
     },
     {
-      "name": "a JsonUI value is returned as it is (null inside is kept)",
+      "name": "a sdui-json-native value is returned as it is (null inside is kept)",
       "request": {
         "endpoint": "raw"
       },

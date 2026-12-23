@@ -1,5 +1,5 @@
 {
-  "description": "zoomable の image の拡大（仕様 13 節。JsonUIImageZoom）。size は枠の幅・高さ（pt / dp）。from の倍率・ずらしを size で収めて作り、op（make はそのまま・pinch は factor 倍・pan は dx・dy ずらす・doubleTap は x・y（左上から）で押す・settle はピンチを終えたとき）の後の値を expect と比べる（小数 9 桁）。倍率は 1〜4、ずらしは どちらの向きも 枠の長さ × (倍率 − 1) ÷ 2 まで。ダブルタップは元の大きさなら 2.5 倍にして押した所を残し、拡大していれば元に戻す。ピンチを終えたとき、倍率が 1.05 より小さければ元の大きさに戻す",
+  "description": "zoomable の image の拡大（仕様 13 節。SduiImageZoom）。size は枠の幅・高さ（pt / dp）。from の倍率・ずらしを size で収めて作り、op（make はそのまま・pinch は factor 倍・pan は dx・dy ずらす・doubleTap は x・y（左上から）で押す・settle はピンチを終えたとき）の後の値を expect と比べる（小数 9 桁）。倍率は 1〜4、ずらしは どちらの向きも 枠の長さ × (倍率 − 1) ÷ 2 まで。ダブルタップは元の大きさなら 2.5 倍にして押した所を残し、拡大していれば元に戻す。ピンチを終えたとき、倍率が 1.05 より小さければ元の大きさに戻す",
   "cases": [
     {
       "name": "make: 上限より大きい倍率は 4 に収める",

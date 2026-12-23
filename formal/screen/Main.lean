@@ -1,14 +1,14 @@
 /-
   差分テストの表を作る実行ファイル。
   使い方:
-    jsonui-screen-model load <件数> <乱数の種>   … screen/load.json と同じ形の cases
+    sdui-screen-model load <件数> <乱数の種>   … screen/load.json と同じ形の cases
   ドキュメントは番号 n を {"version": 1, "body": {"type": "text", "props": {"text": "画面 n"}}} に、
   失敗は番号 e を文言（日本語・絵文字を含む）と data に写して書く。
 -/
 import Lean.Data.Json
-import JsonUIScreenModel
+import SduiScreenModel
 
-open Lean JsonUIScreenModel
+open Lean SduiScreenModel
 
 instance : Inhabited Event := ⟨.start⟩
 
@@ -141,4 +141,4 @@ def main (args : List String) : IO Unit := do
       return out
     let (cases, _) := gen.run (seed.toNat!.toUInt64 * 2654435761 + 1)
     IO.println (Json.arr cases).compress
-  | _ => IO.eprintln "usage: jsonui-screen-model load <count> <seed>"
+  | _ => IO.eprintln "usage: sdui-screen-model load <count> <seed>"

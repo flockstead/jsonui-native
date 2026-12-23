@@ -6,9 +6,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 count=$1 seed=$2 out=$3
 work=$(mktemp -d)
-.lake/build/bin/jsonui-markdown-model "$count" "$seed" > "$work/out.jsonl"
+.lake/build/bin/sdui-markdown-model "$count" "$seed" > "$work/out.jsonl"
 python3 difftest/table.py "$work/out.jsonl" > "$out"
 if [ $# -ge 5 ]; then
-  .lake/build/bin/jsonui-markdown-model inline "$4" "$seed" > "$work/inline.jsonl"
+  .lake/build/bin/sdui-markdown-model inline "$4" "$seed" > "$work/inline.jsonl"
   python3 difftest/inline.py "$work/inline.jsonl" "$5"
 fi

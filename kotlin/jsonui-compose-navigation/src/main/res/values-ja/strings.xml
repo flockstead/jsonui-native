@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="jsonui_navigation_back">戻る</string>
-    <string name="jsonui_navigation_close">閉じる</string>
-    <string name="jsonui_search_clear">検索の文字を消す</string>
-    <string name="jsonui_search_cancel">検索をやめる</string>
-</resources>

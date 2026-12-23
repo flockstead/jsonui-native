@@ -1,11 +1,11 @@
-import JsonUI
+import SduiNative
 import SwiftUI
 import UIKit
 import XCTest
 
 /// 縦の `scroll` の中の縦の `list`（自分ではスクロールしない）に `section` と `sectionHeader` を書いたときも、かたまりごとに
 /// 見出しを行の前に描く（貼り付けない。仕様 14.1 節）。前は見出しを描かずに行だけを並べていた（Compose は描く）。
-/// Compose の同じ確かめは `JsonUISectionInScrollTest`。
+/// Compose の同じ確かめは `SduiSectionInScrollTest`。
 @MainActor
 final class PlainSectionTests: XCTestCase {
     override func setUp() async throws {
@@ -41,12 +41,12 @@ final class PlainSectionTests: XCTestCase {
 
     /// [json] を新しい窓に描き、[ready] が真になるまで（5 秒まで）待ってから [read] で読む。
     private func render<T>(_ json: String, until ready: (UIWindow) -> Bool, read: (UIWindow) throws -> T) throws -> T {
-        let document = try JsonUIDocument.parse(Data(json.utf8))
+        let document = try SduiDocument.parse(Data(json.utf8))
         guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else {
             throw XCTSkip("窓の場面が無い（テストはアプリの中で回す）")
         }
         let window = UIWindow(windowScene: scene)
-        window.rootViewController = UIHostingController(rootView: JsonUIView(document: document))
+        window.rootViewController = UIHostingController(rootView: SduiView(document: document))
         window.makeKeyAndVisible()
         defer {
             window.isHidden = true

@@ -90,3 +90,24 @@ test("包んでも、貼り付き・払うボタンなど親が読むものは�
   assert.deepEqual(wrapped.swipeActions, []);
   assert.deepEqual(wrapped.children, [{ type: "text", props: { text: "見出し" }, onTap: [] }]);
 });
+
+test("画面を選んで足すときは、縦の scroll の中の column に入れる。余白・地のある column は画面の一部なので入れない", () => {
+  const screen = (props: JsonObject, axis?: string): Json => ({ type: "scroll", props: axis === undefined ? {} : { axis }, children: [{ type: "column", props, children: [{ type: "text", props: { text: "見出し" } }] }] });
+  assert.deepEqual(addTarget(screen({ spacing: 12, padding: { bottom: 24 } }), []), { parent: [{ slot: "children", index: 0 }], slot: "children", index: 1 });
+  const parts: JsonObject[] = [{ padding: 16 }, { background: "#FFFFFF" }, { height: 200 }];
+  for (const props of parts) assert.deepEqual(addTarget(screen(props), []), { parent: [], slot: "children", index: 1 });
+  assert.deepEqual(addTarget(screen({}, "horizontal"), []), { parent: [], slot: "children", index: 1 });
+});
+
+test("下に動かない帯のある画面では、画面を選んで足すとスクロールの中の最後に入る", () => {
+  const text = (value: string): JsonObject => ({ type: "text", props: { text: value } });
+  const scroll = (props: JsonObject): JsonObject => ({ type: "scroll", props, children: [{ type: "column", children: [text("a"), text("b")] }] });
+  const root = (...scrolls: JsonObject[]): JsonObject => ({ type: "column", children: [...scrolls, { type: "row", children: [text("帯")] }] });
+  const bottom = (count: number) => ({ parent: [], slot: "children", index: count });
+  assert.deepEqual(addTarget(root(scroll({ height: "fill" })), []), { parent: [{ slot: "children", index: 0 }, { slot: "children", index: 0 }], slot: "children", index: 2 });
+  assert.deepEqual(addTarget(root(scroll({})), []), bottom(2));
+  assert.deepEqual(addTarget(root(scroll({ height: "fill", axis: "horizontal" })), []), bottom(2));
+  assert.deepEqual(addTarget(root(scroll({ height: "fill" }), scroll({ height: "fill" })), []), bottom(3));
+  assert.deepEqual(addTarget(root({ ...scroll({ height: "fill" }), visible: "${state.q == ''}" }), []), bottom(2));
+  assert.deepEqual(addTarget(root(), []), bottom(1));
+});

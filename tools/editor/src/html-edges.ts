@@ -1,8 +1,8 @@
 // 上・下の辺だけの枠線（border-bottom の区切り線など）を、枠の上下に置いた divider に写す。純粋な関数（DOM に触らない）。
-// JsonUI の枠線（border）は四辺そろいなので、片側だけの線は描けない。一覧の行の区切り・見出しの下線は Web でいちばんよく使う
+// sdui-json-native の枠線（border）は四辺そろいなので、片側だけの線は描けない。一覧の行の区切り・見出しの下線は Web でいちばんよく使う
 // 書き方で、飛ばすと行の境目が消える。上下の辺は、枠を縦に積む包みに入れて、その上・下に横いっぱいの divider を置けば同じ形になる。
 // 左右の辺（縦の線）は divider で書けないので、今までどおり飛ばして知らせる。
-import type { FigmaNode, FigmaPaint } from "../../figma-plugin/src/figma-tree.ts";
+import type { FigmaNode, FigmaPaint } from "./layout-tree.ts";
 import type { SnapshotBox, SnapshotStyle } from "./html-snapshot-types.ts";
 import { border, px } from "./html-style.ts";
 

@@ -1,6 +1,6 @@
-"""模型（jsonui-layout-model linear）の出力を schema/samples/layout/linear-model-random.json の形に整える。
+"""模型（sdui-layout-model linear）の出力を schema/samples/layout/linear-model-random.json の形に整える。
 
-使い方: .lake/build/bin/jsonui-layout-model linear <件数> <乱数の種> | python3 difftest/linear.py > ../../schema/samples/layout/linear-model-random.json
+使い方: .lake/build/bin/sdui-layout-model linear <件数> <乱数の種> | python3 difftest/linear.py > ../../schema/samples/layout/linear-model-random.json
 形は frames.json と同じ（両方のレイアウトのテストが frames.json と一緒に読む）。
 """
 import json

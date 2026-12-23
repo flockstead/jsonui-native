@@ -138,8 +138,8 @@ export function entryLabel(entry: { kind: ReleaseKind; name: string | null }): s
     return `${localeBaseLabel(name.slice(0, at))}の${localeLabel(name.slice(at + 1))}の版`;
   }
   if (entry.kind === "namedTheme") return `テーマ「${entry.name ?? ""}」`;
-  if (entry.kind === "components") return `部品の束「${entry.name ?? ""}」`;
-  return entry.kind === "app" ? `アプリ「${entry.name ?? ""}」` : `画面「${entry.name ?? ""}」`;
+  if (entry.kind === "components") return `店の共通のコンポーネント「${entry.name ?? ""}」`;
+  return entry.kind === "app" ? `アプリ全体の設定「${entry.name ?? ""}」` : `画面「${entry.name ?? ""}」`;
 }
 
 /** 札を見分ける鍵（同じ名前の画面とアプリは別の札）。 */
@@ -163,4 +163,9 @@ export function canRollback(release: HostingRelease): boolean {
 export function conflictText(conflicts: ReadonlyArray<{ kind: ReleaseKind; name: string | null }> | undefined): string | null {
   if (conflicts === undefined || conflicts.length === 0) return null;
   return `合わなかった札: ${conflicts.map(entryLabel).join("、")}`;
+}
+
+/** 公開した日時（秒は出さない）。店の時間帯があればその時間で出す。 */
+export function whenText(at: string, timeZone?: string): string {
+  return new Date(at).toLocaleString(undefined, { year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", ...(timeZone === undefined ? {} : { timeZone }) });
 }

@@ -1,5 +1,5 @@
 {
-  "description": "動画の枠と窓（同じ座標。pt / dp）から見え方の出来事を作る表（JsonUIVideoPlayback.visible）。expect の fraction は 1e-9 まで比べる。数でない値は \"NaN\" / \"Infinity\" / \"-Infinity\" と書く。",
+  "description": "動画の枠と窓（同じ座標。pt / dp）から見え方の出来事を作る表（SduiVideoPlayback.visible）。expect の fraction は 1e-9 まで比べる。数でない値は \"NaN\" / \"Infinity\" / \"-Infinity\" と書く。",
   "cases": [
     { "name": "窓に全部入る", "frame": [0, 100, 300, 200], "window": [0, 0, 400, 800], "rightToLeft": false, "expect": { "fraction": 1, "top": 100, "leading": 0 } },
     { "name": "下に半分はみ出す（ちょうど 0.5）", "frame": [50, 700, 300, 200], "window": [0, 0, 400, 800], "rightToLeft": false, "expect": { "fraction": 0.5, "top": 700, "leading": 50 } },

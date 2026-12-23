@@ -12,13 +12,13 @@ import XCTest
 ///   中身をぼかして映し、同じ画面でも run ごとに 2 通りの色（1 チャンネルあたり数〜10 ほどの差）で描かれる（#286。浮いたタブのバーの
 ///   上で 1754 画素・4134 画素がそろって違った）。バーの場所は窓の中の `UITabBar`・`UINavigationBar` から取る（``barFrames(_:)``）。
 ///   iOS 26 の全画面でないシートのガラスの地も同じに扱う（``glassSheetFrames(_:)``）。
-/// - 撮り直すのは、環境変数 `JSONUI_RECORD_SCREENSHOTS=1` のとき（`xcodebuild test` には
-///   `TEST_RUNNER_JSONUI_RECORD_SCREENSHOTS=1` で渡す）。撮り直すときも先に比べ、許す差の中なら期待画像を書き換えない
+/// - 撮り直すのは、環境変数 `SDUI_RECORD_SCREENSHOTS=1` のとき（`xcodebuild test` には
+///   `TEST_RUNNER_SDUI_RECORD_SCREENSHOTS=1` で渡す）。撮り直すときも先に比べ、許す差の中なら期待画像を書き換えない
 ///   （ゆらぎだけで画像のファイルが変わり、関係の無い画像が差分に出ないように）。書き換えないときは更新日時だけを今にする
 ///   （`scripts/ci-ios-screenshots.sh --record` が、今回の run で触らなかった古い画像を消す目印にする）。
 ///   違ったときは、比べるときと同じく窓から作り直して撮り直し、それでも違うときだけ書き換える（#299）。書き換えた理由は
 ///   `rewritten.txt` に残す（台本が CI のログに出す）。
-/// - 違ったときは、今の画像を `JSONUI_SCREENSHOT_FAILURES`（無ければ一時フォルダ）の下に同じ名前で置く（CI が上げる）。
+/// - 違ったときは、今の画像を `SDUI_SCREENSHOT_FAILURES`（無ければ一時フォルダ）の下に同じ名前で置く（CI が上げる）。
 /// - OS のガラスのタブのバーは、選んだタブの下の光（丸い板）を、run ごとに 2 通りのどちらかで描く（バイトまで同じ 2 枚の間で
 ///   入れ替わる。同じ run の中では作り直しても同じ方。#299）。違いが OS のバーの上だけの絵は、2 つ目の期待画像
 ///   （`<名前>.bar.png`。``barVariantSuffix``）として持ち、どちらかと同じなら通す。撮り直すときに、期待画像との違いが
@@ -27,15 +27,15 @@ import XCTest
 enum ScreenshotFile {
     static let directory = SampleScreens.repository.appendingPathComponent("examples/ios/screenshots")
 
-    static var recording: Bool { ProcessInfo.processInfo.environment["JSONUI_RECORD_SCREENSHOTS"] == "1" }
+    static var recording: Bool { ProcessInfo.processInfo.environment["SDUI_RECORD_SCREENSHOTS"] == "1" }
 
     /// 配置の段（幅 320・幅 768・いちばん大きい文字）を回すか。CI が見本・描き方の変わらない PR で `false` を渡す
     /// （`scripts/ci-changes.sh` の `ios_layout`。#1573）。渡されなければ回す（手元・main への push）。
-    static var layoutPasses: Bool { ProcessInfo.processInfo.environment["JSONUI_LAYOUT_PASSES"] != "false" }
+    static var layoutPasses: Bool { ProcessInfo.processInfo.environment["SDUI_LAYOUT_PASSES"] != "false" }
 
     static var failures: URL {
-        ProcessInfo.processInfo.environment["JSONUI_SCREENSHOT_FAILURES"].map { URL(fileURLWithPath: $0) }
-            ?? FileManager.default.temporaryDirectory.appendingPathComponent("jsonui-screenshot-failures")
+        ProcessInfo.processInfo.environment["SDUI_SCREENSHOT_FAILURES"].map { URL(fileURLWithPath: $0) }
+            ?? FileManager.default.temporaryDirectory.appendingPathComponent("sdui-screenshot-failures")
     }
 
     /// 同じとみなす、1 チャンネルあたりの色の差（0〜255 のうち）。ゆらぎの最大の 2 に少し余裕を持たせる。
@@ -201,7 +201,7 @@ enum ScreenshotFile {
         }
         // 比べるとき（CI）は、期待画像が無ければ落とす（見本に画面を足して撮り直し忘れたまま、比べずに通さない）。
         guard let reference = expectedImage(name: name) else {
-            XCTFail("\(name): 期待画像 \(expected.path) が無い（TEST_RUNNER_JSONUI_RECORD_SCREENSHOTS=1 で撮る）", file: file, line: line)
+            XCTFail("\(name): 期待画像 \(expected.path) が無い（TEST_RUNNER_SDUI_RECORD_SCREENSHOTS=1 で撮る）", file: file, line: line)
             return
         }
         let difference = pixels(image).map { differingPixels($0, reference.pixels, bars: bars) } ?? -1

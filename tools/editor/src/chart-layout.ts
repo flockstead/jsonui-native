@@ -1,7 +1,7 @@
-// グラフ（chart）のエディタの見た目が使う、端末と同じ決め方（仕様 13 節「グラフ」。端末は JsonUIChartLayout。表は
+// グラフ（chart）のエディタの見た目が使う、端末と同じ決め方（仕様 13 節「グラフ」。端末は SduiChartLayout。表は
 // schema/samples/chart/layout.json）。React に触らない。
 
-/** 縦の軸（端末の JsonUIChartLayout.axis と同じ決め方）。 */
+/** 縦の軸（端末の SduiChartLayout.axis と同じ決め方）。 */
 export function chartAxis(values: number[], includeZero: boolean, min: number | undefined, max: number | undefined): { lower: number; upper: number; ticks: number[]; digits: number } {
   const points = [...values.filter(Number.isFinite), ...(includeZero ? [0] : [])];
   let lo = min ?? (points.length > 0 ? Math.min(...points) : 0);
@@ -34,7 +34,7 @@ export function chartAxis(values: number[], includeZero: boolean, min: number | 
   return { lower: min ?? ticks[0] ?? lo, upper: max ?? ticks[ticks.length - 1] ?? hi, ticks, digits: Math.max(0, -e) };
 }
 
-/** なめらかな線の制御点（端末の JsonUIChartLayout.smooth と同じ。単調な 3 次エルミート、Steffen の方法）。 */
+/** なめらかな線の制御点（端末の SduiChartLayout.smooth と同じ。単調な 3 次エルミート、Steffen の方法）。 */
 export function chartSmooth(values: number[]): [number, number][] {
   if (values.length < 2) return [];
   const d = values.slice(1).map((v, i) => v - (values[i] ?? 0));

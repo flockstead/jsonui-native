@@ -1,5 +1,5 @@
 {
-  "description": "confetti の、流し始めてから ms ミリ秒の片（仕様 13 節。JsonUIComponent.Confetti の pieces）。width・height は紙吹雪の枠（pt / dp）。pieces は見えている片だけ（index は何番目の片か）。x・y は片の中心（枠の左上から）、width・height は片の大きさ、rotation は面の中の回転（ラジアン。時計回りが正）、squash は縦の縮み（裏返る見かけ。0.08 以上 1 以下）、color は陰と薄くなる分を掛けた色（#RRGGBBAA）。数は小数 6 桁で、色は 1 違いまで許して比べる。乱数は mulberry32（seed から）。数でない値は \"Infinity\"・\"NaN\" と書く",
+  "description": "confetti の、流し始めてから ms ミリ秒の片（仕様 13 節。SduiComponent.Confetti の pieces）。width・height は紙吹雪の枠（pt / dp）。pieces は見えている片だけ（index は何番目の片か）。x・y は片の中心（枠の左上から）、width・height は片の大きさ、rotation は面の中の回転（ラジアン。時計回りが正）、squash は縦の縮み（裏返る見かけ。0.08 以上 1 以下）、color は陰と薄くなる分を掛けた色（#RRGGBBAA）。数は小数 6 桁で、色は 1 違いまで許して比べる。乱数は mulberry32（seed から）。数でない値は \"Infinity\"・\"NaN\" と書く",
   "rows": [
     {
       "count": 6,

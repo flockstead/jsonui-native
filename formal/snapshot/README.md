@@ -1,11 +1,11 @@
 # state の保存と復元の模型（Lean 4）
 
-仕様 2.1 節（`state` の保存と復元。`JsonUIStateSnapshot`）を Lean 4 で書き直したもの。Lean の標準ライブラリだけで動く（版は `lean-toolchain`）。
+仕様 2.1 節（`state` の保存と復元。`SduiStateSnapshot`）を Lean 4 で書き直したもの。Lean の標準ライブラリだけで動く（版は `lean-toolchain`）。
 
 | ファイル | 中身 |
 | --- | --- |
-| `JsonUISnapshotModel/Snapshot.lean` | 模型。値・入れ子の深さ・正規化した JSON（キーを UTF-16 の順、空白なし、制御文字は `\u00xx`）・型まで同じ値・`encode`・`decode` |
-| `JsonUISnapshotModel/Proofs.lean` | 証明した性質（下の表） |
+| `SduiSnapshotModel/Snapshot.lean` | 模型。値・入れ子の深さ・正規化した JSON（キーを UTF-16 の順、空白なし、制御文字は `\u00xx`）・型まで同じ値・`encode`・`decode` |
+| `SduiSnapshotModel/Proofs.lean` | 証明した性質（下の表） |
 | `Main.lean` | 差分テストの表を作る実行ファイル |
 | `difftest/` | `run.sh <件数> <種> <出力>` で `schema/samples/state/snapshot-model-random.json` を作り直す。`table.py` は整形 |
 

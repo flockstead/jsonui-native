@@ -1,5 +1,5 @@
 {
-  "description": "言語タグ（BCP 47）の読み方と、URL に ?locale= を付ける規則の表（仕様 16 節）。Swift・Kotlin の JsonUILocale と、配信の Worker（tools/hosting）が読む。tag が null の行は言語タグとして読めない。",
+  "description": "言語タグ（BCP 47）の読み方と、URL に ?locale= を付ける規則の表（仕様 16 節）。Swift・Kotlin の SduiLocale と、配信の Worker（tools/hosting）が読む。tag が null の行は言語タグとして読めない。",
   "tags": [
     {
       "input": "ja",

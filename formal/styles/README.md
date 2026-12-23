@@ -1,12 +1,12 @@
 # 名前付きのスタイルを重ねる規則の模型（Lean 4）
 
 名前付きのスタイル（仕様 15.1 節）と組み込みの既定のスタイル（15.2 節）を、評価済みの `props` に重ねる規則を、
-Lean 4 の 1 つの関数 `expand` として書き直したもの。Swift の `JsonUIStyle.expand`・Kotlin の `expandStyles` と同じ順で重ねる。
+Lean 4 の 1 つの関数 `expand` として書き直したもの。Swift の `SduiStyle.expand`・Kotlin の `expandStyles` と同じ順で重ねる。
 Lean の標準ライブラリだけで動く（版は `lean-toolchain`）。
 
 | ファイル | 中身 |
 | --- | --- |
-| `JsonUIStylesModel/Styles.lean` | 模型と証明 |
+| `SduiStylesModel/Styles.lean` | 模型と証明 |
 | `Main.lean` | 差分テストの表を作る実行ファイル |
 | `difftest/` | `run.sh <件数> <種> <出力>` で `schema/samples/theme/styles-model-random.json` を作り直す。`table.py` は整形 |
 

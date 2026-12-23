@@ -1,2 +1,0 @@
-import JsonUISnapshotModel.Snapshot
-import JsonUISnapshotModel.Proofs

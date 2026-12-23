@@ -1,7 +1,7 @@
 // CSS の計算済みの色を、sRGB の 0〜1 の成分に読む純粋な関数（HTML の取り込み）。
 // ブラウザは rgb() のほかに、CSS Color 4 の書き方（color(srgb …)・color(display-p3 …)・oklch()・oklab()・lab()・lch()）を
 // 計算済みの値として返す（color-mix() や、ページが新しい色で書いたとき）。読めないと地の色が落ち、白い文字が白い地に乗る（#790）。
-// sRGB の外の色（広い色域）は、sRGB の 0〜1 に切り詰める（端末の JsonUI の色は #RRGGBBAA）。
+// sRGB の外の色（広い色域）は、sRGB の 0〜1 に切り詰める（端末の sdui-json-native の色は #RRGGBBAA）。
 
 export interface Rgba {
   r: number;

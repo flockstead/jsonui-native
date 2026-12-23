@@ -1,6 +1,6 @@
 {"version": "1.2.0",
  "packagesDir": ".lake/packages",
  "packages": [],
- "name": "«jsonui-list-model»",
+ "name": "«sdui-list-model»",
  "lakeDir": ".lake",
  "fixedToolchain": false}

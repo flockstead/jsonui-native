@@ -1,8 +1,8 @@
 import CoreGraphics
-import JsonUI
+import SduiNative
 
 /// 見本の画面の配置の検査（#1075。Android の `LayoutCheck` と同じ規則）。スクショの絵に頼らず、描いた後のノードの枠
-/// （``JsonUILayoutRecorder``）で崩れを見つける。
+/// （``SduiLayoutRecorder``）で崩れを見つける。
 ///
 /// - 重なり：`text` どうしの枠が重なる（#763 の順位と NEW の札）。重ねて見せる部品（swipeCards・pager）の中どうし、
 ///   パネルの中と外、スクロールする中身とその上に重ねた固定の物（浮いたボタンなど）、list・grid の別の項目どうし、
@@ -11,13 +11,13 @@ import JsonUI
 ///   スクロールする部品（scroll・list・grid・pager・swipeCards・marquee）の中は、見えている所の外へ出るのがふつうなので見ない。
 /// - 切れ：JSON に `maxLines` を書いていない文字が枠に収まらず切れた（カフェのホームの「設…」）。picker・datePicker が
 ///   中に描く文字（選んだ項目・日付）は、切れたらいつも崩れ（#714 の「クレジッ…」、カタログの日付の「12月10日(…」）。
-///   SwiftUI は … で切れたかを外に出さないので、同じ文字を大きさを決めずに描いた大きさと比べた結果（``JsonUILayoutRecorder/Frame/truncated``）で見る。
+///   SwiftUI は … で切れたかを外に出さないので、同じ文字を大きさを決めずに描いた大きさと比べた結果（``SduiLayoutRecorder/Frame/truncated``）で見る。
 /// - 割れ：`maxLines` を書いていない短い文字（札・ボタン。空白なしの 6 文字以下）が次の行へ折り返した（旅のホームの「受け取 / る」。
 ///   Compose は同じ崩れで … を付けて切るので Android は「切れ」で見つける。iOS の SwiftUI は文字を切らずに折り返して枠を高くする）。
 ///
 /// 判定は ``check(_:)`` の純粋な関数（``LayoutCheckTests``）。
 enum LayoutCheck {
-    /// 1 つのノードの配置（``JsonUILayoutRecorder/Frame`` の判定に使う所だけ）。
+    /// 1 つのノードの配置（``SduiLayoutRecorder/Frame`` の判定に使う所だけ）。
     struct Box {
         var location: String
         var itemKeys: [String] = []
@@ -66,7 +66,7 @@ enum LayoutCheck {
     private static let overlays: Set<String> = ["panel"]
 
     @MainActor
-    static func boxes(_ recorder: JsonUILayoutRecorder) -> [Box] {
+    static func boxes(_ recorder: SduiLayoutRecorder) -> [Box] {
         recorder.frames.map {
             Box(location: $0.location, itemKeys: $0.itemKeys, type: $0.type, bounds: $0.bounds, maxLines: $0.maxLines, text: $0.text,
                 truncated: $0.truncated, wrapped: $0.wrapped)

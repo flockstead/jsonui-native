@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- JsonUITopAppBar の戻る・閉じるボタンの読み上げの名前（既定は英語。アプリの文言で上書きできる）。 -->
-<resources>
-    <string name="jsonui_navigation_back">Back</string>
-    <string name="jsonui_navigation_close">Close</string>
-    <string name="jsonui_search_clear">Clear search</string>
-    <string name="jsonui_search_cancel">Cancel search</string>
-</resources>

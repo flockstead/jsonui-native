@@ -1,5 +1,5 @@
 {
-  "description": "式で書いた refreshInterval（仕様 11.3 節）を評価した値から、取得し直す間隔（秒）を決める表。JsonUIDataSource.resolveRefreshInterval。null・0 以下の数は止める（interval が null、報告しない）。0 より大きい数は 5〜86400 に収め、外なら invalidDataSource を報告する。数でも null でもなければ報告して止める。場所は data.<名前>.refreshInterval（表では data.a.refreshInterval）",
+  "description": "式で書いた refreshInterval（仕様 11.3 節）を評価した値から、取得し直す間隔（秒）を決める表。SduiDataSource.resolveRefreshInterval。null・0 以下の数は止める（interval が null、報告しない）。0 より大きい数は 5〜86400 に収め、外なら invalidDataSource を報告する。数でも null でもなければ報告して止める。場所は data.<名前>.refreshInterval（表では data.a.refreshInterval）",
   "cases": [
     { "value": 60, "interval": 60, "issues": [] },
     { "value": 12.5, "interval": 12.5, "issues": [] },

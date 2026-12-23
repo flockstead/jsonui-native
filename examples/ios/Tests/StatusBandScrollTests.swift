@@ -1,4 +1,4 @@
-import JsonUI
+import SduiNative
 import SwiftUI
 import UIKit
 import XCTest
@@ -33,7 +33,7 @@ final class StatusBandScrollTests: XCTestCase {
     private func bandColor(barStyle: String?, scrollIgnoresTop: Bool) throws -> Band {
         let style = barStyle.map { #", "barStyle": "\#($0)""# } ?? ""
         let ignores = scrollIgnoresTop ? #", "ignoresSafeArea": "top""# : ""
-        let document = try JsonUIDocument.parse(Data("""
+        let document = try SduiDocument.parse(Data("""
         {"version": 1, "navigation": {"title": "帯", "bar": "hidden"\(style)},
          "body": {"type": "stack", "props": {"width": "fill", "height": "fill", "alignment": "top", "background": "#000000", "backgroundIgnoresSafeArea": "top"},
           "children": [
@@ -48,7 +48,7 @@ final class StatusBandScrollTests: XCTestCase {
             throw XCTSkip("窓の場面が無い（テストはアプリの中で回す）")
         }
         let window = UIWindow(windowScene: scene)
-        window.rootViewController = UIHostingController(rootView: NavigationStack { JsonUIView(document: document) })
+        window.rootViewController = UIHostingController(rootView: NavigationStack { SduiView(document: document) })
         window.makeKeyAndVisible()
         defer {
             window.isHidden = true

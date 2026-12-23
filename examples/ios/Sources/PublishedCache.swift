@@ -1,5 +1,5 @@
 import Foundation
-import JsonUI
+import SduiNative
 
 /// 配信から取ったバイト列を端末に保存しておく、見本の小さなキャッシュ（取得と保存はアプリのコード。ライブラリは HTTP を叩かない。
 /// Android のサンプルの `PublishedCache` と同じ考え方）。
@@ -41,7 +41,7 @@ enum PublishedCache {
         do {
             return try Data(contentsOf: file)
         } catch {
-            print("JsonUI: cannot read cache \(path):", error)
+            print("SduiNative: cannot read cache \(path):", error)
             return nil
         }
     }
@@ -52,30 +52,30 @@ enum PublishedCache {
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try data.write(to: file, options: .atomic)
         } catch {
-            print("JsonUI: cannot write cache \(path):", error)
+            print("SduiNative: cannot write cache \(path):", error)
         }
     }
 }
 
 /// 画面の JSON を読む（メインアクターの外で。大きな画面ではパースに時間がかかり、メインで読むと画面が止まる）。
 /// 部品の束（``PublishedComponents``）の部品も使える。
-func parsePublishedDocument(_ data: Data) async throws -> JsonUIDocument {
+func parsePublishedDocument(_ data: Data) async throws -> SduiDocument {
     let t0 = CFAbsoluteTimeGetCurrent()
     let library = await PublishedComponents.shared.library()
     let t1 = CFAbsoluteTimeGetCurrent()
-    let document = try await Task.detached(priority: .userInitiated) { try JsonUIDocument.parse(data, componentLibrary: library) }.value
+    let document = try await Task.detached(priority: .userInitiated) { try SduiDocument.parse(data, componentLibrary: library) }.value
     let t2 = CFAbsoluteTimeGetCurrent()
     if MeasureMode.isOn { await MeasureMode.noteParse(library: (t1 - t0) * 1000, parse: (t2 - t1) * 1000) }
     return document
 }
 
 /// テーマの JSON を読む（メインアクターの外で）。JSON として不正なら `nil`（ほかの問題はログに出して、読めた分を使う）。
-func parsePublishedTheme(_ data: Data) async -> JsonUITheme? {
+func parsePublishedTheme(_ data: Data) async -> SduiTheme? {
     await Task.detached(priority: .userInitiated) {
         do {
-            return JsonUITheme.parse(try JsonValue.parse(data), report: { print("JsonUI:", $0) })
+            return SduiTheme.parse(try JsonValue.parse(data), report: { print("SduiNative:", $0) })
         } catch {
-            print("JsonUI: theme is not JSON:", error)
+            print("SduiNative: theme is not JSON:", error)
             return nil
         }
     }.value

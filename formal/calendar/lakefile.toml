@@ -1,10 +1,10 @@
-name = "jsonui-calendar-model"
+name = "sdui-calendar-model"
 version = "0.1.0"
-defaultTargets = ["jsonui-calendar-model"]
+defaultTargets = ["sdui-calendar-model"]
 
 [[lean_lib]]
-name = "JsonUICalendarModel"
+name = "SduiCalendarModel"
 
 [[lean_exe]]
-name = "jsonui-calendar-model"
+name = "sdui-calendar-model"
 root = "Main"

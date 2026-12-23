@@ -43,7 +43,7 @@ case("hidden with a label keeps both values (hidden wins when drawing)", {"acces
      {"label": "飾り", "hidden": True})
 case("other keys are left to the component", {"text": "見出し", "padding": 8, "alt": "", "accessibilityHeading": False}, {"heading": False})
 
-# applied.json: 読んだ指定のうち、type のノードに実際に掛けるもの（JsonUIAccessibility.applied）。
+# applied.json: 読んだ指定のうち、type のノードに実際に掛けるもの（SduiAccessibility.applied）。
 applied = []
 
 
@@ -73,14 +73,14 @@ apply("empty props", "text", {}, {})
 if len(sys.argv) != 3:
     sys.exit("usage: python3 schema/tools/gen_accessibility.py <accessibility.json> <applied.json>")
 doc = {
-    "description": "props に書いた読み上げの指定（JsonUIAccessibility）の解釈（仕様 12.1 節）。props は評価済みの値。"
+    "description": "props に書いた読み上げの指定（SduiAccessibility）の解釈（仕様 12.1 節）。props は評価済みの値。"
                    "expect は指定されたものだけ（label・hint は文字列、hidden・heading・selected は true / false）。issues は invalidProp の場所（props の下）",
     "cases": cases,
 }
 with open(sys.argv[1], "w", encoding="utf-8") as f:
     f.write(json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
 doc = {
-    "description": "読んだ指定のうち、type のノードに実際に掛けるもの（JsonUIAccessibility.applied。仕様 12.1 節）。"
+    "description": "読んだ指定のうち、type のノードに実際に掛けるもの（SduiAccessibility.applied。仕様 12.1 節）。"
                    "props を resolve してから applied を呼ぶ（表の props に報告は無い）。expect は指定のあるものだけ",
     "cases": applied,
 }

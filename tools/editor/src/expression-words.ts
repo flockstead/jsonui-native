@@ -41,6 +41,20 @@ export function expressionNote(value: Json | undefined): string | null {
   return words === null ? null : `${words}で決まる（アプリで表示するときに入る）`;
 }
 
+/**
+ * 一覧に出す短い呼び名: 文字の中の式を、初めに読む物の呼び名の目印（`${args.title}` → ‹見出し›）にする。よくある名前で
+ * なければ ‹読み込む中身›（渡す値なら ‹渡す値›）。式が無ければそのまま。
+ */
+export function readableText(text: string): string {
+  return text.replace(/\$\{([^}]*)\}/g, (_, body: string) => {
+    const match = /(?<![\w.])(?:item|data|state|env|args)((?:\.[A-Za-z_$][\w$]*)+)/.exec(body);
+    const last = (match?.[1] ?? "").split(".").filter((s) => s !== "" && !["value", "data", "items", "length"].includes(s)).pop();
+    const word = last === undefined ? undefined : argLabel(last);
+    if (word !== undefined && word !== last) return `‹${word}›`;
+    return match?.[0]?.startsWith("args") === true ? "‹渡す値›" : "‹読み込む中身›";
+  });
+}
+
 function wordOf(root: string, path: readonly string[]): string | null {
   // 中の名前は最後の段で呼ぶ（value・status などの入れ物の名前は飛ばす）。
   const named = path.filter((s) => !["value", "status", "error", "data", "items", "length"].includes(s));

@@ -1,5 +1,5 @@
 // HTML 取り込み：負の margin で重ねた横並び（重ねたアバター・丸いアイコンの列）を重ねた層にする前処理（純粋な関数。DOM に触らない）。
-// JsonUI の並びの間隔は負にできないので、前は重ならずに並び、列が広がって右の文字が 17px ずれていた（12-09、レビューの数の前の顔の列）。
+// sdui-json-native の並びの間隔は負にできないので、前は重ならずに並び、列が広がって右の文字が 17px ずれていた（12-09、レビューの数の前の顔の列）。
 // 2 つ目からの子がみな負の margin-left で前の子に重なる 1 行の flex の横並びは、子を描いた位置の absolute にする（重ねた層は stack で描く）。
 import type { SnapshotBox } from "./html-snapshot-types.ts";
 import { px } from "./html-style.ts";

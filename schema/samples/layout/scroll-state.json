@@ -1,5 +1,5 @@
 {
-  "description": "縦にスクロールする scroll・list・grid の scrollState（仕様 13 節）で state に書くスクロールの様子（JsonUIScrollPosition）。initial から offsets を順に next(offset, threshold) で進め、各段の value（{scrolled, direction}）を expect と比べる。offset は中身の先頭が止まっているときの位置から上へ動いた量（pt / dp。先頭より下へ引っ張ると負）。parse は props を読んだ scrollState（Store のパス。null は書かない）・threshold と報告",
+  "description": "縦にスクロールする scroll・list・grid の scrollState（仕様 13 節）で state に書くスクロールの様子（SduiScrollPosition）。initial から offsets を順に next(offset, threshold) で進め、各段の value（{scrolled, direction}）を expect と比べる。offset は中身の先頭が止まっているときの位置から上へ動いた量（pt / dp。先頭より下へ引っ張ると負）。parse は props を読んだ scrollState（Store のパス。null は書かない）・threshold と報告",
   "cases": [
     {
       "name": "描き始めは先頭（何も測らない）",

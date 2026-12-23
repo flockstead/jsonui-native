@@ -1,8 +1,9 @@
 import type { CSSProperties } from "react";
 import { isObject, type Json, type JsonObject } from "./json.ts";
+import type { PartAttributes } from "./preview-style.ts";
 
 /** `calendar` の見た目の下書き（仕様 13.1 節）。月の見出し・曜日・日の升目を、両 OS のレンダラと同じ並びで描く（押しても動かない）。 */
-export function CalendarPreview({ props, bound, style, text }: { props: JsonObject; bound: Json | null; style: CSSProperties; text: CSSProperties }) {
+export function CalendarPreview({ props, bound, style, text, ...rest }: { props: JsonObject; bound: Json | null; style: CSSProperties; text: CSSProperties } & PartAttributes) {
   const ja = typeof props.locale === "string" && /^ja(?:[-_]|$)/i.test(props.locale);
   const mondayFirst = props.weekStart === "monday";
   const tint = typeof props.tint === "string" && props.tint.startsWith("#") ? props.tint : "#6750A4";
@@ -33,7 +34,7 @@ export function CalendarPreview({ props, bound, style, text }: { props: JsonObje
   const title = ja ? `${year}年${month}月` : `${MONTHS[month - 1]} ${year}`;
   const hasLabels = Object.values(labels).some((v) => v !== null);
   return (
-    <div style={{ width: "100%", ...style }}>
+    <div {...rest} style={{ width: "100%", ...style }}>
       <div style={{ display: "flex", alignItems: "center", height: 44, ...text, fontWeight: 600 }}>
         <span style={{ flex: "1 1 0", paddingInlineStart: 8 }}>{title}</span>
         <span style={{ width: 44, textAlign: "center", color: tint, opacity: canGoBack ? 1 : 0.3 }}>‹</span>

@@ -1,4 +1,4 @@
-// 表（table）の並べ替え（仕様 13 節「表」の並べ替え）。端末の `JsonUITableSort` と同じ決め方で、同じ表
+// 表（table）の並べ替え（仕様 13 節「表」の並べ替え）。端末の `SduiTableSort` と同じ決め方で、同じ表
 // `schema/samples/table/sort.json` で確かめる。エディタの見本の描画（TablePreview）が使う。React に触らない。
 import { isObject, type Json } from "./json.ts";
 

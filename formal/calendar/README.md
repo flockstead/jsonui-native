@@ -1,14 +1,14 @@
 # calendar の模型（Lean 4）
 
 `calendar`（仕様 13.1 節）の `bind` の値の読み方・押せる日・押したときに書く値・升目の印・升目の並び・初めに出す月・月の送り方を、
-Lean 4 の関数として書き直したもの。Swift・Kotlin の `JsonUIComponent.Calendar`（`selection`・`isSelectable`・`select`・`mark`・
+Lean 4 の関数として書き直したもの。Swift・Kotlin の `SduiComponent.Calendar`（`selection`・`isSelectable`・`select`・`mark`・
 `weeks`・`openingMonth`・`month`）と同じ判定。Lean の標準ライブラリだけで動く（版は `lean-toolchain`）。
 
 曜日は 0001-01-01（月曜）からの通し番号で決める。実装は Sakamoto の式なので、別の数え方どうしを突き合わせることになる。
 
 | ファイル | 中身 |
 | --- | --- |
-| `JsonUICalendarModel/Calendar.lean` | 模型と証明 |
+| `SduiCalendarModel/Calendar.lean` | 模型と証明 |
 | `Main.lean` | 差分テストの表を作る実行ファイル |
 | `difftest/` | `run.sh <件数> <種> <表>` で表を作り直す。`table.py` は整形 |
 

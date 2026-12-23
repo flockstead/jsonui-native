@@ -1,12 +1,13 @@
 // QR コード（qrCode）とバーコード（barcode）のエディタの見た目。
 import type { CSSProperties, ReactElement } from "react";
 import type { Json } from "./json.ts";
+import type { PartAttributes } from "./preview-style.ts";
 
 /**
  * QR コード（`qrCode`）。キャンバスでは符号にせず、3 隅の位置合わせの印を描いた見かけだけを出す（読み取れない）。
  * 大きさは端末と同じ（書かなければ 160×160、書けば枠に収まる正方形）。値が空なら何も描かない。
  */
-export function QRCodeView({ value, color: fill, sized, style }: { value: Json | undefined; color: string | undefined; sized: boolean; style: CSSProperties }): ReactElement {
+export function QRCodeView({ value, color: fill, sized, style, ...rest }: { value: Json | undefined; color: string | undefined; sized: boolean; style: CSSProperties } & PartAttributes): ReactElement {
   const ink = fill ?? "#000000";
   // 端末は配列・オブジェクトを報告して何も描かない（13 節）。
   const empty = value === undefined || value === null || value === "" || typeof value === "object";
@@ -18,7 +19,7 @@ export function QRCodeView({ value, color: fill, sized, style }: { value: Json |
     </g>
   );
   return (
-    <div aria-hidden style={{ flexShrink: 0, ...style, ...(sized ? { aspectRatio: "1" } : { width: 160, height: 160 }) }}>
+    <div aria-hidden {...rest} style={{ flexShrink: 0, ...style, ...(sized ? { aspectRatio: "1" } : { width: 160, height: 160 }) }}>
       {empty ? null : (
         <svg viewBox="0 0 25 25" width="100%" height="100%" shapeRendering="crispEdges">
           {finder(0, 0)}
@@ -37,7 +38,7 @@ export function QRCodeView({ value, color: fill, sized, style }: { value: Json |
  * バーコード（`barcode`）。キャンバスでは符号にせず、太さの違う縦線を並べた見かけだけを出す（読み取れない）。
  * 大きさは端末と同じ（幅を書かなければ 240、高さを書かなければ 80）。値が空・配列・オブジェクトなら何も描かない。
  */
-export function BarcodeView({ value, color: fill, sizedWidth, sizedHeight, style }: { value: Json | undefined; color: string | undefined; sizedWidth: boolean; sizedHeight: boolean; style: CSSProperties }): ReactElement {
+export function BarcodeView({ value, color: fill, sizedWidth, sizedHeight, style, ...rest }: { value: Json | undefined; color: string | undefined; sizedWidth: boolean; sizedHeight: boolean; style: CSSProperties } & PartAttributes): ReactElement {
   const ink = fill ?? "#000000";
   // 端末と同じく、符号にできない値（ASCII の表示できる文字の 1〜80 文字でないもの）は描かない。
   const text = typeof value === "string" ? value : typeof value === "number" || typeof value === "boolean" ? String(value) : "";
@@ -52,7 +53,7 @@ export function BarcodeView({ value, color: fill, sizedWidth, sizedHeight, style
     return bar;
   });
   return (
-    <div aria-hidden style={{ flexShrink: 0, ...style, ...(sizedWidth ? {} : { width: 240 }), ...(sizedHeight ? {} : { height: 80 }) }}>
+    <div aria-hidden {...rest} style={{ flexShrink: 0, ...style, ...(sizedWidth ? {} : { width: 240 }), ...(sizedHeight ? {} : { height: 80 }) }}>
       {empty ? null : (
         <svg viewBox={`0 0 ${total} 1`} width="100%" height="100%" preserveAspectRatio="none" shapeRendering="crispEdges">
           {bars}

@@ -1,5 +1,5 @@
 {
-  "description": "表の並べ替え（仕様 13 節「表」の並べ替え、JsonUITableSort）。order は行ごとの並べ替える列の値（JSON に書いたまま）と向きから、並べ替えた行の元の位置の並び。read は bind の先の値と列ごとの sortable から、並べ替えの状態（null は並べ替えない）と報告するか。next は今の状態と押した列から、bind に書く値",
+  "description": "表の並べ替え（仕様 13 節「表」の並べ替え、SduiTableSort）。order は行ごとの並べ替える列の値（JSON に書いたまま）と向きから、並べ替えた行の元の位置の並び。read は bind の先の値と列ごとの sortable から、並べ替えの状態（null は並べ替えない）と報告するか。next は今の状態と押した列から、bind に書く値",
   "order": [
     {
       "name": "numbers ascending",

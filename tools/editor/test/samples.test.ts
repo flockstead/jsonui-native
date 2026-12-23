@@ -13,7 +13,7 @@ import { createValidator } from "../src/validate.ts";
 // エディタの見本（samples/<アプリ>/<画面名>.json）。ファイル名が画面名で、遷移の行き先は同じアプリの画面に限る。
 const repo = join(import.meta.dirname, "..", "..", "..");
 const samples = join(import.meta.dirname, "..", "samples");
-const schema = JSON.parse(readFileSync(join(repo, "schema", "jsonui.schema.json"), "utf8")) as Json;
+const schema = JSON.parse(readFileSync(join(repo, "schema", "sdui.schema.json"), "utf8")) as Json;
 const validate = createValidator(schema);
 
 const apps = readdirSync(samples, { withFileTypes: true }).filter((entry) => entry.isDirectory());
@@ -222,4 +222,3 @@ test("catalog: 組み込みの部品とアクションを、どれもどこか�
   assert.ok(builtinActions.length > 0);
   assert.deepEqual(builtinActions.filter((t) => !actions.has(t)), [], "使っていないアクション");
 });
-

@@ -1,10 +1,10 @@
-name = "jsonui-slider-model"
+name = "sdui-slider-model"
 version = "0.1.0"
-defaultTargets = ["jsonui-slider-model"]
+defaultTargets = ["sdui-slider-model"]
 
 [[lean_lib]]
-name = "JsonUISliderModel"
+name = "SduiSliderModel"
 
 [[lean_exe]]
-name = "jsonui-slider-model"
+name = "sdui-slider-model"
 root = "Main"

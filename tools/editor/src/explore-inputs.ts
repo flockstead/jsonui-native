@@ -32,7 +32,7 @@ const MAX_MAGNITUDE = 1e15;
 const MAX_CALENDAR_SCAN = 62;
 /** disabledDates を読む数の上限（コアの Calendar.MAX_DATES）。 */
 const MAX_DATES = 1000;
-/** paging の項目の数の上限（コアの JsonUIDataSourceState.MAX_PAGED_ITEMS）。 */
+/** paging の項目の数の上限（コアの SduiDataSourceState.MAX_PAGED_ITEMS）。 */
 const MAX_PAGED_ITEMS = 10_000;
 
 /** 文字の入力の候補：決まった 3 つに、画面の式が `==`・`!=` で比べた文字の定数を足したもの（同じものは 1 つ）。 */

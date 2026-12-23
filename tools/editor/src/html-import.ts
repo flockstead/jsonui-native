@@ -1,11 +1,11 @@
 // HTML のページ（キャンペーンなどのランディングページ）を、画面ドキュメントのたたき台に変える（#343）。
 // ブラウザが描いた結果（html-snapshot.ts が読む、箱の位置と計算済みのスタイル）を Figma のノードの形に写し、
-// Figma プラグインの変換（tools/figma-plugin/src/convert.ts）と警告をそのまま使う。出力は手で書いた JSON と同じ形。
+// 枠の木の変換（tools/editor/src/layout-convert.ts）と警告をそのまま使う。出力は手で書いた JSON と同じ形。
 // 書き出せないもの（動画・iframe・フォーム・CSS の動きなど）は黙って落とさず、警告に出す。React にも DOM にも触れない。
 
 import { shadowOf } from "./html-shadow.ts";
-import { convert, literal, type ConvertWarning } from "../../figma-plugin/src/convert.ts";
-import type { FigmaNode, FigmaSizing } from "../../figma-plugin/src/figma-tree.ts";
+import { convert, literal, type ConvertWarning } from "./layout-convert.ts";
+import type { FigmaNode, FigmaSizing } from "./layout-tree.ts";
 import type { JsonObject } from "./json.ts";
 import { backgroundPhoto, colorBox, photoBox } from "./html-background.ts";
 import { fail } from "./result.ts";
@@ -15,13 +15,14 @@ import { CJK, CJK_ITALIC, CONTENT_TYPES, DATA_IMAGE, DATA_LIMIT, FIGMA_ONLY, KEY
 import { countdown, replaceText } from "./html-countdown.ts";
 import { findSlides, findStrip, findTicker, fixStripItems, isDots, toMarquee, toPager, withoutLoopClones } from "./html-carousel.ts";
 import { gridAlign, hugsInGrid, isGrid, overflowingGrid, packedGrid, packedInset } from "./html-grid.ts";
-import { alignedColumns, bottomBarInset, bounds, clips, columnsOf, crossAlign, drawnExtent, extent, fixColumns, GAP_TOLERANCE, gapFrame, gapOf, gridCells, hugsText, naturalWidths, snugTextNode, inlineAlign, invisible, justified, mainAlign, outside, settleFills, sortBy, splitRows, isRelativeUrl, verticalGaps, wrapLineAlign, type RowLayout } from "./html-geometry.ts";
+import { alignedColumns, bottomBarInset, bounds, clips, columnsOf, crossAlign, drawnExtent, extent, fixColumns, GAP_TOLERANCE, gapFrame, gapOf, gridCells, hugsText, naturalWidths, snugTextNode, inlineAlign, invisible, justified, mainAlign, outside, settleFills, sortBy, splitRows, isRelativeUrl, verticalGaps, wrapLineAlign, type RowLayout, rotated } from "./html-geometry.ts";
 
 export { parseColor, px } from "./html-style.ts";
 export { alignedColumns, bottomBarInset, crossAlign, gapOf, splitRows } from "./html-geometry.ts";
 export { svgDataUrl } from "./html-tables.ts";
 export { mergeWarnings, SNAPSHOT_STYLES, type HtmlImportResult, type HtmlImportWarning, type SnapshotBox, type SnapshotRun, type SnapshotStyle } from "./html-snapshot-types.ts";
 import { toWrapRow, wrapsAsRow, wrapsRows } from "./html-wrap.ts";
+import { padIntoScroll } from "./html-scroll-pad.ts";
 import { edgeLinesOf, ruleLine, wrapWithEdgeLines } from "./html-edges.ts";
 import { fitsOneLine, flexTextAlign, heldByMin, placesText } from "./html-min-size.ts";
 import { fitsContent } from "./html-fit-content.ts";
@@ -600,7 +601,7 @@ class Mapper extends OverlayMapper {
   }
 
   /**
-   * 動く部品を JsonUI の部品にする（#784・#785。見分けは html-carousel.ts）。カルーセル（枠と同じ幅のスライドが横に並ぶ）と、1 行ずつ縦に送る
+   * 動く部品を sdui-json-native の部品にする（#784・#785。見分けは html-carousel.ts）。カルーセル（枠と同じ幅のスライドが横に並ぶ）と、1 行ずつ縦に送る
    * お知らせの帯は pager、同じ中身を繰り返して横に流れる帯は marquee。子はそれぞれ変換し、変換した後に組み替える。
    * 子が 2 つ未満しか描けなければ null（ふつうの枠として写す）。
    */
@@ -881,6 +882,7 @@ class Mapper extends OverlayMapper {
       const inset = frame.layoutMode === "VERTICAL" ? marginInsets(box, kids.map((k) => k.box), this.marginsRead) : { left: 0, right: 0 };
       frame.paddingLeft = (frame.paddingLeft ?? 0) + inset.left;
       frame.paddingRight = (frame.paddingRight ?? 0) + inset.right;
+      padIntoScroll(frame, box, kids); // 横を切る枠の左右の余白は、中の横に送る帯の中身の余白に（html-scroll-pad.ts）
       const content = box.details !== undefined ? kids[1] : undefined;
       if (content !== undefined && content.box.tag === "div" && frame.paddingBottom > own) {
         // 開閉の中身の下の空き（中の margin）は中身の側に持たせ、閉じたときに空きが残らないようにする。
@@ -984,14 +986,6 @@ class Mapper extends OverlayMapper {
     node.layoutSizingHorizontal = box.width >= inner - EPSILON || this.shrunk.has(box) ? "FILL" : otherwise;
     node.layoutSizingVertical = otherwise === "FIXED" ? "FIXED" : "HUG";
   }
-}
-
-/** transform が回転を含むか（matrix の b・c が 0 でない）。拡大・移動だけなら false。 */
-function rotated(transform: string | undefined): boolean {
-  const m = /^matrix\(([^)]*)\)$/.exec(transform ?? "");
-  if (m === null) return false;
-  const [, b, c] = m[1]!.split(",").map((v) => Number.parseFloat(v));
-  return Math.abs(b ?? 0) > 1e-3 || Math.abs(c ?? 0) > 1e-3;
 }
 
 /** 文字の 1 行の高さ（line-height、無ければ字の大きさの 1.2 倍）。 */

@@ -11,7 +11,7 @@ plugins {
 val floor = libs.versions.kotlin.floor.get()
 
 android {
-    namespace = "io.github.flockstead.jsonui.consumercheck"
+    namespace = "io.github.flockstead.sdui.consumercheck"
     compileSdk = 37
 
     defaultConfig {

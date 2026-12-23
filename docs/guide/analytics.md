@@ -62,14 +62,14 @@
 `track` はライブラリが処理しないアクションなので、`${}` を評価し終えた値で、アプリのアクションのハンドラに渡ります（[導入ガイド](getting-started.md) の「アクションのハンドラ」）。
 
 ```swift
-struct Analytics: JsonUIActionHandler {
+struct Analytics: SduiActionHandler {
     let sdk: AnalyticsSDK
-    let next: any JsonUIActionHandler   // track 以外を受け持つハンドラ
+    let next: any SduiActionHandler   // track 以外を受け持つハンドラ
 
     @MainActor
-    func handle(_ action: JsonUIAction) async -> JsonUIActionResult {
+    func handle(_ action: SduiAction) async -> SduiActionResult {
         guard case let .track(name, params) = action else { return await next.handle(action) }
-        guard let name = name.stringValue else { return .failed(JsonUIError("track name must be a string")) }
+        guard let name = name.stringValue else { return .failed(SduiError("track name must be a string")) }
         sdk.log(name, params: params)   // params は JsonValue（オブジェクトでないこともある）
         return .handled()
     }
@@ -77,12 +77,12 @@ struct Analytics: JsonUIActionHandler {
 ```
 
 ```kotlin
-class Analytics(private val sdk: AnalyticsSdk, private val next: JsonUIActionHandler) : JsonUIActionHandler {
-    override suspend fun handle(action: JsonUIAction): JsonUIActionResult {
-        if (action !is JsonUIAction.Track) return next.handle(action)
-        val name = action.name.stringValue ?: return JsonUIActionResult.Failed(JsonUIError("track name must be a string"))
+class Analytics(private val sdk: AnalyticsSdk, private val next: SduiActionHandler) : SduiActionHandler {
+    override suspend fun handle(action: SduiAction): SduiActionResult {
+        if (action !is SduiAction.Track) return next.handle(action)
+        val name = action.name.stringValue ?: return SduiActionResult.Failed(SduiError("track name must be a string"))
         sdk.log(name, action.params)   // params は JsonValue（オブジェクトでないこともある）
-        return JsonUIActionResult.Handled()
+        return SduiActionResult.Handled()
     }
 }
 ```
@@ -96,15 +96,15 @@ class Analytics(private val sdk: AnalyticsSdk, private val next: JsonUIActionHan
 ライブラリは、壊れた JSON・式のエラー・読めない値・アクションの失敗でクラッシュせず、既定値で描き続けて報告します。報告は `code`（種類）・`location`（ドキュメントの中のパス。例: `body.children.0.onTap.2`）・`message`（英語の説明）を持ちます。種類の一覧は仕様 6 節です。
 
 ```swift
-JsonUIView(document: document).jsonUIIssueReporter { issue in
+SduiView(document: document).sduiIssueReporter { issue in
     logger.warning("\(issue.code.rawValue) at \(issue.location): \(issue.message)")
 }
 ```
 
 ```kotlin
-JsonUIConfiguration(issueReporter = { issue ->
-    Log.w("JsonUI", "${issue.code.rawValue} at ${issue.location}: ${issue.message}")
-}) { JsonUIView(document) }
+SduiConfiguration(issueReporter = { issue ->
+    Log.w("SduiNative", "${issue.code.rawValue} at ${issue.location}: ${issue.message}")
+}) { SduiView(document) }
 ```
 
 - 本番では、`code` と `location`（`issue.key` が `code@location` の形）で集計すると、どの画面のどの場所が壊れているかが分かります。画面の識別子（配信した JSON の名前・版）はアプリが一緒に送ってください。
@@ -113,13 +113,13 @@ JsonUIConfiguration(issueReporter = { issue ->
 
 ### 開発中に報告を手元で見る
 
-`JsonUIIssueLog` は報告を溜めて、同じ報告（`code`・`location`・`message` が同じ）を 1 行にまとめ、来た回数を数えます。描き直しのたびに同じ報告が来ても行は増えません。行は初めて来た順で、上限（既定は 200 行）を超えたら古い行から捨てます。`forwardingTo`（Kotlin は `next`）を渡すと、報告をそのまま渡し続けます。
+`SduiIssueLog` は報告を溜めて、同じ報告（`code`・`location`・`message` が同じ）を 1 行にまとめ、来た回数を数えます。描き直しのたびに同じ報告が来ても行は増えません。行は初めて来た順で、上限（既定は 200 行）を超えたら古い行から捨てます。`forwardingTo`（Kotlin は `next`）を渡すと、報告をそのまま渡し続けます。
 
 ```swift
 // 画面より長く持つ所（アプリの状態など）に置く
-let issueLog = JsonUIIssueLog(forwardingTo: { issue in logger.warning("\(issue)") })
+let issueLog = SduiIssueLog(forwardingTo: { issue in logger.warning("\(issue)") })
 
-JsonUIView(document: document).jsonUIIssueReporter(issueLog.reporter)
+SduiView(document: document).sduiIssueReporter(issueLog.reporter)
 
 // 例: デバッグ用の画面で行を出す
 for await entries in issueLog.updates() {
@@ -129,9 +129,9 @@ for await entries in issueLog.updates() {
 
 ```kotlin
 // 画面より長く持つ所（ViewModel・Application など。Composable の中なら remember）に置く
-val issueLog = JsonUIIssueLog(next = { issue -> Log.w("JsonUI", issue.toString()) })
+val issueLog = SduiIssueLog(next = { issue -> Log.w("SduiNative", issue.toString()) })
 
-JsonUIConfiguration(issueReporter = issueLog.reporter) { JsonUIView(document) }
+SduiConfiguration(issueReporter = issueLog.reporter) { SduiView(document) }
 
 // 例: デバッグ用の画面で行を出す
 val entries by issueLog.entries.collectAsState()

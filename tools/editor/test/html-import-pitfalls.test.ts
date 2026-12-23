@@ -9,7 +9,7 @@ import type { Json, JsonObject } from "../src/json.ts";
 import { createValidator } from "../src/validate.ts";
 
 const repo = join(import.meta.dirname, "..", "..", "..");
-const validate = createValidator(JSON.parse(readFileSync(join(repo, "schema", "jsonui.schema.json"), "utf8")) as Json);
+const validate = createValidator(JSON.parse(readFileSync(join(repo, "schema", "sdui.schema.json"), "utf8")) as Json);
 const pitfalls = JSON.parse(readFileSync(join(import.meta.dirname, "html", "pitfalls.snapshot.json"), "utf8")) as SnapshotBox;
 const box = (partial: Partial<SnapshotBox>): SnapshotBox => ({ tag: "div", name: "div", kind: "element", x: 0, y: 0, width: 390, height: 100, style: {}, children: [], ...partial });
 

@@ -1,5 +1,5 @@
 // ページを Chromium で描いて読む部分（browser.ts）。Chromium が無い環境（CI の Linux VM など）では飛ばす。
-// 手元では JSONUI_MCP_CHROMIUM に実行ファイルの場所を渡すか、Playwright の Chromium・Chrome を入れて回す（root で動くコンテナは JSONUI_MCP_NO_SANDBOX=1 も）。
+// 手元では SDUI_MCP_CHROMIUM に実行ファイルの場所を渡すか、Playwright の Chromium・Chrome を入れて回す（root で動くコンテナは SDUI_MCP_NO_SANDBOX=1 も）。
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";

@@ -9,6 +9,6 @@ export default defineConfig({
     outDir: "dist-preview",
     emptyOutDir: true,
     sourcemap: false,
-    lib: { entry: "src/preview-page.tsx", formats: ["iife"], name: "JsonUIPreview", fileName: () => "preview.js" },
+    lib: { entry: "src/preview-page.tsx", formats: ["iife"], name: "SduiPreview", fileName: () => "preview.js" },
   },
 });

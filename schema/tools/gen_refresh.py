@@ -169,7 +169,7 @@ cases = [
 doc = {
     "description": "データソースの refreshInterval（仕様 11.3 節）。形は state.json と同じで、event に refresh（間隔の時が来た）が加わり、"
     "各段のあとの refreshDelay（取得し直すまで待つ秒数。待っていなければ null）も比べる。時を測って refresh を送るのは "
-    "JsonUIDataSources で、前の取得が終わった時から refreshDelay 秒たったら送る（表示し直したとき、もう時が来ていればすぐ）",
+    "SduiDataSources で、前の取得が終わった時から refreshDelay 秒たったら送る（表示し直したとき、もう時が来ていればすぐ）",
     "cases": cases,
 }
 

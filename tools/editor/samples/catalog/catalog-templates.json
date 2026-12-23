@@ -32,7 +32,7 @@
           {
             "type": "text",
             "props": {
-              "text": "エディタの「部品」の「テンプレ」に並ぶ、よく使う形です。置くと中身ごと写され、あとはふつうの部品と同じに直せます。押せる所は onTap を空の手順で書いています。",
+              "text": "よく使う組み合わせのテンプレートです。JSON をそのまま写して、ふつうの部品と同じに直せます。押せる所は onTap を空の手順で書いています。",
               "fontSize": 14,
               "color": "@color/textSecondary"
             }
@@ -512,7 +512,7 @@
           {
             "type": "text",
             "props": {
-              "text": "押して中身を切り替えるタブ（セグメント）。選んだタブは state.tab（初めの値は画面の state に書く）。読み上げで選択中と伝える",
+              "text": "押して中身を切り替えるタブ（セグメント）。選んだタブは state.tab（無い間は初めのタブ）。読み上げで選択中と伝える",
               "fontSize": 13,
               "color": "@color/textSecondary"
             }
@@ -553,9 +553,9 @@
                             "vertical": 8
                           },
                           "fontSize": 14,
-                          "background": "${state.tab == 'all' ? '#8E8E9359' : '#8E8E9300'}",
-                          "opacity": "${state.tab == 'all' ? 1 : 0.6}",
-                          "accessibilitySelected": "${state.tab == 'all'}"
+                          "background": "${(state.tab ?? 'all') == 'all' ? '#6C6C70' : '#6C6C7000'}",
+                          "color": "${(state.tab ?? 'all') == 'all' ? '#FFFFFF' : '#6C6C70'}",
+                          "accessibilitySelected": "${(state.tab ?? 'all') == 'all'}"
                         },
                         "onTap": {
                           "type": "setState",
@@ -573,9 +573,9 @@
                             "vertical": 8
                           },
                           "fontSize": 14,
-                          "background": "${state.tab == 'new' ? '#8E8E9359' : '#8E8E9300'}",
-                          "opacity": "${state.tab == 'new' ? 1 : 0.6}",
-                          "accessibilitySelected": "${state.tab == 'new'}"
+                          "background": "${(state.tab ?? 'all') == 'new' ? '#6C6C70' : '#6C6C7000'}",
+                          "color": "${(state.tab ?? 'all') == 'new' ? '#FFFFFF' : '#6C6C70'}",
+                          "accessibilitySelected": "${(state.tab ?? 'all') == 'new'}"
                         },
                         "onTap": {
                           "type": "setState",
@@ -593,9 +593,9 @@
                             "vertical": 8
                           },
                           "fontSize": 14,
-                          "background": "${state.tab == 'popular' ? '#8E8E9359' : '#8E8E9300'}",
-                          "opacity": "${state.tab == 'popular' ? 1 : 0.6}",
-                          "accessibilitySelected": "${state.tab == 'popular'}"
+                          "background": "${(state.tab ?? 'all') == 'popular' ? '#6C6C70' : '#6C6C7000'}",
+                          "color": "${(state.tab ?? 'all') == 'popular' ? '#FFFFFF' : '#6C6C70'}",
+                          "accessibilitySelected": "${(state.tab ?? 'all') == 'popular'}"
                         },
                         "onTap": {
                           "type": "setState",
@@ -611,7 +611,7 @@
                       "text": "すべての中身",
                       "fontSize": 15
                     },
-                    "visible": "${state.tab == 'all'}"
+                    "visible": "${(state.tab ?? 'all') == 'all'}"
                   },
                   {
                     "type": "text",
@@ -619,7 +619,7 @@
                       "text": "新着の中身",
                       "fontSize": 15
                     },
-                    "visible": "${state.tab == 'new'}"
+                    "visible": "${(state.tab ?? 'all') == 'new'}"
                   },
                   {
                     "type": "text",
@@ -627,7 +627,7 @@
                       "text": "人気の中身",
                       "fontSize": 15
                     },
-                    "visible": "${state.tab == 'popular'}"
+                    "visible": "${(state.tab ?? 'all') == 'popular'}"
                   }
                 ]
               }

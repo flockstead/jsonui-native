@@ -1,5 +1,5 @@
 {
-  "description": "swipeCards（仕様 14.4 節）の JsonUISwipeDeck。top は bind の値と項目の数からいちばん上のカードの番号（reported は invalidProp の報告）。current は描くときの番号（pending は払い終えて書いた番号、null は無し）。decide は指を離したときの横の動き・速さ・幅・割合から払った向き（null は戻す）。shape は横の動きからの進み具合・傾き（度）・左右に重ねる絵の不透明度。stack は上から depth 枚下のカードの縮め方とずらし。exit は飛ばす先。数の \"Infinity\"・\"NaN\" は文字列で書く（数に戻して渡す）。数は 1e-9 までの差を同じとみなす",
+  "description": "swipeCards（仕様 14.4 節）の SduiSwipeDeck。top は bind の値と項目の数からいちばん上のカードの番号（reported は invalidProp の報告）。current は描くときの番号（pending は払い終えて書いた番号、null は無し）。decide は指を離したときの横の動き・速さ・幅・割合から払った向き（null は戻す）。shape は横の動きからの進み具合・傾き（度）・左右に重ねる絵の不透明度。stack は上から depth 枚下のカードの縮め方とずらし。exit は飛ばす先。数の \"Infinity\"・\"NaN\" は文字列で書く（数に戻して渡す）。数は 1e-9 までの差を同じとみなす",
   "top": [
     {
       "name": "null is the first card",

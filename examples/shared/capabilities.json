@@ -1,6 +1,6 @@
 {
   "$schema": "../../schema/app-capabilities.schema.json",
-  "library": "0.1.0",
+  "library": "0.2.0",
   "components": {},
   "actions": {},
   "custom": {
@@ -66,7 +66,7 @@
     "home": {
       "params": {}
     },
-    "Web エディタで公開した画面": {
+    "公開した画面": {
       "params": {}
     }
   },

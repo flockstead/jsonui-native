@@ -4,11 +4,16 @@
 // 画面・ノードの data（データソース）は取得せず、取得した値を出す所には「何を出すか」の目印を出す（sample-data.ts）。
 // 画像は http・https の URL だけ読み込む。
 
+import { isAppComponent, partInfo } from "./catalog.ts";
+import { slotLabel } from "./component-labels.ts";
+import { blankTexts } from "./blank-component.ts";
+import { isUnchosenMedia, SAMPLE_IMAGE } from "./sample-media.ts";
 import { cloneElement, createContext, useContext, useMemo, useRef, useState, type CSSProperties, type DragEvent, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode } from "react";
+import { PagerDots } from "./PagerDots.tsx";
 import { isObject, type Json, type JsonObject } from "./json.ts";
 import { MAX_SCAN_DEPTH } from "./board.ts";
 import { withThemeColors, type Scheme } from "./theme.ts";
-import { sampledProps } from "./preview-props.ts";
+import { sampledProps, withSampledSizes } from "./preview-props.ts";
 import {
   alignItemsOf,
   CANVAS_COLORS,
@@ -34,9 +39,9 @@ import {
   textStyleOf,
   withButtonDefaults,
   type Platform,
+  type PartAttributes,
 } from "./preview-style.ts";
 import { startDrag, type DropHint } from "./dnd.ts";
-import { isAppComponent } from "./catalog.ts";
 import { ICON_PATHS } from "./icons.generated.ts";
 import { PreviewNavBar } from "./PreviewNavBar.tsx";
 import { VideoView } from "./VideoPreview.tsx";
@@ -73,8 +78,8 @@ interface Selection {
   dragScreen: string | null;
   /** 画面の木（タップしたときに画面いっぱいの包みを飛ばすのに使う）。 */
   root: Json | null;
-  /** 渡すと、いちばん内側の部品をダブルクリックしたときに呼ぶ（文字をその場で直す）。true を返したら選び直さない。 */
-  onEditText?: (path: Path, element: HTMLElement) => boolean;
+  /** 渡すと、いちばん内側の部品をダブルクリックしたときに呼ぶ（文字をその場で直す。hit は押した要素）。true を返したら選び直さない。 */
+  onEditText?: (path: Path, element: HTMLElement, hit: HTMLElement) => boolean;
 }
 
 const EDGE_SHADOW = { top: "0 -3px 0 #2b6cff", bottom: "0 3px 0 #2b6cff", left: "-3px 0 0 #2b6cff", right: "3px 0 0 #2b6cff" } as const;
@@ -83,6 +88,9 @@ const SelectionContext = createContext<Selection | null>(null);
 
 /** エディタのキャンバスで「日時で見る」を選んでいない（env.now で決まる visible は、どれかの時刻で出るなら出す。any-time.ts）。 */
 const AnyTimeContext = createContext(false);
+
+/** エディタを開いた時刻（キャンバスの式の env.now。描くたびに変わらないよう 1 回だけ決める）。 */
+const OPENED_AT = Date.now();
 
 const PlatformContext = createContext<Platform>("ios");
 
@@ -113,7 +121,7 @@ const ComponentsContext = createContext<Components>({ table: {}, library: {}, st
  */
 export const ComponentLibraryContext = createContext<JsonObject>({});
 /**
- * 1 枚の絵に撮る描画（MCP サーバの render_jsonui_screen、preview-page.tsx）か。絵では、async の取得の札・点線の枠のような
+ * 1 枚の絵に撮る描画（MCP サーバの render_sdui_screen、preview-page.tsx）か。絵では、async の取得の札・点線の枠のような
  * 編集のための印を描かない（中身に重なって絵の確かめを邪魔する。#1545）。
  */
 export const PictureContext = createContext(false);
@@ -160,7 +168,10 @@ function Node({ value: written, depth, path, axis, follows = false }: { value: J
   const name = isObject(written) ? componentName(written.type) : null;
   // 画面の部品に無ければ束の部品（束の部品の中では table も束）。
   const source = componentTable(components.table, components.library, name);
-  const expanded = name === null || !isObject(written) ? null : expandForPreview(source, written, outer, components.stack);
+  // 編集中は、文字がまだ空のコンポーネントに欄の呼び名を薄く出す（空のままだと見えず、押せない）。
+  const blank = selection === null || name === null || !isObject(written) ? null : blankTexts(source[name], written);
+  const used = blank === null || !isObject(written) ? written : { ...written, args: { ...(isObject(written.args) ? written.args : {}), ...blank } };
+  const expanded = name === null || !isObject(used) ? null : expandForPreview(source, used, outer, components.stack);
   const value: Json | undefined = expanded?.body ?? written;
   // 部品の中は、画面の state・data・env と args だけが見える。
   const base = expanded?.scope ?? outer;
@@ -187,12 +198,14 @@ function Node({ value: written, depth, path, axis, follows = false }: { value: J
     name !== null && expanded === null ? (
       <div style={placeholder}>{`コンポーネント「${name}」を描けません（消されたか、自分の中に自分を入れています）`}</div>
     ) : (
-      renderNode(value, depth, path, selection !== null && expanded === null, platform, axis, base, colors, (child) => layoutShape(child, expanded === null ? components.table : source, components.library))
+      renderNode(value, depth, path, selection !== null && expanded === null, platform, axis, base, colors, (child) => layoutShape(child, expanded === null ? components.table : source, components.library, scope))
     );
+  // 大きさの決め方は、端末と同じく式を評価した値で見る。
+  const sizes = withSampledSizes(value, base);
   const sized = rendered === null ? null : follows ? followWidth(rendered) : rendered;
-  const element = sized === null ? null : withinScroll(keepMainSize(sized, value, axis), value, axis, unbounded);
+  const element = sized === null ? null : withinScroll(keepMainSize(sized, sizes, axis), sizes, axis, unbounded);
   // 子の Node は ScopeContext・UnboundedContext から読むので、変わるときは包んで渡す（選ぶ印などは中の要素に付ける）。
-  const inner = childUnbounded(value, unbounded, axis);
+  const inner = childUnbounded(sizes, unbounded, axis);
   const scoped = (node: ReactElement) => {
     const bounded = inner === unbounded ? node : <UnboundedContext.Provider value={inner}>{node}</UnboundedContext.Provider>;
     const withScope = scope === outer ? bounded : <ScopeContext.Provider value={scope}>{bounded}</ScopeContext.Provider>;
@@ -219,7 +232,7 @@ function Node({ value: written, depth, path, axis, follows = false }: { value: J
       ...(empty ? { minHeight: 32, minWidth: 32, border: "1px dashed #bbb" } : {}),
       outline: edge === "inside" ? "2px dashed #2b6cff" : selected ? "2px solid #2b6cff" : undefined,
       outlineOffset: edge === "inside" || selected ? 1 : undefined,
-      ...(hidden ? { opacity: 0.35 } : {}),
+      ...(hidden ? { opacity: 0.35 } : blank !== null ? { opacity: 0.5 } : {}),
       boxShadow: edge !== null && edge !== "inside" ? EDGE_SHADOW[edge] : props.style?.boxShadow,
       cursor: "pointer",
     },
@@ -231,7 +244,7 @@ function Node({ value: written, depth, path, axis, follows = false }: { value: J
       const kind = event.metaKey || event.ctrlKey ? "deep" : event.detail >= 2 && !event.shiftKey ? "enter" : "click";
       const target = clickTarget(path, selection.selected, kind, selection.root);
       // いちばん内側の文字・ボタンまで入ってダブルクリックしたら、その場で文字を直す。
-      if (kind === "enter" && samePath(target, path) && selection.onEditText?.(path, event.currentTarget as HTMLElement) === true) return;
+      if (kind === "enter" && samePath(target, path) && selection.onEditText?.(path, event.currentTarget as HTMLElement, event.target as HTMLElement) === true) return;
       selection.onSelect(target, event.shiftKey);
     },
     onMouseDown: (event: MouseEvent) => {
@@ -291,12 +304,12 @@ function renderNode(
     value[name] === undefined || value[name] === null ? (
       editing ? (
         <div data-slot={name} data-parent={JSON.stringify(path)} style={{ ...tag, marginTop: 4, padding: 6, border: "1px dashed #bbb", borderRadius: 4 }}>
-          {name}（空。ここに部品を置く）
+          {slotLabel(name)}（空。ここに部品を置く）
         </div>
       ) : null
     ) : (
       <div style={{ marginTop: 4 }}>
-        <div style={tag}>{name}</div>
+        <div style={tag}>{slotLabel(name)}</div>
         <Node value={value[name]} depth={depth + 1} path={[...path, { slot: name }]} axis={null} />
       </div>
     );
@@ -368,7 +381,7 @@ function renderNode(
       );
     }
     case "image":
-      return <ImageView url={resolve(p.url, scope)} pending={pendingValue(p.url, scope)} contentMode={p.contentMode} alt={p.alt} style={style} />;
+      return <ImageView url={resolve(p.url, scope)} unchosen={isUnchosenMedia(p.url) || resolve(p.url, scope) === SAMPLE_IMAGE} pending={pendingValue(p.url, scope)} contentMode={p.contentMode} alt={p.alt} style={style} />;
     case "video": {
       const poster = resolve(p.poster, scope);
       return (
@@ -439,7 +452,7 @@ function renderNode(
         <div style={{ display: "flex", flexDirection: value.type, gap, alignItems: alignItemsOf(value.type, p.alignment), minWidth: 0, ...expands(value.type, p, childrenOf(value).map(shape), axis), ...style }}>
           {content
             ? childrenOf(value).map((child, i) => (
-                <Node key={i} value={child} depth={depth + 1} path={[...path, { slot: "children", index: i }]} axis="column" follows={followsWidth(child)} />
+                <Node key={i} value={child} depth={depth + 1} path={[...path, { slot: "children", index: i }]} axis="column" follows={followsWidth(shape(child))} />
               ))
             : kids(childrenOf(value), value.type)}
           {editing && path.length === 0 && childrenOf(value).length === 0 && (
@@ -606,8 +619,8 @@ function renderNode(
       }
       return (
         <div style={{ ...placeholder, ...grow(axis, p), ...(axis === "column" ? { ...sharesColumnRemainder(p, String(value.type)), minHeight: undefined } : {}), ...style }}>
-          <div style={tag}>
-            {value.type}（items: {show(p.items)}）
+          <div style={tag} title={show(p.items)}>
+            {partInfo(value.type)?.label ?? value.type}（並べるものがまだありません）
           </div>
           {sub("template")}
           {sub("empty")}
@@ -630,10 +643,13 @@ function renderNode(
 /**
  * items が配列の list・grid・pager。項目ごとに template を item・index で描く（14.1・14.3 節）。
  * 1 つ目の項目だけが選べる・置ける本物の template で、2 つ目からは押せない写し（パスが同じなので選ぶ印が重ならないように）。
- * 項目が無ければ empty を描く。pager は今のページ（bind の値。無ければ 0）だけを描き、点を重ねる。
+ * 項目が無ければ empty を描く。pager は今のページ（点を押したらそのページ、無ければ bind の値、それも無ければ 0）だけを描き、点を重ねる。
  */
-function Collection({ node, props, items, pending = null, depth, path, axis, style, scope }: { node: JsonObject; props: JsonObject; items: Json[]; pending?: string | null; depth: number; path: Path; axis: Axis; style: CSSProperties; scope: Scope }): ReactElement {
+function Collection({ node, props, items, pending = null, depth, path, axis, style, scope, ...rest }: { node: JsonObject; props: JsonObject; items: Json[]; pending?: string | null; depth: number; path: Path; axis: Axis; style: CSSProperties; scope: Scope } & PartAttributes): ReactElement {
   const ghost = useContext(GhostContext);
+  const editing = useContext(SelectionContext) !== null;
+  // ページ送りの点を押して見ているページ（JSON には書かない）。
+  const [turned, setTurned] = useState<number | null>(null);
   // 項目の中は、このノードの data も見える範囲（Node が ScopeContext で渡す）。items・bind は外側の範囲（scope）で読む。
   const inner = useContext(ScopeContext);
   const gap = px(props.spacing) ?? 0;
@@ -671,7 +687,7 @@ function Collection({ node, props, items, pending = null, depth, path, axis, sty
   if (items.length === 0) {
     // 項目が無いときは empty の上に header、下に footer（14.1 節）。
     return (
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "stretch", gap, ...frame }}>
+      <div {...rest} style={{ display: "flex", flexDirection: "column", alignItems: "stretch", gap, ...frame }}>
         {edge("header")}
         <Node value={node.empty} depth={depth + 1} path={[...path, { slot: "empty" }]} axis={null} />
         {edge("footer")}
@@ -684,13 +700,13 @@ function Collection({ node, props, items, pending = null, depth, path, axis, sty
     const top = typeof bound === "number" && Number.isInteger(bound) ? Math.min(Math.max(bound, 0), items.length) : 0;
     if (top >= items.length) {
       return (
-        <div style={frame}>
+        <div {...rest} style={frame}>
           <Node value={node.empty} depth={depth + 1} path={[...path, { slot: "empty" }]} axis={null} />
         </div>
       );
     }
     return (
-      <div style={frame}>
+      <div {...rest} style={frame}>
         {top + 1 < items.length && <div style={{ position: "absolute", inset: 0, transform: "translateY(12px) scale(0.95)", borderRadius: 16, background: "rgba(127,127,127,.25)", pointerEvents: "none" }} />}
         <div style={{ position: "relative", height: "100%" }}>{item(top, false)}</div>
         {mark}
@@ -699,17 +715,14 @@ function Collection({ node, props, items, pending = null, depth, path, axis, sty
   }
   if (node.type === "pager") {
     const bound = props.bind === undefined ? null : readStatePath(scope.state, resolve(props.bind, scope));
-    const page = typeof bound === "number" && Number.isInteger(bound) ? Math.min(Math.max(bound, 0), items.length - 1) : 0;
+    const wanted = turned ?? (typeof bound === "number" && Number.isInteger(bound) ? bound : 0);
+    const page = Math.min(Math.max(wanted, 0), items.length - 1);
     return (
-      <div style={frame}>
+      <div {...rest} style={frame}>
         {item(page, false)}
         {mark}
         {props.showsIndicator !== false && items.length > 1 && (
-          <div style={{ position: "absolute", left: 0, right: 0, bottom: 8, display: "flex", justifyContent: "center", gap: 8, pointerEvents: "none" }}>
-            {items.slice(0, MAX_SAMPLE_ITEMS).map((_, i) => (
-              <span key={i} style={{ width: 8, height: 8, borderRadius: 4, background: i === page ? (color(props.indicatorActiveColor) ?? "#5F6368") : (color(props.indicatorColor) ?? "#C8C8C8") }} />
-            ))}
-          </div>
+          <PagerDots count={Math.min(items.length, MAX_SAMPLE_ITEMS)} page={page} active={color(props.indicatorActiveColor) ?? "#5F6368"} idle={color(props.indicatorColor) ?? "#C8C8C8"} onTurn={editing ? setTurned : null} />
         )}
       </div>
     );
@@ -746,11 +759,11 @@ function Collection({ node, props, items, pending = null, depth, path, axis, sty
   };
   const shown = [edge("header"), ...Array.from({ length: limit }, (_, i) => [starts?.has(i) ? heading(i) : null, item(i, i !== real)]).flat(), edge("footer")];
   // 自分でスクロールする縦の list・grid の印。MCP の絵の道具が pages で送る（枠は切るだけなので、送るのは scrollTop で）。描かなかった項目の数も添える（#1507）。
-  const scrolls = { "data-jsonui-scroll": "vertical", "data-jsonui-shown": String(limit), "data-jsonui-more": String(items.length - limit) };
+  const scrolls = { "data-sdui-scroll": "vertical", "data-sdui-shown": String(limit), "data-sdui-more": String(items.length - limit) };
   if (node.type === "grid") {
     const columns = typeof props.columns === "number" && Number.isInteger(props.columns) && props.columns >= 1 && props.columns <= 12 ? props.columns : 2;
     return (
-      <div {...scrolls} style={{ display: "grid", gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gap, alignContent: "start", alignItems: "start", ...frame }}>
+      <div {...scrolls} {...rest} style={{ display: "grid", gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gap, alignContent: "start", alignItems: "start", ...frame }}>
         {shown}
         {mark}
       </div>
@@ -758,13 +771,13 @@ function Collection({ node, props, items, pending = null, depth, path, axis, sty
   }
   if (node.type === "list" && !horizontal && props.anchor === "bottom") {
     return (
-      <BottomAnchoredList gap={gap} frame={frame} mark={mark}>
+      <BottomAnchoredList {...rest} gap={gap} frame={frame} mark={mark}>
         {shown}
       </BottomAnchoredList>
     );
   }
   return (
-    <div {...(horizontal ? {} : scrolls)} style={{ display: "flex", flexDirection: horizontal ? "row" : "column", alignItems: horizontal ? "flex-start" : "stretch", gap, ...frame }}>
+    <div {...(horizontal ? {} : scrolls)} {...rest} style={{ display: "flex", flexDirection: horizontal ? "row" : "column", alignItems: horizontal ? "flex-start" : "stretch", gap, ...frame }}>
       {shown}
       {mark}
     </div>
@@ -942,7 +955,7 @@ export function ScreenPreview({
   /** 式の `env` に入れる値（MCP の絵の道具が渡す。無ければ env を読む式は目印で描く）。 */
   env?: Json | null;
   /** 渡すと、文字・ボタンをダブルクリックしたときに呼ぶ（その場で直す。true を返したら選び直さない）。 */
-  onEditText?: (path: Path, element: HTMLElement) => boolean;
+  onEditText?: (path: Path, element: HTMLElement, hit: HTMLElement) => boolean;
 }): ReactElement {
   const container = useRef<HTMLDivElement>(null);
   const safeArea = useRef<HTMLDivElement>(null);
@@ -968,12 +981,13 @@ export function ScreenPreview({
     state: isObject(shown) && shown.state !== undefined ? shown.state : null,
     data: (isObject(shown) ? withChosenStates(withDataSources(undefined, shown.data), chosen) : undefined) ?? null,
     ...(args === undefined ? {} : { args }),
-    ...(env !== null ? { env } : typeof canvas.now === "number" ? { env: { now: canvas.now } } : {}),
+    // エディタで日時を選んでいなければ、開いた時刻で描く（残り時間が「終了しました」にならないように。visible は AnyTimeContext で別に決める）。
+    ...(env !== null ? { env } : canvas.now === undefined ? {} : { env: { now: canvas.now ?? OPENED_AT } }),
   };
   const found = rootOf(document);
   const target = selected === null || found === null ? null : nodeAt(found.node, selected);
   const content = (
-    <div ref={container} data-platform={platform} style={{ position: "relative", height: "100%", display: "flex", flexDirection: "column", fontFamily: LOOKS[platform].fontFamily, color: palette.foreground, background: palette.background, colorScheme: canvas.scheme, ["--jsonui-fg" as string]: palette.foreground, ["--jsonui-divider" as string]: palette.divider, WebkitFontSmoothing: "antialiased" } as CSSProperties}>
+    <div ref={container} data-platform={platform} style={{ position: "relative", height: "100%", display: "flex", flexDirection: "column", fontFamily: LOOKS[platform].fontFamily, color: palette.foreground, background: palette.background, colorScheme: canvas.scheme, ["--sdui-fg" as string]: palette.foreground, ["--sdui-divider" as string]: palette.divider, WebkitFontSmoothing: "antialiased" } as CSSProperties}>
       <StatusBar platform={platform} />
       {!bare && <PreviewNavBar document={shown} platform={platform} scope={scope} />}
       {/* 安全な領域。body はこの左上から置く（アプリの画面と同じ）。 */}

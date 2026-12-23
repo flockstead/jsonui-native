@@ -1,0 +1,7 @@
+public final class io/github/flockstead/sdui/compose/svg/SduiSvg {
+	public static final field INSTANCE Lio/github/flockstead/sdui/compose/svg/SduiSvg;
+	public final fun decode ([BFI)Landroid/graphics/Bitmap;
+	public static synthetic fun decode$default (Lio/github/flockstead/sdui/compose/svg/SduiSvg;[BFIILjava/lang/Object;)Landroid/graphics/Bitmap;
+	public final fun isSvg ([B)Z
+}
+

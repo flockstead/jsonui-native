@@ -3,27 +3,31 @@ import java.time.Duration
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    // サンプルのアプリのアクション（DemoAction）を型で宣言する（jsonui-serialization）。
+    // サンプルのアプリのアクション（DemoAction）を型で宣言する（sdui-json-native-serialization）。
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.roborazzi)
 }
 
+// 画面を読む配信の住所（kotlin/gradle.properties）。空なら、同梱の見本を開く。
+val publishedBaseUrl = providers.gradleProperty("sdui.publishedBaseUrl").getOrElse("").trim().trimEnd('/')
+
 android {
-    namespace = "io.github.flockstead.jsonui.example"
+    namespace = "io.github.flockstead.sdui.example"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "io.github.flockstead.jsonui.example"
+        applicationId = "io.github.flockstead.sdui.example"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "PUBLISHED_BASE_URL", "\"$publishedBaseUrl\"")
         // 端末のテスト（src/androidTest。エミュレータで本物のキーボード・窓の余白・指の操作・フレームの時間を見る。#1119）。
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        // map を Google の地図で描くときの API キー（-Pjsonui.mapsApiKey=… か環境変数 MAPS_API_KEY）。リポジトリには置かない。
+        // map を Google の地図で描くときの API キー（-Psdui.mapsApiKey=… か環境変数 MAPS_API_KEY）。リポジトリには置かない。
         // 無ければ空のまま入れ、アプリは地図のプロバイダを渡さない（ライブラリの代わりの絵になる）。
         manifestPlaceholders["mapsApiKey"] =
-            (findProperty("jsonui.mapsApiKey") as String?) ?: System.getenv("MAPS_API_KEY") ?: ""
+            (findProperty("sdui.mapsApiKey") as String?) ?: System.getenv("MAPS_API_KEY") ?: ""
     }
 
     // debug の署名を、リポジトリに置いた鍵で固定する（CI のランナーごとに鍵が変わると、端末で上書きで入れられないため）。
@@ -38,12 +42,22 @@ android {
     }
 
     buildTypes {
+        // アプリの本番のビルドと同じく縮小（R8）を通す。CI の build が毎回作るので、ライブラリや依存を変えて R8 で止まるように
+        // なったら（足りないクラスなど）ここで分かる（#1777）。
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
         // 端末で速さを測るためのビルド（scripts/measure-android.sh）。release と同じく debuggable を外し（ベースラインプロファイルと
         // 機械語への変換が効く）、端末に入れられるよう debug の鍵で署名する。配布には使わない。
         create("benchmark") {
             initWith(buildTypes.getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
             isDebuggable = false
+            // これまでに測った値（docs/guide/performance.md）と比べられるよう、縮小はしない。
+            isMinifyEnabled = false
+            isShrinkResources = false
             matchingFallbacks += "release"
         }
     }
@@ -55,6 +69,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     testOptions {
@@ -78,24 +93,28 @@ android {
     sourceSets["main"].assets.directories += listOf(
         rootProject.file("../examples/shared").path,
     )
-    // 端末のテストは、配信の代わりにエディタの見本を返す（テストの APK のアセット。SampleServerRule）。
+    // 配信の住所が無いときは、見本をアプリに同梱して、配信の代わりに読む（SampleAssets）。
+    if (publishedBaseUrl.isEmpty()) {
+        sourceSets["main"].assets.directories += rootProject.file("../tools/editor/samples").path
+    }
+    // 端末のテストは、配信の代わりに見本の画面を返す（テストの APK のアセット。SampleServerRule）。
     sourceSets["androidTest"].assets.directories += listOf(
         rootProject.file("../tools/editor/samples").path,
     )
 }
 
 dependencies {
-    implementation(project(":jsonui-compose"))
-    implementation(project(":jsonui-compose-navigation"))
-    implementation(project(":jsonui-compose-video"))
-    implementation(project(":jsonui-compose-map"))
-    implementation(project(":jsonui-compose-svg"))
-    implementation(project(":jsonui-serialization"))
+    implementation(project(":sdui-json-native-compose"))
+    implementation(project(":sdui-json-native-compose-navigation"))
+    implementation(project(":sdui-json-native-compose-video"))
+    implementation(project(":sdui-json-native-compose-map"))
+    implementation(project(":sdui-json-native-compose-svg"))
+    implementation(project(":sdui-json-native-serialization"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.foundation)
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
-    // 既存の Fragment のアプリに JsonUI の画面を 1 つ入れる見本（EmbeddedCampaign。#893）。
+    // 既存の Fragment のアプリに sdui-json-native の画面を 1 つ入れる見本（EmbeddedCampaign。#893）。
     implementation(libs.fragment.ktx)
     // 動く画像を、アプリが裏にいる間は止める（SampleImage）。
     implementation(libs.lifecycle.runtime.compose)
@@ -133,18 +152,18 @@ roborazzi {
 tasks.withType<Test>().configureEach {
     // 読み込み中のまま止まる画面があっても、CI の Mac を占有し続けない（いまは 48 枚で 1 分ほど）。
     timeout.set(Duration.ofMinutes(15))
-    // エディタの見本（画面・骨格・テーマ）と、見本のアプリの取得係が返すデータを、テストから読む（コピーしない）。
+    // 見本の画面（画面・骨格・テーマ）と、見本のアプリの取得係が返すデータを、テストから読む（コピーしない）。
     // 部品カタログの描画の記録（#1107。PaintRecord）。撮り直しの run が書き換える。
-    systemProperty("jsonui.paintDir", file("src/test/paint").absolutePath)
-    systemProperty("jsonui.editorSamplesDir", rootProject.file("../tools/editor/samples").absolutePath)
-    systemProperty("jsonui.demoResponses", rootProject.file("../examples/shared/demo-responses.json").absolutePath)
-    systemProperty("jsonui.capabilities", rootProject.file("../examples/shared/capabilities.json").absolutePath)
-    systemProperty("jsonui.catalogPictures", rootProject.file("../examples/shared/catalog-pictures.json").absolutePath)
-    // 公開中の画面を配信から取って描く煙テスト（PublishedSmokeTest、#332）。-Pjsonui.publishedSmoke=true のときだけ回る
+    systemProperty("sdui.paintDir", file("src/test/paint").absolutePath)
+    systemProperty("sdui.editorSamplesDir", rootProject.file("../tools/editor/samples").absolutePath)
+    systemProperty("sdui.demoResponses", rootProject.file("../examples/shared/demo-responses.json").absolutePath)
+    systemProperty("sdui.capabilities", rootProject.file("../examples/shared/capabilities.json").absolutePath)
+    systemProperty("sdui.catalogPictures", rootProject.file("../examples/shared/catalog-pictures.json").absolutePath)
+    // 公開中の画面を配信から取って描く煙テスト（PublishedSmokeTest、#332）。-Psdui.publishedSmoke=true のときだけ回る
     // （ネットワークに頼るので PR ごとには回さない）。回すときは配信の中身が変わりうるので、前の結果を使わない。
-    val publishedSmoke = providers.gradleProperty("jsonui.publishedSmoke").orNull == "true"
-    systemProperty("jsonui.publishedSmoke", publishedSmoke.toString())
-    providers.gradleProperty("jsonui.publishedSmokeScreen").orNull?.let { systemProperty("jsonui.publishedSmokeScreen", it) }
+    val publishedSmoke = providers.gradleProperty("sdui.publishedSmoke").orNull == "true"
+    systemProperty("sdui.publishedSmoke", publishedSmoke.toString())
+    providers.gradleProperty("sdui.publishedSmokeScreen").orNull?.let { systemProperty("sdui.publishedSmokeScreen", it) }
     if (publishedSmoke) {
         outputs.upToDateWhen { false }
         outputs.doNotCacheIf("配信の中身は変わりうる") { true }
@@ -168,10 +187,10 @@ tasks.withType<Test>().configureEach {
     }
 }
 
-// benchmark のビルドは、測るときだけ作る（-Pjsonui.benchmark=true。CI の build で毎回作らない）。
+// benchmark のビルドは、測るときだけ作る（-Psdui.benchmark=true。CI の build で毎回作らない）。
 androidComponents {
     beforeVariants(selector().withBuildType("benchmark")) { variant ->
-        variant.enable = providers.gradleProperty("jsonui.benchmark").orNull == "true"
+        variant.enable = providers.gradleProperty("sdui.benchmark").orNull == "true"
     }
 }
 

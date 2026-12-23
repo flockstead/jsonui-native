@@ -3,7 +3,7 @@
 import { integer } from "./array-functions.ts";
 import type { Json } from "./json.ts";
 
-/** 文字や複数の `${}` をつないで作る文字列の長さの上限（UTF-16 の単位。両実装の JsonUITemplate.MAX_LENGTH。5.5 節）。 */
+/** 文字や複数の `${}` をつないで作る文字列の長さの上限（UTF-16 の単位。両実装の SduiTemplate.MAX_LENGTH。5.5 節）。 */
 export const MAX_TEXT_LENGTH = 1_000_000;
 
 /** substring(s, from, to?)：コードポイントで数えた部分（slice の文字版）。負の添字は末尾から、範囲の外は端に収める。 */

@@ -1,4 +1,4 @@
-import JsonUI
+import SduiNative
 import SwiftUI
 
 /// 一覧から開く、公開したアプリの履歴の名前の頭（`app:<アプリ名>`。Android のサンプルの `APP_ROUTE_PREFIX` と同じ）。
@@ -9,7 +9,7 @@ func manifestAppNames(_ manifest: JsonValue) -> [String] {
     (manifest["apps"]?.objectValue?.keys).map { $0.filter(isPublishedScreenName).sorted() } ?? []
 }
 
-/// Web エディタで公開したアプリを 1 本のアプリとして描く。骨格（`/v1/apps/<名前>`）の下のタブを `JsonUITabHost` で並べ、
+/// 公開したアプリを 1 本のアプリとして描く。骨格（`/v1/apps/<名前>`）の下のタブを `SduiTabHost` で並べ、
 /// タブの画面と、そこから `navigate` で開く画面は、公開画面（``PublishedScreen``）で描く（Android のサンプルと同じ）。
 ///
 /// タブはそれぞれ自分の `NavigationStack` を持つので、一覧の `NavigationStack` には積まず、全画面で出す（入れ子にしない）。
@@ -20,10 +20,10 @@ struct PublishedApp: View {
     var link: String?
     var onLink: @MainActor (String, Bool) -> Void = { _, _ in }
     let close: () -> Void
-    @State private var app: Result<JsonUIAppDocument, any Error>?
+    @State private var app: Result<SduiAppDocument, any Error>?
     /// 公開中のテーマ（タブのバーの `@color/…` を引く）。骨格の `theme` があればその名前のテーマ、無ければ既定のテーマ。
     /// 保存した版は骨格より先に入れる（後から届いてタブを作り直さないように）。
-    @State private var theme: JsonUITheme?
+    @State private var theme: SduiTheme?
     /// アプリが持つカートの点数（タブのバッジの `env.cartCount`）。
     @ObservedObject private var appCounts = AppCountsModel.shared
 
@@ -45,7 +45,7 @@ struct PublishedApp: View {
                     .padding(.horizontal, 16)
                     .padding(.vertical, 6)
                     .background(.bar)
-                    JsonUITabHost(app: app, env: appEnv(cartCount: appCounts.counts.cartCount), canOpen: isPublishedScreenName, link: link, onLink: onLink) { entry, _ in
+                    SduiTabHost(app: app, env: appEnv(cartCount: appCounts.counts.cartCount), canOpen: isPublishedScreenName, link: link, onLink: onLink) { entry, _ in
                         PublishedScreen(name: entry.route, params: entry.params, themeName: app.theme)
                     }
                     .modifier(PublishedThemeModifier(theme: theme))
@@ -61,7 +61,7 @@ struct PublishedApp: View {
                 .onAppear { refuse(link) }
                 .onChange(of: link) { refuse($0) }
             case nil:
-                // 読み込み中に届いた URL は持っておき、骨格が届いたら JsonUITabHost が最初に出たときに開く。
+                // 読み込み中に届いた URL は持っておき、骨格が届いたら SduiTabHost が最初に出たときに開く。
                 ProgressView()
             }
         }
@@ -69,8 +69,8 @@ struct PublishedApp: View {
             // 骨格を取ってから、骨格の `theme` が指すテーマを取る（保存した版をすぐに使う）。パースはメインアクターの外で行う。
             do {
                 let data = try await fetchPublished("apps/\(name)")
-                let parsed = try await Task.detached(priority: .userInitiated) { try JsonUIAppDocument.parse(data) }.value
-                parsed.issues.forEach { print("JsonUI: app \(name):", $0) }
+                let parsed = try await Task.detached(priority: .userInitiated) { try SduiAppDocument.parse(data) }.value
+                parsed.issues.forEach { print("SduiNative: app \(name):", $0) }
                 if let cached = await cachedPublishedTheme(named: parsed.theme), theme == nil { theme = cached }
                 if Task.isCancelled { return }
                 app = .success(parsed)
@@ -102,7 +102,7 @@ private func appEnv(cartCount: Int32) -> JsonValue {
     do {
         return try JsonValue(encoding: AppEnv(unread: 3, locale: "ja", cartCount: cartCount))
     } catch {
-        print("JsonUI: cannot encode the env:", error)
+        print("SduiNative: cannot encode the env:", error)
         return [:]
     }
 }

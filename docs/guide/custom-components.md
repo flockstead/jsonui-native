@@ -18,7 +18,7 @@
 ## 登録する
 
 ```swift
-var components = JsonUIComponents()
+var components = SduiComponents()
 components.register("rating") { node in
     AnyView(
         VStack {
@@ -29,11 +29,11 @@ components.register("rating") { node in
     )
 }
 
-JsonUIView(document: document).jsonUIComponents(components)
+SduiView(document: document).sduiComponents(components)
 ```
 
 ```kotlin
-val components = JsonUIComponents().with("rating") { node ->
+val components = SduiComponents().with("rating") { node ->
     Column {
         StarRating(
             value = node.props.integer("value", 0..5) ?: 0,
@@ -44,15 +44,15 @@ val components = JsonUIComponents().with("rating") { node ->
     }
 }
 
-JsonUIConfiguration(components = components) { JsonUIView(document) }
+SduiConfiguration(components = components) { SduiView(document) }
 ```
 
 ## ライブラリが受け持つもの・アプリが描くもの
 
 - ライブラリが受け持つ: `visible`、共通のスタイル（`padding`・`background`・`width`・`cornerRadius` など。中身の外側に掛ける）、`onAppear`。
-- アプリが描く: 中身だけ。渡される `JsonUICustomNode` から次のものを使います。
+- アプリが描く: 中身だけ。渡される `SduiCustomNode` から次のものを使います。
   - `type`・`id`
-  - `props`: 評価済みの値を読む `JsonUIProps`（下の表）
+  - `props`: 評価済みの値を読む `SduiProps`（下の表）
   - 子: `childCount` と、`index` 番目の子を描く `child(_:)`（Compose は `Child(index)`）
   - スロット（ノードを値に持つキー）: `slotNames`・`hasSlot(_:)`・`slot(_:)`（Compose は `Slot(name)`）
   - イベント: `hasEvent(_:)` と、アクション列を実行する `fire(_:)`（連打の扱いは組み込みのイベントと同じ）

@@ -151,7 +151,7 @@ test("リポジトリが変わったら、エディタの下書きを上書き�
   assert.equal(after?.draftHash, after?.publishedHash);
   assert.ok((await store.history("a")).some((e) => e.kind === "draft" && e.hash === edited.hash));
   assert.notEqual(await store.getBlob(edited.hash), null);
-  assert.match(formatReports([report!]).join("\n"), /エディタの下書きを上書き/);
+  assert.match(formatReports([report!]).join("\n"), /管理 API の下書きを上書き/);
 });
 
 test("検査で断った見本は飛ばし、残りは公開する", async () => {

@@ -10,7 +10,7 @@ import type { Json, JsonObject } from "../src/json.ts";
 import { resolve } from "../src/sample.ts";
 import { createValidator } from "../src/validate.ts";
 
-const validate = createValidator(JSON.parse(readFileSync(join(import.meta.dirname, "..", "..", "..", "schema", "jsonui.schema.json"), "utf8")) as Json);
+const validate = createValidator(JSON.parse(readFileSync(join(import.meta.dirname, "..", "..", "..", "schema", "sdui.schema.json"), "utf8")) as Json);
 const DEADLINE = 1798729200000;
 const S = 1000;
 const M = 60 * S;

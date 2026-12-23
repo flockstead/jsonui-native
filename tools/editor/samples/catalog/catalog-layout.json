@@ -1656,7 +1656,7 @@
                       {
                         "type": "text",
                         "props": {
-                          "text": "テンプレ（エディタ）",
+                          "text": "テンプレート",
                           "fontSize": 16,
                           "color": "@color/text"
                         }
@@ -1664,7 +1664,7 @@
                       {
                         "type": "text",
                         "props": {
-                          "text": "一覧の行・カード・設定の行など、置くと写せる形",
+                          "text": "一覧の行・カード・設定の行など、写して使える形",
                           "fontSize": 13,
                           "color": "@color/textSecondary",
                           "maxLines": 2

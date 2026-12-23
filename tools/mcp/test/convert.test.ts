@@ -132,4 +132,3 @@ test("checkScreens: 見本の部品カタログをデータの契約と一緒に
   assert.deepEqual(r.optionErrors, []);
   assert.deepEqual(r.checkIssues, []);
 });
-

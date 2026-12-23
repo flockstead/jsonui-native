@@ -1,4 +1,4 @@
-// エディタが知っているコンポーネントの一覧。スキーマ（schema/jsonui.schema.json）の組み込みに合わせる。
+// エディタが知っているコンポーネントの一覧。スキーマ（schema/sdui.schema.json）の組み込みに合わせる。
 // React に触れない（判定・テストからも読む）。
 
 /** 組み込みのコンポーネントの type（仕様の 13・14 節）。 */
@@ -169,7 +169,6 @@ export const PART_GROUPS: ReadonlyArray<{ title: string; parts: readonly PartInf
       { type: "divider", label: "区切り線", icon: "―", description: "細い線で区切る" },
       { type: "progress", label: "進み具合", icon: "◔", description: "バーか円で進み具合（0〜1）を出す" },
       { type: "confetti", label: "紙吹雪", icon: "✦", description: "重ねた物の上に、紙吹雪を一度だけ舞わせる（重ねる枠の中に置く。幅・高さは親いっぱい）" },
-      { type: "skeleton", label: "読み込み中の形", icon: "▤", description: "読み込み中に、出来上がりの形をなぞった灰色の帯・箱・丸を出す（「読み込み」の読み込み中の所に置く）" },
     ],
   },
   {
@@ -183,13 +182,12 @@ export const PART_GROUPS: ReadonlyArray<{ title: string; parts: readonly PartInf
     ],
   },
   {
-    title: "データ",
+    title: "くり返して並べる",
     parts: [
-      { type: "list", label: "リスト", icon: "≣", description: "届いた商品などの数だけ、同じ形を繰り返す" },
-      { type: "grid", label: "グリッド", icon: "⊞", description: "届いた商品などを升目に並べる" },
-      { type: "pager", label: "ページ送り", icon: "⇆", description: "横にめくって 1 枚ずつ見せる" },
+      { type: "list", label: "リスト", icon: "≣", description: "同じ形を、書いた数だけ縦か横に並べる（読み込んだ商品なども並べられる）" },
+      { type: "grid", label: "グリッド", icon: "⊞", description: "写真と文字などの同じ形を、升目に並べる（読み込んだ商品なども並べられる）" },
+      { type: "pager", label: "ページ送り", icon: "⇆", description: "写真などを横にめくって 1 枚ずつ見せる" },
       { type: "swipeCards", label: "払って選ぶカード", icon: "♡", description: "重ねたカードを左右に払って 1 枚ずつ選ぶ" },
-      { type: "async", label: "読み込み", icon: "↻", description: "読み込み中・失敗・中身を出し分ける" },
     ],
   },
   {
@@ -201,6 +199,14 @@ export const PART_GROUPS: ReadonlyArray<{ title: string; parts: readonly PartInf
       { type: "stack", label: "重ねる", icon: "❐", description: "中の部品を同じ場所に重ねる" },
       { type: "scroll", label: "スクロール", icon: "⇕", description: "はみ出す分をスクロールで見せる" },
       { type: "marquee", label: "流れる帯", icon: "⇠", description: "中の部品を横に流し続ける（お知らせ・キャンペーンの帯）" },
+    ],
+  },
+  {
+    // 置いただけでは動かず、読み込む中身や開け閉めの動きを付けて使うもの。
+    title: "仕組みを付けて使うもの（開発者向け）",
+    parts: [
+      { type: "async", label: "読み込み", icon: "↻", description: "読み込み中・失敗・中身を出し分ける" },
+      { type: "skeleton", label: "読み込み中の形", icon: "▤", description: "読み込み中に、出来上がりの形をなぞった灰色の帯・箱・丸を出す（「読み込み」の読み込み中の所に置く）" },
       { type: "panel", label: "パネル", icon: "▁", description: "画面の上に重ねて出す、下から出るシート・横から出る引き出し（タップしたときの動きで開け閉めする）" },
     ],
   },

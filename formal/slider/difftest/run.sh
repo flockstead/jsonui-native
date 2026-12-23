@@ -6,5 +6,5 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 count=$1 seed=$2 out=$3
 work=$(mktemp -d)
-.lake/build/bin/jsonui-slider-model "$count" "$seed" > "$work/out.jsonl"
+.lake/build/bin/sdui-slider-model "$count" "$seed" > "$work/out.jsonl"
 python3 difftest/table.py "$work/out.jsonl" "$out"

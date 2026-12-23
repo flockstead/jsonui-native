@@ -1,5 +1,5 @@
 {
-  "description": "画面の移り方（仕様 1.3 節の navigate の transition。JsonUINavigationStack の movingEntry・transition）。stack.json と同じ形で、event に [move, route, presentation, transition] を足す（onResult なしの navigate）。motion は前の履歴からこの step の後の履歴へ移るときの動き（transition(to)）、mover は動かす画面の id（movingEntry(to)。無ければ null）、transitions は画面ごとの移り方。repeat は使わない。",
+  "description": "画面の移り方（仕様 1.3 節の navigate の transition。SduiNavigationStack の movingEntry・transition）。stack.json と同じ形で、event に [move, route, presentation, transition] を足す（onResult なしの navigate）。motion は前の履歴からこの step の後の履歴へ移るときの動き（transition(to)）、mover は動かす画面の id（movingEntry(to)。無ければ null）、transitions は画面ごとの移り方。repeat は使わない。",
   "cases": [
     {
       "name": "push and modal keep their transition; opening moves with the opened screen and closing with the lowest closed screen",

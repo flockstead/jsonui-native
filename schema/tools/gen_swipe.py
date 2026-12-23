@@ -1,7 +1,7 @@
 """一覧の行を横に払う操作（swipeActions。仕様 14.1 節）の判定のテスト表を作る。
 
 - schema/samples/lists/swipe.json: 指の動き → 行のずれ（drag）、指を離したとき → 落ち着く先（settle）。
-  JsonUISwipeGesture の dragged・settle・offset と同じ計算を、ここで別に書いて期待値にする。
+  SduiSwipeGesture の dragged・settle・offset と同じ計算を、ここで別に書いて期待値にする。
 
 使い方:
     python3 schema/tools/gen_swipe.py
@@ -187,7 +187,7 @@ split("widths: no buttons", 0, 100)
 with open("schema/samples/lists/swipe.json", "w", encoding="utf-8") as f:
     json.dump({
         "description": (
-            "一覧の行を横に払う操作（swipeActions。仕様 14.1 節。JsonUISwipeGesture）。offset は行のずれ（pt / dp。行の書き終わりの向きが正 = "
+            "一覧の行を横に払う操作（swipeActions。仕様 14.1 節。SduiSwipeGesture）。offset は行のずれ（pt / dp。行の書き終わりの向きが正 = "
             "leading のボタンが出る）。drag は指の動きから決めたずれ → 描くずれ（ボタンの無い側には動かない。ボタン 1 つの幅は 74、"
             "fullSwipe でなければボタンの幅を越えた分は 1/4 だけ動く。fullSwipe なら行の幅まで指に付いて動く）。settle は指を離したときのずれと速さ"
             "（pt / dp 毎秒。書き終わりの向きが正。NaN は 0）→ 落ち着く先（closed / open / full）と、そのときのずれ target。fullSwipe で行の幅の 60% 以上なら full"

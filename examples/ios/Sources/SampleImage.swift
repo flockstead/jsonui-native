@@ -1,18 +1,18 @@
 import ImageIO
-import JsonUI
-import JsonUISVG
+import SduiNative
+import SduiNativeSVG
 import SwiftUI
 
-/// JsonUI の `image` を描く、サンプルの画像ローダー（ライブラリは画像を取得しない。本物のアプリでは自分のローダーを使う）。
+/// sdui-json-native の `image` を描く、サンプルの画像ローダー（ライブラリは画像を取得しない。本物のアプリでは自分のローダーを使う）。
 /// 取得できるまで・取得できなかったときは何も描かない（Android のサンプルの `SampleImage` と同じ）。
 ///
-/// SVG は `JsonUISVG` で、画面の倍率に合わせて描く（中身で見分ける。拡張子は見ない。Android のサンプルと同じ）。
+/// SVG は `SduiNativeSVG` で、画面の倍率に合わせて描く（中身で見分ける。拡張子は見ない。Android のサンプルと同じ）。
 ///
 /// 動く画像（GIF・アニメーション WebP）は繰り返し再生する。端末の「視差効果を減らす」が有効なときは再生せず 1 コマ目で止め、
 /// 画面から外れた（`onDisappear`）後・アプリが前にいない間は止める（Android のサンプルと同じ決まり）。
 /// 繰り返す回数は、Android のサンプルと同じくファイルに書かれた回数に従う。
 struct SampleImage: View {
-    let image: JsonUIComponent.Image
+    let image: SduiComponent.Image
 
     var body: some View {
         if let text = image.url, let url = URL(string: text) {
@@ -76,7 +76,7 @@ private struct SampleImageContent: View {
             // 取得の覚え（URLCache）は URLSession の既定に任せる。
             let (data, _) = try await URLSession.shared.data(from: url)
             guard let decoded = SampleLoadedImage(data: data, scale: displayScale) else {
-                print("JsonUI: cannot decode image: \(url)")
+                print("SduiNative: cannot decode image: \(url)")
                 return
             }
             if case .animated(let animated) = decoded { frame = animated.first }
@@ -84,7 +84,7 @@ private struct SampleImageContent: View {
         } catch is CancellationError {
             return
         } catch {
-            print("JsonUI: cannot load image: \(url) \(error)")
+            print("SduiNative: cannot load image: \(url) \(error)")
         }
     }
 
@@ -104,7 +104,7 @@ private struct SampleImageContent: View {
             }
         }
         guard status == noErr else {
-            print("JsonUI: cannot animate image: \(url) (\(status))")
+            print("SduiNative: cannot animate image: \(url) (\(status))")
             return
         }
         // 取り消されるまで待つ（取り消されると眠りはすぐ終わる）。取り消されたら、次のコマで ImageIO に止めさせる。
@@ -120,8 +120,8 @@ private enum SampleLoadedImage {
 
     /// SVG は `scale` に合わせて描いた静止画、2 コマ以上ある画像を動く画像、ほかを静止画として読む。読めなければ `nil`。
     init?(data: Data, scale: CGFloat) {
-        if JsonUISVG.isSVG(data) {
-            guard let image = JsonUISVG.decode(data, scale: scale) else { return nil }
+        if SduiNativeSVG.isSVG(data) {
+            guard let image = SduiNativeSVG.decode(data, scale: scale) else { return nil }
             self = .still(UIImage(cgImage: image, scale: scale, orientation: .up))
         } else if let source = CGImageSourceCreateWithData(data as CFData, nil), CGImageSourceGetCount(source) > 1,
            let first = CGImageSourceCreateImageAtIndex(source, 0, nil) {

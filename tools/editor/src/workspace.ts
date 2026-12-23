@@ -84,13 +84,17 @@ export function pruneSelection(selection: Selection, root: Json | null): Selecti
  * 画面の高さを超えて下に部品を足しても、端末でもキャンバスでもスクロールして見られる。
  */
 export function blankScreen(title: string): Json {
-  const heading = { type: "text", props: { text: title, fontSize: 24, fontWeight: "bold" } };
+  // 足した部品の間が空くように、間を持つ column に並べる。左右の余白は部品が持つ（バナーや商品の棚は画面の端まで使う）。
+  const heading = { type: "text", props: { text: title, fontSize: 24, fontWeight: "bold", padding: { horizontal: 16, top: 16 } } };
   return {
     version: 1,
     state: {},
-    body: { type: "scroll", props: { width: "fill", height: "fill" }, children: [{ type: "column", props: { spacing: 12, padding: 16, width: "fill" }, children: [heading] }] },
+    body: { type: "scroll", props: { width: "fill", height: "fill" }, children: [{ type: "column", props: { spacing: 12, padding: { bottom: 24 }, width: "fill" }, children: [heading] }] },
   };
 }
+
+/** 名前を打たずに作った画面の題。このまま公開しようとしたら知らせる（release-leftovers.ts）。 */
+export const NEW_SCREEN_TITLE = "新しい画面";
 
 /**
  * 新しい画面を作るときに打った名前から、画面の名前（行き先・URL に使う、英数字の名前）と見出しを決める。英数字の名前ならそのまま使い、
@@ -99,7 +103,7 @@ export function blankScreen(title: string): Json {
 export function newScreenNames(input: string, existing: Iterable<string>, base = "screen"): { name: string; title: string } {
   const text = input.trim();
   if (/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(text)) return { name: text, title: text };
-  return { name: nextScreenName(existing, base), title: text === "" ? "新しい画面" : text };
+  return { name: nextScreenName(existing, base), title: text === "" ? NEW_SCREEN_TITLE : text };
 }
 
 /** 新しい画面の名前の候補（`screen2` のように、まだ無い名前）。 */
@@ -129,13 +133,13 @@ export type DragPayload = { kind: "new"; type: string } | { kind: "move"; screen
  * 運んだものを、画面 `screen` の `drop` に置く。別の画面の部品なら、元の画面から外して移す（2 つの画面を 1 回で変える）。
  * 置けなければ null（自分の中へ・根を動かす・読めない画面など）。
  */
-export function dropPart(docs: Docs, payload: DragPayload, screen: string, drop: Drop): { docs: Docs; path: Path } | null {
+export function dropPart(docs: Docs, payload: DragPayload, screen: string, drop: Drop, library: JsonObject = {}): { docs: Docs; path: Path } | null {
   if (drop === null) return null;
   const found = screenRoot(docs, screen);
   if (found === null) return null;
   const { document } = found;
   if (payload.kind === "new") {
-    const placed = placeNew(found.node, drop, payload.type, docs.values());
+    const placed = placeNew(found.node, drop, payload.type, docs.values(), library);
     return placed === null ? null : { docs: withDoc(docs, screen, withRoot(document, found.form, placed.root)), path: placed.path };
   }
   if (payload.screen === screen) {

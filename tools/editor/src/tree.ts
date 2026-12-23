@@ -9,6 +9,8 @@
 
 import { NODE_SLOTS, isAppComponent, isBuiltin } from "./catalog.ts";
 import { copyObject, isObject, put, type Json, type JsonObject } from "./json.ts";
+import { withOwnBinds } from "./input-bind.ts";
+import { SAMPLE_IMAGE } from "./sample-media.ts";
 import { templateNode } from "./templates.ts";
 
 export interface Step {
@@ -46,9 +48,55 @@ export function isNode(value: unknown): value is JsonObject & { type: string } {
  */
 export function placedNode(type: string): JsonObject {
   const node = newNode(type);
-  if (type === "image" && isObject(node.props)) return { ...node, props: { ...node.props, width: "fill", aspectRatio: 1.7778 } };
-  return node;
+  const repeated = REPEATED[type];
+  if (repeated !== undefined) return { type, ...structuredClone(repeated) };
+  // 空の流れる帯は、何も流れず高さも無い。
+  if (type === "marquee") return { ...node, children: [{ type: "text", props: { text: "ここにお知らせの文字を書くと、横に流れます", padding: { horizontal: 16, vertical: 8 } } }] };
+  const starter = STARTERS[type];
+  return starter !== undefined && isObject(node.props) ? { ...node, props: { ...node.props, ...structuredClone(starter) } } : node;
 }
+
+/** 並べる中身の見本。 */
+const titles = (name: string, count: number, image = false): Json[] => Array.from({ length: count }, (_, i) => ({ ...(image ? { image: SAMPLE_IMAGE } : {}), title: `${name} ${i + 1}` }));
+const photos = (count: number): Json[] => Array.from({ length: count }, () => ({ image: SAMPLE_IMAGE }));
+const PHOTO: JsonObject = { type: "image", props: { url: "${item.image}", width: "fill", height: "fill", contentMode: "fill" } };
+
+/**
+ * 置いたときに足す初めの値。入力は、何も書かないと枠も文字も無くて見えず、カレンダーは英語で出る。
+ * 見える文字は直してもらう前提の、そのまま出しても通じるもの。
+ */
+const STARTERS: Readonly<Record<string, JsonObject>> = {
+  image: { width: "fill", aspectRatio: 1.7778 },
+  textField: { placeholder: "入力してください", width: "fill", padding: 12, cornerRadius: 8, border: { width: 1, color: "#8E8E93" } },
+  toggle: { label: "スイッチの名前" },
+  picker: { placeholder: "選んでください", options: [{ value: "option1", label: "選択肢 1" }, { value: "option2", label: "選択肢 2" }] },
+  datePicker: { placeholder: "日付を選んでください", locale: "ja" },
+  calendar: { locale: "ja" },
+};
+
+/**
+ * 並べる部品を置いたときの形。中身を右の欄で直せるように、直に書く（repeat-items.ts）。
+ * `${items}` のままだと、アプリが読み込む中身を決めるまで何も出ず、運営の人だけでは使えない。
+ */
+const REPEATED: Readonly<Record<string, { props: JsonObject; template: JsonObject }>> = {
+  list: {
+    props: { items: titles("項目", 3) },
+    template: { type: "text", props: { text: "${item.title}", padding: { horizontal: 16, vertical: 12 } } },
+  },
+  grid: {
+    props: { items: titles("項目", 4, true), columns: 2, spacing: 12, padding: { horizontal: 16, vertical: 8 } },
+    template: {
+      type: "column",
+      props: { spacing: 6 },
+      children: [
+        { type: "image", props: { url: "${item.image}", width: "fill", aspectRatio: 1, contentMode: "fill", cornerRadius: 8 } },
+        { type: "text", props: { text: "${item.title}" } },
+      ],
+    },
+  },
+  pager: { props: { items: photos(3), width: "fill", aspectRatio: 1.7778 }, template: PHOTO },
+  swipeCards: { props: { items: photos(3), width: "fill", height: 420 }, template: PHOTO },
+};
 
 export function newNode(type: string): JsonObject {
   const template = templateNode(type);
@@ -81,7 +129,7 @@ export function newNode(type: string): JsonObject {
     case "qrCode":
       return { type, props: { value: "https://example.com" } };
     case "barcode":
-      return { type, props: { value: "JSONUI-0042" } };
+      return { type, props: { value: "SDUI-0042" } };
     case "chart":
       return {
         type,
@@ -181,6 +229,8 @@ export const MAX_TREE_DEPTH = 256;
 function labelOf(node: JsonObject): string {
   const props = isObject(node.props) ? node.props : {};
   for (const key of ["text", "title", "label", "placeholder"]) {
+    // グラフの label は、項目の名前を引くキー（見える文字ではない）。
+    if (key === "label" && node.type === "chart") continue;
     const value = props[key];
     if (typeof value === "string" && value.length > 0) return value;
   }
@@ -376,11 +426,11 @@ export function nudge(root: Json, path: Path, delta: -1 | 1): { root: JsonObject
 }
 
 /** ノードを複製して、すぐ後ろに置く（配列の置き場所のときだけ）。 */
-export function duplicateAt(root: Json, path: Path): { root: JsonObject; path: Path } | null {
+export function duplicateAt(root: Json, path: Path, components: readonly Json[] = []): { root: JsonObject; path: Path } | null {
   const step = path[path.length - 1];
   const node = nodeAt(root, path);
   if (step === undefined || step.index === undefined || node === null) return null;
-  return insertAt(root, path.slice(0, -1), step.slot, step.index + 1, structuredClone(node));
+  return insertAt(root, path.slice(0, -1), step.slot, step.index + 1, withOwnBinds(root, structuredClone(node), { inputsOnly: true, components }));
 }
 
 // ---- ドラッグで置く場所 ----

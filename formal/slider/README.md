@@ -1,12 +1,12 @@
 # slider の刻みの模型（Lean 4）
 
 `slider` の `bind` の値の読み方と、動かしたとき・1 段動かしたときに書く値（仕様 13.1 節）を、Lean 4 の関数として書き直したもの。
-Swift・Kotlin の `JsonUIComponent.Slider`（`value`・`bounds`・`snap`・`slide`・`nudge`）と同じ名前。数は有理数でちょうど数える
+Swift・Kotlin の `SduiComponent.Slider`（`value`・`bounds`・`snap`・`slide`・`nudge`）と同じ名前。数は有理数でちょうど数える
 （実装は `min`・`max`・`step` を 10 の累乗を掛けた整数に直して数える）。Lean の標準ライブラリだけで動く（版は `lean-toolchain`）。
 
 | ファイル | 中身 |
 | --- | --- |
-| `JsonUISliderModel/Slider.lean` | 模型と証明 |
+| `SduiSliderModel/Slider.lean` | 模型と証明 |
 | `Main.lean` | 差分テストの表を作る実行ファイル |
 | `difftest/` | `run.sh <件数> <種> <表>` で表を作り直す。`table.py` は整形 |
 

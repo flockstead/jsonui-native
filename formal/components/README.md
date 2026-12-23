@@ -1,12 +1,12 @@
 # 部品の展開の模型（Lean 4）
 
-仕様 1.6 節（画面の中で使い回す部品 `components` と部品の束 `JsonUIComponentLibrary`）の、読むときの展開を Lean 4 で書き直したもの。
+仕様 1.6 節（画面の中で使い回す部品 `components` と部品の束 `SduiComponentLibrary`）の、読むときの展開を Lean 4 で書き直したもの。
 Lean の標準ライブラリだけで動く（版は `lean-toolchain`）。
 
 | ファイル | 中身 |
 | --- | --- |
-| `JsonUIComponentsModel/Expand.lean` | 模型。定義の中身を 1 回だけ確かめる・使う所に展開する・展開の上限（循環・入れ子 8 段・展開 1000 回・ノード 10000 個・深さ 512 段）・束の部品の探し方・outline の行 |
-| `JsonUIComponentsModel/Proofs.lean` | 証明した性質（下の表） |
+| `SduiComponentsModel/Expand.lean` | 模型。定義の中身を 1 回だけ確かめる・使う所に展開する・展開の上限（循環・入れ子 8 段・展開 1000 回・ノード 10000 個・深さ 512 段）・束の部品の探し方・outline の行 |
+| `SduiComponentsModel/Proofs.lean` | 証明した性質（下の表） |
 | `Main.lean` | 差分テストの表を作る実行ファイル |
 | `difftest/` | `run.sh <件数> <種> <出力>` で `schema/samples/parse/components-model-random.json` を作り直す。`table.py` は整形 |
 

@@ -1,6 +1,41 @@
 # CHANGELOG
 
-JsonUI の変わったことです。版の付け方は [取り込み方と版](docs/guide/installation.md#版) を見てください。
+sdui-json-native の変わったことです。版の付け方は [取り込み方と版](docs/guide/installation.md#版) を見てください。
+
+## 0.2.0
+
+ライブラリの名前を JsonUI から **sdui-json-native** に変えました。画面の JSON の書き方・`version` と、配信の API は変わりません。振る舞いは、下の「直したこと」だけが変わります。`jsonui-native` と `io.github.ryusei1026:jsonui-…` は 0.1.0 のまま更新しません。
+
+### 移行の手順
+
+| 0.1.0 | 0.2.0 |
+| --- | --- |
+| Swift のパッケージ `https://github.com/flockstead/jsonui-native.git` | `https://github.com/flockstead/sdui-json-native.git` |
+| Swift の product・`import`：`JsonUI`・`JsonUICore`・`JsonUISVG` | `SduiNative`・`SduiNativeCore`・`SduiNativeSVG` |
+| Maven の `io.github.ryusei1026:jsonui-<名前>` | `io.github.ryusei1026:sdui-json-native-<名前>`（`minisvg`・`minisvg-android` はそのまま） |
+| Kotlin のパッケージ `io.github.flockstead.jsonui.…` | `io.github.flockstead.sdui.…` |
+| 型 `JsonUI…`（`JsonUIView`・`JsonUIStore` など） | `Sdui…`（`SduiView`・`SduiStore` など） |
+| 関数・モディファイア `jsonUI…`・`rememberJsonUI…` | `sdui…`・`rememberSdui…` |
+| 版の定数 `JsonUI.version`・`JsonUI.VERSION` | `SduiNative.version`・`SduiNative.VERSION` |
+| `jsonui-test.jar`・`schema/jsonui.schema.json`・`schema/types/jsonui.d.ts` | `sdui-test.jar`・`schema/sdui.schema.json`・`schema/types/sdui.d.ts` |
+| MCP の道具 `html_to_jsonui`・`check_jsonui` など、環境変数 `JSONUI_…` | `html_to_sdui`・`check_sdui` など、`SDUI_…` |
+
+`JsonValue`・`JsonPath`・`MiniSVG` の名前は変わりません。iOS の `restorationID` で保存した画面の状態は、鍵の頭が変わるので、更新した最初の 1 回だけ初めの値に戻ります。
+
+### 直したこと
+
+- Android：高さの決まった `pager`・`stack` の中の `list`・`scroll` が、枠を使い切って下の子を押し出していたのを直しました。`list`・`grid` の項目の中の `scroll` の高さが 0 になるのも直しました（どちらも iOS と同じ結果）。
+- `calendar`：`labels` の文字が、iOS でも端末の文字の大きさに合います。大きな文字のとき、Android で日の丸と重なっていたのを直しました。
+- 状態をたどる検査（`explore`）：ノードに書いた `data` を読み込む前の値で子孫に見せます。誤った `undefinedRead`・`neverOperable`・`visibleOverlap` が出なくなります。
+- 描画の報告（issue）の重複よけに上限を付けました。長く動かしても、覚える数が増え続けません。
+- HTML の取り込み：左右の余白に次の札を覗かせたカルーセルが、余白の手前で切れなくなりました。
+
+### 変えたもの・外したもの
+
+- Web エディタと Figma プラグインを外しました。画面の検査（`pnpm check-screens`）・HTML の取り込み・MCP サーバ・配信の Worker は、今までどおり使えます。
+- 見本のアプリは、アプリに同梱した部品カタログを開きます。自分の配信から読むときは住所を渡します（[見本のアプリ](examples/README.md)）。
+- 配信の Worker（`tools/hosting`）は、自分の Cloudflare に置くひな形にしました。**0.1.0 の `scripts/deploy.mjs` で置いた Worker は、開発元の GitHub リポジトリに D1 の書き出し（`GET /v1/export`）を許す設定が入っています。0.2.0 で置き直してください。** 書き出しを使うときだけ、読んでよいリポジトリを `deploy.settings.json` に書きます。
+- 配信用の Worker に、大量アクセスへの守り（キャッシュ・使わないクエリの拒否・連打の上限）を足しました（[配信](tools/hosting/README.md)）。
 
 ## 0.1.0
 

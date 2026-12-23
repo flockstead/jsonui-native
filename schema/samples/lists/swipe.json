@@ -1,5 +1,5 @@
 {
-  "description": "一覧の行を横に払う操作（swipeActions。仕様 14.1 節。JsonUISwipeGesture）。offset は行のずれ（pt / dp。行の書き終わりの向きが正 = leading のボタンが出る）。drag は指の動きから決めたずれ → 描くずれ（ボタンの無い側には動かない。ボタン 1 つの幅は 74、fullSwipe でなければボタンの幅を越えた分は 1/4 だけ動く。fullSwipe なら行の幅まで指に付いて動く）。settle は指を離したときのずれと速さ（pt / dp 毎秒。書き終わりの向きが正。NaN は 0）→ 落ち着く先（closed / open / full）と、そのときのずれ target。fullSwipe で行の幅の 60% 以上なら full（その側の先頭のボタンを押したのと同じ）、開く向きに 300 以上の速さなら open、閉じる向きに 300 以上なら closed、それ以外はその側のボタン全部の幅（74 × 個数）の半分以上で open。widths は片側のボタンの幅（行の端に近い方から）で、出した幅 revealed を等分し、fullSwipe でボタンの幅を越えたら先頭のボタンが残りを取る（0 以下・数でなければ 0）。幅が 0 以下・数でないときは fullSwipe を使わない。数でない値は \"Infinity\"・\"NaN\" と書く",
+  "description": "一覧の行を横に払う操作（swipeActions。仕様 14.1 節。SduiSwipeGesture）。offset は行のずれ（pt / dp。行の書き終わりの向きが正 = leading のボタンが出る）。drag は指の動きから決めたずれ → 描くずれ（ボタンの無い側には動かない。ボタン 1 つの幅は 74、fullSwipe でなければボタンの幅を越えた分は 1/4 だけ動く。fullSwipe なら行の幅まで指に付いて動く）。settle は指を離したときのずれと速さ（pt / dp 毎秒。書き終わりの向きが正。NaN は 0）→ 落ち着く先（closed / open / full）と、そのときのずれ target。fullSwipe で行の幅の 60% 以上なら full（その側の先頭のボタンを押したのと同じ）、開く向きに 300 以上の速さなら open、閉じる向きに 300 以上なら closed、それ以外はその側のボタン全部の幅（74 × 個数）の半分以上で open。widths は片側のボタンの幅（行の端に近い方から）で、出した幅 revealed を等分し、fullSwipe でボタンの幅を越えたら先頭のボタンが残りを取る（0 以下・数でなければ 0）。幅が 0 以下・数でないときは fullSwipe を使わない。数でない値は \"Infinity\"・\"NaN\" と書く",
   "rows": [
     {
       "name": "drag: no movement",

@@ -1,8 +1,8 @@
 # iOS のサンプルアプリの Xcode プロジェクト（XcodeGen で作る。生成したプロジェクトはリポジトリに置かない）。
-#   brew install xcodegen && cd examples/ios && xcodegen generate && open JsonUIExample.xcodeproj
-name: JsonUIExample
+#   brew install xcodegen && cd examples/ios && xcodegen generate && open SduiExample.xcodeproj
+name: SduiExample
 options:
-  bundleIdPrefix: io.github.flockstead.jsonui
+  bundleIdPrefix: io.github.flockstead.sdui
   deploymentTarget:
     iOS: "16.0"
 settings:
@@ -10,11 +10,13 @@ settings:
     SWIFT_VERSION: "6.0"
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
+    # 画面を読む配信（tools/hosting の Worker）の住所。SDUI_PUBLISHED_BASE_URL に `https://<住所>/v1` を書く。
+    # 無ければ、アプリに同梱した部品カタログを開く。
 packages:
-  JsonUI:
+  SduiNative:
     path: ../..
 targets:
-  JsonUIExample:
+  SduiExample:
     type: application
     platform: iOS
     sources:
@@ -25,36 +27,41 @@ targets:
       # 一覧のホストが URL から開く画面の対応（ディープリンク。links.json）。
       - path: ../shared/links.json
         buildPhase: resources
+      # 配信の住所が無いときに、配信の代わりに読む見本（フォルダのまま入れる。bundledSample）。
+      - path: ../../tools/editor/samples
+        type: folder
+        buildPhase: resources
       # 既存の UIKit のアプリに入れる JSON の画面（UIKitEmbedding。Android の Fragment の見本と同じ）。
       - path: ../shared/embedded-campaign.json
         buildPhase: resources
     dependencies:
-      - package: JsonUI
+      - package: SduiNative
       # SVG の画像（SampleImage）。
-      - package: JsonUI
-        product: JsonUISVG
+      - package: SduiNative
+        product: SduiNativeSVG
     # 見本の画面のスクショのテスト（scripts/ci-ios-screenshots.sh で回す）。
     scheme:
       testTargets:
-        - JsonUIExampleTests
+        - SduiExampleTests
     info:
       path: Sources/Info.plist
       properties:
-        CFBundleDisplayName: JsonUI サンプル
+        CFBundleDisplayName: SDUI サンプル
         UILaunchScreen: {}
-        # ディープリンクの見本の URL スキーム（jsonui-example://…。Android の intent-filter と同じ）。
+        SduiPublishedBaseURL: $(SDUI_PUBLISHED_BASE_URL)
+        # ディープリンクの見本の URL スキーム（sdui-example://…。Android の intent-filter と同じ）。
         CFBundleURLTypes:
-          - CFBundleURLName: io.github.flockstead.jsonui.example
+          - CFBundleURLName: io.github.flockstead.sdui.example
             CFBundleURLSchemes:
-              - jsonui-example
+              - sdui-example
   # 見本の画面のスクショを撮って、examples/ios/screenshots の期待画像と比べるテスト（アプリの中で回す）。
-  JsonUIExampleTests:
+  SduiExampleTests:
     type: bundle.unit-test
     platform: iOS
     sources:
       - path: Tests
     dependencies:
-      - target: JsonUIExample
+      - target: SduiExample
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

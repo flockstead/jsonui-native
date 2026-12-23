@@ -1,6 +1,6 @@
 {"version": "1.2.0",
  "packagesDir": ".lake/packages",
  "packages": [],
- "name": "«jsonui-screen-model»",
+ "name": "«sdui-screen-model»",
  "lakeDir": ".lake",
  "fixedToolchain": false}

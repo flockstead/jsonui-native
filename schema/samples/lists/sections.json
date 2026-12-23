@@ -1,5 +1,5 @@
 {
-  "description": "縦の list の項目を、props.section のパスで引いた値で区切ったもの（JsonUIListSection.sections。仕様 14.1 節）。props で list を読み、List.sections を expect と比べる。header は見出しを描く項目の添字（かたまりの先頭。値の無いかたまりは null）、rows はかたまりの項目の添字。issues は props の場所を props として読んだときの報告（種類@場所）",
+  "description": "縦の list の項目を、props.section のパスで引いた値で区切ったもの（SduiListSection.sections。仕様 14.1 節）。props で list を読み、List.sections を expect と比べる。header は見出しを描く項目の添字（かたまりの先頭。値の無いかたまりは null）、rows はかたまりの項目の添字。issues は props の場所を props として読んだときの報告（種類@場所）",
   "cases": [
     {
       "name": "section を書かなければ区切らない（空。今までどおりに並べる）",

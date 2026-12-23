@@ -1,4 +1,4 @@
-"""scripts/measure-ios.sh の 1 画面ぶんの結果（JSONUI_MEASURE の JSON を 1 行ずつ）から、中央値の表の 1 行を出す。
+"""scripts/measure-ios.sh の 1 画面ぶんの結果（SDUI_MEASURE の JSON を 1 行ずつ）から、中央値の表の 1 行を出す。
 
 使い方: python3 scripts/measure-ios-row.py <行の名前> <結果のファイル>
 """

@@ -5,7 +5,7 @@
 //   node --experimental-strip-types scripts/publish-samples.ts           公開する（下の環境変数が要る）
 //   node --experimental-strip-types scripts/publish-samples.ts --check   検査だけ（D1 に触らない。鍵は要らない）
 //
-// 要る環境変数: CLOUDFLARE_API_TOKEN・CLOUDFLARE_ACCOUNT_ID・JSONUI_D1_DATABASE_ID（deploy.mjs が渡す）。
+// 要る環境変数: CLOUDFLARE_API_TOKEN・CLOUDFLARE_ACCOUNT_ID・SDUI_D1_DATABASE_ID（deploy.mjs が渡す）。
 // トークン・アカウント ID は出力に出さない。
 
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -60,16 +60,16 @@ if (checkOnly) {
 
 const token = process.env.CLOUDFLARE_API_TOKEN ?? "";
 const accountId = process.env.CLOUDFLARE_ACCOUNT_ID ?? "";
-const databaseId = process.env.JSONUI_D1_DATABASE_ID ?? "";
+const databaseId = process.env.SDUI_D1_DATABASE_ID ?? "";
 if (token === "" || accountId === "" || databaseId === "") {
-  console.error("CLOUDFLARE_API_TOKEN・CLOUDFLARE_ACCOUNT_ID・JSONUI_D1_DATABASE_ID が要る");
+  console.error("CLOUDFLARE_API_TOKEN・CLOUDFLARE_ACCOUNT_ID・SDUI_D1_DATABASE_ID が要る");
   process.exit(1);
 }
 
 const commit = (process.env.WORKERS_CI_COMMIT_SHA || process.env.GITHUB_SHA || "").slice(0, 7);
 const store = new Store(new D1HttpDatabase({ accountId, databaseId, token }));
 const reports = await publishSamples(store, entries, {
-  // 履歴の「誰が」。エディタで見ると、リポジトリから入れた版だと分かる。
+  // 履歴の「誰が」。履歴を見ると、リポジトリから入れた版だと分かる。
   actor: commit === "" ? "repo (main)" : `repo (main ${commit})`,
   now: () => new Date().toISOString(),
 });

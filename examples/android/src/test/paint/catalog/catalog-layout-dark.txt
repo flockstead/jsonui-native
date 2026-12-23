@@ -151,7 +151,7 @@ body.children.0.children.1.children.45 divider @16,2057 328x1 pad=0,0,0,52 | col
 body.children.0.children.1.children.46 row @16,2058 328x87 pad=12,16,12,16 w=fill
 body.children.0.children.1.children.46.children.0 icon @32,2091 22x22 | color=#D9B08C
 body.children.0.children.1.children.46.children.1 column @68,2070 230x63 w=fill
-body.children.0.children.1.children.46.children.1.children.0 text @68,2070 159x24 | font=16 color=#EDE6DC
+body.children.0.children.1.children.46.children.1.children.0 text @68,2070 96x24 | font=16 color=#EDE6DC
 body.children.0.children.1.children.46.children.1.children.1 text @68,2096 229x37 | font=13 color=#A89C8F maxLines=2
 body.children.0.children.1.children.46.children.2 icon @312,2094 16x16 | color=#A89C8F
 body.children.0.children.1.children.47 divider @16,2145 328x1 pad=0,0,0,52 | color=#3A332C
@@ -190,11 +190,11 @@ text "スクロールの様子" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=
 text "スケルトン（skeleton）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
 text "タイトルの下に出す OS の標準の検索欄" @0,0 0x0 size=13 color=#A89C8F align=Left lines=1
 text "タブ・アコーディオン・ステッパー・セグメント・バッジ" @0,0 0x0 size=13 color=#A89C8F align=Left lines=2
-text "テンプレ（エディタ）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
+text "テンプレート" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
 text "バーと円。割合と、終わりの見えない形" @0,0 0x0 size=13 color=#A89C8F align=Left lines=1
 text "バーの検索欄" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
 text "バーコード（barcode）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
-text "一覧の行・カード・設定の行など、置くと写せる形" @0,0 0x0 size=13 color=#A89C8F align=Left lines=2
+text "一覧の行・カード・設定の行など、写して使える形" @0,0 0x0 size=13 color=#A89C8F align=Left lines=2
 text "一覧（list）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
 text "上に固定のヘッダーを重ねても、タブ・scrollTo・節がその下に合う" @0,0 0x0 size=13 color=#A89C8F align=Left lines=2
 text "上へ読み足す list（履歴）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1

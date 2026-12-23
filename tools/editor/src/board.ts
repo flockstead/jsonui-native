@@ -48,8 +48,8 @@ export interface Navigation {
   presentation: Presentation;
   /** JSON の中の場所（JSON Pointer）。 */
   path: string;
-  /** コンポーネントの使う所の引数で渡した行き先（path は使う所の `args/名前` を指す）。 */
-  via?: "args";
+  /** 使う所に書いた行き先。args: コンポーネントの引数（path は使う所の `args/名前`）、item: 一覧に直に書いた中身（path は `props/items/番号/名前`）。 */
+  via?: "args" | "item";
 }
 
 export interface NavigationScan {
@@ -107,11 +107,25 @@ export function scanNavigations(document: Json | null, library: JsonObject | nul
     const definition = Object.hasOwn(local, name) ? local[name] : undefined;
     return isObject(definition) && isObject(definition.args) && Object.hasOwn(definition.args, arg);
   };
-  /** list: アクションの列の位置。data: それ以外（中のイベントのキーだけ列として見る）。 */
-  const visit = (value: Json, path: string, depth: number, mode: "list" | "data"): void => {
+  /** 行き先が `${item.名前}` で、一覧の中身が画面に直に書いてあれば、1 件ごとの行き先として拾う。 */
+  const passesItem = (route: unknown, presentation: Presentation, rows: ItemRows | null): boolean => {
+    const key = rows === null ? null : itemRouteName(route);
+    if (rows === null || key === null) return false;
+    rows.items.forEach((row, i) => {
+      const at = pointer(pointer(rows.path, i), key);
+      const given = isObject(row) && Object.hasOwn(row, key) ? row[key] : undefined;
+      const known = typeof given === "string" && given.length > 0 && !given.includes("${");
+      if (known) navigations.push({ route: given, presentation, path: at, via: "item" });
+      else dynamic.push(at);
+      all.push({ path: at, dynamic: !known });
+    });
+    return true;
+  };
+  /** list: アクションの列の位置。data: それ以外（中のイベントのキーだけ列として見る）。rows は、今いる template が並べる中身。 */
+  const visit = (value: Json, path: string, depth: number, mode: "list" | "data", rows: ItemRows | null = null): void => {
     if (depth > MAX_SCAN_DEPTH) return;
     if (Array.isArray(value)) {
-      value.forEach((item, i) => visit(item, pointer(path, i), depth + 1, mode));
+      value.forEach((item, i) => visit(item, pointer(path, i), depth + 1, mode, rows));
       return;
     }
     if (!isObject(value)) return;
@@ -121,7 +135,7 @@ export function scanNavigations(document: Json | null, library: JsonObject | nul
       if (typeof route === "string" && route.length > 0 && !route.includes("${")) {
         navigations.push({ route, presentation: presentationOf(value.presentation), path });
         all.push({ path, dynamic: false });
-      } else {
+      } else if (!passesItem(route, presentationOf(value.presentation), rows)) {
         // コンポーネントの定義の中で行き先を引数で受ける遷移は、使う所で拾うので知らせない。
         if (!passesDeclaredArg(path, route)) dynamic.push(path);
         all.push({ path, dynamic: true });
@@ -138,7 +152,7 @@ export function scanNavigations(document: Json | null, library: JsonObject | nul
         if (typeof given === "string" && given.length > 0 && (!written || !given.includes("${"))) {
           navigations.push({ route: given, presentation, path: at, via: "args" });
           all.push({ path: at, dynamic: false });
-        } else {
+        } else if (!passesItem(given, presentation, rows)) {
           // 定義の中で外の引数をそのまま渡す中継（`${args.名前}`）は、定義の中の遷移と同じく知らせない（中継の先は矢印にしない）。
           if (!(written && passesDeclaredArg(path, given))) dynamic.push(at);
           all.push({ path: at, dynamic: true });
@@ -161,11 +175,24 @@ export function scanNavigations(document: Json | null, library: JsonObject | nul
         }
         continue;
       }
-      visit(child, pointer(path, key), depth + 1, list ? "list" : "data");
+      const inner = key === "template" && mode === "data" ? (isObject(value.props) && Array.isArray(value.props.items) ? { items: value.props.items, path: pointer(pointer(path, "props"), "items") } : null) : rows;
+      visit(child, pointer(path, key), depth + 1, list ? "list" : "data", inner);
     }
   };
   if (document !== null) visit(document, "", 0, "data");
   return { navigations, dynamic, all };
+}
+
+/** 一覧の template が並べる、画面に直に書いた中身。 */
+interface ItemRows {
+  items: readonly Json[];
+  /** `props/items` の場所（JSON Pointer）。 */
+  path: string;
+}
+
+/** route がちょうど `${item.名前}` なら、その名前。 */
+export function itemRouteName(route: unknown): string | null {
+  return typeof route === "string" ? (/^\$\{\s*item\.(\w+)\s*\}$/.exec(route)?.[1] ?? null) : null;
 }
 
 /** コンポーネントの定義の中で、行き先を引数で受ける遷移 1 つ。 */
@@ -205,8 +232,8 @@ function argRoutes(body: Json): ArgRoute[] {
 }
 
 /** JSON Pointer の所の値（読めなければ undefined）。 */
-function valueAt(document: Json, path: string): Json | undefined {
-  let current: Json | undefined = document;
+export function valueAt(document: Json | null, path: string): Json | undefined {
+  let current: Json | undefined = document ?? undefined;
   for (const raw of path === "" ? [] : path.slice(1).split("/")) {
     const token = raw.replaceAll("~1", "/").replaceAll("~0", "~");
     if (Array.isArray(current)) current = /^\d+$/.test(token) ? current[Number(token)] : undefined;

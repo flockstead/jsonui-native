@@ -27,20 +27,20 @@ export interface HostingConfig {
 export type Draft = { kind: DraftKind; name: string; draftHash: string; created: boolean; editorUrl: string };
 export type DraftResult = Result<Draft>;
 
-/** 環境変数から設定を作る。JSONUI_HOSTING_URL が無ければ null（道具を出さない）。読めなければ error。 */
+/** 環境変数から設定を作る。SDUI_HOSTING_URL が無ければ null（道具を出さない）。読めなければ error。 */
 export function hostingFromEnv(env: NodeJS.ProcessEnv): Result<HostingConfig> | null {
-  const raw = env.JSONUI_HOSTING_URL?.trim();
+  const raw = env.SDUI_HOSTING_URL?.trim();
   if (raw === undefined || raw === "") return null;
   let baseUrl: URL;
   try {
     baseUrl = new URL(raw);
   } catch {
-    return fail(`JSONUI_HOSTING_URL を読めない（${raw}）`);
+    return fail(`SDUI_HOSTING_URL を読めない（${raw}）`);
   }
   const local = baseUrl.hostname === "localhost" || baseUrl.hostname === "127.0.0.1";
-  if (baseUrl.protocol !== "https:" && !(local && baseUrl.protocol === "http:")) return fail("JSONUI_HOSTING_URL は https（手元の開発だけ http://localhost）");
-  if (baseUrl.username !== "" || baseUrl.password !== "") return fail("JSONUI_HOSTING_URL に利用者名・パスワードを書かない");
-  const fixed = env.JSONUI_HOSTING_TOKEN?.trim();
+  if (baseUrl.protocol !== "https:" && !(local && baseUrl.protocol === "http:")) return fail("SDUI_HOSTING_URL は https（手元の開発だけ http://localhost）");
+  if (baseUrl.username !== "" || baseUrl.password !== "") return fail("SDUI_HOSTING_URL に利用者名・パスワードを書かない");
+  const fixed = env.SDUI_HOSTING_TOKEN?.trim();
   const token = fixed !== undefined && fixed !== "" ? async () => fixed : local ? null : () => cloudflaredToken(baseUrl);
   return ok({ baseUrl, token, fetch });
 }
@@ -51,7 +51,7 @@ function cloudflaredToken(baseUrl: URL): Promise<string> {
     execFile("cloudflared", ["access", "token", `-app=${baseUrl.origin}`], { timeout: CLOUDFLARED_TIMEOUT }, (error, stdout) => {
       const token = stdout.trim();
       if (error !== null || token === "" || /\s/.test(token)) {
-        reject(new Error(`Access のトークンが取れない。cloudflared を入れて \`cloudflared access login ${baseUrl.origin}\` でログインするか、JSONUI_HOSTING_TOKEN に渡す`));
+        reject(new Error(`Access のトークンが取れない。cloudflared を入れて \`cloudflared access login ${baseUrl.origin}\` でログインするか、SDUI_HOSTING_TOKEN に渡す`));
         return;
       }
       resolve(token);
@@ -80,7 +80,7 @@ export async function saveDraft(config: HostingConfig, kind: DraftKind, name: st
     const failed = await failure(current);
     if (failed !== null) return fail(failed);
     const body = (await current.json()) as { draftHash?: unknown };
-    if (typeof body.draftHash !== "string") return fail(`${name} に下書きが無い（エディタで確かめる）`);
+    if (typeof body.draftHash !== "string") return fail(`${name} に下書きが無い（管理 API で確かめる）`);
     conditions["If-Match"] = `"${body.draftHash}"`;
   } else {
     conditions["If-None-Match"] = "*";

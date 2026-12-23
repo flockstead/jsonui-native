@@ -1,5 +1,5 @@
-// 画面ドキュメントを、画面のテストの実行器（screen-test.ts）が使う形に読む。両実装の JsonUIDocument.parse・JsonUINode.parse・
-// 部品の展開（JsonUIComponentUse）・JsonUINavigation.parse のうち、テストが見るもの（ノードの木・id・props・visible・イベント・
+// 画面ドキュメントを、画面のテストの実行器（screen-test.ts）が使う形に読む。両実装の SduiDocument.parse・SduiNode.parse・
+// 部品の展開（SduiComponentUse）・SduiNavigation.parse のうち、テストが見るもの（ノードの木・id・props・visible・イベント・
 // menu・部品の args、state・data の宣言・名前付きのアクション・バーのボタンと検索欄）だけを同じ決まりで読む。報告は出さない
 // （読み込みの報告は公開の前の検査 check-screens が受け持つ）。React に触れない。
 
@@ -32,8 +32,8 @@ export interface ScreenNode {
   readonly componentArgs: ComponentArgs | null;
   /** `async` の `source`（文字列でなければ null）。ほかの部品は null。 */
   readonly source: string | null;
-  /** ノードの `data` で宣言したデータソースの名前（子孫の式から見える。11.1 節）。たどる検査は取得しない。 */
-  readonly nodeData: readonly string[];
+  /** ノードの `data` で宣言したデータソース（子孫の式から見える。11.1 節）。たどる検査は取得しない。 */
+  readonly nodeData: ReadonlyArray<readonly [string, DataDeclaration]>;
 }
 
 export interface NavigationButton {
@@ -93,7 +93,7 @@ const isEventKey = (key: string) => key.length > 2 && key.startsWith("on") && ke
 const looksLikeNode = (v: Json | undefined): v is JsonObject => isObject(v) && typeof v.type === "string";
 
 const PREFIX = "@component/";
-/** 部品の展開の上限（両実装の JsonUIComponentLimits）。 */
+/** 部品の展開の上限（両実装の SduiComponentLimits）。 */
 const MAX_COMPONENT_DEPTH = 8;
 const MAX_EXPANSIONS = 1000;
 const MAX_EXPANDED_NODES = 10_000;
@@ -218,7 +218,7 @@ function parseNode(value: Json | undefined, table: Components): ScreenNode | nul
       swipeActions: parseSwipeActions(present(value, "swipeActions")),
       componentArgs: null,
       source: typeof value.source === "string" ? value.source : null,
-      nodeData: isObject(value.data) ? Object.keys(value.data) : [],
+      nodeData: parseData(value.data),
     };
   } finally {
     table.depth--;

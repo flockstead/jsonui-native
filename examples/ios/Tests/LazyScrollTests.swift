@@ -1,11 +1,11 @@
-import JsonUI
+import SduiNative
 import SwiftUI
 import UIKit
 import XCTest
 
 /// 自分でスクロールする縦の `scroll` は見えている所の子だけを描く（仕様 13 節）。窓に描いて、遠くの子の `onAppear` が
 /// 画面に入るまで走らないことと、まだ描いていない子への `scrollTo` が並びの上端（貼り付いた見出しがあればその直下）に止まることを
-/// 確かめる。Android は `JsonUIScrollStateRedrawTest`・`JsonUIStickyScrollStateTest`・`JsonUIScrollToTest` が同じ所を見る。
+/// 確かめる。Android は `SduiScrollStateRedrawTest`・`SduiStickyScrollStateTest`・`SduiScrollToTest` が同じ所を見る。
 @MainActor
 final class LazyScrollTests: XCTestCase {
     /// 貼り付く子の無い縦の `scroll`（main までは子を全部描いていた）。行 30 は並びの上端に止まる。
@@ -21,7 +21,7 @@ final class LazyScrollTests: XCTestCase {
     /// 貼り付く子の無い縦の `scroll` で、まだ作っていない末尾へ `scrollTo`（`to: bottom`）すると、最後の子の下端が枠の下端に来る。
     func testScrollToBottomReachesUndrawnEnd() throws {
         let rows = (1 ... 40).map { #"{"type": "probe", "props": {"text": "行 \#($0)", "height": 100}}"# }
-        let document = try JsonUIDocument.parse(Data("""
+        let document = try SduiDocument.parse(Data("""
         {"version": 1, "body": {"type": "scroll", "id": "s", "props": {"width": "fill", "height": "fill"}, "children": [
           {"type": "probe", "props": {"text": "先頭", "height": 50},
            "onAppear": [{"type": "track", "name": "open"}, {"type": "scrollTo", "target": "s", "to": "bottom", "animated": false}]},
@@ -42,7 +42,7 @@ final class LazyScrollTests: XCTestCase {
     /// 貼り付く子の無い縦の `scroll` に `stickyInset` を書くと、`scrollTo` はその長さだけ手前（上に重ねたヘッダーの下）に止まる。
     func testScrollToStopsBelowStickyInsetWithoutStickyChild() throws {
         let rows = (1 ... 40).map { #"{"type": "probe", "id": "r\#($0)", "props": {"text": "行 \#($0)", "height": 100}}"# }
-        let document = try JsonUIDocument.parse(Data("""
+        let document = try SduiDocument.parse(Data("""
         {"version": 1, "body": {"type": "scroll", "id": "s", "props": {"width": "fill", "height": "fill", "stickyInset": 50}, "children": [
           {"type": "probe", "props": {"text": "先頭", "height": 50},
            "onAppear": [{"type": "track", "name": "open"}, {"type": "scrollTo", "target": "s", "key": "r30", "animated": false}]},
@@ -61,7 +61,7 @@ final class LazyScrollTests: XCTestCase {
     /// 高さ 0 の子（空の `column`・`height` 0）は、遅延の並びでも場所を取らない（`scrollTo` の印の行の高さを足さない）。
     /// 後の子は、子を全部描いていたときと同じ位置に来る。
     func testZeroHeightChildrenTakeNoSpace() throws {
-        let document = try JsonUIDocument.parse(Data("""
+        let document = try SduiDocument.parse(Data("""
         {"version": 1, "body": {"type": "scroll", "id": "s", "props": {"width": "fill", "height": "fill"}, "children": [
           {"type": "column", "props": {"width": "fill", "height": 0}},
           {"type": "probe", "props": {"text": "一つ目", "height": 50}},
@@ -86,7 +86,7 @@ final class LazyScrollTests: XCTestCase {
     func testScrollHuggingWidthInRowMeasuresFarChildren() throws {
         var rows = (1 ... 39).map { #"{"type": "probe", "props": {"text": "行 \#($0)", "height": 100, "width": 100}}"# }
         rows.append(#"{"type": "probe", "props": {"text": "行 40", "height": 100, "width": 300}}"#)
-        let document = try JsonUIDocument.parse(Data("""
+        let document = try SduiDocument.parse(Data("""
         {"version": 1, "body": {"type": "row", "props": {"width": "fill", "height": "fill"}, "children": [
           {"type": "scroll", "props": {"height": "fill"}, "children": [\(rows.joined(separator: ","))]},
           {"type": "probe", "props": {"text": "右", "width": 20, "height": 20}}
@@ -103,10 +103,10 @@ final class LazyScrollTests: XCTestCase {
     }
 
     /// probe の部品を登録した [document] の画面と、`track` の記録・probe の枠の記録。
-    private static func view(_ document: JsonUIDocument) -> (some View, TrackRecorder, FrameRecorder) {
+    private static func view(_ document: SduiDocument) -> (some View, TrackRecorder, FrameRecorder) {
         let handler = TrackRecorder()
         let frames = FrameRecorder()
-        var components = JsonUIComponents()
+        var components = SduiComponents()
         components.register("probe") { node in
             let name = node.props.string("text") ?? ""
             frames.built.insert(name)
@@ -115,7 +115,7 @@ final class LazyScrollTests: XCTestCase {
                     .onChange(of: proxy.frame(in: .global)) { frames.frames[name] = $0 }
             })
         }
-        return (JsonUIView(document: document).jsonUIActionHandler(handler).jsonUIComponents(components), handler, frames)
+        return (SduiView(document: document).sduiActionHandler(handler).sduiComponents(components), handler, frames)
     }
 
     private func check(sticky: Bool) throws {
@@ -127,7 +127,7 @@ final class LazyScrollTests: XCTestCase {
         }
         // 貼り付かない形では sticky を書かない（書けば値によらず遅延の並びになる）。
         // 先頭の見出しが出たら、アプリのハンドラが 1 秒待ってから scrollTo に進む（その間に遠くの子が描かれていないことを見る）。
-        let document = try JsonUIDocument.parse(Data("""
+        let document = try SduiDocument.parse(Data("""
         {"version": 1, "body": {"type": "scroll", "id": "s", "props": {"width": "fill", "height": "fill"}, "children": [
           {"type": "probe"\(sticky ? #", "sticky": true"# : ""), "props": {"text": "見出し", "height": 50},
            "onAppear": [{"type": "track", "name": "open"}, {"type": "scrollTo", "target": "s", "key": "r30", "animated": false}]},
@@ -192,10 +192,10 @@ private final class FrameRecorder {
 
 /// `track` の名前を順に残す。`open` では 1 秒待ってから返す。
 @MainActor
-private final class TrackRecorder: JsonUIActionHandler {
+private final class TrackRecorder: SduiActionHandler {
     private(set) var names: [String] = []
 
-    func handle(_ action: JsonUIAction) async -> JsonUIActionResult {
+    func handle(_ action: SduiAction) async -> SduiActionResult {
         guard case let .track(name, _) = action, let text = name.stringValue else { return .notHandled }
         names.append(text)
         if text == "open" {

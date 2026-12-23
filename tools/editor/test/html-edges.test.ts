@@ -2,7 +2,7 @@
 // 見出しの下線が「辺ごとに違う枠線は取り込めない」として消え、行の境目が分からなくなっていたもの。
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { FigmaNode } from "../../figma-plugin/src/figma-tree.ts";
+import type { FigmaNode } from "../src/layout-tree.ts";
 import { edgeLinesOf, wrapWithEdgeLines } from "../src/html-edges.ts";
 import { htmlToDocument, type SnapshotBox } from "../src/html-import.ts";
 import type { JsonObject } from "../src/json.ts";

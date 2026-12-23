@@ -5,12 +5,13 @@
 
 import { copyObject, isObject, put, type Json, type JsonObject } from "./json.ts";
 import { isNode, nodeAt, rootOf, updateAt, type Path } from "./tree.ts";
+import { withSampledShape } from "./preview-props.ts";
 import { resolve, type Scope } from "./sample.ts";
 import { CALLER_LOCALS, callerLocals, outerArgReads, rewriteLocals, type CallerLocal } from "./caller-locals.ts";
 
 export const COMPONENT_PREFIX = "@component/";
 
-/** 部品の中で部品を使う入れ子の深さの上限（両実装の JsonUIComponentLimits と同じ）。 */
+/** 部品の中で部品を使う入れ子の深さの上限（両実装の SduiComponentLimits と同じ）。 */
 export const MAX_COMPONENT_DEPTH = 8;
 
 /**
@@ -104,17 +105,14 @@ export function componentTable(table: JsonObject, library: JsonObject, name: str
 
 /**
  * 親が子の大きさ（`fill`・広がる部品か）で並べ方を決めるときに見る形。部品の使い方は部品の body の形で見る
- * （両実装は展開した後の木で並べるので、使う側に書いていない body の `fill` も親を満たす。#1537）。
+ * （両実装は展開した後の木で並べるので、使う側に書いていない body の `fill` も親を満たす。#1537）。大きさの式は、端末と同じく
+ * 評価した値にする（部品の body は `args` を足した範囲で。#1762）。
  * 部品が無い・body が読めないときは使い方のまま返す。中の部品の使い方は展開しない（大きさは body の根で決まる）。
  */
-export function layoutShape(child: Json, table: JsonObject, library: JsonObject): Json {
+export function layoutShape(child: Json, table: JsonObject, library: JsonObject, scope: Scope): Json {
   if (!isObject(child)) return child;
-  const name = componentName(child.type);
-  if (name === null) return child;
-  const source = componentTable(table, library, name);
-  const definition = Object.hasOwn(source, name) ? source[name] : undefined;
-  const body = isObject(definition) ? definition.body : undefined;
-  return isNode(body) && componentName(body.type) === null ? body : child;
+  const expanded = expandForPreview(componentTable(table, library, componentName(child.type)), child, scope, []);
+  return expanded === null ? withSampledShape(child, scope) : withSampledShape(expanded.body, expanded.scope);
 }
 
 /** [document] に無い部品の名前（[base]、使われていれば base2, base3 …）。 */

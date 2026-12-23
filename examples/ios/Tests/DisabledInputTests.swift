@@ -1,11 +1,11 @@
-import JsonUI
+import SduiNative
 import SwiftUI
 import UIKit
 import XCTest
 
 /// 使えない入力（仕様 13.1 節）は、ノードの背景・枠線・`padding` を含めて全体を不透明度 0.4 で描く（`button` と同じ）。
 /// 前は中身だけを薄くし、ノードの背景は濃いままだった（Compose は背景も薄くしていた）。OS の部品（`switch` の `toggle`・
-/// 1 つの値の `slider`）は OS の使えない見た目のままで、背景は薄くしない。Compose の同じ確かめは `JsonUIDisabledInputTest`。
+/// 1 つの値の `slider`）は OS の使えない見た目のままで、背景は薄くしない。Compose の同じ確かめは `SduiDisabledInputTest`。
 @MainActor
 final class DisabledInputTests: XCTestCase {
     func testDisabledSliderInRangeDimsItsBackground() throws {
@@ -57,13 +57,13 @@ final class DisabledInputTests: XCTestCase {
             "props": {\(props), "bind": "v", "disabled": \(disabled), "width": "fill", "background": "#FF0000", "padding": 20}}
          ]}}
         """
-        let document = try JsonUIDocument.parse(Data(json.utf8))
+        let document = try SduiDocument.parse(Data(json.utf8))
         guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else {
             throw XCTSkip("窓の場面が無い（テストはアプリの中で回す）")
         }
         let window = UIWindow(windowScene: scene)
         window.overrideUserInterfaceStyle = .light
-        window.rootViewController = UIHostingController(rootView: JsonUIView(document: document))
+        window.rootViewController = UIHostingController(rootView: SduiView(document: document))
         window.makeKeyAndVisible()
         defer {
             window.isHidden = true

@@ -5,9 +5,9 @@
   `params` のひな形の置き換え（仕様 18.2 節）はここで行う（模型は取った値までを決める）。
 -/
 import Lean.Data.Json
-import JsonUILinkModel
+import SduiLinkModel
 
-open Lean JsonUILinkModel
+open Lean SduiLinkModel
 
 instance : Inhabited Link := ⟨⟨[], ""⟩⟩
 
@@ -45,7 +45,7 @@ partial def fill (vs : Values) : Json → Json
   | j => j
 
 def main (args : List String) : IO Unit := do
-  let some file := args.head? | throw (IO.userError "usage: jsonui-link-model <input.json>")
+  let some file := args.head? | throw (IO.userError "usage: sdui-link-model <input.json>")
   let json ← IO.ofExcept (Json.parse (← IO.FS.readFile file))
   let cases ← IO.ofExcept (json.getObjValAs? (Array Json) "cases")
   for c in cases do

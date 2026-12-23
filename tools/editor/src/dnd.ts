@@ -123,8 +123,8 @@ export interface LinkPayload {
 let active: (LinkPayload & { from: { x: number; y: number } }) | null = null;
 
 /** 「＋」をつかんだ・放したときに window へ送る知らせ（線を引く部品が受ける）。 */
-export const LINK_START = "jsonui-link-start";
-export const LINK_END = "jsonui-link-end";
+export const LINK_START = "sdui-link-start";
+export const LINK_END = "sdui-link-end";
 
 /** 部品の「＋」をつかんだとき。 */
 export function startLink(event: DragEvent, payload: LinkPayload): void {
@@ -160,7 +160,7 @@ export function readLink(event: DragEvent): LinkPayload | null {
 }
 
 /** 枠の外で部品を持っているときに、いちばん近い画面の枠へ出す印（その枠が受けて描く）。detail は {screen, hint}（null で消す）。 */
-export const OUTSIDE_HINT = "jsonui-outside-hint";
+export const OUTSIDE_HINT = "sdui-outside-hint";
 
 export interface OutsideHint {
   screen: string;

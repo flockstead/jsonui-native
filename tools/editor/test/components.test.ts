@@ -10,7 +10,7 @@ import type { Path } from "../src/tree.ts";
 import { componentView, writeBackComponent } from "../src/component-edit.ts";
 import { outerArgReads } from "../src/caller-locals.ts";
 
-const validate = createValidator(JSON.parse(readFileSync(new URL("../../../schema/jsonui.schema.json", import.meta.url), "utf8")) as Json);
+const validate = createValidator(JSON.parse(readFileSync(new URL("../../../schema/sdui.schema.json", import.meta.url), "utf8")) as Json);
 const at = (...indices: number[]): Path => indices.map((index) => ({ slot: "children", index }));
 const t = (text: string): JsonObject => ({ type: "text", props: { text } });
 

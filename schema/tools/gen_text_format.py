@@ -3,7 +3,7 @@
 期待値は仕様（docs/spec/schema-v1.md の 13.6 節）から決めて手で書いている。表の形は components/spans.json と同じ
 （expect の text は部分をつないだ文字。spans の各部分は全部のキーを書く）。
 state のある行は、type と props（評価前。`${}` を含む）をノードとして読み、state を入れたスコープで描くときの props
-（JsonUINode.resolvedProps）にしてから読む。埋め込んだ値の記号が記法にならないことを確かめる。
+（SduiNode.resolvedProps）にしてから読む。埋め込んだ値の記号が記法にならないことを確かめる。
 textRepeat [文字, 数, 後ろに足す文字] の行は props.text をその文字の繰り返しにして読み、expect の length
 （部分の文字数の和。コードポイント）・spanCount（部分の数）・lastSpan（あれば最後の部分）と報告だけを比べる。
 
@@ -165,7 +165,7 @@ rep("markdown: 1001 parts are capped and reported", "*a* ", 500, "*a*",
 doc = {
     "description": "text の format: markdown（文の中の記法だけを読む。仕様 13.6 節）。表の形は spans.json と同じ（expect の text は部分を"
                    "つないだ文字）。state のある行は、type と props（評価前）をノードとして読み、state を入れて描くときの props"
-                   "（JsonUINode.resolvedProps）にしてから読む。textRepeat [文字, 数, 後ろに足す文字] の行は props.text をその繰り返しに"
+                   "（SduiNode.resolvedProps）にしてから読む。textRepeat [文字, 数, 後ろに足す文字] の行は props.text をその繰り返しに"
                    "して読み、expect の length（部分の文字数の和。コードポイント）・spanCount・lastSpan（あれば最後の部分）と報告だけを"
                    "比べる。色は #RRGGBBAA（大文字）。issues は invalidProp の場所（props の下）",
     "cases": cases,

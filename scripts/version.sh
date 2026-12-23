@@ -4,13 +4,13 @@
 #   scripts/version.sh            今の版を出す（3 か所がそろっていなければ失敗する）
 #   scripts/version.sh 0.2.0      3 か所を書き換える
 #
-# 版を持つ場所: Swift の JsonUI.version、Kotlin の JsonUI.VERSION、kotlin/gradle.properties の VERSION_NAME。
-# 両方のテスト（JsonUITests・JsonUITest）も、版がそろっているかを確かめる（形の正規表現はこのスクリプトと同じ）。
+# 版を持つ場所: Swift の SduiNative.version、Kotlin の SduiNative.VERSION、kotlin/gradle.properties の VERSION_NAME。
+# 両方のテスト（SduiNativeTests・SduiTest）も、版がそろっているかを確かめる（形の正規表現はこのスクリプトと同じ）。
 set -eu
 cd "$(dirname "$0")/.."
 
-SWIFT=swift/Sources/JsonUI/JsonUI.swift
-KOTLIN=kotlin/jsonui-core/src/main/kotlin/io/github/flockstead/jsonui/core/JsonUI.kt
+SWIFT=swift/Sources/SduiNative/SduiNative.swift
+KOTLIN=kotlin/sdui-json-native-core/src/main/kotlin/io/github/flockstead/sdui/core/SduiNative.kt
 GRADLE=kotlin/gradle.properties
 
 swift_version() { sed -n 's/^ *public static let version = "\(.*\)"$/\1/p' "$SWIFT"; }

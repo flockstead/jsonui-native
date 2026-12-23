@@ -11,12 +11,12 @@ import { embedText, evaluate, segments, type Scope } from "./sample.ts";
 export type SamplePart = { kind: "text"; text: string } | { kind: "data"; label: string } | { kind: "missing"; name: string };
 
 /**
- * 絵の道具（MCP の render_jsonui_screen）が、データソースの宣言に書き足す「取得の様子」のキー（#1457）。
+ * 絵の道具（MCP の render_sdui_screen）が、データソースの宣言に書き足す「取得の様子」のキー（#1457）。
  * 値は `{status, error}`（画面のテストの given.data と同じ名前）で、あれば success の代わりにそれを式に見せる。`$` で始まるので式からは引けない。
  */
 export const PREVIEW_DATA_STATE = "$previewState";
 
-/** `async` が描くスロット（仕様 14.2 節の表。`JsonUIAsyncPhase.of`）。 */
+/** `async` が描くスロット（仕様 14.2 節の表。`SduiAsyncPhase.of`）。 */
 export function asyncSlotOf(source: Json | undefined): "content" | "loading" | "error" {
   if (!isObject(source)) return "loading";
   const hasValue = source.value !== undefined && source.value !== null;
@@ -155,7 +155,7 @@ function expressionPart(source: string, scope: Scope): SamplePart {
 
 /**
  * `text` の `format: markdown`（13.6 節）で読む文字: 作者の書いた部分はそのまま、`${}` の値（目印を含む）は記号に印を付ける
- * （値が記法として読まれないように。コアの `JsonUINode.resolvedProps` と同じ）。
+ * （値が記法として読まれないように。コアの `SduiNode.resolvedProps` と同じ）。
  */
 export function markedSampleText(value: Json | undefined, scope: Scope): string {
   if (typeof value !== "string" || !value.includes("${")) return typeof value === "string" ? value : typeof value === "number" || typeof value === "boolean" ? embedText(value) : "";

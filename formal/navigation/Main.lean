@@ -1,12 +1,12 @@
 /-
   差分テストの表を作る実行ファイル。
-  使い方: jsonui-nav-model <件数> <乱数の種>
+  使い方: sdui-nav-model <件数> <乱数の種>
   出力（標準出力）：schema/samples/navigation-stack/ の表と同じ形の行の JSON 配列。
 -/
 import Lean.Data.Json
-import JsonUINavModel
+import SduiNavModel
 
-open Lean JsonUINavModel
+open Lean SduiNavModel
 
 /-- `back` の結果の値（表の JSON）。模型は番号の文字列として持つ。 -/
 def jn (n : Nat) : Json := .num (JsonNumber.fromNat n)

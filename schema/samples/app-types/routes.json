@@ -1,5 +1,5 @@
 {
-  "description": "navigate の route と params を、アプリが自分で描く画面の型（Swift の JsonUIAppRoute の enum・Kotlin の JsonUIAppRoute の sealed）に当てた結果（JsonUIAppRoutes.match）と、当てた値から作り直した行き先（JsonUIAppRoutes.target）。名前と params の読み方は app-types/actions.json と同じ（params が無い・null なら空のオブジェクト）。両方のテストが同じ型を宣言する: settings（値なし）・product(id: String)・search(query: String?。省ける)・page(number: 32 ビットの整数。Swift の Int32・Kotlin の Int)・マイページ（値なし。名前は日本語）。expect は target（型に当たった。その値の target の route と params。nil の Optional はキーを書かない）・invalid（名前はあるが params の形が合わない。invalidNavigation を報告する）・other（名前が型に無い。配信の画面などとして開く）。contains(route) は other の行だけ false。名前は大文字小文字・全角・正規化（NFC と NFD）を区別して比べる。",
+  "description": "navigate の route と params を、アプリが自分で描く画面の型（Swift の SduiAppRoute の enum・Kotlin の SduiAppRoute の sealed）に当てた結果（SduiAppRoutes.match）と、当てた値から作り直した行き先（SduiAppRoutes.target）。名前と params の読み方は app-types/actions.json と同じ（params が無い・null なら空のオブジェクト）。両方のテストが同じ型を宣言する: settings（値なし）・product(id: String)・search(query: String?。省ける)・page(number: 32 ビットの整数。Swift の Int32・Kotlin の Int)・マイページ（値なし。名前は日本語）。expect は target（型に当たった。その値の target の route と params。nil の Optional はキーを書かない）・invalid（名前はあるが params の形が合わない。invalidNavigation を報告する）・other（名前が型に無い。配信の画面などとして開く）。contains(route) は other の行だけ false。名前は大文字小文字・全角・正規化（NFC と NFD）を区別して比べる。",
   "cases": [
     {
       "name": "settings without params",

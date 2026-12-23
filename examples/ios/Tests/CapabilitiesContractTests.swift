@@ -1,6 +1,6 @@
 import Foundation
-import JsonUI
-@testable import JsonUIExample
+import SduiNative
+@testable import SduiExample
 import XCTest
 
 /// 見本のアプリの能力宣言（`examples/shared/capabilities.json`。公開前の検査 `check-screens --capabilities` が読む）の `custom` が、
@@ -10,6 +10,6 @@ final class CapabilitiesContractTests: XCTestCase {
     func testDeclarationMatchesDemoAction() throws {
         let url = SampleScreens.repository.appendingPathComponent("examples/shared/capabilities.json")
         let declared = try JsonValue.parse(Data(contentsOf: url))
-        XCTAssertEqual(JsonUIAppCapabilities.differences(declared, actions: DemoAction.self, names: DemoAction.names), [])
+        XCTAssertEqual(SduiAppCapabilities.differences(declared, actions: DemoAction.self, names: DemoAction.names), [])
     }
 }

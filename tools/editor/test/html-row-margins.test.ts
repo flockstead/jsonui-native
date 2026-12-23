@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import type { FigmaNode } from "../../figma-plugin/src/figma-tree.ts";
+import type { FigmaNode } from "../src/layout-tree.ts";
 import { htmlToDocument, type SnapshotBox } from "../src/html-import.ts";
 import { dropFilledGaps, marginGaps } from "../src/html-row-margins.ts";
 

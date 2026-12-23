@@ -1,10 +1,10 @@
-name = "jsonui-events-model"
+name = "sdui-events-model"
 version = "0.1.0"
-defaultTargets = ["jsonui-events-model"]
+defaultTargets = ["sdui-events-model"]
 
 [[lean_lib]]
-name = "JsonUIEventsModel"
+name = "SduiEventsModel"
 
 [[lean_exe]]
-name = "jsonui-events-model"
+name = "sdui-events-model"
 root = "Main"

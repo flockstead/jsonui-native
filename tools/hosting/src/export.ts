@@ -4,7 +4,7 @@
 //   screens/<名前>.draft.json          画面の下書き（.published.json は公開中。下書きと同じ版でも両方置く）
 //   theme.draft.json・theme.published.json
 //   apps/<名前>.draft.json・apps/<名前>.published.json
-//   screen-tests/<画面名>.draft.json・….published.json  画面のテスト（jsonui-test.jar が読むファイルと同じ形。#1159）
+//   screen-tests/<画面名>.draft.json・….published.json  画面のテスト（sdui-test.jar が読むファイルと同じ形。#1159）
 //   screen-locales/<元の札>@<言語タグ>.draft.json・….published.json  言語の版（#1626。元の札は画面名・_app.<アプリ名>・_components.<束の名前>）
 //   translations/<言語タグ>.draft.json  エディタの翻訳の画面の訳の表（#1626。公開しない）
 //   board.json                         エディタのキャンバスの枠の位置

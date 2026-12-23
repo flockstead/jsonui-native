@@ -1,10 +1,10 @@
-name = "jsonui-screen-model"
+name = "sdui-screen-model"
 version = "0.1.0"
-defaultTargets = ["jsonui-screen-model"]
+defaultTargets = ["sdui-screen-model"]
 
 [[lean_lib]]
-name = "JsonUIScreenModel"
+name = "SduiScreenModel"
 
 [[lean_exe]]
-name = "jsonui-screen-model"
+name = "sdui-screen-model"
 root = "Main"

@@ -1,11 +1,11 @@
 # list の項目のキーの模型（Lean 4）
 
-仕様 14.1 節の「項目のキー」（実装は `JsonUIList` の項目の解釈。`grid` も同じ）を Lean 4 で書き直したもの。
+仕様 14.1 節の「項目のキー」（実装は `SduiList` の項目の解釈。`grid` も同じ）を Lean 4 で書き直したもの。
 キーは `k:<値>` / `i:<添字>` の形で持ち、表に書き出すときに文字列にする。
 
 | ファイル | 中身 |
 | --- | --- |
-| `JsonUIListModel/Keys.lean` | 模型（`keys`・`issues`）と証明 |
+| `SduiListModel/Keys.lean` | 模型（`keys`・`issues`）と証明 |
 | `Main.lean` | 差分テストの表を作る実行ファイル |
 | `difftest/` | `run.sh <件数> <種> <出力>` で `schema/samples/components/list-keys-model-random.json` を作り直す |
 

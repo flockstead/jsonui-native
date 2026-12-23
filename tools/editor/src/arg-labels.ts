@@ -28,6 +28,7 @@ const WORDS: Readonly<Record<string, string>> = {
   image: "画像",
   imageUrl: "画像",
   src: "画像",
+  alt: "写真の説明（読み上げ用）",
   icon: "アイコン",
   color: "色",
   background: "地の色",

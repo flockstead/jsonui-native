@@ -4,11 +4,11 @@
 # 使い方（リポジトリの直下で。macOS の bash 3.2 でも動く。CI では手動実行の only=ios-measure が scripts/ci-ios-measure.sh から回す）:
 #   scripts/measure-ios.sh [-n 回数] [-d シミュレータの UDID] [--no-build] [--keep] [--compare <ref>] [--derived <置き場>] [画面 ...]
 #
-# 画面は `jsonui-example://…`（examples/shared/links.json）か `app:<公開したアプリの名前>`。
+# 画面は `sdui-example://…`（examples/shared/links.json）か `app:<公開したアプリの名前>`。
 #
 # - 見本のアプリを Release でシミュレータ向けにビルドし、測る専用のシミュレータ（iPhone 17・iOS 27.2）を作って入れる
 #   （-d で既にあるシミュレータを選べる）。先に各画面を 1 回開いて、保存した版（PublishedCache）を温める。
-# - 画面ごとに n 回、アプリを止めてから環境変数（JSONUI_MEASURE_URL・JSONUI_MEASURE_APP。Sources/MeasureMode.swift）で起動し、
+# - 画面ごとに n 回、アプリを止めてから環境変数（SDUI_MEASURE_URL・SDUI_MEASURE_APP。Sources/MeasureMode.swift）で起動し、
 #   プロセスの起動から「最初のフレーム」と「公開画面の中身を初めて描いたフレーム」までの時間を測る。
 # - 中身を描いた 2 秒後に、いちばん大きい縦のスクロールを表示のリンクで 10 回払うように動かし、フレームの数・遅れたフレーム
 #   （間隔が 1.5 フレームを超えたもの）の割合・メインスレッドの CPU 時間（払っている間の合計と、1 フレームあたり）を出す。
@@ -39,18 +39,18 @@ while [ $# -gt 0 ]; do
   esac
 done
 if [ ${#SCREENS[@]} -eq 0 ]; then
-  SCREENS=("app:catalog" "jsonui-example://catalog-icon")
+  SCREENS=("app:catalog" "sdui-example://catalog-icon")
 fi
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 DERIVED=${DERIVED:-$ROOT/examples/ios/build/measure}
 XCODEGEN=${XCODEGEN:-xcodegen}
-APP_REL=Build/Products/Release-iphonesimulator/JsonUIExample.app
+APP_REL=Build/Products/Release-iphonesimulator/SduiExample.app
 
 # $1 のソース（リポジトリの直下）を、$2 の置き場で Release のシミュレータ向けにビルドする。
 build_app() {
   (cd "$1/examples/ios" && "$XCODEGEN" generate -q)
-  xcodebuild -quiet -project "$1/examples/ios/JsonUIExample.xcodeproj" -scheme JsonUIExample -configuration Release \
+  xcodebuild -quiet -project "$1/examples/ios/SduiExample.xcodeproj" -scheme SduiExample -configuration Release \
     -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$2" \
     -clonedSourcePackagesDirPath "$2/SourcePackages" -packageCachePath "$2/PackageCache" \
     CODE_SIGNING_ALLOWED=NO build
@@ -79,7 +79,7 @@ bundle_of() { if [ "$1" = base ]; then echo "${BUNDLE}.base"; else echo "$BUNDLE
 
 CREATED=0
 if [ -z "$UDID" ]; then
-  UDID=$(xcrun simctl create "JsonUI measure${GITHUB_RUN_ID:+ CI ${GITHUB_RUN_ID}}" "iPhone 17" "com.apple.CoreSimulator.SimRuntime.iOS-27-2")
+  UDID=$(xcrun simctl create "sdui-json-native measure${GITHUB_RUN_ID:+ CI ${GITHUB_RUN_ID}}" "iPhone 17" "com.apple.CoreSimulator.SimRuntime.iOS-27-2")
   CREATED=1
 fi
 OUT=$(mktemp -d)
@@ -102,18 +102,18 @@ measure_once() {
   sleep 1
   : > "$log"
   case "$screen" in
-    app:*) SIMCTL_CHILD_JSONUI_MEASURE_APP="${screen#app:}" xcrun simctl launch --console-pty "$UDID" "$bundle" > "$log" 2>&1 & ;;
-    *) SIMCTL_CHILD_JSONUI_MEASURE_URL="$screen" xcrun simctl launch --console-pty "$UDID" "$bundle" > "$log" 2>&1 & ;;
+    app:*) SIMCTL_CHILD_SDUI_MEASURE_APP="${screen#app:}" xcrun simctl launch --console-pty "$UDID" "$bundle" > "$log" 2>&1 & ;;
+    *) SIMCTL_CHILD_SDUI_MEASURE_URL="$screen" xcrun simctl launch --console-pty "$UDID" "$bundle" > "$log" 2>&1 & ;;
   esac
   local pid=$! i=0
   while [ $i -lt 120 ]; do
-    if grep -q '^JSONUI_MEASURE ' "$log"; then break; fi
+    if grep -q '^SDUI_MEASURE ' "$log"; then break; fi
     sleep 0.5; i=$((i + 1))
   done
   xcrun simctl terminate "$UDID" "$bundle" >/dev/null 2>&1 || true
   kill "$pid" >/dev/null 2>&1 || true
   wait "$pid" 2>/dev/null || true
-  grep '^JSONUI_MEASURE ' "$log" | head -n 1 | sed 's/^JSONUI_MEASURE //' | tr -d '\r' || true
+  grep '^SDUI_MEASURE ' "$log" | head -n 1 | sed 's/^SDUI_MEASURE //' | tr -d '\r' || true
 }
 
 for v in "${VERSIONS[@]}"; do

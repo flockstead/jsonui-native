@@ -30,3 +30,8 @@ export function copyObject(object: JsonObject): JsonObject {
   for (const key of Object.keys(object)) put(result, key, object[key] as Json);
   return result;
 }
+
+/** JSON Pointer（RFC 6901）の 1 区切りの書き方にする。 */
+export function escapeToken(key: string): string {
+  return key.replace(/~/g, "~0").replace(/\//g, "~1");
+}

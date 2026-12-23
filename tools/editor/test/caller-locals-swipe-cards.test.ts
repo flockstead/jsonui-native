@@ -12,7 +12,7 @@ import type { Path } from "../src/tree.ts";
 import { createValidator } from "../src/validate.ts";
 
 const repo = join(import.meta.dirname, "..", "..", "..");
-const validate = createValidator(JSON.parse(readFileSync(join(repo, "schema", "jsonui.schema.json"), "utf8")) as Json);
+const validate = createValidator(JSON.parse(readFileSync(join(repo, "schema", "sdui.schema.json"), "utf8")) as Json);
 const t = (text: string): JsonObject => ({ type: "text", props: { text } });
 const at = (...indices: number[]): Path => indices.map((index) => ({ slot: "children", index }));
 
@@ -46,4 +46,3 @@ test("部品にする: swipeCards の onSwipeLeft・onSwipeRight の item・inde
   assert.deepEqual((result.document.body as JsonObject).children, [t("どれが好き？"), { type: "@component/deck" }]);
   assert.deepEqual(validate(result.document), []);
 });
-

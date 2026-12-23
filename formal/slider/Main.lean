@@ -1,15 +1,15 @@
 /-
   差分テストの表を作る実行ファイル。
-  使い方: jsonui-slider-model <件数> <乱数の種>
+  使い方: sdui-slider-model <件数> <乱数の種>
   `slider` の値の読み方（sliderValue・sliderBounds）と動かしたときに書く値（slide・slideThumb・nudge）に、でたらめな入力を与え、
   模型（Slider.lean）で期待値を決めて、1 行に 1 件の JSON を出す（整形は difftest/table.py）。
   `min`・`max`・`step` は小数 3 桁までの 10 進の数、指の位置と `bind` の値は刻みの位置か、分母が 2 の累乗の数
   （倍精度でちょうど表せる。真ん中を倍精度の誤差無しに作れる）にする。
 -/
 import Lean.Data.Json
-import JsonUISliderModel
+import SduiSliderModel
 
-open Lean JsonUISliderModel
+open Lean SduiSliderModel
 
 abbrev Gen := StateM UInt64
 
@@ -173,4 +173,4 @@ def main (args : List String) : IO Unit := do
     let (rows, _) := g.run (seed.toNat!.toUInt64 + 1)
     for r in rows do
       IO.println r.compress
-  | _ => IO.eprintln "usage: jsonui-slider-model <count> <seed>"
+  | _ => IO.eprintln "usage: sdui-slider-model <count> <seed>"

@@ -113,7 +113,7 @@ cases.append({
     "expect": {"outcome": "failed", "state": {}, "calls": ['fetch "r"', "back {}"]},
 })
 cases.append({
-    "name": "a fetcher error that is not a JsonUIError gets a fixed message and is reported",
+    "name": "a fetcher error that is not a SduiError gets a fixed message and is reported",
     "run": {"type": "request", "request": "r", "onFailure": [ss("message", "${result.error.message}"), ss("data", "${result.error.data}")]},
     "fetch": [{"throw": "connection reset"}],
     "expect": {

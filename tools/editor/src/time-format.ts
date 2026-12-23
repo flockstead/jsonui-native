@@ -1,4 +1,4 @@
-// 時刻の差（仕様 5.4 節の timestamp・durationParts・formatDuration・relativeTime）。コアの JsonUITimeFunctions と同じ規則で、
+// 時刻の差（仕様 5.4 節の timestamp・durationParts・formatDuration・relativeTime）。コアの SduiTimeFunctions と同じ規則で、
 // 見本の評価器が使う。今の時刻は読まない（引数で渡す）。
 import { daysFrom, language, parseMoment } from "./date-format.ts";
 import type { Json } from "./json.ts";

@@ -3,8 +3,8 @@
     python3 schema/tools/gen_icons.py --svg <dir>   # 書き出す（<dir> は @material-symbols/svg-400 の outlined）
     python3 schema/tools/gen_icons.py --check       # 書き出したものが icons.json と合うかを確かめる（SVG は要らない）
 
-- iOS: swift/Sources/JsonUI/JsonUIBuiltInIcons.swift（名前 → SF Symbols の名前）。
-- Android: kotlin/jsonui-compose/.../JsonUIBuiltInIcons.kt（名前 → Material Symbols のパス）。
+- iOS: swift/Sources/SduiNative/SduiBuiltInIcons.swift（名前 → SF Symbols の名前）。
+- Android: kotlin/sdui-json-native-compose/.../SduiBuiltInIcons.kt（名前 → Material Symbols のパス）。
 - Web エディタ: tools/editor/src/icons.generated.ts（Android と同じパス。エディタは iOS の見た目でも Material Symbols で描く）。
 
 SVG は npm の @material-symbols/svg-400（Apache License 2.0）の outlined を使う。版は icons.json の
@@ -18,9 +18,9 @@ import sys
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(TOOLS, "..", ".."))
-SWIFT = os.path.join(ROOT, "swift", "Sources", "JsonUI", "JsonUIBuiltInIcons.swift")
+SWIFT = os.path.join(ROOT, "swift", "Sources", "SduiNative", "SduiBuiltInIcons.swift")
 KOTLIN = os.path.join(
-    ROOT, "kotlin", "jsonui-compose", "src", "main", "kotlin", "io", "github", "flockstead", "jsonui", "compose", "JsonUIBuiltInIcons.kt"
+    ROOT, "kotlin", "sdui-json-native-compose", "src", "main", "kotlin", "io", "github", "flockstead", "sdui", "compose", "SduiBuiltInIcons.kt"
 )
 EDITOR = os.path.join(ROOT, "tools", "editor", "src", "icons.generated.ts")
 NAME = re.compile(r"^[a-z][A-Za-z0-9]*$")
@@ -46,7 +46,7 @@ def swift_text():
         "// 生成: python3 schema/tools/gen_icons.py（元は schema/icons.json）。手で直さない。",
         "",
         "/// 組み込みのアイコンの名前 → SF Symbols の名前（仕様 13 節の `icon`）。",
-        "enum JsonUIBuiltInIcons {",
+        "enum SduiBuiltInIcons {",
         "    static let symbols: [String: String] = [",
     ]
     for name, ios, _, _ in entries():
@@ -73,17 +73,17 @@ def kotlin_text(svg_dir):
         "// 生成: python3 schema/tools/gen_icons.py --svg <dir>（元は schema/icons.json）。手で直さない。",
         f"// 絵: Material Symbols（{DATA['materialSymbols']} の outlined）。Copyright Google LLC。Apache License 2.0",
         "// （https://www.apache.org/licenses/LICENSE-2.0）。",
-        "package io.github.flockstead.jsonui.compose",
+        "package io.github.flockstead.sdui.compose",
         "",
         "/** 組み込みのアイコンの絵。[path] は 960 × 960 の枠（y は -960〜0）の SVG のパス。[mirrored] は右から左の画面で反転する。 */",
-        "internal class JsonUIBuiltInIconPath(val path: String, val mirrored: Boolean)",
+        "internal class SduiBuiltInIconPath(val path: String, val mirrored: Boolean)",
         "",
         "/** 組み込みのアイコンの名前 → 絵（仕様 13 節の `icon`）。 */",
-        "internal val JSON_UI_BUILT_IN_ICONS: Map<String, JsonUIBuiltInIconPath> = mapOf(",
+        "internal val SDUI_BUILT_IN_ICONS: Map<String, SduiBuiltInIconPath> = mapOf(",
     ]
     for name, _, android, mirrored in entries():
         path = read_path(svg_dir, android)
-        lines.append(f'    "{name}" to JsonUIBuiltInIconPath("{path}", {"true" if mirrored else "false"}), // {android}')
+        lines.append(f'    "{name}" to SduiBuiltInIconPath("{path}", {"true" if mirrored else "false"}), // {android}')
     lines += [")", ""]
     return "\n".join(lines)
 
@@ -106,7 +106,7 @@ def editor_text(svg_dir):
 
 def kotlin_rows(text):
     """Kotlin の表の (名前, 反転するか, Material の名前) と、パスの並び。"""
-    found = list(re.finditer(r'^    "([^"]+)" to JsonUIBuiltInIconPath\("([^"]+)", (true|false)\), // (\S+)$', text, re.M))
+    found = list(re.finditer(r'^    "([^"]+)" to SduiBuiltInIconPath\("([^"]+)", (true|false)\), // (\S+)$', text, re.M))
     return [(m.group(1), m.group(3) == "true", m.group(4)) for m in found], [m.group(2) for m in found]
 
 

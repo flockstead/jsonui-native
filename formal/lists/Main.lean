@@ -1,14 +1,14 @@
 /-
   差分テストの表を作る実行ファイル。
-  使い方: jsonui-list-model <件数> <乱数の種>
+  使い方: sdui-list-model <件数> <乱数の種>
   でたらめな items（key のパスで引いた値を、文字列・数値・引けない値の小さな集まりから選ぶ）を作り、
   模型（Keys.lean）でキーと報告を決めて JSON で出す。項目は集まりの中の名前で出し、
   JSON の値への直しは difftest/table.py が受け持つ（-0 など Lean の JSON で書けない値があるため）。
 -/
 import Lean.Data.Json
-import JsonUIListModel
+import SduiListModel
 
-open Lean JsonUIListModel
+open Lean SduiListModel
 
 abbrev Gen := StateM UInt64
 

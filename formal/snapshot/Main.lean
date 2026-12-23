@@ -1,14 +1,14 @@
 /-
   差分テストの表を作る実行ファイル。
-  使い方: jsonui-snapshot-model <件数> <乱数の種>
+  使い方: sdui-snapshot-model <件数> <乱数の種>
   でたらめな初めの state・今の state・保存した文字列を作り、模型（Snapshot.lean）で保存する文字列と戻す値を決め、
   `schema/samples/state/snapshot.json` と同じ形の JSON を標準出力に出す（整形は difftest/table.py）。
   保存の行のすぐ後に、その文字列を戻す行を置く（保存して戻すと同じ値になることを、実装でも確かめる）。
 -/
 import Lean.Data.Json
-import JsonUISnapshotModel
+import SduiSnapshotModel
 
-open Lean JsonUISnapshotModel
+open Lean SduiSnapshotModel
 
 /-! ## 乱数（xorshift64*） -/
 
@@ -208,7 +208,7 @@ def genCase (i : Nat) : Gen (List Json) := do
   return rows
 
 def main (args : List String) : IO UInt32 := do
-  let [countText, seedText] := args | IO.eprintln "usage: jsonui-snapshot-model <count> <seed>"; return 2
+  let [countText, seedText] := args | IO.eprintln "usage: sdui-snapshot-model <count> <seed>"; return 2
   let gen : Gen (List Json) := do
     let mut cases := []
     for i in [0:countText.toNat!] do cases := cases ++ (← genCase i)

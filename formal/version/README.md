@@ -5,7 +5,7 @@ Lean 4 の 1 つの関数 `readVersion` として書き直したもの。Lean �
 
 | ファイル | 中身 |
 | --- | --- |
-| `JsonUIVersionModel/Version.lean` | 模型と証明 |
+| `SduiVersionModel/Version.lean` | 模型と証明 |
 | `Main.lean` | 差分テストの表を作る実行ファイル |
 | `difftest/` | `run.sh <件数> <種> <出力>` で `schema/samples/version/model-random.json` を作り直す。`table.py` は整形 |
 

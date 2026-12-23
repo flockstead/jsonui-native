@@ -1,5 +1,5 @@
 {
-  "description": "縦の scroll の子を、ノードの sticky（仕様 1.1 節）で区切ったもの（JsonUIScrollSection.sections）。document を読み、state をスコープにして body（scroll）の children を区切った結果を expect と比べる。header は貼り付く子の添字（最初の貼り付く子より前のかたまりは null）、rows は続く子の添字。空にはしない（貼り付く子が無ければ header が null のかたまり 1 つ）。どの document も報告なしで読める。shifts は JsonUIScrollSection.stickyShift（stickyInset の所に貼り付けるために、OS の並びが置いた位置 placed からずらす長さ）: natural は貼り付かなかったときの上端（null は分からない）、size は高さ、next は次の貼り付く子の上端（null は無い）、inset は stickyInset、expect はずらす長さ。layouts は JsonUIScrollSection.stickyShifts（レンダラが測った枠から見出しごとにずらす長さを決める）: headers は貼り付く子の添字、frames は置かれている子の枠（添字ごと。貼り付く線から測る）、expect は見出しの添字ごとのずらす長さ（0 は入れない）",
+  "description": "縦の scroll の子を、ノードの sticky（仕様 1.1 節）で区切ったもの（SduiScrollSection.sections）。document を読み、state をスコープにして body（scroll）の children を区切った結果を expect と比べる。header は貼り付く子の添字（最初の貼り付く子より前のかたまりは null）、rows は続く子の添字。空にはしない（貼り付く子が無ければ header が null のかたまり 1 つ）。どの document も報告なしで読める。shifts は SduiScrollSection.stickyShift（stickyInset の所に貼り付けるために、OS の並びが置いた位置 placed からずらす長さ）: natural は貼り付かなかったときの上端（null は分からない）、size は高さ、next は次の貼り付く子の上端（null は無い）、inset は stickyInset、expect はずらす長さ。layouts は SduiScrollSection.stickyShifts（レンダラが測った枠から見出しごとにずらす長さを決める）: headers は貼り付く子の添字、frames は置かれている子の枠（添字ごと。貼り付く線から測る）、expect は見出しの添字ごとのずらす長さ（0 は入れない）",
   "cases": [
     {
       "name": "貼り付く子が無ければ、header が null のかたまり 1 つ",

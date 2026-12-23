@@ -1,5 +1,5 @@
 {
-  "description": "画面ドキュメントのパース。outline は JsonUIDocument.outline() の行、issues は code@location の集合（順序は問わない）。error はパースそのものが失敗するときの種類",
+  "description": "画面ドキュメントのパース。outline は SduiDocument.outline() の行、issues は code@location の集合（順序は問わない）。error はパースそのものが失敗するときの種類",
   "cases": [
     {
       "name": "ノード単体（旧形式）は body として読む",

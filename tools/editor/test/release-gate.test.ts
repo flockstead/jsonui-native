@@ -14,7 +14,7 @@ import { createReleaseValidators } from "../src/validate.ts";
 const repo = join(import.meta.dirname, "..", "..", "..");
 const samples = join(repo, "tools", "editor", "samples");
 const read = (...path: string[]): Json => JSON.parse(readFileSync(join(repo, ...path), "utf8")) as Json;
-const validators = createReleaseValidators(read("schema", "jsonui.schema.json"));
+const validators = createReleaseValidators(read("schema", "sdui.schema.json"));
 const run = (input: GateInput, options: Partial<GateOptions> = {}) => checkForRelease(input, { validators, ...options });
 
 const good: Json = { version: 1, state: { n: 0 }, body: { type: "column", children: [{ type: "text", id: "n", props: { text: "${state.n}" } }, { type: "button", id: "up", props: { title: "足す" }, onTap: [{ type: "setState", path: "n", value: "${1 - state.n}" }] }] } };

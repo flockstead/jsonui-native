@@ -1,10 +1,10 @@
-name = "jsonui-scroll-model"
+name = "sdui-scroll-model"
 version = "0.1.0"
-defaultTargets = ["jsonui-scroll-model"]
+defaultTargets = ["sdui-scroll-model"]
 
 [[lean_lib]]
-name = "JsonUIScrollModel"
+name = "SduiScrollModel"
 
 [[lean_exe]]
-name = "jsonui-scroll-model"
+name = "sdui-scroll-model"
 root = "Main"

@@ -1,11 +1,11 @@
-import JsonUI
-import JsonUICore
+import SduiNative
+import SduiNativeCore
 import SwiftUI
 import UIKit
 import XCTest
 
 /// 骨格の `navigationBar` の `tint`（バーのボタンの色）と `title`（題の文字の色。仕様 18 節、#1621）。`tint` はバーのボタンにだけ
-/// 掛かり、画面の中のボタン・下のタブのバーには移らない。Compose の同じ確かめは `JsonUIAppBarContentTest`。
+/// 掛かり、画面の中のボタン・下のタブのバーには移らない。Compose の同じ確かめは `SduiAppBarContentTest`。
 @MainActor
 final class NavigationBarTintTests: XCTestCase {
     private static let app = """
@@ -35,14 +35,14 @@ final class NavigationBarTintTests: XCTestCase {
     }
 
     private func draw() throws -> ScreenshotFile.Pixels {
-        let app = try JsonUIAppDocument.parse(Data(Self.app.utf8))
-        let document = try JsonUIDocument.parse(Data(Self.screen.utf8))
+        let app = try SduiAppDocument.parse(Data(Self.app.utf8))
+        let document = try SduiDocument.parse(Data(Self.screen.utf8))
         guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else {
             throw XCTSkip("窓の場面が無い（テストはアプリの中で回す）")
         }
         let window = UIWindow(windowScene: scene)
         window.overrideUserInterfaceStyle = .light
-        window.rootViewController = UIHostingController(rootView: JsonUITabHost(app: app) { _, _ in JsonUIView(document: document) })
+        window.rootViewController = UIHostingController(rootView: SduiTabHost(app: app) { _, _ in SduiView(document: document) })
         window.makeKeyAndVisible()
         defer {
             window.isHidden = true

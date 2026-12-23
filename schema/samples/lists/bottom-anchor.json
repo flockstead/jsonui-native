@@ -1,5 +1,5 @@
 {
-  "description": "下から並べる縦の list（anchor: bottom。仕様 14.1 節）が下端に付いたままにするかの判定（JsonUIBottomAnchor）。atBottom は isAtBottom(offset, content, viewport)（上端からのスクロール量・中身の長さ・見える長さ。下端から 24 以内なら true。数でなければ null。\"NaN\"・\"Infinity\" は数として読む）。cases は steps を順に与え、layout（末尾の項目のキー last・項目の数 count と大きさ）が返す action（stay・jump・follow・followAnimated）と、各段のあとの atBottom を比べる。scrolled はユーザーのスクロールの位置と、プログラムの動き（scrollTo・ステータスバーのタップ）が止まった位置（動いている途中の位置は渡さない）、dragging はユーザーが触り始めた（true）・離した（false）。触っている間の layout は stay",
+  "description": "下から並べる縦の list（anchor: bottom。仕様 14.1 節）が下端に付いたままにするかの判定（SduiBottomAnchor）。atBottom は isAtBottom(offset, content, viewport)（上端からのスクロール量・中身の長さ・見える長さ。下端から 24 以内なら true。数でなければ null。\"NaN\"・\"Infinity\" は数として読む）。cases は steps を順に与え、layout（末尾の項目のキー last・項目の数 count と大きさ）が返す action（stay・jump・follow・followAnimated）と、各段のあとの atBottom を比べる。scrolled はユーザーのスクロールの位置と、プログラムの動き（scrollTo・ステータスバーのタップ）が止まった位置（動いている途中の位置は渡さない）、dragging はユーザーが触り始めた（true）・離した（false）。触っている間の layout は stay",
   "atBottom": [
     {
       "name": "23 from the bottom (cap-1)",
