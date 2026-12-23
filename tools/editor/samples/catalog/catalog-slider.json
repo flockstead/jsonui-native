@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "state": {
+    "volume": 30,
+    "sweetness": 3,
+    "locked": 0.5,
+    "price": [
+      400,
+      1200
+    ]
+  },
+  "navigation": {
+    "title": "スライダー"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "1 つの値",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "slider",
+                    "props": {
+                      "bind": "volume",
+                      "min": 0,
+                      "max": 100,
+                      "step": 1,
+                      "width": "fill"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "音量: ${state.volume}",
+                      "fontSize": 14,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"slider\", \"props\": { \"bind\": \"volume\", \"min\": 0, \"max\": 100, \"step\": 1 } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "刻み（step）と色",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "slider",
+                    "props": {
+                      "bind": "sweetness",
+                      "min": 0,
+                      "max": 5,
+                      "step": 1,
+                      "tint": "@color/brand",
+                      "width": "fill"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "甘さ: ${state.sweetness} / 5",
+                      "fontSize": 14,
+                      "color": "@color/textSecondary"
+                    }
+                  },
+                  {
+                    "type": "slider",
+                    "props": {
+                      "bind": "locked",
+                      "min": 0,
+                      "max": 1,
+                      "disabled": true,
+                      "width": "fill"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"step\": 1, \"tint\": \"@color/brand\" / \"disabled\": true",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "範囲（range）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "slider",
+                    "props": {
+                      "bind": "price",
+                      "min": 0,
+                      "max": 2000,
+                      "step": 100,
+                      "range": true,
+                      "width": "fill"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "¥${state.price.0} 〜 ¥${state.price.1}",
+                      "fontSize": 14,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"slider\", \"props\": { \"bind\": \"price\", \"min\": 0, \"max\": 2000, \"step\": 100, \"range\": true } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "range が true なら、bind の値は [下限, 上限] の配列です。値段の絞り込みなどに使います。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

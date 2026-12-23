@@ -1,0 +1,10 @@
+name = "jsonui-screen-model"
+version = "0.1.0"
+defaultTargets = ["jsonui-screen-model"]
+
+[[lean_lib]]
+name = "JsonUIScreenModel"
+
+[[lean_exe]]
+name = "jsonui-screen-model"
+root = "Main"

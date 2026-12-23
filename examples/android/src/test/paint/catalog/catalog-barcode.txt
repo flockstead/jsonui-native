@@ -1,0 +1,78 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#FAF7F2 fill=#FAF6F1 tl=#FAF7F2
+body.children.0 column @0,64 360x1585 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x315 w=fill
+body.children.0.children.0.children.0 text @16,76 25x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.0.children.1 column @16,103 328x156 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.0.children.1.children.0 column @44,119 272x124 pad=12,16,12,16 bg=#FFFFFF r=8 fill=#FFFFFF tl=#FFFFFF
+body.children.0.children.0.children.1.children.0.children.0 barcode @60,131 240x80
+body.children.0.children.0.children.1.children.0.children.1 text @140,217 81x14 | font=12 family=monospace color=#374151
+body.children.0.children.0.children.2 text @16,267 328x44 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#F3EBE2 tl=#FAF7F2
+body.children.0.children.0.children.3 text @16,319 327x72 | font=12 color=#8A7E72
+body.children.0.children.1 column @16,415 328x385 w=fill
+body.children.0.children.1.children.0 text @16,415 127x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.1.children.1 column @16,441 328x244 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.1.children.1.children.0 column @32,457 296x100 pad=12,16,12,16 w=fill bg=#FFFFFF r=8 fill=#FFFFFF tl=#FFFFFF
+body.children.0.children.1.children.1.children.0.children.0 barcode @48,469 264x56 w=fill h=56
+body.children.0.children.1.children.1.children.0.children.1 text @133,531 95x14 | font=12 family=monospace color=#374151
+body.children.0.children.1.children.1.children.1 column @32,569 296x100 pad=12,16,12,16 w=fill bg=#FFFFFF r=8 fill=#FFFFFF tl=#FFFFFF
+body.children.0.children.1.children.1.children.1.children.0 barcode @48,581 264x56 w=fill h=56
+body.children.0.children.1.children.1.children.1.children.1 text @140,643 81x14 | font=12 family=monospace color=#374151
+body.children.0.children.1.children.2 text @16,693 328x44 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#F3EBE2 tl=#FAF7F2
+body.children.0.children.1.children.3 text @16,745 325x54 | font=12 color=#8A7E72
+body.children.0.children.2 column @16,823 328x229 w=fill
+body.children.0.children.2.children.0 text @16,823 13x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.2.children.1 column @16,850 328x124 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.2.children.1.children.0 column @44,866 272x92 pad=12,16,12,16 bg=#FFFFFF r=8
+body.children.0.children.2.children.1.children.0.children.0 barcode @60,878 240x48 h=48 | color=#1E3A8A
+body.children.0.children.2.children.1.children.0.children.1 text @155,932 51x14 | font=12 family=monospace color=#374151
+body.children.0.children.2.children.2 text @16,982 328x44 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.2.children.3 text @16,1034 305x18 | font=12 color=#8A7E72
+body.children.0.children.3 column @16,1076 328x213 w=fill
+body.children.0.children.3.children.0 text @16,1076 127x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.3.children.1 column @16,1103 328x72 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.3.children.1.children.0 row @32,1119 296x40 w=fill
+body.children.0.children.3.children.1.children.0.children.0 stack @32,1119 96x40 bg=#C8873A33 r=8
+body.children.0.children.3.children.1.children.0.children.0.children.0 barcode @32,1119 96x40 w=96 h=40
+body.children.0.children.3.children.1.children.0.children.1 text @140,1121 188x36 w=fill | font=12 color=#8A7E72
+body.children.0.children.3.children.2 text @16,1183 328x44 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.3.children.3 text @16,1235 328x54 | font=12 color=#8A7E72
+body.children.0.children.4 column @16,1313 328x304 w=fill
+body.children.0.children.4.children.0 text @16,1313 76x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.4.children.1 column @16,1339 328x185 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.4.children.1.children.0 column @32,1355 296x153 pad=16,16,16,16 w=fill bg=#FFFFFF r=16
+body.children.0.children.4.children.1.children.0.children.0 row @48,1371 264x22 w=fill
+body.children.0.children.4.children.1.children.0.children.0.children.0 text @48,1371 103x22 | font=15 weight=700 color=#111827
+body.children.0.children.4.children.1.children.0.children.0.children.1 spacer @151,1383 111x0
+body.children.0.children.4.children.1.children.0.children.0.children.2 text @261,1374 51x17 | font=15 weight=600 color=#B45309
+body.children.0.children.4.children.1.children.0.children.1 barcode @48,1403 264x64 w=fill h=64
+body.children.0.children.4.children.1.children.0.children.2 text @48,1477 264x15 w=fill | font=13 family=monospace color=#374151 align=center
+body.children.0.children.4.children.2 text @16,1533 328x58 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.4.children.3 text @16,1599 293x18 | font=12 color=#8A7E72
+text "#1E3A8A" @0,0 0x0 size=12 family=FontFamily.Monospace color=#374151 align=Left lines=1
+text "1280 pt" @0,0 0x0 size=15 weight=600 color=#B45309 align=Left lines=1
+text "Code 128 で書けるのは ASCII の表示できる文字（空白から ~ まで…" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=3
+text "PT-2026-0042-1280" @0,0 0x0 size=13 family=FontFamily.Monospace color=#374151 align=Center lines=1
+text "color は線の色です（読み取りには濃い色を使います）。" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=1
+text "value が空なら何も描きません（枠の大きさは保ちます）" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=2
+text "value は式でも書けます。値が変わると描き直します。" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=1
+text "{ \"type\": \"barcode\", \"props\": { \"value\":…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
+text "{ \"type\": \"barcode\", \"props\": { \"value\":…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=3
+text "{ \"value\": \"COLOR-01\", \"color\": \"#1E3A8A…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
+text "ポイントカード" @0,0 0x0 size=15 weight=700 color=#111827 align=Left lines=1
+text "実際の使い方" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "数字が続く所は 2 けたずつ詰めて書くので、同じ長さでも線が短くなります。wid…" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=3
+text "空のとき・書ける文字" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "色" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "バーコード" @56,15 110x33 size=22 weight=400 family=FontFamily.SansSerif color=#1D1B20 lh=28 ls=0 lines=1
+text "標準" @16,76 25x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "MEMBER-0042" @140,217 81x14 size=12 family=FontFamily.Monospace color=#374151 align=Left lines=1
+text "{ \"type\": \"barcode\", \"props\": { \"value\":…" @26,275 308x28 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
+text "value の英数字を Code 128 の線にします。大きさを書かなければ 2…" @16,319 328x72 size=12 color=#8A7E72 align=Left lines=4
+text "数字だけ・混ざった値" @16,415 127x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "4901234567894" @133,531 95x14 size=12 family=FontFamily.Monospace color=#374151 align=Left lines=1
+text "A-1234567-B" @140,643 81x14 size=12 family=FontFamily.Monospace color=#374151 align=Left lines=1
+text "{ \"value\": \"4901234567894\", \"width\": \"fi…" @26,701 308x19 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#C8873A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1

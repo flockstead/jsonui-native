@@ -1,0 +1,1051 @@
+{
+  "description": "締め切りのイベント（expiresAt と onExpire。JsonUIExpiry。仕様 1.1 節「締め切りのイベント」）。decide は 1 つのノードで判定を順に呼んだときに走るか。steps の各段で、expiresAt（評価した値）と now（式から見える env.now）を渡し、fires（onExpire を今走らせるか）と issues（その段で報告する数）と fired（返った Mark の走った締め切り。null はまだ走っていない）を比べる。前の段が返した Mark を次の段に渡し、最初の段は null。読めない expiresAt は、前の段と値が違うときだけ報告する。時刻はエポックからのミリ秒（1700000000000 は 2023-11-14T22:13:20Z）。watches は、ノードの JSON（components があれば、それを部品に持つ画面）をパースしたノードが締め切りのイベントを持つか（JsonUIExpiry.watches。持つノードは env.now を読むとみなす）。",
+  "decide": [
+    {
+      "name": "one millisecond before the deadline does not fire",
+      "steps": [
+        {
+          "expiresAt": 1700000000000,
+          "now": 1699999999999,
+          "fires": false,
+          "issues": 0,
+          "fired": null
+        }
+      ]
+    },
+    {
+      "name": "exactly at the deadline fires",
+      "steps": [
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000000000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000000.0
+        }
+      ]
+    },
+    {
+      "name": "one millisecond after the deadline fires",
+      "steps": [
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000000001,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000000.0
+        }
+      ]
+    },
+    {
+      "name": "already past when the screen opens fires on the first check",
+      "steps": [
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700086400000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000000.0
+        }
+      ]
+    },
+    {
+      "name": "fires once while now keeps moving",
+      "steps": [
+        {
+          "expiresAt": 1700000000000,
+          "now": 1699999999000,
+          "fires": false,
+          "issues": 0,
+          "fired": null
+        },
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000000000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000001000,
+          "fires": false,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000002000,
+          "fires": false,
+          "issues": 0,
+          "fired": 1700000000000.0
+        }
+      ]
+    },
+    {
+      "name": "a check up to one second late still fires once",
+      "steps": [
+        {
+          "expiresAt": 1700000000000,
+          "now": 1699999999999,
+          "fires": false,
+          "issues": 0,
+          "fired": null
+        },
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000000999,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000001999,
+          "fires": false,
+          "issues": 0,
+          "fired": 1700000000000.0
+        }
+      ]
+    },
+    {
+      "name": "returning from the background after the deadline fires once",
+      "steps": [
+        {
+          "expiresAt": 1700000000000,
+          "now": 1699999940000,
+          "fires": false,
+          "issues": 0,
+          "fired": null
+        },
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700003600000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700003601000,
+          "fires": false,
+          "issues": 0,
+          "fired": 1700000000000.0
+        }
+      ]
+    },
+    {
+      "name": "the same value after firing does not fire again",
+      "steps": [
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000000000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000005000,
+          "fires": false,
+          "issues": 0,
+          "fired": 1700000000000.0
+        }
+      ]
+    },
+    {
+      "name": "the same moment written as a date-time after firing does not fire again",
+      "steps": [
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000000000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": "2023-11-14T22:13:20Z",
+          "now": 1700000001000,
+          "fires": false,
+          "issues": 0,
+          "fired": 1700000000000.0
+        }
+      ]
+    },
+    {
+      "name": "a different value after firing fires again once it is reached",
+      "steps": [
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000000000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": 1700000010000,
+          "now": 1700000001000,
+          "fires": false,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": 1700000010000,
+          "now": 1700000010000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000010000.0
+        },
+        {
+          "expiresAt": 1700000010000,
+          "now": 1700000011000,
+          "fires": false,
+          "issues": 0,
+          "fired": 1700000010000.0
+        }
+      ]
+    },
+    {
+      "name": "a different value that is already past fires right away",
+      "steps": [
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000000000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": 1699999995000,
+          "now": 1700000001000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1699999995000.0
+        }
+      ]
+    },
+    {
+      "name": "going back to the earlier value after another fired fires again",
+      "steps": [
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000000000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": 1700000000001,
+          "now": 1700000000001,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000001.0
+        },
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000000002,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000000.0
+        }
+      ]
+    },
+    {
+      "name": "null has no deadline and is not reported",
+      "steps": [
+        {
+          "expiresAt": null,
+          "now": 1700000000000,
+          "fires": false,
+          "issues": 0,
+          "fired": null
+        }
+      ]
+    },
+    {
+      "name": "null after firing keeps the fired mark",
+      "steps": [
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000000000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": null,
+          "now": 1700000001000,
+          "fires": false,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000002000,
+          "fires": false,
+          "issues": 0,
+          "fired": 1700000000000.0
+        }
+      ]
+    },
+    {
+      "name": "a date-time with an offset",
+      "steps": [
+        {
+          "expiresAt": "2023-11-15T07:13:20+09:00",
+          "now": 1699999999999,
+          "fires": false,
+          "issues": 0,
+          "fired": null
+        },
+        {
+          "expiresAt": "2023-11-15T07:13:20+09:00",
+          "now": 1700000000000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000000
+        }
+      ]
+    },
+    {
+      "name": "a date-time with fractional seconds",
+      "steps": [
+        {
+          "expiresAt": "2023-11-14T22:13:20.500Z",
+          "now": 1700000000499,
+          "fires": false,
+          "issues": 0,
+          "fired": null
+        },
+        {
+          "expiresAt": "2023-11-14T22:13:20.500Z",
+          "now": 1700000000500,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000500
+        }
+      ]
+    },
+    {
+      "name": "a date-time without an offset is invalid and reported",
+      "steps": [
+        {
+          "expiresAt": "2023-11-14T22:13:20",
+          "now": 1700000000000,
+          "fires": false,
+          "issues": 1,
+          "fired": null
+        }
+      ]
+    },
+    {
+      "name": "a date without a time is invalid and reported",
+      "steps": [
+        {
+          "expiresAt": "2023-11-14",
+          "now": 1700000000000,
+          "fires": false,
+          "issues": 1,
+          "fired": null
+        }
+      ]
+    },
+    {
+      "name": "an unreadable string is invalid and reported",
+      "steps": [
+        {
+          "expiresAt": "あした",
+          "now": 1700000000000,
+          "fires": false,
+          "issues": 1,
+          "fired": null
+        }
+      ]
+    },
+    {
+      "name": "an emoji string is invalid and reported",
+      "steps": [
+        {
+          "expiresAt": "❤️",
+          "now": 1700000000000,
+          "fires": false,
+          "issues": 1,
+          "fired": null
+        }
+      ]
+    },
+    {
+      "name": "a numeric string is invalid and reported",
+      "steps": [
+        {
+          "expiresAt": "1700000000000",
+          "now": 1700000000000,
+          "fires": false,
+          "issues": 1,
+          "fired": null
+        }
+      ]
+    },
+    {
+      "name": "a bool is invalid and reported",
+      "steps": [
+        {
+          "expiresAt": true,
+          "now": 1700000000000,
+          "fires": false,
+          "issues": 1,
+          "fired": null
+        }
+      ]
+    },
+    {
+      "name": "an array is invalid and reported",
+      "steps": [
+        {
+          "expiresAt": [
+            1700000000000
+          ],
+          "now": 1700000000000,
+          "fires": false,
+          "issues": 1,
+          "fired": null
+        }
+      ]
+    },
+    {
+      "name": "an object is invalid and reported",
+      "steps": [
+        {
+          "expiresAt": {
+            "at": 1700000000000
+          },
+          "now": 1700000000000,
+          "fires": false,
+          "issues": 1,
+          "fired": null
+        }
+      ]
+    },
+    {
+      "name": "beyond 10^15 is invalid and reported",
+      "steps": [
+        {
+          "expiresAt": 1000000000000001,
+          "now": 1000000000000001,
+          "fires": false,
+          "issues": 1,
+          "fired": null
+        }
+      ]
+    },
+    {
+      "name": "exactly 10^15 is a deadline",
+      "steps": [
+        {
+          "expiresAt": 1000000000000000,
+          "now": 999999999999999,
+          "fires": false,
+          "issues": 0,
+          "fired": null
+        },
+        {
+          "expiresAt": 1000000000000000,
+          "now": 1000000000000000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1000000000000000.0
+        }
+      ]
+    },
+    {
+      "name": "a negative deadline before the epoch",
+      "steps": [
+        {
+          "expiresAt": -1000,
+          "now": 0,
+          "fires": true,
+          "issues": 0,
+          "fired": -1000.0
+        }
+      ]
+    },
+    {
+      "name": "a fractional deadline compares as is",
+      "steps": [
+        {
+          "expiresAt": 1000.5,
+          "now": 1000,
+          "fires": false,
+          "issues": 0,
+          "fired": null
+        },
+        {
+          "expiresAt": 1000.5,
+          "now": 1000.5,
+          "fires": true,
+          "issues": 0,
+          "fired": 1000.5
+        }
+      ]
+    },
+    {
+      "name": "now null does not fire and is not reported",
+      "steps": [
+        {
+          "expiresAt": 1700000000000,
+          "now": null,
+          "fires": false,
+          "issues": 0,
+          "fired": null
+        },
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000000000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000000.0
+        }
+      ]
+    },
+    {
+      "name": "now as a string does not fire",
+      "steps": [
+        {
+          "expiresAt": 1700000000000,
+          "now": "1700000000000",
+          "fires": false,
+          "issues": 0,
+          "fired": null
+        }
+      ]
+    },
+    {
+      "name": "now as a date-time string does not fire",
+      "steps": [
+        {
+          "expiresAt": 1700000000000,
+          "now": "2023-11-14T22:13:20Z",
+          "fires": false,
+          "issues": 0,
+          "fired": null
+        }
+      ]
+    },
+    {
+      "name": "now as a bool does not fire",
+      "steps": [
+        {
+          "expiresAt": 1700000000000,
+          "now": true,
+          "fires": false,
+          "issues": 0,
+          "fired": null
+        }
+      ]
+    },
+    {
+      "name": "an invalid deadline after firing keeps the fired mark",
+      "steps": [
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000000000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": "x",
+          "now": 1700000001000,
+          "fires": false,
+          "issues": 1,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000002000,
+          "fires": false,
+          "issues": 0,
+          "fired": 1700000000000.0
+        }
+      ]
+    },
+    {
+      "name": "the same invalid value is reported once while now keeps moving",
+      "steps": [
+        {
+          "expiresAt": "x",
+          "now": 1700000000000,
+          "fires": false,
+          "issues": 1,
+          "fired": null
+        },
+        {
+          "expiresAt": "x",
+          "now": 1700000001000,
+          "fires": false,
+          "issues": 0,
+          "fired": null
+        },
+        {
+          "expiresAt": "x",
+          "now": 1700000002000,
+          "fires": false,
+          "issues": 0,
+          "fired": null
+        }
+      ]
+    },
+    {
+      "name": "a different invalid value is reported again",
+      "steps": [
+        {
+          "expiresAt": "x",
+          "now": 1700000000000,
+          "fires": false,
+          "issues": 1,
+          "fired": null
+        },
+        {
+          "expiresAt": "あした",
+          "now": 1700000001000,
+          "fires": false,
+          "issues": 1,
+          "fired": null
+        },
+        {
+          "expiresAt": "x",
+          "now": 1700000002000,
+          "fires": false,
+          "issues": 1,
+          "fired": null
+        }
+      ]
+    },
+    {
+      "name": "an invalid value is reported again after a readable value",
+      "steps": [
+        {
+          "expiresAt": true,
+          "now": 1700000000000,
+          "fires": false,
+          "issues": 1,
+          "fired": null
+        },
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000001000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": true,
+          "now": 1700000002000,
+          "fires": false,
+          "issues": 1,
+          "fired": 1700000000000.0
+        }
+      ]
+    },
+    {
+      "name": "an invalid value after null is reported",
+      "steps": [
+        {
+          "expiresAt": null,
+          "now": 1700000000000,
+          "fires": false,
+          "issues": 0,
+          "fired": null
+        },
+        {
+          "expiresAt": "x",
+          "now": 1700000001000,
+          "fires": false,
+          "issues": 1,
+          "fired": null
+        },
+        {
+          "expiresAt": null,
+          "now": 1700000002000,
+          "fires": false,
+          "issues": 0,
+          "fired": null
+        }
+      ]
+    },
+    {
+      "name": "exactly -10^15 is a deadline",
+      "steps": [
+        {
+          "expiresAt": -1000000000000000,
+          "now": -1000000000000000,
+          "fires": true,
+          "issues": 0,
+          "fired": -1000000000000000.0
+        }
+      ]
+    },
+    {
+      "name": "below -10^15 is invalid and reported",
+      "steps": [
+        {
+          "expiresAt": -1000000000000001,
+          "now": 0,
+          "fires": false,
+          "issues": 1,
+          "fired": null
+        }
+      ]
+    },
+    {
+      "name": "minus zero is the same deadline as zero",
+      "steps": [
+        {
+          "expiresAt": 0,
+          "now": 0,
+          "fires": true,
+          "issues": 0,
+          "fired": 0.0
+        },
+        {
+          "expiresAt": -0.0,
+          "now": 1000,
+          "fires": false,
+          "issues": 0,
+          "fired": 0.0
+        }
+      ]
+    },
+    {
+      "name": "full-width digits in a date-time are invalid and reported",
+      "steps": [
+        {
+          "expiresAt": "２０２３-11-14T22:13:20Z",
+          "now": 1700000000000,
+          "fires": false,
+          "issues": 1,
+          "fired": null
+        }
+      ]
+    },
+    {
+      "name": "a different past deadline at the same now waits until now advances",
+      "steps": [
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000005000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": 1700000001000,
+          "now": 1700000005000,
+          "fires": false,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": 1700000001000,
+          "now": 1700000006000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000001000.0
+        }
+      ]
+    },
+    {
+      "name": "onExpire rewriting the deadline back and forth fires at most once per now",
+      "steps": [
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000005000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": 1700000001000,
+          "now": 1700000005000,
+          "fires": false,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000005000,
+          "fires": false,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": 1700000001000,
+          "now": 1700000005000,
+          "fires": false,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": 1700000001000,
+          "now": 1700000006000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000001000.0
+        },
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000006000,
+          "fires": false,
+          "issues": 0,
+          "fired": 1700000001000.0
+        },
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000007000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000000.0
+        }
+      ]
+    },
+    {
+      "name": "a deadline pushed forward into the past by onExpire waits for now",
+      "steps": [
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000060000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": 1700000001000,
+          "now": 1700000060000,
+          "fires": false,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": 1700000002000,
+          "now": 1700000060000,
+          "fires": false,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": 1700000002000,
+          "now": 1700000061000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000002000.0
+        }
+      ]
+    },
+    {
+      "name": "the same now after an unreadable deadline still does not fire again",
+      "steps": [
+        {
+          "expiresAt": 1700000000000,
+          "now": 1700000000000,
+          "fires": true,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": "x",
+          "now": 1700000000000,
+          "fires": false,
+          "issues": 1,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": 1699999999999,
+          "now": 1700000000000,
+          "fires": false,
+          "issues": 0,
+          "fired": 1700000000000.0
+        },
+        {
+          "expiresAt": 1699999999999,
+          "now": 1700000000001,
+          "fires": true,
+          "issues": 0,
+          "fired": 1699999999999.0
+        }
+      ]
+    }
+  ],
+  "watches": [
+    {
+      "name": "expiresAt and onExpire",
+      "node": {
+        "type": "text",
+        "expiresAt": 1700000000000,
+        "onExpire": [
+          {
+            "type": "setState",
+            "path": "x",
+            "value": 1
+          }
+        ]
+      },
+      "expect": true
+    },
+    {
+      "name": "expiresAt as an expression",
+      "node": {
+        "type": "text",
+        "expiresAt": "${state.until}",
+        "onExpire": [
+          {
+            "type": "setState",
+            "path": "x",
+            "value": 1
+          }
+        ]
+      },
+      "expect": true
+    },
+    {
+      "name": "expiresAt without onExpire",
+      "node": {
+        "type": "text",
+        "expiresAt": 1700000000000
+      },
+      "expect": false
+    },
+    {
+      "name": "onExpire without expiresAt",
+      "node": {
+        "type": "text",
+        "onExpire": [
+          {
+            "type": "setState",
+            "path": "x",
+            "value": 1
+          }
+        ]
+      },
+      "expect": false
+    },
+    {
+      "name": "an empty onExpire",
+      "node": {
+        "type": "text",
+        "expiresAt": 1700000000000,
+        "onExpire": []
+      },
+      "expect": false
+    },
+    {
+      "name": "expiresAt null",
+      "node": {
+        "type": "text",
+        "expiresAt": null,
+        "onExpire": [
+          {
+            "type": "setState",
+            "path": "x",
+            "value": 1
+          }
+        ]
+      },
+      "expect": false
+    },
+    {
+      "name": "onExpire as a string",
+      "node": {
+        "type": "text",
+        "expiresAt": 1700000000000,
+        "onExpire": "x"
+      },
+      "expect": false
+    },
+    {
+      "name": "onExpire as a number",
+      "node": {
+        "type": "text",
+        "expiresAt": 1700000000000,
+        "onExpire": 5
+      },
+      "expect": false
+    },
+    {
+      "name": "onExpire with only null",
+      "node": {
+        "type": "text",
+        "expiresAt": 1700000000000,
+        "onExpire": [
+          null
+        ]
+      },
+      "expect": false
+    },
+    {
+      "name": "onExpire as a block with an empty do",
+      "node": {
+        "type": "text",
+        "expiresAt": 1700000000000,
+        "onExpire": {
+          "do": []
+        }
+      },
+      "expect": false
+    },
+    {
+      "name": "onExpire as a block with actions",
+      "node": {
+        "type": "text",
+        "expiresAt": 1700000000000,
+        "onExpire": {
+          "do": [
+            {
+              "type": "setState",
+              "path": "x",
+              "value": 1
+            }
+          ]
+        }
+      },
+      "expect": true
+    },
+    {
+      "name": "onExpire as a single action",
+      "node": {
+        "type": "text",
+        "expiresAt": 1700000000000,
+        "onExpire": {
+          "type": "setState",
+          "path": "x",
+          "value": 1
+        }
+      },
+      "expect": true
+    },
+    {
+      "name": "a component use does not take expiresAt",
+      "components": {
+        "badge": {
+          "body": {
+            "type": "text",
+            "props": {
+              "text": "!"
+            }
+          }
+        }
+      },
+      "node": {
+        "type": "@component/badge",
+        "expiresAt": 1700000000000,
+        "onExpire": [
+          {
+            "type": "setState",
+            "path": "x",
+            "value": 1
+          }
+        ]
+      },
+      "expect": false
+    }
+  ]
+}

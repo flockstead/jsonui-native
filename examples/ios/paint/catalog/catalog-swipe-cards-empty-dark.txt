@@ -1,0 +1,16 @@
+body column @0,116 402x675 pad=12,16,16,16 w=fill h=fill bg=#1C1814
+body.children.0 text @16,128 370x67 | font=14 color=#A89C8F ink=#BEB0A2
+body.children.1 swipeCards #emptyDeck @16,207 370x364 w=fill
+body.children.1.empty column @16,207 370x364 pad=24,24,24,24 w=fill h=fill bg=#26211C r=20 tl=#1C1814
+body.children.1.empty.children.0 spacer @201,231 0x93
+body.children.1.empty.children.1 text @132,336 137x24 | font=20 weight=700 color=#EDE6DC ink=#FEFEFA
+body.children.1.empty.children.2 text @143,372 115x18 | font=15 color=#A89C8F ink=#B5A89A
+body.children.1.empty.children.3 button @153,402 96x40 pad=10,16,10,16 bg=#007AFF r=10 | weight=600 color=#FFFFFF align=center fill=#0079FE tl=#26211C
+body.children.1.empty.children.4 spacer @201,454 0x93
+body.children.2 row @16,583 221x40
+body.children.2.children.0 button @16,583 81x40 pad=10,16,10,16 bg=#007AFF r=10 | weight=600 color=#FFFFFF align=center fill=#103E71 tl=#1C1814
+body.children.2.children.1 button @121,583 116x40 pad=10,16,10,16 bg=#007AFF r=10 | weight=600 color=#FFFFFF align=center fill=#103E71 tl=#1C1814
+body.children.3 row @16,635 370x40 w=fill
+body.children.3.children.0 text @16,646 266x18 w=fill | font=15 color=#EDE6DC ink=#FFFFF6
+body.children.3.children.1 button @294,635 92x40 pad=10,16,10,16 bg=#007AFF r=10 | weight=600 color=#FFFFFF align=center fill=#0079FE tl=#1C1814
+body.children.4 text @16,687 370x88 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F maxLines=10 fill=#322B24 ink=#B9AD9E

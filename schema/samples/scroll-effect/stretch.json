@@ -1,0 +1,224 @@
+{
+  "description": "scroll のすぐ中の子のうち、引き伸ばす子の添字（仕様 13.9 節。JsonUIScrollEffect.stretchIndex）。shown は子ごとに見えているか（visible の値）。見えている最初の子が sticky を書かず stretch を持つときだけその添字、onRefresh のある scroll では null",
+  "rows": [
+    {
+      "name": "最初の子が stretch なら 0",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "children": [
+            {
+              "type": "text",
+              "scrollEffect": {
+                "stretch": true
+              }
+            },
+            {
+              "type": "text",
+              "scrollEffect": {
+                "parallax": 0.5
+              }
+            }
+          ]
+        }
+      },
+      "shown": [
+        true,
+        true
+      ],
+      "stretchIndex": 0
+    },
+    {
+      "name": "最初の子が stretch でなければ、後ろの子が stretch でも引き伸ばさない",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "children": [
+            {
+              "type": "text",
+              "scrollEffect": {
+                "parallax": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "scrollEffect": {
+                "stretch": true
+              }
+            }
+          ]
+        }
+      },
+      "shown": [
+        true,
+        true
+      ],
+      "stretchIndex": null
+    },
+    {
+      "name": "最初の子が見えていなければ、見えている最初の子（1）",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "children": [
+            {
+              "type": "text"
+            },
+            {
+              "type": "text",
+              "scrollEffect": {
+                "stretch": true
+              }
+            }
+          ]
+        }
+      },
+      "shown": [
+        false,
+        true
+      ],
+      "stretchIndex": 1
+    },
+    {
+      "name": "見えている最初の子が stretch でなければ引き伸ばさない",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "children": [
+            {
+              "type": "text",
+              "scrollEffect": {
+                "stretch": true
+              }
+            },
+            {
+              "type": "text"
+            },
+            {
+              "type": "text",
+              "scrollEffect": {
+                "stretch": true
+              }
+            }
+          ]
+        }
+      },
+      "shown": [
+        false,
+        true,
+        true
+      ],
+      "stretchIndex": null
+    },
+    {
+      "name": "onRefresh のある scroll では引き伸ばさない",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "children": [
+            {
+              "type": "text",
+              "scrollEffect": {
+                "stretch": true
+              }
+            }
+          ],
+          "onRefresh": {
+            "type": "reload",
+            "source": "feed"
+          }
+        }
+      },
+      "shown": [
+        true
+      ],
+      "stretchIndex": null
+    },
+    {
+      "name": "sticky を書いた子（値が偽でも）は引き伸ばさない",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "children": [
+            {
+              "type": "text",
+              "sticky": false,
+              "scrollEffect": {
+                "stretch": true
+              }
+            }
+          ]
+        }
+      },
+      "shown": [
+        true
+      ],
+      "stretchIndex": null
+    },
+    {
+      "name": "子が無い・全部見えていない",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "children": [
+            {
+              "type": "text",
+              "scrollEffect": {
+                "stretch": true
+              }
+            }
+          ]
+        }
+      },
+      "shown": [
+        false
+      ],
+      "stretchIndex": null
+    },
+    {
+      "name": "子が無い",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "children": []
+        }
+      },
+      "shown": [],
+      "stretchIndex": null
+    },
+    {
+      "name": "stretch・parallax・fade を一緒に書いた最初の子",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "children": [
+            {
+              "type": "text",
+              "props": {
+                "text": "見出し 🎬"
+              },
+              "scrollEffect": {
+                "stretch": true,
+                "parallax": 0.5,
+                "fade": true
+              }
+            }
+          ]
+        }
+      },
+      "shown": [
+        true
+      ],
+      "stretchIndex": 0
+    }
+  ]
+}

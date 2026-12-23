@@ -1,0 +1,324 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "重ねる"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "写真に文字を重ねる",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "stack",
+                    "props": {
+                      "width": "fill",
+                      "height": 160,
+                      "cornerRadius": 12,
+                      "alignment": "bottomStart"
+                    },
+                    "children": [
+                      {
+                        "type": "image",
+                        "props": {
+                          "url": "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=800&h=600&fit=crop",
+                          "contentMode": "fill",
+                          "alt": "季節の飲み物",
+                          "width": "fill",
+                          "height": "fill"
+                        }
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "spacing": 2,
+                          "width": "fill",
+                          "padding": {
+                            "horizontal": 16,
+                            "top": 32,
+                            "bottom": 14
+                          },
+                          "background": {
+                            "linear": {
+                              "colors": [
+                                "#00000000",
+                                "#000000AA"
+                              ],
+                              "from": "top",
+                              "to": "bottom"
+                            }
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "季節の新作",
+                              "fontSize": 20,
+                              "fontWeight": "bold",
+                              "color": "#FFFFFF"
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "あたたかい栗のラテ",
+                              "fontSize": 14,
+                              "color": "#FFFFFF"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "stack",
+                        "props": {
+                          "padding": 12,
+                          "alignment": "topEnd",
+                          "width": "fill",
+                          "height": "fill"
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "NEW",
+                              "fontSize": 12,
+                              "fontWeight": "bold",
+                              "color": "#FFFFFF",
+                              "background": "@color/danger",
+                              "cornerRadius": 6,
+                              "padding": {
+                                "horizontal": 8,
+                                "vertical": 3
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"stack\", \"props\": { \"alignment\": \"bottomStart\" }, \"children\": [画像, 文字] }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "後に書いた子ほど手前に描きます。alignment は 9 か所（topStart〜bottomEnd）です。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "置き場所（alignment）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 8,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "stack",
+                        "props": {
+                          "alignment": "topStart",
+                          "width": "fill",
+                          "height": 64,
+                          "background": "#C8873A33",
+                          "cornerRadius": 8,
+                          "padding": 6
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 18,
+                              "height": 18,
+                              "background": "@color/brand",
+                              "cornerRadius": 9
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "stack",
+                        "props": {
+                          "alignment": "center",
+                          "width": "fill",
+                          "height": 64,
+                          "background": "#C8873A33",
+                          "cornerRadius": 8,
+                          "padding": 6
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 18,
+                              "height": 18,
+                              "background": "@color/brand",
+                              "cornerRadius": 9
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "stack",
+                        "props": {
+                          "alignment": "bottomEnd",
+                          "width": "fill",
+                          "height": 64,
+                          "background": "#C8873A33",
+                          "cornerRadius": 8,
+                          "padding": 6
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 18,
+                              "height": 18,
+                              "background": "@color/brand",
+                              "cornerRadius": 9
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 8,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "topStart",
+                          "fontSize": 11,
+                          "color": "@color/textSecondary",
+                          "textAlign": "center",
+                          "width": "fill",
+                          "maxLines": 1,
+                          "minimumScaleFactor": 0.5
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "center",
+                          "fontSize": 11,
+                          "color": "@color/textSecondary",
+                          "textAlign": "center",
+                          "width": "fill",
+                          "maxLines": 1,
+                          "minimumScaleFactor": 0.5
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "bottomEnd",
+                          "fontSize": 11,
+                          "color": "@color/textSecondary",
+                          "textAlign": "center",
+                          "width": "fill",
+                          "maxLines": 1,
+                          "minimumScaleFactor": 0.5
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

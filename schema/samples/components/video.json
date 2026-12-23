@@ -1,0 +1,353 @@
+{
+  "description": "video の props の読み方（仕様 13 節）。url・poster は image の url と同じ読み方（url のキーが無ければ報告、null は報告しない。poster は無くてもよい）。muted は省略・null・読めないときは autoplay と同じ。issues は場所の順に並べて比べる",
+  "cases": [
+    {
+      "name": "video: all props",
+      "type": "video",
+      "props": {
+        "url": "https://example.com/a.mp4",
+        "poster": "https://example.com/a.jpg",
+        "autoplay": true,
+        "loop": true,
+        "muted": false,
+        "controls": false,
+        "contentMode": "fill",
+        "alt": "新作の紹介🎬"
+      },
+      "expect": {
+        "component": "video",
+        "url": "https://example.com/a.mp4",
+        "poster": "https://example.com/a.jpg",
+        "autoplay": true,
+        "loop": true,
+        "muted": false,
+        "controls": false,
+        "contentMode": "fill",
+        "alt": "新作の紹介🎬"
+      },
+      "issues": []
+    },
+    {
+      "name": "video: defaults (not autoplay, not looping, sound on, controls shown, fit)",
+      "type": "video",
+      "props": {
+        "url": "x"
+      },
+      "expect": {
+        "component": "video",
+        "url": "x",
+        "poster": null,
+        "autoplay": false,
+        "loop": false,
+        "muted": false,
+        "controls": true,
+        "contentMode": "fit",
+        "alt": null
+      },
+      "issues": []
+    },
+    {
+      "name": "video: muted defaults to autoplay",
+      "type": "video",
+      "props": {
+        "url": "x",
+        "autoplay": true
+      },
+      "expect": {
+        "component": "video",
+        "url": "x",
+        "poster": null,
+        "autoplay": true,
+        "loop": false,
+        "muted": true,
+        "controls": true,
+        "contentMode": "fit",
+        "alt": null
+      },
+      "issues": []
+    },
+    {
+      "name": "video: muted can be set without autoplay",
+      "type": "video",
+      "props": {
+        "url": "x",
+        "muted": true
+      },
+      "expect": {
+        "component": "video",
+        "url": "x",
+        "poster": null,
+        "autoplay": false,
+        "loop": false,
+        "muted": true,
+        "controls": true,
+        "contentMode": "fit",
+        "alt": null
+      },
+      "issues": []
+    },
+    {
+      "name": "video: muted null also follows autoplay",
+      "type": "video",
+      "props": {
+        "url": "x",
+        "autoplay": true,
+        "muted": null
+      },
+      "expect": {
+        "component": "video",
+        "url": "x",
+        "poster": null,
+        "autoplay": true,
+        "loop": false,
+        "muted": true,
+        "controls": true,
+        "contentMode": "fit",
+        "alt": null
+      },
+      "issues": []
+    },
+    {
+      "name": "video: an unreadable autoplay is reported and false, so muted is false too",
+      "type": "video",
+      "props": {
+        "url": "x",
+        "autoplay": "true"
+      },
+      "expect": {
+        "component": "video",
+        "url": "x",
+        "poster": null,
+        "autoplay": false,
+        "loop": false,
+        "muted": false,
+        "controls": true,
+        "contentMode": "fit",
+        "alt": null
+      },
+      "issues": [
+        "invalidProp@props.autoplay"
+      ]
+    },
+    {
+      "name": "video: an unreadable muted is reported and follows autoplay",
+      "type": "video",
+      "props": {
+        "url": "x",
+        "autoplay": true,
+        "muted": 1
+      },
+      "expect": {
+        "component": "video",
+        "url": "x",
+        "poster": null,
+        "autoplay": true,
+        "loop": false,
+        "muted": true,
+        "controls": true,
+        "contentMode": "fit",
+        "alt": null
+      },
+      "issues": [
+        "invalidProp@props.muted"
+      ]
+    },
+    {
+      "name": "video: a missing url is reported",
+      "type": "video",
+      "props": {},
+      "expect": {
+        "component": "video",
+        "url": null,
+        "poster": null,
+        "autoplay": false,
+        "loop": false,
+        "muted": false,
+        "controls": true,
+        "contentMode": "fit",
+        "alt": null
+      },
+      "issues": [
+        "invalidProp@props.url"
+      ]
+    },
+    {
+      "name": "video: a null url is not reported (still loading)",
+      "type": "video",
+      "props": {
+        "url": null,
+        "poster": "https://example.com/ポスター❤️.jpg"
+      },
+      "expect": {
+        "component": "video",
+        "url": null,
+        "poster": "https://example.com/ポスター❤️.jpg",
+        "autoplay": false,
+        "loop": false,
+        "muted": false,
+        "controls": true,
+        "contentMode": "fit",
+        "alt": null
+      },
+      "issues": []
+    },
+    {
+      "name": "video: an empty url and poster are reported",
+      "type": "video",
+      "props": {
+        "url": "",
+        "poster": ""
+      },
+      "expect": {
+        "component": "video",
+        "url": null,
+        "poster": null,
+        "autoplay": false,
+        "loop": false,
+        "muted": false,
+        "controls": true,
+        "contentMode": "fit",
+        "alt": null
+      },
+      "issues": [
+        "invalidProp@props.poster",
+        "invalidProp@props.url"
+      ]
+    },
+    {
+      "name": "video: non-string url and poster are reported",
+      "type": "video",
+      "props": {
+        "url": 1,
+        "poster": [
+          "a"
+        ]
+      },
+      "expect": {
+        "component": "video",
+        "url": null,
+        "poster": null,
+        "autoplay": false,
+        "loop": false,
+        "muted": false,
+        "controls": true,
+        "contentMode": "fit",
+        "alt": null
+      },
+      "issues": [
+        "invalidProp@props.poster",
+        "invalidProp@props.url"
+      ]
+    },
+    {
+      "name": "video: wrong loop, controls and contentMode are reported and use defaults",
+      "type": "video",
+      "props": {
+        "url": "x",
+        "loop": "yes",
+        "controls": 0,
+        "contentMode": "Fill"
+      },
+      "expect": {
+        "component": "video",
+        "url": "x",
+        "poster": null,
+        "autoplay": false,
+        "loop": false,
+        "muted": false,
+        "controls": true,
+        "contentMode": "fit",
+        "alt": null
+      },
+      "issues": [
+        "invalidProp@props.contentMode",
+        "invalidProp@props.controls",
+        "invalidProp@props.loop"
+      ]
+    },
+    {
+      "name": "video: the contentMode name is not normalized (NFD)",
+      "type": "video",
+      "props": {
+        "url": "x",
+        "contentMode": "fíll"
+      },
+      "expect": {
+        "component": "video",
+        "url": "x",
+        "poster": null,
+        "autoplay": false,
+        "loop": false,
+        "muted": false,
+        "controls": true,
+        "contentMode": "fit",
+        "alt": null
+      },
+      "issues": [
+        "invalidProp@props.contentMode"
+      ]
+    },
+    {
+      "name": "video: NFD and emoji alt are kept",
+      "type": "video",
+      "props": {
+        "url": "x",
+        "alt": "が❤️"
+      },
+      "expect": {
+        "component": "video",
+        "url": "x",
+        "poster": null,
+        "autoplay": false,
+        "loop": false,
+        "muted": false,
+        "controls": true,
+        "contentMode": "fit",
+        "alt": "が❤️"
+      },
+      "issues": []
+    },
+    {
+      "name": "video: an empty alt is no alt",
+      "type": "video",
+      "props": {
+        "url": "x",
+        "alt": ""
+      },
+      "expect": {
+        "component": "video",
+        "url": "x",
+        "poster": null,
+        "autoplay": false,
+        "loop": false,
+        "muted": false,
+        "controls": true,
+        "contentMode": "fit",
+        "alt": null
+      },
+      "issues": []
+    },
+    {
+      "name": "video: a non-string alt is reported",
+      "type": "video",
+      "props": {
+        "url": "x",
+        "alt": 3
+      },
+      "expect": {
+        "component": "video",
+        "url": "x",
+        "poster": null,
+        "autoplay": false,
+        "loop": false,
+        "muted": false,
+        "controls": true,
+        "contentMode": "fit",
+        "alt": null
+      },
+      "issues": [
+        "invalidProp@props.alt"
+      ]
+    }
+  ]
+}

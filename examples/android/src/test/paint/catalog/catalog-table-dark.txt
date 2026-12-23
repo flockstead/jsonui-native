@@ -1,0 +1,245 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.0 column @0,64 360x3667 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x355 w=fill
+body.children.0.children.0.children.0 text @16,76 101x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.0.children.1 column @16,103 328x197 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.0.children.1.children.0 table @32,119 296x165 | font=14 color=#EDE6DC
+body.children.0.children.0.children.2 text @16,307 328x62 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.0.children.3 text @16,377 328x54 | font=12 color=#A89C8F
+body.children.0.children.1 column @16,455 328x457 w=fill
+body.children.0.children.1.children.0 text @16,455 139x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.1.children.1 column @16,482 328x241 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.1.children.1.children.0 table @32,498 296x209 r=8 border=1#3A332C | font=14 color=#EDE6DC tl=#26211C edge=#3A332C
+body.children.0.children.1.children.2 text @16,731 328x84 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.1.children.3 text @16,823 324x90 | font=12 color=#A89C8F
+body.children.0.children.2 column @16,937 328x321 w=fill
+body.children.0.children.2.children.0 text @16,937 190x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.2.children.1 column @16,963 328x163 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.2.children.1.children.0 table @32,979 296x131 | font=14 color=#EDE6DC
+body.children.0.children.2.children.2 text @16,1134 328x80 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.2.children.3 text @16,1222 323x36 | font=12 color=#A89C8F
+body.children.0.children.3 column @16,1282 328x315 w=fill
+body.children.0.children.3.children.0 text @16,1282 63x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.3.children.1 column @16,1309 328x179 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.3.children.1.children.0 scroll @32,1325 296x147 w=fill
+body.children.0.children.3.children.1.children.0.children.0 table @32,1325 610x147 | font=14 color=#EDE6DC
+body.children.0.children.3.children.2 text @16,1495 328x58 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.3.children.3 text @16,1561 322x36 | font=12 color=#A89C8F
+body.children.0.children.4 column @16,1621 328x472 w=fill
+body.children.0.children.4.children.0 text @16,1621 291x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.4.children.1 column @16,1648 328x215 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.4.children.1.children.0 table @32,1664 296x183 | font=14 color=#EDE6DC
+body.children.0.children.4.children.2 text @16,1871 328x106 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.4.children.3 text @16,1985 325x108 | font=12 color=#A89C8F
+body.children.0.children.5 column @16,2117 328x389 w=fill
+body.children.0.children.5.children.0 text @16,2117 190x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.5.children.1 column @16,2144 328x170 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.5.children.1.children.0 table @32,2160 296x138 r=8 | font=14 color=#EDE6DC
+body.children.0.children.5.children.2 text @16,2322 328x104 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.5.children.3 text @16,2434 320x72 | font=12 color=#A89C8F
+body.children.0.children.6 column @16,2530 328x359 w=fill
+body.children.0.children.6.children.0 text @16,2530 291x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.6.children.1 column @16,2557 328x179 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.6.children.1.children.0 table @32,2573 296x147 | font=14 color=#EDE6DC
+body.children.0.children.6.children.2 text @16,2743 328x66 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.6.children.3 text @16,2817 326x72 | font=12 color=#A89C8F
+body.children.0.children.7 column @16,2913 328x352 w=fill
+body.children.0.children.7.children.0 text @16,2913 137x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.7.children.1 column @16,2940 328x197 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.7.children.1.children.0 table @32,2956 296x133 | font=14 color=#EDE6DC
+body.children.0.children.7.children.1.children.1 text @32,3101 110x21 | font=14 color=#EDE6DC
+body.children.0.children.7.children.2 text @16,3145 328x58 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.7.children.3 text @16,3211 327x54 | font=12 color=#A89C8F
+body.children.0.children.8 column @16,3289 328x410 w=fill
+body.children.0.children.8.children.0 text @16,3289 224x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.8.children.1 column @16,3316 328x215 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.8.children.1.children.0 table @32,3332 296x183 | font=14 color=#EDE6DC
+body.children.0.children.8.children.2 text @16,3539 328x80 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.8.children.3 text @16,3627 327x72 | font=12 color=#A89C8F
+text "" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "0" @0,0 0x0 size=14 color=#EDE6DC align=Right lines=1
+text "1%" @0,0 0x0 size=14 color=#EDE6DC align=Center lines=1
+text "12" @0,0 0x0 size=14 color=#EDE6DC align=Right lines=1
+text "19800" @0,0 0x0 size=14 color=#EDE6DC align=Right lines=1
+text "20GB" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "20GB" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "2400" @0,0 0x0 size=14 color=#EDE6DC align=Right lines=1
+text "3" @0,0 0x0 size=14 color=#EDE6DC align=Right lines=1
+text "3.9" @0,0 0x0 size=14 color=#EDE6DC align=Right lines=1
+text "30秒 ¥22" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "30秒 ¥22" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "3GB" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "3GB" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "4.2" @0,0 0x0 size=14 color=#EDE6DC align=Right lines=1
+text "4.6" @0,0 0x0 size=14 color=#EDE6DC align=Right lines=1
+text "4.8" @0,0 0x0 size=14 color=#EDE6DC align=Right lines=1
+text "49" @0,0 0x0 size=14 color=#EDE6DC align=Right lines=1
+text "5%" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Center lines=1
+text "52" @0,0 0x0 size=14 color=#EDE6DC align=Right lines=1
+text "55" @0,0 0x0 size=14 color=#EDE6DC align=Right lines=1
+text "5900" @0,0 0x0 size=14 color=#EDE6DC align=Right lines=1
+text "5G" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "5G" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "5分かけ放題" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "5分かけ放題" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "66" @0,0 0x0 size=14 color=#EDE6DC align=Right lines=1
+text "69" @0,0 0x0 size=14 color=#EDE6DC align=Right lines=1
+text "72" @0,0 0x0 size=14 color=#EDE6DC align=Right lines=1
+text "8900" @0,0 0x0 size=14 color=#EDE6DC align=Right lines=1
+text "L" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "M" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "S" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "onRowTap を書くと、データの行を押せます。item で JSON に書い…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=3
+text "{ \"columns\": [{ \"title\": \"店舗\", \"key\": \"s…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=4
+text "{ \"columns\": [{ \"title\": \"項目\", \"width\": …" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=4
+text "{ \"frozenColumns\": 1, \"frozenBackground\"…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
+text "{ \"headerColor\": \"@color/onBrand\", \"colu…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=6
+text "{ \"rowHeader\": true, \"columns\": [\"\", \"フリ…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=5
+text "{ \"type\": \"scroll\", \"props\": { \"axis\": \"…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
+text "{ \"type\": \"table\", \"props\": { \"bind\": \"p…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=4
+text "{ \"type\": \"table\", \"props\": { … }, \"onRo…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
+text "¥1,990" @0,0 0x0 size=14 color=#EDE6DC align=Right lines=1
+text "¥2,480" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "¥2,480" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "¥2,990" @0,0 0x0 size=14 weight=700 color=#D0453A align=Right lines=1
+text "¥3,490" @0,0 0x0 size=14 weight=700 color=#D0453A align=Right lines=1
+text "¥4,980" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "¥4,980" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "¥4,990" @0,0 0x0 size=14 color=#A89C8F align=Right deco=TextDecoration.LineThrough lines=1
+text "¥500" @0,0 0x0 size=14 color=#A89C8F align=Center lines=1
+text "¥6,990" @0,0 0x0 size=14 color=#A89C8F align=Right deco=TextDecoration.LineThrough lines=1
+text "¥990" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "¥990" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "×" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "×" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "−" @0,0 0x0 size=14 color=#EDE6DC align=Center lines=1
+text "−¥110" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "−¥110" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "−¥330" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "−¥330" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "−¥550" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "−¥550" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "○" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "○" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "○" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "○" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "○" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "○" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "○" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "○" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "○" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "○" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "お直し" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "かけ放題" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "かけ放題" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "なし" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "なし" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "コート" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "サイズ" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "スタンダード" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "スタンダード" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "セルに {text, icon, color, background, font…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=6
+text "セール" @0,0 0x0 size=14 weight=600 color=#1C1814 align=Right lines=1
+text "デニム" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "データ" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "データ" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "データから（オブジェクトの行）" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "ニット帽" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "フリー" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Center lines=1
+text "プラン" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "プラン" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "ポイント" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "ポイント 2 倍" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "ポイント 2 倍" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "メンバー ⭐️" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Center lines=1
+text "ライト" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "ライト" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "リネンシャツ" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "今日" @0,0 0x0 size=14 color=#EDE6DC align=Center lines=1
+text "価格" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Right lines=1
+text "値下げ（取り消し線・色・塗り）" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "先行セール" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "列ごとに align（start・center・end）と固定の width を…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=5
+text "列に sortable: true を書き、表に bind を書くと、見出しを押…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=4
+text "列の color・fontWeight はその列のセルに効き、セルに書いたものが…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=4
+text "動画見放題" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "動画見放題" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "受け取り" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Center lines=1
+text "商品" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "在庫" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Right lines=1
+text "家族割" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "家族割" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "対象外" @0,0 0x0 size=14 weight=400 color=#A89C8F align=Right lines=1
+text "左の列を止めて横にスクロール（frozenColumns）" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "店舗" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "新宿店" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "明日" @0,0 0x0 size=14 color=#EDE6DC align=Center lines=1
+text "月額" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "月額" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "横に収まらないときは、列を縮めずに表が自分で横にスクロールし、左の frozen…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=4
+text "横に長い表" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "横の scroll の中では、どの列も中身の幅になり、表ごと横にスクロールします…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=2
+text "横浜店 🚃" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "比べる表（アイコン・おすすめの列・左の見出し）" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "海外" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "海外" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "渋谷店" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "無制限" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "無制限" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "無制限" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "無制限 🚀" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "無料" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Center lines=1
+text "特典" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "特典" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "着丈" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Right lines=1
+text "行がオブジェクトなら、列の key のパスでセルを引きます。API の配列を $…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=2
+text "行を押す（onRowTap）" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "見出しで並べ替える（sortable・bind）" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "評価" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Right lines=1
+text "身幅" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Right lines=1
+text "送料無料" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "通常" @0,0 0x0 size=14 weight=600 color=#1C1814 align=Right lines=1
+text "通話" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "通話" @0,0 0x0 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "選んだサイズ：M" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=1
+text "表" @56,15 22x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "標準（サイズ表）" @16,76 101x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "サイズ" @44,127 42x21 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "着丈" @132,127 28x21 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "身幅" @201,127 28x21 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "袖丈" @271,127 28x21 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "S" @44,163 8x16 size=14 color=#EDE6DC align=Left lines=1
+text "66" @132,163 16x16 size=14 color=#EDE6DC align=Left lines=1
+text "49" @201,163 16x16 size=14 color=#EDE6DC align=Left lines=1
+text "20" @271,163 16x16 size=14 color=#EDE6DC align=Left lines=1
+text "M" @44,195 12x16 size=14 color=#EDE6DC align=Left lines=1
+text "69" @132,195 16x16 size=14 color=#EDE6DC align=Left lines=1
+text "52" @201,195 16x16 size=14 color=#EDE6DC align=Left lines=1
+text "21" @271,195 16x16 size=14 color=#EDE6DC align=Left lines=1
+text "L" @44,227 7x16 size=14 color=#EDE6DC align=Left lines=1
+text "72" @132,227 16x16 size=14 color=#EDE6DC align=Left lines=1
+text "55" @201,227 16x16 size=14 color=#EDE6DC align=Left lines=1
+text "22" @271,227 16x16 size=14 color=#EDE6DC align=Left lines=1
+text "XL" @44,259 16x16 size=14 color=#EDE6DC align=Left lines=1
+text "75" @132,259 16x16 size=14 color=#EDE6DC align=Left lines=1
+text "58" @201,259 16x16 size=14 color=#EDE6DC align=Left lines=1
+text "23" @271,259 16x16 size=14 color=#EDE6DC align=Left lines=1
+text "{ \"type\": \"table\", \"props\": { \"columns\":…" @26,315 308x46 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
+text "columns に見出し、rows に行ごとのセルを並べます。幅は親いっぱいで、…" @16,377 328x54 size=12 color=#A89C8F align=Left lines=3
+text "揃え・固定の幅・縞・線" @16,455 139x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "項目" @44,506 28x21 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "内容" @140,506 28x21 size=14 weight=600 color=#EDE6DC align=Left lines=1
+text "重さ" @288,506 28x21 size=14 weight=600 color=#EDE6DC align=Right lines=1
+text "綿 100%（オーガニックコットン）" @140,543 120x41 size=14 color=#EDE6DC align=Left lines=2
+text "素材" @44,553 28x21 size=14 color=#EDE6DC align=Left lines=1
+text "180g" @284,555 32x16 size=14 color=#EDE6DC align=Right lines=1
+text "原産国" @44,600 42x21 size=14 color=#EDE6DC align=Left lines=1
+text "日本" @140,600 28x21 size=14 color=#EDE6DC align=Left lines=1
+text "—" @305,603 11x16 size=14 color=#EDE6DC align=Right lines=1
+text "洗濯機で洗えます。乾燥機は避けてください 🧺" @140,637 120x62 size=14 color=#EDE6DC align=Left lines=3
+text "お手入れ" @44,657 56x21 size=14 color=#EDE6DC align=Left lines=1
+text "—" @305,660 11x16 size=14 color=#EDE6DC align=Right lines=1
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1

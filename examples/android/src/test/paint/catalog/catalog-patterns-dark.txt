@@ -1,0 +1,87 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.0 column @0,64 360x1137 pad=12,16,32,16 w=fill
+body.children.0.children.0 text @16,76 321x41 | font=14 color=#A89C8F
+body.children.0.children.1 column @16,141 328x197 w=fill
+body.children.0.children.1.children.0 text @16,141 25x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.1.children.1 column @16,168 328x133 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.1.children.1.children.0 row @32,184 296x45 pad=4,4,4,4 w=fill bg=#332C25 r=10 fill=#332C25 tl=#26211C
+body.children.0.children.1.children.1.children.0.children.0 button @36,188 93x37 pad=8,0,8,0 w=fill bg=#26211C r=8 | font=14 color=#EDE6DC align=center fill=#26211C tl=#332C25
+body.children.0.children.1.children.1.children.0.children.1 button @133,188 93x37 pad=8,0,8,0 w=fill bg=#00000000 r=8 | font=14 color=#A89C8F align=center fill=#332C24 tl=#332C25
+body.children.0.children.1.children.1.children.0.children.2 button @231,191 93x32 pad=8,0,8,0 w=fill bg=#00000000 r=8 | font=14 color=#A89C8F align=center fill=#332C25 tl=#332C25
+body.children.0.children.1.children.1.children.1 text @32,241 294x44 | font=15 color=#EDE6DC
+body.children.0.children.1.children.2 text @16,309 328x30 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.2 column @16,363 328x186 w=fill
+body.children.0.children.2.children.0 text @16,363 88x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.2.children.1 column @16,389 328x107 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.2.children.1.children.0 row @32,405 296x22 w=fill
+body.children.0.children.2.children.1.children.0.children.0 text @32,405 278x22 w=fill | font=15 color=#EDE6DC
+body.children.0.children.2.children.1.children.0.children.1 icon @310,407 18x18 | color=#A89C8F
+body.children.0.children.2.children.1.children.1 text @32,439 292x41 | font=14 color=#A89C8F
+body.children.0.children.2.children.2 text @16,505 328x44 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.3 column @16,573 328x201 w=fill
+body.children.0.children.3.children.0 text @16,573 63x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.3.children.1 column @16,599 328x64 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.3.children.1.children.0 row @32,615 296x32 w=fill
+body.children.0.children.3.children.1.children.0.children.0 text @32,621 29x22 | font=15 color=#EDE6DC
+body.children.0.children.3.children.1.children.0.children.1 spacer @69,631 99x0
+body.children.0.children.3.children.1.children.0.children.2 button @176,615 48x32 pad=8,0,8,0 w=48 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#403352 tl=#26211C
+body.children.0.children.3.children.1.children.0.children.3 text @232,621 40x21 w=40 | font=18 weight=600 color=#EDE6DC align=center
+body.children.0.children.3.children.1.children.0.children.4 button @280,615 48x32 pad=8,0,8,0 w=48 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#26211C
+body.children.0.children.3.children.2 text @16,671 328x58 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.3.children.3 text @16,737 307x36 | font=12 color=#A89C8F
+body.children.0.children.4 column @16,797 328x175 w=fill
+body.children.0.children.4.children.0 text @16,797 63x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.4.children.1 column @16,824 328x97 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.4.children.1.children.0 row @32,840 296x32 w=fill r=8 border=1#D9B08C
+body.children.0.children.4.children.1.children.0.children.0 button @32,840 99x32 pad=8,0,8,0 w=fill bg=#1C1814 r=0 | font=14 color=#EDE6DC align=center
+body.children.0.children.4.children.1.children.0.children.1 button @131,840 99x32 pad=8,0,8,0 w=fill bg=#D9B08C r=0 | font=14 color=#1C1814 align=center
+body.children.0.children.4.children.1.children.0.children.2 button @229,840 99x32 pad=8,0,8,0 w=fill bg=#1C1814 r=0 | font=14 color=#EDE6DC align=center
+body.children.0.children.4.children.1.children.1 text @32,884 61x21 | font=14 color=#A89C8F
+body.children.0.children.4.children.2 text @16,929 328x44 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.5 column @16,997 328x173 w=fill
+body.children.0.children.5.children.0 text @16,997 38x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.5.children.1 column @16,1023 328x80 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.5.children.1.children.0 row @32,1039 296x48 w=fill
+body.children.0.children.5.children.1.children.0.children.0 stack @32,1039 56x48 w=56 h=48
+body.children.0.children.5.children.1.children.0.children.0.children.0 column @40,1039 48x48 pad=12,0,0,0 w=48 h=48 bg=#1C1814 r=12
+body.children.0.children.5.children.1.children.0.children.0.children.0.children.0 icon @52,1051 24x24 | color=#EDE6DC
+body.children.0.children.5.children.1.children.0.children.0.children.1 stack @56,1039 32x18 pad=2,6,2,6 bg=#F07070 r=9
+body.children.0.children.5.children.1.children.0.children.0.children.1.children.0 text @62,1041 20x14 | font=12 color=#FFFFFF
+body.children.0.children.5.children.1.children.0.children.1 spacer @96,1063 53x0
+body.children.0.children.5.children.1.children.0.children.2 button @157,1043 73x41 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center
+body.children.0.children.5.children.1.children.0.children.3 button @239,1043 89x41 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center
+body.children.0.children.5.children.2 text @16,1111 328x58 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+text "\"background\": \"${state.size == 'm' ? '@c…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=2
+text "\"text\": \"${state.unread > 99 ? '99+' : s…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
+text "0 件" @0,0 0x0 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "120 件" @0,0 0x0 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "99+" @0,0 0x0 size=12 color=#FFFFFF align=Left lines=1
+text "L" @0,0 0x0 size=14 color=#EDE6DC align=Center lines=1
+text "M" @0,0 0x0 size=14 color=#1C1814 align=Center lines=1
+text "S" @0,0 0x0 size=14 color=#EDE6DC align=Center lines=1
+text "サイズ: M" @0,0 0x0 size=14 color=#A89C8F align=Left lines=1
+text "セグメント" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "バッジ" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "端で押せなくするだけでなく、値の式でも 1〜9 に収めます。" @0,0 0x0 size=12 color=#A89C8F align=Left lines=2
+text "組み合わせて作る部品" @56,15 220x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "どれも組み込みの部品ではなく、state・setState・visible と基…" @16,76 328x41 size=14 color=#A89C8F align=Left lines=2
+text "タブ" @16,141 25x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "詳細" @36,188 93x37 size=14 color=#EDE6DC align=Center lines=1
+text "レビュー 👍" @133,188 93x37 size=14 color=#A89C8F align=Center lines=1
+text "Q&A" @231,191 93x32 size=14 color=#A89C8F align=Center lines=1
+text "香ばしい深煎りの豆を使った、定番のラテです。" @32,241 296x44 size=15 color=#EDE6DC align=Left lines=2
+text "\"visible\": \"${state.tab == 'details'}\"" @26,317 279x14 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=1
+text "アコーディオン" @16,363 88x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "送料はかかりますか" @32,405 132x22 size=15 color=#EDE6DC align=Left lines=1
+text "全国一律で 500 円です。3,000 円以上のご注文は無料です。" @32,439 296x41 size=14 color=#A89C8F align=Left lines=2
+text "\"onTap\": { \"type\": \"setState\", \"path\": \"…" @26,513 308x28 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=2
+text "ステッパー" @16,573 63x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "−" @176,615 48x32 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "+" @280,615 48x32 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "数量" @32,621 29x22 size=15 color=#EDE6DC align=Left lines=1
+text "1" @247,621 10x21 size=18 weight=600 color=#EDE6DC align=Center lines=1
+text "\"value\": \"${state.quantity > 1 ? state.q…" @26,679 308x41 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1

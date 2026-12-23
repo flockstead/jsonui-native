@@ -1,0 +1,4199 @@
+{
+  "description": "画面ドキュメントの navigation（仕様 1.4 節）。document をパースし、document.state を state にしたスコープで resolve した結果。expect は null（navigation 無し）か {title, bar, back, items:[{id, label, icon, onTap, onTapLocation}]}（バッジが出るボタンは badge を足す。空文字は印だけ）。検索欄があれば search:{bind, text, placeholder, onChange, onSubmit, onCancel}（bind は state. から始まるパス、アクション列は onTap と同じ書き方）を足す。onTap はアクション列の type をカンマでつないだもの（parse/documents.json の outline と同じ）。issues はパースと resolve の報告の集合（順序は問わない）",
+  "cases": [
+    {
+      "name": "navigation が無ければ null",
+      "document": {
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "navigation が null なら書いていないのと同じ",
+      "document": {
+        "navigation": null,
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "空のオブジェクトは既定値（タイトル無し・バーを出す・戻るは auto）",
+      "document": {
+        "navigation": {},
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "文字列のタイトル（日本語）",
+      "document": {
+        "navigation": {
+          "title": "注文の確認"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": "注文の確認",
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "タイトルに式を埋め込む（結合文字は正規化しない）",
+      "document": {
+        "state": {
+          "name": "がふぇ"
+        },
+        "navigation": {
+          "title": "${state.name} の詳細"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": "がふぇ の詳細",
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "式だけのタイトルが数値なら最短表現の文字",
+      "document": {
+        "state": {
+          "count": 3.0
+        },
+        "navigation": {
+          "title": "${state.count}"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": "3",
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "数値のタイトルは埋め込みと同じ形",
+      "document": {
+        "navigation": {
+          "title": 12.5
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": "12.5",
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "bool のタイトル",
+      "document": {
+        "navigation": {
+          "title": false
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": "false",
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "絵文字（ZWJ・異体字セレクタ）のタイトル",
+      "document": {
+        "navigation": {
+          "title": "👨‍👩‍👧 ❤️ 家族"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": "👨‍👩‍👧 ❤️ 家族",
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "空文字のタイトルは空文字（タイトル無しではない）",
+      "document": {
+        "navigation": {
+          "title": ""
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": "",
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "式だけのタイトルが null ならタイトル無し（報告しない）",
+      "document": {
+        "navigation": {
+          "title": "${state.missing}"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "文字と混ざった式の null は空文字として埋め込む",
+      "document": {
+        "navigation": {
+          "title": "件数: ${state.missing}"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": "件数: ",
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "式の値が配列なら報告してタイトル無し",
+      "document": {
+        "state": {
+          "list": [
+            1,
+            2
+          ]
+        },
+        "navigation": {
+          "title": "${state.list}"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.title"
+      ]
+    },
+    {
+      "name": "配列のタイトルは報告してタイトル無し",
+      "document": {
+        "navigation": {
+          "title": [
+            "a"
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.title"
+      ]
+    },
+    {
+      "name": "オブジェクトのタイトルは報告してタイトル無し",
+      "document": {
+        "navigation": {
+          "title": {
+            "ja": "a"
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.title"
+      ]
+    },
+    {
+      "name": "式の構文エラーは報告して null（タイトル無し）",
+      "document": {
+        "navigation": {
+          "title": "${state.}"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "expressionSyntax@navigation.title"
+      ]
+    },
+    {
+      "name": "$${ は ${ という文字",
+      "document": {
+        "navigation": {
+          "title": "$${state.name}"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": "${state.name}",
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "bar と back を hidden にする",
+      "document": {
+        "navigation": {
+          "bar": "hidden",
+          "back": "hidden"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "hidden",
+        "back": "hidden",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": true,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "bar と back の null は既定値",
+      "document": {
+        "navigation": {
+          "bar": null,
+          "back": null
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "bar・back の名前は大文字小文字を区別する",
+      "document": {
+        "navigation": {
+          "bar": "Hidden",
+          "back": "AUTO"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.bar",
+        "invalidNavigation@navigation.back"
+      ]
+    },
+    {
+      "name": "bar・back が文字列でなければ報告して既定値",
+      "document": {
+        "navigation": {
+          "bar": false,
+          "back": 1
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.bar",
+        "invalidNavigation@navigation.back"
+      ]
+    },
+    {
+      "name": "bar・back に式は書けない",
+      "document": {
+        "state": {
+          "bar": "hidden"
+        },
+        "navigation": {
+          "bar": "${state.bar}"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.bar"
+      ]
+    },
+    {
+      "name": "navigation が文字列なら報告して null",
+      "document": {
+        "navigation": "画面",
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": null,
+      "issues": [
+        "invalidNavigation@navigation"
+      ]
+    },
+    {
+      "name": "navigation が配列なら報告して null",
+      "document": {
+        "navigation": [],
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": null,
+      "issues": [
+        "invalidNavigation@navigation"
+      ]
+    },
+    {
+      "name": "知らないキーは報告せずに読み飛ばす（前方互換）",
+      "document": {
+        "navigation": {
+          "title": "a",
+          "subtitle": "b",
+          "large": true
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": "a",
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "右側のボタン（アイコンと文字）。onTap はアクション列",
+      "document": {
+        "navigation": {
+          "actions": [
+            {
+              "id": "share",
+              "label": "共有",
+              "icon": "share",
+              "onTap": [
+                {
+                  "type": "shareSheet",
+                  "text": "x"
+                }
+              ]
+            },
+            {
+              "id": "like",
+              "label": "❤️ いいね",
+              "icon": "heart.fill",
+              "onTap": [
+                {
+                  "type": "setState",
+                  "path": "liked",
+                  "value": true
+                },
+                {
+                  "type": "navigate",
+                  "route": "likes"
+                }
+              ]
+            },
+            {
+              "id": "done",
+              "label": "完了"
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "share",
+            "label": "共有",
+            "icon": "share",
+            "onTap": "shareSheet",
+            "onTapLocation": "navigation.actions.0.onTap"
+          },
+          {
+            "id": "like",
+            "label": "❤️ いいね",
+            "icon": "heart.fill",
+            "onTap": "setState,navigate",
+            "onTapLocation": "navigation.actions.1.onTap"
+          },
+          {
+            "id": "done",
+            "label": "完了",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.2.onTap"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "actions が配列でなければ報告してボタン無し",
+      "document": {
+        "navigation": {
+          "actions": {
+            "id": "a"
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.actions"
+      ]
+    },
+    {
+      "name": "actions の null はボタン無し",
+      "document": {
+        "navigation": {
+          "actions": null
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "読めないボタンは読み飛ばし、元の添字で報告する（同じ id は先のものを使う）",
+      "document": {
+        "navigation": {
+          "actions": [
+            "share",
+            {
+              "label": "x"
+            },
+            {
+              "id": "",
+              "label": "x"
+            },
+            {
+              "id": 1,
+              "label": "x"
+            },
+            {
+              "id": "a"
+            },
+            {
+              "id": "a",
+              "label": null
+            },
+            {
+              "id": "a",
+              "label": {
+                "t": 1
+              }
+            },
+            {
+              "id": "a",
+              "label": "A"
+            },
+            {
+              "id": "a",
+              "label": "二つめ"
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "a",
+            "label": "A",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.7.onTap"
+          }
+        ]
+      },
+      "issues": [
+        "invalidNavigation@navigation.actions.0",
+        "invalidNavigation@navigation.actions.1.id",
+        "invalidNavigation@navigation.actions.2.id",
+        "invalidNavigation@navigation.actions.3.id",
+        "invalidNavigation@navigation.actions.4.label",
+        "invalidNavigation@navigation.actions.5.label",
+        "invalidNavigation@navigation.actions.6.label",
+        "invalidNavigation@navigation.actions.8.id"
+      ]
+    },
+    {
+      "name": "NFD の id と NFC の id は別のボタン",
+      "document": {
+        "navigation": {
+          "actions": [
+            {
+              "id": "が",
+              "label": "1"
+            },
+            {
+              "id": "が",
+              "label": "2"
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "が",
+            "label": "1",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.0.onTap"
+          },
+          {
+            "id": "が",
+            "label": "2",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.1.onTap"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "数値と bool の文字は埋め込みと同じ形",
+      "document": {
+        "navigation": {
+          "actions": [
+            {
+              "id": "a",
+              "label": 0
+            },
+            {
+              "id": "b",
+              "label": true
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "a",
+            "label": "0",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.0.onTap"
+          },
+          {
+            "id": "b",
+            "label": "true",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.1.onTap"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "読めないアイコンは報告して文字で描く（ボタンは残す）",
+      "document": {
+        "navigation": {
+          "actions": [
+            {
+              "id": "a",
+              "label": "A",
+              "icon": "Share"
+            },
+            {
+              "id": "b",
+              "label": "B",
+              "icon": 1
+            },
+            {
+              "id": "c",
+              "label": "C",
+              "icon": ".fill"
+            },
+            {
+              "id": "d",
+              "label": "D",
+              "icon": "heart.fill.fill"
+            },
+            {
+              "id": "e",
+              "label": "E",
+              "icon": "share\n"
+            },
+            {
+              "id": "f",
+              "label": "F",
+              "icon": "ｓhare"
+            },
+            {
+              "id": "g",
+              "label": "G",
+              "icon": "2share"
+            },
+            {
+              "id": "h",
+              "label": "H",
+              "icon": "shé"
+            },
+            {
+              "id": "i",
+              "label": "I",
+              "icon": "heart-fill"
+            },
+            {
+              "id": "j",
+              "label": "J",
+              "icon": ""
+            },
+            {
+              "id": "k",
+              "label": "K",
+              "icon": null
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "a",
+            "label": "A",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.0.onTap"
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.1.onTap"
+          },
+          {
+            "id": "c",
+            "label": "C",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.2.onTap"
+          },
+          {
+            "id": "d",
+            "label": "D",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.3.onTap"
+          },
+          {
+            "id": "e",
+            "label": "E",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.4.onTap"
+          },
+          {
+            "id": "f",
+            "label": "F",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.5.onTap"
+          },
+          {
+            "id": "g",
+            "label": "G",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.6.onTap"
+          },
+          {
+            "id": "h",
+            "label": "H",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.7.onTap"
+          },
+          {
+            "id": "i",
+            "label": "I",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.8.onTap"
+          },
+          {
+            "id": "j",
+            "label": "J",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.9.onTap"
+          },
+          {
+            "id": "k",
+            "label": "K",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.10.onTap"
+          }
+        ]
+      },
+      "issues": [
+        "invalidNavigation@navigation.actions.0.icon",
+        "invalidNavigation@navigation.actions.1.icon",
+        "invalidNavigation@navigation.actions.2.icon",
+        "invalidNavigation@navigation.actions.3.icon",
+        "invalidNavigation@navigation.actions.4.icon",
+        "invalidNavigation@navigation.actions.5.icon",
+        "invalidNavigation@navigation.actions.6.icon",
+        "invalidNavigation@navigation.actions.7.icon",
+        "invalidNavigation@navigation.actions.8.icon",
+        "invalidNavigation@navigation.actions.9.icon"
+      ]
+    },
+    {
+      "name": "アイコンの名前の形（数字・大文字・.fill）",
+      "document": {
+        "navigation": {
+          "actions": [
+            {
+              "id": "a",
+              "label": "A",
+              "icon": "share2"
+            },
+            {
+              "id": "b",
+              "label": "B",
+              "icon": "chevronForward"
+            },
+            {
+              "id": "c",
+              "label": "C",
+              "icon": "x.fill"
+            },
+            {
+              "id": "d",
+              "label": "D",
+              "icon": "fill"
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "a",
+            "label": "A",
+            "icon": "share2",
+            "onTap": "",
+            "onTapLocation": "navigation.actions.0.onTap"
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "icon": "chevronForward",
+            "onTap": "",
+            "onTapLocation": "navigation.actions.1.onTap"
+          },
+          {
+            "id": "c",
+            "label": "C",
+            "icon": "x.fill",
+            "onTap": "",
+            "onTapLocation": "navigation.actions.2.onTap"
+          },
+          {
+            "id": "d",
+            "label": "D",
+            "icon": "fill",
+            "onTap": "",
+            "onTapLocation": "navigation.actions.3.onTap"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "アイコンと文字に式を書ける",
+      "document": {
+        "state": {
+          "liked": true
+        },
+        "navigation": {
+          "actions": [
+            {
+              "id": "like",
+              "label": "${state.liked ? 'いいね済み' : 'いいね'}",
+              "icon": "${state.liked ? 'heart.fill' : 'heart'}"
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "like",
+            "label": "いいね済み",
+            "icon": "heart.fill",
+            "onTap": "",
+            "onTapLocation": "navigation.actions.0.onTap"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "アイコンの式が null ならアイコン無し（報告しない）",
+      "document": {
+        "navigation": {
+          "actions": [
+            {
+              "id": "a",
+              "label": "A",
+              "icon": "${state.icon}"
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "a",
+            "label": "A",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.0.onTap"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "アイコンの式が名前の形でなければ報告してアイコン無し",
+      "document": {
+        "state": {
+          "icon": "Bad Name"
+        },
+        "navigation": {
+          "actions": [
+            {
+              "id": "a",
+              "label": "A",
+              "icon": "${state.icon}"
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "a",
+            "label": "A",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.0.onTap"
+          }
+        ]
+      },
+      "issues": [
+        "invalidNavigation@navigation.actions.0.icon"
+      ]
+    },
+    {
+      "name": "文字の式が null なら空文字（報告しない）",
+      "document": {
+        "navigation": {
+          "actions": [
+            {
+              "id": "a",
+              "label": "${state.missing}"
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "a",
+            "label": "",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.0.onTap"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "文字の式がオブジェクトなら報告して空文字",
+      "document": {
+        "state": {
+          "o": {
+            "k": 1
+          }
+        },
+        "navigation": {
+          "actions": [
+            {
+              "id": "a",
+              "label": "${state.o}"
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "a",
+            "label": "",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.0.onTap"
+          }
+        ]
+      },
+      "issues": [
+        "invalidNavigation@navigation.actions.0.label"
+      ]
+    },
+    {
+      "name": "onTap の中の誤りはその場所で報告し、ボタンは残す",
+      "document": {
+        "navigation": {
+          "actions": [
+            {
+              "id": "a",
+              "label": "A",
+              "onTap": [
+                {
+                  "type": "navigate"
+                },
+                {
+                  "type": "back"
+                }
+              ]
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "a",
+            "label": "A",
+            "icon": null,
+            "onTap": "back",
+            "onTapLocation": "navigation.actions.0.onTap"
+          }
+        ]
+      },
+      "issues": [
+        "invalidAction@navigation.actions.0.onTap.0"
+      ]
+    },
+    {
+      "name": "actions が空の配列ならボタン無し",
+      "document": {
+        "navigation": {
+          "actions": []
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "onTap がアクション列でなければ報告し、ボタンは残す",
+      "document": {
+        "navigation": {
+          "actions": [
+            {
+              "id": "a",
+              "label": "A",
+              "onTap": 1
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "a",
+            "label": "A",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.0.onTap"
+          }
+        ]
+      },
+      "issues": [
+        "invalidAction@navigation.actions.0.onTap"
+      ]
+    },
+    {
+      "name": "閉じていない ${ のアイコンは構文エラーを報告し、文字のまま評価して名前の形でないので報告する",
+      "document": {
+        "navigation": {
+          "actions": [
+            {
+              "id": "a",
+              "label": "A",
+              "icon": "${"
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "a",
+            "label": "A",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.0.onTap"
+          }
+        ]
+      },
+      "issues": [
+        "expressionSyntax@navigation.actions.0.icon",
+        "invalidNavigation@navigation.actions.0.icon"
+      ]
+    },
+    {
+      "name": "${ を含むアイコンは式として扱い、評価してから名前の形を確かめる（$${ の文字そのもの・数値）",
+      "document": {
+        "navigation": {
+          "actions": [
+            {
+              "id": "a",
+              "label": "A",
+              "icon": "$${share}"
+            },
+            {
+              "id": "b",
+              "label": "B",
+              "icon": "${1}"
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "a",
+            "label": "A",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.0.onTap"
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.1.onTap"
+          }
+        ]
+      },
+      "issues": [
+        "invalidNavigation@navigation.actions.0.icon",
+        "invalidNavigation@navigation.actions.1.icon"
+      ]
+    },
+    {
+      "name": "アイコンが読めずに残ったボタンも id を取り、後の同じ id は読み飛ばす",
+      "document": {
+        "navigation": {
+          "actions": [
+            {
+              "id": "a",
+              "label": "A",
+              "icon": "Bad"
+            },
+            {
+              "id": "a",
+              "label": "B"
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "a",
+            "label": "A",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.0.onTap"
+          }
+        ]
+      },
+      "issues": [
+        "invalidNavigation@navigation.actions.0.icon",
+        "invalidNavigation@navigation.actions.1.id"
+      ]
+    },
+    {
+      "name": "label は id の重なりより先に見る（label が無ければ、重なっていても label を報告）",
+      "document": {
+        "navigation": {
+          "actions": [
+            {
+              "id": "a",
+              "label": "A"
+            },
+            {
+              "id": "a"
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "a",
+            "label": "A",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.0.onTap"
+          }
+        ]
+      },
+      "issues": [
+        "invalidNavigation@navigation.actions.1.label"
+      ]
+    },
+    {
+      "name": "結合文字・絵文字の文字はそのまま",
+      "document": {
+        "navigation": {
+          "actions": [
+            {
+              "id": "a",
+              "label": "が ❤️ 👨‍👩‍👧"
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "a",
+            "label": "が ❤️ 👨‍👩‍👧",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.0.onTap"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "絵文字の id の重なり（異体字セレクタの有無は別の id）",
+      "document": {
+        "navigation": {
+          "actions": [
+            {
+              "id": "❤️",
+              "label": "1"
+            },
+            {
+              "id": "❤️",
+              "label": "2"
+            },
+            {
+              "id": "❤",
+              "label": "3"
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "❤️",
+            "label": "1",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.0.onTap"
+          },
+          {
+            "id": "❤",
+            "label": "3",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.2.onTap"
+          }
+        ]
+      },
+      "issues": [
+        "invalidNavigation@navigation.actions.1.id"
+      ]
+    },
+    {
+      "name": "ノード単体（旧形式）の navigation は読まない",
+      "document": {
+        "type": "column",
+        "navigation": {
+          "title": "x"
+        }
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "barStyle は standard・transparent・scrollEdge を読む（standard）",
+      "document": {
+        "navigation": {
+          "barStyle": "standard"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "standard",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "barStyle が transparent ならいつも透かす",
+      "document": {
+        "navigation": {
+          "barStyle": "transparent"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "transparent",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "barStyle が scrollEdge ならスクロールの先頭だけ透かす",
+      "document": {
+        "navigation": {
+          "barStyle": "scrollEdge"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "scrollEdge",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "barStyle が automatic なら書かないのと同じ",
+      "document": {
+        "navigation": {
+          "barStyle": "automatic"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "barStyle が null なら書かないのと同じ",
+      "document": {
+        "navigation": {
+          "barStyle": null
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "barStyle の大文字小文字は区別する（ScrollEdge は報告して automatic）",
+      "document": {
+        "navigation": {
+          "barStyle": "ScrollEdge"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.barStyle"
+      ]
+    },
+    {
+      "name": "barStyle が知らない値なら報告して automatic（全角の ｓｔａｎｄａｒｄ）",
+      "document": {
+        "navigation": {
+          "barStyle": "ｓｔａｎｄａｒｄ"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.barStyle"
+      ]
+    },
+    {
+      "name": "barStyle が空文字なら報告して automatic",
+      "document": {
+        "navigation": {
+          "barStyle": ""
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.barStyle"
+      ]
+    },
+    {
+      "name": "barStyle は式を書けない（${} は知らない値として報告する）",
+      "document": {
+        "navigation": {
+          "barStyle": "${state.style}"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.barStyle"
+      ]
+    },
+    {
+      "name": "barStyle が数値なら報告して automatic",
+      "document": {
+        "navigation": {
+          "barStyle": 1
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.barStyle"
+      ]
+    },
+    {
+      "name": "bar: hidden と barStyle は両方読む（描くときは hidden が勝つ）",
+      "document": {
+        "navigation": {
+          "bar": "hidden",
+          "barStyle": "transparent"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "hidden",
+        "back": "auto",
+        "barStyle": "transparent",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "barStyle が真偽値なら報告して automatic",
+      "document": {
+        "navigation": {
+          "barStyle": true
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.barStyle"
+      ]
+    },
+    {
+      "name": "barStyle が配列なら報告して automatic",
+      "document": {
+        "navigation": {
+          "barStyle": [
+            "transparent"
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.barStyle"
+      ]
+    },
+    {
+      "name": "barStyle がオブジェクトなら報告して automatic",
+      "document": {
+        "navigation": {
+          "barStyle": {}
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.barStyle"
+      ]
+    },
+    {
+      "name": "状態バーの帯を扱うのは、バーを隠して透かさない画面だけ（bar: visible・barStyle: automatic）",
+      "document": {
+        "navigation": {
+          "bar": "visible",
+          "barStyle": "automatic"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "状態バーの帯を扱うのは、バーを隠して透かさない画面だけ（bar: hidden・barStyle: automatic）",
+      "document": {
+        "navigation": {
+          "bar": "hidden",
+          "barStyle": "automatic"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "hidden",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": true,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "状態バーの帯を扱うのは、バーを隠して透かさない画面だけ（bar: visible・barStyle: standard）",
+      "document": {
+        "navigation": {
+          "bar": "visible",
+          "barStyle": "standard"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "standard",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "状態バーの帯を扱うのは、バーを隠して透かさない画面だけ（bar: hidden・barStyle: standard）",
+      "document": {
+        "navigation": {
+          "bar": "hidden",
+          "barStyle": "standard"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "hidden",
+        "back": "auto",
+        "barStyle": "standard",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": true,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "状態バーの帯を扱うのは、バーを隠して透かさない画面だけ（bar: visible・barStyle: transparent）",
+      "document": {
+        "navigation": {
+          "bar": "visible",
+          "barStyle": "transparent"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "transparent",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "状態バーの帯を扱うのは、バーを隠して透かさない画面だけ（bar: hidden・barStyle: transparent）",
+      "document": {
+        "navigation": {
+          "bar": "hidden",
+          "barStyle": "transparent"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "hidden",
+        "back": "auto",
+        "barStyle": "transparent",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "状態バーの帯を扱うのは、バーを隠して透かさない画面だけ（bar: visible・barStyle: scrollEdge）",
+      "document": {
+        "navigation": {
+          "bar": "visible",
+          "barStyle": "scrollEdge"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "scrollEdge",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "状態バーの帯を扱うのは、バーを隠して透かさない画面だけ（bar: hidden・barStyle: scrollEdge）",
+      "document": {
+        "navigation": {
+          "bar": "hidden",
+          "barStyle": "scrollEdge"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "hidden",
+        "back": "auto",
+        "barStyle": "scrollEdge",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "titleDisplay が large なら大きなタイトル",
+      "document": {
+        "navigation": {
+          "titleDisplay": "large"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "large",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "titleDisplay が inline ならバーの中の小さなタイトル",
+      "document": {
+        "navigation": {
+          "titleDisplay": "inline"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "automatic は無い値（報告して inline）",
+      "document": {
+        "navigation": {
+          "titleDisplay": "automatic"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.titleDisplay"
+      ]
+    },
+    {
+      "name": "titleDisplay が null なら書かないのと同じ",
+      "document": {
+        "navigation": {
+          "titleDisplay": null
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "titleDisplay の大文字小文字は区別する（Large は報告して inline）",
+      "document": {
+        "navigation": {
+          "titleDisplay": "Large"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.titleDisplay"
+      ]
+    },
+    {
+      "name": "titleDisplay が知らない値なら報告して inline（全角の ｌａｒｇｅ）",
+      "document": {
+        "navigation": {
+          "titleDisplay": "ｌａｒｇｅ"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.titleDisplay"
+      ]
+    },
+    {
+      "name": "titleDisplay が空文字なら報告して inline",
+      "document": {
+        "navigation": {
+          "titleDisplay": ""
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.titleDisplay"
+      ]
+    },
+    {
+      "name": "titleDisplay は式を書けない（${} は知らない値として報告する）",
+      "document": {
+        "navigation": {
+          "titleDisplay": "${state.mode}"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.titleDisplay"
+      ]
+    },
+    {
+      "name": "titleDisplay が真偽値なら報告して inline",
+      "document": {
+        "navigation": {
+          "titleDisplay": true
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.titleDisplay"
+      ]
+    },
+    {
+      "name": "titleDisplay が配列なら報告して inline",
+      "document": {
+        "navigation": {
+          "titleDisplay": [
+            "large"
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.titleDisplay"
+      ]
+    },
+    {
+      "name": "titleDisplay が数値なら報告して inline",
+      "document": {
+        "navigation": {
+          "titleDisplay": 1
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.titleDisplay"
+      ]
+    },
+    {
+      "name": "titleDisplay が 0 でも報告して inline",
+      "document": {
+        "navigation": {
+          "titleDisplay": 0
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.titleDisplay"
+      ]
+    },
+    {
+      "name": "titleDisplay がオブジェクトなら報告して inline",
+      "document": {
+        "navigation": {
+          "titleDisplay": {}
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.titleDisplay"
+      ]
+    },
+    {
+      "name": "titleDisplay の前後の空白は取らない（報告して inline）",
+      "document": {
+        "navigation": {
+          "titleDisplay": " large"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.titleDisplay"
+      ]
+    },
+    {
+      "name": "bar: hidden でも titleDisplay は読む（描くときに使わない）",
+      "document": {
+        "navigation": {
+          "bar": "hidden",
+          "titleDisplay": "large"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "hidden",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "large",
+        "appearance": "system",
+        "paintsStatusBarBand": true,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "titleDisplay と barStyle は両方読む（大きなタイトルを透けるバーに出す）",
+      "document": {
+        "navigation": {
+          "titleDisplay": "large",
+          "barStyle": "scrollEdge"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "scrollEdge",
+        "titleDisplay": "large",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "appearance が dark ならこの画面を暗い見た目に固定する",
+      "document": {
+        "navigation": {
+          "appearance": "dark"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "dark",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "appearance が light ならこの画面を明るい見た目に固定する",
+      "document": {
+        "navigation": {
+          "appearance": "light"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "light",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "appearance が system なら書かないのと同じ",
+      "document": {
+        "navigation": {
+          "appearance": "system"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "appearance が null なら書かないのと同じ",
+      "document": {
+        "navigation": {
+          "appearance": null
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "appearance の大文字小文字は区別する（Dark は報告して system）",
+      "document": {
+        "navigation": {
+          "appearance": "Dark"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.appearance"
+      ]
+    },
+    {
+      "name": "appearance が知らない値なら報告して system（全角の ｄａｒｋ）",
+      "document": {
+        "navigation": {
+          "appearance": "ｄａｒｋ"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.appearance"
+      ]
+    },
+    {
+      "name": "appearance が空文字なら報告して system",
+      "document": {
+        "navigation": {
+          "appearance": ""
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.appearance"
+      ]
+    },
+    {
+      "name": "appearance は式を書けない（${} は知らない値として報告する）",
+      "document": {
+        "navigation": {
+          "appearance": "${state.dark ? 'dark' : 'light'}"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.appearance"
+      ]
+    },
+    {
+      "name": "appearance が真偽値なら報告して system",
+      "document": {
+        "navigation": {
+          "appearance": true
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.appearance"
+      ]
+    },
+    {
+      "name": "appearance がオブジェクトなら報告して system",
+      "document": {
+        "navigation": {
+          "appearance": {
+            "light": "dark"
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.appearance"
+      ]
+    },
+    {
+      "name": "bar: hidden と appearance は両方読む",
+      "document": {
+        "navigation": {
+          "bar": "hidden",
+          "appearance": "dark"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "hidden",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "dark",
+        "paintsStatusBarBand": true,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "appearance が数値なら報告して system",
+      "document": {
+        "navigation": {
+          "appearance": 1
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.appearance"
+      ]
+    },
+    {
+      "name": "appearance が配列なら報告して system",
+      "document": {
+        "navigation": {
+          "appearance": [
+            "dark"
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.appearance"
+      ]
+    },
+    {
+      "name": "検索欄: bind だけ（文字は空・案内は空・アクション無し）",
+      "document": {
+        "navigation": {
+          "search": {
+            "bind": "query"
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [],
+        "search": {
+          "bind": "state.query",
+          "text": "",
+          "placeholder": "",
+          "onChange": "",
+          "onSubmit": "",
+          "onCancel": ""
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "検索欄: bind の値（日本語・NFD・異体字セレクタ付きの絵文字）をそのまま出す",
+      "document": {
+        "state": {
+          "q": "がフェ ❤️"
+        },
+        "navigation": {
+          "search": {
+            "bind": "q",
+            "placeholder": "店名で探す"
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [],
+        "search": {
+          "bind": "state.q",
+          "text": "がフェ ❤️",
+          "placeholder": "店名で探す",
+          "onChange": "",
+          "onSubmit": "",
+          "onCancel": ""
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "検索欄: 入れ子の bind の小数は埋め込みと同じ形",
+      "document": {
+        "state": {
+          "f": {
+            "n": 1.5,
+            "b": true
+          }
+        },
+        "navigation": {
+          "search": {
+            "bind": "f.n"
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [],
+        "search": {
+          "bind": "state.f.n",
+          "text": "1.5",
+          "placeholder": "",
+          "onChange": "",
+          "onSubmit": "",
+          "onCancel": ""
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "検索欄: bind の値がオブジェクトなら報告して空",
+      "document": {
+        "state": {
+          "q": {
+            "a": 1
+          }
+        },
+        "navigation": {
+          "search": {
+            "bind": "q"
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [],
+        "search": {
+          "bind": "state.q",
+          "text": "",
+          "placeholder": "",
+          "onChange": "",
+          "onSubmit": "",
+          "onCancel": ""
+        }
+      },
+      "issues": [
+        "invalidNavigation@navigation.search.bind"
+      ]
+    },
+    {
+      "name": "検索欄: placeholder は式を書ける（null は空）",
+      "document": {
+        "state": {
+          "n": 3,
+          "z": null
+        },
+        "navigation": {
+          "title": "一覧",
+          "search": {
+            "bind": "q",
+            "placeholder": "${state.n} 件から探す"
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": "一覧",
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [],
+        "search": {
+          "bind": "state.q",
+          "text": "",
+          "placeholder": "3 件から探す",
+          "onChange": "",
+          "onSubmit": "",
+          "onCancel": ""
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "検索欄: placeholder の式が null なら空",
+      "document": {
+        "state": {
+          "z": null
+        },
+        "navigation": {
+          "search": {
+            "bind": "q",
+            "placeholder": "${state.z}"
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [],
+        "search": {
+          "bind": "state.q",
+          "text": "",
+          "placeholder": "",
+          "onChange": "",
+          "onSubmit": "",
+          "onCancel": ""
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "検索欄: placeholder の式の値が配列なら報告して空",
+      "document": {
+        "state": {
+          "l": [
+            1
+          ]
+        },
+        "navigation": {
+          "search": {
+            "bind": "q",
+            "placeholder": "${state.l}"
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [],
+        "search": {
+          "bind": "state.q",
+          "text": "",
+          "placeholder": "",
+          "onChange": "",
+          "onSubmit": "",
+          "onCancel": ""
+        }
+      },
+      "issues": [
+        "invalidNavigation@navigation.search.placeholder"
+      ]
+    },
+    {
+      "name": "検索欄: placeholder が配列なら報告して空",
+      "document": {
+        "navigation": {
+          "search": {
+            "bind": "q",
+            "placeholder": [
+              "a"
+            ]
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [],
+        "search": {
+          "bind": "state.q",
+          "text": "",
+          "placeholder": "",
+          "onChange": "",
+          "onSubmit": "",
+          "onCancel": ""
+        }
+      },
+      "issues": [
+        "invalidNavigation@navigation.search.placeholder"
+      ]
+    },
+    {
+      "name": "検索欄: onChange・onSubmit・onCancel を読む",
+      "document": {
+        "navigation": {
+          "search": {
+            "bind": "q",
+            "onChange": {
+              "do": [
+                {
+                  "type": "reload",
+                  "source": "items"
+                }
+              ],
+              "concurrency": "replace",
+              "debounceMs": 300
+            },
+            "onSubmit": [
+              {
+                "type": "track",
+                "name": "search"
+              }
+            ],
+            "onCancel": {
+              "type": "setState",
+              "path": "q2",
+              "value": ""
+            }
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [],
+        "search": {
+          "bind": "state.q",
+          "text": "",
+          "placeholder": "",
+          "onChange": "reload",
+          "onSubmit": "track",
+          "onCancel": "setState"
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "検索欄: bind が無ければ報告して検索欄無し",
+      "document": {
+        "navigation": {
+          "title": "t",
+          "search": {
+            "placeholder": "x"
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": "t",
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.search.bind"
+      ]
+    },
+    {
+      "name": "検索欄: bind が読めないパスなら報告して検索欄無し",
+      "document": {
+        "navigation": {
+          "search": {
+            "bind": "a..b"
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.search.bind"
+      ]
+    },
+    {
+      "name": "検索欄: bind が文字列でなければ報告して検索欄無し",
+      "document": {
+        "navigation": {
+          "search": {
+            "bind": 1
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.search.bind"
+      ]
+    },
+    {
+      "name": "検索欄: オブジェクトでなければ報告して検索欄無し",
+      "document": {
+        "navigation": {
+          "search": "q"
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.search"
+      ]
+    },
+    {
+      "name": "検索欄: null は書いていないのと同じ",
+      "document": {
+        "navigation": {
+          "search": null
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": []
+    },
+    {
+      "name": "検索欄: バーを隠しても値は出す（描く側が出さない）",
+      "document": {
+        "navigation": {
+          "bar": "hidden",
+          "search": {
+            "bind": "q"
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "hidden",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": true,
+        "items": [],
+        "search": {
+          "bind": "state.q",
+          "text": "",
+          "placeholder": "",
+          "onChange": "",
+          "onSubmit": "",
+          "onCancel": ""
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "検索欄: bind の値が bool なら true・false",
+      "document": {
+        "state": {
+          "f": {
+            "b": true
+          }
+        },
+        "navigation": {
+          "search": {
+            "bind": "f.b"
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [],
+        "search": {
+          "bind": "state.f.b",
+          "text": "true",
+          "placeholder": "",
+          "onChange": "",
+          "onSubmit": "",
+          "onCancel": ""
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "検索欄: bind の値が整数なら小数点を付けない（-0 は 0）",
+      "document": {
+        "state": {
+          "n": 3,
+          "z": -0.0
+        },
+        "navigation": {
+          "search": {
+            "bind": "n",
+            "placeholder": "${state.z}"
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [],
+        "search": {
+          "bind": "state.n",
+          "text": "3",
+          "placeholder": "0",
+          "onChange": "",
+          "onSubmit": "",
+          "onCancel": ""
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "検索欄: bind の値が配列なら報告して空",
+      "document": {
+        "state": {
+          "q": [
+            "a"
+          ]
+        },
+        "navigation": {
+          "search": {
+            "bind": "q"
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [],
+        "search": {
+          "bind": "state.q",
+          "text": "",
+          "placeholder": "",
+          "onChange": "",
+          "onSubmit": "",
+          "onCancel": ""
+        }
+      },
+      "issues": [
+        "invalidNavigation@navigation.search.bind"
+      ]
+    },
+    {
+      "name": "検索欄: placeholder の数値・bool の直書きは埋め込みと同じ形",
+      "document": {
+        "navigation": {
+          "search": {
+            "bind": "q",
+            "placeholder": 12
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [],
+        "search": {
+          "bind": "state.q",
+          "text": "",
+          "placeholder": "12",
+          "onChange": "",
+          "onSubmit": "",
+          "onCancel": ""
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "検索欄: placeholder の閉じていない ${ は構文エラーを報告し、文字のまま出す",
+      "document": {
+        "navigation": {
+          "search": {
+            "bind": "q",
+            "placeholder": "探す ${state.q"
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [],
+        "search": {
+          "bind": "state.q",
+          "text": "",
+          "placeholder": "探す ${state.q",
+          "onChange": "",
+          "onSubmit": "",
+          "onCancel": ""
+        }
+      },
+      "issues": [
+        "expressionSyntax@navigation.search.placeholder"
+      ]
+    },
+    {
+      "name": "検索欄: bind が空文字なら報告して検索欄無し",
+      "document": {
+        "navigation": {
+          "search": {
+            "bind": ""
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.search.bind"
+      ]
+    },
+    {
+      "name": "検索欄: bind に ${} は書けない（報告して検索欄無し）",
+      "document": {
+        "navigation": {
+          "search": {
+            "bind": "${'q'}"
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.search.bind"
+      ]
+    },
+    {
+      "name": "検索欄: bind に state. を書くと state の下の state を指す",
+      "document": {
+        "state": {
+          "q": "上",
+          "state": {
+            "q": "下"
+          }
+        },
+        "navigation": {
+          "search": {
+            "bind": "state.q"
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [],
+        "search": {
+          "bind": "state.state.q",
+          "text": "下",
+          "placeholder": "",
+          "onChange": "",
+          "onSubmit": "",
+          "onCancel": ""
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "検索欄: 区切りが 255 の bind は読める",
+      "document": {
+        "navigation": {
+          "search": {
+            "bind": "あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀"
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [],
+        "search": {
+          "bind": "state.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀",
+          "text": "",
+          "placeholder": "",
+          "onChange": "",
+          "onSubmit": "",
+          "onCancel": ""
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "検索欄: 区切りが 256 の bind は読める",
+      "document": {
+        "navigation": {
+          "search": {
+            "bind": "あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a"
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [],
+        "search": {
+          "bind": "state.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a",
+          "text": "",
+          "placeholder": "",
+          "onChange": "",
+          "onSubmit": "",
+          "onCancel": ""
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "検索欄: 区切りが 257 の bind は報告して検索欄無し（setState と同じ上限）",
+      "document": {
+        "navigation": {
+          "search": {
+            "bind": "あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ"
+          }
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": []
+      },
+      "issues": [
+        "invalidNavigation@navigation.search.bind"
+      ]
+    },
+    {
+      "name": "ボタンのバッジ: 1 以上の整数は数字（99 を超えたら 99+）・true は印だけ・文字列はそのまま。0・小数・負・false・空文字・null は出さない",
+      "document": {
+        "navigation": {
+          "actions": [
+            {
+              "id": "b0",
+              "label": "b0",
+              "badge": 3
+            },
+            {
+              "id": "b1",
+              "label": "b1",
+              "badge": 1
+            },
+            {
+              "id": "b2",
+              "label": "b2",
+              "badge": 99
+            },
+            {
+              "id": "b3",
+              "label": "b3",
+              "badge": 100
+            },
+            {
+              "id": "b4",
+              "label": "b4",
+              "badge": 120
+            },
+            {
+              "id": "b5",
+              "label": "b5",
+              "badge": true
+            },
+            {
+              "id": "b6",
+              "label": "b6",
+              "badge": "新着"
+            },
+            {
+              "id": "b7",
+              "label": "b7",
+              "badge": "❤️"
+            },
+            {
+              "id": "b8",
+              "label": "b8",
+              "badge": 0
+            },
+            {
+              "id": "b9",
+              "label": "b9",
+              "badge": 0.5
+            },
+            {
+              "id": "b10",
+              "label": "b10",
+              "badge": 1.5
+            },
+            {
+              "id": "b11",
+              "label": "b11",
+              "badge": -3
+            },
+            {
+              "id": "b12",
+              "label": "b12",
+              "badge": false
+            },
+            {
+              "id": "b13",
+              "label": "b13",
+              "badge": ""
+            },
+            {
+              "id": "b14",
+              "label": "b14",
+              "badge": null
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "b0",
+            "label": "b0",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.0.onTap",
+            "badge": "3"
+          },
+          {
+            "id": "b1",
+            "label": "b1",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.1.onTap",
+            "badge": "1"
+          },
+          {
+            "id": "b2",
+            "label": "b2",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.2.onTap",
+            "badge": "99"
+          },
+          {
+            "id": "b3",
+            "label": "b3",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.3.onTap",
+            "badge": "99+"
+          },
+          {
+            "id": "b4",
+            "label": "b4",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.4.onTap",
+            "badge": "99+"
+          },
+          {
+            "id": "b5",
+            "label": "b5",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.5.onTap",
+            "badge": ""
+          },
+          {
+            "id": "b6",
+            "label": "b6",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.6.onTap",
+            "badge": "新着"
+          },
+          {
+            "id": "b7",
+            "label": "b7",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.7.onTap",
+            "badge": "❤️"
+          },
+          {
+            "id": "b8",
+            "label": "b8",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.8.onTap"
+          },
+          {
+            "id": "b9",
+            "label": "b9",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.9.onTap"
+          },
+          {
+            "id": "b10",
+            "label": "b10",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.10.onTap"
+          },
+          {
+            "id": "b11",
+            "label": "b11",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.11.onTap"
+          },
+          {
+            "id": "b12",
+            "label": "b12",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.12.onTap"
+          },
+          {
+            "id": "b13",
+            "label": "b13",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.13.onTap"
+          },
+          {
+            "id": "b14",
+            "label": "b14",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.14.onTap"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "ボタンのバッジは式を書ける（cap-1・cap・cap+1 の 98・99・100 と、0 は出さない）",
+      "document": {
+        "state": {
+          "n": 98
+        },
+        "navigation": {
+          "actions": [
+            {
+              "id": "cart",
+              "label": "cart",
+              "icon": "cart",
+              "badge": "${state.n}"
+            },
+            {
+              "id": "c99",
+              "label": "c99",
+              "badge": "${state.n + 1}"
+            },
+            {
+              "id": "c100",
+              "label": "c100",
+              "badge": "${state.n + 2}"
+            },
+            {
+              "id": "zero",
+              "label": "zero",
+              "badge": "${state.n - 98}"
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "cart",
+            "label": "cart",
+            "icon": "cart",
+            "onTap": "",
+            "onTapLocation": "navigation.actions.0.onTap",
+            "badge": "98"
+          },
+          {
+            "id": "c99",
+            "label": "c99",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.1.onTap",
+            "badge": "99"
+          },
+          {
+            "id": "c100",
+            "label": "c100",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.2.onTap",
+            "badge": "99+"
+          },
+          {
+            "id": "zero",
+            "label": "zero",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.3.onTap"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "ボタンのバッジが配列・オブジェクトなら報告してバッジ無し（ボタンは出す）。式の値が配列・オブジェクトでも同じ",
+      "document": {
+        "state": {
+          "list": [
+            1,
+            2
+          ]
+        },
+        "navigation": {
+          "actions": [
+            {
+              "id": "a",
+              "label": "a",
+              "badge": [
+                1
+              ]
+            },
+            {
+              "id": "o",
+              "label": "o",
+              "badge": {
+                "n": 1
+              }
+            },
+            {
+              "id": "e",
+              "label": "e",
+              "badge": "${state.list}"
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "a",
+            "label": "a",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.0.onTap"
+          },
+          {
+            "id": "o",
+            "label": "o",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.1.onTap"
+          },
+          {
+            "id": "e",
+            "label": "e",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.2.onTap"
+          }
+        ]
+      },
+      "issues": [
+        "invalidNavigation@navigation.actions.0.badge",
+        "invalidNavigation@navigation.actions.1.badge",
+        "invalidNavigation@navigation.actions.2.badge"
+      ]
+    },
+    {
+      "name": "ボタンのバッジの式が true なら印だけ・false・空文字・null は出さない。文字列（結合文字・全角）はそのまま。閉じていない ${ は構文エラーを報告して文字のまま出す",
+      "document": {
+        "state": {
+          "on": true,
+          "empty": "",
+          "none": null,
+          "word": "が"
+        },
+        "navigation": {
+          "actions": [
+            {
+              "id": "t",
+              "label": "t",
+              "badge": "${state.on}"
+            },
+            {
+              "id": "f",
+              "label": "f",
+              "badge": "${!state.on}"
+            },
+            {
+              "id": "e",
+              "label": "e",
+              "badge": "${state.empty}"
+            },
+            {
+              "id": "n",
+              "label": "n",
+              "badge": "${state.none}"
+            },
+            {
+              "id": "s",
+              "label": "s",
+              "badge": "${state.word}"
+            },
+            {
+              "id": "w",
+              "label": "w",
+              "badge": "全角１２"
+            },
+            {
+              "id": "u",
+              "label": "u",
+              "badge": "残り ${"
+            }
+          ]
+        },
+        "body": {
+          "type": "column"
+        }
+      },
+      "expect": {
+        "title": null,
+        "bar": "visible",
+        "back": "auto",
+        "barStyle": "automatic",
+        "titleDisplay": "inline",
+        "appearance": "system",
+        "paintsStatusBarBand": false,
+        "items": [
+          {
+            "id": "t",
+            "label": "t",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.0.onTap",
+            "badge": ""
+          },
+          {
+            "id": "f",
+            "label": "f",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.1.onTap"
+          },
+          {
+            "id": "e",
+            "label": "e",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.2.onTap"
+          },
+          {
+            "id": "n",
+            "label": "n",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.3.onTap"
+          },
+          {
+            "id": "s",
+            "label": "s",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.4.onTap",
+            "badge": "が"
+          },
+          {
+            "id": "w",
+            "label": "w",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.5.onTap",
+            "badge": "全角１２"
+          },
+          {
+            "id": "u",
+            "label": "u",
+            "icon": null,
+            "onTap": "",
+            "onTapLocation": "navigation.actions.6.onTap",
+            "badge": "残り ${"
+          }
+        ]
+      },
+      "issues": [
+        "expressionSyntax@navigation.actions.6.badge"
+      ]
+    }
+  ]
+}

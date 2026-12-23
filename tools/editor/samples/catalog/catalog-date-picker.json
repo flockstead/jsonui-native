@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "state": {
+    "pickup": "2026-12-10",
+    "birthday": null,
+    "fixed": "2026-12-01"
+  },
+  "navigation": {
+    "title": "日付"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "日付を選ぶ",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 6,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "受け取り日",
+                          "fontSize": 15,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "datePicker",
+                        "props": {
+                          "bind": "pickup",
+                          "placeholder": "日付",
+                          "min": "2026-12-01",
+                          "max": "2026-12-31"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 6,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "誕生日（未選択）",
+                          "fontSize": 15,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "datePicker",
+                        "props": {
+                          "bind": "birthday",
+                          "placeholder": "選ぶ",
+                          "max": "2026-12-31"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 6,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "書式を決める",
+                          "fontSize": 15,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "datePicker",
+                        "props": {
+                          "bind": "pickup",
+                          "format": "M月d日(E)",
+                          "locale": "ja"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 6,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "選べない",
+                          "fontSize": 15,
+                          "color": "@color/textSecondary"
+                        }
+                      },
+                      {
+                        "type": "datePicker",
+                        "props": {
+                          "bind": "fixed",
+                          "disabled": true
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"datePicker\", \"props\": { \"bind\": \"pickup\", \"min\": \"2026-12-01\", \"max\": \"2026-12-31\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "値は 2026-12-24 の形の文字列で state に入ります。min・max の外は選べません。format・locale で出し方を決められます（端末の設定は使いません）。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "値を読む",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "受け取り日: ${state.pickup}",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "クリスマスイブにする"
+                    },
+                    "onTap": {
+                      "type": "setState",
+                      "path": "pickup",
+                      "value": "2026-12-24"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "誕生日を消す",
+                      "background": "#00000000",
+                      "color": "@color/danger",
+                      "padding": 0
+                    },
+                    "onTap": {
+                      "type": "setState",
+                      "path": "birthday",
+                      "value": null
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

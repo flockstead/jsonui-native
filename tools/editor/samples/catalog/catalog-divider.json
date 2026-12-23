@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "区切り線"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "区切り線",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "標準",
+                      "fontSize": 13,
+                      "color": "@color/textSecondary"
+                    }
+                  },
+                  {
+                    "type": "divider"
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "太さ 4・色付き",
+                      "fontSize": 13,
+                      "color": "@color/textSecondary"
+                    }
+                  },
+                  {
+                    "type": "divider",
+                    "props": {
+                      "thickness": 4,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "一覧の行のように字下げする",
+                      "fontSize": 13,
+                      "color": "@color/textSecondary"
+                    }
+                  },
+                  {
+                    "type": "divider",
+                    "props": {
+                      "color": "@color/separator",
+                      "padding": {
+                        "start": 40
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"divider\", \"props\": { \"thickness\": 4, \"color\": \"@color/brand\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "いつも横線です。row の中では、ほかの子を測った残りの幅を取ります。縦の線は、幅を決めた stack に background を塗って書きます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

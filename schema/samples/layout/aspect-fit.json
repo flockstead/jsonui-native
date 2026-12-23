@@ -1,0 +1,146 @@
+{
+  "description": "aspectRatio の枠の大きさ（JsonUIAspectRatioFit。仕様 12 節）。ratio は幅 ÷ 高さ、width・height は親が使わせてよい長さ（null は決まっていない）、limit は長さの上限（省けば 10000）。expect は [幅, 高さ]（相対の差 1e-9 までは同じとみなす）。使わせてよい長さを上限までに抑え、その中に比を保って収まるいちばん大きい枠（まず幅いっぱい、高さが足りなければ高さいっぱい）",
+  "cases": [
+    {
+      "name": "square fills the width",
+      "ratio": 1,
+      "width": 320,
+      "height": 480,
+      "expect": [
+        320,
+        320
+      ]
+    },
+    {
+      "name": "tall ratio is limited by the height",
+      "ratio": 0.5,
+      "width": 320,
+      "height": 480,
+      "expect": [
+        240,
+        480
+      ]
+    },
+    {
+      "name": "exactly fitting both sides",
+      "ratio": 0.5,
+      "width": 240,
+      "height": 480,
+      "expect": [
+        240,
+        480
+      ]
+    },
+    {
+      "name": "no height: the width decides",
+      "ratio": 2,
+      "width": 320,
+      "height": null,
+      "expect": [
+        320,
+        160
+      ]
+    },
+    {
+      "name": "no width: the width is the limit, so the height decides",
+      "ratio": 2,
+      "width": null,
+      "height": 100,
+      "expect": [
+        200,
+        100
+      ]
+    },
+    {
+      "name": "very thin ratio with no height stops at the limit height",
+      "ratio": 0.001,
+      "width": 320,
+      "height": null,
+      "expect": [
+        10,
+        10000
+      ]
+    },
+    {
+      "name": "largest ratio with no width stops at the limit width",
+      "ratio": 1000,
+      "width": null,
+      "height": 480,
+      "expect": [
+        10000,
+        10
+      ]
+    },
+    {
+      "name": "largest ratio in a bounded frame",
+      "ratio": 1000,
+      "width": 320,
+      "height": 480,
+      "expect": [
+        320,
+        0.32
+      ]
+    },
+    {
+      "name": "a ratio that is 0 as a 32-bit float still keeps the limit",
+      "ratio": 1e-46,
+      "width": 320,
+      "height": null,
+      "expect": [
+        1e-42,
+        10000
+      ]
+    },
+    {
+      "name": "a ratio that is 0 as a 32-bit float in a bounded frame",
+      "ratio": 1e-46,
+      "width": 320,
+      "height": 480,
+      "expect": [
+        4.8e-44,
+        480
+      ]
+    },
+    {
+      "name": "nothing decided uses the limit on both sides",
+      "ratio": 1,
+      "width": null,
+      "height": null,
+      "expect": [
+        10000,
+        10000
+      ]
+    },
+    {
+      "name": "zero width",
+      "ratio": 1,
+      "width": 0,
+      "height": 480,
+      "expect": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "lengths over the limit are cut to the limit",
+      "ratio": 1,
+      "width": 20000,
+      "height": 30000,
+      "expect": [
+        10000,
+        10000
+      ]
+    },
+    {
+      "name": "a smaller limit",
+      "ratio": 1,
+      "width": 320,
+      "height": 480,
+      "limit": 100,
+      "expect": [
+        100,
+        100
+      ]
+    }
+  ]
+}

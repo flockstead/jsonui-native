@@ -1,0 +1,278 @@
+{
+  "description": "SVG を描く大きさ（画素。#679。JsonUISvg.decode / JsonUISVG.decode）。width・height（無ければ viewBox で補う。片方だけなら viewBox の縦横比で補う）を CSS の px とみなして density 倍し、長い辺が maxSide を超えるなら縦横比を保って縮める（四捨五入、各辺 1 以上）。決まらない・書いた値（width・height・viewBox）が 0 以下か有限でない・掛けた結果が有限でないなら null（描かない）。density が 0 以下なら 1。maxSide は 1〜16384 に収める。",
+  "cases": [
+    {
+      "name": "width と height",
+      "input": {
+        "width": 24,
+        "height": 12,
+        "density": 1,
+        "maxSide": 1024
+      },
+      "expect": {
+        "width": 24,
+        "height": 12
+      }
+    },
+    {
+      "name": "密度を掛ける",
+      "input": {
+        "width": 24,
+        "height": 12,
+        "density": 3,
+        "maxSide": 1024
+      },
+      "expect": {
+        "width": 72,
+        "height": 36
+      }
+    },
+    {
+      "name": "viewBox だけ",
+      "input": {
+        "viewBoxWidth": 100,
+        "viewBoxHeight": 50,
+        "density": 2,
+        "maxSide": 1024
+      },
+      "expect": {
+        "width": 200,
+        "height": 100
+      }
+    },
+    {
+      "name": "width と height が viewBox より先",
+      "input": {
+        "width": 10,
+        "height": 10,
+        "viewBoxWidth": 100,
+        "viewBoxHeight": 50,
+        "density": 1,
+        "maxSide": 1024
+      },
+      "expect": {
+        "width": 10,
+        "height": 10
+      }
+    },
+    {
+      "name": "width だけ（高さは viewBox の縦横比）",
+      "input": {
+        "width": 40,
+        "viewBoxWidth": 100,
+        "viewBoxHeight": 50,
+        "density": 1,
+        "maxSide": 1024
+      },
+      "expect": {
+        "width": 40,
+        "height": 20
+      }
+    },
+    {
+      "name": "height だけ（幅は viewBox の縦横比）",
+      "input": {
+        "height": 40,
+        "viewBoxWidth": 100,
+        "viewBoxHeight": 50,
+        "density": 1,
+        "maxSide": 1024
+      },
+      "expect": {
+        "width": 80,
+        "height": 40
+      }
+    },
+    {
+      "name": "width だけで viewBox が無い（決まらない）",
+      "input": {
+        "width": 40,
+        "density": 1,
+        "maxSide": 512
+      },
+      "expect": null
+    },
+    {
+      "name": "何も無い（決まらない）",
+      "input": {
+        "density": 1,
+        "maxSide": 1024
+      },
+      "expect": null
+    },
+    {
+      "name": "長い辺を maxSide に縮める",
+      "input": {
+        "width": 2000,
+        "height": 1000,
+        "density": 1,
+        "maxSide": 1024
+      },
+      "expect": {
+        "width": 1024,
+        "height": 512
+      }
+    },
+    {
+      "name": "密度を掛けて maxSide を超える",
+      "input": {
+        "width": 500,
+        "height": 250,
+        "density": 3,
+        "maxSide": 1024
+      },
+      "expect": {
+        "width": 1024,
+        "height": 512
+      }
+    },
+    {
+      "name": "長い辺がちょうど maxSide",
+      "input": {
+        "width": 1024,
+        "height": 10,
+        "density": 1,
+        "maxSide": 1024
+      },
+      "expect": {
+        "width": 1024,
+        "height": 10
+      }
+    },
+    {
+      "name": "長い辺が maxSide - 1",
+      "input": {
+        "width": 1023,
+        "height": 10,
+        "density": 1,
+        "maxSide": 1024
+      },
+      "expect": {
+        "width": 1023,
+        "height": 10
+      }
+    },
+    {
+      "name": "長い辺が maxSide + 1",
+      "input": {
+        "width": 1025,
+        "height": 1025,
+        "density": 1,
+        "maxSide": 1024
+      },
+      "expect": {
+        "width": 1024,
+        "height": 1024
+      }
+    },
+    {
+      "name": "縮めて 1 画素より細くなる辺は 1",
+      "input": {
+        "width": 10000,
+        "height": 1,
+        "density": 1,
+        "maxSide": 1024
+      },
+      "expect": {
+        "width": 1024,
+        "height": 1
+      }
+    },
+    {
+      "name": "小数は四捨五入",
+      "input": {
+        "width": 10.5,
+        "height": 10.4,
+        "density": 1,
+        "maxSide": 1024
+      },
+      "expect": {
+        "width": 11,
+        "height": 10
+      }
+    },
+    {
+      "name": "0 の width・height は描かない（viewBox があっても）",
+      "input": {
+        "width": 0,
+        "height": 0,
+        "viewBoxWidth": 30,
+        "viewBoxHeight": 20,
+        "density": 1,
+        "maxSide": 1024
+      },
+      "expect": null
+    },
+    {
+      "name": "負の width は描かない",
+      "input": {
+        "width": -5,
+        "height": 20,
+        "viewBoxWidth": 10,
+        "viewBoxHeight": 10,
+        "density": 1,
+        "maxSide": 1024
+      },
+      "expect": null
+    },
+    {
+      "name": "密度 0 は 1",
+      "input": {
+        "width": 24,
+        "height": 24,
+        "density": 0,
+        "maxSide": 1024
+      },
+      "expect": {
+        "width": 24,
+        "height": 24
+      }
+    },
+    {
+      "name": "maxSide 0 は 1",
+      "input": {
+        "width": 24,
+        "height": 24,
+        "density": 1,
+        "maxSide": 0
+      },
+      "expect": {
+        "width": 1,
+        "height": 1
+      }
+    },
+    {
+      "name": "0 の viewBox は描かない",
+      "input": {
+        "viewBoxWidth": 0,
+        "viewBoxHeight": 10,
+        "density": 1,
+        "maxSide": 1024
+      },
+      "expect": null
+    },
+    {
+      "name": "maxSide は 16384 で頭打ち",
+      "input": {
+        "width": 20000,
+        "height": 10000,
+        "density": 1,
+        "maxSide": 100000
+      },
+      "expect": {
+        "width": 16384,
+        "height": 8192
+      }
+    },
+    {
+      "name": "密度を掛けて無限大になるなら描かない",
+      "input": {
+        "width": 1e+308,
+        "height": 1e+308,
+        "density": 10,
+        "maxSide": 1024
+      },
+      "expect": null
+    }
+  ]
+}

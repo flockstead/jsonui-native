@@ -1,0 +1,10 @@
+name = "jsonui-link-model"
+version = "0.1.0"
+defaultTargets = ["jsonui-link-model"]
+
+[[lean_lib]]
+name = "JsonUILinkModel"
+
+[[lean_exe]]
+name = "jsonui-link-model"
+root = "Main"

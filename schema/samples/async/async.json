@@ -1,0 +1,170 @@
+{
+  "description": "async ノードの出し分け。published は data.<source> の値（null は未公開）、expect は描くスロット（content / loading / error）",
+  "cases": [
+    {
+      "name": "success shows the content",
+      "published": {
+        "status": "success",
+        "value": {
+          "name": "りんご"
+        },
+        "error": null
+      },
+      "expect": "content"
+    },
+    {
+      "name": "success with a null value still shows the content",
+      "published": {
+        "status": "success",
+        "value": null,
+        "error": null
+      },
+      "expect": "content"
+    },
+    {
+      "name": "loading without a value shows loading",
+      "published": {
+        "status": "loading",
+        "value": null,
+        "error": null
+      },
+      "expect": "loading"
+    },
+    {
+      "name": "idle without a value shows loading",
+      "published": {
+        "status": "idle",
+        "value": null,
+        "error": null
+      },
+      "expect": "loading"
+    },
+    {
+      "name": "loading with an old value keeps the content",
+      "published": {
+        "status": "loading",
+        "value": [
+          1
+        ],
+        "error": null
+      },
+      "expect": "content"
+    },
+    {
+      "name": "idle with an initial value shows the content",
+      "published": {
+        "status": "idle",
+        "value": {
+          "items": []
+        },
+        "error": null
+      },
+      "expect": "content"
+    },
+    {
+      "name": "error without a value shows the error",
+      "published": {
+        "status": "error",
+        "value": null,
+        "error": {
+          "message": "圏外です",
+          "data": null
+        }
+      },
+      "expect": "error"
+    },
+    {
+      "name": "error with an old value keeps the content",
+      "published": {
+        "status": "error",
+        "value": [
+          1
+        ],
+        "error": {
+          "message": "x",
+          "data": null
+        }
+      },
+      "expect": "content"
+    },
+    {
+      "name": "false and 0 are values",
+      "published": {
+        "status": "loading",
+        "value": false,
+        "error": null
+      },
+      "expect": "content"
+    },
+    {
+      "name": "an empty string is a value",
+      "published": {
+        "status": "loading",
+        "value": "",
+        "error": null
+      },
+      "expect": "content"
+    },
+    {
+      "name": "an unknown status shows loading",
+      "published": {
+        "status": "done",
+        "value": 1,
+        "error": null
+      },
+      "expect": "loading"
+    },
+    {
+      "name": "a source that is not published shows loading",
+      "published": null,
+      "expect": "loading"
+    },
+    {
+      "name": "not an object",
+      "published": "success",
+      "expect": "loading"
+    },
+    {
+      "name": "no value key at all",
+      "published": {
+        "status": "loading"
+      },
+      "expect": "loading"
+    },
+    {
+      "name": "an error without a value key",
+      "published": {
+        "status": "error",
+        "error": {
+          "message": "x",
+          "data": null
+        }
+      },
+      "expect": "error"
+    },
+    {
+      "name": "a status that is a number",
+      "published": {
+        "status": 1,
+        "value": 1
+      },
+      "expect": "loading"
+    },
+    {
+      "name": "an array",
+      "published": [
+        "success"
+      ],
+      "expect": "loading"
+    },
+    {
+      "name": "status names are case-sensitive",
+      "published": {
+        "status": "Success",
+        "value": 1,
+        "error": null
+      },
+      "expect": "loading"
+    }
+  ]
+}

@@ -1,0 +1,1136 @@
+{
+  "description": "テーマの JSON（{appearance, colors, spaces, radii, typography, styles, defaults}）の読み方。expect は読んだ結果（色は #RRGGBBAA、typography は指定されたものだけ、fontWeight は数値）。issues は invalidTheme の場所。resolve（あれば）は端末がライト / ダークのときの描く見た目（colorScheme(system:)）と、その見た目で選んだ色（resolved(for:) の colors）",
+  "cases": [
+    {
+      "name": "all groups",
+      "theme": {
+        "colors": {
+          "primary": "#06f",
+          "背景": "#FFFFFF80",
+          "🍎": "#e00"
+        },
+        "spaces": {
+          "s": 8,
+          "m": 16.5,
+          "zero": 0,
+          "max": 10000
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontWeight": 700
+          },
+          "empty": {}
+        }
+      },
+      "expect": {
+        "colors": {
+          "primary": "#0066FFFF",
+          "背景": "#FFFFFF80",
+          "🍎": "#EE0000FF"
+        },
+        "spaces": {
+          "s": 8,
+          "m": 16.5,
+          "zero": 0,
+          "max": 10000
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": 400
+          },
+          "title": {
+            "fontWeight": 700
+          },
+          "empty": {}
+        },
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": []
+    },
+    {
+      "name": "empty object",
+      "theme": {},
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": []
+    },
+    {
+      "name": "null is no theme and is not reported",
+      "theme": null,
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": []
+    },
+    {
+      "name": "null groups are skipped",
+      "theme": {
+        "colors": null,
+        "typography": null
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": []
+    },
+    {
+      "name": "not an object",
+      "theme": "#fff",
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": [
+        "invalidTheme@theme"
+      ]
+    },
+    {
+      "name": "an array",
+      "theme": [
+        {
+          "colors": {}
+        }
+      ],
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": [
+        "invalidTheme@theme"
+      ]
+    },
+    {
+      "name": "unknown top-level keys are reported",
+      "theme": {
+        "fonts": {},
+        "Colors": {}
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": [
+        "invalidTheme@theme.Colors",
+        "invalidTheme@theme.fonts"
+      ]
+    },
+    {
+      "name": "a group that is not an object",
+      "theme": {
+        "radii": [
+          12
+        ],
+        "spaces": 8
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": [
+        "invalidTheme@theme.radii",
+        "invalidTheme@theme.spaces"
+      ]
+    },
+    {
+      "name": "bad colors are skipped; null entries are skipped without a report",
+      "theme": {
+        "colors": {
+          "ok": "#000",
+          "name": "red",
+          "num": 255,
+          "nil": null,
+          "empty": ""
+        }
+      },
+      "expect": {
+        "colors": {
+          "ok": "#000000FF"
+        },
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": [
+        "invalidTheme@theme.colors.name",
+        "invalidTheme@theme.colors.num",
+        "invalidTheme@theme.colors.empty"
+      ]
+    },
+    {
+      "name": "a token is not an alias in the theme",
+      "theme": {
+        "colors": {
+          "alias": "@color/primary"
+        },
+        "spaces": {
+          "alias": "@space/m"
+        }
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": [
+        "invalidTheme@theme.colors.alias",
+        "invalidTheme@theme.spaces.alias"
+      ]
+    },
+    {
+      "name": "null in every group",
+      "theme": {
+        "spaces": {
+          "a": null
+        },
+        "radii": {
+          "b": null
+        },
+        "typography": {
+          "c": null
+        }
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": []
+    },
+    {
+      "name": "lengths: boundaries",
+      "theme": {
+        "spaces": {
+          "neg": -1,
+          "big": 10001,
+          "text": "8",
+          "minusZero": -0.0,
+          "edge": 10000
+        }
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {
+          "minusZero": 0,
+          "edge": 10000
+        },
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": [
+        "invalidTheme@theme.spaces.neg",
+        "invalidTheme@theme.spaces.big",
+        "invalidTheme@theme.spaces.text"
+      ]
+    },
+    {
+      "name": "typography: bad values are reported and dropped",
+      "theme": {
+        "typography": {
+          "t": {
+            "fontSize": 0,
+            "fontWeight": "Bold",
+            "lineHeight": 2
+          },
+          "u": 5,
+          "v": {
+            "fontSize": 1000,
+            "fontWeight": 900
+          }
+        }
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {
+          "t": {},
+          "v": {
+            "fontSize": 1000,
+            "fontWeight": 900
+          }
+        },
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": [
+        "invalidTheme@theme.typography.t.fontSize",
+        "invalidTheme@theme.typography.t.fontWeight",
+        "invalidTheme@theme.typography.t.lineHeight",
+        "invalidTheme@theme.typography.u"
+      ]
+    },
+    {
+      "name": "styles: values are kept as written (tokens and ${} are not resolved here)",
+      "theme": {
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "padding": {
+              "horizontal": 16
+            },
+            "color": "${state.x}"
+          },
+          "空": {}
+        }
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "padding": {
+              "horizontal": 16
+            },
+            "color": "${state.x}"
+          },
+          "空": {}
+        },
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": []
+    },
+    {
+      "name": "styles: a style that is not an object is reported; null is skipped",
+      "theme": {
+        "styles": {
+          "a": "@style/b",
+          "b": [
+            1
+          ],
+          "c": null,
+          "d": 1
+        }
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": [
+        "invalidTheme@theme.styles.a",
+        "invalidTheme@theme.styles.b",
+        "invalidTheme@theme.styles.d"
+      ]
+    },
+    {
+      "name": "styles: only style props; other keys (style, bind, items, title, accessibilityLabel) are reported and removed; null values are dropped",
+      "theme": {
+        "styles": {
+          "card": {
+            "style": "@style/other",
+            "bind": "state.x",
+            "items": [],
+            "title": "OK",
+            "padding": 8,
+            "color": null,
+            "Padding": 1,
+            "accessibilityLabel": "閉じる"
+          }
+        }
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {
+          "card": {
+            "padding": 8
+          }
+        },
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": [
+        "invalidTheme@theme.styles.card.style",
+        "invalidTheme@theme.styles.card.bind",
+        "invalidTheme@theme.styles.card.items",
+        "invalidTheme@theme.styles.card.title",
+        "invalidTheme@theme.styles.card.Padding",
+        "invalidTheme@theme.styles.card.accessibilityLabel"
+      ]
+    },
+    {
+      "name": "defaults: a name or an array of names in styles, per type",
+      "theme": {
+        "styles": {
+          "p": {
+            "padding": 8
+          },
+          "主": {}
+        },
+        "defaults": {
+          "button": "@style/p",
+          "text": [
+            "@style/主",
+            "@style/p"
+          ],
+          "が": "@style/p"
+        }
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {
+          "p": {
+            "padding": 8
+          },
+          "主": {}
+        },
+        "defaults": {
+          "button": [
+            "p"
+          ],
+          "text": [
+            "主",
+            "p"
+          ],
+          "が": [
+            "p"
+          ]
+        },
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": []
+    },
+    {
+      "name": "defaults: names not in styles and wrong values are reported; a string or an array is kept even when no name is usable; null is skipped",
+      "theme": {
+        "styles": {
+          "p": {}
+        },
+        "defaults": {
+          "a": "@style/missing",
+          "b": [
+            "@style/p",
+            "p",
+            1,
+            null
+          ],
+          "c": 1,
+          "d": null,
+          "e": "@color/p",
+          "f": {}
+        }
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {
+          "p": {}
+        },
+        "defaults": {
+          "a": [],
+          "b": [
+            "p"
+          ],
+          "e": []
+        },
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": [
+        "invalidTheme@theme.defaults.a",
+        "invalidTheme@theme.defaults.b.1",
+        "invalidTheme@theme.defaults.b.2",
+        "invalidTheme@theme.defaults.b.3",
+        "invalidTheme@theme.defaults.c",
+        "invalidTheme@theme.defaults.e",
+        "invalidTheme@theme.defaults.f"
+      ]
+    },
+    {
+      "name": "defaults: an empty array is kept (it turns the standard style off)",
+      "theme": {
+        "defaults": {
+          "button": []
+        }
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {
+          "button": []
+        },
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": []
+    },
+    {
+      "name": "names are kept as they are (NFD, slash, spaces)",
+      "theme": {
+        "colors": {
+          "が": "#111",
+          "brand/main": "#222",
+          " a ": "#333"
+        }
+      },
+      "expect": {
+        "colors": {
+          "が": "#111111FF",
+          "brand/main": "#222222FF",
+          " a ": "#333333FF"
+        },
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": []
+    },
+    {
+      "name": "appearance: system by default; a {light, dark} color is split into colors and darkColors",
+      "theme": {
+        "colors": {
+          "bg": {
+            "light": "#fff",
+            "dark": "#111"
+          },
+          "brand": "#06f"
+        }
+      },
+      "expect": {
+        "colors": {
+          "bg": "#FFFFFFFF",
+          "brand": "#0066FFFF"
+        },
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {
+          "bg": "#111111FF"
+        },
+        "appearance": "system"
+      },
+      "issues": [],
+      "resolve": {
+        "light": {
+          "scheme": "light",
+          "colors": {
+            "bg": "#FFFFFFFF",
+            "brand": "#0066FFFF"
+          }
+        },
+        "dark": {
+          "scheme": "dark",
+          "colors": {
+            "bg": "#111111FF",
+            "brand": "#0066FFFF"
+          }
+        }
+      }
+    },
+    {
+      "name": "appearance: system follows the device",
+      "theme": {
+        "appearance": "system",
+        "colors": {
+          "bg": {
+            "light": "#fff",
+            "dark": "#111"
+          },
+          "brand": "#06f"
+        }
+      },
+      "expect": {
+        "colors": {
+          "bg": "#FFFFFFFF",
+          "brand": "#0066FFFF"
+        },
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {
+          "bg": "#111111FF"
+        },
+        "appearance": "system"
+      },
+      "issues": [],
+      "resolve": {
+        "light": {
+          "scheme": "light",
+          "colors": {
+            "bg": "#FFFFFFFF",
+            "brand": "#0066FFFF"
+          }
+        },
+        "dark": {
+          "scheme": "dark",
+          "colors": {
+            "bg": "#111111FF",
+            "brand": "#0066FFFF"
+          }
+        }
+      }
+    },
+    {
+      "name": "appearance: light is drawn light even when the device is dark",
+      "theme": {
+        "appearance": "light",
+        "colors": {
+          "bg": {
+            "light": "#fff",
+            "dark": "#111"
+          },
+          "brand": "#06f"
+        }
+      },
+      "expect": {
+        "colors": {
+          "bg": "#FFFFFFFF",
+          "brand": "#0066FFFF"
+        },
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {
+          "bg": "#111111FF"
+        },
+        "appearance": "light"
+      },
+      "issues": [],
+      "resolve": {
+        "light": {
+          "scheme": "light",
+          "colors": {
+            "bg": "#FFFFFFFF",
+            "brand": "#0066FFFF"
+          }
+        },
+        "dark": {
+          "scheme": "light",
+          "colors": {
+            "bg": "#FFFFFFFF",
+            "brand": "#0066FFFF"
+          }
+        }
+      }
+    },
+    {
+      "name": "appearance: dark is drawn dark even when the device is light (single colors are used as they are)",
+      "theme": {
+        "appearance": "dark",
+        "colors": {
+          "bg": {
+            "light": "#fff",
+            "dark": "#111"
+          },
+          "brand": "#06f"
+        }
+      },
+      "expect": {
+        "colors": {
+          "bg": "#FFFFFFFF",
+          "brand": "#0066FFFF"
+        },
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {
+          "bg": "#111111FF"
+        },
+        "appearance": "dark"
+      },
+      "issues": [],
+      "resolve": {
+        "light": {
+          "scheme": "dark",
+          "colors": {
+            "bg": "#111111FF",
+            "brand": "#0066FFFF"
+          }
+        },
+        "dark": {
+          "scheme": "dark",
+          "colors": {
+            "bg": "#111111FF",
+            "brand": "#0066FFFF"
+          }
+        }
+      }
+    },
+    {
+      "name": "appearance: null is system and is not reported",
+      "theme": {
+        "appearance": null
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": [],
+      "resolve": {
+        "light": {
+          "scheme": "light",
+          "colors": {}
+        },
+        "dark": {
+          "scheme": "dark",
+          "colors": {}
+        }
+      }
+    },
+    {
+      "name": "appearance: unknown values are reported and treated as system (case-sensitive, not trimmed)",
+      "theme": {
+        "appearance": "Dark"
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": [
+        "invalidTheme@theme.appearance"
+      ],
+      "resolve": {
+        "light": {
+          "scheme": "light",
+          "colors": {}
+        },
+        "dark": {
+          "scheme": "dark",
+          "colors": {}
+        }
+      }
+    },
+    {
+      "name": "appearance: other types are reported",
+      "theme": {
+        "appearance": true
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": [
+        "invalidTheme@theme.appearance"
+      ]
+    },
+    {
+      "name": "appearance: an array is reported",
+      "theme": {
+        "appearance": [
+          "dark"
+        ]
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": [
+        "invalidTheme@theme.appearance"
+      ]
+    },
+    {
+      "name": "appearance: numbers and objects are reported",
+      "theme": {
+        "appearance": 1
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": [
+        "invalidTheme@theme.appearance"
+      ]
+    },
+    {
+      "name": "appearance: an object is reported",
+      "theme": {
+        "appearance": {
+          "light": true
+        }
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": [
+        "invalidTheme@theme.appearance"
+      ]
+    },
+    {
+      "name": "appearance: spaces are not trimmed",
+      "theme": {
+        "appearance": " dark"
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": [
+        "invalidTheme@theme.appearance"
+      ]
+    },
+    {
+      "name": "appearance: an empty string is reported",
+      "theme": {
+        "appearance": ""
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": [
+        "invalidTheme@theme.appearance"
+      ]
+    },
+    {
+      "name": "appearance: auto is not a value",
+      "theme": {
+        "appearance": "auto"
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": [
+        "invalidTheme@theme.appearance"
+      ]
+    },
+    {
+      "name": "colors: {light, dark} needs both keys with colors and nothing else",
+      "theme": {
+        "colors": {
+          "onlyLight": {
+            "light": "#fff"
+          },
+          "extra": {
+            "light": "#fff",
+            "dark": "#000",
+            "contrast": "#888"
+          },
+          "badDark": {
+            "light": "#fff",
+            "dark": "black"
+          },
+          "nullDark": {
+            "light": "#fff",
+            "dark": null
+          },
+          "token": {
+            "light": "@color/a",
+            "dark": "#000"
+          },
+          "empty": {},
+          "upper": {
+            "Light": "#fff",
+            "Dark": "#000"
+          },
+          "ok": {
+            "dark": "#000",
+            "light": "#fff"
+          }
+        }
+      },
+      "expect": {
+        "colors": {
+          "ok": "#FFFFFFFF"
+        },
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {
+          "ok": "#000000FF"
+        },
+        "appearance": "system"
+      },
+      "issues": [
+        "invalidTheme@theme.colors.onlyLight",
+        "invalidTheme@theme.colors.extra",
+        "invalidTheme@theme.colors.badDark",
+        "invalidTheme@theme.colors.nullDark",
+        "invalidTheme@theme.colors.token",
+        "invalidTheme@theme.colors.empty",
+        "invalidTheme@theme.colors.upper"
+      ]
+    },
+    {
+      "name": "colors: {light, dark} values must be color strings (no numbers, no nested pairs)",
+      "theme": {
+        "colors": {
+          "num": {
+            "light": 255,
+            "dark": "#000"
+          },
+          "nested": {
+            "light": {
+              "light": "#fff",
+              "dark": "#000"
+            },
+            "dark": "#000"
+          }
+        }
+      },
+      "expect": {
+        "colors": {},
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {},
+        "appearance": "system"
+      },
+      "issues": [
+        "invalidTheme@theme.colors.num",
+        "invalidTheme@theme.colors.nested"
+      ]
+    },
+    {
+      "name": "colors: {light, dark} accept every color form (#rgb, #rgba, #rrggbb, #rrggbbaa)",
+      "theme": {
+        "colors": {
+          "a": {
+            "light": "#f00a",
+            "dark": "#00000080"
+          }
+        }
+      },
+      "expect": {
+        "colors": {
+          "a": "#FF0000AA"
+        },
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {
+          "a": "#00000080"
+        },
+        "appearance": "system"
+      },
+      "issues": [],
+      "resolve": {
+        "light": {
+          "scheme": "light",
+          "colors": {
+            "a": "#FF0000AA"
+          }
+        },
+        "dark": {
+          "scheme": "dark",
+          "colors": {
+            "a": "#00000080"
+          }
+        }
+      }
+    },
+    {
+      "name": "colors: the same color for both is allowed; names are kept as they are",
+      "theme": {
+        "colors": {
+          "が": {
+            "light": "#123",
+            "dark": "#123"
+          },
+          "❤️": {
+            "light": "#fff",
+            "dark": "#000"
+          }
+        }
+      },
+      "expect": {
+        "colors": {
+          "が": "#112233FF",
+          "❤️": "#FFFFFFFF"
+        },
+        "spaces": {},
+        "radii": {},
+        "typography": {},
+        "styles": {},
+        "defaults": {},
+        "darkColors": {
+          "が": "#112233FF",
+          "❤️": "#000000FF"
+        },
+        "appearance": "system"
+      },
+      "issues": [],
+      "resolve": {
+        "light": {
+          "scheme": "light",
+          "colors": {
+            "が": "#112233FF",
+            "❤️": "#FFFFFFFF"
+          }
+        },
+        "dark": {
+          "scheme": "dark",
+          "colors": {
+            "が": "#112233FF",
+            "❤️": "#000000FF"
+          }
+        }
+      }
+    }
+  ]
+}

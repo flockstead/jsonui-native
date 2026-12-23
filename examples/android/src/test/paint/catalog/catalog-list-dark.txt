@@ -1,0 +1,79 @@
+body column @0,64 360x656 pad=12,16,0,16 w=fill h=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.0 text @16,76 51x19 | font=13 weight=600 color=#A89C8F
+body.children.1 list @16,107 328x40 w=fill h=40
+body.children.1.template[k:latte] text @16,107 98x37 pad=8,14,8,14 bg=#26211C r=16 | font=14 color=#EDE6DC fill=#26211C tl=#1C1814
+body.children.1.template[k:mocha] text @122,107 98x37 pad=8,14,8,14 bg=#26211C r=16 | font=14 color=#EDE6DC fill=#26211C tl=#1C1814
+body.children.1.template[k:tea] text @228,107 111x37 pad=8,14,8,14 bg=#26211C r=16 | font=14 color=#EDE6DC fill=#26211C tl=#1C1814
+body.children.2 row @16,159 328x19 w=fill
+body.children.2.children.0 text #title @16,159 209x19 w=fill | font=13 weight=600 color=#A89C8F
+body.children.2.children.1 button #clear @241,159 62x19 pad=0,0,0,0 bg=#00000000 r=20 | font=13 color=#F07070 align=center fill=#1C1814 tl=#1C1814
+body.children.2.children.2 button #restore @319,159 25x19 pad=0,0,0,0 bg=#00000000 r=20 | font=13 color=#D9B08C align=center fill=#1C1814 tl=#1C1814
+body.children.3 list @16,189 328x531 pad=0,0,16,0 w=fill
+body.children.3.template[k:chai] row @16,673 328x73 pad=14,14,14,14 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.3.template[k:cocoa] row @16,512 328x73 pad=14,14,14,14 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.3.template[k:latte] row @16,189 328x73 pad=14,14,14,14 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.3.template[k:lemon] row @16,593 328x73 pad=14,14,14,14 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.3.template[k:matcha] row @16,431 328x73 pad=14,14,14,14 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.3.template[k:mocha] row @16,270 328x73 pad=14,14,14,14 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.3.template[k:tea] row @16,351 328x73 pad=14,14,14,14 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.3.template.children.0[k:chai] column @30,687 254x45 w=fill
+body.children.3.template.children.0[k:cocoa] column @30,526 254x45 w=fill
+body.children.3.template.children.0[k:latte] column @30,203 254x45 w=fill
+body.children.3.template.children.0[k:lemon] column @30,607 254x45 w=fill
+body.children.3.template.children.0[k:matcha] column @30,445 254x45 w=fill
+body.children.3.template.children.0[k:mocha] column @30,284 254x45 w=fill
+body.children.3.template.children.0[k:tea] column @30,365 254x45 w=fill
+body.children.3.template.children.0.children.0[k:chai] text @30,687 48x24 | font=16 color=#EDE6DC
+body.children.3.template.children.0.children.0[k:cocoa] text @30,526 48x24 | font=16 color=#EDE6DC
+body.children.3.template.children.0.children.0[k:latte] text @30,203 80x24 | font=16 color=#EDE6DC
+body.children.3.template.children.0.children.0[k:lemon] text @30,607 80x24 | font=16 color=#EDE6DC
+body.children.3.template.children.0.children.0[k:matcha] text @30,445 88x24 | font=16 color=#EDE6DC
+body.children.3.template.children.0.children.0[k:mocha] text @30,284 80x24 | font=16 color=#EDE6DC
+body.children.3.template.children.0.children.0[k:tea] text @30,365 95x24 | font=16 color=#EDE6DC
+body.children.3.template.children.0.children.1[k:chai] text #note @30,713 127x19 | font=13 color=#A89C8F
+body.children.3.template.children.0.children.1[k:cocoa] text #note @30,552 101x19 | font=13 color=#A89C8F
+body.children.3.template.children.0.children.1[k:latte] text #note @30,229 127x19 | font=13 color=#A89C8F
+body.children.3.template.children.0.children.1[k:lemon] text #note @30,633 76x19 | font=13 color=#A89C8F
+body.children.3.template.children.0.children.1[k:matcha] text #note @30,471 63x19 | font=13 color=#A89C8F
+body.children.3.template.children.0.children.1[k:mocha] text #note @30,310 114x19 | font=13 color=#A89C8F
+body.children.3.template.children.0.children.1[k:tea] text #note @30,391 114x19 | font=13 color=#A89C8F
+body.children.3.template.children.1[k:chai] text #price @296,701 34x17 | font=15 weight=600 color=#EDE6DC
+body.children.3.template.children.1[k:cocoa] text #price @296,540 34x17 | font=15 weight=600 color=#EDE6DC
+body.children.3.template.children.1[k:latte] text #price @296,217 34x17 | font=15 weight=600 color=#EDE6DC
+body.children.3.template.children.1[k:lemon] text #price @296,621 34x17 | font=15 weight=600 color=#EDE6DC
+body.children.3.template.children.1[k:matcha] text #price @296,459 34x17 | font=15 weight=600 color=#EDE6DC
+body.children.3.template.children.1[k:mocha] text #price @296,298 34x17 | font=15 weight=600 color=#EDE6DC
+body.children.3.template.children.1[k:tea] text #price @296,379 34x17 | font=15 weight=600 color=#EDE6DC
+text "一覧" @56,15 44x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "横の一覧" @16,76 51x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "カフェラテ" @30,115 70x21 size=14 color=#EDE6DC align=Left lines=1
+text "カフェモカ" @136,115 70x21 size=14 color=#EDE6DC align=Left lines=1
+text "アールグレイ" @242,115 83x21 size=14 color=#EDE6DC align=Left lines=1
+text "縦の一覧（8 件）" @16,159 99x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "すべて消す" @241,159 62x19 size=13 color=#F07070 align=Center lines=1
+text "戻す" @319,159 25x19 size=13 color=#D9B08C align=Center lines=1
+text "カフェラテ" @30,203 80x24 size=16 color=#EDE6DC align=Left lines=1
+text "¥520" @296,217 34x17 size=15 weight=600 color=#EDE6DC align=Left lines=1
+text "エスプレッソとミルク" @30,229 127x19 size=13 color=#A89C8F align=Left lines=1
+text "カフェモカ" @30,284 80x24 size=16 color=#EDE6DC align=Left lines=1
+text "¥580" @296,298 34x17 size=15 weight=600 color=#EDE6DC align=Left lines=1
+text "チョコレートの甘み" @30,310 114x19 size=13 color=#A89C8F align=Left lines=1
+text "アールグレイ" @30,365 95x24 size=16 color=#EDE6DC align=Left lines=1
+text "¥480" @296,379 34x17 size=15 weight=600 color=#EDE6DC align=Left lines=1
+text "ベルガモットの香り" @30,391 114x19 size=13 color=#A89C8F align=Left lines=1
+text "抹茶ラテ 🍵" @30,445 88x24 size=16 color=#EDE6DC align=Left lines=1
+text "¥560" @296,459 34x17 size=15 weight=600 color=#EDE6DC align=Left lines=1
+text "宇治の抹茶" @30,471 63x19 size=13 color=#A89C8F align=Left lines=1
+text "ココア" @30,526 48x24 size=16 color=#EDE6DC align=Left lines=1
+text "¥500" @296,540 34x17 size=15 weight=600 color=#EDE6DC align=Left lines=1
+text "ホイップをのせて" @30,552 101x19 size=13 color=#A89C8F align=Left lines=1
+text "レモネード" @30,607 80x24 size=16 color=#EDE6DC align=Left lines=1
+text "¥450" @296,621 34x17 size=15 weight=600 color=#EDE6DC align=Left lines=1
+text "はちみつ入り" @30,633 76x19 size=13 color=#A89C8F align=Left lines=1
+text "チャイ" @30,687 48x24 size=16 color=#EDE6DC align=Left lines=1
+text "¥540" @296,701 34x17 size=15 weight=600 color=#EDE6DC align=Left lines=1
+text "スパイスの効いた紅茶" @30,713 127x7 size=13 color=#A89C8F align=Left lines=1
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1

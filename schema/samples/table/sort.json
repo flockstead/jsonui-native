@@ -1,0 +1,565 @@
+{
+  "description": "表の並べ替え（仕様 13 節「表」の並べ替え、JsonUITableSort）。order は行ごとの並べ替える列の値（JSON に書いたまま）と向きから、並べ替えた行の元の位置の並び。read は bind の先の値と列ごとの sortable から、並べ替えの状態（null は並べ替えない）と報告するか。next は今の状態と押した列から、bind に書く値",
+  "order": [
+    {
+      "name": "numbers ascending",
+      "values": [
+        3,
+        1,
+        2
+      ],
+      "descending": false,
+      "expect": [
+        1,
+        2,
+        0
+      ]
+    },
+    {
+      "name": "numbers descending",
+      "values": [
+        3,
+        1,
+        2
+      ],
+      "descending": true,
+      "expect": [
+        0,
+        2,
+        1
+      ]
+    },
+    {
+      "name": "ties keep the written order in both directions",
+      "values": [
+        2,
+        1,
+        2,
+        1
+      ],
+      "descending": false,
+      "expect": [
+        1,
+        3,
+        0,
+        2
+      ]
+    },
+    {
+      "name": "ties keep the written order descending",
+      "values": [
+        2,
+        1,
+        2,
+        1
+      ],
+      "descending": true,
+      "expect": [
+        0,
+        2,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "numbers come before text",
+      "values": [
+        "b",
+        10,
+        "a",
+        2
+      ],
+      "descending": false,
+      "expect": [
+        3,
+        1,
+        2,
+        0
+      ]
+    },
+    {
+      "name": "descending puts text before numbers",
+      "values": [
+        "b",
+        10,
+        "a",
+        2
+      ],
+      "descending": true,
+      "expect": [
+        0,
+        2,
+        1,
+        3
+      ]
+    },
+    {
+      "name": "empty values are last ascending",
+      "values": [
+        null,
+        "b",
+        "",
+        "a",
+        [
+          1
+        ]
+      ],
+      "descending": false,
+      "expect": [
+        3,
+        1,
+        0,
+        2,
+        4
+      ]
+    },
+    {
+      "name": "empty values are last descending",
+      "values": [
+        null,
+        "b",
+        "",
+        "a",
+        [
+          1
+        ]
+      ],
+      "descending": true,
+      "expect": [
+        1,
+        3,
+        0,
+        2,
+        4
+      ]
+    },
+    {
+      "name": "text compares by code points (uppercase before lowercase, no locale)",
+      "values": [
+        "b",
+        "B",
+        "a",
+        "A"
+      ],
+      "descending": false,
+      "expect": [
+        3,
+        1,
+        2,
+        0
+      ]
+    },
+    {
+      "name": "japanese and emoji by code points",
+      "values": [
+        "ミ",
+        "あ",
+        "🍎",
+        "ア",
+        "漢"
+      ],
+      "descending": false,
+      "expect": [
+        1,
+        3,
+        0,
+        4,
+        2
+      ]
+    },
+    {
+      "name": "a combining mark is not normalized (NFD after the precomposed form)",
+      "values": [
+        "が",
+        "が",
+        "か"
+      ],
+      "descending": false,
+      "expect": [
+        2,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "a prefix comes first",
+      "values": [
+        "abc",
+        "ab",
+        "abcd"
+      ],
+      "descending": false,
+      "expect": [
+        1,
+        0,
+        2
+      ]
+    },
+    {
+      "name": "bools compare as text",
+      "values": [
+        true,
+        false,
+        "s"
+      ],
+      "descending": false,
+      "expect": [
+        1,
+        2,
+        0
+      ]
+    },
+    {
+      "name": "cell objects compare by text",
+      "values": [
+        {
+          "text": "M"
+        },
+        {
+          "text": "S"
+        },
+        {
+          "icon": "check"
+        },
+        "L"
+      ],
+      "descending": false,
+      "expect": [
+        3,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "numeric strings stay text",
+      "values": [
+        "10",
+        "9",
+        9
+      ],
+      "descending": false,
+      "expect": [
+        2,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "negative and fractional numbers",
+      "values": [
+        -1.5,
+        0,
+        0,
+        2.25,
+        -10
+      ],
+      "descending": false,
+      "expect": [
+        4,
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "code points, not UTF-16 units (fullwidth A before an emoji)",
+      "values": [
+        "🍎",
+        "Ａ"
+      ],
+      "descending": false,
+      "expect": [
+        1,
+        0
+      ]
+    },
+    {
+      "name": "a variation selector makes a longer string (the bare heart comes first)",
+      "values": [
+        "❤️",
+        "❤"
+      ],
+      "descending": false,
+      "expect": [
+        1,
+        0
+      ]
+    },
+    {
+      "name": "minus zero equals zero and keeps the written order",
+      "values": [
+        0,
+        -0.0,
+        -1
+      ],
+      "descending": false,
+      "expect": [
+        2,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "minus zero equals zero descending",
+      "values": [
+        0,
+        -0.0,
+        -1
+      ],
+      "descending": true,
+      "expect": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "empty list",
+      "values": [],
+      "descending": false,
+      "expect": []
+    }
+  ],
+  "read": [
+    {
+      "name": "null is not sorted and not reported",
+      "value": null,
+      "sortable": [
+        true,
+        true
+      ],
+      "expect": null,
+      "reported": false
+    },
+    {
+      "name": "a sortable column ascending",
+      "value": {
+        "column": 1,
+        "descending": false
+      },
+      "sortable": [
+        false,
+        true
+      ],
+      "expect": {
+        "column": 1,
+        "descending": false
+      },
+      "reported": false
+    },
+    {
+      "name": "descending defaults to false",
+      "value": {
+        "column": 0
+      },
+      "sortable": [
+        true
+      ],
+      "expect": {
+        "column": 0,
+        "descending": false
+      },
+      "reported": false
+    },
+    {
+      "name": "descending true",
+      "value": {
+        "column": 0,
+        "descending": true
+      },
+      "sortable": [
+        true,
+        false
+      ],
+      "expect": {
+        "column": 0,
+        "descending": true
+      },
+      "reported": false
+    },
+    {
+      "name": "a column that is not sortable is reported",
+      "value": {
+        "column": 1
+      },
+      "sortable": [
+        true,
+        false
+      ],
+      "expect": null,
+      "reported": true
+    },
+    {
+      "name": "a column out of range is reported",
+      "value": {
+        "column": 2
+      },
+      "sortable": [
+        true,
+        true
+      ],
+      "expect": null,
+      "reported": true
+    },
+    {
+      "name": "a negative column is reported",
+      "value": {
+        "column": -1
+      },
+      "sortable": [
+        true
+      ],
+      "expect": null,
+      "reported": true
+    },
+    {
+      "name": "a fractional column is reported",
+      "value": {
+        "column": 0.5
+      },
+      "sortable": [
+        true
+      ],
+      "expect": null,
+      "reported": true
+    },
+    {
+      "name": "a string column is reported",
+      "value": {
+        "column": "0"
+      },
+      "sortable": [
+        true
+      ],
+      "expect": null,
+      "reported": true
+    },
+    {
+      "name": "a string descending is reported",
+      "value": {
+        "column": 0,
+        "descending": "yes"
+      },
+      "sortable": [
+        true
+      ],
+      "expect": null,
+      "reported": true
+    },
+    {
+      "name": "a number is reported",
+      "value": 0,
+      "sortable": [
+        true
+      ],
+      "expect": null,
+      "reported": true
+    },
+    {
+      "name": "a bool column is reported",
+      "value": {
+        "column": true
+      },
+      "sortable": [
+        true,
+        true
+      ],
+      "expect": null,
+      "reported": true
+    },
+    {
+      "name": "a number descending is reported",
+      "value": {
+        "column": 0,
+        "descending": 1
+      },
+      "sortable": [
+        true
+      ],
+      "expect": null,
+      "reported": true
+    },
+    {
+      "name": "an empty object is reported",
+      "value": {},
+      "sortable": [
+        true
+      ],
+      "expect": null,
+      "reported": true
+    },
+    {
+      "name": "a null descending is ascending",
+      "value": {
+        "column": 0,
+        "descending": null
+      },
+      "sortable": [
+        true
+      ],
+      "expect": {
+        "column": 0,
+        "descending": false
+      },
+      "reported": false
+    },
+    {
+      "name": "a string is reported",
+      "value": "size",
+      "sortable": [
+        true
+      ],
+      "expect": null,
+      "reported": true
+    }
+  ],
+  "next": [
+    {
+      "name": "from unsorted, ascending",
+      "current": null,
+      "column": 1,
+      "expect": {
+        "column": 1,
+        "descending": false
+      }
+    },
+    {
+      "name": "another column starts ascending",
+      "current": {
+        "column": 0,
+        "descending": true
+      },
+      "column": 1,
+      "expect": {
+        "column": 1,
+        "descending": false
+      }
+    },
+    {
+      "name": "the same column ascending turns descending",
+      "current": {
+        "column": 1,
+        "descending": false
+      },
+      "column": 1,
+      "expect": {
+        "column": 1,
+        "descending": true
+      }
+    },
+    {
+      "name": "the same column descending turns ascending",
+      "current": {
+        "column": 1,
+        "descending": true
+      },
+      "column": 1,
+      "expect": {
+        "column": 1,
+        "descending": false
+      }
+    }
+  ]
+}

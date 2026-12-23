@@ -1,0 +1,646 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "画面の中のパネル"
+  },
+  "state": {
+    "sheet": false,
+    "drawer": false,
+    "filter": false,
+    "onlyHot": true,
+    "onlyBeans": false,
+    "log": "まだ何もしていません"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "画面の中に重ねるシート・引き出しです。置いた場所では場所を取らず、bind の値が true の間だけ窓全体に重ねて出します。",
+              "fontSize": 15,
+              "color": "@color/text"
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "最後の操作: ${state.log}",
+              "fontSize": 14,
+              "color": "@color/brand",
+              "fontWeight": "semibold"
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "下から出るシート（edge: bottom・既定）",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "width": "fill",
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "シートを開く"
+                    },
+                    "onTap": [
+                      {
+                        "type": "setState",
+                        "path": "sheet",
+                        "value": true
+                      }
+                    ]
+                  },
+                  {
+                    "type": "panel",
+                    "props": {
+                      "bind": "sheet",
+                      "padding": {
+                        "horizontal": 24,
+                        "bottom": 24
+                      }
+                    },
+                    "onDismiss": {
+                      "type": "setState",
+                      "path": "log",
+                      "value": "シートを払って閉じた"
+                    },
+                    "children": [
+                      {
+                        "type": "column",
+                        "props": {
+                          "spacing": 12,
+                          "width": "fill"
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "ブレンドを選ぶ ☕",
+                              "fontSize": 20,
+                              "color": "@color/text",
+                              "fontWeight": "bold"
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "中身の高さのシートが下から出ます。後ろの幕を押す・下へ払う・戻る操作で閉じます。",
+                              "fontSize": 13,
+                              "color": "@color/textSecondary"
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "props": {
+                              "title": "深煎りで注文する",
+                              "width": "fill"
+                            },
+                            "onTap": [
+                              {
+                                "type": "setState",
+                                "path": "sheet",
+                                "value": false
+                              },
+                              {
+                                "type": "setState",
+                                "path": "log",
+                                "value": "深煎りを注文した"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "button",
+                            "props": {
+                              "title": "やめる",
+                              "width": "fill",
+                              "background": "@color/surfaceVariant",
+                              "color": "@color/text",
+                              "padding": {
+                                "vertical": 12
+                              },
+                              "cornerRadius": 12,
+                              "fontWeight": "semibold",
+                              "textAlign": "center"
+                            },
+                            "onTap": [
+                              {
+                                "type": "setState",
+                                "path": "sheet",
+                                "value": false
+                              },
+                              {
+                                "type": "setState",
+                                "path": "log",
+                                "value": "やめるで閉じた"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"panel\", \"props\": { \"bind\": \"sheet\" }, \"onDismiss\": …, \"children\": [中身] }",
+                  "fontSize": 12,
+                  "fontFamily": "monospace",
+                  "color": "@color/text",
+                  "background": "@color/surfaceVariant",
+                  "padding": 10,
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "開くのも閉じるのも bind の値を書く setState です。利用者が閉じたときだけ false を書いてから onDismiss を実行します。",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "書き始め側から出る引き出し（edge: start）",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "width": "fill",
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "メニューを開く"
+                    },
+                    "onTap": [
+                      {
+                        "type": "setState",
+                        "path": "drawer",
+                        "value": true
+                      }
+                    ]
+                  },
+                  {
+                    "type": "panel",
+                    "props": {
+                      "bind": "drawer",
+                      "edge": "start",
+                      "padding": {
+                        "horizontal": 12,
+                        "vertical": 16
+                      }
+                    },
+                    "onDismiss": {
+                      "type": "setState",
+                      "path": "log",
+                      "value": "引き出しを幕で閉じた"
+                    },
+                    "children": [
+                      {
+                        "type": "column",
+                        "props": {
+                          "spacing": 4,
+                          "width": "fill"
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "こもれび珈琲",
+                              "fontSize": 22,
+                              "color": "@color/text",
+                              "fontWeight": "bold",
+                              "padding": {
+                                "horizontal": 12,
+                                "bottom": 12
+                              }
+                            }
+                          },
+                          {
+                            "type": "row",
+                            "props": {
+                              "spacing": 12,
+                              "alignment": "center",
+                              "width": "fill",
+                              "padding": {
+                                "horizontal": 12,
+                                "vertical": 12
+                              },
+                              "cornerRadius": 24
+                            },
+                            "children": [
+                              {
+                                "type": "icon",
+                                "props": {
+                                  "name": "home",
+                                  "size": 22,
+                                  "color": "@color/text"
+                                }
+                              },
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "ホーム",
+                                  "fontSize": 15,
+                                  "color": "@color/text"
+                                }
+                              }
+                            ],
+                            "onTap": [
+                              {
+                                "type": "setState",
+                                "path": "drawer",
+                                "value": false
+                              },
+                              {
+                                "type": "setState",
+                                "path": "log",
+                                "value": "「ホーム」を選んだ"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "row",
+                            "props": {
+                              "spacing": 12,
+                              "alignment": "center",
+                              "width": "fill",
+                              "padding": {
+                                "horizontal": 12,
+                                "vertical": 12
+                              },
+                              "cornerRadius": 24
+                            },
+                            "children": [
+                              {
+                                "type": "icon",
+                                "props": {
+                                  "name": "star",
+                                  "size": 22,
+                                  "color": "@color/text"
+                                }
+                              },
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "お気に入り",
+                                  "fontSize": 15,
+                                  "color": "@color/text"
+                                }
+                              }
+                            ],
+                            "onTap": [
+                              {
+                                "type": "setState",
+                                "path": "drawer",
+                                "value": false
+                              },
+                              {
+                                "type": "setState",
+                                "path": "log",
+                                "value": "「お気に入り」を選んだ"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "row",
+                            "props": {
+                              "spacing": 12,
+                              "alignment": "center",
+                              "width": "fill",
+                              "padding": {
+                                "horizontal": 12,
+                                "vertical": 12
+                              },
+                              "cornerRadius": 24
+                            },
+                            "children": [
+                              {
+                                "type": "icon",
+                                "props": {
+                                  "name": "bell",
+                                  "size": 22,
+                                  "color": "@color/text"
+                                }
+                              },
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "お知らせ",
+                                  "fontSize": 15,
+                                  "color": "@color/text"
+                                }
+                              }
+                            ],
+                            "onTap": [
+                              {
+                                "type": "setState",
+                                "path": "drawer",
+                                "value": false
+                              },
+                              {
+                                "type": "setState",
+                                "path": "log",
+                                "value": "「お知らせ」を選んだ"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "row",
+                            "props": {
+                              "spacing": 12,
+                              "alignment": "center",
+                              "width": "fill",
+                              "padding": {
+                                "horizontal": 12,
+                                "vertical": 12
+                              },
+                              "cornerRadius": 24
+                            },
+                            "children": [
+                              {
+                                "type": "icon",
+                                "props": {
+                                  "name": "settings",
+                                  "size": 22,
+                                  "color": "@color/text"
+                                }
+                              },
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "設定",
+                                  "fontSize": 15,
+                                  "color": "@color/text"
+                                }
+                              }
+                            ],
+                            "onTap": [
+                              {
+                                "type": "setState",
+                                "path": "drawer",
+                                "value": false
+                              },
+                              {
+                                "type": "setState",
+                                "path": "log",
+                                "value": "「設定」を選んだ"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"panel\", \"props\": { \"bind\": \"drawer\", \"edge\": \"start\" }, \"children\": [メニュー] }",
+                  "fontSize": 12,
+                  "fontFamily": "monospace",
+                  "color": "@color/text",
+                  "background": "@color/surfaceVariant",
+                  "padding": 10,
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "幅は 320 と（窓の幅 − 56）の小さい方。右から左に書く言語では右から出ます。",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "書き終わり側から出る引き出し（edge: end）",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "width": "fill",
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "絞り込む"
+                    },
+                    "onTap": [
+                      {
+                        "type": "setState",
+                        "path": "filter",
+                        "value": true
+                      }
+                    ]
+                  },
+                  {
+                    "type": "panel",
+                    "props": {
+                      "bind": "filter",
+                      "edge": "end",
+                      "padding": 20
+                    },
+                    "onDismiss": {
+                      "type": "setState",
+                      "path": "log",
+                      "value": "絞り込みを払って閉じた"
+                    },
+                    "children": [
+                      {
+                        "type": "column",
+                        "props": {
+                          "spacing": 16,
+                          "width": "fill"
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "絞り込み",
+                              "fontSize": 20,
+                              "color": "@color/text",
+                              "fontWeight": "bold"
+                            }
+                          },
+                          {
+                            "type": "toggle",
+                            "props": {
+                              "bind": "onlyHot",
+                              "label": "ホットだけ"
+                            }
+                          },
+                          {
+                            "type": "toggle",
+                            "props": {
+                              "bind": "onlyBeans",
+                              "label": "豆の販売だけ"
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "props": {
+                              "title": "この条件で見る",
+                              "width": "fill"
+                            },
+                            "onTap": [
+                              {
+                                "type": "setState",
+                                "path": "filter",
+                                "value": false
+                              },
+                              {
+                                "type": "setState",
+                                "path": "log",
+                                "value": "${'絞り込んだ: ' + (state.onlyHot ? 'ホット ' : '') + (state.onlyBeans ? '豆' : '')}"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"panel\", \"props\": { \"bind\": \"filter\", \"edge\": \"end\", \"padding\": 20 }, \"children\": [条件] }",
+                  "fontSize": 12,
+                  "fontFamily": "monospace",
+                  "color": "@color/text",
+                  "background": "@color/surfaceVariant",
+                  "padding": 10,
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "スタイル（padding など）は中身の枠に掛かります。地の色・角・幕・動きは各 OS の標準です。",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "props": {
+              "spacing": 12,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "button",
+                "props": {
+                  "title": "開いた形のシート"
+                },
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-panel-sheet"
+                }
+              },
+              {
+                "type": "button",
+                "props": {
+                  "title": "開いた形の引き出し"
+                },
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-panel-drawer"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

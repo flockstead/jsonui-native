@@ -1,0 +1,600 @@
+{
+  "description": "組み込みのアイコンの名前（仕様 13 節の icon）。名前 → 各 OS の標準の絵。iOS は SF Symbols の名前、Android は Material Symbols（Outlined・太さ 400）の名前で、塗りつぶし版は名前の末尾に .fill を付けて指す（iOS は iosFilled、Android は Material Symbols の -fill の絵。iosFilled が null なら iOS は塗りつぶし版も同じ絵）。androidMirrored は右から左の画面で左右を反転する（iOS は SF Symbols の決まりに任せる）。Android の絵は schema/tools/gen_icons.py が Material Symbols（Apache License 2.0、npm の @material-symbols/svg-400）から Kotlin に書き出す。",
+  "materialSymbols": "@material-symbols/svg-400@0.49.0",
+  "icons": {
+    "home": {
+      "ios": "house",
+      "iosFilled": "house.fill",
+      "android": "home",
+      "androidMirrored": false
+    },
+    "search": {
+      "ios": "magnifyingglass",
+      "iosFilled": null,
+      "android": "search",
+      "androidMirrored": false
+    },
+    "bell": {
+      "ios": "bell",
+      "iosFilled": "bell.fill",
+      "android": "notifications",
+      "androidMirrored": false
+    },
+    "mail": {
+      "ios": "envelope",
+      "iosFilled": "envelope.fill",
+      "android": "mail",
+      "androidMirrored": false
+    },
+    "comment": {
+      "ios": "bubble.left",
+      "iosFilled": "bubble.left.fill",
+      "android": "chat_bubble",
+      "androidMirrored": false
+    },
+    "chat": {
+      "ios": "bubble.left.and.bubble.right",
+      "iosFilled": "bubble.left.and.bubble.right.fill",
+      "android": "forum",
+      "androidMirrored": false
+    },
+    "person": {
+      "ios": "person",
+      "iosFilled": "person.fill",
+      "android": "person",
+      "androidMirrored": false
+    },
+    "personCircle": {
+      "ios": "person.crop.circle",
+      "iosFilled": "person.crop.circle.fill",
+      "android": "account_circle",
+      "androidMirrored": false
+    },
+    "people": {
+      "ios": "person.2",
+      "iosFilled": "person.2.fill",
+      "android": "group",
+      "androidMirrored": false
+    },
+    "personAdd": {
+      "ios": "person.badge.plus",
+      "iosFilled": "person.badge.plus.fill",
+      "android": "person_add",
+      "androidMirrored": false
+    },
+    "settings": {
+      "ios": "gearshape",
+      "iosFilled": "gearshape.fill",
+      "android": "settings",
+      "androidMirrored": false
+    },
+    "plus": {
+      "ios": "plus",
+      "iosFilled": null,
+      "android": "add",
+      "androidMirrored": false
+    },
+    "plusCircle": {
+      "ios": "plus.circle",
+      "iosFilled": "plus.circle.fill",
+      "android": "add_circle",
+      "androidMirrored": false
+    },
+    "close": {
+      "ios": "xmark",
+      "iosFilled": null,
+      "android": "close",
+      "androidMirrored": false
+    },
+    "chevronBack": {
+      "ios": "chevron.backward",
+      "iosFilled": null,
+      "android": "arrow_back",
+      "androidMirrored": true
+    },
+    "chevronForward": {
+      "ios": "chevron.forward",
+      "iosFilled": null,
+      "android": "chevron_right",
+      "androidMirrored": true
+    },
+    "chevronDown": {
+      "ios": "chevron.down",
+      "iosFilled": null,
+      "android": "keyboard_arrow_down",
+      "androidMirrored": false
+    },
+    "chevronUp": {
+      "ios": "chevron.up",
+      "iosFilled": null,
+      "android": "keyboard_arrow_up",
+      "androidMirrored": false
+    },
+    "more": {
+      "ios": "ellipsis",
+      "iosFilled": null,
+      "android": "more_vert",
+      "androidMirrored": false
+    },
+    "moreHorizontal": {
+      "ios": "ellipsis",
+      "iosFilled": null,
+      "android": "more_horiz",
+      "androidMirrored": false
+    },
+    "heart": {
+      "ios": "heart",
+      "iosFilled": "heart.fill",
+      "android": "favorite",
+      "androidMirrored": false
+    },
+    "star": {
+      "ios": "star",
+      "iosFilled": "star.fill",
+      "android": "star",
+      "androidMirrored": false
+    },
+    "bookmark": {
+      "ios": "bookmark",
+      "iosFilled": "bookmark.fill",
+      "android": "bookmark",
+      "androidMirrored": false
+    },
+    "share": {
+      "ios": "square.and.arrow.up",
+      "iosFilled": "square.and.arrow.up.fill",
+      "android": "share",
+      "androidMirrored": false
+    },
+    "repost": {
+      "ios": "arrow.2.squarepath",
+      "iosFilled": null,
+      "android": "repeat",
+      "androidMirrored": false
+    },
+    "send": {
+      "ios": "paperplane",
+      "iosFilled": "paperplane.fill",
+      "android": "send",
+      "androidMirrored": true
+    },
+    "play": {
+      "ios": "play",
+      "iosFilled": "play.fill",
+      "android": "play_arrow",
+      "androidMirrored": false
+    },
+    "pause": {
+      "ios": "pause",
+      "iosFilled": "pause.fill",
+      "android": "pause",
+      "androidMirrored": false
+    },
+    "stop": {
+      "ios": "stop",
+      "iosFilled": "stop.fill",
+      "android": "stop",
+      "androidMirrored": false
+    },
+    "download": {
+      "ios": "arrow.down.circle",
+      "iosFilled": "arrow.down.circle.fill",
+      "android": "download",
+      "androidMirrored": false
+    },
+    "info": {
+      "ios": "info.circle",
+      "iosFilled": "info.circle.fill",
+      "android": "info",
+      "androidMirrored": false
+    },
+    "check": {
+      "ios": "checkmark",
+      "iosFilled": null,
+      "android": "check",
+      "androidMirrored": false
+    },
+    "menu": {
+      "ios": "line.3.horizontal",
+      "iosFilled": null,
+      "android": "menu",
+      "androidMirrored": false
+    },
+    "edit": {
+      "ios": "pencil",
+      "iosFilled": null,
+      "android": "edit",
+      "androidMirrored": false
+    },
+    "compose": {
+      "ios": "square.and.pencil",
+      "iosFilled": null,
+      "android": "edit_square",
+      "androidMirrored": false
+    },
+    "trash": {
+      "ios": "trash",
+      "iosFilled": "trash.fill",
+      "android": "delete",
+      "androidMirrored": false
+    },
+    "copy": {
+      "ios": "doc.on.doc",
+      "iosFilled": "doc.on.doc.fill",
+      "android": "content_copy",
+      "androidMirrored": false
+    },
+    "mic": {
+      "ios": "mic",
+      "iosFilled": "mic.fill",
+      "android": "mic",
+      "androidMirrored": false
+    },
+    "camera": {
+      "ios": "camera",
+      "iosFilled": "camera.fill",
+      "android": "photo_camera",
+      "androidMirrored": false
+    },
+    "photo": {
+      "ios": "photo",
+      "iosFilled": "photo.fill",
+      "android": "image",
+      "androidMirrored": false
+    },
+    "attach": {
+      "ios": "paperclip",
+      "iosFilled": null,
+      "android": "attach_file",
+      "androidMirrored": false
+    },
+    "filter": {
+      "ios": "line.3.horizontal.decrease",
+      "iosFilled": null,
+      "android": "filter_list",
+      "androidMirrored": false
+    },
+    "refresh": {
+      "ios": "arrow.clockwise",
+      "iosFilled": null,
+      "android": "refresh",
+      "androidMirrored": false
+    },
+    "eye": {
+      "ios": "eye",
+      "iosFilled": "eye.fill",
+      "android": "visibility",
+      "androidMirrored": false
+    },
+    "lock": {
+      "ios": "lock",
+      "iosFilled": "lock.fill",
+      "android": "lock",
+      "androidMirrored": false
+    },
+    "globe": {
+      "ios": "globe",
+      "iosFilled": null,
+      "android": "language",
+      "androidMirrored": false
+    },
+    "sparkles": {
+      "ios": "sparkles",
+      "iosFilled": null,
+      "android": "stars",
+      "androidMirrored": false
+    },
+    "thumbUp": {
+      "ios": "hand.thumbsup",
+      "iosFilled": "hand.thumbsup.fill",
+      "android": "thumb_up",
+      "androidMirrored": false
+    },
+    "thumbDown": {
+      "ios": "hand.thumbsdown",
+      "iosFilled": "hand.thumbsdown.fill",
+      "android": "thumb_down",
+      "androidMirrored": false
+    },
+    "volume": {
+      "ios": "speaker.wave.2",
+      "iosFilled": "speaker.wave.2.fill",
+      "android": "volume_up",
+      "androidMirrored": true
+    },
+    "mute": {
+      "ios": "speaker.slash",
+      "iosFilled": "speaker.slash.fill",
+      "android": "volume_off",
+      "androidMirrored": true
+    },
+    "fullscreen": {
+      "ios": "arrow.up.left.and.arrow.down.right",
+      "iosFilled": null,
+      "android": "fullscreen",
+      "androidMirrored": false
+    },
+    "cast": {
+      "ios": "airplayvideo",
+      "iosFilled": null,
+      "android": "cast",
+      "androidMirrored": false
+    },
+    "tv": {
+      "ios": "tv",
+      "iosFilled": "tv.fill",
+      "android": "tv",
+      "androidMirrored": false
+    },
+    "movie": {
+      "ios": "film",
+      "iosFilled": "film.fill",
+      "android": "movie",
+      "androidMirrored": false
+    },
+    "clock": {
+      "ios": "clock",
+      "iosFilled": "clock.fill",
+      "android": "schedule",
+      "androidMirrored": false
+    },
+    "history": {
+      "ios": "clock.arrow.circlepath",
+      "iosFilled": null,
+      "android": "history",
+      "androidMirrored": false
+    },
+    "calendar": {
+      "ios": "calendar",
+      "iosFilled": null,
+      "android": "calendar_today",
+      "androidMirrored": false
+    },
+    "location": {
+      "ios": "mappin",
+      "iosFilled": null,
+      "android": "location_on",
+      "androidMirrored": false
+    },
+    "link": {
+      "ios": "link",
+      "iosFilled": null,
+      "android": "link",
+      "androidMirrored": false
+    },
+    "logout": {
+      "ios": "rectangle.portrait.and.arrow.right",
+      "iosFilled": "rectangle.portrait.and.arrow.right.fill",
+      "android": "logout",
+      "androidMirrored": true
+    },
+    "chart": {
+      "ios": "chart.bar",
+      "iosFilled": "chart.bar.fill",
+      "android": "bar_chart",
+      "androidMirrored": false
+    },
+    "grid": {
+      "ios": "square.grid.2x2",
+      "iosFilled": "square.grid.2x2.fill",
+      "android": "grid_view",
+      "androidMirrored": false
+    },
+    "list": {
+      "ios": "list.bullet",
+      "iosFilled": null,
+      "android": "list",
+      "androidMirrored": true
+    },
+    "warning": {
+      "ios": "exclamationmark.triangle",
+      "iosFilled": "exclamationmark.triangle.fill",
+      "android": "warning",
+      "androidMirrored": false
+    },
+    "help": {
+      "ios": "questionmark.circle",
+      "iosFilled": "questionmark.circle.fill",
+      "android": "help",
+      "androidMirrored": false
+    },
+    "external": {
+      "ios": "arrow.up.right.square",
+      "iosFilled": "arrow.up.right.square.fill",
+      "android": "open_in_new",
+      "androidMirrored": true
+    },
+    "darkMode": {
+      "ios": "moon",
+      "iosFilled": "moon.fill",
+      "android": "dark_mode",
+      "androidMirrored": false
+    },
+    "lightMode": {
+      "ios": "sun.max",
+      "iosFilled": "sun.max.fill",
+      "android": "light_mode",
+      "androidMirrored": false
+    },
+    "airplane": {
+      "ios": "airplane",
+      "iosFilled": null,
+      "android": "flight",
+      "androidMirrored": false
+    },
+    "train": {
+      "ios": "tram",
+      "iosFilled": "tram.fill",
+      "android": "train",
+      "androidMirrored": false
+    },
+    "car": {
+      "ios": "car",
+      "iosFilled": "car.fill",
+      "android": "directions_car",
+      "androidMirrored": false
+    },
+    "bed": {
+      "ios": "bed.double",
+      "iosFilled": "bed.double.fill",
+      "android": "hotel",
+      "androidMirrored": false
+    },
+    "ticket": {
+      "ios": "ticket",
+      "iosFilled": "ticket.fill",
+      "android": "confirmation_number",
+      "androidMirrored": false
+    },
+    "map": {
+      "ios": "map",
+      "iosFilled": "map.fill",
+      "android": "map",
+      "androidMirrored": false
+    },
+    "qrCode": {
+      "ios": "qrcode",
+      "iosFilled": null,
+      "android": "qr_code_2",
+      "androidMirrored": false
+    },
+    "restaurant": {
+      "ios": "fork.knife",
+      "iosFilled": null,
+      "android": "restaurant",
+      "androidMirrored": false
+    },
+    "beach": {
+      "ios": "beach.umbrella",
+      "iosFilled": "beach.umbrella.fill",
+      "android": "beach_access",
+      "androidMirrored": false
+    },
+    "simCard": {
+      "ios": "simcard",
+      "iosFilled": "simcard.fill",
+      "android": "sim_card",
+      "androidMirrored": false
+    },
+    "creditCard": {
+      "ios": "creditcard",
+      "iosFilled": "creditcard.fill",
+      "android": "credit_card",
+      "androidMirrored": false
+    },
+    "gift": {
+      "ios": "gift",
+      "iosFilled": "gift.fill",
+      "android": "redeem",
+      "androidMirrored": false
+    },
+    "tag": {
+      "ios": "tag",
+      "iosFilled": "tag.fill",
+      "android": "sell",
+      "androidMirrored": false
+    },
+    "luggage": {
+      "ios": "suitcase",
+      "iosFilled": "suitcase.fill",
+      "android": "luggage",
+      "androidMirrored": false
+    },
+    "cart": {
+      "ios": "cart",
+      "iosFilled": "cart.fill",
+      "android": "shopping_cart",
+      "androidMirrored": false
+    },
+    "bag": {
+      "ios": "bag",
+      "iosFilled": "bag.fill",
+      "android": "shopping_bag",
+      "androidMirrored": false
+    },
+    "store": {
+      "ios": "storefront",
+      "iosFilled": "storefront.fill",
+      "android": "storefront",
+      "androidMirrored": false
+    },
+    "shipping": {
+      "ios": "truck.box",
+      "iosFilled": "truck.box.fill",
+      "android": "local_shipping",
+      "androidMirrored": false
+    },
+    "box": {
+      "ios": "shippingbox",
+      "iosFilled": "shippingbox.fill",
+      "android": "package_2",
+      "androidMirrored": false
+    },
+    "minus": {
+      "ios": "minus",
+      "iosFilled": null,
+      "android": "remove",
+      "androidMirrored": false
+    },
+    "tshirt": {
+      "ios": "tshirt",
+      "iosFilled": "tshirt.fill",
+      "android": "apparel",
+      "androidMirrored": false
+    },
+    "sort": {
+      "ios": "arrow.up.arrow.down",
+      "iosFilled": null,
+      "android": "swap_vert",
+      "androidMirrored": false
+    },
+    "ruler": {
+      "ios": "ruler",
+      "iosFilled": "ruler.fill",
+      "android": "straighten",
+      "androidMirrored": false
+    },
+    "receipt": {
+      "ios": "doc.text",
+      "iosFilled": "doc.text.fill",
+      "android": "receipt_long",
+      "androidMirrored": false
+    },
+    "percent": {
+      "ios": "percent",
+      "iosFilled": null,
+      "android": "percent",
+      "androidMirrored": false
+    },
+    "starHalf": {
+      "ios": "star.leadinghalf.filled",
+      "iosFilled": null,
+      "android": "star_half",
+      "androidMirrored": true
+    },
+    "checkCircle": {
+      "ios": "checkmark.circle",
+      "iosFilled": "checkmark.circle.fill",
+      "android": "check_circle",
+      "androidMirrored": false
+    },
+    "cup": {
+      "ios": "cup.and.saucer",
+      "iosFilled": "cup.and.saucer.fill",
+      "android": "local_cafe",
+      "androidMirrored": false
+    },
+    "takeout": {
+      "ios": "takeoutbag.and.cup.and.straw",
+      "iosFilled": "takeoutbag.and.cup.and.straw.fill",
+      "android": "takeout_dining",
+      "androidMirrored": false
+    },
+    "phone": {
+      "ios": "phone",
+      "iosFilled": "phone.fill",
+      "android": "call",
+      "androidMirrored": false
+    }
+  }
+}

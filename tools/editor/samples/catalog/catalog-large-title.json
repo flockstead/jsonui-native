@@ -1,0 +1,596 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "メニュー",
+    "titleDisplay": "large"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "width": "fill",
+          "padding": {
+            "bottom": 24
+          }
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 6,
+              "width": "fill",
+              "padding": {
+                "horizontal": 16,
+                "top": 8,
+                "bottom": 8
+              }
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"navigation\": { \"title\": \"メニュー\", \"titleDisplay\": \"large\" }",
+                  "fontSize": 12,
+                  "fontFamily": "monospace",
+                  "color": "@color/text",
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 6,
+                  "padding": {
+                    "horizontal": 8,
+                    "vertical": 4
+                  }
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "titleDisplay を large にすると、バーの下に大きなタイトルを出し、上へスクロールするとバーの中の小さなタイトルに縮みます（iOS は large title、Android は Material 3 の LargeTopAppBar。いつ縮むかは両 OS で同じで、文字の大きさだけ OS の標準に従います）。inline（既定）はバーの中の小さなタイトルです。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "props": {
+              "spacing": 12,
+              "width": "fill",
+              "padding": {
+                "horizontal": 16,
+                "vertical": 12
+              }
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "☕️",
+                  "fontSize": 28
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 2,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "季節のブレンド",
+                      "fontSize": 16,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "深煎り・ナッツの香り",
+                      "fontSize": 13,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "divider",
+            "props": {
+              "color": "@color/separator",
+              "padding": {
+                "start": 56
+              }
+            }
+          },
+          {
+            "type": "row",
+            "props": {
+              "spacing": 12,
+              "width": "fill",
+              "padding": {
+                "horizontal": 16,
+                "vertical": 12
+              }
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🥐",
+                  "fontSize": 28
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 2,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "クロワッサン",
+                      "fontSize": 16,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "朝 8 時に焼き上がり",
+                      "fontSize": 13,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "divider",
+            "props": {
+              "color": "@color/separator",
+              "padding": {
+                "start": 56
+              }
+            }
+          },
+          {
+            "type": "row",
+            "props": {
+              "spacing": 12,
+              "width": "fill",
+              "padding": {
+                "horizontal": 16,
+                "vertical": 12
+              }
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🍰",
+                  "fontSize": 28
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 2,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "ぶどうのタルト",
+                      "fontSize": 16,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "秋だけの限定",
+                      "fontSize": 13,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "divider",
+            "props": {
+              "color": "@color/separator",
+              "padding": {
+                "start": 56
+              }
+            }
+          },
+          {
+            "type": "row",
+            "props": {
+              "spacing": 12,
+              "width": "fill",
+              "padding": {
+                "horizontal": 16,
+                "vertical": 12
+              }
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🍵",
+                  "fontSize": 28
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 2,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "ほうじ茶ラテ",
+                      "fontSize": 16,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "やさしい甘さ",
+                      "fontSize": 13,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "divider",
+            "props": {
+              "color": "@color/separator",
+              "padding": {
+                "start": 56
+              }
+            }
+          },
+          {
+            "type": "row",
+            "props": {
+              "spacing": 12,
+              "width": "fill",
+              "padding": {
+                "horizontal": 16,
+                "vertical": 12
+              }
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🥪",
+                  "fontSize": 28
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 2,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "たまごサンド",
+                      "fontSize": 16,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "ふわふわの厚焼き",
+                      "fontSize": 13,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "divider",
+            "props": {
+              "color": "@color/separator",
+              "padding": {
+                "start": 56
+              }
+            }
+          },
+          {
+            "type": "row",
+            "props": {
+              "spacing": 12,
+              "width": "fill",
+              "padding": {
+                "horizontal": 16,
+                "vertical": 12
+              }
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🧁",
+                  "fontSize": 28
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 2,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "カップケーキ",
+                      "fontSize": 16,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "チョコとバニラ",
+                      "fontSize": 13,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "divider",
+            "props": {
+              "color": "@color/separator",
+              "padding": {
+                "start": 56
+              }
+            }
+          },
+          {
+            "type": "row",
+            "props": {
+              "spacing": 12,
+              "width": "fill",
+              "padding": {
+                "horizontal": 16,
+                "vertical": 12
+              }
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🍮",
+                  "fontSize": 28
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 2,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "かためのプリン",
+                      "fontSize": 16,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "昔ながらの味",
+                      "fontSize": 13,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "divider",
+            "props": {
+              "color": "@color/separator",
+              "padding": {
+                "start": 56
+              }
+            }
+          },
+          {
+            "type": "row",
+            "props": {
+              "spacing": 12,
+              "width": "fill",
+              "padding": {
+                "horizontal": 16,
+                "vertical": 12
+              }
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🥤",
+                  "fontSize": 28
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 2,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "アイスコーヒー",
+                      "fontSize": 16,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "水出しで 12 時間",
+                      "fontSize": 13,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "divider",
+            "props": {
+              "color": "@color/separator",
+              "padding": {
+                "start": 56
+              }
+            }
+          },
+          {
+            "type": "row",
+            "props": {
+              "spacing": 12,
+              "width": "fill",
+              "padding": {
+                "horizontal": 16,
+                "vertical": 12
+              }
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🍪",
+                  "fontSize": 28
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 2,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "ほろほろクッキー",
+                      "fontSize": 16,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "ナッツ入り",
+                      "fontSize": 13,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "divider",
+            "props": {
+              "color": "@color/separator",
+              "padding": {
+                "start": 56
+              }
+            }
+          },
+          {
+            "type": "row",
+            "props": {
+              "spacing": 12,
+              "width": "fill",
+              "padding": {
+                "horizontal": 16,
+                "vertical": 12
+              }
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🍫",
+                  "fontSize": 28
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 2,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "ホットチョコレート",
+                      "fontSize": 16,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "冬季限定",
+                      "fontSize": 13,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

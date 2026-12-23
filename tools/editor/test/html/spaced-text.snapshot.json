@@ -1,0 +1,261 @@
+{
+ "tag": "body",
+ "name": "body",
+ "kind": "element",
+ "x": 0,
+ "y": 0,
+ "width": 390,
+ "height": 50,
+ "style": {
+  "display": "block",
+  "border-top-color": "rgb(0, 0, 0)",
+  "border-right-color": "rgb(0, 0, 0)",
+  "border-bottom-color": "rgb(0, 0, 0)",
+  "border-left-color": "rgb(0, 0, 0)",
+  "color": "rgb(0, 0, 0)",
+  "font-family": "sans-serif",
+  "font-size": "15px",
+  "font-weight": "400",
+  "list-style-type": "disc"
+ },
+ "children": [
+  {
+   "tag": "div",
+   "name": "div.row",
+   "kind": "element",
+   "x": 0,
+   "y": 0,
+   "width": 300,
+   "height": 19,
+   "style": {
+    "display": "flex",
+    "justify-content": "space-between",
+    "margin-bottom": "12px",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "sans-serif",
+    "font-size": "15px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [
+    {
+     "tag": "div",
+     "name": "div.title",
+     "kind": "element",
+     "x": 0,
+     "y": 0,
+     "width": 220,
+     "height": 19,
+     "style": {
+      "display": "block",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "15px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [
+      {
+       "tag": "p",
+       "name": "p",
+       "kind": "text",
+       "x": 0,
+       "y": 0,
+       "width": 220,
+       "height": 19,
+       "style": {
+        "display": "block",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "sans-serif",
+        "font-size": "15px",
+        "font-weight": "400",
+        "list-style-type": "disc"
+       },
+       "children": [],
+       "text": "リップと口紅のセット",
+       "textWidth": 152.81
+      }
+     ]
+    },
+    {
+     "tag": "div",
+     "name": "div.price",
+     "kind": "element",
+     "x": 274.97,
+     "y": 0,
+     "width": 25.03,
+     "height": 19,
+     "style": {
+      "display": "block",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "15px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [
+      {
+       "tag": "span",
+       "name": "span",
+       "kind": "text",
+       "x": 274.97,
+       "y": 0,
+       "width": 25.03,
+       "height": 17,
+       "style": {
+        "display": "block",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "sans-serif",
+        "font-size": "15px",
+        "font-weight": "400",
+        "list-style-type": "disc"
+       },
+       "children": [],
+       "text": "$28",
+       "textWidth": 25.03
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "div",
+   "name": "div.plain",
+   "kind": "element",
+   "x": 0,
+   "y": 31,
+   "width": 300,
+   "height": 19,
+   "style": {
+    "display": "flex",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "sans-serif",
+    "font-size": "15px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [
+    {
+     "tag": "div",
+     "name": "div.title",
+     "kind": "element",
+     "x": 0,
+     "y": 31,
+     "width": 220,
+     "height": 19,
+     "style": {
+      "display": "block",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "15px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [
+      {
+       "tag": "p",
+       "name": "p",
+       "kind": "text",
+       "x": 0,
+       "y": 31,
+       "width": 220,
+       "height": 19,
+       "style": {
+        "display": "block",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "sans-serif",
+        "font-size": "15px",
+        "font-weight": "400",
+        "list-style-type": "disc"
+       },
+       "children": [],
+       "text": "左に寄せた行",
+       "textWidth": 91.06
+      }
+     ]
+    },
+    {
+     "tag": "div",
+     "name": "div.price",
+     "kind": "element",
+     "x": 220,
+     "y": 31,
+     "width": 25.03,
+     "height": 19,
+     "style": {
+      "display": "block",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "15px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [
+      {
+       "tag": "span",
+       "name": "span",
+       "kind": "text",
+       "x": 220,
+       "y": 31,
+       "width": 25.03,
+       "height": 17,
+       "style": {
+        "display": "block",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "sans-serif",
+        "font-size": "15px",
+        "font-weight": "400",
+        "list-style-type": "disc"
+       },
+       "children": [],
+       "text": "$28",
+       "textWidth": 25.03
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "viewportWidth": 390,
+ "viewportHeight": 800
+}

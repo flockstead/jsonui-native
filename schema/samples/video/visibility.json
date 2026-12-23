@@ -1,0 +1,21 @@
+{
+  "description": "動画の枠と窓（同じ座標。pt / dp）から見え方の出来事を作る表（JsonUIVideoPlayback.visible）。expect の fraction は 1e-9 まで比べる。数でない値は \"NaN\" / \"Infinity\" / \"-Infinity\" と書く。",
+  "cases": [
+    { "name": "窓に全部入る", "frame": [0, 100, 300, 200], "window": [0, 0, 400, 800], "rightToLeft": false, "expect": { "fraction": 1, "top": 100, "leading": 0 } },
+    { "name": "下に半分はみ出す（ちょうど 0.5）", "frame": [50, 700, 300, 200], "window": [0, 0, 400, 800], "rightToLeft": false, "expect": { "fraction": 0.5, "top": 700, "leading": 50 } },
+    { "name": "上に 1/4 はみ出す", "frame": [0, -50, 400, 200], "window": [0, 0, 400, 800], "rightToLeft": false, "expect": { "fraction": 0.75, "top": -50, "leading": 0 } },
+    { "name": "窓の外（下）", "frame": [0, 900, 400, 200], "window": [0, 0, 400, 800], "rightToLeft": false, "expect": { "fraction": 0, "top": 900, "leading": 0 } },
+    { "name": "下端が窓の下端にちょうど接する（外）", "frame": [0, 800, 400, 200], "window": [0, 0, 400, 800], "rightToLeft": false, "expect": { "fraction": 0, "top": 800, "leading": 0 } },
+    { "name": "横にはみ出す（左右と上下の両方）", "frame": [-100, 700, 200, 200], "window": [0, 0, 400, 800], "rightToLeft": false, "expect": { "fraction": 0.25, "top": 700, "leading": -100 } },
+    { "name": "窓の原点が 0 でない", "frame": [20, 70, 100, 100], "window": [20, 20, 400, 800], "rightToLeft": false, "expect": { "fraction": 1, "top": 50, "leading": 0 } },
+    { "name": "右から左の画面は窓の右端から枠の右端まで", "frame": [250, 0, 100, 100], "window": [0, 0, 400, 800], "rightToLeft": true, "expect": { "fraction": 1, "top": 0, "leading": 50 } },
+    { "name": "右から左で窓の原点が 0 でない", "frame": [250, 0, 100, 100], "window": [10, 0, 400, 800], "rightToLeft": true, "expect": { "fraction": 1, "top": 0, "leading": 60 } },
+    { "name": "幅 0 の枠は 0", "frame": [0, 0, 0, 200], "window": [0, 0, 400, 800], "rightToLeft": false, "expect": { "fraction": 0, "top": 0, "leading": 0 } },
+    { "name": "高さが負の枠は 0", "frame": [0, 0, 100, -10], "window": [0, 0, 400, 800], "rightToLeft": false, "expect": { "fraction": 0, "top": 0, "leading": 0 } },
+    { "name": "窓が空（大きさ 0）なら 0", "frame": [0, 0, 100, 100], "window": [0, 0, 0, 0], "rightToLeft": false, "expect": { "fraction": 0, "top": 0, "leading": 0 } },
+    { "name": "枠が窓より大きい（窓を覆う）", "frame": [-200, -400, 800, 1600], "window": [0, 0, 400, 800], "rightToLeft": false, "expect": { "fraction": 0.25, "top": -400, "leading": -200 } },
+    { "name": "枠の幅が NaN なら 0", "frame": [0, 0, "NaN", 100], "window": [0, 0, 400, 800], "rightToLeft": false, "expect": { "fraction": 0, "top": 0, "leading": 0 } },
+    { "name": "窓の高さが無限大なら 0", "frame": [0, 0, 100, 100], "window": [0, 0, 400, "Infinity"], "rightToLeft": false, "expect": { "fraction": 0, "top": 0, "leading": 0 } },
+    { "name": "枠の上端が NaN（割合は 0、上端は出来事を受けた側が 0 にする）", "frame": [0, "NaN", 100, 100], "window": [0, 0, 400, 800], "rightToLeft": false, "expect": { "fraction": 0, "top": "NaN", "leading": 0 } }
+  ]
+}

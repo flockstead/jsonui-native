@@ -1,0 +1,318 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "塗りだけを状態バーの下へ",
+    "bar": "hidden",
+    "barStyle": "transparent"
+  },
+  "body": {
+    "type": "stack",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "alignment": "top",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "scroll",
+        "props": {
+          "width": "fill",
+          "height": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 12,
+              "width": "fill",
+              "padding": {
+                "horizontal": 16,
+                "top": 112,
+                "bottom": 24
+              }
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "固定のヘッダーの塗りだけを状態バーの下まで広げ、文字とボタンは安全領域の中に置きます。下の中身はヘッダーの下を通って上へ流れ、状態バーの裏には透けません。",
+                  "fontSize": 14,
+                  "color": "@color/textSecondary"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"backgroundIgnoresSafeArea\": \"top\"",
+                  "fontSize": 13,
+                  "fontFamily": "monospace",
+                  "color": "@color/text",
+                  "padding": 12,
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "ignoresSafeArea はノードごと（中身も）広げます。こちらは塗り（background・material）だけを広げ、大きさ・押せる範囲は変えません。",
+                  "fontSize": 14,
+                  "color": "@color/textSecondary"
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "width": "fill",
+                  "padding": {
+                    "horizontal": 16,
+                    "top": 16,
+                    "bottom": 66
+                  },
+                  "cornerRadius": 12,
+                  "background": "#F2C94C"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "カード 1",
+                      "fontSize": 18,
+                      "fontWeight": "bold",
+                      "color": "#1A1A1A"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "ヘッダーの塗りの下を通って、上へ流れていきます。",
+                      "fontSize": 13,
+                      "color": "#1A1A1A"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "column",
+                "props": {
+                  "width": "fill",
+                  "padding": {
+                    "horizontal": 16,
+                    "top": 16,
+                    "bottom": 66
+                  },
+                  "cornerRadius": 12,
+                  "background": "#6FCF97"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "カード 2",
+                      "fontSize": 18,
+                      "fontWeight": "bold",
+                      "color": "#1A1A1A"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "ヘッダーの塗りの下を通って、上へ流れていきます。",
+                      "fontSize": 13,
+                      "color": "#1A1A1A"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "column",
+                "props": {
+                  "width": "fill",
+                  "padding": {
+                    "horizontal": 16,
+                    "top": 16,
+                    "bottom": 66
+                  },
+                  "cornerRadius": 12,
+                  "background": "#56CCF2"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "カード 3",
+                      "fontSize": 18,
+                      "fontWeight": "bold",
+                      "color": "#1A1A1A"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "ヘッダーの塗りの下を通って、上へ流れていきます。",
+                      "fontSize": 13,
+                      "color": "#1A1A1A"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "column",
+                "props": {
+                  "width": "fill",
+                  "padding": {
+                    "horizontal": 16,
+                    "top": 16,
+                    "bottom": 66
+                  },
+                  "cornerRadius": 12,
+                  "background": "#BB6BD9"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "カード 4",
+                      "fontSize": 18,
+                      "fontWeight": "bold",
+                      "color": "#1A1A1A"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "ヘッダーの塗りの下を通って、上へ流れていきます。",
+                      "fontSize": 13,
+                      "color": "#1A1A1A"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "column",
+                "props": {
+                  "width": "fill",
+                  "padding": {
+                    "horizontal": 16,
+                    "top": 16,
+                    "bottom": 66
+                  },
+                  "cornerRadius": 12,
+                  "background": "#EB5757"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "カード 5",
+                      "fontSize": 18,
+                      "fontWeight": "bold",
+                      "color": "#1A1A1A"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "ヘッダーの塗りの下を通って、上へ流れていきます。",
+                      "fontSize": 13,
+                      "color": "#1A1A1A"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "column",
+                "props": {
+                  "width": "fill",
+                  "padding": {
+                    "horizontal": 16,
+                    "top": 16,
+                    "bottom": 66
+                  },
+                  "cornerRadius": 12,
+                  "background": "#F2994A"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "カード 6",
+                      "fontSize": 18,
+                      "fontWeight": "bold",
+                      "color": "#1A1A1A"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "ヘッダーの塗りの下を通って、上へ流れていきます。",
+                      "fontSize": 13,
+                      "color": "#1A1A1A"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "column",
+        "props": {
+          "spacing": 4,
+          "width": "fill",
+          "padding": {
+            "horizontal": 16,
+            "top": 8,
+            "bottom": 12
+          },
+          "background": "@color/surface",
+          "backgroundIgnoresSafeArea": "top"
+        },
+        "children": [
+          {
+            "type": "row",
+            "props": {
+              "spacing": 4,
+              "alignment": "center",
+              "padding": {
+                "vertical": 6
+              }
+            },
+            "children": [
+              {
+                "type": "icon",
+                "props": {
+                  "name": "chevronBack",
+                  "size": 18,
+                  "color": "@color/brand"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "戻る",
+                  "fontSize": 16,
+                  "color": "@color/brand"
+                }
+              }
+            ],
+            "onTap": {
+              "type": "back"
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "塗りだけを状態バーの下へ",
+              "fontSize": 22,
+              "fontWeight": "bold",
+              "color": "@color/text"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

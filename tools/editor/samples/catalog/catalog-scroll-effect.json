@@ -1,0 +1,427 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "スクロールに合わせた見た目"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "stack",
+        "props": {
+          "width": "fill",
+          "height": 260,
+          "alignment": "bottomStart",
+          "padding": {
+            "horizontal": 20,
+            "bottom": 20
+          },
+          "background": {
+            "linear": {
+              "colors": [
+                "#3B2A1E",
+                "#8A5A34",
+                "#D9A066"
+              ],
+              "stops": [
+                0,
+                0.55,
+                1
+              ]
+            }
+          }
+        },
+        "scrollEffect": {
+          "stretch": true,
+          "parallax": 0.5,
+          "fade": true
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 4
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "こもれび珈琲 ☕",
+                  "fontSize": 28,
+                  "fontWeight": "bold",
+                  "color": "#FFFFFF"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "下へ引っ張ると伸び、上へ送るとゆっくり動いて薄れます",
+                  "fontSize": 13,
+                  "color": "#FFFFFFCC",
+                  "maxLines": 2
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "column",
+        "props": {
+          "spacing": 12,
+          "width": "fill",
+          "padding": {
+            "top": 16,
+            "horizontal": 16,
+            "bottom": 24
+          },
+          "background": "@color/background"
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "\"scrollEffect\": { \"stretch\": true, \"parallax\": 0.5, \"fade\": true }",
+              "fontSize": 12,
+              "fontFamily": "monospace",
+              "color": "@color/text",
+              "background": "@color/surfaceVariant",
+              "cornerRadius": 6,
+              "padding": {
+                "horizontal": 8,
+                "vertical": 4
+              }
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "scroll のすぐ中の子に書きます。stretch は先頭より手前へ引っ張った分だけ下の辺を保って大きくし（最初の子だけ）、parallax は上へ送った量の割合だけ下へずらし（0.5 なら半分の速さ）、fade は子の高さの分で透明にします。位置は state に書かないので、画面は描き直しません。",
+              "fontSize": 13,
+              "color": "@color/textSecondary",
+              "maxLines": 6
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "後ろの子が上に重なるので、下の中身には background を付けます。onRefresh のある scroll では引き伸ばしは効きません。「視差効果を減らす」の端末では動きません。",
+              "fontSize": 13,
+              "color": "@color/textSecondary",
+              "maxLines": 6
+            }
+          },
+          {
+            "type": "row",
+            "props": {
+              "spacing": 12,
+              "width": "fill",
+              "alignment": "center",
+              "padding": 14,
+              "background": "@color/surface",
+              "cornerRadius": 12
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "☕️",
+                  "fontSize": 22,
+                  "color": "@color/text"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "深煎りブレンド",
+                  "fontSize": 16,
+                  "color": "@color/text",
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "¥480",
+                  "fontSize": 15,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "props": {
+              "spacing": 12,
+              "width": "fill",
+              "alignment": "center",
+              "padding": 14,
+              "background": "@color/surface",
+              "cornerRadius": 12
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🍰",
+                  "fontSize": 22,
+                  "color": "@color/text"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "季節のタルト",
+                  "fontSize": 16,
+                  "color": "@color/text",
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "¥620",
+                  "fontSize": 15,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "props": {
+              "spacing": 12,
+              "width": "fill",
+              "alignment": "center",
+              "padding": 14,
+              "background": "@color/surface",
+              "cornerRadius": 12
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🥐",
+                  "fontSize": 22,
+                  "color": "@color/text"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "焼きたてクロワッサン",
+                  "fontSize": 16,
+                  "color": "@color/text",
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "¥320",
+                  "fontSize": 15,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "props": {
+              "spacing": 12,
+              "width": "fill",
+              "alignment": "center",
+              "padding": 14,
+              "background": "@color/surface",
+              "cornerRadius": 12
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🍵",
+                  "fontSize": 22,
+                  "color": "@color/text"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "抹茶ラテ",
+                  "fontSize": 16,
+                  "color": "@color/text",
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "¥540",
+                  "fontSize": 15,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "props": {
+              "spacing": 12,
+              "width": "fill",
+              "alignment": "center",
+              "padding": 14,
+              "background": "@color/surface",
+              "cornerRadius": 12
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🧁",
+                  "fontSize": 22,
+                  "color": "@color/text"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "カップケーキ",
+                  "fontSize": 16,
+                  "color": "@color/text",
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "¥380",
+                  "fontSize": 15,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "props": {
+              "spacing": 12,
+              "width": "fill",
+              "alignment": "center",
+              "padding": 14,
+              "background": "@color/surface",
+              "cornerRadius": 12
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🥪",
+                  "fontSize": 22,
+                  "color": "@color/text"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "たまごサンド",
+                  "fontSize": 16,
+                  "color": "@color/text",
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "¥450",
+                  "fontSize": 15,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "props": {
+              "spacing": 12,
+              "width": "fill",
+              "alignment": "center",
+              "padding": 14,
+              "background": "@color/surface",
+              "cornerRadius": 12
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🍩",
+                  "fontSize": 22,
+                  "color": "@color/text"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "シナモンドーナツ",
+                  "fontSize": 16,
+                  "color": "@color/text",
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "¥280",
+                  "fontSize": 15,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "props": {
+              "spacing": 12,
+              "width": "fill",
+              "alignment": "center",
+              "padding": 14,
+              "background": "@color/surface",
+              "cornerRadius": 12
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "🫖",
+                  "fontSize": 22,
+                  "color": "@color/text"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "ほうじ茶",
+                  "fontSize": 16,
+                  "color": "@color/text",
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "¥420",
+                  "fontSize": 15,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

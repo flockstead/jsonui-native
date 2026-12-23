@@ -1,0 +1,269 @@
+{
+  "version": 1,
+  "state": {
+    "stay": {
+      "start": "2027-01-12",
+      "end": "2027-01-15"
+    },
+    "day": "2026-12-24",
+    "weekly": null,
+    "fixed": "2026-12-05"
+  },
+  "navigation": {
+    "title": "カレンダー"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "期間を選ぶ（料金つき）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 12,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "calendar",
+                    "props": {
+                      "bind": "stay",
+                      "range": true,
+                      "locale": "ja",
+                      "today": "2027-01-05",
+                      "min": "2027-01-05",
+                      "max": "2027-03-31",
+                      "disabledDates": [
+                        "2027-01-11"
+                      ],
+                      "labels": {
+                        "2027-01-08": "¥9,800",
+                        "2027-01-09": "¥14,200",
+                        "2027-01-10": "¥12,600",
+                        "2027-01-11": "満席",
+                        "2027-01-12": "¥8,900",
+                        "2027-01-13": "¥8,900",
+                        "2027-01-14": "¥9,400",
+                        "2027-01-15": "¥11,000",
+                        "2027-01-16": "¥15,800",
+                        "2027-01-17": "¥13,000"
+                      },
+                      "tint": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "${state.stay.end == null ? 'チェックアウトの日を選んでください' : state.stay.start + ' 〜 ' + state.stay.end}",
+                      "fontSize": 13,
+                      "color": "@color/text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"calendar\", \"props\": { \"bind\": \"stay\", \"range\": true, \"labels\": { \"2027-01-09\": \"¥14,200\" }, \"disabledDates\": [\"2027-01-11\"] } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "range: true で始まりと終わりを選びます。値は { start, end } で、始まりだけ選んだ間は end が null です。間に選べない日（満席）があると、押した日が新しい始まりになります。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "1 日を選ぶ",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 12,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "calendar",
+                    "props": {
+                      "bind": "day",
+                      "today": "2026-12-05",
+                      "weekStart": "monday",
+                      "labels": {
+                        "2026-12-24": "🎄",
+                        "2026-12-25": "🎁",
+                        "2026-12-31": "大晦日"
+                      }
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "${state.day}",
+                      "fontSize": 13,
+                      "color": "@color/text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"calendar\", \"props\": { \"bind\": \"day\", \"weekStart\": \"monday\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "値は datePicker と同じ 2026-12-24 の形です。weekStart で月曜始まりにできます。locale を書かなければ英語の名前で出します。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "押せない",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 12,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "calendar",
+                    "props": {
+                      "bind": "fixed",
+                      "locale": "ja",
+                      "today": "2026-12-05",
+                      "disabled": true
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"calendar\", \"props\": { \"bind\": \"fixed\", \"disabled\": true } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "disabled のときは全体を薄く描き、日も矢印も押せません。今日の印は today で決められます（書かなければ端末の今日）。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

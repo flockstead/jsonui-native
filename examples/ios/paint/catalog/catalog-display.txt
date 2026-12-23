@@ -1,0 +1,122 @@
+body scroll @0,116 402x675 w=fill h=fill bg=#FAF7F2
+body.children.0 column @0,116 402x1241 pad=12,16,32,16 w=fill
+body.children.0.children.0 text @16,128 355x34 | font=14 color=#8A7E72 ink=#796C5F
+body.children.0.children.1 column @16,178 370x1147 w=fill bg=#FFFFFF r=12
+body.children.0.children.1.children.0 row @16,178 370x77 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.0.children.0 icon @32,205 22x22 | color=#6B4A2F
+body.children.0.children.1.children.0.children.1 column @68,190 272x53 w=fill
+body.children.0.children.1.children.0.children.1.children.0 text @68,190 78x19 | font=16 color=#3A3A3A ink=#1E1E1E
+body.children.0.children.1.children.0.children.1.children.1 text @68,211 268x31 | font=13 color=#8A7E72 maxLines=2 ink=#7D7063
+body.children.0.children.1.children.0.children.2 icon @354,208 16x16 | color=#8A7E72
+body.children.0.children.1.children.1 divider @16,254 370x1 pad=0,0,0,52 | color=#EDE6DC
+body.children.0.children.1.children.10 row @16,535 370x77 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.10.children.0 icon @32,562 22x22 | color=#6B4A2F
+body.children.0.children.1.children.10.children.1 column @68,547 272x53 w=fill
+body.children.0.children.1.children.10.children.1.children.0 text @68,547 111x19 | font=16 color=#3A3A3A ink=#2A2A2A
+body.children.0.children.1.children.10.children.1.children.1 text @68,568 166x31 | font=13 color=#8A7E72 maxLines=2 ink=#7B6D60
+body.children.0.children.1.children.10.children.2 icon @354,565 16x16 | color=#8A7E72
+body.children.0.children.1.children.11 divider @16,611 370x1 pad=0,0,0,52 | color=#EDE6DC
+body.children.0.children.1.children.12 row @16,612 370x77 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.12.children.0 icon @32,640 22x22 | color=#6B4A2F
+body.children.0.children.1.children.12.children.1 column @68,624 272x53 w=fill
+body.children.0.children.1.children.12.children.1.children.0 text @68,624 170x19 | font=16 color=#3A3A3A ink=#242424
+body.children.0.children.1.children.12.children.1.children.1 text @68,646 243x31 | font=13 color=#8A7E72 maxLines=2 ink=#7C6E60
+body.children.0.children.1.children.12.children.2 icon @354,643 16x16 | color=#8A7E72
+body.children.0.children.1.children.13 divider @16,689 370x1 pad=0,0,0,52 | color=#EDE6DC
+body.children.0.children.1.children.14 row @16,690 370x61 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.14.children.0 icon @32,709 22x22 | color=#6B4A2F
+body.children.0.children.1.children.14.children.1 column @68,702 272x37 w=fill
+body.children.0.children.1.children.14.children.1.children.0 text @68,702 130x19 | font=16 color=#3A3A3A ink=#242424
+body.children.0.children.1.children.14.children.1.children.1 text @68,723 97x16 | font=13 color=#8A7E72 maxLines=2 ink=#7E7164
+body.children.0.children.1.children.14.children.2 icon @354,712 16x16 | color=#8A7E72
+body.children.0.children.1.children.15 divider @16,751 370x1 pad=0,0,0,52 | color=#EDE6DC
+body.children.0.children.1.children.16 row @16,752 370x61 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.16.children.0 icon @32,771 22x22 | color=#6B4A2F
+body.children.0.children.1.children.16.children.1 column @68,764 272x37 w=fill
+body.children.0.children.1.children.16.children.1.children.0 text @68,764 145x19 | font=16 color=#3A3A3A
+body.children.0.children.1.children.16.children.1.children.1 text @68,785 201x16 | font=13 color=#8A7E72 maxLines=2
+body.children.0.children.1.children.16.children.2 icon @354,774 16x16 | color=#8A7E72
+body.children.0.children.1.children.17 divider @16,813 370x1 pad=0,0,0,52 | color=#EDE6DC
+body.children.0.children.1.children.18 row @16,814 370x61 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.18.children.0 icon @32,833 22x22 | color=#6B4A2F
+body.children.0.children.1.children.18.children.1 column @68,826 272x37 w=fill
+body.children.0.children.1.children.18.children.1.children.0 text @68,826 155x19 | font=16 color=#3A3A3A
+body.children.0.children.1.children.18.children.1.children.1 text @68,847 223x16 | font=13 color=#8A7E72 maxLines=2
+body.children.0.children.1.children.18.children.2 icon @354,836 16x16 | color=#8A7E72
+body.children.0.children.1.children.19 divider @16,875 370x1 pad=0,0,0,52 | color=#EDE6DC
+body.children.0.children.1.children.2 row @16,255 370x77 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.2.children.0 icon @32,283 22x22 | color=#6B4A2F
+body.children.0.children.1.children.2.children.1 column @68,267 272x53 w=fill
+body.children.0.children.1.children.2.children.1.children.0 text @68,267 169x19 | font=16 color=#3A3A3A ink=#222222
+body.children.0.children.1.children.2.children.1.children.1 text @68,289 269x31 | font=13 color=#8A7E72 maxLines=2 ink=#7E7164
+body.children.0.children.1.children.2.children.2 icon @354,286 16x16 | color=#8A7E72
+body.children.0.children.1.children.20 row @16,876 370x61 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.20.children.0 icon @32,895 22x22 | color=#6B4A2F
+body.children.0.children.1.children.20.children.1 column @68,888 272x37 w=fill
+body.children.0.children.1.children.20.children.1.children.0 text @68,888 71x19 | font=16 color=#3A3A3A
+body.children.0.children.1.children.20.children.1.children.1 text @68,909 268x16 | font=13 color=#8A7E72 maxLines=2
+body.children.0.children.1.children.20.children.2 icon @354,898 16x16 | color=#8A7E72
+body.children.0.children.1.children.21 divider @16,937 370x1 pad=0,0,0,52 | color=#EDE6DC
+body.children.0.children.1.children.22 row @16,938 370x61 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.22.children.0 icon @32,957 22x22 | color=#6B4A2F
+body.children.0.children.1.children.22.children.1 column @68,950 272x37 w=fill
+body.children.0.children.1.children.22.children.1.children.0 text @68,950 103x19 | font=16 color=#3A3A3A
+body.children.0.children.1.children.22.children.1.children.1 text @68,971 231x16 | font=13 color=#8A7E72 maxLines=2
+body.children.0.children.1.children.22.children.2 icon @354,960 16x16 | color=#8A7E72
+body.children.0.children.1.children.23 divider @16,999 370x1 pad=0,0,0,52 | color=#EDE6DC
+body.children.0.children.1.children.24 row @16,1000 370x77 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.24.children.0 icon @32,1027 22x22 | color=#6B4A2F
+body.children.0.children.1.children.24.children.1 column @68,1012 272x53 w=fill
+body.children.0.children.1.children.24.children.1.children.0 text @68,1012 163x19 | font=16 color=#3A3A3A
+body.children.0.children.1.children.24.children.1.children.1 text @68,1033 256x31 | font=13 color=#8A7E72 maxLines=2
+body.children.0.children.1.children.24.children.2 icon @354,1030 16x16 | color=#8A7E72
+body.children.0.children.1.children.25 divider @16,1077 370x1 pad=0,0,0,52 | color=#EDE6DC
+body.children.0.children.1.children.26 row @16,1078 370x61 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.26.children.0 icon @32,1097 22x22 | color=#6B4A2F
+body.children.0.children.1.children.26.children.1 column @68,1090 272x37 w=fill
+body.children.0.children.1.children.26.children.1.children.0 text @68,1090 156x19 | font=16 color=#3A3A3A
+body.children.0.children.1.children.26.children.1.children.1 text @68,1111 207x16 | font=13 color=#8A7E72 maxLines=2
+body.children.0.children.1.children.26.children.2 icon @354,1100 16x16 | color=#8A7E72
+body.children.0.children.1.children.27 divider @16,1139 370x1 pad=0,0,0,52 | color=#EDE6DC
+body.children.0.children.1.children.28 row @16,1140 370x61 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.28.children.0 icon @32,1159 22x22 | color=#6B4A2F
+body.children.0.children.1.children.28.children.1 column @68,1152 272x37 w=fill
+body.children.0.children.1.children.28.children.1.children.0 text @68,1152 144x19 | font=16 color=#3A3A3A
+body.children.0.children.1.children.28.children.1.children.1 text @68,1173 158x16 | font=13 color=#8A7E72 maxLines=2
+body.children.0.children.1.children.28.children.2 icon @354,1162 16x16 | color=#8A7E72
+body.children.0.children.1.children.29 divider @16,1201 370x1 pad=0,0,0,52 | color=#EDE6DC
+body.children.0.children.1.children.3 divider @16,332 370x1 pad=0,0,0,52 | color=#EDE6DC
+body.children.0.children.1.children.30 row @16,1202 370x61 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.30.children.0 icon @32,1221 22x22 | color=#6B4A2F
+body.children.0.children.1.children.30.children.1 column @68,1214 272x37 w=fill
+body.children.0.children.1.children.30.children.1.children.0 text @68,1214 121x19 | font=16 color=#3A3A3A
+body.children.0.children.1.children.30.children.1.children.1 text @68,1235 231x16 | font=13 color=#8A7E72 maxLines=2
+body.children.0.children.1.children.30.children.2 icon @354,1224 16x16 | color=#8A7E72
+body.children.0.children.1.children.31 divider @16,1263 370x1 pad=0,0,0,52 | color=#EDE6DC
+body.children.0.children.1.children.32 row @16,1264 370x61 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.32.children.0 icon @32,1283 22x22 | color=#6B4A2F
+body.children.0.children.1.children.32.children.1 column @68,1276 272x37 w=fill
+body.children.0.children.1.children.32.children.1.children.0 text @68,1276 144x19 | font=16 color=#3A3A3A
+body.children.0.children.1.children.32.children.1.children.1 text @68,1297 220x16 | font=13 color=#8A7E72 maxLines=2
+body.children.0.children.1.children.32.children.2 icon @354,1286 16x16 | color=#8A7E72
+body.children.0.children.1.children.4 row @16,333 370x61 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.4.children.0 icon @32,353 22x22 | color=#6B4A2F
+body.children.0.children.1.children.4.children.1 column @68,345 272x37 w=fill
+body.children.0.children.1.children.4.children.1.children.0 text @68,345 94x19 | font=16 color=#3A3A3A ink=#262626
+body.children.0.children.1.children.4.children.1.children.1 text @68,366 230x16 | font=13 color=#8A7E72 maxLines=2 ink=#7C6F61
+body.children.0.children.1.children.4.children.2 icon @354,356 16x16 | color=#8A7E72
+body.children.0.children.1.children.5 divider @16,394 370x1 pad=0,0,0,52 | color=#EDE6DC
+body.children.0.children.1.children.6 row @16,395 370x77 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.6.children.0 icon @32,422 22x22 | color=#6B4A2F
+body.children.0.children.1.children.6.children.1 column @68,407 272x53 w=fill
+body.children.0.children.1.children.6.children.1.children.0 text @68,407 90x19 | font=16 color=#3A3A3A ink=#252525
+body.children.0.children.1.children.6.children.1.children.1 text @68,428 268x31 | font=13 color=#8A7E72 maxLines=2 ink=#7D7062
+body.children.0.children.1.children.6.children.2 icon @354,425 16x16 | color=#8A7E72
+body.children.0.children.1.children.7 divider @16,472 370x1 pad=0,0,0,52 | color=#EDE6DC
+body.children.0.children.1.children.8 row @16,473 370x61 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.8.children.0 icon @32,492 22x22 | color=#6B4A2F
+body.children.0.children.1.children.8.children.1 column @68,485 272x37 w=fill
+body.children.0.children.1.children.8.children.1.children.0 text @68,485 82x19 | font=16 color=#3A3A3A ink=#232323
+body.children.0.children.1.children.8.children.1.children.1 text @68,506 253x16 | font=13 color=#8A7E72 maxLines=2 ink=#7C6F61
+body.children.0.children.1.children.8.children.2 icon @354,495 16x16 | color=#8A7E72
+body.children.0.children.1.children.9 divider @16,534 370x1 pad=0,0,0,52 | color=#EDE6DC

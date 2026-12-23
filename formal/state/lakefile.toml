@@ -1,0 +1,10 @@
+name = "jsonui-state-model"
+version = "0.1.0"
+defaultTargets = ["jsonui-state-model"]
+
+[[lean_lib]]
+name = "JsonUIStateModel"
+
+[[lean_exe]]
+name = "jsonui-state-model"
+root = "Main"

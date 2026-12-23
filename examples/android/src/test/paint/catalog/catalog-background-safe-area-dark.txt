@@ -1,0 +1,50 @@
+body stack @0,0 360x720 w=fill h=fill bg=#1C1814 tl=#26211C
+body.children.0 scroll @0,0 360x720 w=fill h=fill
+body.children.0.children.0 column @0,0 360x1292 pad=112,16,24,16 w=fill
+body.children.0.children.0.children.0 text @16,112 323x83 | font=14 color=#A89C8F
+body.children.0.children.0.children.1 text @16,207 273x39 pad=12,12,12,12 bg=#332C25 r=8 | font=13 family=monospace color=#EDE6DC fill=#332C25 tl=#1C1814
+body.children.0.children.0.children.2 text @16,258 320x62 | font=14 color=#A89C8F
+body.children.0.children.0.children.3 column @16,332 328x146 pad=16,16,66,16 w=fill bg=#F2C94C r=12 fill=#F2C94C tl=#1C1814
+body.children.0.children.0.children.3.children.0 text @32,348 69x27 | font=18 weight=700 color=#1A1A1A
+body.children.0.children.0.children.3.children.1 text @32,375 278x37 | font=13 color=#1A1A1A
+body.children.0.children.0.children.4 column @16,490 328x146 pad=16,16,66,16 w=fill bg=#6FCF97 r=12 fill=#6FCF97 tl=#1C1814
+body.children.0.children.0.children.4.children.0 text @32,506 69x27 | font=18 weight=700 color=#1A1A1A
+body.children.0.children.0.children.4.children.1 text @32,533 278x37 | font=13 color=#1A1A1A
+body.children.0.children.0.children.5 column @16,648 328x146 pad=16,16,66,16 w=fill bg=#56CCF2 r=12 fill=#1C1814 tl=#1C1814
+body.children.0.children.0.children.5.children.0 text @32,664 69x27 | font=18 weight=700 color=#1A1A1A
+body.children.0.children.0.children.5.children.1 text @32,691 278x37 | font=13 color=#1A1A1A
+body.children.0.children.0.children.6 column @16,806 328x146 pad=16,16,66,16 w=fill bg=#BB6BD9 r=12
+body.children.0.children.0.children.6.children.0 text @32,822 69x27 | font=18 weight=700 color=#1A1A1A
+body.children.0.children.0.children.6.children.1 text @32,849 278x37 | font=13 color=#1A1A1A
+body.children.0.children.0.children.7 column @16,964 328x146 pad=16,16,66,16 w=fill bg=#EB5757 r=12
+body.children.0.children.0.children.7.children.0 text @32,980 69x27 | font=18 weight=700 color=#1A1A1A
+body.children.0.children.0.children.7.children.1 text @32,1007 278x37 | font=13 color=#1A1A1A
+body.children.0.children.0.children.8 column @16,1122 328x146 pad=16,16,66,16 w=fill bg=#F2994A r=12
+body.children.0.children.0.children.8.children.0 text @32,1138 69x27 | font=18 weight=700 color=#1A1A1A
+body.children.0.children.0.children.8.children.1 text @32,1165 278x37 | font=13 color=#1A1A1A
+body.children.1 column @0,0 360x93 pad=8,16,12,16 w=fill bg=#26211C backgroundIgnoresSafeArea=top fill=#26211C tl=#26211C
+body.children.1.children.0 row @16,8 54x36 pad=6,0,6,0
+body.children.1.children.0.children.0 icon @16,17 18x18 | color=#D9B08C
+body.children.1.children.0.children.1 text @38,14 32x24 | font=16 color=#D9B08C
+body.children.1.children.1 text @16,48 264x33 | font=22 weight=700 color=#EDE6DC
+text "カード 4" @0,0 0x0 size=18 weight=700 color=#1A1A1A align=Left lines=1
+text "カード 5" @0,0 0x0 size=18 weight=700 color=#1A1A1A align=Left lines=1
+text "カード 6" @0,0 0x0 size=18 weight=700 color=#1A1A1A align=Left lines=1
+text "ヘッダーの塗りの下を通って、上へ流れていきます。" @0,0 0x0 size=13 color=#1A1A1A align=Left lines=2
+text "ヘッダーの塗りの下を通って、上へ流れていきます。" @0,0 0x0 size=13 color=#1A1A1A align=Left lines=2
+text "ヘッダーの塗りの下を通って、上へ流れていきます。" @0,0 0x0 size=13 color=#1A1A1A align=Left lines=2
+text "戻る" @38,14 32x24 size=16 color=#D9B08C align=Left lines=1
+text "塗りだけを状態バーの下へ" @16,48 264x33 size=22 weight=700 color=#EDE6DC align=Left lines=1
+text "固定のヘッダーの塗りだけを状態バーの下まで広げ、文字とボタンは安全領域の中に置き…" @16,112 328x83 size=14 color=#A89C8F align=Left lines=4
+text "\"backgroundIgnoresSafeArea\": \"top\"" @28,219 249x15 size=13 family=FontFamily.Monospace color=#EDE6DC align=Left lines=1
+text "ignoresSafeArea はノードごと（中身も）広げます。こちらは塗り（b…" @16,258 328x62 size=14 color=#A89C8F align=Left lines=3
+text "カード 1" @32,348 69x27 size=18 weight=700 color=#1A1A1A align=Left lines=1
+text "ヘッダーの塗りの下を通って、上へ流れていきます。" @32,375 296x37 size=13 color=#1A1A1A align=Left lines=2
+text "カード 2" @32,506 69x27 size=18 weight=700 color=#1A1A1A align=Left lines=1
+text "ヘッダーの塗りの下を通って、上へ流れていきます。" @32,533 296x37 size=13 color=#1A1A1A align=Left lines=2
+text "カード 3" @32,664 69x27 size=18 weight=700 color=#1A1A1A align=Left lines=1
+text "ヘッダーの塗りの下を通って、上へ流れていきます。" @32,691 296x29 size=13 color=#1A1A1A align=Left lines=2
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1

@@ -1,0 +1,1212 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "表示"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 16,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "画面に何かを出す部品です。どの部品にも、共通のスタイル（余白・背景・角丸など）を書けます。",
+              "fontSize": 14,
+              "color": "@color/textSecondary"
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "background": "@color/surface",
+              "cornerRadius": 12,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "list",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "文字（text）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "大きさ・太さ・色・行数・書体・部分ごとの装飾とリンク",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-text"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "comment",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "Markdown（markdown）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "見出し・箇条書き・強調・リンクを 1 つの文字列で",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-markdown"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "photo",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "画像（image）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "fit と fill、角丸、縦横比、読み上げの名前",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-image"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "play",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "動画（video）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "見えたら自動で再生・繰り返し・再生の操作・再生前の画像",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-video"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "map",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "地図（map）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "真ん中と縮尺・ピン・押したときの onPinTap",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-map"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "star",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "アイコン（icon）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "OS 標準の絵（SF Symbols・Material Symbols）",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-icon"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "sparkles",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "見た目（共通のスタイル）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "背景・グラデーション・角丸・枠・影・すりガラス・透明度",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-style"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "menu",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "区切り線（divider）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "太さ・色・字下げ",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-divider"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "qrCode",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "QR コード（qrCode）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "文字・URL を符号に・誤り訂正・色",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-qr-code"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "creditCard",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "バーコード（barcode）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "英数字を Code 128 の線に・色・大きさ",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-barcode"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "grid",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "表（table）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "行と列・揃え・縞と線・データから・横に長い表",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-table"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chart",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "グラフ（chart）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "棒・折れ線・面・円・ドーナツ・積み上げ",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-chart"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chart",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "グラフの見せ方（chart）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "棒と線を重ねる・グラデーション・なめらかな線・押すと値を出す・動き",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-chart-style"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "clock",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "スケルトン（skeleton）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "読み込み中に出す、形だけの仮の表示",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-skeleton"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "bell",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "流れる帯（marquee）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "中の部品を横に流し続ける帯",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-marquee"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "sparkles",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "紙吹雪（confetti）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "重ねた物の上に紙吹雪を一度だけ舞わせる",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-confetti"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "refresh",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "進み具合（progress）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "バーと円。割合と、終わりの見えない形",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-progress"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

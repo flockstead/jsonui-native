@@ -1,0 +1,890 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "文字"
+  },
+  "state": {
+    "name": "*星*のひと"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "文字の色のグラデーション（color の linear）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "期間限定 ✨ セール",
+                      "fontSize": 28,
+                      "fontWeight": "bold",
+                      "color": {
+                        "linear": {
+                          "colors": [
+                            "#F5B700",
+                            "#FF6A3D"
+                          ],
+                          "from": "start",
+                          "to": "end"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "ふた行に折り返す長めの見出しも、かたまり全体に 1 つのグラデーションがかかります",
+                      "fontSize": 17,
+                      "fontWeight": "semibold",
+                      "textAlign": "center",
+                      "width": "fill",
+                      "color": {
+                        "linear": {
+                          "colors": [
+                            "#2F80ED",
+                            "#9B51E0",
+                            "#EB5757"
+                          ],
+                          "stops": [
+                            0,
+                            0.5,
+                            1
+                          ],
+                          "from": "topStart",
+                          "to": "bottomEnd"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "color": {
+                        "linear": {
+                          "colors": [
+                            "#F5B700",
+                            "#FF6A3D"
+                          ],
+                          "from": "start",
+                          "to": "end"
+                        }
+                      },
+                      "fontSize": 17,
+                      "spans": [
+                        {
+                          "text": "がんばる"
+                        },
+                        {
+                          "text": "あなたに",
+                          "fontWeight": "bold"
+                        },
+                        {
+                          "text": " ❤️ ",
+                          "color": "#E0245E"
+                        },
+                        {
+                          "text": "ごほうび"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 12,
+                      "alignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "icon",
+                        "props": {
+                          "name": "star.fill",
+                          "size": 32,
+                          "color": {
+                            "linear": {
+                              "colors": [
+                                "#F5B700",
+                                "#FF6A3D"
+                              ],
+                              "from": "start",
+                              "to": "end"
+                            }
+                          },
+                          "alt": "お気に入り"
+                        }
+                      },
+                      {
+                        "type": "icon",
+                        "props": {
+                          "name": "heart.fill",
+                          "size": 32,
+                          "color": {
+                            "linear": {
+                              "colors": [
+                                "#2F80ED",
+                                "#9B51E0",
+                                "#EB5757"
+                              ],
+                              "stops": [
+                                0,
+                                0.5,
+                                1
+                              ],
+                              "from": "topStart",
+                              "to": "bottomEnd"
+                            }
+                          },
+                          "alt": "いいね"
+                        }
+                      },
+                      {
+                        "type": "button",
+                        "props": {
+                          "title": "今すぐ見る",
+                          "color": {
+                            "linear": {
+                              "colors": [
+                                "#F5B700",
+                                "#FF6A3D"
+                              ],
+                              "from": "start",
+                              "to": "end"
+                            }
+                          },
+                          "fontWeight": "bold",
+                          "background": "@color/surfaceVariant",
+                          "padding": {
+                            "horizontal": 16,
+                            "vertical": 10
+                          },
+                          "cornerRadius": 20
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"text\", \"props\": { \"text\": \"期間限定\", \"color\": { \"linear\": { \"colors\": [\"#F5B700\", \"#FF6A3D\"], \"from\": \"start\", \"to\": \"end\" } } } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "color に background と同じ linear を書くと、描いた文字のかたまり全体に 1 つのグラデーションがかかります（行ごとではありません）。spans で色を書いた部分とリンクは 1 色、アイコンは枠全体に、入力欄などはグラデーションの最初の色で塗ります。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "大きさと太さ",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "大見出し",
+                      "fontSize": 28,
+                      "fontWeight": "bold",
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "中見出し",
+                      "fontSize": 20,
+                      "fontWeight": "semibold",
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "本文の文字です。日本語・English・😀 を混ぜても同じように並びます。",
+                      "fontSize": 16,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "注記の小さな文字",
+                      "fontSize": 12,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"text\", \"props\": { \"text\": \"大見出し\", \"fontSize\": 28, \"fontWeight\": \"bold\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "固定の高さに入りきらない文字",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "固定の高さより長い文字です。日本語・English・😀 を混ぜた 3 行ぶんの文を、高さ 44 の枠に入れています。収まらない行はどう見えるかを両 OS で比べます。",
+                      "fontSize": 16,
+                      "color": "@color/text",
+                      "height": 44,
+                      "width": "fill",
+                      "background": "@color/surfaceVariant"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "固定の高さより長い文字です。日本語・English・😀 を混ぜた 3 行ぶんの文を、高さ 44 の枠に入れています。収まらない行はどう見えるかを両 OS で比べます。",
+                      "fontSize": 16,
+                      "color": "@color/text",
+                      "height": 44,
+                      "width": "fill",
+                      "maxLines": 2,
+                      "background": "@color/surfaceVariant"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"text\", \"props\": { \"text\": \"…\", \"height\": 44, \"maxLines\": 2 } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "高さを決めた文字は、入りきらない行を見せません。行の数で決めたいときは maxLines を書きます。",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "書体と飾り",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "明朝・セリフ体（serif）",
+                      "fontFamily": "serif",
+                      "fontSize": 16,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "等幅（monospace） 0123456789",
+                      "fontFamily": "monospace",
+                      "fontSize": 16,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "丸ゴシック（rounded）",
+                      "fontFamily": "rounded",
+                      "fontSize": 16,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "斜体（italic）",
+                      "italic": true,
+                      "fontSize": 16,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 16,
+                      "wrap": true,
+                      "lineSpacing": 8
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "下線",
+                          "textDecoration": "underline",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "取り消し線",
+                          "textDecoration": "strikethrough",
+                          "fontSize": 16,
+                          "color": "@color/textSecondary"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "字間を広く",
+                          "letterSpacing": 4,
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"fontFamily\": \"serif\" | \"monospace\" | \"rounded\", \"italic\": true, \"textDecoration\": \"underline\"",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "行数と揃え",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "長い文を 2 行で切ります。ここから先は省略記号になるので、一覧の説明文のように長さの決まらない文字に使います。さらに続く文章。",
+                      "maxLines": 2,
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "中央揃え",
+                      "textAlign": "center",
+                      "width": "fill",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "末尾揃え",
+                      "textAlign": "end",
+                      "width": "fill",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "行の高さを広げた文です。行と行の間だけが広がり、1 行目の上には足しません。読み物の本文に向きます。",
+                      "lineHeight": 28,
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"maxLines\": 2, \"textAlign\": \"center\", \"lineHeight\": 28",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "1 行に縮めて収める（minimumScaleFactor）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "50%OFF 期間限定セール",
+                      "fontSize": 40,
+                      "fontWeight": "bold",
+                      "color": "@color/text",
+                      "maxLines": 1,
+                      "minimumScaleFactor": 0.5
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "50%OFF 期間限定セール",
+                      "fontSize": 40,
+                      "fontWeight": "bold",
+                      "color": "@color/textSecondary",
+                      "maxLines": 1
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "maxLines": 1,
+                      "minimumScaleFactor": 0.5,
+                      "fontSize": 20,
+                      "color": "@color/text",
+                      "spans": [
+                        {
+                          "text": "¥12,800",
+                          "fontSize": 40,
+                          "fontWeight": "bold"
+                        },
+                        {
+                          "text": " 税込・送料無料でお届けします"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "短い 😀",
+                      "fontSize": 40,
+                      "fontWeight": "bold",
+                      "color": "@color/text",
+                      "maxLines": 1,
+                      "minimumScaleFactor": 0.5
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"maxLines\": 1, \"minimumScaleFactor\": 0.5",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "text": "入りきらない文字を、字の大きさを半分まで小さくして 1 行に収めます（1 つ目）。書かなければ末尾を省略します（2 つ目）。spans は部分の大きさの比を保って一緒に縮めます（3 つ目）。入る文字は縮めません（4 つ目）。"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "部分ごとの装飾とリンク（spans）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "fontSize": 15,
+                      "color": "@color/text",
+                      "spans": [
+                        {
+                          "text": "続けるには"
+                        },
+                        {
+                          "text": "利用規約",
+                          "color": "@color/brand",
+                          "link": "terms",
+                          "textDecoration": "underline"
+                        },
+                        {
+                          "text": "と"
+                        },
+                        {
+                          "text": "プライバシーの方針",
+                          "color": "@color/brand",
+                          "link": "privacy",
+                          "textDecoration": "underline"
+                        },
+                        {
+                          "text": "に同意してください。"
+                        },
+                        {
+                          "text": "必須",
+                          "fontWeight": "bold",
+                          "color": "@color/danger"
+                        }
+                      ]
+                    },
+                    "onLink": {
+                      "type": "toast",
+                      "message": "${link} を押しました"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"spans\": [{ \"text\": \"利用規約\", \"link\": \"terms\" }, …], \"onLink\": { \"type\": \"toast\", \"message\": \"$${link}\" }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "リンクを押すと onLink が、押した部分の link の値（$${link}）で動きます。URL を開くなら openURL を書きます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "文の中の記法（format: markdown）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "format": "markdown",
+                      "fontSize": 15,
+                      "color": "@color/text",
+                      "linkColor": "@color/brand",
+                      "text": "**太字**・*斜体*・~~取り消し~~・`コード` を 1 つの文の中で使えます。[使い方を見る](help)"
+                    },
+                    "onLink": {
+                      "type": "toast",
+                      "message": "${link} を押しました"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "format": "markdown",
+                      "fontSize": 15,
+                      "color": "@color/text",
+                      "text": "ようこそ、**${state.name}** さん 🎉"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "format": "markdown",
+                      "fontSize": 15,
+                      "color": "@color/text",
+                      "maxLines": 1,
+                      "text": "1 行に収まらない長い文も、**format の無い text と同じく** maxLines で切り詰めます。日本語・English・😀"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill",
+                  "text": "\"format\": \"markdown\", \"text\": \"**太字** と [使い方](help)。**$${state.name}** さん\""
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "書いた文の中の記法だけを読みます。$${} で埋め込んだ値（ここでは名前の「*星*」）の記号は、そのまま文字で出ます。見出しや箇条書きを使うなら markdown の部品にします。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

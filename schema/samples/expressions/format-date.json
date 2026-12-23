@@ -1,0 +1,412 @@
+{
+  "description": "日付と時刻の整形（formatDate(値, 書式, 言語, 時差)。仕様 5.4 節）。値は YYYY-MM-DD か YYYY-MM-DDTHH:mm[:ss[.小数]][Z|±HH:MM]。時差は Z・UTC・±HH:MM で、値に時差があるときだけ直す（無ければ書いたまま）。書式は datePicker の y・M・d・E に H・h・m・s・a を足したもの。言語は ja・en（ほかは en）。読めない値は null。生成は schema/tools/gen_format_date.py",
+  "scope": {
+    "state": {
+      "createdAt": "2026-11-23T10:00:00Z",
+      "birthday": "2026-02-01",
+      "count": 3
+    },
+    "env": {
+      "locale": "ja-JP",
+      "timeZone": "+09:00"
+    }
+  },
+  "cases": [
+    {
+      "template": "${formatDate('2026-11-23', 'yyyy/MM/dd')}",
+      "expect": "2026/11/23"
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'M月d日(E)', 'ja')}",
+      "expect": "11月23日(月)"
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'M月d日(EEEE)', 'ja')}",
+      "expect": "11月23日(月曜日)"
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'EEEE, MMMM d, y', 'en-US')}",
+      "expect": "Monday, November 23, 2026"
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'EEE MMM d yy', 'en')}",
+      "expect": "Mon Nov 23 26"
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'MMMM', 'ja')}",
+      "expect": "11月"
+    },
+    {
+      "template": "${formatDate('0001-01-01', 'y/yyyy/E', 'en')}",
+      "expect": "1/0001/Mon"
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'HH:mm:ss')}",
+      "expect": "00:00:00"
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'yyyy-MM-dd', 'ja', '+09:00')}",
+      "expect": "2026-11-23"
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00:00Z', 'HH:mm')}",
+      "expect": "10:00"
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00:00Z', 'yyyy/MM/dd HH:mm', 'ja', '+09:00')}",
+      "expect": "2026/11/23 19:00"
+    },
+    {
+      "template": "${formatDate('2026-11-23T19:00+09:00', 'HH:mm', 'en', 'Z')}",
+      "expect": "10:00"
+    },
+    {
+      "template": "${formatDate('2026-11-23T19:00+09:00', 'HH:mm', 'en')}",
+      "expect": "19:00"
+    },
+    {
+      "template": "${formatDate('2026-11-23T19:00+09:00', 'HH:mm', 'en', 'UTC')}",
+      "expect": "10:00"
+    },
+    {
+      "template": "${formatDate('2026-12-31T20:00:00Z', 'yyyy-MM-dd HH:mm (E)', 'ja', '+09:00')}",
+      "expect": "2027-01-01 05:00 (金)"
+    },
+    {
+      "template": "${formatDate('2026-03-01T01:00:00+09:00', 'yyyy-MM-dd HH:mm', 'ja', 'UTC')}",
+      "expect": "2026-02-28 16:00"
+    },
+    {
+      "template": "${formatDate('2024-02-29T23:30:00Z', 'M/d H:mm', 'en', '+01:00')}",
+      "expect": "3/1 0:30"
+    },
+    {
+      "template": "${formatDate('2023-02-28T23:30:00Z', 'M/d H:mm', 'en', '+01:00')}",
+      "expect": "3/1 0:30"
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00:00Z', 'H:mm', 'en', '-05:30')}",
+      "expect": "4:30"
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00:00-03:45', 'H:mm', 'en', '+05:45')}",
+      "expect": "19:30"
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00:07.123Z', 'HH:mm:ss')}",
+      "expect": "10:00:07"
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00:07.5Z', 'HH:mm:ss')}",
+      "expect": "10:00:07"
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00:07.123456789Z', 'H:m:s')}",
+      "expect": "10:0:7"
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00', 'HH:mm', 'ja', '+09:00')}",
+      "expect": "10:00"
+    },
+    {
+      "template": "${formatDate('2026-11-23T00:05', 'h:mm a', 'en')}",
+      "expect": "12:05 AM"
+    },
+    {
+      "template": "${formatDate('2026-11-23T12:00', 'h:mm a', 'en')}",
+      "expect": "12:00 PM"
+    },
+    {
+      "template": "${formatDate('2026-11-23T13:07', 'hh:mm a', 'ja')}",
+      "expect": "01:07 午後"
+    },
+    {
+      "template": "${formatDate('2026-11-23T09:05', 'ah:mm', 'ja')}",
+      "expect": "午前9:05"
+    },
+    {
+      "template": "${formatDate('2026-11-23T23:59:59', 'a h:mm:ss', 'ja')}",
+      "expect": "午後 11:59:59"
+    },
+    {
+      "template": "${formatDate('2026-11-23T09:05', 'yyyy\\'年\\'M\\'月\\'d\\'日\\' H\\'時\\'m\\'分\\'', 'ja')}",
+      "expect": "2026年11月23日 9時5分"
+    },
+    {
+      "template": "${formatDate('2026-11-23T09:05', '\\'at\\' h a', 'en')}",
+      "expect": "at 9 AM"
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'M/d ❤️ E', 'en')}",
+      "expect": "11/23 ❤️ Mon"
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'd日が', 'ja')}",
+      "expect": "23日が"
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'd日が', 'ja')}",
+      "expect": "23日が"
+    },
+    {
+      "template": "${formatDate('2026-11-23', '\\'\\'yy\\'\\'', 'en')}",
+      "expect": "'26'"
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'EEE', 'fr')}",
+      "expect": "Mon"
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'EEE', 'JA_jp')}",
+      "expect": "月"
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'EEE', '')}",
+      "expect": "Mon"
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'EEE', null)}",
+      "expect": "Mon"
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'EEE', null, null)}",
+      "expect": "Mon"
+    },
+    {
+      "template": "${formatDate('0001-01-01T00:30:00Z', 'yyyy-MM-dd', 'en', '-01:00')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('0001-01-01T00:30:00Z', 'yyyy-MM-dd HH:mm', 'en', '+00:00')}",
+      "expect": "0001-01-01 00:30"
+    },
+    {
+      "template": "${formatDate('9999-12-31T23:29:00Z', 'y HH:mm', 'en', '+00:30')}",
+      "expect": "9999 23:59"
+    },
+    {
+      "template": "${formatDate('9999-12-31T23:30:00Z', 'y HH:mm', 'en', '+00:30')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('9999-12-31T23:30:00Z', 'y HH:mm', 'en', '+23:59')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('0001-01-01T00:00:00+23:59', 'yyyy-MM-dd HH:mm', 'en', 'Z')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('0001-01-01T00:00+00:01', 'yyyy-MM-dd HH:mm', 'en', '+00:01')}",
+      "expect": "0001-01-01 00:00"
+    },
+    {
+      "template": "${formatDate('9999-12-31T23:59:59-00:01', 'MMM', 'ja', '-00:01')}",
+      "expect": "12月"
+    },
+    {
+      "template": "${formatDate(state.createdAt, 'M/d(E) H:mm', env.locale, env.timeZone)}",
+      "expect": "11/23(月) 19:00"
+    },
+    {
+      "template": "誕生日は${formatDate(state.birthday, 'M月d日', env.locale)}",
+      "expect": "誕生日は2月1日"
+    },
+    {
+      "template": "${formatDate('2026-11-23T24:00Z', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:60', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-2😀', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23\\n', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00Z\\n', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23 10:00', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-02-30', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00:60Z', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00:00.Z', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00:00.1234567890Z', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00:00z', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00:00UTC', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00+0900', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00+24:00', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('２０２６-11-23', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T10', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:0', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('26-11-23', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('0000-01-01', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00:00Z ', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate(' 2026-11-23', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00:00+09:00❤️', 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23', '')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'yyyy Q')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'HHH')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'aa')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'yyyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'hhh')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'mmm')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'sss')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23', '\\'abc')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'yyyy', 'en', 'Asia/Tokyo')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00', 'yyyy', 'en', '+9:00')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00Z', 'HH:mm', 'en', '+24:00')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00Z', 'HH:mm', 'en', '+09')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00Z', 'HH:mm', 'en', '+0900')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00Z', 'HH:mm', 'en', 'Asia/Tokyo')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00Z', 'HH:mm', 'en', 'utc')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00Z', 'HH:mm', 'en', 'z')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00Z', 'HH:mm', 'en', '+09:60')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23T10:00Z', 'HH:mm', 'en', '＋09:00')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate(20261123, 'yyyy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'yyyy', 'en', 'Z', 1)}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23', 5)}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'yyyy', 5)}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate('2026-11-23', 'yyyy', 'en', 9)}",
+      "expect": null
+    },
+    {
+      "template": "${formatDate(state.missing, 'yyyy') ?? '未定'}",
+      "expect": "未定"
+    }
+  ]
+}

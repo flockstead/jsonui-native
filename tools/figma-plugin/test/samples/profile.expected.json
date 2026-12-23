@@ -1,0 +1,32 @@
+{
+  "document": {
+    "version": 1,
+    "body": {
+      "type": "column",
+      "props": { "padding": "@space/lg", "spacing": 16, "alignment": "center", "width": "fill", "height": "fill", "background": "@color/background" },
+      "children": [
+        { "type": "image", "props": { "url": "https://example.com/avatar.png", "contentMode": "fill", "width": 96, "height": 96, "cornerRadius": 48 } },
+        { "type": "text", "props": { "text": "山田 太郎", "typography": "@typography/Title", "color": "@color/Text/Primary" } },
+        {
+          "type": "column",
+          "props": { "alignment": "center", "width": "fill" },
+          "children": [
+            { "type": "text", "props": { "text": "ID: $${user.id} ❤️", "fontSize": 14, "color": "#666666", "textAlign": "center", "maxLines": 1 } }
+          ]
+        },
+        { "type": "button", "props": { "title": "フォローする", "width": "fill" } },
+        { "type": "divider", "props": { "color": "#E0E0E0", "width": "fill" } },
+        {
+          "type": "row",
+          "props": { "width": "fill" },
+          "children": [
+            { "type": "text", "props": { "text": "投稿 12", "fontSize": 14 } },
+            { "type": "spacer" },
+            { "type": "text", "props": { "text": "フォロワー 3.4万", "fontSize": 14 } }
+          ]
+        }
+      ]
+    }
+  },
+  "warnings": []
+}

@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+<head>
+<style>
+  body { margin: 0; font-family: sans-serif; width: 390px; }
+  /* 切り取る枠の中に、見出しと、帯を包む窓が並ぶ（帯の包みが枠のただ 1 つの子でない）。 */
+  .section { overflow: hidden; padding: 0 24px; }
+  .section h2 { font-size: 20px; margin: 0 0 12px; }
+  .viewport { position: relative; margin: 0 -24px; }
+  .track { display: flex; position: relative; transform: translateX(-515px); }
+  .slide { flex: 0 0 271px; width: 271px; height: 200px; margin-right: 16px; position: relative; background-color: rgb(240, 240, 240); }
+  .slide h3 { margin: 0; padding: 16px; font-size: 16px; }
+  /* 今の札だけ大きく見せる（隣の札は元の大きさ）。 */
+  .slide.current { transform: scale(1.15); }
+  .bar { height: 2px; width: 240px; background-color: rgb(0, 0, 0); margin-top: 12px; }
+</style>
+</head>
+<body>
+  <section class="section">
+    <h2>What is in the box today</h2>
+    <div class="viewport">
+      <div class="track">
+        <div class="slide"><h3>Wooden lid</h3></div>
+        <div class="slide"><h3>Folding handle</h3></div>
+        <div class="slide current"><h3>Cotton cover</h3></div>
+        <div class="slide"><h3>Steel hooks</h3></div>
+        <div class="slide"><h3>Paper guide</h3></div>
+      </div>
+    </div>
+    <div class="bar"></div>
+  </section>
+</body>
+</html>

@@ -1,0 +1,19 @@
+[
+  {
+    "pattern": "/home",
+    "route": "home",
+    "presentation": "root"
+  },
+  {
+    "pattern": "/published",
+    "route": "Web エディタで公開した画面"
+  },
+  {
+    "pattern": "/catalog-icon",
+    "route": "catalog-icon"
+  },
+  {
+    "pattern": "/catalog",
+    "route": "app:catalog"
+  }
+]

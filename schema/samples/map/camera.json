@@ -1,0 +1,401 @@
+{
+  "description": "地図の縮尺（Web メルカトル。zoom の段で世界の一辺は 256 × 2^zoom）と、ピンを大きさ size（[幅, 高さ]）の枠のどこに置くか（仕様 13 節「地図」。JsonUIMapCamera）。point は左上を 0 にした [x, y]、contains は枠の中（両端を含む）か。span は枠に見える経度・緯度の幅（度）。浮動小数の計算なので 1e-6 の差まで同じとみなす",
+  "cases": [
+    {
+      "name": "the center is the middle of the frame",
+      "fn": "point",
+      "coordinate": [
+        35.6812,
+        139.7671
+      ],
+      "center": [
+        35.6812,
+        139.7671
+      ],
+      "zoom": 15,
+      "size": [
+        390,
+        240
+      ],
+      "expect": {
+        "point": [
+          195.0,
+          120.0
+        ],
+        "contains": true
+      }
+    },
+    {
+      "name": "east is to the right",
+      "fn": "point",
+      "coordinate": [
+        35.6812,
+        139.7771
+      ],
+      "center": [
+        35.6812,
+        139.7671
+      ],
+      "zoom": 15,
+      "size": [
+        390,
+        240
+      ],
+      "expect": {
+        "point": [
+          428.0168888885528,
+          120.0
+        ],
+        "contains": false
+      }
+    },
+    {
+      "name": "north is up",
+      "fn": "point",
+      "coordinate": [
+        35.6912,
+        139.7671
+      ],
+      "center": [
+        35.6812,
+        139.7671
+      ],
+      "zoom": 15,
+      "size": [
+        390,
+        240
+      ],
+      "expect": {
+        "point": [
+          195.0,
+          -166.8874527895823
+        ],
+        "contains": false
+      }
+    },
+    {
+      "name": "a pin outside the frame is not contained",
+      "fn": "point",
+      "coordinate": [
+        35.7,
+        139.9
+      ],
+      "center": [
+        35.6812,
+        139.7671
+      ],
+      "zoom": 15,
+      "size": [
+        390,
+        240
+      ],
+      "expect": {
+        "point": [
+          3291.7944533322006,
+          -419.37816543644294
+        ],
+        "contains": false
+      }
+    },
+    {
+      "name": "zoom 0: the whole world is 256 wide",
+      "fn": "point",
+      "coordinate": [
+        0,
+        180
+      ],
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 0,
+      "size": [
+        256,
+        256
+      ],
+      "expect": {
+        "point": [
+          256.0,
+          128.0
+        ],
+        "contains": true
+      }
+    },
+    {
+      "name": "a pin across 180 degrees is placed on the near side",
+      "fn": "point",
+      "coordinate": [
+        0,
+        -179.9
+      ],
+      "center": [
+        0,
+        179.9
+      ],
+      "zoom": 10,
+      "size": [
+        300,
+        300
+      ],
+      "expect": {
+        "point": [
+          295.6355555555492,
+          150.0
+        ],
+        "contains": true
+      }
+    },
+    {
+      "name": "a pin across -180 degrees is placed on the near side",
+      "fn": "point",
+      "coordinate": [
+        0,
+        179.9
+      ],
+      "center": [
+        0,
+        -179.9
+      ],
+      "zoom": 10,
+      "size": [
+        300,
+        300
+      ],
+      "expect": {
+        "point": [
+          4.364444444450783,
+          150.0
+        ],
+        "contains": true
+      }
+    },
+    {
+      "name": "latitudes past the Mercator limit are clamped",
+      "fn": "point",
+      "coordinate": [
+        89.9,
+        0
+      ],
+      "center": [
+        85.05112878,
+        0
+      ],
+      "zoom": 3,
+      "size": [
+        200,
+        200
+      ],
+      "expect": {
+        "point": [
+          100.0,
+          100.0
+        ],
+        "contains": true
+      }
+    },
+    {
+      "name": "the south limit is clamped too",
+      "fn": "point",
+      "coordinate": [
+        -90,
+        0
+      ],
+      "center": [
+        -85.05112878,
+        0
+      ],
+      "zoom": 3,
+      "size": [
+        200,
+        200
+      ],
+      "expect": {
+        "point": [
+          100.0,
+          100.0
+        ],
+        "contains": true
+      }
+    },
+    {
+      "name": "on the edge of the frame is contained",
+      "fn": "point",
+      "coordinate": [
+        0,
+        0
+      ],
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 4,
+      "size": [
+        0,
+        0
+      ],
+      "expect": {
+        "point": [
+          0.0,
+          0.0
+        ],
+        "contains": true
+      }
+    },
+    {
+      "name": "exactly half the world east is not wrapped",
+      "fn": "point",
+      "coordinate": [
+        0,
+        180
+      ],
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 0,
+      "size": [
+        256,
+        256
+      ],
+      "expect": {
+        "point": [
+          256.0,
+          128.0
+        ],
+        "contains": true
+      }
+    },
+    {
+      "name": "exactly half the world west is not wrapped",
+      "fn": "point",
+      "coordinate": [
+        0,
+        -180
+      ],
+      "center": [
+        0,
+        0
+      ],
+      "zoom": 0,
+      "size": [
+        256,
+        256
+      ],
+      "expect": {
+        "point": [
+          0.0,
+          128.0
+        ],
+        "contains": true
+      }
+    },
+    {
+      "name": "fractional zoom",
+      "fn": "point",
+      "coordinate": [
+        51.5007,
+        -0.1246
+      ],
+      "center": [
+        51.5014,
+        -0.1419
+      ],
+      "zoom": 13.5,
+      "size": [
+        360,
+        200
+      ],
+      "expect": {
+        "point": [
+          322.5241662587505,
+          109.26404988137074
+        ],
+        "contains": true
+      }
+    },
+    {
+      "name": "spans at zoom 14 near Tokyo",
+      "fn": "span",
+      "latitude": 35.6812,
+      "zoom": 14,
+      "size": [
+        390,
+        240
+      ],
+      "expect": {
+        "longitude": 0.033473968505859375,
+        "latitude": 0.01673234845693372
+      }
+    },
+    {
+      "name": "spans at the equator",
+      "fn": "span",
+      "latitude": 0,
+      "zoom": 2,
+      "size": [
+        512,
+        512
+      ],
+      "expect": {
+        "longitude": 180.0,
+        "latitude": 133.02652088622372
+      }
+    },
+    {
+      "name": "the longitude span stops at 360",
+      "fn": "span",
+      "latitude": 0,
+      "zoom": 0,
+      "size": [
+        1024,
+        100
+      ],
+      "expect": {
+        "longitude": 360,
+        "latitude": 114.65304245043416
+      }
+    },
+    {
+      "name": "an empty frame has no span",
+      "fn": "span",
+      "latitude": 10,
+      "zoom": 10,
+      "size": [
+        0,
+        0
+      ],
+      "expect": {
+        "longitude": 0.0,
+        "latitude": 0.0
+      }
+    },
+    {
+      "name": "a negative size is treated as 0",
+      "fn": "span",
+      "latitude": 10,
+      "zoom": 10,
+      "size": [
+        -5,
+        -5
+      ],
+      "expect": {
+        "longitude": 0.0,
+        "latitude": 0.0
+      }
+    },
+    {
+      "name": "the latitude span stops at the Mercator limit",
+      "fn": "span",
+      "latitude": 80,
+      "zoom": 1,
+      "size": [
+        100,
+        2000
+      ],
+      "expect": {
+        "longitude": 70.3125,
+        "latitude": 170.1022575596132
+      }
+    }
+  ]
+}

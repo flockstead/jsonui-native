@@ -1,0 +1,748 @@
+{
+  "description": "ノードに書いた data の見える範囲。screen は画面の data（data.<名前> に入る値）、layers は外側から順のノードの data（owner はノードを区別する文字列、names は宣言した名前、values は Store の nodeData.<owner>.<名前> に入っている値。無い名前はまだ読んでいない）。expressions は、一番内側のノードの子孫で式を評価した結果。lookups は名前から引いたデータソースの持ち主（画面なら null）と、値が置かれる Store のパス（hidden は、内側の正規等価な名前に隠されて見えない名前）。dataKeys は式から見える data のキー（綴りまで比べる。順は問わない）。owners は、ノードの場所と、囲む list・grid の項目のキー（外側から順）から作る owner",
+  "cases": [
+    {
+      "name": "no layers: data is the screen's",
+      "screen": {
+        "user": {
+          "status": "success",
+          "value": "たろう",
+          "error": null
+        }
+      },
+      "layers": [],
+      "expressions": [
+        {
+          "expr": "${data.user.value}",
+          "expected": "たろう"
+        }
+      ],
+      "lookups": [
+        {
+          "name": "user",
+          "owner": null,
+          "path": [
+            "data",
+            "user"
+          ]
+        }
+      ],
+      "dataKeys": [
+        "user"
+      ]
+    },
+    {
+      "name": "a node's data is visible inside; outer names stay visible",
+      "screen": {
+        "user": {
+          "status": "success",
+          "value": "たろう",
+          "error": null
+        }
+      },
+      "layers": [
+        {
+          "owner": "root.children.0",
+          "names": [
+            "cart"
+          ],
+          "values": {
+            "cart": {
+              "status": "success",
+              "value": {
+                "count": 3
+              },
+              "error": null
+            }
+          }
+        }
+      ],
+      "expressions": [
+        {
+          "expr": "${data.cart.value.count}",
+          "expected": 3
+        },
+        {
+          "expr": "${data.user.value}",
+          "expected": "たろう"
+        }
+      ],
+      "lookups": [
+        {
+          "name": "cart",
+          "owner": "root.children.0",
+          "path": [
+            "nodeData",
+            "root.children.0",
+            "cart"
+          ]
+        },
+        {
+          "name": "user",
+          "owner": null,
+          "path": [
+            "data",
+            "user"
+          ]
+        }
+      ],
+      "dataKeys": [
+        "cart",
+        "user"
+      ]
+    },
+    {
+      "name": "the inner name wins over the outer one",
+      "screen": {
+        "items": {
+          "status": "success",
+          "value": [
+            "画面"
+          ],
+          "error": null
+        }
+      },
+      "layers": [
+        {
+          "owner": "a",
+          "names": [
+            "items"
+          ],
+          "values": {
+            "items": {
+              "status": "success",
+              "value": [
+                "ブロック🧱"
+              ],
+              "error": null
+            }
+          }
+        }
+      ],
+      "expressions": [
+        {
+          "expr": "${data.items.value[0]}",
+          "expected": "ブロック🧱"
+        }
+      ],
+      "lookups": [
+        {
+          "name": "items",
+          "owner": "a",
+          "path": [
+            "nodeData",
+            "a",
+            "items"
+          ]
+        }
+      ],
+      "dataKeys": [
+        "items"
+      ]
+    },
+    {
+      "name": "a declared inner name hides the outer one even before it is loaded",
+      "screen": {
+        "items": {
+          "status": "success",
+          "value": [
+            "画面"
+          ],
+          "error": null
+        }
+      },
+      "layers": [
+        {
+          "owner": "a",
+          "names": [
+            "items"
+          ],
+          "values": {}
+        }
+      ],
+      "expressions": [
+        {
+          "expr": "${data.items}",
+          "expected": null
+        },
+        {
+          "expr": "${data.items.value}",
+          "expected": null
+        }
+      ],
+      "lookups": [
+        {
+          "name": "items",
+          "owner": "a",
+          "path": [
+            "nodeData",
+            "a",
+            "items"
+          ]
+        }
+      ],
+      "dataKeys": [
+        "items"
+      ]
+    },
+    {
+      "name": "three layers: each name resolves to the innermost declaration",
+      "screen": {
+        "x": {
+          "status": "success",
+          "value": "s",
+          "error": null
+        },
+        "y": {
+          "status": "success",
+          "value": "s",
+          "error": null
+        },
+        "z": {
+          "status": "success",
+          "value": "s",
+          "error": null
+        }
+      },
+      "layers": [
+        {
+          "owner": "outer",
+          "names": [
+            "x",
+            "y"
+          ],
+          "values": {
+            "x": {
+              "status": "success",
+              "value": "o",
+              "error": null
+            },
+            "y": {
+              "status": "success",
+              "value": "o",
+              "error": null
+            }
+          }
+        },
+        {
+          "owner": "inner",
+          "names": [
+            "x"
+          ],
+          "values": {
+            "x": {
+              "status": "success",
+              "value": "i",
+              "error": null
+            }
+          }
+        }
+      ],
+      "expressions": [
+        {
+          "expr": "${data.x.value}",
+          "expected": "i"
+        },
+        {
+          "expr": "${data.y.value}",
+          "expected": "o"
+        },
+        {
+          "expr": "${data.z.value}",
+          "expected": "s"
+        }
+      ],
+      "lookups": [
+        {
+          "name": "x",
+          "owner": "inner",
+          "path": [
+            "nodeData",
+            "inner",
+            "x"
+          ]
+        },
+        {
+          "name": "y",
+          "owner": "outer",
+          "path": [
+            "nodeData",
+            "outer",
+            "y"
+          ]
+        },
+        {
+          "name": "z",
+          "owner": null,
+          "path": [
+            "data",
+            "z"
+          ]
+        }
+      ],
+      "dataKeys": [
+        "x",
+        "y",
+        "z"
+      ]
+    },
+    {
+      "name": "an unknown name is looked up in the screen's data",
+      "screen": {},
+      "layers": [
+        {
+          "owner": "a",
+          "names": [
+            "cart"
+          ],
+          "values": {
+            "cart": {
+              "status": "success",
+              "value": 1,
+              "error": null
+            }
+          }
+        }
+      ],
+      "expressions": [
+        {
+          "expr": "${data.missing}",
+          "expected": null
+        }
+      ],
+      "lookups": [
+        {
+          "name": "missing",
+          "owner": null,
+          "path": [
+            "data",
+            "missing"
+          ]
+        }
+      ],
+      "dataKeys": [
+        "cart"
+      ]
+    },
+    {
+      "name": "a layer with no names changes nothing",
+      "screen": {
+        "user": {
+          "status": "success",
+          "value": "たろう",
+          "error": null
+        }
+      },
+      "layers": [
+        {
+          "owner": "a",
+          "names": [],
+          "values": {}
+        }
+      ],
+      "expressions": [
+        {
+          "expr": "${data.user.value}",
+          "expected": "たろう"
+        }
+      ],
+      "lookups": [
+        {
+          "name": "user",
+          "owner": null,
+          "path": [
+            "data",
+            "user"
+          ]
+        }
+      ],
+      "dataKeys": [
+        "user"
+      ]
+    },
+    {
+      "name": "the owner is one path segment even with dots and Japanese",
+      "screen": {},
+      "layers": [
+        {
+          "owner": "root.children.2.商品❤️",
+          "names": [
+            "おすすめ"
+          ],
+          "values": {
+            "おすすめ": {
+              "status": "success",
+              "value": [
+                "🍎"
+              ],
+              "error": null
+            }
+          }
+        }
+      ],
+      "expressions": [
+        {
+          "expr": "${data['おすすめ'].value[0]}",
+          "expected": "🍎"
+        }
+      ],
+      "lookups": [
+        {
+          "name": "おすすめ",
+          "owner": "root.children.2.商品❤️",
+          "path": [
+            "nodeData",
+            "root.children.2.商品❤️",
+            "おすすめ"
+          ]
+        }
+      ],
+      "dataKeys": [
+        "おすすめ"
+      ]
+    },
+    {
+      "name": "a canonically-equivalent inner name hides the outer one and keeps the inner spelling",
+      "screen": {
+        "が": {
+          "status": "success",
+          "value": "外",
+          "error": null
+        }
+      },
+      "layers": [
+        {
+          "owner": "a",
+          "names": [
+            "が"
+          ],
+          "values": {
+            "が": {
+              "status": "success",
+              "value": "内",
+              "error": null
+            }
+          }
+        }
+      ],
+      "expressions": [
+        {
+          "expr": "${data['が'].value}",
+          "expected": "内"
+        },
+        {
+          "expr": "${data['が']}",
+          "expected": null
+        }
+      ],
+      "lookups": [
+        {
+          "name": "が",
+          "owner": "a",
+          "path": [
+            "nodeData",
+            "a",
+            "が"
+          ]
+        },
+        {
+          "name": "が",
+          "hidden": true
+        }
+      ],
+      "dataKeys": [
+        "が"
+      ]
+    },
+    {
+      "name": "an NFD inner name hides an NFC outer one",
+      "screen": {
+        "が": {
+          "status": "success",
+          "value": "外",
+          "error": null
+        }
+      },
+      "layers": [
+        {
+          "owner": "a",
+          "names": [
+            "が"
+          ],
+          "values": {
+            "が": {
+              "status": "success",
+              "value": "内",
+              "error": null
+            }
+          }
+        }
+      ],
+      "expressions": [
+        {
+          "expr": "${data['が'].value}",
+          "expected": "内"
+        },
+        {
+          "expr": "${data['が']}",
+          "expected": null
+        }
+      ],
+      "lookups": [
+        {
+          "name": "が",
+          "owner": "a",
+          "path": [
+            "nodeData",
+            "a",
+            "が"
+          ]
+        },
+        {
+          "name": "が",
+          "hidden": true
+        }
+      ],
+      "dataKeys": [
+        "が"
+      ]
+    },
+    {
+      "name": "KELVIN SIGN is canonically equivalent to K and hides it",
+      "screen": {
+        "K": {
+          "status": "success",
+          "value": "外",
+          "error": null
+        }
+      },
+      "layers": [
+        {
+          "owner": "a",
+          "names": [
+            "K"
+          ],
+          "values": {
+            "K": {
+              "status": "success",
+              "value": "内",
+              "error": null
+            }
+          }
+        }
+      ],
+      "expressions": [
+        {
+          "expr": "${data['K'].value}",
+          "expected": "内"
+        }
+      ],
+      "lookups": [
+        {
+          "name": "K",
+          "owner": "a",
+          "path": [
+            "nodeData",
+            "a",
+            "K"
+          ]
+        },
+        {
+          "name": "K",
+          "hidden": true
+        }
+      ],
+      "dataKeys": [
+        "K"
+      ]
+    },
+    {
+      "name": "variation selectors and full-width letters are different names",
+      "screen": {
+        "❤": {
+          "status": "success",
+          "value": "ハート",
+          "error": null
+        },
+        "cart": {
+          "status": "success",
+          "value": "半角",
+          "error": null
+        }
+      },
+      "layers": [
+        {
+          "owner": "a",
+          "names": [
+            "❤️",
+            "ｃａｒｔ"
+          ],
+          "values": {
+            "❤️": {
+              "status": "success",
+              "value": "❤️",
+              "error": null
+            },
+            "ｃａｒｔ": {
+              "status": "success",
+              "value": "全角",
+              "error": null
+            }
+          }
+        }
+      ],
+      "expressions": [
+        {
+          "expr": "${data['❤'].value}",
+          "expected": "ハート"
+        },
+        {
+          "expr": "${data['❤️'].value}",
+          "expected": "❤️"
+        },
+        {
+          "expr": "${data.cart.value}",
+          "expected": "半角"
+        },
+        {
+          "expr": "${data['ｃａｒｔ'].value}",
+          "expected": "全角"
+        }
+      ],
+      "lookups": [
+        {
+          "name": "❤",
+          "owner": null,
+          "path": [
+            "data",
+            "❤"
+          ]
+        },
+        {
+          "name": "❤️",
+          "owner": "a",
+          "path": [
+            "nodeData",
+            "a",
+            "❤️"
+          ]
+        },
+        {
+          "name": "cart",
+          "owner": null,
+          "path": [
+            "data",
+            "cart"
+          ]
+        }
+      ],
+      "dataKeys": [
+        "❤",
+        "❤️",
+        "cart",
+        "ｃａｒｔ"
+      ]
+    },
+    {
+      "name": "names that only look alike under case folding are different",
+      "screen": {
+        "Cart": {
+          "status": "success",
+          "value": "screen",
+          "error": null
+        }
+      },
+      "layers": [
+        {
+          "owner": "a",
+          "names": [
+            "cart"
+          ],
+          "values": {
+            "cart": {
+              "status": "success",
+              "value": "node",
+              "error": null
+            }
+          }
+        }
+      ],
+      "expressions": [
+        {
+          "expr": "${data.Cart.value}",
+          "expected": "screen"
+        },
+        {
+          "expr": "${data.cart.value}",
+          "expected": "node"
+        }
+      ],
+      "lookups": [
+        {
+          "name": "Cart",
+          "owner": null,
+          "path": [
+            "data",
+            "Cart"
+          ]
+        },
+        {
+          "name": "cart",
+          "owner": "a",
+          "path": [
+            "nodeData",
+            "a",
+            "cart"
+          ]
+        }
+      ],
+      "dataKeys": [
+        "Cart",
+        "cart"
+      ]
+    }
+  ],
+  "owners": [
+    {
+      "location": "root",
+      "itemKeys": [],
+      "expected": "root"
+    },
+    {
+      "location": "root.children.0.template",
+      "itemKeys": [
+        "k:1"
+      ],
+      "expected": "root.children.0.template/6b-3a-31"
+    },
+    {
+      "location": "a.template",
+      "itemKeys": [
+        "k:が"
+      ],
+      "expected": "a.template/6b-3a-304c"
+    },
+    {
+      "location": "a.template",
+      "itemKeys": [
+        "k:が"
+      ],
+      "expected": "a.template/6b-3a-304b-3099"
+    },
+    {
+      "location": "a.template.children.0.template",
+      "itemKeys": [
+        "k:🍎",
+        "i:0"
+      ],
+      "expected": "a.template.children.0.template/6b-3a-1f34e/69-3a-30"
+    },
+    {
+      "location": "a",
+      "itemKeys": [
+        ""
+      ],
+      "expected": "a/"
+    }
+  ]
+}

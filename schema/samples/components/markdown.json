@@ -1,0 +1,2848 @@
+{
+  "description": "markdown の解釈（仕様 13.7 節）。表の形は basic.json と同じ。blocks の部分は短い形: text と、指定のあるものだけ bold・italic・strike・code（等幅で codeBackground の塗り）・link（URL の文字列）・color。expect.linkColor は解決したリンクの色（既定 #007AFFFF）で、リンクの部分の色はこれと同じ（color を書かない行は既定の色）。textRepeat [文字, 数, 後ろに足す文字（省略可）] の行は props.text をその文字の繰り返し（と後ろの文字）にして読み、最初のかたまりの expect.length（部分の文字数の和。コードポイント）・expect.spanCount（部分の数）・expect.lastSpan（あれば、最後の部分）と報告だけを比べる。色は #RRGGBBAA（大文字）",
+  "cases": [
+    {
+      "name": "markdown: missing text is empty",
+      "type": "markdown",
+      "props": {},
+      "expect": {
+        "component": "markdown",
+        "blocks": [],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: empty and blank lines only",
+      "type": "markdown",
+      "props": {
+        "text": "\n  \n\t\n"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: numbers are embedded like text",
+      "type": "markdown",
+      "props": {
+        "text": 1.0
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "1"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: arrays are reported",
+      "type": "markdown",
+      "props": {
+        "text": [
+          "# a"
+        ]
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": [
+        "invalidProp@props.text"
+      ]
+    },
+    {
+      "name": "markdown: bools are embedded like text",
+      "type": "markdown",
+      "props": {
+        "text": true
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "true"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: objects are reported",
+      "type": "markdown",
+      "props": {
+        "text": {
+          "a": 1
+        }
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": [
+        "invalidProp@props.text"
+      ]
+    },
+    {
+      "name": "markdown: null text is empty",
+      "type": "markdown",
+      "props": {
+        "text": null
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: a paragraph",
+      "type": "markdown",
+      "props": {
+        "text": "こんにちは、世界🌏"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "こんにちは、世界🌏"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: line breaks are kept, blank lines split paragraphs",
+      "type": "markdown",
+      "props": {
+        "text": "1行目\n2行目\n\n次の段落"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "1行目\n2行目"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "次の段落"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: leading and trailing spaces of lines are dropped",
+      "type": "markdown",
+      "props": {
+        "text": "  前の空白  \n  後ろ"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "前の空白\n後ろ"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: CRLF and CR are line breaks",
+      "type": "markdown",
+      "props": {
+        "text": "a\r\nb\rc"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a\nb\nc"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: NFD, variation selectors and ZWJ are kept",
+      "type": "markdown",
+      "props": {
+        "text": "が❤️👨‍👩‍👧"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "が❤️👨‍👩‍👧"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: headings 1 to 6",
+      "type": "markdown",
+      "props": {
+        "text": "# 一\n## 二\n### 三\n#### 四\n##### 五\n###### 六"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "heading",
+            "level": 1,
+            "spans": [
+              {
+                "text": "一"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 2,
+            "spans": [
+              {
+                "text": "二"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "spans": [
+              {
+                "text": "三"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 4,
+            "spans": [
+              {
+                "text": "四"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 5,
+            "spans": [
+              {
+                "text": "五"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 6,
+            "spans": [
+              {
+                "text": "六"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: seven hashes is a paragraph",
+      "type": "markdown",
+      "props": {
+        "text": "####### 七"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "####### 七"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: a hash without a space is a paragraph",
+      "type": "markdown",
+      "props": {
+        "text": "#見出し"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "#見出し"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: closing hashes are dropped",
+      "type": "markdown",
+      "props": {
+        "text": "## 見出し ##  "
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "heading",
+            "level": 2,
+            "spans": [
+              {
+                "text": "見出し"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: hashes inside a word stay",
+      "type": "markdown",
+      "props": {
+        "text": "# C#"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "heading",
+            "level": 1,
+            "spans": [
+              {
+                "text": "C#"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: an empty heading",
+      "type": "markdown",
+      "props": {
+        "text": "#"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "heading",
+            "level": 1,
+            "spans": []
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: a heading interrupts a paragraph",
+      "type": "markdown",
+      "props": {
+        "text": "本文\n# 見出し\n続き"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "本文"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 1,
+            "spans": [
+              {
+                "text": "見出し"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "続き"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: emphasis in a heading",
+      "type": "markdown",
+      "props": {
+        "text": "# **太字**の見出し"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "heading",
+            "level": 1,
+            "spans": [
+              {
+                "text": "太字",
+                "bold": true
+              },
+              {
+                "text": "の見出し"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: four spaces before a hash is a paragraph",
+      "type": "markdown",
+      "props": {
+        "text": "    # 見出しでない"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "# 見出しでない"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: bold, italic, strikethrough and code",
+      "type": "markdown",
+      "props": {
+        "text": "**太字**と*斜体*と~~取り消し~~と`コード`"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "太字",
+                "bold": true
+              },
+              {
+                "text": "と"
+              },
+              {
+                "text": "斜体",
+                "italic": true
+              },
+              {
+                "text": "と"
+              },
+              {
+                "text": "取り消し",
+                "strike": true
+              },
+              {
+                "text": "と"
+              },
+              {
+                "text": "コード",
+                "code": true
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: underscores",
+      "type": "markdown",
+      "props": {
+        "text": "__太字__と_斜体_"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "太字",
+                "bold": true
+              },
+              {
+                "text": "と"
+              },
+              {
+                "text": "斜体",
+                "italic": true
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: emphasis next to Japanese punctuation",
+      "type": "markdown",
+      "props": {
+        "text": "これは**「強調」**です"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "これは"
+              },
+              {
+                "text": "「強調」",
+                "bold": true
+              },
+              {
+                "text": "です"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: bold and italic together",
+      "type": "markdown",
+      "props": {
+        "text": "***両方***"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "両方",
+                "bold": true,
+                "italic": true
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: italic inside bold",
+      "type": "markdown",
+      "props": {
+        "text": "**太字の中の*斜体*も**"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "太字の中の",
+                "bold": true
+              },
+              {
+                "text": "斜体",
+                "bold": true,
+                "italic": true
+              },
+              {
+                "text": "も",
+                "bold": true
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: unclosed delimiters stay as text",
+      "type": "markdown",
+      "props": {
+        "text": "**閉じない と a * b と ~~半分"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "**閉じない と a * b と ~~半分"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: a single tilde is text",
+      "type": "markdown",
+      "props": {
+        "text": "~1~ と ~"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "~1~ と ~"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: underscores inside ASCII words stay",
+      "type": "markdown",
+      "props": {
+        "text": "snake_case_name"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "snake_case_name"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: an underscore after an ASCII letter does not open",
+      "type": "markdown",
+      "props": {
+        "text": "foo_bar_ baz"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "foo_bar_ baz"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: an underscore before an ASCII letter does not close",
+      "type": "markdown",
+      "props": {
+        "text": "foo _bar_baz"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "foo _bar_baz"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: underscores next to Japanese can emphasize",
+      "type": "markdown",
+      "props": {
+        "text": "日本_語_"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "日本"
+              },
+              {
+                "text": "語",
+                "italic": true
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: space after an opener does not open",
+      "type": "markdown",
+      "props": {
+        "text": "** 太字でない**"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "** 太字でない**"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: ideographic space before a closer does not close",
+      "type": "markdown",
+      "props": {
+        "text": "**強調　**"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "**強調　**"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: crossing delimiters are not crossed",
+      "type": "markdown",
+      "props": {
+        "text": "*a **b* c**"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a b c",
+                "italic": true
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: emphasis across a line break",
+      "type": "markdown",
+      "props": {
+        "text": "**1行目\n2行目**"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "1行目\n2行目",
+                "bold": true
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: emoji in bold",
+      "type": "markdown",
+      "props": {
+        "text": "**が❤️👨‍👩‍👧**"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "が❤️👨‍👩‍👧",
+                "bold": true
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: three tildes keep one",
+      "type": "markdown",
+      "props": {
+        "text": "a~~~取り消し~~"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a~"
+              },
+              {
+                "text": "取り消し",
+                "strike": true
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: three tildes at the start of a line are a fence",
+      "type": "markdown",
+      "props": {
+        "text": "~~~取り消し~~"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "code",
+            "text": "",
+            "language": "取り消し~~"
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: backslash escapes ASCII punctuation",
+      "type": "markdown",
+      "props": {
+        "text": "\\*星\\* と \\# と \\\\"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "*星* と # と \\"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: backslash before other characters stays",
+      "type": "markdown",
+      "props": {
+        "text": "\\あ\\a"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "\\あ\\a"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: code keeps emphasis marks",
+      "type": "markdown",
+      "props": {
+        "text": "`**x**`"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "**x**",
+                "code": true
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: double backticks with a backtick inside",
+      "type": "markdown",
+      "props": {
+        "text": "`` a ` b ``"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a ` b",
+                "code": true
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: an unclosed backtick stays",
+      "type": "markdown",
+      "props": {
+        "text": "`閉じない"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "`閉じない"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: line breaks in code become spaces",
+      "type": "markdown",
+      "props": {
+        "text": "`a\nb`"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a b",
+                "code": true
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: only spaces in code are kept",
+      "type": "markdown",
+      "props": {
+        "text": "`  `"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "  ",
+                "code": true
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: a link",
+      "type": "markdown",
+      "props": {
+        "text": "続けると[利用規約](https://example.com/terms)に同意"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "続けると"
+              },
+              {
+                "text": "利用規約",
+                "link": "https://example.com/terms"
+              },
+              {
+                "text": "に同意"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: emphasis inside and around a link",
+      "type": "markdown",
+      "props": {
+        "text": "**[太字の*リンク*](u)**"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "太字の",
+                "bold": true,
+                "link": "u"
+              },
+              {
+                "text": "リンク",
+                "bold": true,
+                "italic": true,
+                "link": "u"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: a url with a space is not a link",
+      "type": "markdown",
+      "props": {
+        "text": "[a](b c)"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "[a](b c)"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: brackets without a url stay",
+      "type": "markdown",
+      "props": {
+        "text": "[注] と [a] (b)"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "[注] と [a] (b)"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: nested brackets in the link text",
+      "type": "markdown",
+      "props": {
+        "text": "[[1]](#note)"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "[1]",
+                "link": "#note"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: no links inside a link",
+      "type": "markdown",
+      "props": {
+        "text": "[a [b](c) d](e)"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a [b](c) d",
+                "link": "e"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: an autolink",
+      "type": "markdown",
+      "props": {
+        "text": "<https://example.com/a?b=1>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "https://example.com/a?b=1",
+                "link": "https://example.com/a?b=1"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: angle brackets that are not a link stay",
+      "type": "markdown",
+      "props": {
+        "text": "<a> と <b c:d>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "<a> と <b c:d>"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: an image shows its alt text as a link",
+      "type": "markdown",
+      "props": {
+        "text": "![画像](u)"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "!"
+              },
+              {
+                "text": "画像",
+                "link": "u"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: code inside link text",
+      "type": "markdown",
+      "props": {
+        "text": "[`x`](u)"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "x",
+                "code": true,
+                "link": "u"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: bullets",
+      "type": "markdown",
+      "props": {
+        "text": "- りんご\n- みかん"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "りんご"
+                }
+              ],
+              [
+                {
+                  "text": "みかん"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: ordered from 1",
+      "type": "markdown",
+      "props": {
+        "text": "1. 一\n2. 二"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": true,
+            "start": 1,
+            "items": [
+              [
+                {
+                  "text": "一"
+                }
+              ],
+              [
+                {
+                  "text": "二"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: ordered keeps the first number and a paren",
+      "type": "markdown",
+      "props": {
+        "text": "3) 三\n9) 四"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": true,
+            "start": 3,
+            "items": [
+              [
+                {
+                  "text": "三"
+                }
+              ],
+              [
+                {
+                  "text": "四"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: different bullets start a new list",
+      "type": "markdown",
+      "props": {
+        "text": "- a\n* b\n+ c"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "b"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "c"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: dot and paren lists are different",
+      "type": "markdown",
+      "props": {
+        "text": "1. a\n2) b"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": true,
+            "start": 1,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "list",
+            "ordered": true,
+            "start": 2,
+            "items": [
+              [
+                {
+                  "text": "b"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: a blank line between items keeps the list",
+      "type": "markdown",
+      "props": {
+        "text": "- a\n\n- b"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ],
+              [
+                {
+                  "text": "b"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: continuation lines join the item",
+      "type": "markdown",
+      "props": {
+        "text": "- a\n  続き\n- b"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "a\n続き"
+                }
+              ],
+              [
+                {
+                  "text": "b"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: a paragraph after a blank line ends the list",
+      "type": "markdown",
+      "props": {
+        "text": "- a\n\n本文"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "本文"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: nested markers become items of the same list",
+      "type": "markdown",
+      "props": {
+        "text": "- a\n  - b"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ],
+              [
+                {
+                  "text": "b"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: ten digits is not a list",
+      "type": "markdown",
+      "props": {
+        "text": "1234567890. x"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "1234567890. x"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: nine digits is a list",
+      "type": "markdown",
+      "props": {
+        "text": "123456789. x"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": true,
+            "start": 123456789,
+            "items": [
+              [
+                {
+                  "text": "x"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: a marker without a space is text",
+      "type": "markdown",
+      "props": {
+        "text": "-a と 1.b"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "-a と 1.b"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: an empty item",
+      "type": "markdown",
+      "props": {
+        "text": "-\n- b"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [],
+              [
+                {
+                  "text": "b"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: a list interrupts a paragraph",
+      "type": "markdown",
+      "props": {
+        "text": "本文\n- a"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "本文"
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: emphasis in items",
+      "type": "markdown",
+      "props": {
+        "text": "- **太字**の項目"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "太字",
+                  "bold": true
+                },
+                {
+                  "text": "の項目"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: dividers",
+      "type": "markdown",
+      "props": {
+        "text": "---\n***\n* * *\n___"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "divider"
+          },
+          {
+            "type": "divider"
+          },
+          {
+            "type": "divider"
+          },
+          {
+            "type": "divider"
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: two dashes are text",
+      "type": "markdown",
+      "props": {
+        "text": "--"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "--"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: a divider between paragraphs",
+      "type": "markdown",
+      "props": {
+        "text": "a\n---\nb"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          },
+          {
+            "type": "divider"
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "b"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: a divider ends a list",
+      "type": "markdown",
+      "props": {
+        "text": "- a\n---"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "divider"
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: mixed marks are not a divider",
+      "type": "markdown",
+      "props": {
+        "text": "-*-"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "-*-"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: a fenced code block",
+      "type": "markdown",
+      "props": {
+        "text": "```swift\nlet a = 1\n**太字でない**\n```"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "code",
+            "text": "let a = 1\n**太字でない**",
+            "language": "swift"
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: an unclosed fence runs to the end",
+      "type": "markdown",
+      "props": {
+        "text": "```\na\n\nb"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "code",
+            "text": "a\n\nb",
+            "language": null
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: tilde fences and a longer closer",
+      "type": "markdown",
+      "props": {
+        "text": "~~~ py extra\nx\n~~~~"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "code",
+            "text": "x",
+            "language": "py"
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: a shorter closer does not close",
+      "type": "markdown",
+      "props": {
+        "text": "````\na\n```\n````"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "code",
+            "text": "a\n```",
+            "language": null
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: indentation of the fence is removed",
+      "type": "markdown",
+      "props": {
+        "text": "  ```\n  a\n   b\nc\n  ```"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "code",
+            "text": "a\n b\nc",
+            "language": null
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: a fence interrupts a paragraph",
+      "type": "markdown",
+      "props": {
+        "text": "本文\n```\nx\n```\n後"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "本文"
+              }
+            ]
+          },
+          {
+            "type": "code",
+            "text": "x",
+            "language": null
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "後"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: an empty code block",
+      "type": "markdown",
+      "props": {
+        "text": "```\n```"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "code",
+            "text": "",
+            "language": null
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: backticks in the info string are not a fence",
+      "type": "markdown",
+      "props": {
+        "text": "``` a`b\nx"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "``` a`b\nx"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: link color and code background",
+      "type": "markdown",
+      "props": {
+        "text": "[a](u) `c`",
+        "linkColor": "#f00",
+        "codeBackground": "#eee"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a",
+                "link": "u",
+                "color": "#FF0000FF"
+              },
+              {
+                "text": " "
+              },
+              {
+                "text": "c",
+                "code": true
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#EEEEEEFF",
+        "linkColor": "#FF0000FF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: spacing",
+      "type": "markdown",
+      "props": {
+        "text": "a",
+        "spacing": 8
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          }
+        ],
+        "spacing": 8,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: bad props are reported and use the defaults",
+      "type": "markdown",
+      "props": {
+        "text": "a",
+        "linkColor": "blue",
+        "codeBackground": 1,
+        "spacing": -1
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": [
+        "invalidProp@props.linkColor",
+        "invalidProp@props.codeBackground",
+        "invalidProp@props.spacing"
+      ]
+    },
+    {
+      "name": "markdown: keys from a newer version are not reported (section 17)",
+      "type": "markdown",
+      "props": {
+        "text": "a",
+        "tables": true
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: link text of 499 code points is a link",
+      "type": "markdown",
+      "props": {
+        "text": "[ああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ🌏](u)"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "ああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ🌏",
+                "link": "u"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: link text of 500 code points is a link",
+      "type": "markdown",
+      "props": {
+        "text": "[あああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ🌏](u)"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "あああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ🌏",
+                "link": "u"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: link text of 501 code points is text",
+      "type": "markdown",
+      "props": {
+        "text": "[ああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ🌏](u)"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "[ああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ🌏](u)"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: an opener 31 delimiters back is found",
+      "type": "markdown",
+      "props": {
+        "text": "*x **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y a*b"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "x **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y a",
+                "italic": true
+              },
+              {
+                "text": "b"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: an opener 32 delimiters back is found",
+      "type": "markdown",
+      "props": {
+        "text": "*x **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y a*b"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "x **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y a",
+                "italic": true
+              },
+              {
+                "text": "b"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: an opener 33 delimiters back is not searched",
+      "type": "markdown",
+      "props": {
+        "text": "*x **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y a*b"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "*x **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y **y a*b"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: an autolink inside link text stays text",
+      "type": "markdown",
+      "props": {
+        "text": "[<https://a.b>](u)"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "<https://a.b>",
+                "link": "u"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: a link with an empty URL",
+      "type": "markdown",
+      "props": {
+        "text": "[a]()"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a",
+                "link": ""
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: a link with empty text leaves nothing",
+      "type": "markdown",
+      "props": {
+        "text": "前[](u)後"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "前後"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: a backslash at the end of a line stays",
+      "type": "markdown",
+      "props": {
+        "text": "a\\\nb"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a\\\nb"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: an ideographic space after a fence stays in the language",
+      "type": "markdown",
+      "props": {
+        "text": "```　swift\nx\n```"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "code",
+            "text": "x",
+            "language": "　swift"
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: cap-1 characters are read",
+      "type": "markdown",
+      "textRepeat": [
+        "あ",
+        19999
+      ],
+      "props": {},
+      "expect": {
+        "length": 19999,
+        "spanCount": 1
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: cap characters are read",
+      "type": "markdown",
+      "textRepeat": [
+        "🌏",
+        20000
+      ],
+      "props": {},
+      "expect": {
+        "length": 20000,
+        "spanCount": 1
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: cap+1 characters are cut to cap and reported",
+      "type": "markdown",
+      "textRepeat": [
+        "あ",
+        20001
+      ],
+      "props": {},
+      "expect": {
+        "length": 20000,
+        "spanCount": 1
+      },
+      "issues": [
+        "invalidProp@props.text"
+      ]
+    },
+    {
+      "name": "markdown: cap+1 emoji are cut by code points, not UTF-16",
+      "type": "markdown",
+      "textRepeat": [
+        "🌏",
+        20001
+      ],
+      "props": {},
+      "expect": {
+        "length": 20000,
+        "spanCount": 1
+      },
+      "issues": [
+        "invalidProp@props.text"
+      ]
+    },
+    {
+      "name": "markdown: cap-1 parts in a paragraph",
+      "type": "markdown",
+      "textRepeat": [
+        "*あ*🌏",
+        499,
+        "*あ*"
+      ],
+      "props": {},
+      "expect": {
+        "length": 999,
+        "spanCount": 999,
+        "lastSpan": {
+          "text": "あ",
+          "italic": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: cap parts in a paragraph",
+      "type": "markdown",
+      "textRepeat": [
+        "*あ*🌏",
+        500
+      ],
+      "props": {},
+      "expect": {
+        "length": 1000,
+        "spanCount": 1000,
+        "lastSpan": {
+          "text": "🌏"
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "markdown: cap+1 parts are joined into one plain part",
+      "type": "markdown",
+      "textRepeat": [
+        "*あ*🌏",
+        500,
+        "*あ*"
+      ],
+      "props": {},
+      "expect": {
+        "length": 1001,
+        "spanCount": 1000,
+        "lastSpan": {
+          "text": "🌏あ"
+        }
+      },
+      "issues": [
+        "invalidProp@props.text"
+      ]
+    },
+    {
+      "name": "markdown: NFD counts two code points per letter",
+      "type": "markdown",
+      "textRepeat": [
+        "が",
+        10001
+      ],
+      "props": {},
+      "expect": {
+        "length": 20000,
+        "spanCount": 1
+      },
+      "issues": [
+        "invalidProp@props.text"
+      ]
+    },
+    {
+      "name": "markdown: adjacent links whose URLs differ only in normalization are not joined",
+      "type": "markdown",
+      "props": {
+        "text": "[a](https://example.com/\u304c)[b](https://example.com/\u304b\u3099)"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a",
+                "link": "https://example.com/\u304c"
+              },
+              {
+                "text": "b",
+                "link": "https://example.com/\u304b\u3099"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    }
+  ]
+}

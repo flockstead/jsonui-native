@@ -1,0 +1,1979 @@
+{
+  "description": "タブごとの画面の履歴（JsonUITabNavigation。仕様 18.1 節）。roots（タブの最初の画面の route・params）と selected で作り、steps の event を順に当てる。event は [select, 添字]・[navigate, route, params?, presentation?, detents?]（params の {} は JSON で params を書かなかった navigate がパーサーから届く形）・[back]・[dismiss]（back・dismiss は選んでいるタブの履歴に当てる）・[backToStart, 添字]（OS の戻る操作を選んでいるタブの最初の画面で受けた。最初の画面だけなら添字のタブに移る）。changed は選択か履歴が変わったか。stacks はタブごとの履歴を navigation-stack と同じ形（\"id route\"、モーダルは route の前に +、params があれば後ろに正規化した JSON、シートの始まりはさらに後ろに sheet:高さ）で書いたもの",
+  "cases": [
+    {
+      "name": "start on initial tab; out of range falls back to the first",
+      "roots": [
+        {
+          "route": "home"
+        },
+        {
+          "route": "search",
+          "params": {
+            "q": ""
+          }
+        },
+        {
+          "route": "me"
+        }
+      ],
+      "selected": 5,
+      "initial": {
+        "selected": 0,
+        "stacks": [
+          [
+            "0 home"
+          ],
+          [
+            "0 search {\"q\":\"\"}"
+          ],
+          [
+            "0 me"
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "select",
+            1
+          ],
+          "changed": true,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            3
+          ],
+          "changed": false,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            -1
+          ],
+          "changed": false,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "switching tabs keeps each tab's history",
+      "roots": [
+        {
+          "route": "home"
+        },
+        {
+          "route": "search",
+          "params": {
+            "q": ""
+          }
+        },
+        {
+          "route": "me"
+        }
+      ],
+      "selected": 0,
+      "initial": {
+        "selected": 0,
+        "stacks": [
+          [
+            "0 home"
+          ],
+          [
+            "0 search {\"q\":\"\"}"
+          ],
+          [
+            "0 me"
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "navigate",
+            "post",
+            {
+              "id": "p1"
+            }
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home",
+              "1 post {\"id\":\"p1\"}"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            2
+          ],
+          "changed": true,
+          "selected": 2,
+          "stacks": [
+            [
+              "0 home",
+              "1 post {\"id\":\"p1\"}"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "settings"
+          ],
+          "changed": true,
+          "selected": 2,
+          "stacks": [
+            [
+              "0 home",
+              "1 post {\"id\":\"p1\"}"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me",
+              "1 settings"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            0
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home",
+              "1 post {\"id\":\"p1\"}"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me",
+              "1 settings"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "back"
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me",
+              "1 settings"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            2
+          ],
+          "changed": true,
+          "selected": 2,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me",
+              "1 settings"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reselecting the tab returns to its first screen (keeps the root id)",
+      "roots": [
+        {
+          "route": "home"
+        },
+        {
+          "route": "search",
+          "params": {
+            "q": ""
+          }
+        },
+        {
+          "route": "me"
+        }
+      ],
+      "selected": 0,
+      "initial": {
+        "selected": 0,
+        "stacks": [
+          [
+            "0 home"
+          ],
+          [
+            "0 search {\"q\":\"\"}"
+          ],
+          [
+            "0 me"
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "navigate",
+            "a"
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home",
+              "1 a"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "b"
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home",
+              "1 a",
+              "2 b"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "m",
+            null,
+            "modal"
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home",
+              "1 a",
+              "2 b",
+              "3 +m"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            0
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            0
+          ],
+          "changed": false,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "root to another tab's root switches tab and clears both",
+      "roots": [
+        {
+          "route": "home"
+        },
+        {
+          "route": "search",
+          "params": {
+            "q": ""
+          }
+        },
+        {
+          "route": "me"
+        }
+      ],
+      "selected": 0,
+      "initial": {
+        "selected": 0,
+        "stacks": [
+          [
+            "0 home"
+          ],
+          [
+            "0 search {\"q\":\"\"}"
+          ],
+          [
+            "0 me"
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "navigate",
+            "cart"
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home",
+              "1 cart"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "done",
+            null,
+            "modal"
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home",
+              "1 cart",
+              "2 +done"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            2
+          ],
+          "changed": true,
+          "selected": 2,
+          "stacks": [
+            [
+              "0 home",
+              "1 cart",
+              "2 +done"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "edit"
+          ],
+          "changed": true,
+          "selected": 2,
+          "stacks": [
+            [
+              "0 home",
+              "1 cart",
+              "2 +done"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me",
+              "1 edit"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            0
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home",
+              "1 cart",
+              "2 +done"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me",
+              "1 edit"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "me",
+            null,
+            "root"
+          ],
+          "changed": true,
+          "selected": 2,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "me",
+            null,
+            "root"
+          ],
+          "changed": false,
+          "selected": 2,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "root with params rebuilds the target tab's first screen",
+      "roots": [
+        {
+          "route": "home"
+        },
+        {
+          "route": "search",
+          "params": {
+            "q": ""
+          }
+        },
+        {
+          "route": "me"
+        }
+      ],
+      "selected": 0,
+      "initial": {
+        "selected": 0,
+        "stacks": [
+          [
+            "0 home"
+          ],
+          [
+            "0 search {\"q\":\"\"}"
+          ],
+          [
+            "0 me"
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "navigate",
+            "search",
+            {
+              "q": "猫🐈"
+            },
+            "root"
+          ],
+          "changed": true,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "1 search {\"q\":\"猫🐈\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "result"
+          ],
+          "changed": true,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "1 search {\"q\":\"猫🐈\"}",
+              "2 result"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            1
+          ],
+          "changed": true,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "3 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "home",
+            null,
+            "root"
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "3 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            1
+          ],
+          "changed": true,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "3 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "root to a route that is not a tab root replaces the current tab only",
+      "roots": [
+        {
+          "route": "home"
+        },
+        {
+          "route": "search",
+          "params": {
+            "q": ""
+          }
+        },
+        {
+          "route": "me"
+        }
+      ],
+      "selected": 1,
+      "initial": {
+        "selected": 1,
+        "stacks": [
+          [
+            "0 home"
+          ],
+          [
+            "0 search {\"q\":\"\"}"
+          ],
+          [
+            "0 me"
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "navigate",
+            "login",
+            null,
+            "root"
+          ],
+          "changed": true,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "1 login"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "next"
+          ],
+          "changed": true,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "1 login",
+              "2 next"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            1
+          ],
+          "changed": true,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "3 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            0
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "3 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "search",
+            null,
+            "root"
+          ],
+          "changed": true,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "3 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "root to the current tab's own root (NFD route) pops it",
+      "roots": [
+        {
+          "route": "が"
+        },
+        {
+          "route": "が"
+        }
+      ],
+      "selected": 0,
+      "initial": {
+        "selected": 0,
+        "stacks": [
+          [
+            "0 が"
+          ],
+          [
+            "0 が"
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "navigate",
+            "x"
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 が",
+              "1 x"
+            ],
+            [
+              "0 が"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "が",
+            null,
+            "root"
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 が"
+            ],
+            [
+              "0 が"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "が",
+            null,
+            "root"
+          ],
+          "changed": true,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 が"
+            ],
+            [
+              "0 が"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "push, modal, back and dismiss act on the selected tab",
+      "roots": [
+        {
+          "route": "home"
+        },
+        {
+          "route": "search",
+          "params": {
+            "q": ""
+          }
+        },
+        {
+          "route": "me"
+        }
+      ],
+      "selected": 0,
+      "initial": {
+        "selected": 0,
+        "stacks": [
+          [
+            "0 home"
+          ],
+          [
+            "0 search {\"q\":\"\"}"
+          ],
+          [
+            "0 me"
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "navigate",
+            "a"
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home",
+              "1 a"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "m",
+            null,
+            "modal"
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home",
+              "1 a",
+              "2 +m"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "n"
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home",
+              "1 a",
+              "2 +m",
+              "3 n"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "dismiss"
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home",
+              "1 a"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "back"
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "back"
+          ],
+          "changed": false,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "dismiss"
+          ],
+          "changed": false,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "params are compared without normalization when returning to the root",
+      "roots": [
+        {
+          "route": "s",
+          "params": {
+            "q": "が"
+          }
+        },
+        {
+          "route": "t"
+        }
+      ],
+      "selected": 0,
+      "initial": {
+        "selected": 0,
+        "stacks": [
+          [
+            "0 s {\"q\":\"が\"}"
+          ],
+          [
+            "0 t"
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "navigate",
+            "s",
+            {
+              "q": "が"
+            },
+            "root"
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "1 s {\"q\":\"が\"}"
+            ],
+            [
+              "0 t"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            0
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "2 s {\"q\":\"が\"}"
+            ],
+            [
+              "0 t"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            0
+          ],
+          "changed": false,
+          "selected": 0,
+          "stacks": [
+            [
+              "2 s {\"q\":\"が\"}"
+            ],
+            [
+              "0 t"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "root while another tab has a modal open leaves that tab as it is",
+      "roots": [
+        {
+          "route": "home"
+        },
+        {
+          "route": "search",
+          "params": {
+            "q": ""
+          }
+        },
+        {
+          "route": "me"
+        }
+      ],
+      "selected": 2,
+      "initial": {
+        "selected": 2,
+        "stacks": [
+          [
+            "0 home"
+          ],
+          [
+            "0 search {\"q\":\"\"}"
+          ],
+          [
+            "0 me"
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "navigate",
+            "m",
+            null,
+            "modal"
+          ],
+          "changed": true,
+          "selected": 2,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me",
+              "1 +m"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            0
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me",
+              "1 +m"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "a"
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home",
+              "1 a"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me",
+              "1 +m"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "search",
+            null,
+            "root"
+          ],
+          "changed": true,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me",
+              "1 +m"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            2
+          ],
+          "changed": true,
+          "selected": 2,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me",
+              "1 +m"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a single tab app",
+      "roots": [
+        {
+          "route": "only"
+        }
+      ],
+      "selected": 0,
+      "initial": {
+        "selected": 0,
+        "stacks": [
+          [
+            "0 only"
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "select",
+            0
+          ],
+          "changed": false,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 only"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "a"
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 only",
+              "1 a"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            0
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 only"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "only",
+            null,
+            "root"
+          ],
+          "changed": false,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 only"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sheet opens on the selected tab with its detents",
+      "roots": [
+        {
+          "route": "home"
+        },
+        {
+          "route": "me"
+        }
+      ],
+      "selected": 1,
+      "initial": {
+        "selected": 1,
+        "stacks": [
+          [
+            "0 home"
+          ],
+          [
+            "0 me"
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "navigate",
+            "絞り込み",
+            null,
+            "sheet",
+            [
+              "large"
+            ]
+          ],
+          "changed": true,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 me",
+              "1 +絞り込み sheet:large"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "dismiss"
+          ],
+          "changed": true,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "root with empty params (params not written in JSON) returns to the tab's first screen without rebuilding (#521)",
+      "roots": [
+        {
+          "route": "home"
+        },
+        {
+          "route": "search",
+          "params": {
+            "q": ""
+          }
+        },
+        {
+          "route": "me"
+        }
+      ],
+      "selected": 0,
+      "initial": {
+        "selected": 0,
+        "stacks": [
+          [
+            "0 home"
+          ],
+          [
+            "0 search {\"q\":\"\"}"
+          ],
+          [
+            "0 me"
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "navigate",
+            "cart"
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home",
+              "1 cart"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "search",
+            {},
+            "root"
+          ],
+          "changed": true,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "search",
+            {},
+            "root"
+          ],
+          "changed": false,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            1
+          ],
+          "changed": false,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "home",
+            {},
+            "root"
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search {\"q\":\"\"}"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "OS back on another tab's first screen moves to the start tab; stacked screens and the start tab itself do not",
+      "roots": [
+        {
+          "route": "home"
+        },
+        {
+          "route": "search"
+        },
+        {
+          "route": "me"
+        }
+      ],
+      "selected": 1,
+      "initial": {
+        "selected": 1,
+        "stacks": [
+          [
+            "0 home"
+          ],
+          [
+            "0 search"
+          ],
+          [
+            "0 me"
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "navigate",
+            "detail"
+          ],
+          "changed": true,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search",
+              "1 detail"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "backToStart",
+            1
+          ],
+          "changed": false,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search",
+              "1 detail"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "backToStart",
+            0
+          ],
+          "changed": false,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search",
+              "1 detail"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "filter",
+            null,
+            "modal"
+          ],
+          "changed": true,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search",
+              "1 detail",
+              "2 +filter"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "backToStart",
+            0
+          ],
+          "changed": false,
+          "selected": 1,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search",
+              "1 detail",
+              "2 +filter"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            2
+          ],
+          "changed": true,
+          "selected": 2,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search",
+              "1 detail",
+              "2 +filter"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "backToStart",
+            0
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search",
+              "1 detail",
+              "2 +filter"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "backToStart",
+            0
+          ],
+          "changed": false,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search",
+              "1 detail",
+              "2 +filter"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            2
+          ],
+          "changed": true,
+          "selected": 2,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search",
+              "1 detail",
+              "2 +filter"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "backToStart",
+            7
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search",
+              "1 detail",
+              "2 +filter"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            2
+          ],
+          "changed": true,
+          "selected": 2,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search",
+              "1 detail",
+              "2 +filter"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "backToStart",
+            -1
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search",
+              "1 detail",
+              "2 +filter"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "select",
+            2
+          ],
+          "changed": true,
+          "selected": 2,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search",
+              "1 detail",
+              "2 +filter"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "絞り込み",
+            null,
+            "sheet",
+            [
+              "medium"
+            ]
+          ],
+          "changed": true,
+          "selected": 2,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search",
+              "1 detail",
+              "2 +filter"
+            ],
+            [
+              "0 me",
+              "1 +絞り込み sheet:medium"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "backToStart",
+            0
+          ],
+          "changed": false,
+          "selected": 2,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search",
+              "1 detail",
+              "2 +filter"
+            ],
+            [
+              "0 me",
+              "1 +絞り込み sheet:medium"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "dismiss"
+          ],
+          "changed": true,
+          "selected": 2,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search",
+              "1 detail",
+              "2 +filter"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        },
+        {
+          "event": [
+            "backToStart",
+            0
+          ],
+          "changed": true,
+          "selected": 0,
+          "stacks": [
+            [
+              "0 home"
+            ],
+            [
+              "0 search",
+              "1 detail",
+              "2 +filter"
+            ],
+            [
+              "0 me"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

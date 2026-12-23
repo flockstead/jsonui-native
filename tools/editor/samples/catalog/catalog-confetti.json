@@ -1,0 +1,326 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "紙吹雪"
+  },
+  "state": {
+    "burst": 0
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "既定（下から打ち上げる）",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "stack",
+                "props": {
+                  "width": "fill",
+                  "height": 240,
+                  "background": "#C8873A22",
+                  "cornerRadius": 12
+                },
+                "children": [
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 10,
+                      "alignment": "center",
+                      "width": "fill",
+                      "height": "fill",
+                      "padding": 16
+                    },
+                    "children": [
+                      {
+                        "type": "spacer"
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "ご注文ありがとうございます",
+                          "fontSize": 20,
+                          "color": "@color/text",
+                          "fontWeight": "bold",
+                          "textAlign": "center"
+                        }
+                      },
+                      {
+                        "type": "button",
+                        "props": {
+                          "title": "もう一度 🎉"
+                        },
+                        "onTap": {
+                          "type": "setState",
+                          "path": "burst",
+                          "value": "${state.burst + 1}"
+                        }
+                      },
+                      {
+                        "type": "spacer"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "confetti",
+                    "props": {
+                      "width": "fill",
+                      "height": "fill",
+                      "trigger": "${state.burst}"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"confetti\", \"props\": { \"width\": \"fill\", \"height\": \"fill\", \"trigger\": \"$${state.burst}\" } }",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "fontFamily": "monospace",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "stack の中で幅・高さを fill にし、重ねた物の上に置きます。最初に出たときに一度だけ、枠の下の 3 か所から打ち上げて、4 秒で消えます。trigger の値が変わると、もう一度舞います。押す操作は下のボタンに届きます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "色・数・上から降らせる",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "stack",
+                "props": {
+                  "width": "fill",
+                  "height": 240,
+                  "background": "#1A140BFF",
+                  "cornerRadius": 12
+                },
+                "children": [
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 10,
+                      "alignment": "center",
+                      "width": "fill",
+                      "height": "fill",
+                      "padding": 16
+                    },
+                    "children": [
+                      {
+                        "type": "spacer"
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "SALE 開催中✨",
+                          "fontSize": 20,
+                          "color": "#F3DC94",
+                          "fontWeight": "bold",
+                          "textAlign": "center"
+                        }
+                      },
+                      {
+                        "type": "spacer"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "confetti",
+                    "props": {
+                      "width": "fill",
+                      "height": "fill",
+                      "origin": "top",
+                      "count": 60,
+                      "colors": [
+                        "#D4A842",
+                        "#F3DC94",
+                        "#B8862C"
+                      ],
+                      "seed": 3,
+                      "trigger": "${state.burst}"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"confetti\", \"props\": { \"origin\": \"top\", \"count\": 60, \"colors\": [\"#D4A842\", \"#F3DC94\", \"#B8862C\"], \"seed\": 3 } }",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "fontFamily": "monospace",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "colors の中から片ごとに色を選び、裏返るたびに明るさが変わります。seed が同じなら、両 OS で同じ舞い方になります。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "長さと待ち時間",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "stack",
+                "props": {
+                  "width": "fill",
+                  "height": 240,
+                  "background": "#C8873A22",
+                  "cornerRadius": 12
+                },
+                "children": [
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 10,
+                      "alignment": "center",
+                      "width": "fill",
+                      "height": "fill",
+                      "padding": 16
+                    },
+                    "children": [
+                      {
+                        "type": "spacer"
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "0.5 秒待って、2 秒で消える",
+                          "fontSize": 20,
+                          "color": "@color/text",
+                          "fontWeight": "bold",
+                          "textAlign": "center"
+                        }
+                      },
+                      {
+                        "type": "spacer"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "confetti",
+                    "props": {
+                      "width": "fill",
+                      "height": "fill",
+                      "duration": 2000,
+                      "delay": 500,
+                      "count": 40,
+                      "seed": 8,
+                      "trigger": "${state.burst}"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"confetti\", \"props\": { \"duration\": 2000, \"delay\": 500, \"count\": 40 } }",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "fontFamily": "monospace",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "duration は舞い始めてから消え終わるまで（1000〜10000 ミリ秒）、delay は出てから舞い始めるまで。「視差効果を減らす」「アニメーションを削除」の端末では舞いません。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

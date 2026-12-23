@@ -1,0 +1,317 @@
+{
+  "description": "表（table）の列の幅（仕様 13 節の「表の列の幅」、JsonUITableLayout.columnWidths）。natural は列ごとの中身の幅（セルの余白を含む）、fixed は固定の幅（null は中身から決める）、available は使える幅（null は上限なし）。expect は列ごとの幅で、0.001 の差まで同じとみなす",
+  "cases": [
+    {
+      "name": "fits: extra is shared in proportion to the natural widths",
+      "natural": [
+        60,
+        40
+      ],
+      "fixed": [
+        null,
+        null
+      ],
+      "available": 200,
+      "expect": [
+        120,
+        80
+      ]
+    },
+    {
+      "name": "fits exactly",
+      "natural": [
+        60,
+        40
+      ],
+      "fixed": [
+        null,
+        null
+      ],
+      "available": 100,
+      "expect": [
+        60,
+        40
+      ]
+    },
+    {
+      "name": "fixed columns keep their width, the rest grows",
+      "natural": [
+        999,
+        40
+      ],
+      "fixed": [
+        80,
+        null
+      ],
+      "available": 200,
+      "expect": [
+        80,
+        120
+      ]
+    },
+    {
+      "name": "only fixed columns keep their width even when narrower than available",
+      "natural": [
+        10,
+        10
+      ],
+      "fixed": [
+        50,
+        60
+      ],
+      "available": 300,
+      "expect": [
+        50,
+        60
+      ]
+    },
+    {
+      "name": "only fixed columns keep their width even when wider than available",
+      "natural": [
+        10,
+        10
+      ],
+      "fixed": [
+        150,
+        160
+      ],
+      "available": 100,
+      "expect": [
+        150,
+        160
+      ]
+    },
+    {
+      "name": "unbounded available uses the natural widths",
+      "natural": [
+        60,
+        40
+      ],
+      "fixed": [
+        null,
+        30
+      ],
+      "available": null,
+      "expect": [
+        60,
+        30
+      ]
+    },
+    {
+      "name": "all natural widths are 0: the room is split equally",
+      "natural": [
+        0,
+        0,
+        0
+      ],
+      "fixed": [
+        null,
+        null,
+        null
+      ],
+      "available": 90,
+      "expect": [
+        30,
+        30,
+        30
+      ]
+    },
+    {
+      "name": "too wide: the widest column is narrowed first",
+      "natural": [
+        300,
+        100
+      ],
+      "fixed": [
+        null,
+        null
+      ],
+      "available": 200,
+      "expect": [
+        100,
+        100
+      ]
+    },
+    {
+      "name": "too wide: narrower columns keep their width and the widest takes the rest",
+      "natural": [
+        380,
+        20,
+        100
+      ],
+      "fixed": [
+        null,
+        null,
+        null
+      ],
+      "available": 250,
+      "expect": [
+        130,
+        20,
+        100
+      ]
+    },
+    {
+      "name": "too wide: a short column keeps its width",
+      "natural": [
+        400,
+        60
+      ],
+      "fixed": [
+        null,
+        null
+      ],
+      "available": 248,
+      "expect": [
+        188,
+        60
+      ]
+    },
+    {
+      "name": "too wide: equal columns are narrowed equally",
+      "natural": [
+        200,
+        200
+      ],
+      "fixed": [
+        null,
+        null
+      ],
+      "available": 100,
+      "expect": [
+        50,
+        50
+      ]
+    },
+    {
+      "name": "too wide: short columns next to a fixed column keep their width",
+      "natural": [
+        0,
+        400,
+        64
+      ],
+      "fixed": [
+        96,
+        null,
+        null
+      ],
+      "available": 311,
+      "expect": [
+        96,
+        151,
+        64
+      ]
+    },
+    {
+      "name": "too wide: the cap goes under 48, so columns stop at min(natural, 48)",
+      "natural": [
+        400,
+        60,
+        30,
+        20
+      ],
+      "fixed": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "available": 120,
+      "expect": [
+        48,
+        48,
+        30,
+        20
+      ]
+    },
+    {
+      "name": "too wide: the floors do not fit, so every column is at its floor",
+      "natural": [
+        400,
+        60,
+        30
+      ],
+      "fixed": [
+        null,
+        null,
+        null
+      ],
+      "available": 50,
+      "expect": [
+        48,
+        48,
+        30
+      ]
+    },
+    {
+      "name": "fixed columns eat all the room: autos go to their floors",
+      "natural": [
+        999,
+        100,
+        20
+      ],
+      "fixed": [
+        300,
+        null,
+        null
+      ],
+      "available": 200,
+      "expect": [
+        300,
+        48,
+        20
+      ]
+    },
+    {
+      "name": "negative and NaN measurements are 0",
+      "natural": [
+        -5,
+        40
+      ],
+      "fixed": [
+        null,
+        null
+      ],
+      "available": 80,
+      "expect": [
+        0,
+        80
+      ]
+    },
+    {
+      "name": "negative available is 0",
+      "natural": [
+        60,
+        40
+      ],
+      "fixed": [
+        null,
+        null
+      ],
+      "available": -10,
+      "expect": [
+        48,
+        40
+      ]
+    },
+    {
+      "name": "Japanese cells measured wide: a 3-column size table on a phone",
+      "natural": [
+        72,
+        96,
+        96
+      ],
+      "fixed": [
+        null,
+        null,
+        null
+      ],
+      "available": 343,
+      "expect": [
+        93.545,
+        124.727,
+        124.727
+      ]
+    }
+  ]
+}

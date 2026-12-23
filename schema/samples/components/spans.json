@@ -1,0 +1,1387 @@
+{
+  "description": "text の spans（部分ごとに装飾した文字）の解釈。表の形は basic.json と同じ。spans を読んだ text の expect には spans（各部分の全部のキー。指定が無ければ null。isLink は link が null 以外か）と linkColor（最初のリンクの部分の color）を足す。resolved のある行は、部分ごとに描く文字の見た目（ノードの文字の見た目に部分の指定を重ねたもの）も比べる（キーは fontSize・fontWeight・color・italic・fontFamily・textDecoration。無ければ null。ノードの color のグラデーションで塗る部分だけ gradient: true を足す）。spanCount のある行は、props.spans の前に {\"text\": \"あ\"} を spanCount 個足して読み、expect の spanCount（読んだ部分の数。どれも「あ」だけの部分）と比べる。色は #RRGGBBAA（大文字）。issues は invalidProp の場所（props の下）",
+  "cases": [
+    {
+      "name": "spans: missing keeps text only",
+      "type": "text",
+      "props": {
+        "text": "こんにちは"
+      },
+      "expect": {
+        "component": "text",
+        "text": "こんにちは"
+      },
+      "issues": []
+    },
+    {
+      "name": "spans: null keeps text only",
+      "type": "text",
+      "props": {
+        "text": "こんにちは",
+        "spans": null
+      },
+      "expect": {
+        "component": "text",
+        "text": "こんにちは"
+      },
+      "issues": []
+    },
+    {
+      "name": "spans: empty array draws nothing",
+      "type": "text",
+      "props": {
+        "spans": []
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spans": [],
+        "linkColor": null
+      },
+      "issues": []
+    },
+    {
+      "name": "spans: not an array is reported and text is drawn",
+      "type": "text",
+      "props": {
+        "text": "代わり",
+        "spans": "太字"
+      },
+      "expect": {
+        "component": "text",
+        "text": "代わり"
+      },
+      "issues": [
+        "invalidProp@props.spans"
+      ]
+    },
+    {
+      "name": "spans: an object is not an array",
+      "type": "text",
+      "props": {
+        "spans": {
+          "text": "a"
+        }
+      },
+      "expect": {
+        "component": "text",
+        "text": ""
+      },
+      "issues": [
+        "invalidProp@props.spans"
+      ]
+    },
+    {
+      "name": "spans: terms link with theme color",
+      "type": "text",
+      "props": {
+        "spans": [
+          {
+            "text": "続けると "
+          },
+          {
+            "text": "利用規約",
+            "color": "@color/accent",
+            "textDecoration": "underline",
+            "link": "https://example.com/terms"
+          },
+          {
+            "text": " に同意したことになります"
+          }
+        ]
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spans": [
+          {
+            "text": "続けると ",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          },
+          {
+            "text": "利用規約",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": "#0A84FFFF",
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": "underline",
+            "link": "https://example.com/terms",
+            "isLink": true
+          },
+          {
+            "text": " に同意したことになります",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          }
+        ],
+        "linkColor": "#0A84FFFF"
+      },
+      "issues": [],
+      "theme": {
+        "colors": {
+          "accent": "#0a84ff"
+        }
+      }
+    },
+    {
+      "name": "spans: every style key",
+      "type": "text",
+      "props": {
+        "spans": [
+          {
+            "text": "コード",
+            "fontSize": 13,
+            "fontWeight": "bold",
+            "color": "#123",
+            "backgroundColor": "#eeeeee80",
+            "italic": true,
+            "fontFamily": "monospace",
+            "textDecoration": "strikethrough"
+          }
+        ]
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spans": [
+          {
+            "text": "コード",
+            "fontSize": 13,
+            "fontWeight": 700,
+            "color": "#112233FF",
+            "backgroundColor": "#EEEEEE80",
+            "italic": true,
+            "fontFamily": "monospace",
+            "textDecoration": "strikethrough",
+            "link": null,
+            "isLink": false
+          }
+        ],
+        "linkColor": null
+      },
+      "issues": []
+    },
+    {
+      "name": "spans: numeric weight, custom font and none decoration",
+      "type": "text",
+      "props": {
+        "spans": [
+          {
+            "text": "見出し",
+            "fontWeight": 600,
+            "fontFamily": "@font/brand",
+            "textDecoration": "none",
+            "italic": false
+          }
+        ]
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spans": [
+          {
+            "text": "見出し",
+            "fontSize": null,
+            "fontWeight": 600,
+            "color": null,
+            "backgroundColor": null,
+            "italic": false,
+            "fontFamily": "@font/brand",
+            "textDecoration": "none",
+            "link": null,
+            "isLink": false
+          }
+        ],
+        "linkColor": null
+      },
+      "issues": []
+    },
+    {
+      "name": "spans: text is embedded like text",
+      "type": "text",
+      "props": {
+        "spans": [
+          {
+            "text": 1.0
+          },
+          {
+            "text": false
+          },
+          {
+            "text": null
+          },
+          {}
+        ]
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spans": [
+          {
+            "text": "1",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          },
+          {
+            "text": "false",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          },
+          {
+            "text": "",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          },
+          {
+            "text": "",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          }
+        ],
+        "linkColor": null
+      },
+      "issues": []
+    },
+    {
+      "name": "spans: Japanese, emoji, NFD and variation selectors are kept",
+      "type": "text",
+      "props": {
+        "spans": [
+          {
+            "text": "が"
+          },
+          {
+            "text": "❤️👨‍👩‍👧"
+          },
+          {
+            "text": "ＡＢＣ"
+          }
+        ]
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spans": [
+          {
+            "text": "が",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          },
+          {
+            "text": "❤️👨‍👩‍👧",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          },
+          {
+            "text": "ＡＢＣ",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          }
+        ],
+        "linkColor": null
+      },
+      "issues": []
+    },
+    {
+      "name": "spans: a bad props.text is still reported when spans are drawn",
+      "type": "text",
+      "props": {
+        "text": [
+          "x"
+        ],
+        "spans": [
+          {
+            "text": "a"
+          }
+        ]
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spans": [
+          {
+            "text": "a",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          }
+        ],
+        "linkColor": null
+      },
+      "issues": [
+        "invalidProp@props.text"
+      ]
+    },
+    {
+      "name": "spans: props.text is not drawn when spans are drawn",
+      "type": "text",
+      "props": {
+        "text": "使わない",
+        "spans": [
+          {
+            "text": "使う"
+          }
+        ]
+      },
+      "expect": {
+        "component": "text",
+        "text": "使わない",
+        "spans": [
+          {
+            "text": "使う",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          }
+        ],
+        "linkColor": null
+      },
+      "issues": []
+    },
+    {
+      "name": "spans: elements that are not objects are reported and skipped, null is skipped quietly",
+      "type": "text",
+      "props": {
+        "spans": [
+          "a",
+          null,
+          3,
+          {
+            "text": "残る"
+          }
+        ]
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spans": [
+          {
+            "text": "残る",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          }
+        ],
+        "linkColor": null
+      },
+      "issues": [
+        "invalidProp@props.spans.0",
+        "invalidProp@props.spans.2"
+      ]
+    },
+    {
+      "name": "spans: bad values are reported at the span and fall back to unset",
+      "type": "text",
+      "props": {
+        "spans": [
+          {
+            "text": [
+              "x"
+            ],
+            "fontSize": 0,
+            "fontWeight": 450,
+            "color": "blue",
+            "backgroundColor": 1,
+            "italic": "yes",
+            "fontFamily": "Comic",
+            "textDecoration": "overline"
+          }
+        ]
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spans": [
+          {
+            "text": "",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          }
+        ],
+        "linkColor": null
+      },
+      "issues": [
+        "invalidProp@props.spans.0.text",
+        "invalidProp@props.spans.0.fontSize",
+        "invalidProp@props.spans.0.fontWeight",
+        "invalidProp@props.spans.0.color",
+        "invalidProp@props.spans.0.backgroundColor",
+        "invalidProp@props.spans.0.italic",
+        "invalidProp@props.spans.0.fontFamily",
+        "invalidProp@props.spans.0.textDecoration"
+      ]
+    },
+    {
+      "name": "spans: unknown tokens are reported",
+      "type": "text",
+      "props": {
+        "spans": [
+          {
+            "text": "a",
+            "color": "@color/nothing"
+          }
+        ]
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spans": [
+          {
+            "text": "a",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          }
+        ],
+        "linkColor": null
+      },
+      "issues": [
+        "invalidProp@props.spans.0.color"
+      ],
+      "theme": {
+        "colors": {
+          "accent": "#0a84ff"
+        }
+      }
+    },
+    {
+      "name": "spans: keys from a newer version are not reported (section 17)",
+      "type": "text",
+      "props": {
+        "spans": [
+          {
+            "text": "a",
+            "onTap": {
+              "type": "back"
+            },
+            "mention": "u1"
+          }
+        ]
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spans": [
+          {
+            "text": "a",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          }
+        ],
+        "linkColor": null
+      },
+      "issues": []
+    },
+    {
+      "name": "spans: link keeps any non-null value",
+      "type": "text",
+      "props": {
+        "spans": [
+          {
+            "text": "@hana",
+            "link": {
+              "user": "u1"
+            }
+          },
+          {
+            "text": "#夜空",
+            "link": 3
+          },
+          {
+            "text": "空",
+            "link": ""
+          },
+          {
+            "text": "無し",
+            "link": null
+          },
+          {
+            "text": "偽",
+            "link": false
+          },
+          {
+            "text": "零",
+            "link": 0
+          },
+          {
+            "text": "空の配列",
+            "link": []
+          }
+        ]
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spans": [
+          {
+            "text": "@hana",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": {
+              "user": "u1"
+            },
+            "isLink": true
+          },
+          {
+            "text": "#夜空",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": 3,
+            "isLink": true
+          },
+          {
+            "text": "空",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": "",
+            "isLink": true
+          },
+          {
+            "text": "無し",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          },
+          {
+            "text": "偽",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": false,
+            "isLink": true
+          },
+          {
+            "text": "零",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": 0,
+            "isLink": true
+          },
+          {
+            "text": "空の配列",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": [],
+            "isLink": true
+          }
+        ],
+        "linkColor": null
+      },
+      "issues": []
+    },
+    {
+      "name": "spans: the first link has no color, so links use the node color",
+      "type": "text",
+      "props": {
+        "spans": [
+          {
+            "text": "a",
+            "color": "#f00"
+          },
+          {
+            "text": "b",
+            "link": "1"
+          },
+          {
+            "text": "c",
+            "link": "2",
+            "color": "#0f0"
+          }
+        ]
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spans": [
+          {
+            "text": "a",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": "#FF0000FF",
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          },
+          {
+            "text": "b",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": "1",
+            "isLink": true
+          },
+          {
+            "text": "c",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": "#00FF00FF",
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": "2",
+            "isLink": true
+          }
+        ],
+        "linkColor": null
+      },
+      "issues": []
+    },
+    {
+      "name": "spans: link color when the first link has a color",
+      "type": "text",
+      "props": {
+        "spans": [
+          {
+            "text": "b",
+            "link": "1",
+            "color": "#00f"
+          },
+          {
+            "text": "c",
+            "link": "2",
+            "color": "#0f0"
+          }
+        ]
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spans": [
+          {
+            "text": "b",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": "#0000FFFF",
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": "1",
+            "isLink": true
+          },
+          {
+            "text": "c",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": "#00FF00FF",
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": "2",
+            "isLink": true
+          }
+        ],
+        "linkColor": "#0000FFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "spans: a null link is not a link and does not pick the link color",
+      "type": "text",
+      "props": {
+        "spans": [
+          {
+            "text": "a",
+            "color": "#f00",
+            "link": null
+          },
+          {
+            "text": "b",
+            "link": "x"
+          }
+        ]
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spans": [
+          {
+            "text": "a",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": "#FF0000FF",
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          },
+          {
+            "text": "b",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": "x",
+            "isLink": true
+          }
+        ],
+        "linkColor": null
+      },
+      "issues": []
+    },
+    {
+      "name": "spans: styles are laid over the node's text style",
+      "type": "text",
+      "props": {
+        "fontSize": 15,
+        "fontWeight": "regular",
+        "color": "#333333",
+        "italic": true,
+        "textDecoration": "underline",
+        "textAlign": "center",
+        "maxLines": 2,
+        "spans": [
+          {
+            "text": "そのまま"
+          },
+          {
+            "text": "太字",
+            "fontWeight": "bold",
+            "italic": false,
+            "textDecoration": "none",
+            "fontFamily": "serif"
+          },
+          {
+            "text": "リンク1",
+            "link": "1",
+            "color": "#00f",
+            "fontSize": 20
+          },
+          {
+            "text": "リンク2",
+            "link": "2",
+            "color": "#0f0",
+            "textDecoration": "strikethrough"
+          }
+        ]
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spans": [
+          {
+            "text": "そのまま",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          },
+          {
+            "text": "太字",
+            "fontSize": null,
+            "fontWeight": 700,
+            "color": null,
+            "backgroundColor": null,
+            "italic": false,
+            "fontFamily": "serif",
+            "textDecoration": "none",
+            "link": null,
+            "isLink": false
+          },
+          {
+            "text": "リンク1",
+            "fontSize": 20,
+            "fontWeight": null,
+            "color": "#0000FFFF",
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": "1",
+            "isLink": true
+          },
+          {
+            "text": "リンク2",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": "#00FF00FF",
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": "strikethrough",
+            "link": "2",
+            "isLink": true
+          }
+        ],
+        "linkColor": "#0000FFFF"
+      },
+      "issues": [],
+      "resolved": [
+        {
+          "fontSize": 15,
+          "fontWeight": 400,
+          "color": "#333333FF",
+          "italic": true,
+          "fontFamily": null,
+          "textDecoration": "underline"
+        },
+        {
+          "fontSize": 15,
+          "fontWeight": 700,
+          "color": "#333333FF",
+          "italic": false,
+          "fontFamily": "serif",
+          "textDecoration": "none"
+        },
+        {
+          "fontSize": 20,
+          "fontWeight": 400,
+          "color": "#0000FFFF",
+          "italic": true,
+          "fontFamily": null,
+          "textDecoration": "underline"
+        },
+        {
+          "fontSize": 15,
+          "fontWeight": 400,
+          "color": "#0000FFFF",
+          "italic": true,
+          "fontFamily": null,
+          "textDecoration": "strikethrough"
+        }
+      ]
+    },
+    {
+      "name": "spans: links use the node color when the first link has no color",
+      "type": "text",
+      "props": {
+        "color": "#333",
+        "spans": [
+          {
+            "text": "a",
+            "link": 1
+          },
+          {
+            "text": "b",
+            "link": 2,
+            "color": "#0f0"
+          },
+          {
+            "text": "c",
+            "color": "#f00"
+          }
+        ]
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spans": [
+          {
+            "text": "a",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": 1,
+            "isLink": true
+          },
+          {
+            "text": "b",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": "#00FF00FF",
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": 2,
+            "isLink": true
+          },
+          {
+            "text": "c",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": "#FF0000FF",
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          }
+        ],
+        "linkColor": null
+      },
+      "issues": [],
+      "resolved": [
+        {
+          "fontSize": null,
+          "fontWeight": null,
+          "color": "#333333FF",
+          "italic": null,
+          "fontFamily": null,
+          "textDecoration": null
+        },
+        {
+          "fontSize": null,
+          "fontWeight": null,
+          "color": "#333333FF",
+          "italic": null,
+          "fontFamily": null,
+          "textDecoration": null
+        },
+        {
+          "fontSize": null,
+          "fontWeight": null,
+          "color": "#FF0000FF",
+          "italic": null,
+          "fontFamily": null,
+          "textDecoration": null
+        }
+      ]
+    },
+    {
+      "name": "spans: cap-1 spans are all kept",
+      "type": "text",
+      "spanCount": 999,
+      "props": {
+        "spans": []
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spanCount": 999,
+        "linkColor": null
+      },
+      "issues": []
+    },
+    {
+      "name": "spans: cap spans are all kept",
+      "type": "text",
+      "spanCount": 1000,
+      "props": {
+        "spans": []
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spanCount": 1000,
+        "linkColor": null
+      },
+      "issues": []
+    },
+    {
+      "name": "spans: cap+1 spans keep the first cap and are reported",
+      "type": "text",
+      "spanCount": 1000,
+      "props": {
+        "spans": [
+          {
+            "text": "捨てる"
+          }
+        ]
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spanCount": 1000,
+        "linkColor": null
+      },
+      "issues": [
+        "invalidProp@props.spans"
+      ]
+    },
+    {
+      "name": "spans: cap+1 with a bad element after the cap reports only the count",
+      "type": "text",
+      "spanCount": 1000,
+      "props": {
+        "spans": [
+          "bad"
+        ]
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spanCount": 1000,
+        "linkColor": null
+      },
+      "issues": [
+        "invalidProp@props.spans"
+      ]
+    },
+    {
+      "name": "spans: a gradient color on the node paints spans without their own color, links stay one color",
+      "type": "text",
+      "props": {
+        "color": {
+          "linear": {
+            "colors": [
+              "#FFD700",
+              "#FF8C00"
+            ]
+          }
+        },
+        "spans": [
+          {
+            "text": "金色の"
+          },
+          {
+            "text": "太字✨",
+            "fontWeight": "bold"
+          },
+          {
+            "text": "赤",
+            "color": "#f00"
+          },
+          {
+            "text": "リンク",
+            "link": "a"
+          },
+          {
+            "text": "が"
+          }
+        ]
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spans": [
+          {
+            "text": "金色の",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          },
+          {
+            "text": "太字✨",
+            "fontSize": null,
+            "fontWeight": 700,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          },
+          {
+            "text": "赤",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": "#FF0000FF",
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          },
+          {
+            "text": "リンク",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": "a",
+            "isLink": true
+          },
+          {
+            "text": "が",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          }
+        ],
+        "linkColor": null
+      },
+      "issues": [],
+      "resolved": [
+        {
+          "fontSize": null,
+          "fontWeight": null,
+          "color": "#FFD700FF",
+          "italic": null,
+          "fontFamily": null,
+          "textDecoration": null,
+          "gradient": true
+        },
+        {
+          "fontSize": null,
+          "fontWeight": 700,
+          "color": "#FFD700FF",
+          "italic": null,
+          "fontFamily": null,
+          "textDecoration": null,
+          "gradient": true
+        },
+        {
+          "fontSize": null,
+          "fontWeight": null,
+          "color": "#FF0000FF",
+          "italic": null,
+          "fontFamily": null,
+          "textDecoration": null
+        },
+        {
+          "fontSize": null,
+          "fontWeight": null,
+          "color": "#FFD700FF",
+          "italic": null,
+          "fontFamily": null,
+          "textDecoration": null
+        },
+        {
+          "fontSize": null,
+          "fontWeight": null,
+          "color": "#FFD700FF",
+          "italic": null,
+          "fontFamily": null,
+          "textDecoration": null,
+          "gradient": true
+        }
+      ]
+    },
+    {
+      "name": "spans: a link color stops the node gradient on links",
+      "type": "text",
+      "props": {
+        "color": {
+          "linear": {
+            "colors": [
+              "#FFD700",
+              "#FF8C00"
+            ]
+          }
+        },
+        "spans": [
+          {
+            "text": "規約",
+            "link": "t",
+            "color": "#00f"
+          },
+          {
+            "text": "に同意"
+          }
+        ]
+      },
+      "expect": {
+        "component": "text",
+        "text": "",
+        "spans": [
+          {
+            "text": "規約",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": "#0000FFFF",
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": "t",
+            "isLink": true
+          },
+          {
+            "text": "に同意",
+            "fontSize": null,
+            "fontWeight": null,
+            "color": null,
+            "backgroundColor": null,
+            "italic": null,
+            "fontFamily": null,
+            "textDecoration": null,
+            "link": null,
+            "isLink": false
+          }
+        ],
+        "linkColor": "#0000FFFF"
+      },
+      "issues": [],
+      "resolved": [
+        {
+          "fontSize": null,
+          "fontWeight": null,
+          "color": "#0000FFFF",
+          "italic": null,
+          "fontFamily": null,
+          "textDecoration": null
+        },
+        {
+          "fontSize": null,
+          "fontWeight": null,
+          "color": "#FFD700FF",
+          "italic": null,
+          "fontFamily": null,
+          "textDecoration": null,
+          "gradient": true
+        }
+      ]
+    }
+  ]
+}

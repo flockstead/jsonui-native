@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<style>
+  body { font: 12px system-ui, sans-serif; margin: 0; padding: 12px; color: var(--figma-color-text, #222); background: var(--figma-color-bg, #fff); }
+  label { display: block; margin: 8px 0 4px; font-weight: 600; }
+  textarea { width: 100%; box-sizing: border-box; font: 11px ui-monospace, monospace; color: inherit; background: var(--figma-color-bg-secondary, #f5f5f5); border: 1px solid var(--figma-color-border, #ddd); border-radius: 4px; padding: 6px; }
+  #components { height: 72px; }
+  #output { height: 260px; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+  button { font: inherit; padding: 6px 12px; border-radius: 4px; border: 1px solid var(--figma-color-border, #ccc); background: var(--figma-color-bg-secondary, #f0f0f0); color: inherit; cursor: pointer; }
+  button.primary { background: var(--figma-color-bg-brand, #0d99ff); color: var(--figma-color-text-onbrand, #fff); border-color: transparent; }
+  #warnings { margin: 4px 0 0; padding-left: 18px; color: var(--figma-color-text-warning, #a15c00); }
+  #error { color: var(--figma-color-text-danger, #c00); min-height: 1em; }
+  .hint { color: var(--figma-color-text-secondary, #666); }
+</style>
+</head>
+<body>
+  <label for="components">コンポーネントの対応表（Figma の名前 → JsonUI の type。JSON）</label>
+  <textarea id="components" spellcheck="false">{}</textarea>
+  <div class="row">
+    <input type="checkbox" id="screen" checked>
+    <span>画面として書き出す（一番外の幅・高さを Figma の大きさでなく fill にする）</span>
+  </div>
+  <div class="row">
+    <button class="primary" id="convert">選んだレイヤーを書き出す</button>
+    <button id="copy">JSON をコピー</button>
+  </div>
+  <p id="error"></p>
+  <label for="output">JsonUI の画面ドキュメント</label>
+  <textarea id="output" readonly spellcheck="false"></textarea>
+  <label>警告 <span class="hint">（たたき台なので、ここに出たものは手で直す）</span></label>
+  <ul id="warnings"></ul>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const send = (message) => parent.postMessage({ pluginMessage: message }, "*");
+
+  $("convert").onclick = () => {
+    $("error").textContent = "";
+    let components;
+    try {
+      components = JSON.parse($("components").value || "{}");
+    } catch (e) {
+      $("error").textContent = "対応表が JSON として読めません: " + e.message;
+      return;
+    }
+    if (typeof components !== "object" || components === null || Array.isArray(components)
+        || Object.values(components).some((v) => typeof v !== "string" || v === "")) {
+      $("error").textContent = "対応表は {\"Figma の名前\": \"type\"} の形で書いてください";
+      return;
+    }
+    send({ type: "convert", components, screen: $("screen").checked });
+  };
+
+  $("copy").onclick = () => {
+    const output = $("output");
+    output.select();
+    // Figma のプラグインの画面では navigator.clipboard が使えないことがあるので、選択してコピーする。
+    document.execCommand("copy");
+  };
+
+  window.onmessage = (event) => {
+    const message = event.data && event.data.pluginMessage;
+    if (!message) return;
+    if (message.type === "init") {
+      $("components").value = JSON.stringify(message.components, null, 2);
+    } else if (message.type === "error") {
+      $("error").textContent = message.message;
+    } else if (message.type === "result") {
+      $("output").value = message.json;
+      const list = $("warnings");
+      list.replaceChildren();
+      for (const w of message.warnings) {
+        const item = document.createElement("li");
+        // レイヤー名はユーザーの文字なので、HTML として解釈させない。
+        item.textContent = w.path + ": " + w.message;
+        list.append(item);
+      }
+    }
+  };
+</script>
+</body>
+</html>

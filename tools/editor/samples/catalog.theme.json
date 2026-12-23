@@ -1,0 +1,16 @@
+{
+  "appearance": "system",
+  "colors": {
+    "brand": { "light": "#6B4A2F", "dark": "#D9B08C" },
+    "accent": { "light": "#C8873A", "dark": "#E0A15A" },
+    "background": { "light": "#FAF7F2", "dark": "#1C1814" },
+    "surface": { "light": "#FFFFFF", "dark": "#26211C" },
+    "surfaceVariant": { "light": "#F3ECE3", "dark": "#332C25" },
+    "text": { "light": "#3A3A3A", "dark": "#EDE6DC" },
+    "textSecondary": { "light": "#8A7E72", "dark": "#A89C8F" },
+    "separator": { "light": "#EDE6DC", "dark": "#3A332C" },
+    "onBrand": { "light": "#FFFFFF", "dark": "#1C1814" },
+    "success": { "light": "#3E9B5F", "dark": "#5DBB7E" },
+    "danger": { "light": "#D64545", "dark": "#F07070" }
+  }
+}

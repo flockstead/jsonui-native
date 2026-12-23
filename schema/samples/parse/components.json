@@ -1,0 +1,4750 @@
+{
+  "description": "画面の components の部品の展開（仕様 1.6 節）。読み飛ばしたノードは outline の添字に数えない。outline は JsonUIDocument.outline() の行（outlineLines は行の数だけを比べる）、issues は code@location の集合（順序は問わない）、locals は at の場所（outline の場所）のノードの componentArgs を scope で評価した args",
+  "cases": [
+    {
+      "name": "部品を使う所に展開する。中のイベントも読む。id は使う側に無ければ部品のもの",
+      "input": {
+        "components": {
+          "カード": {
+            "args": {
+              "title": "無題",
+              "count": 0
+            },
+            "body": {
+              "type": "column",
+              "id": "inner",
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "${args.title}"
+                  }
+                },
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "${args.count} 件"
+                  },
+                  "onTap": {
+                    "type": "setState",
+                    "path": "state.picked",
+                    "value": "${args.title}"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/カード",
+              "args": {
+                "title": "こんにちは👋"
+              }
+            },
+            {
+              "type": "@component/カード",
+              "id": "second",
+              "args": {
+                "title": "${state.name}",
+                "count": "${state.n}"
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 column #inner component=カード",
+          "body.children.0.children.0 text",
+          "body.children.0.children.1 text",
+          "body.children.0.children.1.onTap setState",
+          "body.children.1 column #second component=カード",
+          "body.children.1.children.0 text",
+          "body.children.1.children.1 text",
+          "body.children.1.children.1.onTap setState"
+        ],
+        "issues": []
+      }
+    },
+    {
+      "name": "visible・sticky・transition は使う側のものを付ける",
+      "input": {
+        "components": {
+          "row": {
+            "body": {
+              "type": "text",
+              "transition": "fade"
+            }
+          }
+        },
+        "body": {
+          "type": "scroll",
+          "children": [
+            {
+              "type": "@component/row",
+              "visible": "${state.show}",
+              "sticky": true,
+              "transition": {
+                "type": "slide",
+                "edge": "bottom"
+              }
+            },
+            {
+              "type": "@component/row"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body scroll",
+          "body.children.0 text visible transition=slide/bottom/300/easeInOut sticky component=row",
+          "body.children.1 text transition=fade/bottom/300/easeInOut component=row"
+        ],
+        "issues": []
+      }
+    },
+    {"name": "appear は使う側に書けばそれを、無い・null・読めない（報告する）なら中身のルートのものを使う（transition と同じ）", "input": {"components": {"card": {"body": {"type": "column", "appear": "fade"}}}, "body": {"type": "scroll", "children": [{"type": "@component/card", "appear": {"type": "slide", "edge": "bottom", "duration": 500}}, {"type": "@component/card"}, {"type": "@component/card", "appear": null}, {"type": "@component/card", "appear": "せり上がり"}]}}, "expect": {"outline": ["version 1", "state {}", "body scroll", "body.children.0 column appear=slide/bottom/500/easeInOut component=card", "body.children.1 column appear=fade/bottom/300/easeInOut component=card", "body.children.2 column appear=fade/bottom/300/easeInOut component=card", "body.children.3 column appear=fade/bottom/300/easeInOut component=card"], "issues": ["invalidNode@body.children.3.appear"]}},
+    {
+      "name": "list の template にも使える",
+      "input": {
+        "components": {
+          "item": {
+            "args": {
+              "label": ""
+            },
+            "body": {
+              "type": "text",
+              "props": {
+                "text": "${args.label}"
+              }
+            }
+          }
+        },
+        "body": {
+          "type": "list",
+          "props": {
+            "items": "${state.rows}"
+          },
+          "template": {
+            "type": "@component/item",
+            "args": {
+              "label": "${item.name}"
+            }
+          }
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body list",
+          "body.template text component=item"
+        ],
+        "issues": []
+      }
+    },
+    {
+      "name": "components に無い名前は報告して読み飛ばす。名前は正規化しない（NFD の「か + U+3099」と NFC の「が」は別）",
+      "input": {
+        "components": {
+          "が": {
+            "body": {
+              "type": "text"
+            }
+          },
+          "❤️": {
+            "body": {
+              "type": "divider"
+            }
+          }
+        },
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/が"
+            },
+            {
+              "type": "@component/が"
+            },
+            {
+              "type": "@component/❤"
+            },
+            {
+              "type": "@component/❤️"
+            },
+            {
+              "type": "@component/"
+            },
+            {
+              "type": "@Component/❤️"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 text component=が",
+          "body.children.1 divider component=❤️",
+          "body.children.2 @Component/❤️"
+        ],
+        "issues": [
+          "invalidNode@body.children.0.type",
+          "invalidNode@body.children.2.type",
+          "invalidNode@body.children.4.type"
+        ]
+      }
+    },
+    {
+      "name": "宣言に無い引数・オブジェクトでない args・使う所に書けないキーは報告して除く（ノードは読む）",
+      "input": {
+        "components": {
+          "c": {
+            "args": {
+              "a": 1
+            },
+            "body": {
+              "type": "text"
+            }
+          }
+        },
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/c",
+              "args": {
+                "a": 2,
+                "b": 3,
+                "ｂ": 4
+              }
+            },
+            {
+              "type": "@component/c",
+              "args": [
+                1
+              ]
+            },
+            {
+              "type": "@component/c",
+              "props": {
+                "text": "x"
+              },
+              "onTap": {
+                "type": "reload",
+                "source": "x"
+              },
+              "children": []
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 text component=c",
+          "body.children.1 text component=c",
+          "body.children.2 text component=c"
+        ],
+        "issues": [
+          "invalidNode@body.children.0.args.b",
+          "invalidNode@body.children.0.args.ｂ",
+          "invalidNode@body.children.1.args",
+          "invalidNode@body.children.2.children",
+          "invalidNode@body.children.2.onTap",
+          "invalidNode@body.children.2.props"
+        ]
+      }
+    },
+    {
+      "name": "部品の中身の誤りは定義の場所に 1 回だけ報告する（使わない部品も確かめる）",
+      "input": {
+        "components": {
+          "used": {
+            "body": {
+              "type": "column",
+              "children": "x"
+            }
+          },
+          "unused": {
+            "body": {
+              "type": "text",
+              "id": 3
+            }
+          },
+          "nested": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/missing"
+                },
+                {
+                  "type": "@component/used",
+                  "args": {
+                    "z": 1
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/used"
+            },
+            {
+              "type": "@component/used"
+            },
+            {
+              "type": "@component/nested"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 column component=used",
+          "body.children.1 column component=used",
+          "body.children.2 column component=nested",
+          "body.children.2.children.0 column component=used"
+        ],
+        "issues": [
+          "invalidNode@components.used.body.children",
+          "invalidNode@components.unused.body.id",
+          "invalidNode@components.nested.body.children.0.type",
+          "invalidNode@components.nested.body.children.1.args.z"
+        ]
+      }
+    },
+    {
+      "name": "定義の形の誤り: body が無い・ノードでない部品は使う所で黙って読み飛ばす。中身のルートに visible・sticky は書けない。中身のルートを部品にはできない",
+      "input": {
+        "components": {
+          "noBody": {
+            "args": {}
+          },
+          "notNode": {
+            "body": "text"
+          },
+          "extra": {
+            "body": {
+              "type": "text"
+            },
+            "props": {}
+          },
+          "badArgs": {
+            "args": [
+              "a"
+            ],
+            "body": {
+              "type": "text"
+            }
+          },
+          "shown": {
+            "body": {
+              "type": "text",
+              "visible": false,
+              "sticky": true
+            }
+          },
+          "alias": {
+            "body": {
+              "type": "@component/shown"
+            }
+          },
+          "notObject": 1
+        },
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/noBody"
+            },
+            {
+              "type": "@component/notNode"
+            },
+            {
+              "type": "@component/extra"
+            },
+            {
+              "type": "@component/badArgs"
+            },
+            {
+              "type": "@component/shown"
+            },
+            {
+              "type": "@component/alias"
+            },
+            {
+              "type": "@component/notObject"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 text component=extra",
+          "body.children.1 text component=badArgs",
+          "body.children.2 text component=shown"
+        ],
+        "issues": [
+          "invalidNode@components.noBody.body",
+          "invalidNode@components.notNode.body",
+          "invalidNode@components.extra.props",
+          "invalidNode@components.badArgs.args",
+          "invalidNode@components.shown.body.visible",
+          "invalidNode@components.shown.body.sticky",
+          "invalidNode@components.alias.body.type",
+          "invalidNode@components.notObject",
+          "invalidNode@body.children.6.type"
+        ]
+      }
+    },
+    {
+      "name": "components がオブジェクトでなければ報告して、部品は無いものとする",
+      "input": {
+        "components": [],
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/a"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column"
+        ],
+        "issues": [
+          "invalidNode@components",
+          "invalidNode@body.children.0.type"
+        ]
+      }
+    },
+    {
+      "name": "循環する部品は、2 回目に出てきた所を報告して読み飛ばす",
+      "input": {
+        "components": {
+          "a": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/b"
+                }
+              ]
+            }
+          },
+          "b": {
+            "body": {
+              "type": "row",
+              "children": [
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "@component/a"
+                }
+              ]
+            }
+          },
+          "self": {
+            "body": {
+              "type": "stack",
+              "children": [
+                {
+                  "type": "@component/self"
+                }
+              ]
+            }
+          },
+          "tree": {
+            "body": {
+              "type": "list",
+              "props": {
+                "items": "${state.rows}"
+              },
+              "template": {
+                "type": "@component/tree"
+              }
+            }
+          }
+        },
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/a"
+            },
+            {
+              "type": "@component/self"
+            },
+            {
+              "type": "@component/tree"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 column component=a",
+          "body.children.0.children.0 row component=b",
+          "body.children.0.children.0.children.0 text",
+          "body.children.1 stack component=self",
+          "body.children.2 list component=tree"
+        ],
+        "issues": [
+          "invalidNode@body.children.0.children.0.children.1.type",
+          "invalidNode@body.children.1.children.0.type",
+          "invalidNode@body.children.2.template.type"
+        ]
+      }
+    },
+    {
+      "name": "部品の入れ子: cap-1（7 段）は読む",
+      "input": {
+        "components": {
+          "c1": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c2"
+                }
+              ]
+            }
+          },
+          "c2": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c3"
+                }
+              ]
+            }
+          },
+          "c3": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c4"
+                }
+              ]
+            }
+          },
+          "c4": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c5"
+                }
+              ]
+            }
+          },
+          "c5": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c6"
+                }
+              ]
+            }
+          },
+          "c6": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c7"
+                }
+              ]
+            }
+          },
+          "c7": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c8"
+                }
+              ]
+            }
+          },
+          "c8": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c9"
+                }
+              ]
+            }
+          },
+          "c9": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c10"
+                }
+              ]
+            }
+          },
+          "c10": {
+            "body": {
+              "type": "text"
+            }
+          }
+        },
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/c4"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 column component=c4",
+          "body.children.0.children.0 column component=c5",
+          "body.children.0.children.0.children.0 column component=c6",
+          "body.children.0.children.0.children.0.children.0 column component=c7",
+          "body.children.0.children.0.children.0.children.0.children.0 column component=c8",
+          "body.children.0.children.0.children.0.children.0.children.0.children.0 column component=c9",
+          "body.children.0.children.0.children.0.children.0.children.0.children.0.children.0 text component=c10"
+        ],
+        "issues": []
+      }
+    },
+    {
+      "name": "部品の入れ子: cap（8 段）は読む",
+      "input": {
+        "components": {
+          "c1": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c2"
+                }
+              ]
+            }
+          },
+          "c2": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c3"
+                }
+              ]
+            }
+          },
+          "c3": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c4"
+                }
+              ]
+            }
+          },
+          "c4": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c5"
+                }
+              ]
+            }
+          },
+          "c5": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c6"
+                }
+              ]
+            }
+          },
+          "c6": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c7"
+                }
+              ]
+            }
+          },
+          "c7": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c8"
+                }
+              ]
+            }
+          },
+          "c8": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c9"
+                }
+              ]
+            }
+          },
+          "c9": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c10"
+                }
+              ]
+            }
+          },
+          "c10": {
+            "body": {
+              "type": "text"
+            }
+          }
+        },
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/c3"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 column component=c3",
+          "body.children.0.children.0 column component=c4",
+          "body.children.0.children.0.children.0 column component=c5",
+          "body.children.0.children.0.children.0.children.0 column component=c6",
+          "body.children.0.children.0.children.0.children.0.children.0 column component=c7",
+          "body.children.0.children.0.children.0.children.0.children.0.children.0 column component=c8",
+          "body.children.0.children.0.children.0.children.0.children.0.children.0.children.0 column component=c9",
+          "body.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0 text component=c10"
+        ],
+        "issues": []
+      }
+    },
+    {
+      "name": "部品の入れ子: cap+1（9 段）は 9 段目を報告して読み飛ばす",
+      "input": {
+        "components": {
+          "c1": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c2"
+                }
+              ]
+            }
+          },
+          "c2": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c3"
+                }
+              ]
+            }
+          },
+          "c3": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c4"
+                }
+              ]
+            }
+          },
+          "c4": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c5"
+                }
+              ]
+            }
+          },
+          "c5": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c6"
+                }
+              ]
+            }
+          },
+          "c6": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c7"
+                }
+              ]
+            }
+          },
+          "c7": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c8"
+                }
+              ]
+            }
+          },
+          "c8": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c9"
+                }
+              ]
+            }
+          },
+          "c9": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/c10"
+                }
+              ]
+            }
+          },
+          "c10": {
+            "body": {
+              "type": "text"
+            }
+          }
+        },
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/c2"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 column component=c2",
+          "body.children.0.children.0 column component=c3",
+          "body.children.0.children.0.children.0 column component=c4",
+          "body.children.0.children.0.children.0.children.0 column component=c5",
+          "body.children.0.children.0.children.0.children.0.children.0 column component=c6",
+          "body.children.0.children.0.children.0.children.0.children.0.children.0 column component=c7",
+          "body.children.0.children.0.children.0.children.0.children.0.children.0.children.0 column component=c8",
+          "body.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0 column component=c9"
+        ],
+        "issues": [
+          "invalidNode@body.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.type"
+        ]
+      }
+    },
+    {
+      "name": "展開の回数: cap-1（999 回）は読む",
+      "input": {
+        "components": {
+          "l": {
+            "body": {
+              "type": "text"
+            }
+          },
+          "t": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                }
+              ]
+            }
+          },
+          "h": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                }
+              ]
+            }
+          }
+        },
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outlineLines": 1002,
+        "issues": []
+      }
+    },
+    {
+      "name": "展開の回数: cap（1000 回）は読む",
+      "input": {
+        "components": {
+          "l": {
+            "body": {
+              "type": "text"
+            }
+          },
+          "t": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                }
+              ]
+            }
+          },
+          "h": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                }
+              ]
+            }
+          }
+        },
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/l"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outlineLines": 1003,
+        "issues": []
+      }
+    },
+    {
+      "name": "展開の回数: cap+1（1001 回目）を報告して読み飛ばす",
+      "input": {
+        "components": {
+          "l": {
+            "body": {
+              "type": "text"
+            }
+          },
+          "t": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                }
+              ]
+            }
+          },
+          "h": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                }
+              ]
+            }
+          }
+        },
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/l"
+            },
+            {
+              "type": "@component/l"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outlineLines": 1003,
+        "issues": [
+          "invalidNode@body.children.19.type"
+        ]
+      }
+    },
+    {
+      "name": "部品が無い画面の @component/ も、無い部品として報告する",
+      "input": {
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/a"
+            },
+            {
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 text"
+        ],
+        "issues": [
+          "invalidNode@body.children.0.type"
+        ]
+      }
+    },
+    {
+      "name": "展開して作るノードの数: cap-1（9999）は読む",
+      "input": {
+        "components": {
+          "big": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "big99": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "one": {
+            "body": {
+              "type": "text"
+            }
+          }
+        },
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big99"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outlineLines": 10002,
+        "issues": []
+      }
+    },
+    {
+      "name": "展開して作るノードの数: cap（10000）は読む",
+      "input": {
+        "components": {
+          "big": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "big99": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "one": {
+            "body": {
+              "type": "text"
+            }
+          }
+        },
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outlineLines": 10003,
+        "issues": []
+      }
+    },
+    {
+      "name": "展開して作るノードの数: cap+1 のノードから読み飛ばし、最初の 1 つだけを報告する",
+      "input": {
+        "components": {
+          "big": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "big99": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                },
+                {
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "one": {
+            "body": {
+              "type": "text"
+            }
+          }
+        },
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/big"
+            },
+            {
+              "type": "@component/one"
+            },
+            {
+              "type": "@component/big"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outlineLines": 10003,
+        "issues": [
+          "invalidNode@body.children.100"
+        ]
+      }
+    },
+    {
+      "name": "展開の回数は子 → スロット（キーの UTF-16 の順）で数える",
+      "input": {
+        "components": {
+          "l": {
+            "body": {
+              "type": "text"
+            }
+          },
+          "t": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                },
+                {
+                  "type": "@component/l"
+                }
+              ]
+            }
+          },
+          "h": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                },
+                {
+                  "type": "@component/t"
+                }
+              ]
+            }
+          }
+        },
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/h"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/t"
+            },
+            {
+              "type": "@component/l"
+            },
+            {
+              "type": "@component/l"
+            },
+            {
+              "type": "@component/l"
+            },
+            {
+              "type": "@component/l"
+            },
+            {
+              "type": "@component/l"
+            },
+            {
+              "type": "@component/l"
+            },
+            {
+              "type": "@component/l"
+            },
+            {
+              "type": "@component/l"
+            },
+            {
+              "type": "@component/l"
+            },
+            {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/l"
+                }
+              ],
+              "�": {
+                "type": "@component/l"
+              },
+              "😀": {
+                "type": "@component/l"
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outlineLines": 1004,
+        "issues": [
+          "invalidNode@body.children.26.�.type"
+        ]
+      }
+    },
+    {
+      "name": "空の名前の部品も、定義してあれば使える",
+      "input": {
+        "components": {
+          "": {
+            "body": {
+              "type": "text"
+            }
+          }
+        },
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 text component="
+        ],
+        "issues": []
+      }
+    },
+    {
+      "name": "使う側の id・transition が読めない・null なら、報告して中身のルートのものを使う",
+      "input": {
+        "components": {
+          "c": {
+            "body": {
+              "type": "text",
+              "id": "inner",
+              "transition": "fade"
+            }
+          }
+        },
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/c",
+              "id": 3,
+              "transition": 5
+            },
+            {
+              "type": "@component/c",
+              "id": null,
+              "transition": null
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 text #inner transition=fade/bottom/300/easeInOut component=c",
+          "body.children.1 text #inner transition=fade/bottom/300/easeInOut component=c"
+        ],
+        "issues": [
+          "invalidNode@body.children.0.id",
+          "invalidNode@body.children.0.transition"
+        ]
+      }
+    },
+    {
+      "name": "中身のルートに書いた visible の式は確かめない（書けないことだけを報告する）",
+      "input": {
+        "components": {
+          "c": {
+            "body": {
+              "type": "text",
+              "visible": "${1 +}"
+            }
+          }
+        },
+        "body": {
+          "type": "@component/c"
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body text component=c"
+        ],
+        "issues": [
+          "invalidNode@components.c.body.visible"
+        ]
+      }
+    },
+    {
+      "name": "ノード単体（旧形式）のルートに書いた components は部品として読まない",
+      "input": {
+        "type": "column",
+        "components": {
+          "a": {
+            "body": {
+              "type": "text"
+            }
+          }
+        },
+        "children": [
+          {
+            "type": "@component/a"
+          }
+        ]
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column"
+        ],
+        "issues": [
+          "invalidNode@body.children.0.type"
+        ]
+      }
+    },
+    {
+      "name": "args は使う側のスコープで評価し、書かなかった引数だけを既定値にする（既定値の式は評価しない。null は null のまま）",
+      "input": {
+        "components": {
+          "row": {
+            "args": {
+              "label": "無題",
+              "count": 0,
+              "note": "${state.x}"
+            },
+            "body": {
+              "type": "text",
+              "props": {
+                "text": "${args.label}"
+              }
+            }
+          },
+          "outer": {
+            "args": {
+              "title": ""
+            },
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/row",
+                  "args": {
+                    "label": "${args.title}"
+                  }
+                },
+                {
+                  "type": "@component/row",
+                  "args": {
+                    "label": "${item.name}"
+                  }
+                }
+              ]
+            }
+          },
+          "nfc": {
+            "args": {
+              "が": 1
+            },
+            "body": {
+              "type": "text"
+            }
+          }
+        },
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "list",
+              "props": {
+                "items": "${state.rows}"
+              },
+              "template": {
+                "type": "@component/row",
+                "args": {
+                  "label": "${item.name}",
+                  "count": null
+                }
+              }
+            },
+            {
+              "type": "@component/row"
+            },
+            {
+              "type": "@component/row",
+              "args": {}
+            },
+            {
+              "type": "@component/row",
+              "args": {
+                "label": "${state.nothing}"
+              }
+            },
+            {
+              "type": "@component/outer",
+              "args": {
+                "title": "外 ❤️"
+              }
+            },
+            {
+              "type": "@component/nfc",
+              "args": {
+                "が": 2
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 list",
+          "body.children.0.template text component=row",
+          "body.children.1 text component=row",
+          "body.children.2 text component=row",
+          "body.children.3 text component=row",
+          "body.children.4 column component=outer",
+          "body.children.4.children.0 text component=row",
+          "body.children.4.children.1 text component=row",
+          "body.children.5 text component=nfc"
+        ],
+        "issues": [
+          "invalidNode@body.children.5.args.が"
+        ]
+      },
+      "locals": [
+        {
+          "at": "body.children.0.template",
+          "scope": {
+            "state": {},
+            "item": {
+              "name": "が❤️ ＡＢＣ"
+            }
+          },
+          "expect": {
+            "label": "が❤️ ＡＢＣ",
+            "count": null,
+            "note": "${state.x}"
+          }
+        },
+        {
+          "at": "body.children.1",
+          "scope": {
+            "state": {}
+          },
+          "expect": {
+            "label": "無題",
+            "count": 0,
+            "note": "${state.x}"
+          }
+        },
+        {
+          "at": "body.children.2",
+          "scope": {
+            "state": {}
+          },
+          "expect": {
+            "label": "無題",
+            "count": 0,
+            "note": "${state.x}"
+          }
+        },
+        {
+          "at": "body.children.3",
+          "scope": {
+            "state": {}
+          },
+          "expect": {
+            "label": null,
+            "count": 0,
+            "note": "${state.x}"
+          }
+        },
+        {
+          "at": "body.children.4",
+          "scope": {
+            "state": {}
+          },
+          "expect": {
+            "title": "外 ❤️"
+          }
+        },
+        {
+          "at": "body.children.4.children.0",
+          "scope": {
+            "state": {},
+            "args": {
+              "title": "外 ❤️"
+            }
+          },
+          "expect": {
+            "label": "外 ❤️",
+            "count": 0,
+            "note": "${state.x}"
+          }
+        },
+        {
+          "at": "body.children.4.children.1",
+          "scope": {
+            "state": {},
+            "args": {
+              "title": "外 ❤️"
+            }
+          },
+          "expect": {
+            "label": null,
+            "count": 0,
+            "note": "${state.x}"
+          }
+        },
+        {
+          "at": "body.children.5",
+          "scope": {
+            "state": {}
+          },
+          "expect": {
+            "が": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "args の式の誤りは、使う所の args.<名前> に報告する",
+      "input": {
+        "components": {
+          "c": {
+            "args": {
+              "a": 1
+            },
+            "body": {
+              "type": "text"
+            }
+          }
+        },
+        "body": {
+          "type": "@component/c",
+          "args": {
+            "a": "${1 +}"
+          }
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body text component=c"
+        ],
+        "issues": [
+          "expressionSyntax@body.args.a"
+        ]
+      }
+    },
+    {
+      "name": "展開したあとの木の深さ: cap-1（511 段）は読む",
+      "input": {"components":{"a":{"body":{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"@component/b"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}},"b":{"body":{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"text"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}},"body":{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"@component/a"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}},
+      "expect": {
+        "outlineLines": 513,
+        "issues": []
+      }
+    },
+    {
+      "name": "展開したあとの木の深さ: cap（512 段）は読む",
+      "input": {"components":{"a":{"body":{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"@component/b"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}},"b":{"body":{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"text"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}},"body":{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"@component/a"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}},
+      "expect": {
+        "outlineLines": 514,
+        "issues": []
+      }
+    },
+    {
+      "name": "展開したあとの木の深さ: cap+1（513 段目）を報告して読み飛ばす",
+      "input": {"components":{"a":{"body":{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"@component/b"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}},"b":{"body":{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"text"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}}},"body":{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"column","children":[{"type":"@component/a"}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}]}},
+      "expect": {
+        "outlineLines": 514,
+        "issues": [
+          "invalidNode@body.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0"
+        ]
+      }
+    }
+  ]
+}

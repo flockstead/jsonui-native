@@ -1,0 +1,19 @@
+{
+ "description": "t(key)（16 節）。表のキーが NFD（か + U+3099）のとき。キーは正規化せずに比べる",
+ "strings": {
+  "が": "NFD のキー"
+ },
+ "cases": [
+  {
+   "template": "${t('が')}",
+   "expect": "NFD のキー"
+  },
+  {
+   "template": "${t('が')}",
+   "expect": null,
+   "issues": [
+    "missingString"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#FAF7F2 fill=#FAF7F2 tl=#FAF7F2
+body.children.0 column @0,64 360x1053 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x473 w=fill
+body.children.0.children.0.children.0 text @16,76 143x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.0.children.1 column @16,103 328x298 pad=12,12,12,12 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.0.children.1.children.0 map @28,115 304x240 w=fill h=240 r=8
+body.children.0.children.0.children.1.children.1 text @28,367 146x22 | font=15 color=#3A3A3A
+body.children.0.children.0.children.2 text @16,409 325x56 | font=13 color=#8A7E72
+body.children.0.children.0.children.3 text @16,473 328x76 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#F3EBE2 tl=#FAF7F2
+body.children.0.children.1 column @16,573 328x192 w=fill
+body.children.0.children.1.children.0 text @16,573 246x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.1.children.1 column @16,599 328x120 pad=12,12,12,12 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.1.children.1.children.0 row @28,611 304x96 w=fill
+body.children.0.children.1.children.1.children.0.children.0 map @28,611 96x96 w=96 h=96 r=8
+body.children.0.children.1.children.1.children.0.children.1 column @136,636 196x47 w=fill
+body.children.0.children.1.children.1.children.0.children.1.children.0 text @136,636 80x24 | font=16 weight=600 color=#3A3A3A
+body.children.0.children.1.children.1.children.0.children.1.children.1 text @136,664 141x19 | font=13 color=#8A7E72
+body.children.0.children.1.children.2 text @16,727 328x37 | font=13 color=#8A7E72
+body.children.0.children.2 column @16,789 328x296 w=fill
+body.children.0.children.2.children.0 text @16,789 262x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.2.children.1 column @16,815 328x224 pad=12,12,12,12 w=fill bg=#FFFFFF r=12
+body.children.0.children.2.children.1.children.0 map @28,827 304x200 w=fill h=200 r=8
+body.children.0.children.2.children.2 text @16,1047 319x37 | font=13 color=#8A7E72
+text "zoom が 1 増えると 2 倍に拡大します。経度 180 度をまたいだピンは…" @0,0 0x0 size=13 color=#8A7E72 align=Left lines=2
+text "一覧の中に置く地図は interactive を false にすると、指の動き…" @0,0 0x0 size=13 color=#8A7E72 align=Left lines=2
+text "縮尺を引く（zoom: 1）・180 度をまたぐピン" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "地図" @56,15 44x33 size=22 weight=400 family=FontFamily.SansSerif color=#1D1B20 lh=28 ls=0 lines=1
+text "ピンを押す（onPinTap）" @16,76 143x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "ピンを押してください" @28,367 146x22 size=15 color=#3A3A3A align=Left lines=1
+text "ピンを押すと、そのピンの item（JSON に書いた要素）と index を読…" @16,409 328x56 size=13 color=#8A7E72 align=Left lines=3
+text "{ \"type\": \"map\", \"props\": { \"latitude\": …" @26,481 308x60 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=4
+text "動かせない小さな地図（interactive: false）" @16,573 246x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "展望テラス" @136,636 80x24 size=16 weight=600 color=#3A3A3A align=Left lines=1
+text "集合場所から歩いて 6 分" @136,664 141x19 size=13 color=#8A7E72 align=Left lines=1
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#C8873A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1

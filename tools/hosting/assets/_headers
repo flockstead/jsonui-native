@@ -1,0 +1,4 @@
+# エディタの静的ファイルに付ける応答ヘッダー（scripts/deploy.mjs が tools/editor/dist へ写してから置く）。
+# 別のサイトの iframe に入れさせない（ログイン済みの人のエディタを、よそのページから ?embed=1 で開いて下書きを読み書きされないように）。
+/*
+  Content-Security-Policy: frame-ancestors 'self'

@@ -1,0 +1,24 @@
+{
+  "name": "jsonui-hosting",
+  "private": true,
+  "description": "JsonUI の画面ドキュメントを保存・公開・配信する Cloudflare Worker",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "generate": "node scripts/generate-validator.mjs",
+    "typecheck": "pnpm run generate && tsc -p tsconfig.json",
+    "test": "pnpm run generate && node --experimental-strip-types --no-warnings --import ./test/setup.ts --test test/*.test.ts",
+    "dev": "pnpm run generate && wrangler d1 migrations apply jsonui-hosting --local && wrangler dev",
+    "build": "pnpm run generate && wrangler deploy --dry-run --outdir dist"
+  },
+  "dependencies": {
+    "ajv": "8.20.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "typescript": "6.0.2",
+    "wrangler": "4.174.0"
+  }
+}

@@ -1,0 +1,368 @@
+{
+  "description": "marquee（中身を横に流し続ける帯。仕様 13 節）の props の解釈。表の形は basic.json と同じ。speed は pt / dp 毎秒（0 より大きく 1000 以下、既定 30）、direction は中身が進む向き（start / end、既定 start）、spacing・alignment は row と同じ。issues は invalidProp の場所（props の下）",
+  "cases": [
+    {
+      "name": "marquee: defaults (30 pt/s toward the start, children centered vertically)",
+      "type": "marquee",
+      "props": {},
+      "expect": {
+        "component": "marquee",
+        "speed": 30,
+        "direction": "start",
+        "spacing": 0,
+        "alignment": "center"
+      },
+      "issues": []
+    },
+    {
+      "name": "marquee: speed and direction",
+      "type": "marquee",
+      "props": {
+        "speed": 60,
+        "direction": "end"
+      },
+      "expect": {
+        "component": "marquee",
+        "speed": 60,
+        "direction": "end",
+        "spacing": 0,
+        "alignment": "center"
+      },
+      "issues": []
+    },
+    {
+      "name": "marquee: a fractional speed",
+      "type": "marquee",
+      "props": {
+        "speed": 12.5
+      },
+      "expect": {
+        "component": "marquee",
+        "speed": 12.5,
+        "direction": "start",
+        "spacing": 0,
+        "alignment": "center"
+      },
+      "issues": []
+    },
+    {
+      "name": "marquee: 999 pt/s (cap-1)",
+      "type": "marquee",
+      "props": {
+        "speed": 999
+      },
+      "expect": {
+        "component": "marquee",
+        "speed": 999,
+        "direction": "start",
+        "spacing": 0,
+        "alignment": "center"
+      },
+      "issues": []
+    },
+    {
+      "name": "marquee: 1000 pt/s (cap)",
+      "type": "marquee",
+      "props": {
+        "speed": 1000
+      },
+      "expect": {
+        "component": "marquee",
+        "speed": 1000,
+        "direction": "start",
+        "spacing": 0,
+        "alignment": "center"
+      },
+      "issues": []
+    },
+    {
+      "name": "marquee: 1000.5 pt/s (over the cap) is reported",
+      "type": "marquee",
+      "props": {
+        "speed": 1000.5
+      },
+      "expect": {
+        "component": "marquee",
+        "speed": 30,
+        "direction": "start",
+        "spacing": 0,
+        "alignment": "center"
+      },
+      "issues": [
+        "invalidProp@props.speed"
+      ]
+    },
+    {
+      "name": "marquee: 0 speed is reported (it would never move)",
+      "type": "marquee",
+      "props": {
+        "speed": 0
+      },
+      "expect": {
+        "component": "marquee",
+        "speed": 30,
+        "direction": "start",
+        "spacing": 0,
+        "alignment": "center"
+      },
+      "issues": [
+        "invalidProp@props.speed"
+      ]
+    },
+    {
+      "name": "marquee: a negative speed is reported (use direction)",
+      "type": "marquee",
+      "props": {
+        "speed": -30
+      },
+      "expect": {
+        "component": "marquee",
+        "speed": 30,
+        "direction": "start",
+        "spacing": 0,
+        "alignment": "center"
+      },
+      "issues": [
+        "invalidProp@props.speed"
+      ]
+    },
+    {
+      "name": "marquee: a tiny positive speed is read",
+      "type": "marquee",
+      "props": {
+        "speed": 0.001
+      },
+      "expect": {
+        "component": "marquee",
+        "speed": 0.001,
+        "direction": "start",
+        "spacing": 0,
+        "alignment": "center"
+      },
+      "issues": []
+    },
+    {
+      "name": "marquee: a numeric string speed is not read",
+      "type": "marquee",
+      "props": {
+        "speed": "30"
+      },
+      "expect": {
+        "component": "marquee",
+        "speed": 30,
+        "direction": "start",
+        "spacing": 0,
+        "alignment": "center"
+      },
+      "issues": [
+        "invalidProp@props.speed"
+      ]
+    },
+    {
+      "name": "marquee: a full-width numeric string speed is not read",
+      "type": "marquee",
+      "props": {
+        "speed": "３０"
+      },
+      "expect": {
+        "component": "marquee",
+        "speed": 30,
+        "direction": "start",
+        "spacing": 0,
+        "alignment": "center"
+      },
+      "issues": [
+        "invalidProp@props.speed"
+      ]
+    },
+    {
+      "name": "marquee: a bool speed is not read",
+      "type": "marquee",
+      "props": {
+        "speed": true
+      },
+      "expect": {
+        "component": "marquee",
+        "speed": 30,
+        "direction": "start",
+        "spacing": 0,
+        "alignment": "center"
+      },
+      "issues": [
+        "invalidProp@props.speed"
+      ]
+    },
+    {
+      "name": "marquee: an array speed is not read",
+      "type": "marquee",
+      "props": {
+        "speed": [
+          30
+        ]
+      },
+      "expect": {
+        "component": "marquee",
+        "speed": 30,
+        "direction": "start",
+        "spacing": 0,
+        "alignment": "center"
+      },
+      "issues": [
+        "invalidProp@props.speed"
+      ]
+    },
+    {
+      "name": "marquee: null speed is the default",
+      "type": "marquee",
+      "props": {
+        "speed": null
+      },
+      "expect": {
+        "component": "marquee",
+        "speed": 30,
+        "direction": "start",
+        "spacing": 0,
+        "alignment": "center"
+      },
+      "issues": []
+    },
+    {
+      "name": "marquee: direction names are case-sensitive",
+      "type": "marquee",
+      "props": {
+        "direction": "Start"
+      },
+      "expect": {
+        "component": "marquee",
+        "speed": 30,
+        "direction": "start",
+        "spacing": 0,
+        "alignment": "center"
+      },
+      "issues": [
+        "invalidProp@props.direction"
+      ]
+    },
+    {
+      "name": "marquee: left and right are not directions (start and end follow the layout direction)",
+      "type": "marquee",
+      "props": {
+        "direction": "left"
+      },
+      "expect": {
+        "component": "marquee",
+        "speed": 30,
+        "direction": "start",
+        "spacing": 0,
+        "alignment": "center"
+      },
+      "issues": [
+        "invalidProp@props.direction"
+      ]
+    },
+    {
+      "name": "marquee: a full-width direction is not read",
+      "type": "marquee",
+      "props": {
+        "direction": "ｅｎｄ"
+      },
+      "expect": {
+        "component": "marquee",
+        "speed": 30,
+        "direction": "start",
+        "spacing": 0,
+        "alignment": "center"
+      },
+      "issues": [
+        "invalidProp@props.direction"
+      ]
+    },
+    {
+      "name": "marquee: spacing and alignment like a row",
+      "type": "marquee",
+      "props": {
+        "spacing": 12,
+        "alignment": "start"
+      },
+      "expect": {
+        "component": "marquee",
+        "speed": 30,
+        "direction": "start",
+        "spacing": 12,
+        "alignment": "start"
+      },
+      "issues": []
+    },
+    {
+      "name": "marquee: bottom alignment is end",
+      "type": "marquee",
+      "props": {
+        "alignment": "end"
+      },
+      "expect": {
+        "component": "marquee",
+        "speed": 30,
+        "direction": "start",
+        "spacing": 0,
+        "alignment": "end"
+      },
+      "issues": []
+    },
+    {
+      "name": "marquee: top is not accepted (use start)",
+      "type": "marquee",
+      "props": {
+        "alignment": "top"
+      },
+      "expect": {
+        "component": "marquee",
+        "speed": 30,
+        "direction": "start",
+        "spacing": 0,
+        "alignment": "center"
+      },
+      "issues": [
+        "invalidProp@props.alignment"
+      ]
+    },
+    {
+      "name": "marquee: a negative spacing is reported",
+      "type": "marquee",
+      "props": {
+        "spacing": -4
+      },
+      "expect": {
+        "component": "marquee",
+        "speed": 30,
+        "direction": "start",
+        "spacing": 0,
+        "alignment": "center"
+      },
+      "issues": [
+        "invalidProp@props.spacing"
+      ]
+    },
+    {
+      "name": "marquee: every prop wrong at once",
+      "type": "marquee",
+      "props": {
+        "speed": "fast",
+        "direction": 1,
+        "spacing": "8",
+        "alignment": null
+      },
+      "expect": {
+        "component": "marquee",
+        "speed": 30,
+        "direction": "start",
+        "spacing": 0,
+        "alignment": "center"
+      },
+      "issues": [
+        "invalidProp@props.speed",
+        "invalidProp@props.direction",
+        "invalidProp@props.spacing"
+      ]
+    }
+  ]
+}

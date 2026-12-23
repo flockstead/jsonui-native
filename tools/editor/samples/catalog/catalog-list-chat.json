@@ -1,0 +1,430 @@
+{
+  "version": 1,
+  "state": {
+    "messages": [
+      {
+        "id": 0,
+        "me": false,
+        "text": "こんにちは！週末の予定どうする？"
+      },
+      {
+        "id": 1,
+        "me": true,
+        "text": "土曜のお昼なら空いてるよ ☕️"
+      },
+      {
+        "id": 2,
+        "me": false,
+        "text": "いいね。駅前の新しいお店に行ってみない？"
+      },
+      {
+        "id": 3,
+        "me": true,
+        "text": "行きたい！何時にする？"
+      },
+      {
+        "id": 4,
+        "me": false,
+        "text": "12 時に改札で 👋"
+      },
+      {
+        "id": 5,
+        "me": true,
+        "text": "了解。雨だったら？"
+      },
+      {
+        "id": 6,
+        "me": false,
+        "text": "そのときは屋根のある所で待ち合わせよう ☔️"
+      },
+      {
+        "id": 7,
+        "me": true,
+        "text": "わかった、楽しみ ❤️"
+      },
+      {
+        "id": 8,
+        "me": false,
+        "text": "ところで、この前の本は読み終わった？"
+      },
+      {
+        "id": 9,
+        "me": true,
+        "text": "まだ半分くらい。後半がおもしろいらしい"
+      },
+      {
+        "id": 10,
+        "me": false,
+        "text": "読み終わったら感想を聞かせて 📚"
+      },
+      {
+        "id": 11,
+        "me": true,
+        "text": "もちろん！"
+      }
+    ],
+    "original": [
+      {
+        "id": 0,
+        "me": false,
+        "text": "こんにちは！週末の予定どうする？"
+      },
+      {
+        "id": 1,
+        "me": true,
+        "text": "土曜のお昼なら空いてるよ ☕️"
+      },
+      {
+        "id": 2,
+        "me": false,
+        "text": "いいね。駅前の新しいお店に行ってみない？"
+      },
+      {
+        "id": 3,
+        "me": true,
+        "text": "行きたい！何時にする？"
+      },
+      {
+        "id": 4,
+        "me": false,
+        "text": "12 時に改札で 👋"
+      },
+      {
+        "id": 5,
+        "me": true,
+        "text": "了解。雨だったら？"
+      },
+      {
+        "id": 6,
+        "me": false,
+        "text": "そのときは屋根のある所で待ち合わせよう ☔️"
+      },
+      {
+        "id": 7,
+        "me": true,
+        "text": "わかった、楽しみ ❤️"
+      },
+      {
+        "id": 8,
+        "me": false,
+        "text": "ところで、この前の本は読み終わった？"
+      },
+      {
+        "id": 9,
+        "me": true,
+        "text": "まだ半分くらい。後半がおもしろいらしい"
+      },
+      {
+        "id": 10,
+        "me": false,
+        "text": "読み終わったら感想を聞かせて 📚"
+      },
+      {
+        "id": 11,
+        "me": true,
+        "text": "もちろん！"
+      }
+    ],
+    "next": 12,
+    "draft": "",
+    "incoming": null
+  },
+  "actions": {
+    "send": [
+      {
+        "type": "if",
+        "condition": "${state.draft != ''}",
+        "then": [
+          {
+            "type": "setState",
+            "path": "incoming",
+            "value": {
+              "id": "${state.next}",
+              "me": true,
+              "text": "${state.draft}"
+            }
+          },
+          {
+            "type": "setState",
+            "path": "messages",
+            "value": "${append(state.messages, state.incoming)}"
+          },
+          {
+            "type": "setState",
+            "path": "next",
+            "value": "${state.next + 1}"
+          },
+          {
+            "type": "setState",
+            "path": "draft",
+            "value": ""
+          }
+        ]
+      }
+    ]
+  },
+  "navigation": {
+    "title": "下から並べる list"
+  },
+  "body": {
+    "type": "column",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 4,
+          "width": "fill",
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 8
+          }
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "チャット（下端に付いたまま）",
+              "fontSize": 13,
+              "color": "@color/textSecondary",
+              "fontWeight": "semibold"
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "\"type\": \"list\", \"anchor\": \"bottom\"",
+              "fontSize": 12,
+              "fontFamily": "monospace",
+              "color": "@color/text",
+              "background": "@color/surfaceVariant",
+              "cornerRadius": 6,
+              "padding": {
+                "horizontal": 8,
+                "vertical": 4
+              }
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "開くと最後のメッセージが見えます。下端にいる間は、送った・届いたメッセージへ動き、キーボードが出ても最後のメッセージが隠れません。上へ戻して読んでいる間と、指で触っている間は動きません。「先頭へ」で付けるのをやめ、「最後へ」でまた付けます。",
+              "fontSize": 13,
+              "color": "@color/textSecondary",
+              "maxLines": 6
+            }
+          },
+          {
+            "type": "row",
+            "props": {
+              "spacing": 8
+            },
+            "children": [
+              {
+                "type": "button",
+                "props": {
+                  "title": "相手から届く"
+                },
+                "onTap": [
+                  {
+                    "type": "setState",
+                    "path": "incoming",
+                    "value": {
+                      "id": "${state.next}",
+                      "me": false,
+                      "text": "届いたメッセージ ${state.next} 📩"
+                    }
+                  },
+                  {
+                    "type": "setState",
+                    "path": "messages",
+                    "value": "${append(state.messages, state.incoming)}"
+                  },
+                  {
+                    "type": "setState",
+                    "path": "next",
+                    "value": "${state.next + 1}"
+                  }
+                ]
+              },
+              {
+                "type": "button",
+                "props": {
+                  "title": "元に戻す"
+                },
+                "onTap": [
+                  {
+                    "type": "setState",
+                    "path": "messages",
+                    "value": "${state.original}"
+                  },
+                  {
+                    "type": "setState",
+                    "path": "next",
+                    "value": 12
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "props": {
+              "spacing": 8
+            },
+            "children": [
+              {
+                "type": "button",
+                "props": {
+                  "title": "先頭へ"
+                },
+                "onTap": {
+                  "type": "scrollTo",
+                  "target": "chat",
+                  "to": "top"
+                }
+              },
+              {
+                "type": "button",
+                "props": {
+                  "title": "最後へ"
+                },
+                "onTap": {
+                  "type": "scrollTo",
+                  "target": "chat",
+                  "to": "bottom"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "list",
+        "id": "chat",
+        "props": {
+          "items": "${state.messages}",
+          "key": "id",
+          "anchor": "bottom",
+          "spacing": 6,
+          "width": "fill",
+          "height": "fill",
+          "padding": {
+            "horizontal": 12,
+            "vertical": 8
+          }
+        },
+        "template": {
+          "type": "row",
+          "props": {
+            "width": "fill",
+            "spacing": 0
+          },
+          "children": [
+            {
+              "type": "spacer",
+              "visible": "${item.me}",
+              "props": {
+                "minLength": 48
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "${item.text}",
+                "fontSize": 15,
+                "color": "@color/onBrand",
+                "background": "@color/brand",
+                "cornerRadius": 16,
+                "maxLines": 10,
+                "padding": {
+                  "horizontal": 12,
+                  "vertical": 8
+                }
+              },
+              "visible": "${item.me}"
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "${item.text}",
+                "fontSize": 15,
+                "color": "@color/text",
+                "background": "@color/surface",
+                "cornerRadius": 16,
+                "maxLines": 10,
+                "padding": {
+                  "horizontal": 12,
+                  "vertical": 8
+                }
+              },
+              "visible": "${!item.me}"
+            },
+            {
+              "type": "spacer",
+              "visible": "${!item.me}",
+              "props": {
+                "minLength": 48
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "divider",
+        "props": {
+          "color": "@color/separator"
+        }
+      },
+      {
+        "type": "row",
+        "props": {
+          "spacing": 8,
+          "width": "fill",
+          "alignment": "center",
+          "padding": {
+            "horizontal": 12,
+            "vertical": 8
+          }
+        },
+        "children": [
+          {
+            "type": "textField",
+            "props": {
+              "bind": "draft",
+              "placeholder": "メッセージ",
+              "submitLabel": "send",
+              "background": "@color/surfaceVariant",
+              "cornerRadius": 18,
+              "padding": {
+                "horizontal": 12,
+                "vertical": 8
+              },
+              "width": "fill"
+            },
+            "onSubmit": {
+              "type": "call",
+              "name": "send"
+            }
+          },
+          {
+            "type": "button",
+            "props": {
+              "title": "送信",
+              "disabled": "${state.draft == ''}"
+            },
+            "onTap": {
+              "type": "call",
+              "name": "send"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

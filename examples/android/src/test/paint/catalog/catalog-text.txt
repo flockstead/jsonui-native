@@ -1,0 +1,127 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#FAF7F2 fill=#FAF7F2 tl=#FAF7F2
+body.children.0 column @0,64 360x2782 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x466 w=fill
+body.children.0.children.0.children.0 text @16,76 258x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.0.children.1 column @16,103 328x253 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.0.children.1.children.0 text @32,119 245x41 | font=28 weight=700 color=linear(#F5B700>#FF6A3D)
+body.children.0.children.0.children.1.children.1 text @32,172 296x74 w=fill | font=17 weight=600 color=linear(#2F80ED>#9B51E0>#EB5757) align=center
+body.children.0.children.0.children.1.children.2 text @32,258 238x25 | font=17 color=linear(#F5B700>#FF6A3D)
+body.children.0.children.0.children.1.children.3 row @32,295 203x45
+body.children.0.children.0.children.1.children.3.children.0 icon @32,302 32x32 | color=linear(#F5B700>#FF6A3D)
+body.children.0.children.0.children.1.children.3.children.1 icon @76,302 32x32 | color=linear(#2F80ED>#9B51E0>#EB5757)
+body.children.0.children.0.children.1.children.3.children.2 button @120,295 115x45 pad=10,16,10,16 bg=#F3ECE3 r=20 | weight=700 color=linear(#F5B700>#FF6A3D) align=center fill=#F3EBE2 tl=#FFFFFF
+body.children.0.children.0.children.2 text @16,364 328x80 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#F3EBE2 tl=#FAF7F2
+body.children.0.children.0.children.3 text @16,452 324x90 | font=12 color=#8A7E72
+body.children.0.children.1 column @16,566 328x306 w=fill
+body.children.0.children.1.children.0 text @16,566 76x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.1.children.1 column @16,593 328x205 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.1.children.1.children.0 text @32,609 112x41 | font=28 weight=700 color=#3A3A3A
+body.children.0.children.1.children.1.children.1 text @32,662 80x30 | font=20 weight=600 color=#3A3A3A
+body.children.0.children.1.children.1.children.2 text @32,704 279x48 | font=16 color=#3A3A3A
+body.children.0.children.1.children.1.children.3 text @32,764 96x18 | font=12 color=#8A7E72
+body.children.0.children.1.children.2 text @16,806 328x66 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.2 column @16,896 328x256 w=fill
+body.children.0.children.2.children.0 text @16,896 177x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.2.children.1 column @16,923 328x132 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.2.children.1.children.0 text @32,939 296x44 w=fill h=44 bg=#F3ECE3 | font=16 color=#3A3A3A
+body.children.0.children.2.children.1.children.1 text @32,995 296x44 w=fill h=44 bg=#F3ECE3 | font=16 color=#3A3A3A maxLines=2
+body.children.0.children.2.children.2 text @16,1063 328x44 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.2.children.3 text @16,1115 317x37 | font=13 color=#8A7E72
+body.children.0.children.3 column @16,1176 328x293 w=fill
+body.children.0.children.3.children.0 text @16,1176 63x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.3.children.1 column @16,1203 328x200 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.3.children.1.children.0 text @32,1219 179x24 | font=16 family=serif color=#3A3A3A
+body.children.0.children.3.children.1.children.1 text @32,1255 251x24 | font=16 family=monospace color=#3A3A3A
+body.children.0.children.3.children.1.children.2 text @32,1291 171x24 | font=16 family=rounded color=#3A3A3A
+body.children.0.children.3.children.1.children.3 text @32,1327 98x24 | font=16 italic color=#3A3A3A
+body.children.0.children.3.children.1.children.4 row @32,1363 296x24 w=fill
+body.children.0.children.3.children.1.children.4.children.0 text @32,1363 32x24 | font=16 color=#3A3A3A deco=underline
+body.children.0.children.3.children.1.children.4.children.1 text @80,1363 80x24 | font=16 color=#8A7E72 deco=strikethrough
+body.children.0.children.3.children.1.children.4.children.2 text @176,1363 101x24 | font=16 color=#3A3A3A ls=4
+body.children.0.children.3.children.2 text @16,1411 328x58 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.4 column @16,1493 328x313 w=fill
+body.children.0.children.4.children.0 text @16,1493 63x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.4.children.1 column @16,1519 328x234 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.4.children.1.children.0 text @32,1535 293x44 | font=15 color=#3A3A3A maxLines=2
+body.children.0.children.4.children.1.children.1 text @32,1591 296x22 w=fill | font=15 color=#3A3A3A align=center
+body.children.0.children.4.children.1.children.2 text @32,1625 296x22 w=fill | font=15 color=#3A3A3A align=end
+body.children.0.children.4.children.1.children.3 text @32,1659 293x78 | font=15 color=#3A3A3A lh=28
+body.children.0.children.4.children.2 text @16,1761 328x44 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.5 column @16,1829 328x405 w=fill
+body.children.0.children.5.children.0 text @16,1829 259x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.5.children.1 column @16,1856 328x258 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.5.children.1.children.0 text @32,1872 292x39 | font=40 weight=700 color=#3A3A3A maxLines=1 minScale=0.5
+body.children.0.children.5.children.1.children.1 text @32,1923 296x59 | font=40 weight=700 color=#8A7E72 maxLines=1
+body.children.0.children.5.children.1.children.2 text @32,1995 291x32 | font=20 color=#3A3A3A maxLines=1 minScale=0.5
+body.children.0.children.5.children.1.children.3 text @32,2039 140x59 | font=40 weight=700 color=#3A3A3A maxLines=1 minScale=0.5
+body.children.0.children.5.children.2 text @16,2122 328x30 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.5.children.3 text @16,2160 328x75 | font=13 color=#8A7E72
+body.children.0.children.6 column @16,2259 328x218 w=fill
+body.children.0.children.6.children.0 text @16,2259 199x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.6.children.1 column @16,2285 328x77 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.6.children.1.children.0 text @32,2301 292x45 | font=15 color=#3A3A3A
+body.children.0.children.6.children.2 text @16,2371 328x62 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.6.children.3 text @16,2441 325x36 | font=12 color=#8A7E72
+body.children.0.children.7 column @16,2501 328x313 w=fill
+body.children.0.children.7.children.0 text @16,2501 207x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.7.children.1 column @16,2527 328x147 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.7.children.1.children.0 text @32,2543 282x45 | font=15 color=#3A3A3A
+body.children.0.children.7.children.1.children.1 text @32,2601 209x23 | font=15 color=#3A3A3A
+body.children.0.children.7.children.1.children.2 text @32,2635 296x23 | font=15 color=#3A3A3A maxLines=1
+body.children.0.children.7.children.2 text @16,2682 328x52 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.7.children.3 text @16,2742 323x72 | font=12 color=#8A7E72
+text "\"fontFamily\": \"serif\" | \"monospace\" | \"r…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=3
+text "\"format\": \"markdown\", \"text\": \"**太字** と …" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
+text "\"maxLines\": 1, \"minimumScaleFactor\": 0.5" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=1
+text "\"maxLines\": 2, \"textAlign\": \"center\", \"l…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
+text "\"spans\": [{ \"text\": \"利用規約\", \"link\": \"ter…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=3
+text "1 行に収まらない長い文も、format の無い text と同じく maxLi…" @0,0 0x0 size=15 color=#3A3A3A align=Left lines=1
+text "1 行に縮めて収める（minimumScaleFactor）" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "50%OFF 期間限定セール" @0,0 0x0 size=40 weight=700 color=#3A3A3A align=Left lines=1
+text "50%OFF 期間限定セール" @0,0 0x0 size=40 weight=700 color=#8A7E72 align=Left lines=1
+text "{ \"type\": \"text\", \"props\": { \"text\": \"…\"…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
+text "{ \"type\": \"text\", \"props\": { \"text\": \"大見…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=3
+text "¥12,800 税込・送料無料でお届けします" @0,0 0x0 size=20 color=#3A3A3A align=Left lines=1
+text "ようこそ、*星*のひと さん 🎉" @0,0 0x0 size=15 color=#3A3A3A align=Left lines=1
+text "リンクを押すと onLink が、押した部分の link の値（${link}）…" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=2
+text "下線" @0,0 0x0 size=16 color=#3A3A3A align=Left deco=TextDecoration.Underline lines=1
+text "中央揃え" @0,0 0x0 size=15 color=#3A3A3A align=Center lines=1
+text "丸ゴシック（rounded）" @0,0 0x0 size=16 family=FontFamily.Default color=#3A3A3A align=Left lines=1
+text "入りきらない文字を、字の大きさを半分まで小さくして 1 行に収めます（1 つ目）…" @0,0 0x0 size=13 color=#8A7E72 align=Left lines=4
+text "取り消し線" @0,0 0x0 size=16 color=#8A7E72 align=Left deco=TextDecoration.LineThrough lines=1
+text "固定の高さに入りきらない文字" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "固定の高さより長い文字です。日本語・English・😀 を混ぜた 3 行ぶんの文…" @0,0 0x0 size=16 color=#3A3A3A align=Left lines=1
+text "固定の高さより長い文字です。日本語・English・😀 を混ぜた 3 行ぶんの文…" @0,0 0x0 size=16 color=#3A3A3A align=Left lines=1
+text "太字・斜体・取り消し・コード を 1 つの文の中で使えます。使い方を見る" @0,0 0x0 size=15 color=#3A3A3A align=Left lines=2
+text "字間を広く" @0,0 0x0 size=16 color=#3A3A3A align=Left ls=4 lines=1
+text "文の中の記法（format: markdown）" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "斜体（italic）" @0,0 0x0 size=16 style=Italic color=#3A3A3A align=Left lines=1
+text "明朝・セリフ体（serif）" @0,0 0x0 size=16 family=FontFamily.Serif color=#3A3A3A align=Left lines=1
+text "書いた文の中の記法だけを読みます。${} で埋め込んだ値（ここでは名前の「*星*…" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=4
+text "書体と飾り" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "末尾揃え" @0,0 0x0 size=15 color=#3A3A3A align=Right lines=1
+text "注記の小さな文字" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=1
+text "短い 😀" @0,0 0x0 size=40 weight=700 color=#3A3A3A align=Left lines=1
+text "等幅（monospace） 0123456789" @0,0 0x0 size=16 family=FontFamily.Monospace color=#3A3A3A align=Left lines=1
+text "続けるには利用規約とプライバシーの方針に同意してください。必須" @0,0 0x0 size=15 color=#3A3A3A align=Left lines=2
+text "行の高さを広げた文です。行と行の間だけが広がり、1 行目の上には足しません。読み…" @0,0 0x0 size=15 color=#3A3A3A align=Left lh=28 lines=3
+text "行数と揃え" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "部分ごとの装飾とリンク（spans）" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "長い文を 2 行で切ります。ここから先は省略記号になるので、一覧の説明文のように…" @0,0 0x0 size=15 color=#3A3A3A align=Left lines=2
+text "高さを決めた文字は、入りきらない行を見せません。行の数で決めたいときは maxL…" @0,0 0x0 size=13 color=#8A7E72 align=Left lines=2
+text "文字" @56,15 44x33 size=22 weight=400 family=FontFamily.SansSerif color=#1D1B20 lh=28 ls=0 lines=1
+text "文字の色のグラデーション（color の linear）" @16,76 258x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "期間限定 ✨ セール" @32,119 245x41 size=28 weight=700 color=brush align=Left lines=1
+text "ふた行に折り返す長めの見出しも、かたまり全体に 1 つのグラデーションがかかりま…" @32,172 296x74 size=17 weight=600 color=brush align=Center lines=3
+text "がんばるあなたに ❤️ ごほうび" @32,258 238x25 size=17 color=#F5B700 align=Left lines=1
+text "今すぐ見る" @120,295 115x45 size=17 weight=700 color=brush align=Center lines=1
+text "{ \"type\": \"text\", \"props\": { \"text\": \"期間…" @26,372 308x64 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=4
+text "color に background と同じ linear を書くと、描いた文字…" @16,452 328x90 size=12 color=#8A7E72 align=Left lines=5
+text "大きさと太さ" @16,566 76x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "大見出し" @32,609 112x41 size=28 weight=700 color=#3A3A3A align=Left lines=1
+text "中見出し" @32,662 80x30 size=20 weight=600 color=#3A3A3A align=Left lines=1
+text "本文の文字です。日本語・English・😀 を混ぜても同じように並びます。" @32,704 296x16 size=16 color=#3A3A3A align=Left lines=2
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#C8873A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1

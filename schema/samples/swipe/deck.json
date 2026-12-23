@@ -1,0 +1,575 @@
+{
+  "description": "swipeCards（仕様 14.4 節）の JsonUISwipeDeck。top は bind の値と項目の数からいちばん上のカードの番号（reported は invalidProp の報告）。current は描くときの番号（pending は払い終えて書いた番号、null は無し）。decide は指を離したときの横の動き・速さ・幅・割合から払った向き（null は戻す）。shape は横の動きからの進み具合・傾き（度）・左右に重ねる絵の不透明度。stack は上から depth 枚下のカードの縮め方とずらし。exit は飛ばす先。数の \"Infinity\"・\"NaN\" は文字列で書く（数に戻して渡す）。数は 1e-9 までの差を同じとみなす",
+  "top": [
+    {
+      "name": "null is the first card",
+      "value": null,
+      "count": 3,
+      "expect": 0,
+      "reported": false
+    },
+    {
+      "name": "0",
+      "value": 0,
+      "count": 3,
+      "expect": 0,
+      "reported": false
+    },
+    {
+      "name": "the last card",
+      "value": 2,
+      "count": 3,
+      "expect": 2,
+      "reported": false
+    },
+    {
+      "name": "count means every card is gone",
+      "value": 3,
+      "count": 3,
+      "expect": 3,
+      "reported": false
+    },
+    {
+      "name": "past the end is held at count",
+      "value": 4,
+      "count": 3,
+      "expect": 3,
+      "reported": false
+    },
+    {
+      "name": "far past the end",
+      "value": 1000000000.0,
+      "count": 3,
+      "expect": 3,
+      "reported": false
+    },
+    {
+      "name": "negative is held at 0",
+      "value": -1,
+      "count": 3,
+      "expect": 0,
+      "reported": false
+    },
+    {
+      "name": "2.0 is an integer",
+      "value": 2.0,
+      "count": 3,
+      "expect": 2,
+      "reported": false
+    },
+    {
+      "name": "no items and null",
+      "value": null,
+      "count": 0,
+      "expect": 0,
+      "reported": false
+    },
+    {
+      "name": "no items and 1 is held at 0",
+      "value": 1,
+      "count": 0,
+      "expect": 0,
+      "reported": false
+    },
+    {
+      "name": "a fraction is reported",
+      "value": 1.5,
+      "count": 3,
+      "expect": 0,
+      "reported": true
+    },
+    {
+      "name": "a string is reported",
+      "value": "1",
+      "count": 3,
+      "expect": 0,
+      "reported": true
+    },
+    {
+      "name": "a bool is reported",
+      "value": true,
+      "count": 3,
+      "expect": 0,
+      "reported": true
+    },
+    {
+      "name": "an array is reported",
+      "value": [
+        1
+      ],
+      "count": 3,
+      "expect": 0,
+      "reported": true
+    }
+  ],
+  "current": [
+    {
+      "name": "bind decides",
+      "bound": 2,
+      "local": 0,
+      "pending": null,
+      "count": 5,
+      "expect": 2
+    },
+    {
+      "name": "without bind the renderer's number",
+      "bound": null,
+      "local": 3,
+      "pending": null,
+      "count": 5,
+      "expect": 3
+    },
+    {
+      "name": "a pending number wins until bind changes",
+      "bound": 0,
+      "local": 0,
+      "pending": 1,
+      "count": 5,
+      "expect": 1
+    },
+    {
+      "name": "a pending number past the end is the end",
+      "bound": 4,
+      "local": 0,
+      "pending": 5,
+      "count": 5,
+      "expect": 5
+    },
+    {
+      "name": "bind past the end is held at count",
+      "bound": 9,
+      "local": 0,
+      "pending": null,
+      "count": 5,
+      "expect": 5
+    },
+    {
+      "name": "a negative local number is held at 0",
+      "bound": null,
+      "local": -2,
+      "pending": null,
+      "count": 5,
+      "expect": 0
+    },
+    {
+      "name": "no items",
+      "bound": null,
+      "local": 0,
+      "pending": null,
+      "count": 0,
+      "expect": 0
+    }
+  ],
+  "decide": [
+    {
+      "name": "just short of the distance returns",
+      "offset": 89,
+      "velocity": 0,
+      "width": 300,
+      "threshold": 0.3,
+      "expect": null
+    },
+    {
+      "name": "exactly the distance swipes right",
+      "offset": 90,
+      "velocity": 0,
+      "width": 300,
+      "threshold": 0.3,
+      "expect": "right"
+    },
+    {
+      "name": "past the distance swipes right",
+      "offset": 91,
+      "velocity": 0,
+      "width": 300,
+      "threshold": 0.3,
+      "expect": "right"
+    },
+    {
+      "name": "left past the distance",
+      "offset": -91,
+      "velocity": 0,
+      "width": 300,
+      "threshold": 0.3,
+      "expect": "left"
+    },
+    {
+      "name": "left exactly the distance",
+      "offset": -90,
+      "velocity": 0,
+      "width": 300,
+      "threshold": 0.3,
+      "expect": "left"
+    },
+    {
+      "name": "left just short",
+      "offset": -89,
+      "velocity": 0,
+      "width": 300,
+      "threshold": 0.3,
+      "expect": null
+    },
+    {
+      "name": "a fast flick swipes even when short",
+      "offset": 10,
+      "velocity": 800,
+      "width": 300,
+      "threshold": 0.3,
+      "expect": "right"
+    },
+    {
+      "name": "just under the flick speed returns",
+      "offset": 10,
+      "velocity": 799,
+      "width": 300,
+      "threshold": 0.3,
+      "expect": null
+    },
+    {
+      "name": "a flick to the left",
+      "offset": -10,
+      "velocity": -800,
+      "width": 300,
+      "threshold": 0.3,
+      "expect": "left"
+    },
+    {
+      "name": "a flick against the offset does not swipe",
+      "offset": 10,
+      "velocity": -2000,
+      "width": 300,
+      "threshold": 0.3,
+      "expect": null
+    },
+    {
+      "name": "past the distance but thrown back fast returns",
+      "offset": 120,
+      "velocity": -800,
+      "width": 300,
+      "threshold": 0.3,
+      "expect": null
+    },
+    {
+      "name": "past the distance and thrown back slowly still swipes",
+      "offset": 120,
+      "velocity": -799,
+      "width": 300,
+      "threshold": 0.3,
+      "expect": "right"
+    },
+    {
+      "name": "no offset never swipes",
+      "offset": 0,
+      "velocity": 5000,
+      "width": 300,
+      "threshold": 0.3,
+      "expect": null
+    },
+    {
+      "name": "threshold 1 needs the whole width",
+      "offset": 299,
+      "velocity": 0,
+      "width": 300,
+      "threshold": 1,
+      "expect": null
+    },
+    {
+      "name": "threshold 1 at the whole width",
+      "offset": 300,
+      "velocity": 0,
+      "width": 300,
+      "threshold": 1,
+      "expect": "right"
+    },
+    {
+      "name": "zero width never swipes",
+      "offset": 100,
+      "velocity": 0,
+      "width": 0,
+      "threshold": 0.3,
+      "expect": null
+    },
+    {
+      "name": "negative width never swipes",
+      "offset": 100,
+      "velocity": 0,
+      "width": -10,
+      "threshold": 0.3,
+      "expect": null
+    },
+    {
+      "name": "a non-finite offset never swipes",
+      "offset": "Infinity",
+      "velocity": 0,
+      "width": 300,
+      "threshold": 0.3,
+      "expect": null
+    },
+    {
+      "name": "a non-finite velocity never swipes",
+      "offset": 100,
+      "velocity": "NaN",
+      "width": 300,
+      "threshold": 0.3,
+      "expect": null
+    },
+    {
+      "name": "a non-finite width never swipes",
+      "offset": 100,
+      "velocity": 0,
+      "width": "Infinity",
+      "threshold": 0.3,
+      "expect": null
+    }
+  ],
+  "shape": [
+    {
+      "name": "at rest",
+      "offset": 0,
+      "width": 300,
+      "threshold": 0.3,
+      "progress": 0.0,
+      "rotation": 0.0,
+      "leftOpacity": 0.0,
+      "rightOpacity": 0.0
+    },
+    {
+      "name": "a little to the right",
+      "offset": 30,
+      "width": 300,
+      "threshold": 0.3,
+      "progress": 0.3333333333333333,
+      "rotation": 1.2000000000000002,
+      "leftOpacity": 0.0,
+      "rightOpacity": 0.3333333333333333
+    },
+    {
+      "name": "a little to the left",
+      "offset": -45,
+      "width": 300,
+      "threshold": 0.3,
+      "progress": 0.5,
+      "rotation": -1.7999999999999998,
+      "leftOpacity": 0.5,
+      "rightOpacity": 0.0
+    },
+    {
+      "name": "at the distance",
+      "offset": 90,
+      "width": 300,
+      "threshold": 0.3,
+      "progress": 1.0,
+      "rotation": 3.5999999999999996,
+      "leftOpacity": 0.0,
+      "rightOpacity": 1.0
+    },
+    {
+      "name": "past the distance stays at 1",
+      "offset": 200,
+      "width": 300,
+      "threshold": 0.3,
+      "progress": 1.0,
+      "rotation": 8.0,
+      "leftOpacity": 0.0,
+      "rightOpacity": 1.0
+    },
+    {
+      "name": "the whole width tilts the most",
+      "offset": 300,
+      "width": 300,
+      "threshold": 0.3,
+      "progress": 1.0,
+      "rotation": 12.0,
+      "leftOpacity": 0.0,
+      "rightOpacity": 1.0
+    },
+    {
+      "name": "past the width stays at the most tilt",
+      "offset": -900,
+      "width": 300,
+      "threshold": 0.3,
+      "progress": 1.0,
+      "rotation": -12.0,
+      "leftOpacity": 1.0,
+      "rightOpacity": 0.0
+    },
+    {
+      "name": "threshold 1",
+      "offset": 150,
+      "width": 300,
+      "threshold": 1,
+      "progress": 0.5,
+      "rotation": 6.0,
+      "leftOpacity": 0.0,
+      "rightOpacity": 0.5
+    },
+    {
+      "name": "zero width",
+      "offset": 50,
+      "width": 0,
+      "threshold": 0.3,
+      "progress": 0.0,
+      "rotation": 0.0,
+      "leftOpacity": 0.0,
+      "rightOpacity": 0.0
+    },
+    {
+      "name": "a non-finite offset",
+      "offset": "NaN",
+      "width": 300,
+      "threshold": 0.3,
+      "progress": 0.0,
+      "rotation": 0.0,
+      "leftOpacity": 0.0,
+      "rightOpacity": 0.0
+    },
+    {
+      "name": "a non-finite width",
+      "offset": 50,
+      "width": "Infinity",
+      "threshold": 0.3,
+      "progress": 0.0,
+      "rotation": 0.0,
+      "leftOpacity": 0.0,
+      "rightOpacity": 0.0
+    },
+    {
+      "name": "threshold 0 is no progress",
+      "offset": 50,
+      "width": 300,
+      "threshold": 0,
+      "progress": 0.0,
+      "rotation": 2.0,
+      "leftOpacity": 0.0,
+      "rightOpacity": 0.0
+    },
+    {
+      "name": "a NaN threshold is no progress",
+      "offset": 50,
+      "width": 300,
+      "threshold": "NaN",
+      "progress": 0.0,
+      "rotation": 2.0,
+      "leftOpacity": 0.0,
+      "rightOpacity": 0.0
+    }
+  ],
+  "stack": [
+    {
+      "name": "the top card",
+      "depth": 0,
+      "progress": 0,
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    {
+      "name": "the top card while dragging",
+      "depth": 0,
+      "progress": 0.5,
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    {
+      "name": "one below at rest",
+      "depth": 1,
+      "progress": 0,
+      "scale": 0.95,
+      "offset": 12.0
+    },
+    {
+      "name": "one below halfway",
+      "depth": 1,
+      "progress": 0.5,
+      "scale": 0.975,
+      "offset": 6.0
+    },
+    {
+      "name": "one below when the top is at the distance",
+      "depth": 1,
+      "progress": 1,
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    {
+      "name": "two below at rest",
+      "depth": 2,
+      "progress": 0,
+      "scale": 0.9,
+      "offset": 24.0
+    },
+    {
+      "name": "two below at the distance",
+      "depth": 2,
+      "progress": 1,
+      "scale": 0.95,
+      "offset": 12.0
+    },
+    {
+      "name": "four below",
+      "depth": 4,
+      "progress": 0.25,
+      "scale": 0.8125,
+      "offset": 45.0
+    },
+    {
+      "name": "progress over 1 is held at 1",
+      "depth": 1,
+      "progress": 3,
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    {
+      "name": "negative progress is held at 0",
+      "depth": 2,
+      "progress": -1,
+      "scale": 0.9,
+      "offset": 24.0
+    },
+    {
+      "name": "negative depth is the top",
+      "depth": -1,
+      "progress": 0,
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    {
+      "name": "non-finite progress is 0",
+      "depth": 1,
+      "progress": "NaN",
+      "scale": 0.95,
+      "offset": 12.0
+    }
+  ],
+  "exit": [
+    {
+      "name": "right at width 300",
+      "direction": "right",
+      "width": 300,
+      "expect": 450.0
+    },
+    {
+      "name": "left at width 300",
+      "direction": "left",
+      "width": 300,
+      "expect": -450.0
+    },
+    {
+      "name": "right at width 0",
+      "direction": "right",
+      "width": 0,
+      "expect": 0.0
+    },
+    {
+      "name": "left at width -5",
+      "direction": "left",
+      "width": -5,
+      "expect": -0.0
+    },
+    {
+      "name": "right at width Infinity",
+      "direction": "right",
+      "width": "Infinity",
+      "expect": 0.0
+    }
+  ]
+}

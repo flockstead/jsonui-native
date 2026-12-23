@@ -1,0 +1,10 @@
+name = "jsonui-styles-model"
+version = "0.1.0"
+defaultTargets = ["jsonui-styles-model"]
+
+[[lean_lib]]
+name = "JsonUIStylesModel"
+
+[[lean_exe]]
+name = "jsonui-styles-model"
+root = "Main"

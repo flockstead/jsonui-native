@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 窓とダイアログ（SampleAlert の AlertDialog）のテーマ。端末がダークのときは values-night の方を使う。 -->
+    <style name="Theme.JsonUIExample" parent="@android:style/Theme.Material.Light.NoActionBar" />
+</resources>

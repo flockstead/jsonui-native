@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+<head>
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  .bar { display: flex; justify-content: flex-end; width: 314px; margin-left: 60px; }
+  .bar > div { display: flex; }
+  .btn { display: block; width: 44px; height: 44px; background-color: rgb(255, 0, 0); }
+  .price { display: flex; width: 358px; margin: 16px; }
+  .was { margin-right: 8px; text-decoration: line-through; }
+</style>
+</head>
+<body>
+  <div class="bar" id="bar">
+    <div style="margin-right: 182px"><a class="btn" href="https://example.com/search" aria-label="検索"></a></div>
+    <div></div>
+    <div><a class="btn" href="https://example.com/account" title="アカウント"></a></div>
+    <div><a class="btn" href="https://example.com/cart" aria-label="カート"></a></div>
+  </div>
+  <div class="price"><span class="was">$119</span><span>$71</span><span>-</span><span>$641</span></div>
+</body>
+</html>

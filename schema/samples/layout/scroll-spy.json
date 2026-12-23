@@ -1,0 +1,1130 @@
+{
+  "description": "縦の scroll の scrollState の section（仕様 13.8 節）。cases は JsonUIScrollSpy.section: ids はすぐ中の子の id（無い・visible が偽なら null）、sticky は貼り付く子の添字、frames は置かれている子の枠（スクロールの枠の上端から測った top・bottom。pt / dp）、lazy は遅延の並びか（置かれている貼り付かない子の最初より前を通り過ぎたとみなす）、atEnd は末尾まで送ったか。inset があれば上に重ねた固定のヘッダーの高さ（scroll の stickyInset）で、6 つの引数の形で決める（無ければ 5 つの引数の形。inset 0 と同じ）。expect は節の id（無ければ null）。holds は scrollTo で節へ動かしている間の行き先（JsonUIScrollSpy.hold と resolve）: key・ids・sticky・from（動かし始めた位置）・now（秒）で hold し、held はそのとき行き先を持つか。steps は順に resolve して（行き先が無くなったら以後は found のまま）、書く section が expect",
+  "cases": [
+    {
+      "name": "id の子が無ければ null",
+      "ids": [
+        null,
+        null
+      ],
+      "sticky": [],
+      "frames": {
+        "0": {
+          "top": 0,
+          "bottom": 100
+        },
+        "1": {
+          "top": 100,
+          "bottom": 200
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "expect": null
+    },
+    {
+      "name": "子が無ければ null",
+      "ids": [],
+      "sticky": [],
+      "frames": {},
+      "lazy": false,
+      "atEnd": false,
+      "expect": null
+    },
+    {
+      "name": "先頭では最初の節（上端がちょうど 0）",
+      "ids": [
+        "a",
+        "b"
+      ],
+      "sticky": [],
+      "frames": {
+        "0": {
+          "top": 0,
+          "bottom": 300
+        },
+        "1": {
+          "top": 300,
+          "bottom": 600
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "expect": "a"
+    },
+    {
+      "name": "最初の節より前に見出しがあれば、まだ節に来ていない",
+      "ids": [
+        null,
+        "a",
+        "b"
+      ],
+      "sticky": [],
+      "frames": {
+        "0": {
+          "top": 0,
+          "bottom": 200
+        },
+        "1": {
+          "top": 200,
+          "bottom": 500
+        },
+        "2": {
+          "top": 500,
+          "bottom": 800
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "expect": null
+    },
+    {
+      "name": "上端が線 + 0.5 ちょうどなら来ている",
+      "ids": [
+        "a",
+        "b"
+      ],
+      "sticky": [],
+      "frames": {
+        "0": {
+          "top": -300,
+          "bottom": 0.5
+        },
+        "1": {
+          "top": 0.5,
+          "bottom": 300
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "expect": "b"
+    },
+    {
+      "name": "上端が線 + 0.5 を越えたらまだ",
+      "ids": [
+        "a",
+        "b"
+      ],
+      "sticky": [],
+      "frames": {
+        "0": {
+          "top": -300,
+          "bottom": 0.6
+        },
+        "1": {
+          "top": 0.6,
+          "bottom": 300
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "expect": "a"
+    },
+    {
+      "name": "貼り付いたタブの下端が線になる",
+      "ids": [
+        "tabs",
+        "a",
+        "b"
+      ],
+      "sticky": [
+        0
+      ],
+      "frames": {
+        "0": {
+          "top": 0,
+          "bottom": 48
+        },
+        "1": {
+          "top": -200,
+          "bottom": 48
+        },
+        "2": {
+          "top": 48,
+          "bottom": 400
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "expect": "b"
+    },
+    {
+      "name": "タブの下端より下ならまだ前の節",
+      "ids": [
+        "tabs",
+        "a",
+        "b"
+      ],
+      "sticky": [
+        0
+      ],
+      "frames": {
+        "0": {
+          "top": 0,
+          "bottom": 48
+        },
+        "1": {
+          "top": -200,
+          "bottom": 60
+        },
+        "2": {
+          "top": 60,
+          "bottom": 400
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "expect": "a"
+    },
+    {
+      "name": "貼り付く子が上端に来ていなければ線は 0",
+      "ids": [
+        null,
+        "tabs",
+        "a",
+        "b"
+      ],
+      "sticky": [
+        1
+      ],
+      "frames": {
+        "0": {
+          "top": 0,
+          "bottom": 200
+        },
+        "1": {
+          "top": 200,
+          "bottom": 248
+        },
+        "2": {
+          "top": 248,
+          "bottom": 500
+        },
+        "3": {
+          "top": 500,
+          "bottom": 900
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "expect": null
+    },
+    {
+      "name": "貼り付く子は id があっても節にしない",
+      "ids": [
+        "tabs",
+        "a"
+      ],
+      "sticky": [
+        0
+      ],
+      "frames": {
+        "0": {
+          "top": 0,
+          "bottom": 48
+        },
+        "1": {
+          "top": 48,
+          "bottom": 400
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "expect": "a"
+    },
+    {
+      "name": "遅延の並びで作っていない前の子は、通り過ぎた節",
+      "ids": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "sticky": [],
+      "frames": {
+        "2": {
+          "top": 30,
+          "bottom": 400
+        },
+        "3": {
+          "top": 400,
+          "bottom": 800
+        }
+      },
+      "lazy": true,
+      "atEnd": false,
+      "expect": "b"
+    },
+    {
+      "name": "作っていない後ろの子は数えない",
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "sticky": [],
+      "frames": {
+        "0": {
+          "top": -10,
+          "bottom": 300
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "expect": "a"
+    },
+    {
+      "name": "置かれていない子（visible が偽）は飛ばす",
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "sticky": [],
+      "frames": {
+        "0": {
+          "top": -500,
+          "bottom": -100
+        },
+        "2": {
+          "top": -100,
+          "bottom": 300
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "expect": "c"
+    },
+    {
+      "name": "末尾まで送ったら、置かれている最後の節",
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "sticky": [],
+      "frames": {
+        "0": {
+          "top": -600,
+          "bottom": -100
+        },
+        "1": {
+          "top": -100,
+          "bottom": 500
+        },
+        "2": {
+          "top": 500,
+          "bottom": 700
+        }
+      },
+      "lazy": false,
+      "atEnd": true,
+      "expect": "c"
+    },
+    {
+      "name": "末尾でも id の子が無ければ null",
+      "ids": [
+        null
+      ],
+      "sticky": [],
+      "frames": {
+        "0": {
+          "top": -100,
+          "bottom": 600
+        }
+      },
+      "lazy": false,
+      "atEnd": true,
+      "expect": null
+    },
+    {
+      "name": "日本語・絵文字の id もそのまま",
+      "ids": [
+        "おすすめ🍰",
+        "が"
+      ],
+      "sticky": [],
+      "frames": {
+        "0": {
+          "top": -400,
+          "bottom": -10
+        },
+        "1": {
+          "top": -10,
+          "bottom": 300
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "expect": "が"
+    },
+    {
+      "name": "遅延の並びで貼り付いた見出しが前にあっても、通り過ぎた節を数える",
+      "ids": [
+        null,
+        "a",
+        null,
+        null,
+        null,
+        "b"
+      ],
+      "sticky": [
+        0
+      ],
+      "frames": {
+        "0": {
+          "top": 0,
+          "bottom": 48
+        },
+        "3": {
+          "top": -20,
+          "bottom": 300
+        },
+        "4": {
+          "top": 300,
+          "bottom": 700
+        }
+      },
+      "lazy": true,
+      "atEnd": false,
+      "expect": "a"
+    },
+    {
+      "name": "貼り付く子の上端が 0.5 ちょうどなら線になる",
+      "ids": [
+        null,
+        "a",
+        "b"
+      ],
+      "sticky": [
+        0
+      ],
+      "frames": {
+        "0": {
+          "top": 0.5,
+          "bottom": 48
+        },
+        "1": {
+          "top": -200,
+          "bottom": 48
+        },
+        "2": {
+          "top": 48.5,
+          "bottom": 400
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "expect": "b"
+    },
+    {
+      "name": "貼り付く子の上端が 0.6 なら線にならない",
+      "ids": [
+        null,
+        "a",
+        "b"
+      ],
+      "sticky": [
+        0
+      ],
+      "frames": {
+        "0": {
+          "top": 0.6,
+          "bottom": 48
+        },
+        "1": {
+          "top": -200,
+          "bottom": 48
+        },
+        "2": {
+          "top": 48.5,
+          "bottom": 400
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "expect": "a"
+    },
+    {
+      "name": "貼り付いた線 + 0.5 を越えたらまだ",
+      "ids": [
+        null,
+        "a",
+        "b"
+      ],
+      "sticky": [
+        0
+      ],
+      "frames": {
+        "0": {
+          "top": 0,
+          "bottom": 48
+        },
+        "1": {
+          "top": -200,
+          "bottom": 48
+        },
+        "2": {
+          "top": 48.6,
+          "bottom": 400
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "expect": "a"
+    },
+    {
+      "name": "押し出された貼り付く子の下端が負なら、線は 0",
+      "ids": [
+        null,
+        "a"
+      ],
+      "sticky": [
+        0
+      ],
+      "frames": {
+        "0": {
+          "top": -60,
+          "bottom": -10
+        },
+        "1": {
+          "top": 0.3,
+          "bottom": 400
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "expect": "a"
+    },
+    {
+      "name": "遅延の並びで末尾まで送ったら、置かれている最後の節",
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "sticky": [],
+      "frames": {
+        "2": {
+          "top": 100,
+          "bottom": 200
+        }
+      },
+      "lazy": true,
+      "atEnd": true,
+      "expect": "c"
+    },
+    {
+      "name": "遅延の並びで何も置かれていなければ null",
+      "ids": [
+        "a",
+        "b"
+      ],
+      "sticky": [],
+      "frames": {},
+      "lazy": true,
+      "atEnd": false,
+      "expect": null
+    },
+    {
+      "name": "遅延の並びで visible が偽の子（id を null で渡す）は通り過ぎても選ばない",
+      "ids": [
+        "a",
+        null,
+        "c"
+      ],
+      "sticky": [],
+      "frames": {
+        "2": {
+          "top": 100,
+          "bottom": 400
+        }
+      },
+      "lazy": true,
+      "atEnd": false,
+      "expect": "a"
+    },
+    {
+      "name": "同じ id が 2 つあれば、上端に来ている後ろの子",
+      "ids": [
+        "a",
+        "a"
+      ],
+      "sticky": [],
+      "frames": {
+        "0": {
+          "top": -100,
+          "bottom": 0
+        },
+        "1": {
+          "top": 0,
+          "bottom": 100
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "expect": "a"
+    },
+    {
+      "name": "貼り付く添字が ids の外にあっても無視する",
+      "ids": [
+        "a"
+      ],
+      "sticky": [
+        5
+      ],
+      "frames": {
+        "0": {
+          "top": 0,
+          "bottom": 10
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "expect": "a"
+    },
+    {
+      "name": "異体字セレクタ付きの絵文字の id もそのまま",
+      "ids": [
+        "❤️",
+        "b"
+      ],
+      "sticky": [],
+      "frames": {
+        "0": {
+          "top": 0,
+          "bottom": 100
+        },
+        "1": {
+          "top": 100,
+          "bottom": 200
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "expect": "❤️"
+    },
+    {
+      "name": "inset: 貼り付く子が無ければ、線は inset（上端ちょうどの節）",
+      "ids": [
+        "ヒーロー",
+        "メニュー"
+      ],
+      "sticky": [],
+      "frames": {
+        "0": {
+          "top": -300,
+          "bottom": 56
+        },
+        "1": {
+          "top": 56,
+          "bottom": 400
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "inset": 56,
+      "expect": "メニュー"
+    },
+    {
+      "name": "inset: 線 + 0.5 までは届いたとみなす",
+      "ids": [
+        "ヒーロー",
+        "メニュー"
+      ],
+      "sticky": [],
+      "frames": {
+        "0": {
+          "top": -300,
+          "bottom": 56.5
+        },
+        "1": {
+          "top": 56.5,
+          "bottom": 400
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "inset": 56,
+      "expect": "メニュー"
+    },
+    {
+      "name": "inset: 線 + 0.5 を越えたらまだ前の節",
+      "ids": [
+        "ヒーロー",
+        "メニュー"
+      ],
+      "sticky": [],
+      "frames": {
+        "0": {
+          "top": -300,
+          "bottom": 56.6
+        },
+        "1": {
+          "top": 56.6,
+          "bottom": 400
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "inset": 56,
+      "expect": "ヒーロー"
+    },
+    {
+      "name": "inset: inset より上（ヘッダーの裏）へ通り過ぎた節も、届いたとみなす",
+      "ids": [
+        "ヒーロー",
+        "がいよう"
+      ],
+      "sticky": [],
+      "frames": {
+        "0": {
+          "top": -300,
+          "bottom": 30
+        },
+        "1": {
+          "top": 30,
+          "bottom": 400
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "inset": 56,
+      "expect": "がいよう"
+    },
+    {
+      "name": "inset: inset に貼り付いた子の下端が線",
+      "ids": [
+        null,
+        "タブ",
+        "メニュー",
+        "ドリンク"
+      ],
+      "sticky": [
+        1
+      ],
+      "frames": {
+        "0": {
+          "top": -500,
+          "bottom": -200
+        },
+        "1": {
+          "top": 56,
+          "bottom": 100
+        },
+        "2": {
+          "top": -200,
+          "bottom": 100.5
+        },
+        "3": {
+          "top": 100.5,
+          "bottom": 600
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "inset": 56,
+      "expect": "ドリンク"
+    },
+    {
+      "name": "inset: 貼り付いた子の下端 + 0.5 を越えた節はまだ",
+      "ids": [
+        null,
+        "タブ",
+        "メニュー",
+        "ドリンク"
+      ],
+      "sticky": [
+        1
+      ],
+      "frames": {
+        "1": {
+          "top": 56,
+          "bottom": 100
+        },
+        "2": {
+          "top": -200,
+          "bottom": 100.6
+        },
+        "3": {
+          "top": 100.6,
+          "bottom": 600
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "inset": 56,
+      "expect": "メニュー"
+    },
+    {
+      "name": "inset: inset + 0.5 より下の貼り付く子は貼り付いていない（線は inset）",
+      "ids": [
+        null,
+        "タブ",
+        "メニュー",
+        "ドリンク"
+      ],
+      "sticky": [
+        1
+      ],
+      "frames": {
+        "1": {
+          "top": 56.6,
+          "bottom": 100.6
+        },
+        "2": {
+          "top": 100.6,
+          "bottom": 300
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "inset": 56,
+      "expect": null
+    },
+    {
+      "name": "inset: 0 なら 5 つの引数の形と同じ",
+      "ids": [
+        null,
+        "タブ",
+        "メニュー"
+      ],
+      "sticky": [
+        1
+      ],
+      "frames": {
+        "1": {
+          "top": 0,
+          "bottom": 44
+        },
+        "2": {
+          "top": 44,
+          "bottom": 300
+        }
+      },
+      "lazy": false,
+      "atEnd": false,
+      "inset": 0,
+      "expect": "メニュー"
+    },
+    {
+      "name": "inset: 末尾まで送ったら最後の節（inset に届かなくても）",
+      "ids": [
+        "メニュー",
+        "ドリンク❤️"
+      ],
+      "sticky": [],
+      "frames": {
+        "0": {
+          "top": -400,
+          "bottom": 200
+        },
+        "1": {
+          "top": 200,
+          "bottom": 300
+        }
+      },
+      "lazy": false,
+      "atEnd": true,
+      "inset": 56,
+      "expect": "ドリンク❤️"
+    }
+  ],
+  "holds": [
+    {
+      "name": "節でない key は行き先にしない",
+      "key": "x",
+      "ids": [
+        "a",
+        "b"
+      ],
+      "sticky": [],
+      "from": 0,
+      "now": 0,
+      "held": false,
+      "steps": [
+        {
+          "found": "a",
+          "offset": 0,
+          "atEnd": false,
+          "now": 0.1,
+          "expect": "a"
+        }
+      ]
+    },
+    {
+      "name": "貼り付く子の key は行き先にしない",
+      "key": "tabs",
+      "ids": [
+        "tabs",
+        "a"
+      ],
+      "sticky": [
+        0
+      ],
+      "from": 0,
+      "now": 0,
+      "held": false,
+      "steps": [
+        {
+          "found": "a",
+          "offset": 0,
+          "atEnd": false,
+          "now": 0.1,
+          "expect": "a"
+        }
+      ]
+    },
+    {
+      "name": "NFC の key は NFD の id の節にならない",
+      "key": "が",
+      "ids": [
+        "が",
+        "b"
+      ],
+      "sticky": [],
+      "from": 0,
+      "now": 0,
+      "held": false,
+      "steps": [
+        {
+          "found": "が",
+          "offset": 0,
+          "atEnd": false,
+          "now": 0.1,
+          "expect": "が"
+        }
+      ]
+    },
+    {
+      "name": "NFD の key は NFD の id の節になる",
+      "key": "が",
+      "ids": [
+        "a",
+        "が"
+      ],
+      "sticky": [],
+      "from": 0,
+      "now": 0,
+      "held": true,
+      "steps": [
+        {
+          "found": "a",
+          "offset": 0,
+          "atEnd": false,
+          "now": 0.1,
+          "expect": "が"
+        },
+        {
+          "found": "が",
+          "offset": 300,
+          "atEnd": false,
+          "now": 0.2,
+          "expect": "が"
+        },
+        {
+          "found": "a",
+          "offset": 0,
+          "atEnd": false,
+          "now": 0.3,
+          "expect": "a"
+        }
+      ]
+    },
+    {
+      "name": "着くまで行き先を書き、着いたら外す",
+      "key": "c",
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "sticky": [],
+      "from": 0,
+      "now": 0,
+      "held": true,
+      "steps": [
+        {
+          "found": "a",
+          "offset": 0,
+          "atEnd": false,
+          "now": 0.1,
+          "expect": "c"
+        },
+        {
+          "found": "b",
+          "offset": 300,
+          "atEnd": false,
+          "now": 0.2,
+          "expect": "c"
+        },
+        {
+          "found": "c",
+          "offset": 600,
+          "atEnd": false,
+          "now": 0.3,
+          "expect": "c"
+        },
+        {
+          "found": "b",
+          "offset": 500,
+          "atEnd": false,
+          "now": 0.4,
+          "expect": "b"
+        }
+      ]
+    },
+    {
+      "name": "下へ動いて末尾に着いたら外す",
+      "key": "c",
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "sticky": [],
+      "from": 100,
+      "now": 0,
+      "held": true,
+      "steps": [
+        {
+          "found": "b",
+          "offset": 400,
+          "atEnd": true,
+          "now": 0.3,
+          "expect": "b"
+        },
+        {
+          "found": "b",
+          "offset": 400,
+          "atEnd": true,
+          "now": 0.4,
+          "expect": "b"
+        }
+      ]
+    },
+    {
+      "name": "末尾から上の節へ動かすときは、末尾にいても外さない",
+      "key": "a",
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "sticky": [],
+      "from": 900,
+      "now": 0,
+      "held": true,
+      "steps": [
+        {
+          "found": "c",
+          "offset": 900,
+          "atEnd": true,
+          "now": 0.0,
+          "expect": "a"
+        },
+        {
+          "found": "b",
+          "offset": 400,
+          "atEnd": false,
+          "now": 0.2,
+          "expect": "a"
+        },
+        {
+          "found": "a",
+          "offset": 0,
+          "atEnd": false,
+          "now": 0.4,
+          "expect": "a"
+        },
+        {
+          "found": "b",
+          "offset": 300,
+          "atEnd": false,
+          "now": 0.5,
+          "expect": "b"
+        }
+      ]
+    },
+    {
+      "name": "下へ 0.5 ちょうどしか動いていなければ、末尾でもまだ",
+      "key": "c",
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "sticky": [],
+      "from": 100,
+      "now": 0,
+      "held": true,
+      "steps": [
+        {
+          "found": "b",
+          "offset": 100.5,
+          "atEnd": true,
+          "now": 0.1,
+          "expect": "c"
+        },
+        {
+          "found": "b",
+          "offset": 100.6,
+          "atEnd": true,
+          "now": 0.2,
+          "expect": "b"
+        }
+      ]
+    },
+    {
+      "name": "1.5 秒たったら、着いていなくても外す",
+      "key": "c",
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "sticky": [],
+      "from": 0,
+      "now": 0,
+      "held": true,
+      "steps": [
+        {
+          "found": "b",
+          "offset": 300,
+          "atEnd": false,
+          "now": 1.49,
+          "expect": "c"
+        },
+        {
+          "found": "b",
+          "offset": 300,
+          "atEnd": false,
+          "now": 1.5,
+          "expect": "b"
+        }
+      ]
+    },
+    {
+      "name": "動かし始めた位置が分からなければ、末尾に着いたら外す",
+      "key": "c",
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "sticky": [],
+      "from": null,
+      "now": 0,
+      "held": true,
+      "steps": [
+        {
+          "found": "b",
+          "offset": 400,
+          "atEnd": true,
+          "now": 0.1,
+          "expect": "b"
+        }
+      ]
+    }
+  ]
+}

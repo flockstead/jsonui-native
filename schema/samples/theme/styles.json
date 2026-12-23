@@ -1,0 +1,2998 @@
+{
+  "description": "名前付きのスタイル（仕様 15.1 節）。type のノードの props（評価済み）に、テーマの defaults と、props.style が参照する styles を重ねた結果（expect）。issues は invalidProp の場所。expectIOS・expectAndroid は、組み込みの既定（仕様 15.2 節。プラットフォームで値が違う）が重なる行で、Swift は expectIOS、Kotlin は expectAndroid と比べる",
+  "cases": [
+    {
+      "name": "no style key and no default: props stay as they are",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "text",
+      "props": {
+        "padding": 4
+      },
+      "expect": {
+        "padding": 4
+      },
+      "issues": []
+    },
+    {
+      "name": "one style under the node's props",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "text",
+      "props": {
+        "style": "@style/large",
+        "title": "OK"
+      },
+      "expect": {
+        "fontSize": 20,
+        "padding": 24,
+        "title": "OK"
+      },
+      "issues": []
+    },
+    {
+      "name": "the node's keys win",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "text",
+      "props": {
+        "style": "@style/primary",
+        "color": "#000"
+      },
+      "expect": {
+        "background": "@color/brand",
+        "color": "#000",
+        "padding": {
+          "horizontal": 16,
+          "vertical": 8
+        },
+        "cornerRadius": 8
+      },
+      "issues": []
+    },
+    {
+      "name": "offset and per-corner cornerRadius can be written in a named style (objects are not merged with the node's)",
+      "theme": {
+        "styles": {
+          "sheet": {
+            "offset": {
+              "y": -24
+            },
+            "cornerRadius": {
+              "topStart": 20,
+              "topEnd": 20
+            }
+          }
+        }
+      },
+      "type": "column",
+      "props": {
+        "style": "@style/sheet",
+        "offset": {
+          "x": 4
+        }
+      },
+      "expect": {
+        "offset": {
+          "x": 4
+        },
+        "cornerRadius": {
+          "topStart": 20,
+          "topEnd": 20
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "a node value that is null uses the style's value",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "text",
+      "props": {
+        "style": "@style/primary",
+        "color": null
+      },
+      "expect": {
+        "background": "@color/brand",
+        "color": "#fff",
+        "padding": {
+          "horizontal": 16,
+          "vertical": 8
+        },
+        "cornerRadius": 8
+      },
+      "issues": []
+    },
+    {
+      "name": "a node key with null and no style value stays null",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "text",
+      "props": {
+        "style": "@style/large",
+        "color": null
+      },
+      "expect": {
+        "fontSize": 20,
+        "padding": 24,
+        "color": null
+      },
+      "issues": []
+    },
+    {
+      "name": "an array is applied in order, later wins (whole keys, not merged inside)",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "text",
+      "props": {
+        "style": [
+          "@style/primary",
+          "@style/large"
+        ]
+      },
+      "expect": {
+        "background": "@color/brand",
+        "color": "#fff",
+        "padding": 24,
+        "cornerRadius": 8,
+        "fontSize": 20
+      },
+      "issues": []
+    },
+    {
+      "name": "the order of an array matters",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "text",
+      "props": {
+        "style": [
+          "@style/large",
+          "@style/primary"
+        ]
+      },
+      "expect": {
+        "fontSize": 20,
+        "padding": {
+          "horizontal": 16,
+          "vertical": 8
+        },
+        "background": "@color/brand",
+        "color": "#fff",
+        "cornerRadius": 8
+      },
+      "issues": []
+    },
+    {
+      "name": "null items in an array are skipped (a style chosen by an expression may be null)",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "text",
+      "props": {
+        "style": [
+          null,
+          "@style/large",
+          null
+        ]
+      },
+      "expect": {
+        "fontSize": 20,
+        "padding": 24
+      },
+      "issues": []
+    },
+    {
+      "name": "an empty style adds nothing",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "text",
+      "props": {
+        "style": "@style/empty",
+        "padding": 4
+      },
+      "expect": {
+        "padding": 4
+      },
+      "issues": []
+    },
+    {
+      "name": "an unknown name is reported and skipped",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "text",
+      "props": {
+        "style": [
+          "@style/missing",
+          "@style/large"
+        ]
+      },
+      "expect": {
+        "fontSize": 20,
+        "padding": 24
+      },
+      "issues": [
+        "invalidProp@props.style.0"
+      ]
+    },
+    {
+      "name": "an empty name is reported",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "text",
+      "props": {
+        "style": "@style/"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.style"
+      ]
+    },
+    {
+      "name": "names are case sensitive",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "text",
+      "props": {
+        "style": "@style/Primary"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.style"
+      ]
+    },
+    {
+      "name": "Japanese and emoji names",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "text",
+      "props": {
+        "style": [
+          "@style/主",
+          "@style/❤️"
+        ]
+      },
+      "expect": {
+        "opacity": 0.5,
+        "background": "#f00"
+      },
+      "issues": []
+    },
+    {
+      "name": "an emoji name without the variation selector is another name",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "text",
+      "props": {
+        "style": "@style/❤"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.style"
+      ]
+    },
+    {
+      "name": "names are not normalized (NFD is not NFC)",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "text",
+      "props": {
+        "style": "@style/が"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.style"
+      ]
+    },
+    {
+      "name": "the same style twice",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "text",
+      "props": {
+        "style": [
+          "@style/large",
+          "@style/large"
+        ]
+      },
+      "expect": {
+        "fontSize": 20,
+        "padding": 24
+      },
+      "issues": []
+    },
+    {
+      "name": "style values are not expressions",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "text",
+      "props": {
+        "style": "@style/primary"
+      },
+      "expect": {
+        "background": "@color/brand",
+        "color": "#fff",
+        "padding": {
+          "horizontal": 16,
+          "vertical": 8
+        },
+        "cornerRadius": 8
+      },
+      "issues": []
+    },
+    {
+      "name": "not a style reference (a plain name) is kept for the component and not reported",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "badge2",
+      "props": {
+        "style": "warning",
+        "padding": 4
+      },
+      "expect": {
+        "style": "warning",
+        "padding": 4
+      },
+      "issues": []
+    },
+    {
+      "name": "not a style reference (a number) is kept for the component and not reported",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "badge2",
+      "props": {
+        "style": 1,
+        "padding": 4
+      },
+      "expect": {
+        "style": 1,
+        "padding": 4
+      },
+      "issues": []
+    },
+    {
+      "name": "not a style reference (true) is kept for the component and not reported",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "badge2",
+      "props": {
+        "style": true,
+        "padding": 4
+      },
+      "expect": {
+        "style": true,
+        "padding": 4
+      },
+      "issues": []
+    },
+    {
+      "name": "not a style reference (an empty string) is kept for the component and not reported",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "badge2",
+      "props": {
+        "style": "",
+        "padding": 4
+      },
+      "expect": {
+        "style": "",
+        "padding": 4
+      },
+      "issues": []
+    },
+    {
+      "name": "not a style reference (an object) is kept for the component and not reported",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "badge2",
+      "props": {
+        "style": {
+          "name": "primary"
+        },
+        "padding": 4
+      },
+      "expect": {
+        "style": {
+          "name": "primary"
+        },
+        "padding": 4
+      },
+      "issues": []
+    },
+    {
+      "name": "not a style reference (another kind of token) is kept for the component and not reported",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "badge2",
+      "props": {
+        "style": "@color/brand",
+        "padding": 4
+      },
+      "expect": {
+        "style": "@color/brand",
+        "padding": 4
+      },
+      "issues": []
+    },
+    {
+      "name": "not a style reference (a different case of the kind) is kept for the component and not reported",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "badge2",
+      "props": {
+        "style": "@Style/primary",
+        "padding": 4
+      },
+      "expect": {
+        "style": "@Style/primary",
+        "padding": 4
+      },
+      "issues": []
+    },
+    {
+      "name": "not a style reference (a full-width at sign) is kept for the component and not reported",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "badge2",
+      "props": {
+        "style": "＠style/主",
+        "padding": 4
+      },
+      "expect": {
+        "style": "＠style/主",
+        "padding": 4
+      },
+      "issues": []
+    },
+    {
+      "name": "not a style reference (null) is kept for the component and not reported",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "badge2",
+      "props": {
+        "style": null,
+        "padding": 4
+      },
+      "expect": {
+        "style": null,
+        "padding": 4
+      },
+      "issues": []
+    },
+    {
+      "name": "not a style reference (an empty array) is kept for the component and not reported",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "badge2",
+      "props": {
+        "style": [],
+        "padding": 4
+      },
+      "expect": {
+        "style": [],
+        "padding": 4
+      },
+      "issues": []
+    },
+    {
+      "name": "not a style reference (an array of nulls) is kept for the component and not reported",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "badge2",
+      "props": {
+        "style": [
+          null
+        ],
+        "padding": 4
+      },
+      "expect": {
+        "style": [
+          null
+        ],
+        "padding": 4
+      },
+      "issues": []
+    },
+    {
+      "name": "not a style reference (an array with a plain name) is kept for the component and not reported",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "badge2",
+      "props": {
+        "style": [
+          "@style/primary",
+          "warning"
+        ],
+        "padding": 4
+      },
+      "expect": {
+        "style": [
+          "@style/primary",
+          "warning"
+        ],
+        "padding": 4
+      },
+      "issues": []
+    },
+    {
+      "name": "not a style reference (a nested array) is kept for the component and not reported",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "badge2",
+      "props": {
+        "style": [
+          [
+            "@style/primary"
+          ]
+        ],
+        "padding": 4
+      },
+      "expect": {
+        "style": [
+          [
+            "@style/primary"
+          ]
+        ],
+        "padding": 4
+      },
+      "issues": []
+    },
+    {
+      "name": "defaults of the type come first",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "button",
+      "props": {
+        "padding": 4
+      },
+      "expect": {
+        "background": "@color/brand",
+        "color": "#fff",
+        "padding": 4,
+        "cornerRadius": 8
+      },
+      "issues": []
+    },
+    {
+      "name": "defaults, then props.style, then the node",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "button",
+      "props": {
+        "style": "@style/large",
+        "color": "#000"
+      },
+      "expect": {
+        "background": "@color/brand",
+        "color": "#000",
+        "padding": 24,
+        "cornerRadius": 8,
+        "fontSize": 20
+      },
+      "issues": []
+    },
+    {
+      "name": "defaults with an array",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "badge",
+      "props": {},
+      "expect": {
+        "fontSize": 20,
+        "padding": 24,
+        "opacity": 0.5
+      },
+      "issues": []
+    },
+    {
+      "name": "defaults apply even when style is not a reference (and style is kept)",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "badge",
+      "props": {
+        "style": "warning"
+      },
+      "expect": {
+        "fontSize": 20,
+        "padding": 24,
+        "opacity": 0.5,
+        "style": "warning"
+      },
+      "issues": []
+    },
+    {
+      "name": "defaults with a null style",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "badge",
+      "props": {
+        "style": null
+      },
+      "expect": {
+        "fontSize": 20,
+        "padding": 24,
+        "opacity": 0.5,
+        "style": null
+      },
+      "issues": []
+    },
+    {
+      "name": "types are compared by code points",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "Button",
+      "props": {},
+      "expect": {},
+      "issues": []
+    },
+    {
+      "name": "standard: a button without a theme gets the platform's standard filled look",
+      "theme": null,
+      "type": "button",
+      "props": {
+        "title": "OK"
+      },
+      "expectIOS": {
+        "background": "#007AFF",
+        "color": "#FFFFFF",
+        "cornerRadius": 10,
+        "padding": {
+          "horizontal": 16,
+          "vertical": 10
+        },
+        "fontWeight": "semibold",
+        "textAlign": "center",
+        "title": "OK"
+      },
+      "expectAndroid": {
+        "background": "#6750A4",
+        "color": "#FFFFFF",
+        "cornerRadius": 20,
+        "padding": {
+          "horizontal": 24,
+          "vertical": 10
+        },
+        "fontSize": 14,
+        "fontWeight": "medium",
+        "textAlign": "center",
+        "title": "OK"
+      },
+      "issues": []
+    },
+    {
+      "name": "standard: a Japanese title and disabled are kept",
+      "theme": null,
+      "type": "button",
+      "props": {
+        "title": "カートに追加 🛒",
+        "disabled": true
+      },
+      "expectIOS": {
+        "background": "#007AFF",
+        "color": "#FFFFFF",
+        "cornerRadius": 10,
+        "padding": {
+          "horizontal": 16,
+          "vertical": 10
+        },
+        "fontWeight": "semibold",
+        "textAlign": "center",
+        "title": "カートに追加 🛒",
+        "disabled": true
+      },
+      "expectAndroid": {
+        "background": "#6750A4",
+        "color": "#FFFFFF",
+        "cornerRadius": 20,
+        "padding": {
+          "horizontal": 24,
+          "vertical": 10
+        },
+        "fontSize": 14,
+        "fontWeight": "medium",
+        "textAlign": "center",
+        "title": "カートに追加 🛒",
+        "disabled": true
+      },
+      "issues": []
+    },
+    {
+      "name": "standard: only button has a standard style",
+      "theme": null,
+      "type": "text",
+      "props": {
+        "text": "OK"
+      },
+      "expect": {
+        "text": "OK"
+      },
+      "issues": []
+    },
+    {
+      "name": "standard: a theme without defaults.button keeps the standard",
+      "theme": {
+        "styles": {
+          "card": {
+            "padding": 8
+          },
+          "brand": {
+            "background": "#E91E63",
+            "cornerRadius": 4
+          }
+        },
+        "defaults": {
+          "text": "@style/card"
+        }
+      },
+      "type": "button",
+      "props": {
+        "title": "OK"
+      },
+      "expectIOS": {
+        "background": "#007AFF",
+        "color": "#FFFFFF",
+        "cornerRadius": 10,
+        "padding": {
+          "horizontal": 16,
+          "vertical": 10
+        },
+        "fontWeight": "semibold",
+        "textAlign": "center",
+        "title": "OK"
+      },
+      "expectAndroid": {
+        "background": "#6750A4",
+        "color": "#FFFFFF",
+        "cornerRadius": 20,
+        "padding": {
+          "horizontal": 24,
+          "vertical": 10
+        },
+        "fontSize": 14,
+        "fontWeight": "medium",
+        "textAlign": "center",
+        "title": "OK"
+      },
+      "issues": []
+    },
+    {
+      "name": "standard: the node's keys win key by key; null uses the standard; a background drops the standard fontSize and fontWeight",
+      "theme": null,
+      "type": "button",
+      "props": {
+        "title": "OK",
+        "background": "#000000",
+        "padding": 4,
+        "color": null
+      },
+      "expectIOS": {
+        "background": "#000000",
+        "color": "#FFFFFF",
+        "cornerRadius": 10,
+        "padding": 4,
+        "textAlign": "center",
+        "title": "OK"
+      },
+      "expectAndroid": {
+        "background": "#000000",
+        "color": "#FFFFFF",
+        "cornerRadius": 20,
+        "padding": 4,
+        "textAlign": "center",
+        "title": "OK"
+      },
+      "issues": []
+    },
+    {
+      "name": "standard: a border alone drops the standard fontSize and fontWeight (a written look is the same text on both platforms)",
+      "theme": null,
+      "type": "button",
+      "props": {
+        "title": "枠だけ",
+        "border": {
+          "color": "#000000"
+        }
+      },
+      "expectIOS": {
+        "background": "#007AFF",
+        "color": "#FFFFFF",
+        "cornerRadius": 10,
+        "padding": {
+          "horizontal": 16,
+          "vertical": 10
+        },
+        "textAlign": "center",
+        "border": {
+          "color": "#000000"
+        },
+        "title": "枠だけ"
+      },
+      "expectAndroid": {
+        "background": "#6750A4",
+        "color": "#FFFFFF",
+        "cornerRadius": 20,
+        "padding": {
+          "horizontal": 24,
+          "vertical": 10
+        },
+        "textAlign": "center",
+        "border": {
+          "color": "#000000"
+        },
+        "title": "枠だけ"
+      },
+      "issues": []
+    },
+    {
+      "name": "standard: a material alone drops the standard fontSize and fontWeight",
+      "theme": null,
+      "type": "button",
+      "props": {
+        "title": "すりガラス 🪟",
+        "material": "thin"
+      },
+      "expectIOS": {
+        "background": "#007AFF",
+        "color": "#FFFFFF",
+        "cornerRadius": 10,
+        "padding": {
+          "horizontal": 16,
+          "vertical": 10
+        },
+        "textAlign": "center",
+        "material": "thin",
+        "title": "すりガラス 🪟"
+      },
+      "expectAndroid": {
+        "background": "#6750A4",
+        "color": "#FFFFFF",
+        "cornerRadius": 20,
+        "padding": {
+          "horizontal": 24,
+          "vertical": 10
+        },
+        "textAlign": "center",
+        "material": "thin",
+        "title": "すりガラス 🪟"
+      },
+      "issues": []
+    },
+    {
+      "name": "standard: a null background is not written, so the standard fontSize and fontWeight stay",
+      "theme": null,
+      "type": "button",
+      "props": {
+        "title": "OK",
+        "background": null
+      },
+      "expectIOS": {
+        "background": "#007AFF",
+        "color": "#FFFFFF",
+        "cornerRadius": 10,
+        "padding": {
+          "horizontal": 16,
+          "vertical": 10
+        },
+        "textAlign": "center",
+        "fontWeight": "semibold",
+        "title": "OK"
+      },
+      "expectAndroid": {
+        "background": "#6750A4",
+        "color": "#FFFFFF",
+        "cornerRadius": 20,
+        "padding": {
+          "horizontal": 24,
+          "vertical": 10
+        },
+        "textAlign": "center",
+        "fontSize": 14,
+        "fontWeight": "medium",
+        "title": "OK"
+      },
+      "issues": []
+    },
+    {
+      "name": "standard: color and cornerRadius alone keep the standard fontSize and fontWeight",
+      "theme": null,
+      "type": "button",
+      "props": {
+        "title": "OK",
+        "color": "#000000",
+        "cornerRadius": 4
+      },
+      "expectIOS": {
+        "background": "#007AFF",
+        "color": "#000000",
+        "cornerRadius": 4,
+        "padding": {
+          "horizontal": 16,
+          "vertical": 10
+        },
+        "textAlign": "center",
+        "fontWeight": "semibold",
+        "title": "OK"
+      },
+      "expectAndroid": {
+        "background": "#6750A4",
+        "color": "#000000",
+        "cornerRadius": 4,
+        "padding": {
+          "horizontal": 24,
+          "vertical": 10
+        },
+        "textAlign": "center",
+        "fontSize": 14,
+        "fontWeight": "medium",
+        "title": "OK"
+      },
+      "issues": []
+    },
+    {
+      "name": "standard: with a background, the node's own fontSize and fontWeight are used on both platforms",
+      "theme": null,
+      "type": "button",
+      "props": {
+        "title": "カートに入れる",
+        "background": "#00000000",
+        "fontSize": 15,
+        "fontWeight": "bold"
+      },
+      "expectIOS": {
+        "background": "#00000000",
+        "color": "#FFFFFF",
+        "cornerRadius": 10,
+        "padding": {
+          "horizontal": 16,
+          "vertical": 10
+        },
+        "textAlign": "center",
+        "fontSize": 15,
+        "fontWeight": "bold",
+        "title": "カートに入れる"
+      },
+      "expectAndroid": {
+        "background": "#00000000",
+        "color": "#FFFFFF",
+        "cornerRadius": 20,
+        "padding": {
+          "horizontal": 24,
+          "vertical": 10
+        },
+        "textAlign": "center",
+        "fontSize": 15,
+        "fontWeight": "bold",
+        "title": "カートに入れる"
+      },
+      "issues": []
+    },
+    {
+      "name": "standard: a background in props.style drops the standard fontSize and fontWeight, but the style's own fontWeight stays",
+      "theme": {
+        "styles": {
+          "ghost": {
+            "background": "#00000000",
+            "fontWeight": "bold"
+          }
+        }
+      },
+      "type": "button",
+      "props": {
+        "title": "OK",
+        "style": "@style/ghost"
+      },
+      "expectIOS": {
+        "background": "#00000000",
+        "color": "#FFFFFF",
+        "cornerRadius": 10,
+        "padding": {
+          "horizontal": 16,
+          "vertical": 10
+        },
+        "textAlign": "center",
+        "fontWeight": "bold",
+        "title": "OK"
+      },
+      "expectAndroid": {
+        "background": "#00000000",
+        "color": "#FFFFFF",
+        "cornerRadius": 20,
+        "padding": {
+          "horizontal": 24,
+          "vertical": 10
+        },
+        "textAlign": "center",
+        "fontWeight": "bold",
+        "title": "OK"
+      },
+      "issues": []
+    },
+    {
+      "name": "standard: props.style goes over the standard (its background drops the standard fontSize and fontWeight)",
+      "theme": {
+        "styles": {
+          "card": {
+            "padding": 8
+          },
+          "brand": {
+            "background": "#E91E63",
+            "cornerRadius": 4
+          }
+        },
+        "defaults": {
+          "text": "@style/card"
+        }
+      },
+      "type": "button",
+      "props": {
+        "title": "OK",
+        "style": "@style/brand"
+      },
+      "expectIOS": {
+        "background": "#E91E63",
+        "color": "#FFFFFF",
+        "cornerRadius": 4,
+        "padding": {
+          "horizontal": 16,
+          "vertical": 10
+        },
+        "textAlign": "center",
+        "title": "OK"
+      },
+      "expectAndroid": {
+        "background": "#E91E63",
+        "color": "#FFFFFF",
+        "cornerRadius": 4,
+        "padding": {
+          "horizontal": 24,
+          "vertical": 10
+        },
+        "textAlign": "center",
+        "title": "OK"
+      },
+      "issues": []
+    },
+    {
+      "name": "standard: defaults.button replaces the standard as a whole",
+      "theme": {
+        "styles": {
+          "brand": {
+            "background": "#E91E63",
+            "cornerRadius": 4
+          }
+        },
+        "defaults": {
+          "button": "@style/brand"
+        }
+      },
+      "type": "button",
+      "props": {
+        "title": "OK"
+      },
+      "expect": {
+        "background": "#E91E63",
+        "cornerRadius": 4,
+        "title": "OK"
+      },
+      "issues": []
+    },
+    {
+      "name": "standard: an empty defaults.button turns the standard off (text only)",
+      "theme": {
+        "defaults": {
+          "button": []
+        }
+      },
+      "type": "button",
+      "props": {
+        "title": "OK",
+        "color": null
+      },
+      "expect": {
+        "title": "OK",
+        "color": null
+      },
+      "issues": []
+    },
+    {
+      "name": "standard: a null defaults.button is no entry, so the standard stays",
+      "theme": {
+        "defaults": {
+          "button": null
+        }
+      },
+      "type": "button",
+      "props": {
+        "title": "OK"
+      },
+      "expectIOS": {
+        "background": "#007AFF",
+        "color": "#FFFFFF",
+        "cornerRadius": 10,
+        "padding": {
+          "horizontal": 16,
+          "vertical": 10
+        },
+        "fontWeight": "semibold",
+        "textAlign": "center",
+        "title": "OK"
+      },
+      "expectAndroid": {
+        "background": "#6750A4",
+        "color": "#FFFFFF",
+        "cornerRadius": 20,
+        "padding": {
+          "horizontal": 24,
+          "vertical": 10
+        },
+        "fontSize": 14,
+        "fontWeight": "medium",
+        "textAlign": "center",
+        "title": "OK"
+      },
+      "issues": []
+    },
+    {
+      "name": "standard: typography on the node drops the standard fontSize and fontWeight",
+      "theme": null,
+      "type": "button",
+      "props": {
+        "title": "見出し",
+        "typography": "@typography/headline"
+      },
+      "expectIOS": {
+        "background": "#007AFF",
+        "color": "#FFFFFF",
+        "cornerRadius": 10,
+        "padding": {
+          "horizontal": 16,
+          "vertical": 10
+        },
+        "textAlign": "center",
+        "title": "見出し",
+        "typography": "@typography/headline"
+      },
+      "expectAndroid": {
+        "background": "#6750A4",
+        "color": "#FFFFFF",
+        "cornerRadius": 20,
+        "padding": {
+          "horizontal": 24,
+          "vertical": 10
+        },
+        "textAlign": "center",
+        "title": "見出し",
+        "typography": "@typography/headline"
+      },
+      "issues": []
+    },
+    {
+      "name": "standard: typography in props.style drops the standard fontSize and fontWeight",
+      "theme": {
+        "styles": {
+          "headline": {
+            "typography": "@typography/headline"
+          },
+          "big": {
+            "typography": "@typography/headline",
+            "fontSize": 30
+          }
+        }
+      },
+      "type": "button",
+      "props": {
+        "title": "見出し",
+        "style": "@style/headline"
+      },
+      "expectIOS": {
+        "background": "#007AFF",
+        "color": "#FFFFFF",
+        "cornerRadius": 10,
+        "padding": {
+          "horizontal": 16,
+          "vertical": 10
+        },
+        "textAlign": "center",
+        "typography": "@typography/headline",
+        "title": "見出し"
+      },
+      "expectAndroid": {
+        "background": "#6750A4",
+        "color": "#FFFFFF",
+        "cornerRadius": 20,
+        "padding": {
+          "horizontal": 24,
+          "vertical": 10
+        },
+        "textAlign": "center",
+        "typography": "@typography/headline",
+        "title": "見出し"
+      },
+      "issues": []
+    },
+    {
+      "name": "standard: a style's own fontSize stays with its typography",
+      "theme": {
+        "styles": {
+          "headline": {
+            "typography": "@typography/headline"
+          },
+          "big": {
+            "typography": "@typography/headline",
+            "fontSize": 30
+          }
+        }
+      },
+      "type": "button",
+      "props": {
+        "title": "OK",
+        "style": "@style/big"
+      },
+      "expectIOS": {
+        "background": "#007AFF",
+        "color": "#FFFFFF",
+        "cornerRadius": 10,
+        "padding": {
+          "horizontal": 16,
+          "vertical": 10
+        },
+        "textAlign": "center",
+        "typography": "@typography/headline",
+        "fontSize": 30,
+        "title": "OK"
+      },
+      "expectAndroid": {
+        "background": "#6750A4",
+        "color": "#FFFFFF",
+        "cornerRadius": 20,
+        "padding": {
+          "horizontal": 24,
+          "vertical": 10
+        },
+        "fontSize": 30,
+        "textAlign": "center",
+        "typography": "@typography/headline",
+        "title": "OK"
+      },
+      "issues": []
+    },
+    {
+      "name": "standard: a null typography keeps the standard fontSize and fontWeight",
+      "theme": null,
+      "type": "button",
+      "props": {
+        "title": "OK",
+        "typography": null
+      },
+      "expectIOS": {
+        "background": "#007AFF",
+        "color": "#FFFFFF",
+        "cornerRadius": 10,
+        "padding": {
+          "horizontal": 16,
+          "vertical": 10
+        },
+        "fontWeight": "semibold",
+        "textAlign": "center",
+        "title": "OK",
+        "typography": null
+      },
+      "expectAndroid": {
+        "background": "#6750A4",
+        "color": "#FFFFFF",
+        "cornerRadius": 20,
+        "padding": {
+          "horizontal": 24,
+          "vertical": 10
+        },
+        "fontSize": 14,
+        "fontWeight": "medium",
+        "textAlign": "center",
+        "title": "OK",
+        "typography": null
+      },
+      "issues": []
+    },
+    {
+      "name": "standard: with defaults.button, typography does not drop the theme's fontSize",
+      "theme": {
+        "styles": {
+          "p": {
+            "fontSize": 20
+          }
+        },
+        "defaults": {
+          "button": "@style/p"
+        }
+      },
+      "type": "button",
+      "props": {
+        "title": "OK",
+        "typography": "@typography/headline"
+      },
+      "expect": {
+        "fontSize": 20,
+        "title": "OK",
+        "typography": "@typography/headline"
+      },
+      "issues": []
+    },
+    {
+      "name": "32 names in an array are all used",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "text",
+      "props": {
+        "style": [
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/large"
+        ]
+      },
+      "expect": {
+        "fontSize": 20,
+        "padding": 24
+      },
+      "issues": []
+    },
+    {
+      "name": "33 names: the 33rd is not used and it is reported once",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "text",
+      "props": {
+        "style": [
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/large"
+        ]
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.style"
+      ]
+    },
+    {
+      "name": "33 items with a null: 32 names are all used",
+      "theme": {
+        "colors": {
+          "brand": "#06f"
+        },
+        "styles": {
+          "primary": {
+            "background": "@color/brand",
+            "color": "#fff",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 8
+            },
+            "cornerRadius": 8
+          },
+          "large": {
+            "fontSize": 20,
+            "padding": 24
+          },
+          "主": {
+            "opacity": 0.5
+          },
+          "が": {
+            "opacity": 0.25
+          },
+          "❤️": {
+            "background": "#f00"
+          },
+          "empty": {}
+        },
+        "defaults": {
+          "button": "@style/primary",
+          "badge": [
+            "@style/large",
+            "@style/主"
+          ]
+        }
+      },
+      "type": "text",
+      "props": {
+        "style": [
+          null,
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/empty",
+          "@style/large"
+        ]
+      },
+      "expect": {
+        "fontSize": 20,
+        "padding": 24
+      },
+      "issues": []
+    },
+    {
+      "name": "shadow can be written in a named style (a card)",
+      "theme": {
+        "styles": {
+          "card": {
+            "background": "#fff",
+            "cornerRadius": 12,
+            "shadow": {
+              "color": "#0000001A",
+              "blur": 8,
+              "y": 2
+            }
+          }
+        }
+      },
+      "type": "column",
+      "props": {
+        "style": "@style/card",
+        "padding": 16
+      },
+      "expect": {
+        "background": "#fff",
+        "cornerRadius": 12,
+        "shadow": {
+          "color": "#0000001A",
+          "blur": 8,
+          "y": 2
+        },
+        "padding": 16
+      },
+      "issues": []
+    },
+    {
+      "name": "blur and material can be written in a named style (a frosted bar)",
+      "theme": {
+        "styles": {
+          "bar": {
+            "material": "thin",
+            "background": "#FFFFFF40",
+            "blur": 0
+          }
+        }
+      },
+      "type": "row",
+      "props": {
+        "style": "@style/bar",
+        "padding": 8
+      },
+      "expect": {
+        "material": "thin",
+        "background": "#FFFFFF40",
+        "blur": 0,
+        "padding": 8
+      },
+      "issues": []
+    },
+    {
+      "name": "font keys can be written in a named style (a code block)",
+      "theme": {
+        "styles": {
+          "code": {
+            "fontFamily": "monospace",
+            "fontSize": 14,
+            "lineHeight": 20,
+            "letterSpacing": 0
+          }
+        }
+      },
+      "type": "text",
+      "props": {
+        "style": "@style/code",
+        "italic": true
+      },
+      "expect": {
+        "fontFamily": "monospace",
+        "fontSize": 14,
+        "lineHeight": 20,
+        "letterSpacing": 0,
+        "italic": true
+      },
+      "issues": []
+    },
+    {
+      "name": "animation can be written in a named style",
+      "theme": {
+        "styles": {
+          "soft": {
+            "opacity": 0.5,
+            "animation": {
+              "duration": 200
+            }
+          }
+        }
+      },
+      "type": "column",
+      "props": {
+        "style": "@style/soft",
+        "padding": 16
+      },
+      "expect": {
+        "opacity": 0.5,
+        "animation": {
+          "duration": 200
+        },
+        "padding": 16
+      },
+      "issues": []
+    },
+    {
+      "name": "ignoresSafeArea can be written in a named style (a hero under the status bar)",
+      "theme": {
+        "styles": {
+          "hero": {
+            "ignoresSafeArea": "top",
+            "background": "#000000"
+          }
+        }
+      },
+      "type": "column",
+      "props": {
+        "style": "@style/hero"
+      },
+      "expect": {
+        "ignoresSafeArea": "top",
+        "background": "#000000"
+      },
+      "issues": []
+    },
+    {
+      "name": "backgroundIgnoresSafeArea can be written in a named style (a header whose fill reaches under the status bar)",
+      "theme": {
+        "styles": {
+          "header": {
+            "backgroundIgnoresSafeArea": "top",
+            "background": "#000000"
+          }
+        }
+      },
+      "type": "column",
+      "props": {
+        "style": "@style/header"
+      },
+      "expect": {
+        "backgroundIgnoresSafeArea": "top",
+        "background": "#000000"
+      },
+      "issues": []
+    },
+    {
+      "name": "text keys such as minimumScaleFactor can be in a style",
+      "theme": {
+        "styles": {
+          "fit": {
+            "maxLines": 1,
+            "minimumScaleFactor": 0.5,
+            "letterSpacing": -0.5
+          }
+        }
+      },
+      "type": "text",
+      "props": {
+        "style": "@style/fit",
+        "text": "50%OFF"
+      },
+      "expect": {
+        "maxLines": 1,
+        "minimumScaleFactor": 0.5,
+        "letterSpacing": -0.5,
+        "text": "50%OFF"
+      },
+      "issues": []
+    }
+  ]
+}

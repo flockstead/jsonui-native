@@ -1,0 +1,24 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.0 column @0,64 360x567 pad=16,16,16,16 w=fill
+body.children.0.children.0 text @16,80 198x33 | font=22 weight=700 color=#EDE6DC
+body.children.0.children.1 text @16,125 325x124 | font=14 color=#A89C8F
+body.children.0.children.2 text @16,261 328x85 pad=12,12,12,12 w=fill bg=#332C25 r=8 | font=13 family=monospace color=#EDE6DC fill=#332C25 tl=#1C1814
+body.children.0.children.3 column @16,358 328x183 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.3.children.0 text @32,374 276x24 | font=16
+body.children.0.children.3.children.1 text @32,408 245x24 | font=16 color=#EDE6DC
+body.children.0.children.3.children.2 toggle @32,442 296x32
+body.children.0.children.3.children.3 button @32,484 132x41 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#26211C
+body.children.0.children.4 text @16,553 326x62 | font=14 color=#A89C8F
+text "ダークに固定した画面" @56,15 220x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "この画面だけダーク" @16,80 198x33 size=22 weight=700 color=#EDE6DC align=Left lines=1
+text "端末やアプリが明るい見た目でも、この画面を出している間は暗い見た目で描きます。テ…" @16,125 328x124 size=14 color=#A89C8F align=Left lines=6
+text "\"navigation\": {\n  \"title\": \"…\",\n  \"appea…" @28,273 161x61 size=13 family=FontFamily.Monospace color=#EDE6DC align=Left lines=4
+text "色を書いていない文字（既定の色）🌙" @32,374 276x24 size=16 color=#FFFFFF align=Left lines=1
+text "テーマの文字の色（@color/text）" @32,408 245x24 size=16 color=#EDE6DC align=Left lines=1
+text "既定の色のスイッチ" @32,446 236x25 size=17 color=#FFFFFF align=Left lines=1
+text "既定のボタン" @32,484 132x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "light を書けば、暗いアプリの中で 1 画面だけ明るくできます。system…" @16,553 328x62 size=14 color=#A89C8F align=Left lines=3
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1

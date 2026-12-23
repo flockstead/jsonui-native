@@ -1,0 +1,49 @@
+{
+  "screen": "catalog-text-field",
+  "tests": [
+    {
+      "name": "名前は前後の空白を除いて呼び、空ならゲストと呼ぶ。文字数はコードポイントで数える（❤️ は 2）",
+      "steps": [
+        { "expect": { "text": { "hello": "こんにちは、ゲスト さん", "name-length": "名前の文字数: 0" } } },
+        { "input": { "id": "name", "value": "  " } },
+        { "expect": { "text": { "hello": "こんにちは、ゲスト さん", "name-length": "名前の文字数: 2" } } },
+        { "input": { "id": "name", "value": " はな❤️ " } },
+        { "expect": { "text": { "hello": "こんにちは、はな❤️ さん", "name-length": "名前の文字数: 6" } } }
+      ]
+    },
+    {
+      "name": "押すまでは注意を出さず、押したら足りない欄の注意だけを出す",
+      "steps": [
+        { "expect": { "hidden": ["name-error", "email-error", "password-error", "age-error", "ready"] } },
+        { "input": { "id": "name", "value": "はな" } },
+        { "tap": "check" },
+        { "expect": { "visible": ["email-error", "password-error", "age-error"], "hidden": ["name-error", "ready"] } }
+      ]
+    },
+    {
+      "name": "メールの欄は、離れたら押す前でも注意を出す",
+      "steps": [
+        { "input": { "id": "catalog-email", "value": "hana@example" } },
+        { "expect": { "hidden": ["email-error"] } },
+        { "event": { "id": "catalog-email", "name": "onBlur" } },
+        { "expect": { "visible": ["email-error"], "hidden": ["name-error"] } },
+        { "input": { "id": "catalog-email", "value": "hana@example.com" } },
+        { "expect": { "hidden": ["email-error"] } }
+      ]
+    },
+    {
+      "name": "パスワードは 8 文字から、年齢は 18〜120 まで通す",
+      "given": { "state": { "submitted": true, "form": { "name": "はな", "email": "hana@example.com", "password": "1234567", "age": "17" } } },
+      "steps": [
+        { "expect": { "visible": ["password-error", "age-error"], "hidden": ["ready"] } },
+        { "input": { "id": "catalog-password", "value": "12345678" } },
+        { "input": { "id": "age", "value": "18" } },
+        { "expect": { "visible": ["ready"], "hidden": ["password-error", "age-error"] } },
+        { "input": { "id": "age", "value": "120" } },
+        { "expect": { "visible": ["ready"] } },
+        { "input": { "id": "age", "value": "121" } },
+        { "expect": { "visible": ["age-error"], "hidden": ["ready"] } }
+      ]
+    }
+  ]
+}

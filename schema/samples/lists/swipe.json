@@ -1,0 +1,790 @@
+{
+  "description": "一覧の行を横に払う操作（swipeActions。仕様 14.1 節。JsonUISwipeGesture）。offset は行のずれ（pt / dp。行の書き終わりの向きが正 = leading のボタンが出る）。drag は指の動きから決めたずれ → 描くずれ（ボタンの無い側には動かない。ボタン 1 つの幅は 74、fullSwipe でなければボタンの幅を越えた分は 1/4 だけ動く。fullSwipe なら行の幅まで指に付いて動く）。settle は指を離したときのずれと速さ（pt / dp 毎秒。書き終わりの向きが正。NaN は 0）→ 落ち着く先（closed / open / full）と、そのときのずれ target。fullSwipe で行の幅の 60% 以上なら full（その側の先頭のボタンを押したのと同じ）、開く向きに 300 以上の速さなら open、閉じる向きに 300 以上なら closed、それ以外はその側のボタン全部の幅（74 × 個数）の半分以上で open。widths は片側のボタンの幅（行の端に近い方から）で、出した幅 revealed を等分し、fullSwipe でボタンの幅を越えたら先頭のボタンが残りを取る（0 以下・数でなければ 0）。幅が 0 以下・数でないときは fullSwipe を使わない。数でない値は \"Infinity\"・\"NaN\" と書く",
+  "rows": [
+    {
+      "name": "drag: no movement",
+      "kind": "drag",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": 0,
+      "expect": {
+        "offset": 0.0
+      }
+    },
+    {
+      "name": "drag: toward the end reveals the leading buttons as is",
+      "kind": "drag",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": 50,
+      "expect": {
+        "offset": 50.0
+      }
+    },
+    {
+      "name": "drag: toward the start reveals the trailing buttons as is",
+      "kind": "drag",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": -30,
+      "expect": {
+        "offset": -30.0
+      }
+    },
+    {
+      "name": "drag: exactly all the leading buttons (cap)",
+      "kind": "drag",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": 148,
+      "expect": {
+        "offset": 148.0
+      }
+    },
+    {
+      "name": "drag: one point past the buttons resists (cap+1)",
+      "kind": "drag",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": 149,
+      "expect": {
+        "offset": 148.25
+      }
+    },
+    {
+      "name": "drag: far past the buttons resists by a quarter",
+      "kind": "drag",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": 248,
+      "expect": {
+        "offset": 173.0
+      }
+    },
+    {
+      "name": "drag: one point before the buttons (cap-1)",
+      "kind": "drag",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": 147,
+      "expect": {
+        "offset": 147.0
+      }
+    },
+    {
+      "name": "drag: a side without buttons does not move",
+      "kind": "drag",
+      "leading": 2,
+      "trailing": 0,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": -40,
+      "expect": {
+        "offset": 0.0
+      }
+    },
+    {
+      "name": "drag: a side without buttons does not move (leading)",
+      "kind": "drag",
+      "leading": 0,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": 40,
+      "expect": {
+        "offset": 0.0
+      }
+    },
+    {
+      "name": "drag: fullSwipe follows the finger past the buttons",
+      "kind": "drag",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": true,
+      "width": 375.0,
+      "offset": 300,
+      "expect": {
+        "offset": 300.0
+      }
+    },
+    {
+      "name": "drag: fullSwipe stops at the row width",
+      "kind": "drag",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": true,
+      "width": 375.0,
+      "offset": 500,
+      "expect": {
+        "offset": 375.0
+      }
+    },
+    {
+      "name": "drag: fullSwipe stops at the row width (trailing)",
+      "kind": "drag",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": true,
+      "width": 375.0,
+      "offset": -500,
+      "expect": {
+        "offset": -375.0
+      }
+    },
+    {
+      "name": "drag: fullSwipe without a usable width resists like without fullSwipe",
+      "kind": "drag",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": true,
+      "width": 0.0,
+      "offset": 248,
+      "expect": {
+        "offset": 173.0
+      }
+    },
+    {
+      "name": "drag: fullSwipe with an infinite width resists like without fullSwipe",
+      "kind": "drag",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": true,
+      "width": "Infinity",
+      "offset": 248,
+      "expect": {
+        "offset": 173.0
+      }
+    },
+    {
+      "name": "drag: NaN does not move",
+      "kind": "drag",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": "NaN",
+      "expect": {
+        "offset": 0.0
+      }
+    },
+    {
+      "name": "drag: infinity does not move",
+      "kind": "drag",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": "Infinity",
+      "expect": {
+        "offset": 0.0
+      }
+    },
+    {
+      "name": "drag: a negative zero does not move",
+      "kind": "drag",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": -0.0,
+      "expect": {
+        "offset": 0.0
+      }
+    },
+    {
+      "name": "drag: the trailing side resists past its button too",
+      "kind": "drag",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": -100,
+      "expect": {
+        "offset": -80.5
+      }
+    },
+    {
+      "name": "drag: no buttons on either side does not move",
+      "kind": "drag",
+      "leading": 0,
+      "trailing": 0,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": 60,
+      "expect": {
+        "offset": 0.0
+      }
+    },
+    {
+      "name": "drag: fullSwipe with a NaN width resists like without fullSwipe",
+      "kind": "drag",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": true,
+      "width": "NaN",
+      "offset": 248,
+      "expect": {
+        "offset": 173.0
+      }
+    },
+    {
+      "name": "drag: fullSwipe with a negative width resists like without fullSwipe",
+      "kind": "drag",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": true,
+      "width": -375.0,
+      "offset": 248,
+      "expect": {
+        "offset": 173.0
+      }
+    },
+    {
+      "name": "settle: closed stays closed",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": 0,
+      "velocity": 0.0,
+      "expect": {
+        "settle": "closed",
+        "target": 0.0
+      }
+    },
+    {
+      "name": "settle: less than half of the buttons closes",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": 73,
+      "velocity": 0.0,
+      "expect": {
+        "settle": "closed",
+        "target": 0.0
+      }
+    },
+    {
+      "name": "settle: exactly half of the buttons opens (>=)",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": 74,
+      "velocity": 0.0,
+      "expect": {
+        "settle": "open",
+        "target": 148.0,
+        "side": "leading"
+      }
+    },
+    {
+      "name": "settle: half of the trailing button opens",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": -37,
+      "velocity": 0.0,
+      "expect": {
+        "settle": "open",
+        "target": -74.0,
+        "side": "trailing"
+      }
+    },
+    {
+      "name": "settle: less than half of the trailing button closes",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": -36.5,
+      "velocity": 0.0,
+      "expect": {
+        "settle": "closed",
+        "target": 0.0
+      }
+    },
+    {
+      "name": "settle: a fling toward opening opens even when short",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": 10,
+      "velocity": 300,
+      "expect": {
+        "settle": "open",
+        "target": 148.0,
+        "side": "leading"
+      }
+    },
+    {
+      "name": "settle: a fling just under the speed does not count (cap-1)",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": 10,
+      "velocity": 299,
+      "expect": {
+        "settle": "closed",
+        "target": 0.0
+      }
+    },
+    {
+      "name": "settle: a fling toward closing closes even when past half",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": 140,
+      "velocity": -300,
+      "expect": {
+        "settle": "closed",
+        "target": 0.0
+      }
+    },
+    {
+      "name": "settle: a fling toward opening on the trailing side is negative",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": -10,
+      "velocity": -400,
+      "expect": {
+        "settle": "open",
+        "target": -74.0,
+        "side": "trailing"
+      }
+    },
+    {
+      "name": "settle: a fling toward closing on the trailing side is positive",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": -70,
+      "velocity": 400,
+      "expect": {
+        "settle": "closed",
+        "target": 0.0
+      }
+    },
+    {
+      "name": "settle: fullSwipe past 60% of the width runs the first button",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": true,
+      "width": 375.0,
+      "offset": 225,
+      "velocity": 0.0,
+      "expect": {
+        "settle": "full",
+        "target": 375.0,
+        "side": "leading"
+      }
+    },
+    {
+      "name": "settle: fullSwipe just under 60% of the width opens",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": true,
+      "width": 375.0,
+      "offset": 224.9,
+      "velocity": 0.0,
+      "expect": {
+        "settle": "open",
+        "target": 148.0,
+        "side": "leading"
+      }
+    },
+    {
+      "name": "settle: fullSwipe on the trailing side",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": true,
+      "width": 375.0,
+      "offset": -300,
+      "velocity": 0.0,
+      "expect": {
+        "settle": "full",
+        "target": -375.0,
+        "side": "trailing"
+      }
+    },
+    {
+      "name": "settle: fullSwipe wins over a fling toward closing",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": true,
+      "width": 375.0,
+      "offset": 300,
+      "velocity": -2000,
+      "expect": {
+        "settle": "full",
+        "target": 375.0,
+        "side": "leading"
+      }
+    },
+    {
+      "name": "settle: without fullSwipe a long swipe only opens",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": 300,
+      "velocity": 0.0,
+      "expect": {
+        "settle": "open",
+        "target": 148.0,
+        "side": "leading"
+      }
+    },
+    {
+      "name": "settle: fullSwipe without a usable width only opens",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": true,
+      "width": 0.0,
+      "offset": 300,
+      "velocity": 0.0,
+      "expect": {
+        "settle": "open",
+        "target": 148.0,
+        "side": "leading"
+      }
+    },
+    {
+      "name": "settle: a side without buttons closes",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 0,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": -60,
+      "velocity": 0.0,
+      "expect": {
+        "settle": "closed",
+        "target": 0.0
+      }
+    },
+    {
+      "name": "settle: NaN offset closes",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": "NaN",
+      "velocity": 0.0,
+      "expect": {
+        "settle": "closed",
+        "target": 0.0
+      }
+    },
+    {
+      "name": "settle: NaN velocity counts as no fling",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": 80,
+      "velocity": "NaN",
+      "expect": {
+        "settle": "open",
+        "target": 148.0,
+        "side": "leading"
+      }
+    },
+    {
+      "name": "settle: an infinite velocity toward opening opens",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": 5,
+      "velocity": "Infinity",
+      "expect": {
+        "settle": "open",
+        "target": 148.0,
+        "side": "leading"
+      }
+    },
+    {
+      "name": "settle: a fling just over the speed opens (cap+1)",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": 10,
+      "velocity": 301,
+      "expect": {
+        "settle": "open",
+        "target": 148.0,
+        "side": "leading"
+      }
+    },
+    {
+      "name": "settle: a closing fling just under the speed keeps it open (cap-1)",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": 140,
+      "velocity": -299,
+      "expect": {
+        "settle": "open",
+        "target": 148.0,
+        "side": "leading"
+      }
+    },
+    {
+      "name": "settle: an infinite velocity toward closing closes",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": 140,
+      "velocity": "-Infinity",
+      "expect": {
+        "settle": "closed",
+        "target": 0.0
+      }
+    },
+    {
+      "name": "settle: fullSwipe just over 60% of the width runs the first button (cap+1)",
+      "kind": "settle",
+      "leading": 2,
+      "trailing": 1,
+      "fullSwipe": true,
+      "width": 375.0,
+      "offset": 225.1,
+      "velocity": 0.0,
+      "expect": {
+        "settle": "full",
+        "target": 375.0,
+        "side": "leading"
+      }
+    },
+    {
+      "name": "settle: no buttons on either side closes",
+      "kind": "settle",
+      "leading": 0,
+      "trailing": 0,
+      "fullSwipe": false,
+      "width": 375.0,
+      "offset": 80,
+      "velocity": 0.0,
+      "expect": {
+        "settle": "closed",
+        "target": 0.0
+      }
+    },
+    {
+      "name": "settle: buttons wider than the row still open to their full width",
+      "kind": "settle",
+      "leading": 3,
+      "trailing": 1,
+      "fullSwipe": false,
+      "width": 200.0,
+      "offset": 120,
+      "velocity": 0.0,
+      "expect": {
+        "settle": "open",
+        "target": 222.0,
+        "side": "leading"
+      }
+    },
+    {
+      "name": "widths: half revealed shares the width",
+      "kind": "widths",
+      "count": 2,
+      "revealed": 74,
+      "fullSwipe": false,
+      "expect": {
+        "widths": [
+          37.0,
+          37.0
+        ]
+      }
+    },
+    {
+      "name": "widths: exactly all the buttons (cap)",
+      "kind": "widths",
+      "count": 2,
+      "revealed": 148,
+      "fullSwipe": false,
+      "expect": {
+        "widths": [
+          74.0,
+          74.0
+        ]
+      }
+    },
+    {
+      "name": "widths: one point before all the buttons (cap-1)",
+      "kind": "widths",
+      "count": 2,
+      "revealed": 147,
+      "fullSwipe": false,
+      "expect": {
+        "widths": [
+          73.5,
+          73.5
+        ]
+      }
+    },
+    {
+      "name": "widths: one point past the buttons without fullSwipe still shares (cap+1)",
+      "kind": "widths",
+      "count": 2,
+      "revealed": 149,
+      "fullSwipe": false,
+      "expect": {
+        "widths": [
+          74.5,
+          74.5
+        ]
+      }
+    },
+    {
+      "name": "widths: one point past the buttons with fullSwipe goes to the first button (cap+1)",
+      "kind": "widths",
+      "count": 2,
+      "revealed": 149,
+      "fullSwipe": true,
+      "expect": {
+        "widths": [
+          75.0,
+          74.0
+        ]
+      }
+    },
+    {
+      "name": "widths: exactly all the buttons with fullSwipe shares (cap)",
+      "kind": "widths",
+      "count": 2,
+      "revealed": 148,
+      "fullSwipe": true,
+      "expect": {
+        "widths": [
+          74.0,
+          74.0
+        ]
+      }
+    },
+    {
+      "name": "widths: far past the buttons with fullSwipe",
+      "kind": "widths",
+      "count": 3,
+      "revealed": 375,
+      "fullSwipe": true,
+      "expect": {
+        "widths": [
+          227.0,
+          74.0,
+          74.0
+        ]
+      }
+    },
+    {
+      "name": "widths: one button",
+      "kind": "widths",
+      "count": 1,
+      "revealed": 50,
+      "fullSwipe": false,
+      "expect": {
+        "widths": [
+          50.0
+        ]
+      }
+    },
+    {
+      "name": "widths: nothing revealed",
+      "kind": "widths",
+      "count": 2,
+      "revealed": 0,
+      "fullSwipe": false,
+      "expect": {
+        "widths": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "widths: a negative width is nothing",
+      "kind": "widths",
+      "count": 2,
+      "revealed": -10,
+      "fullSwipe": false,
+      "expect": {
+        "widths": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "widths: NaN is nothing",
+      "kind": "widths",
+      "count": 2,
+      "revealed": "NaN",
+      "fullSwipe": false,
+      "expect": {
+        "widths": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "widths: no buttons",
+      "kind": "widths",
+      "count": 0,
+      "revealed": 100,
+      "fullSwipe": false,
+      "expect": {
+        "widths": []
+      }
+    }
+  ]
+}

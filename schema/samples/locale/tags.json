@@ -1,0 +1,246 @@
+{
+  "description": "言語タグ（BCP 47）の読み方と、URL に ?locale= を付ける規則の表（仕様 16 節）。Swift・Kotlin の JsonUILocale と、配信の Worker（tools/hosting）が読む。tag が null の行は言語タグとして読めない。",
+  "tags": [
+    {
+      "input": "ja",
+      "tag": "ja",
+      "language": "ja"
+    },
+    {
+      "input": "ja-JP",
+      "tag": "ja-JP",
+      "language": "ja"
+    },
+    {
+      "input": "ja_JP",
+      "tag": "ja-JP",
+      "language": "ja"
+    },
+    {
+      "input": "JA-jp",
+      "tag": "ja-JP",
+      "language": "ja"
+    },
+    {
+      "input": "en",
+      "tag": "en",
+      "language": "en"
+    },
+    {
+      "input": "en-us",
+      "tag": "en-US",
+      "language": "en"
+    },
+    {
+      "input": "EN_US",
+      "tag": "en-US",
+      "language": "en"
+    },
+    {
+      "input": "zh-hant-tw",
+      "tag": "zh-Hant-TW",
+      "language": "zh"
+    },
+    {
+      "input": "zh_Hans_CN",
+      "tag": "zh-Hans-CN",
+      "language": "zh"
+    },
+    {
+      "input": "ZH-HANS",
+      "tag": "zh-Hans",
+      "language": "zh"
+    },
+    {
+      "input": "es-419",
+      "tag": "es-419",
+      "language": "es"
+    },
+    {
+      "input": "sr-latn-rs",
+      "tag": "sr-Latn-RS",
+      "language": "sr"
+    },
+    {
+      "input": "de-CH-1996",
+      "tag": "de-CH-1996",
+      "language": "de"
+    },
+    {
+      "input": "ja-JP-u-ca-japanese",
+      "tag": "ja-JP-u-ca-japanese",
+      "language": "ja"
+    },
+    {
+      "input": "en-US-x-TWAIN",
+      "tag": "en-US-x-twain",
+      "language": "en"
+    },
+    {
+      "input": "fil",
+      "tag": "fil",
+      "language": "fil"
+    },
+    {
+      "input": "x-private",
+      "tag": null
+    },
+    {
+      "input": "und",
+      "tag": null
+    },
+    {
+      "input": "UND-JP",
+      "tag": null
+    },
+    {
+      "input": "",
+      "tag": null
+    },
+    {
+      "input": "j",
+      "tag": null
+    },
+    {
+      "input": "ja-",
+      "tag": null
+    },
+    {
+      "input": "-ja",
+      "tag": null
+    },
+    {
+      "input": "ja--JP",
+      "tag": null
+    },
+    {
+      "input": "ja JP",
+      "tag": null
+    },
+    {
+      "input": " ja",
+      "tag": null
+    },
+    {
+      "input": "ja-JP ",
+      "tag": null
+    },
+    {
+      "input": "ja-abcdefghi",
+      "tag": null
+    },
+    {
+      "input": "1a",
+      "tag": null
+    },
+    {
+      "input": "日本語",
+      "tag": null
+    },
+    {
+      "input": "ｊａ",
+      "tag": null
+    },
+    {
+      "input": "ja-ＪＰ",
+      "tag": null
+    },
+    {
+      "input": "ja-JP-😀",
+      "tag": null
+    },
+    {
+      "input": "*",
+      "tag": null
+    },
+    {
+      "input": "ja;q=0.9",
+      "tag": null
+    },
+    {
+      "input": "ja-JP-abcdefgh-abcdefgh-abcdefgh-abcdefgh-abcdefgh-abcdefgh-ab-z",
+      "tag": "ja-JP-abcdefgh-abcdefgh-abcdefgh-abcdefgh-abcdefgh-abcdefgh-AB-z",
+      "language": "ja"
+    },
+    {
+      "input": "ja-JP-abcdefgh-abcdefgh-abcdefgh-abcdefgh-abcdefgh-abcdefgh-ab-zz",
+      "tag": null
+    },
+    {
+      "input": "abcdefgh",
+      "tag": "abcdefgh",
+      "language": "abcdefgh"
+    },
+    {
+      "input": "abcdefghi",
+      "tag": null
+    },
+    {
+      "input": "ja-u",
+      "tag": "ja-u",
+      "language": "ja"
+    }
+  ],
+  "query": [
+    {
+      "url": "https://example.com/s/home.json",
+      "tag": "ja-JP",
+      "expect": "https://example.com/s/home.json?locale=ja-JP"
+    },
+    {
+      "url": "https://example.com/s/home.json?v=3",
+      "tag": "en",
+      "expect": "https://example.com/s/home.json?v=3&locale=en"
+    },
+    {
+      "url": "https://example.com/s/home.json?locale=ja&v=3",
+      "tag": "en",
+      "expect": "https://example.com/s/home.json?v=3&locale=en"
+    },
+    {
+      "url": "https://example.com/s/home.json?v=3&locale=ja&locale=fr",
+      "tag": "en",
+      "expect": "https://example.com/s/home.json?v=3&locale=en"
+    },
+    {
+      "url": "https://example.com/s/home.json?locale",
+      "tag": "en",
+      "expect": "https://example.com/s/home.json?locale=en"
+    },
+    {
+      "url": "https://example.com/s/home.json?localeX=1&xlocale=2",
+      "tag": "en",
+      "expect": "https://example.com/s/home.json?localeX=1&xlocale=2&locale=en"
+    },
+    {
+      "url": "https://example.com/s/home.json?",
+      "tag": "en",
+      "expect": "https://example.com/s/home.json?locale=en"
+    },
+    {
+      "url": "https://example.com/s/home.json?v=3&",
+      "tag": "en",
+      "expect": "https://example.com/s/home.json?v=3&locale=en"
+    },
+    {
+      "url": "https://example.com/s/home.json#top",
+      "tag": "en",
+      "expect": "https://example.com/s/home.json?locale=en#top"
+    },
+    {
+      "url": "https://example.com/s/home.json?v=1#a?locale=ja",
+      "tag": "en",
+      "expect": "https://example.com/s/home.json?v=1&locale=en#a?locale=ja"
+    },
+    {
+      "url": "/s/ホーム.json",
+      "tag": "zh-Hant-TW",
+      "expect": "/s/ホーム.json?locale=zh-Hant-TW"
+    },
+    {
+      "url": "",
+      "tag": "en",
+      "expect": "?locale=en"
+    }
+  ]
+}

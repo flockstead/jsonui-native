@@ -1,0 +1,64 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#FAF7F2 fill=#FAF7F2 tl=#FAF7F2
+body.children.0 column @0,64 360x1855 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x285 w=fill
+body.children.0.children.0.children.0 text @16,76 166x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.0.children.1 column @16,103 328x192 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.0.children.1.children.0 image @32,119 296x160 w=fill h=160 r=12
+body.children.0.children.0.children.2 text @16,303 328x58 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#F3EBE2 tl=#FAF7F2
+body.children.0.children.1 column @16,385 328x255 w=fill
+body.children.0.children.1.children.0 text @16,385 163x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.1.children.1 column @16,411 328x132 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.1.children.1.children.0 row @32,427 296x100 w=fill
+body.children.0.children.1.children.1.children.0.children.0 image @32,427 184x100 w=fill h=100 bg=#FAF7F2 r=8 fill=#E9E6E2 tl=#FFFFFF
+body.children.0.children.1.children.1.children.0.children.1 image @228,427 100x100 w=100 ratio=1 r=50
+body.children.0.children.1.children.2 text @16,551 328x44 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#F3EBE2 tl=#FAF7F2
+body.children.0.children.1.children.3 text @16,603 319x36 | font=12 color=#8A7E72
+body.children.0.children.2 column @16,663 328x269 w=fill
+body.children.0.children.2.children.0 text @16,663 65x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.2.children.1 column @16,690 328x96 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FAF6F1 tl=#FAF7F2
+body.children.0.children.2.children.1.children.0 row @32,706 296x64 w=fill
+body.children.0.children.2.children.1.children.0.children.0 image @32,706 160x64 w=160 h=64
+body.children.0.children.2.children.1.children.0.children.1 image @204,722 80x32 w=80 h=32
+body.children.0.children.2.children.2 text @16,794 328x58 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.2.children.3 text @16,860 328x72 | font=12 color=#8A7E72
+body.children.0.children.3 column @16,956 328x504 w=fill
+body.children.0.children.3.children.0 text @16,956 183x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.3.children.1 column @16,983 328x337 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.3.children.1.children.0 image @32,999 296x200 w=fill h=200 r=12
+body.children.0.children.3.children.1.children.1 row @32,1211 296x93 w=fill
+body.children.0.children.3.children.1.children.1.children.0 image @32,1211 93x93 w=fill ratio=1 r=8
+body.children.0.children.3.children.1.children.1.children.1 image @133,1211 93x93 w=fill ratio=1 r=8
+body.children.0.children.3.children.1.children.1.children.2 image @235,1211 93x93 w=fill ratio=1 r=8
+body.children.0.children.3.children.2 text @16,1328 328x70 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.3.children.3 text @16,1406 325x54 | font=12 color=#8A7E72
+body.children.0.children.4 column @16,1484 328x403 w=fill
+body.children.0.children.4.children.0 text @16,1484 139x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.4.children.1 column @16,1511 328x192 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.4.children.1.children.0 stack @32,1527 296x160 w=fill h=160 bg=#F3ECE3 r=12
+body.children.0.children.4.children.1.children.0.children.0 image @32,1527 296x160 w=fill h=fill
+body.children.0.children.4.children.1.children.0.children.1 column @41,1579 277x55
+body.children.0.children.4.children.1.children.0.children.1.children.0 text @131,1579 99x33 | font=22 weight=700
+body.children.0.children.4.children.1.children.0.children.1.children.1 text @41,1616 277x19 | font=13 color=#8A7E72
+body.children.0.children.4.children.2 text @16,1711 328x94 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.4.children.3 text @16,1813 328x75 w=fill | font=13 color=#8A7E72
+text "\"zoomable\": true / 押すと navigate の modal …" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=3
+text "SVG もふつうの画像と同じ image で書きます。描くのはアプリの画像ローダ…" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=4
+text "{ \"type\": \"image\", \"props\": { \"url\": \"ht…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=3
+text "{ \"type\": \"stack\", \"children\": [ { \"type…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=5
+text "上の画像はピンチ・ダブルタップで拡大できます（押しても onTap は走りません…" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=3
+text "動く画像を背景に重ねる" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "動く画像（GIF・アニメーション WebP）は、アプリの画像ローダーが繰り返し再…" @0,0 0x0 size=13 color=#8A7E72 align=Left lines=4
+text "拡大（zoomable）とギャラリー" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "紙吹雪は GIF・アニメーション WebP の画像です" @0,0 0x0 size=13 color=#8A7E72 align=Left lines=1
+text "🎉 開催中" @0,0 0x0 size=22 weight=700 color=#000000 align=Left lines=1
+text "画像" @56,15 44x33 size=22 weight=400 family=FontFamily.SansSerif color=#1D1B20 lh=28 ls=0 lines=1
+text "fill（枠いっぱいに切り抜く）" @16,76 166x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "{ \"type\": \"image\", \"props\": { \"url\": \"ht…" @26,311 308x42 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=3
+text "fit（全体を収める）と縦横比" @16,385 163x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "\"contentMode\": \"fit\" / \"aspectRatio\": 1,…" @26,559 308x28 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
+text "alt は読み上げの名前です。alt を書かない画像は飾りとして読みません。画像…" @16,603 328x36 size=12 color=#8A7E72 align=Left lines=2
+text "SVG の画像" @16,663 65x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#C8873A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1

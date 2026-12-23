@@ -1,0 +1,531 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "グラフ"
+  },
+  "state": {
+    "months": [
+      {
+        "month": "1月",
+        "sales": 120,
+        "profit": 32
+      },
+      {
+        "month": "2月",
+        "sales": 98,
+        "profit": 18
+      },
+      {
+        "month": "3月",
+        "sales": 143,
+        "profit": 41
+      },
+      {
+        "month": "4月",
+        "sales": 131,
+        "profit": -6
+      },
+      {
+        "month": "5月",
+        "sales": 168,
+        "profit": 52
+      },
+      {
+        "month": "6月",
+        "sales": 152,
+        "profit": 47
+      }
+    ]
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "棒（データから）",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "chart",
+                    "props": {
+                      "items": "${state.months}",
+                      "label": "month",
+                      "series": [
+                        {
+                          "name": "売上",
+                          "value": "sales"
+                        }
+                      ],
+                      "valueSuffix": "万"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"chart\", \"props\": { \"items\": \"$${data.sales}\", \"label\": \"month\", \"series\": [{ \"name\": \"売上\", \"value\": \"sales\" }] } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "items に項目の配列、label に名前のパス、series に値のパスを書きます。縦の軸の範囲と目盛りは値からきりのよい数に決めます。高さは書かなければ 200 です。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "系列を並べる・負の値",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "chart",
+                    "props": {
+                      "items": "${state.months}",
+                      "label": "month",
+                      "series": [
+                        {
+                          "name": "売上",
+                          "value": "sales"
+                        },
+                        {
+                          "name": "利益",
+                          "value": "profit"
+                        }
+                      ],
+                      "valueSuffix": "万",
+                      "alt": "1月から6月の売上と利益"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"series\": [{ \"name\": \"売上\", \"value\": \"sales\" }, { \"name\": \"利益\", \"value\": \"profit\" }], \"valueSuffix\": \"万\" }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "系列が 2 つ以上なら項目の中に並べ、凡例を下に出します。負の値は 0 の線より下に伸びます。valuePrefix・valueSuffix は目盛りと読み上げの値に付きます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "折れ線（値の抜け）",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "chart",
+                    "props": {
+                      "variant": "line",
+                      "items": [
+                        {
+                          "d": "月",
+                          "w": 62.4
+                        },
+                        {
+                          "d": "火",
+                          "w": 62.1
+                        },
+                        {
+                          "d": "水",
+                          "w": null
+                        },
+                        {
+                          "d": "木",
+                          "w": 61.6
+                        },
+                        {
+                          "d": "金",
+                          "w": 61.8
+                        },
+                        {
+                          "d": "土",
+                          "w": 61.2
+                        },
+                        {
+                          "d": "日",
+                          "w": 60.9
+                        }
+                      ],
+                      "label": "d",
+                      "series": [
+                        {
+                          "name": "体重",
+                          "value": "w",
+                          "color": "@color/brand"
+                        }
+                      ],
+                      "valueSuffix": "kg",
+                      "height": 180
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"variant\": \"line\", \"series\": [{ \"value\": \"w\", \"color\": \"@color/brand\" }] }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "line は 0 を含めず、値の範囲に合わせます。値の無い日は線を切ります。色はテーマのトークンでも書けます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "積み上げた面",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "chart",
+                    "props": {
+                      "variant": "area",
+                      "stacked": true,
+                      "items": [
+                        {
+                          "q": "Q1",
+                          "a": 30,
+                          "b": 20,
+                          "c": 10
+                        },
+                        {
+                          "q": "Q2",
+                          "a": 42,
+                          "b": 25,
+                          "c": 14
+                        },
+                        {
+                          "q": "Q3",
+                          "a": 38,
+                          "b": 31,
+                          "c": 22
+                        },
+                        {
+                          "q": "Q4",
+                          "a": 55,
+                          "b": 34,
+                          "c": 25
+                        }
+                      ],
+                      "label": "q",
+                      "series": [
+                        {
+                          "name": "アプリ",
+                          "value": "a"
+                        },
+                        {
+                          "name": "Web",
+                          "value": "b"
+                        },
+                        {
+                          "name": "店舗",
+                          "value": "c"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"variant\": \"area\", \"stacked\": true, \"series\": [{ \"name\": \"アプリ\", … }, …] }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "stacked で系列を順に積み上げます。棒（bar）でも積めます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "円・ドーナツ",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 12,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "chart",
+                        "props": {
+                          "variant": "pie",
+                          "items": [
+                            {
+                              "k": "満足",
+                              "v": 62
+                            },
+                            {
+                              "k": "ふつう",
+                              "v": 28
+                            },
+                            {
+                              "k": "不満",
+                              "v": 10
+                            }
+                          ],
+                          "label": "k",
+                          "series": [
+                            {
+                              "value": "v"
+                            }
+                          ],
+                          "width": "fill",
+                          "height": 200
+                        }
+                      },
+                      {
+                        "type": "chart",
+                        "props": {
+                          "variant": "donut",
+                          "items": [
+                            {
+                              "k": "トップス",
+                              "v": 45
+                            },
+                            {
+                              "k": "ボトムス",
+                              "v": 30
+                            },
+                            {
+                              "k": "小物 👜",
+                              "v": 25
+                            }
+                          ],
+                          "label": "k",
+                          "series": [
+                            {
+                              "value": "v"
+                            }
+                          ],
+                          "width": "fill",
+                          "height": 200
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"variant\": \"pie\", \"series\": [{ \"value\": \"v\" }] }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "pie・donut は 1 つ目の系列の値の割合で、真上から時計回りに描きます。凡例は項目の名前です。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

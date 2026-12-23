@@ -1,0 +1,907 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "見た目"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "ずらし",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 0,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "column",
+                    "props": {
+                      "width": "fill",
+                      "height": 120,
+                      "background": {
+                        "linear": {
+                          "colors": [
+                            "#2F6FED",
+                            "#9B51E0"
+                          ],
+                          "from": "topStart",
+                          "to": "bottomEnd"
+                        }
+                      }
+                    },
+                    "children": []
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 4,
+                      "width": "fill",
+                      "padding": 16,
+                      "background": "@color/surface",
+                      "cornerRadius": {
+                        "topStart": 20,
+                        "topEnd": 20
+                      },
+                      "offset": {
+                        "y": -24
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "写真に重ねた板",
+                          "fontSize": 17,
+                          "fontWeight": "semibold",
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "板を上へ 24 ずらして写真に食い込ませる",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 8,
+                      "width": "fill",
+                      "padding": {
+                        "horizontal": 16,
+                        "bottom": 16
+                      },
+                      "offset": {
+                        "y": -12
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "NEW",
+                          "fontSize": 11,
+                          "fontWeight": "bold",
+                          "color": "#FFFFFF",
+                          "background": "@color/brand",
+                          "padding": {
+                            "horizontal": 8,
+                            "vertical": 3
+                          },
+                          "cornerRadius": 10,
+                          "offset": {
+                            "x": 6,
+                            "y": -2
+                          }
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "x の正は書き終わり側",
+                          "fontSize": 13,
+                          "color": "@color/text"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"offset\": { \"y\": -24 }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "offset は描く所だけを動かします。並びの大きさは変わらないので、ずらした分だけ下に隙間が残ります。押せる所・読み上げの枠も一緒に動きます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "背景・角丸・枠",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 12,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "column",
+                        "props": {
+                          "width": "fill",
+                          "height": 72,
+                          "alignment": "center",
+                          "padding": {
+                            "top": 26
+                          },
+                          "background": "#C8873A33"
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "背景",
+                              "fontSize": 13,
+                              "color": "@color/text",
+                              "textAlign": "center",
+                              "width": "fill"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "width": "fill",
+                          "height": 72,
+                          "alignment": "center",
+                          "padding": {
+                            "top": 26
+                          },
+                          "background": "#C8873A33",
+                          "cornerRadius": 16
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "角丸",
+                              "fontSize": 13,
+                              "color": "@color/text",
+                              "textAlign": "center",
+                              "width": "fill"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "width": "fill",
+                          "height": 72,
+                          "alignment": "center",
+                          "padding": {
+                            "top": 26
+                          },
+                          "border": {
+                            "width": 2,
+                            "color": "@color/brand"
+                          },
+                          "cornerRadius": 16
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "枠",
+                              "fontSize": 13,
+                              "color": "@color/text",
+                              "textAlign": "center",
+                              "width": "fill"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"background\": \"#C8873A33\", \"cornerRadius\": 16, \"border\": { \"width\": 2, \"color\": \"@color/brand\" }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "色は #RRGGBB（末尾 2 桁は透明度）か、テーマの @color/名前 で書きます。テーマの色はライトとダークで別の色にできます。このカタログの色もテーマで書いているので、端末の設定で変わります。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "角ごとの角丸",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 12,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "column",
+                        "props": {
+                          "width": "fill",
+                          "height": 72,
+                          "alignment": "center",
+                          "padding": {
+                            "top": 26
+                          },
+                          "background": "#C8873A33",
+                          "cornerRadius": {
+                            "topStart": 20,
+                            "topEnd": 20
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "上だけ",
+                              "fontSize": 13,
+                              "color": "@color/text",
+                              "textAlign": "center",
+                              "width": "fill"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "width": "fill",
+                          "height": 72,
+                          "alignment": "center",
+                          "padding": {
+                            "top": 26
+                          },
+                          "background": "@color/brand",
+                          "cornerRadius": {
+                            "topStart": 18,
+                            "topEnd": 18,
+                            "bottomStart": 4,
+                            "bottomEnd": 18
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "吹き出し",
+                              "fontSize": 13,
+                              "color": "#FFFFFF",
+                              "textAlign": "center",
+                              "width": "fill"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "width": "fill",
+                          "height": 72,
+                          "alignment": "center",
+                          "padding": {
+                            "top": 26
+                          },
+                          "background": "@color/surface",
+                          "border": {
+                            "width": 2,
+                            "color": "@color/brand"
+                          },
+                          "shadow": {
+                            "color": "#00000033",
+                            "blur": 8,
+                            "y": 3
+                          },
+                          "cornerRadius": {
+                            "topStart": 0,
+                            "topEnd": 24,
+                            "bottomStart": 24,
+                            "bottomEnd": 0
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "枠と影",
+                              "fontSize": 13,
+                              "color": "@color/text",
+                              "textAlign": "center",
+                              "width": "fill"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"cornerRadius\": { \"topStart\": 18, \"topEnd\": 18, \"bottomStart\": 4, \"bottomEnd\": 18 }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "角ごとに半径を変えるときはオブジェクトで書きます。書かない角は 0 です。start・end は書字方向に従うので、右から左の言語では左右が入れ替わります。枠線・影・切り抜きも同じ形になります。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "グラデーション",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "column",
+                    "props": {
+                      "width": "fill",
+                      "height": 96,
+                      "cornerRadius": 12,
+                      "padding": 16,
+                      "background": {
+                        "linear": {
+                          "colors": [
+                            "#2F6FED",
+                            "#9B51E0",
+                            "#F2994A"
+                          ],
+                          "stops": [
+                            0,
+                            0.6,
+                            1
+                          ],
+                          "from": "topStart",
+                          "to": "bottomEnd"
+                        }
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "線形のグラデーション",
+                          "fontSize": 16,
+                          "fontWeight": "semibold",
+                          "color": "#FFFFFF"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 12,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "column",
+                        "props": {
+                          "width": "fill",
+                          "height": 96,
+                          "cornerRadius": 12,
+                          "padding": 12,
+                          "alignment": "center",
+                          "background": {
+                            "radial": {
+                              "colors": [
+                                "#FFD700",
+                                "#B8860B",
+                                "#000000"
+                              ],
+                              "stops": [
+                                0,
+                                0.35,
+                                1
+                              ],
+                              "center": "top",
+                              "radius": 1.2
+                            }
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "上から光 ✨",
+                              "fontSize": 14,
+                              "fontWeight": "semibold",
+                              "color": "#FFFFFF",
+                              "padding": {
+                                "top": 48
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "width": 96,
+                          "height": 96,
+                          "cornerRadius": 48,
+                          "background": {
+                            "radial": {
+                              "colors": [
+                                "#FFFFFF",
+                                "#2F6FED"
+                              ],
+                              "center": {
+                                "x": 0.35,
+                                "y": 0.35
+                              },
+                              "radius": 0.7
+                            }
+                          }
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "金の見出し",
+                      "fontSize": 30,
+                      "fontWeight": "bold",
+                      "color": {
+                        "radial": {
+                          "colors": [
+                            "#FFF8DC",
+                            "#FFD700",
+                            "#8B6914"
+                          ],
+                          "stops": [
+                            0,
+                            0.4,
+                            1
+                          ],
+                          "center": "topStart",
+                          "radius": 1
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"background\": { \"linear\": { \"colors\": [\"#2F6FED\", \"#9B51E0\"], \"from\": \"topStart\", \"to\": \"bottomEnd\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"background\": { \"radial\": { \"colors\": [\"#FFD700\", \"#000000\"], \"center\": \"top\", \"radius\": 1.2 } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "放射状は center（9 点の名前か {x, y}）から外へ色を変えます。形は枠と同じ縦横比の楕円で、半径は枠の幅・高さ × radius（既定 0.5 で 4 辺に接する）。文字の color にも書けます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "影と透明度",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 16,
+                      "width": "fill",
+                      "padding": {
+                        "vertical": 4
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "column",
+                        "props": {
+                          "width": "fill",
+                          "height": 72,
+                          "alignment": "center",
+                          "padding": {
+                            "top": 26
+                          },
+                          "background": "@color/background",
+                          "cornerRadius": 12,
+                          "shadow": {
+                            "color": "#00000033",
+                            "blur": 12,
+                            "x": 0,
+                            "y": 4
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "影",
+                              "fontSize": 13,
+                              "color": "@color/text",
+                              "textAlign": "center",
+                              "width": "fill"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "width": "fill",
+                          "height": 72,
+                          "alignment": "center",
+                          "padding": {
+                            "top": 26
+                          },
+                          "background": "@color/brand",
+                          "cornerRadius": 12,
+                          "opacity": 0.4
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "透明度 0.4",
+                              "fontSize": 13,
+                              "color": "@color/text",
+                              "textAlign": "center",
+                              "width": "fill"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"shadow\": { \"color\": \"#00000033\", \"blur\": 12, \"y\": 4 }, \"opacity\": 0.4",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "すりガラスとぼかし",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "stack",
+                    "props": {
+                      "width": "fill",
+                      "height": 140,
+                      "cornerRadius": 12,
+                      "alignment": "bottomStart"
+                    },
+                    "children": [
+                      {
+                        "type": "image",
+                        "props": {
+                          "url": "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=800&h=600&fit=crop",
+                          "contentMode": "fill",
+                          "alt": "焼き菓子",
+                          "width": "fill",
+                          "height": "fill"
+                        }
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "width": "fill",
+                          "padding": 12,
+                          "material": "thin"
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "すりガラスの帯（material: thin）",
+                              "fontSize": 14,
+                              "fontWeight": "semibold",
+                              "color": "@color/text"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "image",
+                    "props": {
+                      "url": "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=800&h=600&fit=crop",
+                      "contentMode": "fill",
+                      "alt": "ぼかした焼き菓子",
+                      "width": "fill",
+                      "height": 80,
+                      "cornerRadius": 12,
+                      "blur": 12
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"material\": \"thin\" / \"blur\": 12",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "すりガラスは後ろにあるものを透かしてぼかします。blur は枠の中の背景と中身をぼかします。Android は後ろをぼかさず、半透明の塗りで近づけます（blur も Android 11 以下ではぼかしません）。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

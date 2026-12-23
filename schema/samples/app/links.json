@@ -1,0 +1,2178 @@
+{
+  "description": "URL から開く画面の対応表（JsonUIDeepLinks。仕様 18.2 節）。links（アプリの骨格の links の値）を JsonUIDeepLinks.parse で読んだ報告が issues（code@場所）。matches の url を match に渡した結果が expect（route・params・presentation。当たらなければ null）。canOpen があれば、その route だけを開けるとする（無ければどれも開ける）。",
+  "cases": [
+    {
+      "name": "path patterns from web, custom-scheme and bare-path URLs",
+      "links": [
+        {
+          "pattern": "/items/{id}",
+          "route": "item",
+          "params": {
+            "id": "{id}"
+          }
+        },
+        {
+          "pattern": "/news",
+          "route": "news",
+          "presentation": "modal"
+        }
+      ],
+      "issues": [],
+      "matches": [
+        {
+          "url": "https://example.com/items/42",
+          "expect": {
+            "route": "item",
+            "params": {
+              "id": "42"
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "https://example.com/items/42/",
+          "expect": {
+            "route": "item",
+            "params": {
+              "id": "42"
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "https://example.com//items//42",
+          "expect": {
+            "route": "item",
+            "params": {
+              "id": "42"
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "HTTPS://Example.COM:8443/items/42",
+          "expect": {
+            "route": "item",
+            "params": {
+              "id": "42"
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "http://example.com/items/42#reviews",
+          "expect": {
+            "route": "item",
+            "params": {
+              "id": "42"
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/items/42",
+          "expect": {
+            "route": "item",
+            "params": {
+              "id": "42"
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "myapp://items/42",
+          "expect": {
+            "route": "item",
+            "params": {
+              "id": "42"
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "myapp:///items/42",
+          "expect": {
+            "route": "item",
+            "params": {
+              "id": "42"
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "my-app.v2+x://items/42",
+          "expect": {
+            "route": "item",
+            "params": {
+              "id": "42"
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "https://example.com/Items/42",
+          "expect": null
+        },
+        {
+          "url": "https://example.com/items",
+          "expect": null
+        },
+        {
+          "url": "https://example.com/items/42/reviews",
+          "expect": null
+        },
+        {
+          "url": "https://example.com/news?from=push#top",
+          "expect": {
+            "route": "news",
+            "params": null,
+            "presentation": "modal"
+          }
+        },
+        {
+          "url": "items/42",
+          "expect": null
+        },
+        {
+          "url": "",
+          "expect": null
+        },
+        {
+          "url": "1app://items/42",
+          "expect": null
+        },
+        {
+          "url": "mailto:items/42",
+          "expect": null
+        },
+        {
+          "url": "https://example.com?x=/items/42",
+          "expect": null
+        },
+        {
+          "url": "//example.com/items/42",
+          "expect": null
+        },
+        {
+          "url": "MYAPP://items/42",
+          "expect": {
+            "route": "item",
+            "params": {
+              "id": "42"
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "?q=1",
+          "expect": null
+        },
+        {
+          "url": "#x",
+          "expect": null
+        }
+      ]
+    },
+    {
+      "name": "percent-encoding, query values and params templates",
+      "links": [
+        {
+          "pattern": "/shop/{name}",
+          "route": "shop",
+          "params": {
+            "name": "{name}",
+            "label": "店: {name}",
+            "q": "{q}",
+            "flag": "{flag}",
+            "missing": "{nope}",
+            "both": "{name}-{q}",
+            "literal": "{not a name}",
+            "brace": "{",
+            "nested": [
+              {
+                "n": "{name}"
+              }
+            ],
+            "count": 3,
+            "on": true
+          }
+        }
+      ],
+      "issues": [],
+      "matches": [
+        {
+          "url": "/shop/%E3%82%AB%E3%83%95%E3%82%A7?q=a+b%26c",
+          "expect": {
+            "route": "shop",
+            "params": {
+              "name": "カフェ",
+              "label": "店: カフェ",
+              "q": "a b&c",
+              "flag": null,
+              "missing": null,
+              "both": "カフェ-a b&c",
+              "literal": "{not a name}",
+              "brace": "{",
+              "nested": [
+                {
+                  "n": "カフェ"
+                }
+              ],
+              "count": 3,
+              "on": true
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/shop/カフェ",
+          "expect": {
+            "route": "shop",
+            "params": {
+              "name": "カフェ",
+              "label": "店: カフェ",
+              "q": null,
+              "flag": null,
+              "missing": null,
+              "both": "カフェ-",
+              "literal": "{not a name}",
+              "brace": "{",
+              "nested": [
+                {
+                  "n": "カフェ"
+                }
+              ],
+              "count": 3,
+              "on": true
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/shop/a%2Fb",
+          "expect": {
+            "route": "shop",
+            "params": {
+              "name": "a/b",
+              "label": "店: a/b",
+              "q": null,
+              "flag": null,
+              "missing": null,
+              "both": "a/b-",
+              "literal": "{not a name}",
+              "brace": "{",
+              "nested": [
+                {
+                  "n": "a/b"
+                }
+              ],
+              "count": 3,
+              "on": true
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/shop/a+b",
+          "expect": {
+            "route": "shop",
+            "params": {
+              "name": "a+b",
+              "label": "店: a+b",
+              "q": null,
+              "flag": null,
+              "missing": null,
+              "both": "a+b-",
+              "literal": "{not a name}",
+              "brace": "{",
+              "nested": [
+                {
+                  "n": "a+b"
+                }
+              ],
+              "count": 3,
+              "on": true
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/shop/%e3%82%ab",
+          "expect": {
+            "route": "shop",
+            "params": {
+              "name": "カ",
+              "label": "店: カ",
+              "q": null,
+              "flag": null,
+              "missing": null,
+              "both": "カ-",
+              "literal": "{not a name}",
+              "brace": "{",
+              "nested": [
+                {
+                  "n": "カ"
+                }
+              ],
+              "count": 3,
+              "on": true
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/shop/%zz",
+          "expect": null
+        },
+        {
+          "url": "/shop/%E3%82",
+          "expect": null
+        },
+        {
+          "url": "/shop/%ED%A0%80",
+          "expect": null
+        },
+        {
+          "url": "/shop/100%",
+          "expect": null
+        },
+        {
+          "url": "/shop/x?q=%zz&q=second",
+          "expect": {
+            "route": "shop",
+            "params": {
+              "name": "x",
+              "label": "店: x",
+              "q": "second",
+              "flag": null,
+              "missing": null,
+              "both": "x-second",
+              "literal": "{not a name}",
+              "brace": "{",
+              "nested": [
+                {
+                  "n": "x"
+                }
+              ],
+              "count": 3,
+              "on": true
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/shop/x?q=1&q=2",
+          "expect": {
+            "route": "shop",
+            "params": {
+              "name": "x",
+              "label": "店: x",
+              "q": "1",
+              "flag": null,
+              "missing": null,
+              "both": "x-1",
+              "literal": "{not a name}",
+              "brace": "{",
+              "nested": [
+                {
+                  "n": "x"
+                }
+              ],
+              "count": 3,
+              "on": true
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/shop/x?name=evil&flag",
+          "expect": {
+            "route": "shop",
+            "params": {
+              "name": "x",
+              "label": "店: x",
+              "q": null,
+              "flag": "",
+              "missing": null,
+              "both": "x-",
+              "literal": "{not a name}",
+              "brace": "{",
+              "nested": [
+                {
+                  "n": "x"
+                }
+              ],
+              "count": 3,
+              "on": true
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/shop/x?=v&&q=",
+          "expect": {
+            "route": "shop",
+            "params": {
+              "name": "x",
+              "label": "店: x",
+              "q": "",
+              "flag": null,
+              "missing": null,
+              "both": "x-",
+              "literal": "{not a name}",
+              "brace": "{",
+              "nested": [
+                {
+                  "n": "x"
+                }
+              ],
+              "count": 3,
+              "on": true
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/shop/%E3%81%8B%E3%82%99",
+          "expect": {
+            "route": "shop",
+            "params": {
+              "name": "が",
+              "label": "店: が",
+              "q": null,
+              "flag": null,
+              "missing": null,
+              "both": "が-",
+              "literal": "{not a name}",
+              "brace": "{",
+              "nested": [
+                {
+                  "n": "が"
+                }
+              ],
+              "count": 3,
+              "on": true
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/shop/%E2%9D%A4%EF%B8%8F",
+          "expect": {
+            "route": "shop",
+            "params": {
+              "name": "❤️",
+              "label": "店: ❤️",
+              "q": null,
+              "flag": null,
+              "missing": null,
+              "both": "❤️-",
+              "literal": "{not a name}",
+              "brace": "{",
+              "nested": [
+                {
+                  "n": "❤️"
+                }
+              ],
+              "count": 3,
+              "on": true
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/shop/%F0%9F%91%8D%F0%9F%8F%BD",
+          "expect": {
+            "route": "shop",
+            "params": {
+              "name": "👍🏽",
+              "label": "店: 👍🏽",
+              "q": null,
+              "flag": null,
+              "missing": null,
+              "both": "👍🏽-",
+              "literal": "{not a name}",
+              "brace": "{",
+              "nested": [
+                {
+                  "n": "👍🏽"
+                }
+              ],
+              "count": 3,
+              "on": true
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/shop/%C0%80",
+          "expect": null
+        },
+        {
+          "url": "/shop/%F4%90%80%80",
+          "expect": null
+        },
+        {
+          "url": "/shop/%ED%BF%BF",
+          "expect": null
+        },
+        {
+          "url": "/shop/a%4",
+          "expect": null
+        },
+        {
+          "url": "/shop/%EF%BB%BF",
+          "expect": {
+            "route": "shop",
+            "params": {
+              "name": "﻿",
+              "label": "店: ﻿",
+              "q": null,
+              "flag": null,
+              "missing": null,
+              "both": "﻿-",
+              "literal": "{not a name}",
+              "brace": "{",
+              "nested": [
+                {
+                  "n": "﻿"
+                }
+              ],
+              "count": 3,
+              "on": true
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/shop/%00",
+          "expect": {
+            "route": "shop",
+            "params": {
+              "name": "\u0000",
+              "label": "店: \u0000",
+              "q": null,
+              "flag": null,
+              "missing": null,
+              "both": "\u0000-",
+              "literal": "{not a name}",
+              "brace": "{",
+              "nested": [
+                {
+                  "n": "\u0000"
+                }
+              ],
+              "count": 3,
+              "on": true
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/shop/x?q=%2B",
+          "expect": {
+            "route": "shop",
+            "params": {
+              "name": "x",
+              "label": "店: x",
+              "q": "+",
+              "flag": null,
+              "missing": null,
+              "both": "x-+",
+              "literal": "{not a name}",
+              "brace": "{",
+              "nested": [
+                {
+                  "n": "x"
+                }
+              ],
+              "count": 3,
+              "on": true
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/shop/x?%zz=1&q=ok",
+          "expect": {
+            "route": "shop",
+            "params": {
+              "name": "x",
+              "label": "店: x",
+              "q": "ok",
+              "flag": null,
+              "missing": null,
+              "both": "x-ok",
+              "literal": "{not a name}",
+              "brace": "{",
+              "nested": [
+                {
+                  "n": "x"
+                }
+              ],
+              "count": 3,
+              "on": true
+            },
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/shop/x?q=%FF&q=ok",
+          "expect": {
+            "route": "shop",
+            "params": {
+              "name": "x",
+              "label": "店: x",
+              "q": "ok",
+              "flag": null,
+              "missing": null,
+              "both": "x-ok",
+              "literal": "{not a name}",
+              "brace": "{",
+              "nested": [
+                {
+                  "n": "x"
+                }
+              ],
+              "count": 3,
+              "on": true
+            },
+            "presentation": "push"
+          }
+        }
+      ]
+    },
+    {
+      "name": "literal segments compare code points without normalizing",
+      "links": [
+        {
+          "pattern": "/が/%E3%83%9A%E3%83%BC%E3%82%B8",
+          "route": "ga"
+        }
+      ],
+      "issues": [],
+      "matches": [
+        {
+          "url": "/%E3%81%8C/ページ",
+          "expect": {
+            "route": "ga",
+            "params": null,
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/が/ページ",
+          "expect": {
+            "route": "ga",
+            "params": null,
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/か%E3%82%99/ページ",
+          "expect": null
+        }
+      ]
+    },
+    {
+      "name": "the first matching link decides, and canOpen can refuse it",
+      "links": [
+        {
+          "pattern": "/a/{x}",
+          "route": "first",
+          "params": "{x}"
+        },
+        {
+          "pattern": "/a/b",
+          "route": "second"
+        },
+        {
+          "pattern": "/",
+          "route": "home",
+          "presentation": "root"
+        }
+      ],
+      "issues": [],
+      "matches": [
+        {
+          "url": "/a/b",
+          "expect": {
+            "route": "first",
+            "params": "b",
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/a/b",
+          "canOpen": [
+            "second",
+            "home"
+          ],
+          "expect": null
+        },
+        {
+          "url": "/a/b",
+          "canOpen": [
+            "first"
+          ],
+          "expect": {
+            "route": "first",
+            "params": "b",
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "https://example.com",
+          "expect": {
+            "route": "home",
+            "params": null,
+            "presentation": "root"
+          }
+        },
+        {
+          "url": "https://example.com/",
+          "expect": {
+            "route": "home",
+            "params": null,
+            "presentation": "root"
+          }
+        },
+        {
+          "url": "https://example.com:8443",
+          "expect": {
+            "route": "home",
+            "params": null,
+            "presentation": "root"
+          }
+        },
+        {
+          "url": "myapp://",
+          "expect": {
+            "route": "home",
+            "params": null,
+            "presentation": "root"
+          }
+        },
+        {
+          "url": "/",
+          "expect": {
+            "route": "home",
+            "params": null,
+            "presentation": "root"
+          }
+        },
+        {
+          "url": "/?tab=x",
+          "expect": {
+            "route": "home",
+            "params": null,
+            "presentation": "root"
+          }
+        }
+      ]
+    },
+    {
+      "name": "links that are not an array",
+      "links": {
+        "pattern": "/a",
+        "route": "a"
+      },
+      "issues": [
+        "invalidApp@links"
+      ],
+      "matches": [
+        {
+          "url": "/a",
+          "expect": null
+        }
+      ]
+    },
+    {
+      "name": "null links",
+      "links": null,
+      "issues": [],
+      "matches": [
+        {
+          "url": "/",
+          "expect": null
+        }
+      ]
+    },
+    {
+      "name": "unreadable links are skipped and reported",
+      "links": [
+        "items",
+        {
+          "pattern": "items/{id}",
+          "route": "a"
+        },
+        {
+          "pattern": "/a?b",
+          "route": "a"
+        },
+        {
+          "pattern": "/a#b",
+          "route": "a"
+        },
+        {
+          "pattern": "/a/{1x}",
+          "route": "a"
+        },
+        {
+          "pattern": "/{a}/{a}",
+          "route": "a"
+        },
+        {
+          "pattern": "/x{a}",
+          "route": "a"
+        },
+        {
+          "pattern": "/{}",
+          "route": "a"
+        },
+        {
+          "pattern": "/%zz",
+          "route": "a"
+        },
+        {
+          "pattern": 3,
+          "route": "a"
+        },
+        {
+          "route": "a"
+        },
+        {
+          "pattern": "/ok"
+        },
+        {
+          "pattern": "/ok",
+          "route": ""
+        },
+        {
+          "pattern": "/ok",
+          "route": 1
+        },
+        {
+          "pattern": "/ok",
+          "route": "ok",
+          "presentation": "fade",
+          "extra": 1
+        },
+        {
+          "pattern": "/{id}",
+          "route": "id",
+          "params": null,
+          "presentation": null
+        },
+        {
+          "pattern": "/s/t",
+          "route": "s",
+          "presentation": "sheet"
+        }
+      ],
+      "issues": [
+        "invalidApp@links.0",
+        "invalidApp@links.1.pattern",
+        "invalidApp@links.2.pattern",
+        "invalidApp@links.3.pattern",
+        "invalidApp@links.4.pattern",
+        "invalidApp@links.5.pattern",
+        "invalidApp@links.6.pattern",
+        "invalidApp@links.7.pattern",
+        "invalidApp@links.8.pattern",
+        "invalidApp@links.9.pattern",
+        "invalidApp@links.10.pattern",
+        "invalidApp@links.11.route",
+        "invalidApp@links.12.route",
+        "invalidApp@links.13.route",
+        "invalidApp@links.14.extra",
+        "invalidApp@links.14.presentation"
+      ],
+      "matches": [
+        {
+          "url": "/ok",
+          "expect": {
+            "route": "ok",
+            "params": null,
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/z",
+          "expect": {
+            "route": "id",
+            "params": null,
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/s/t",
+          "expect": {
+            "route": "s",
+            "params": null,
+            "presentation": "sheet"
+          }
+        }
+      ]
+    },
+    {
+      "name": "99 links (one under the cap)",
+      "links": [
+        {
+          "pattern": "/p/0",
+          "route": "p0"
+        },
+        {
+          "pattern": "/p/1",
+          "route": "p1"
+        },
+        {
+          "pattern": "/p/2",
+          "route": "p2"
+        },
+        {
+          "pattern": "/p/3",
+          "route": "p3"
+        },
+        {
+          "pattern": "/p/4",
+          "route": "p4"
+        },
+        {
+          "pattern": "/p/5",
+          "route": "p5"
+        },
+        {
+          "pattern": "/p/6",
+          "route": "p6"
+        },
+        {
+          "pattern": "/p/7",
+          "route": "p7"
+        },
+        {
+          "pattern": "/p/8",
+          "route": "p8"
+        },
+        {
+          "pattern": "/p/9",
+          "route": "p9"
+        },
+        {
+          "pattern": "/p/10",
+          "route": "p10"
+        },
+        {
+          "pattern": "/p/11",
+          "route": "p11"
+        },
+        {
+          "pattern": "/p/12",
+          "route": "p12"
+        },
+        {
+          "pattern": "/p/13",
+          "route": "p13"
+        },
+        {
+          "pattern": "/p/14",
+          "route": "p14"
+        },
+        {
+          "pattern": "/p/15",
+          "route": "p15"
+        },
+        {
+          "pattern": "/p/16",
+          "route": "p16"
+        },
+        {
+          "pattern": "/p/17",
+          "route": "p17"
+        },
+        {
+          "pattern": "/p/18",
+          "route": "p18"
+        },
+        {
+          "pattern": "/p/19",
+          "route": "p19"
+        },
+        {
+          "pattern": "/p/20",
+          "route": "p20"
+        },
+        {
+          "pattern": "/p/21",
+          "route": "p21"
+        },
+        {
+          "pattern": "/p/22",
+          "route": "p22"
+        },
+        {
+          "pattern": "/p/23",
+          "route": "p23"
+        },
+        {
+          "pattern": "/p/24",
+          "route": "p24"
+        },
+        {
+          "pattern": "/p/25",
+          "route": "p25"
+        },
+        {
+          "pattern": "/p/26",
+          "route": "p26"
+        },
+        {
+          "pattern": "/p/27",
+          "route": "p27"
+        },
+        {
+          "pattern": "/p/28",
+          "route": "p28"
+        },
+        {
+          "pattern": "/p/29",
+          "route": "p29"
+        },
+        {
+          "pattern": "/p/30",
+          "route": "p30"
+        },
+        {
+          "pattern": "/p/31",
+          "route": "p31"
+        },
+        {
+          "pattern": "/p/32",
+          "route": "p32"
+        },
+        {
+          "pattern": "/p/33",
+          "route": "p33"
+        },
+        {
+          "pattern": "/p/34",
+          "route": "p34"
+        },
+        {
+          "pattern": "/p/35",
+          "route": "p35"
+        },
+        {
+          "pattern": "/p/36",
+          "route": "p36"
+        },
+        {
+          "pattern": "/p/37",
+          "route": "p37"
+        },
+        {
+          "pattern": "/p/38",
+          "route": "p38"
+        },
+        {
+          "pattern": "/p/39",
+          "route": "p39"
+        },
+        {
+          "pattern": "/p/40",
+          "route": "p40"
+        },
+        {
+          "pattern": "/p/41",
+          "route": "p41"
+        },
+        {
+          "pattern": "/p/42",
+          "route": "p42"
+        },
+        {
+          "pattern": "/p/43",
+          "route": "p43"
+        },
+        {
+          "pattern": "/p/44",
+          "route": "p44"
+        },
+        {
+          "pattern": "/p/45",
+          "route": "p45"
+        },
+        {
+          "pattern": "/p/46",
+          "route": "p46"
+        },
+        {
+          "pattern": "/p/47",
+          "route": "p47"
+        },
+        {
+          "pattern": "/p/48",
+          "route": "p48"
+        },
+        {
+          "pattern": "/p/49",
+          "route": "p49"
+        },
+        {
+          "pattern": "/p/50",
+          "route": "p50"
+        },
+        {
+          "pattern": "/p/51",
+          "route": "p51"
+        },
+        {
+          "pattern": "/p/52",
+          "route": "p52"
+        },
+        {
+          "pattern": "/p/53",
+          "route": "p53"
+        },
+        {
+          "pattern": "/p/54",
+          "route": "p54"
+        },
+        {
+          "pattern": "/p/55",
+          "route": "p55"
+        },
+        {
+          "pattern": "/p/56",
+          "route": "p56"
+        },
+        {
+          "pattern": "/p/57",
+          "route": "p57"
+        },
+        {
+          "pattern": "/p/58",
+          "route": "p58"
+        },
+        {
+          "pattern": "/p/59",
+          "route": "p59"
+        },
+        {
+          "pattern": "/p/60",
+          "route": "p60"
+        },
+        {
+          "pattern": "/p/61",
+          "route": "p61"
+        },
+        {
+          "pattern": "/p/62",
+          "route": "p62"
+        },
+        {
+          "pattern": "/p/63",
+          "route": "p63"
+        },
+        {
+          "pattern": "/p/64",
+          "route": "p64"
+        },
+        {
+          "pattern": "/p/65",
+          "route": "p65"
+        },
+        {
+          "pattern": "/p/66",
+          "route": "p66"
+        },
+        {
+          "pattern": "/p/67",
+          "route": "p67"
+        },
+        {
+          "pattern": "/p/68",
+          "route": "p68"
+        },
+        {
+          "pattern": "/p/69",
+          "route": "p69"
+        },
+        {
+          "pattern": "/p/70",
+          "route": "p70"
+        },
+        {
+          "pattern": "/p/71",
+          "route": "p71"
+        },
+        {
+          "pattern": "/p/72",
+          "route": "p72"
+        },
+        {
+          "pattern": "/p/73",
+          "route": "p73"
+        },
+        {
+          "pattern": "/p/74",
+          "route": "p74"
+        },
+        {
+          "pattern": "/p/75",
+          "route": "p75"
+        },
+        {
+          "pattern": "/p/76",
+          "route": "p76"
+        },
+        {
+          "pattern": "/p/77",
+          "route": "p77"
+        },
+        {
+          "pattern": "/p/78",
+          "route": "p78"
+        },
+        {
+          "pattern": "/p/79",
+          "route": "p79"
+        },
+        {
+          "pattern": "/p/80",
+          "route": "p80"
+        },
+        {
+          "pattern": "/p/81",
+          "route": "p81"
+        },
+        {
+          "pattern": "/p/82",
+          "route": "p82"
+        },
+        {
+          "pattern": "/p/83",
+          "route": "p83"
+        },
+        {
+          "pattern": "/p/84",
+          "route": "p84"
+        },
+        {
+          "pattern": "/p/85",
+          "route": "p85"
+        },
+        {
+          "pattern": "/p/86",
+          "route": "p86"
+        },
+        {
+          "pattern": "/p/87",
+          "route": "p87"
+        },
+        {
+          "pattern": "/p/88",
+          "route": "p88"
+        },
+        {
+          "pattern": "/p/89",
+          "route": "p89"
+        },
+        {
+          "pattern": "/p/90",
+          "route": "p90"
+        },
+        {
+          "pattern": "/p/91",
+          "route": "p91"
+        },
+        {
+          "pattern": "/p/92",
+          "route": "p92"
+        },
+        {
+          "pattern": "/p/93",
+          "route": "p93"
+        },
+        {
+          "pattern": "/p/94",
+          "route": "p94"
+        },
+        {
+          "pattern": "/p/95",
+          "route": "p95"
+        },
+        {
+          "pattern": "/p/96",
+          "route": "p96"
+        },
+        {
+          "pattern": "/p/97",
+          "route": "p97"
+        },
+        {
+          "pattern": "/p/98",
+          "route": "p98"
+        }
+      ],
+      "issues": [],
+      "matches": [
+        {
+          "url": "/p/98",
+          "expect": {
+            "route": "p98",
+            "params": null,
+            "presentation": "push"
+          }
+        }
+      ]
+    },
+    {
+      "name": "100 links (the cap)",
+      "links": [
+        {
+          "pattern": "/p/0",
+          "route": "p0"
+        },
+        {
+          "pattern": "/p/1",
+          "route": "p1"
+        },
+        {
+          "pattern": "/p/2",
+          "route": "p2"
+        },
+        {
+          "pattern": "/p/3",
+          "route": "p3"
+        },
+        {
+          "pattern": "/p/4",
+          "route": "p4"
+        },
+        {
+          "pattern": "/p/5",
+          "route": "p5"
+        },
+        {
+          "pattern": "/p/6",
+          "route": "p6"
+        },
+        {
+          "pattern": "/p/7",
+          "route": "p7"
+        },
+        {
+          "pattern": "/p/8",
+          "route": "p8"
+        },
+        {
+          "pattern": "/p/9",
+          "route": "p9"
+        },
+        {
+          "pattern": "/p/10",
+          "route": "p10"
+        },
+        {
+          "pattern": "/p/11",
+          "route": "p11"
+        },
+        {
+          "pattern": "/p/12",
+          "route": "p12"
+        },
+        {
+          "pattern": "/p/13",
+          "route": "p13"
+        },
+        {
+          "pattern": "/p/14",
+          "route": "p14"
+        },
+        {
+          "pattern": "/p/15",
+          "route": "p15"
+        },
+        {
+          "pattern": "/p/16",
+          "route": "p16"
+        },
+        {
+          "pattern": "/p/17",
+          "route": "p17"
+        },
+        {
+          "pattern": "/p/18",
+          "route": "p18"
+        },
+        {
+          "pattern": "/p/19",
+          "route": "p19"
+        },
+        {
+          "pattern": "/p/20",
+          "route": "p20"
+        },
+        {
+          "pattern": "/p/21",
+          "route": "p21"
+        },
+        {
+          "pattern": "/p/22",
+          "route": "p22"
+        },
+        {
+          "pattern": "/p/23",
+          "route": "p23"
+        },
+        {
+          "pattern": "/p/24",
+          "route": "p24"
+        },
+        {
+          "pattern": "/p/25",
+          "route": "p25"
+        },
+        {
+          "pattern": "/p/26",
+          "route": "p26"
+        },
+        {
+          "pattern": "/p/27",
+          "route": "p27"
+        },
+        {
+          "pattern": "/p/28",
+          "route": "p28"
+        },
+        {
+          "pattern": "/p/29",
+          "route": "p29"
+        },
+        {
+          "pattern": "/p/30",
+          "route": "p30"
+        },
+        {
+          "pattern": "/p/31",
+          "route": "p31"
+        },
+        {
+          "pattern": "/p/32",
+          "route": "p32"
+        },
+        {
+          "pattern": "/p/33",
+          "route": "p33"
+        },
+        {
+          "pattern": "/p/34",
+          "route": "p34"
+        },
+        {
+          "pattern": "/p/35",
+          "route": "p35"
+        },
+        {
+          "pattern": "/p/36",
+          "route": "p36"
+        },
+        {
+          "pattern": "/p/37",
+          "route": "p37"
+        },
+        {
+          "pattern": "/p/38",
+          "route": "p38"
+        },
+        {
+          "pattern": "/p/39",
+          "route": "p39"
+        },
+        {
+          "pattern": "/p/40",
+          "route": "p40"
+        },
+        {
+          "pattern": "/p/41",
+          "route": "p41"
+        },
+        {
+          "pattern": "/p/42",
+          "route": "p42"
+        },
+        {
+          "pattern": "/p/43",
+          "route": "p43"
+        },
+        {
+          "pattern": "/p/44",
+          "route": "p44"
+        },
+        {
+          "pattern": "/p/45",
+          "route": "p45"
+        },
+        {
+          "pattern": "/p/46",
+          "route": "p46"
+        },
+        {
+          "pattern": "/p/47",
+          "route": "p47"
+        },
+        {
+          "pattern": "/p/48",
+          "route": "p48"
+        },
+        {
+          "pattern": "/p/49",
+          "route": "p49"
+        },
+        {
+          "pattern": "/p/50",
+          "route": "p50"
+        },
+        {
+          "pattern": "/p/51",
+          "route": "p51"
+        },
+        {
+          "pattern": "/p/52",
+          "route": "p52"
+        },
+        {
+          "pattern": "/p/53",
+          "route": "p53"
+        },
+        {
+          "pattern": "/p/54",
+          "route": "p54"
+        },
+        {
+          "pattern": "/p/55",
+          "route": "p55"
+        },
+        {
+          "pattern": "/p/56",
+          "route": "p56"
+        },
+        {
+          "pattern": "/p/57",
+          "route": "p57"
+        },
+        {
+          "pattern": "/p/58",
+          "route": "p58"
+        },
+        {
+          "pattern": "/p/59",
+          "route": "p59"
+        },
+        {
+          "pattern": "/p/60",
+          "route": "p60"
+        },
+        {
+          "pattern": "/p/61",
+          "route": "p61"
+        },
+        {
+          "pattern": "/p/62",
+          "route": "p62"
+        },
+        {
+          "pattern": "/p/63",
+          "route": "p63"
+        },
+        {
+          "pattern": "/p/64",
+          "route": "p64"
+        },
+        {
+          "pattern": "/p/65",
+          "route": "p65"
+        },
+        {
+          "pattern": "/p/66",
+          "route": "p66"
+        },
+        {
+          "pattern": "/p/67",
+          "route": "p67"
+        },
+        {
+          "pattern": "/p/68",
+          "route": "p68"
+        },
+        {
+          "pattern": "/p/69",
+          "route": "p69"
+        },
+        {
+          "pattern": "/p/70",
+          "route": "p70"
+        },
+        {
+          "pattern": "/p/71",
+          "route": "p71"
+        },
+        {
+          "pattern": "/p/72",
+          "route": "p72"
+        },
+        {
+          "pattern": "/p/73",
+          "route": "p73"
+        },
+        {
+          "pattern": "/p/74",
+          "route": "p74"
+        },
+        {
+          "pattern": "/p/75",
+          "route": "p75"
+        },
+        {
+          "pattern": "/p/76",
+          "route": "p76"
+        },
+        {
+          "pattern": "/p/77",
+          "route": "p77"
+        },
+        {
+          "pattern": "/p/78",
+          "route": "p78"
+        },
+        {
+          "pattern": "/p/79",
+          "route": "p79"
+        },
+        {
+          "pattern": "/p/80",
+          "route": "p80"
+        },
+        {
+          "pattern": "/p/81",
+          "route": "p81"
+        },
+        {
+          "pattern": "/p/82",
+          "route": "p82"
+        },
+        {
+          "pattern": "/p/83",
+          "route": "p83"
+        },
+        {
+          "pattern": "/p/84",
+          "route": "p84"
+        },
+        {
+          "pattern": "/p/85",
+          "route": "p85"
+        },
+        {
+          "pattern": "/p/86",
+          "route": "p86"
+        },
+        {
+          "pattern": "/p/87",
+          "route": "p87"
+        },
+        {
+          "pattern": "/p/88",
+          "route": "p88"
+        },
+        {
+          "pattern": "/p/89",
+          "route": "p89"
+        },
+        {
+          "pattern": "/p/90",
+          "route": "p90"
+        },
+        {
+          "pattern": "/p/91",
+          "route": "p91"
+        },
+        {
+          "pattern": "/p/92",
+          "route": "p92"
+        },
+        {
+          "pattern": "/p/93",
+          "route": "p93"
+        },
+        {
+          "pattern": "/p/94",
+          "route": "p94"
+        },
+        {
+          "pattern": "/p/95",
+          "route": "p95"
+        },
+        {
+          "pattern": "/p/96",
+          "route": "p96"
+        },
+        {
+          "pattern": "/p/97",
+          "route": "p97"
+        },
+        {
+          "pattern": "/p/98",
+          "route": "p98"
+        },
+        {
+          "pattern": "/p/99",
+          "route": "p99"
+        }
+      ],
+      "issues": [],
+      "matches": [
+        {
+          "url": "/p/99",
+          "expect": {
+            "route": "p99",
+            "params": null,
+            "presentation": "push"
+          }
+        }
+      ]
+    },
+    {
+      "name": "101 links (one over the cap): the last is skipped",
+      "links": [
+        {
+          "pattern": 1
+        },
+        {
+          "pattern": "/p/0",
+          "route": "p0"
+        },
+        {
+          "pattern": "/p/1",
+          "route": "p1"
+        },
+        {
+          "pattern": "/p/2",
+          "route": "p2"
+        },
+        {
+          "pattern": "/p/3",
+          "route": "p3"
+        },
+        {
+          "pattern": "/p/4",
+          "route": "p4"
+        },
+        {
+          "pattern": "/p/5",
+          "route": "p5"
+        },
+        {
+          "pattern": "/p/6",
+          "route": "p6"
+        },
+        {
+          "pattern": "/p/7",
+          "route": "p7"
+        },
+        {
+          "pattern": "/p/8",
+          "route": "p8"
+        },
+        {
+          "pattern": "/p/9",
+          "route": "p9"
+        },
+        {
+          "pattern": "/p/10",
+          "route": "p10"
+        },
+        {
+          "pattern": "/p/11",
+          "route": "p11"
+        },
+        {
+          "pattern": "/p/12",
+          "route": "p12"
+        },
+        {
+          "pattern": "/p/13",
+          "route": "p13"
+        },
+        {
+          "pattern": "/p/14",
+          "route": "p14"
+        },
+        {
+          "pattern": "/p/15",
+          "route": "p15"
+        },
+        {
+          "pattern": "/p/16",
+          "route": "p16"
+        },
+        {
+          "pattern": "/p/17",
+          "route": "p17"
+        },
+        {
+          "pattern": "/p/18",
+          "route": "p18"
+        },
+        {
+          "pattern": "/p/19",
+          "route": "p19"
+        },
+        {
+          "pattern": "/p/20",
+          "route": "p20"
+        },
+        {
+          "pattern": "/p/21",
+          "route": "p21"
+        },
+        {
+          "pattern": "/p/22",
+          "route": "p22"
+        },
+        {
+          "pattern": "/p/23",
+          "route": "p23"
+        },
+        {
+          "pattern": "/p/24",
+          "route": "p24"
+        },
+        {
+          "pattern": "/p/25",
+          "route": "p25"
+        },
+        {
+          "pattern": "/p/26",
+          "route": "p26"
+        },
+        {
+          "pattern": "/p/27",
+          "route": "p27"
+        },
+        {
+          "pattern": "/p/28",
+          "route": "p28"
+        },
+        {
+          "pattern": "/p/29",
+          "route": "p29"
+        },
+        {
+          "pattern": "/p/30",
+          "route": "p30"
+        },
+        {
+          "pattern": "/p/31",
+          "route": "p31"
+        },
+        {
+          "pattern": "/p/32",
+          "route": "p32"
+        },
+        {
+          "pattern": "/p/33",
+          "route": "p33"
+        },
+        {
+          "pattern": "/p/34",
+          "route": "p34"
+        },
+        {
+          "pattern": "/p/35",
+          "route": "p35"
+        },
+        {
+          "pattern": "/p/36",
+          "route": "p36"
+        },
+        {
+          "pattern": "/p/37",
+          "route": "p37"
+        },
+        {
+          "pattern": "/p/38",
+          "route": "p38"
+        },
+        {
+          "pattern": "/p/39",
+          "route": "p39"
+        },
+        {
+          "pattern": "/p/40",
+          "route": "p40"
+        },
+        {
+          "pattern": "/p/41",
+          "route": "p41"
+        },
+        {
+          "pattern": "/p/42",
+          "route": "p42"
+        },
+        {
+          "pattern": "/p/43",
+          "route": "p43"
+        },
+        {
+          "pattern": "/p/44",
+          "route": "p44"
+        },
+        {
+          "pattern": "/p/45",
+          "route": "p45"
+        },
+        {
+          "pattern": "/p/46",
+          "route": "p46"
+        },
+        {
+          "pattern": "/p/47",
+          "route": "p47"
+        },
+        {
+          "pattern": "/p/48",
+          "route": "p48"
+        },
+        {
+          "pattern": "/p/49",
+          "route": "p49"
+        },
+        {
+          "pattern": "/p/50",
+          "route": "p50"
+        },
+        {
+          "pattern": "/p/51",
+          "route": "p51"
+        },
+        {
+          "pattern": "/p/52",
+          "route": "p52"
+        },
+        {
+          "pattern": "/p/53",
+          "route": "p53"
+        },
+        {
+          "pattern": "/p/54",
+          "route": "p54"
+        },
+        {
+          "pattern": "/p/55",
+          "route": "p55"
+        },
+        {
+          "pattern": "/p/56",
+          "route": "p56"
+        },
+        {
+          "pattern": "/p/57",
+          "route": "p57"
+        },
+        {
+          "pattern": "/p/58",
+          "route": "p58"
+        },
+        {
+          "pattern": "/p/59",
+          "route": "p59"
+        },
+        {
+          "pattern": "/p/60",
+          "route": "p60"
+        },
+        {
+          "pattern": "/p/61",
+          "route": "p61"
+        },
+        {
+          "pattern": "/p/62",
+          "route": "p62"
+        },
+        {
+          "pattern": "/p/63",
+          "route": "p63"
+        },
+        {
+          "pattern": "/p/64",
+          "route": "p64"
+        },
+        {
+          "pattern": "/p/65",
+          "route": "p65"
+        },
+        {
+          "pattern": "/p/66",
+          "route": "p66"
+        },
+        {
+          "pattern": "/p/67",
+          "route": "p67"
+        },
+        {
+          "pattern": "/p/68",
+          "route": "p68"
+        },
+        {
+          "pattern": "/p/69",
+          "route": "p69"
+        },
+        {
+          "pattern": "/p/70",
+          "route": "p70"
+        },
+        {
+          "pattern": "/p/71",
+          "route": "p71"
+        },
+        {
+          "pattern": "/p/72",
+          "route": "p72"
+        },
+        {
+          "pattern": "/p/73",
+          "route": "p73"
+        },
+        {
+          "pattern": "/p/74",
+          "route": "p74"
+        },
+        {
+          "pattern": "/p/75",
+          "route": "p75"
+        },
+        {
+          "pattern": "/p/76",
+          "route": "p76"
+        },
+        {
+          "pattern": "/p/77",
+          "route": "p77"
+        },
+        {
+          "pattern": "/p/78",
+          "route": "p78"
+        },
+        {
+          "pattern": "/p/79",
+          "route": "p79"
+        },
+        {
+          "pattern": "/p/80",
+          "route": "p80"
+        },
+        {
+          "pattern": "/p/81",
+          "route": "p81"
+        },
+        {
+          "pattern": "/p/82",
+          "route": "p82"
+        },
+        {
+          "pattern": "/p/83",
+          "route": "p83"
+        },
+        {
+          "pattern": "/p/84",
+          "route": "p84"
+        },
+        {
+          "pattern": "/p/85",
+          "route": "p85"
+        },
+        {
+          "pattern": "/p/86",
+          "route": "p86"
+        },
+        {
+          "pattern": "/p/87",
+          "route": "p87"
+        },
+        {
+          "pattern": "/p/88",
+          "route": "p88"
+        },
+        {
+          "pattern": "/p/89",
+          "route": "p89"
+        },
+        {
+          "pattern": "/p/90",
+          "route": "p90"
+        },
+        {
+          "pattern": "/p/91",
+          "route": "p91"
+        },
+        {
+          "pattern": "/p/92",
+          "route": "p92"
+        },
+        {
+          "pattern": "/p/93",
+          "route": "p93"
+        },
+        {
+          "pattern": "/p/94",
+          "route": "p94"
+        },
+        {
+          "pattern": "/p/95",
+          "route": "p95"
+        },
+        {
+          "pattern": "/p/96",
+          "route": "p96"
+        },
+        {
+          "pattern": "/p/97",
+          "route": "p97"
+        },
+        {
+          "pattern": "/p/98",
+          "route": "p98"
+        },
+        {
+          "pattern": "/p/99",
+          "route": "p99"
+        },
+        {
+          "pattern": "/p/100",
+          "route": "p100"
+        }
+      ],
+      "issues": [
+        "invalidApp@links.0.pattern",
+        "invalidApp@links.0.route",
+        "invalidApp@links.101"
+      ],
+      "matches": [
+        {
+          "url": "/p/99",
+          "expect": {
+            "route": "p99",
+            "params": null,
+            "presentation": "push"
+          }
+        },
+        {
+          "url": "/p/100",
+          "expect": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#FAF7F2 fill=#FAF6F1 tl=#FAF7F2
+body.children.0 column @0,64 360x1465 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x341 w=fill
+body.children.0.children.0.children.0 text @16,76 76x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.0.children.1 column @16,103 328x178 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.0.children.1.children.0 button @32,119 224x41 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#FFFFFF
+body.children.0.children.0.children.1.children.1 button @32,171 104x41 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#C2B9DA tl=#FFFFFF
+body.children.0.children.0.children.1.children.2 button @32,224 296x41 pad=10,24,10,24 w=fill bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#FFFFFF
+body.children.0.children.0.children.2 text @16,289 328x66 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#F3EBE2 tl=#FAF7F2
+body.children.0.children.0.children.3 text @16,363 321x54 | font=12 color=#8A7E72
+body.children.0.children.1 column @16,441 328x323 w=fill
+body.children.0.children.1.children.0 text @16,441 114x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.1.children.1 column @16,467 328x231 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.1.children.1.children.0 button @32,483 181x49 pad=12,24,12,24 bg=#3A3A3C r=24 | color=#FFFFFF align=center fill=#3A3A3C tl=#FFFFFF
+body.children.0.children.1.children.1.children.1 button @32,544 165x45 pad=10,24,10,24 bg=#00000000 r=8 border=1#6B4A2F | color=#6B4A2F align=center fill=#FFFFFF tl=#FFFFFF edge=#6B4A2F
+body.children.0.children.1.children.1.children.2 button @32,601 133x25 pad=0,0,0,0 bg=#00000000 r=20 | color=#6B4A2F align=center fill=#FFFFFF tl=#FFFFFF
+body.children.0.children.1.children.1.children.3 button @32,637 115x45 pad=10,24,10,24 bg=#D6454526 r=20 | weight=600 color=#D64545 align=center fill=#F9E2E2 tl=#FFFFFF
+body.children.0.children.1.children.2 text @16,706 328x58 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#FAF6F1 tl=#FAF7F2
+body.children.0.children.2 column @16,788 328x163 w=fill
+body.children.0.children.2.children.0 text @16,788 201x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.2.children.1 column @16,815 328x58 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.2.children.1.children.0 row @32,831 78x26
+body.children.0.children.2.children.1.children.0.children.0 icon @32,831 26x26 | color=#3A3A3A
+body.children.0.children.2.children.1.children.0.children.1 text @66,833 44x22 | font=15 color=#3A3A3A
+body.children.0.children.2.children.2 text @16,881 328x44 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.2.children.3 text @16,933 290x18 | font=12 color=#8A7E72
+body.children.0.children.3 column @16,975 328x259 w=fill
+body.children.0.children.3.children.0 text @16,975 139x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.3.children.1 column @16,1001 328x105 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.3.children.1.children.0 column @32,1017 296x73 pad=14,14,14,14 w=fill bg=#FAF7F2 r=10
+body.children.0.children.3.children.1.children.0.children.0 text @46,1031 190x22 | font=15 color=#3A3A3A
+body.children.0.children.3.children.1.children.0.children.1 text @46,1057 249x19 | font=13 color=#8A7E72
+body.children.0.children.3.children.2 text @16,1114 328x58 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.3.children.3 text @16,1180 322x54 | font=12 color=#8A7E72
+body.children.0.children.4 column @16,1258 328x239 w=fill
+body.children.0.children.4.children.0 text @16,1258 172x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.4.children.1 column @16,1285 328x73 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.4.children.1.children.0 row @32,1301 296x41 w=fill
+body.children.0.children.4.children.1.children.0.children.0 button @32,1301 167x41 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center
+body.children.0.children.4.children.1.children.0.children.1 spacer @211,1321 65x0
+body.children.0.children.4.children.1.children.0.children.2 icon @288,1301 40x40 pad=8,8,8,8
+body.children.0.children.4.children.2 text @16,1365 328x70 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.4.children.3 text @16,1443 322x54 | font=12 color=#8A7E72
+text "\"menu\": [{ \"label\": \"共有\", \"icon\": \"share…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=3
+text "\"onTap\": { \"type\": \"setState\", \"path\": \"…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
+text "\"onTap\": { … }, \"onLongPress\": [{ \"type\"…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=3
+text "button でなくても、どの部品にも onTap を書けます。" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=1
+text "button・icon に書けます。押すと部品のそばに項目が開き、選んだ項目の …" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=3
+text "いいね" @0,0 0x0 size=15 color=#3A3A3A align=Left lines=1
+text "この枠を長く押してください" @0,0 0x0 size=15 color=#3A3A3A align=Left lines=1
+text "並べ替え: 新しい順" @0,0 0x0 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "押すと開くメニュー（menu）" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "短く押したとき: 0 回 / 長く押したとき: 0 回" @0,0 0x0 size=13 color=#8A7E72 align=Left lines=1
+text "部品を押せるようにする（onTap）" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "長押しが決まると軽く振動し、onTap は走りません。button・text・i…" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=3
+text "長押し（onLongPress）" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "ボタン" @56,15 66x33 size=22 weight=400 family=FontFamily.SansSerif color=#1D1B20 lh=28 ls=0 lines=1
+text "標準のボタン" @16,76 76x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "標準（OS の塗りのボタン）" @32,119 224x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "押せない" @32,171 104x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "幅いっぱい" @32,224 296x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "{ \"type\": \"button\", \"props\": { \"title\": …" @26,297 308x50 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=3
+text "見た目を書かなければ、各 OS の標準のボタンに似せた組み込みの見た目で描きます…" @16,363 328x54 size=12 color=#8A7E72 align=Left lines=3
+text "見た目を上書きする" @16,441 114x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "角丸・色を変える" @32,483 181x49 size=17 color=#FFFFFF align=Center lines=1
+text "枠だけのボタン" @32,544 165x45 size=17 color=#6B4A2F align=Center lines=1
+text "文字だけのボタン" @32,601 133x25 size=17 color=#6B4A2F align=Center lines=1
+text "削除する" @32,637 115x45 size=17 weight=600 color=#D64545 align=Center lines=1
+text "\"background\": \"#00000000\", \"color\": \"@co…" @26,714 308x6 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=3
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#C8873A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1

@@ -1,0 +1,63 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.0 column @0,64 360x863 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x188 w=fill
+body.children.0.children.0.children.0 text @16,76 135x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.0.children.1 column @16,103 328x109 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.0.children.1.children.0 row @32,119 296x45 w=fill
+body.children.0.children.0.children.1.children.0.children.0 text #count @32,122 19x38 | font=32 weight=700 color=#EDE6DC
+body.children.0.children.0.children.1.children.0.children.1 spacer @59,141 39x0
+body.children.0.children.0.children.1.children.0.children.2 button #minus @106,123 64x36 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#26211C
+body.children.0.children.0.children.1.children.0.children.3 button #plus @178,123 64x36 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#26211C
+body.children.0.children.0.children.1.children.0.children.4 button #reset @250,119 78x45 pad=10,24,10,24 bg=#332C25 r=20 | color=#D9B08C align=center fill=#332C25 tl=#26211C
+body.children.0.children.0.children.1.children.1 text #kind @32,175 84x21 | font=14 color=#A89C8F
+body.children.0.children.0.children.2 text @16,220 328x44 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.1 column @16,288 328x209 w=fill
+body.children.0.children.1.children.0 text @16,288 109x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.1.children.1 column @16,315 328x73 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.1.children.1.children.0 button #plus-five @32,331 296x41 pad=10,24,10,24 w=fill bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#26211C
+body.children.0.children.1.children.2 text @16,395 328x58 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.1.children.3 text @16,461 326x36 | font=12 color=#A89C8F
+body.children.0.children.2 column @16,521 328x129 w=fill
+body.children.0.children.2.children.0 text @16,521 125x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.2.children.1 column @16,548 328x64 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.2.children.1.children.0 toggle #more @32,564 296x32 w=fill
+body.children.0.children.2.children.2 text @16,620 328x30 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.3 column @16,674 328x221 w=fill
+body.children.0.children.3.children.0 text @16,674 139x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.3.children.1 column @16,701 328x109 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.3.children.1.children.0 scroll @32,717 296x44 w=fill h=44
+body.children.0.children.3.children.1.children.0.children.0 row @32,717 346x33
+body.children.0.children.3.children.1.children.0.children.0.children.0 button #tag-coffee @32,717 84x33 pad=6,14,6,14 bg=#1C1814 r=16 | font=14 color=#EDE6DC align=center fill=#1C1814 tl=#26211C
+body.children.0.children.3.children.1.children.0.children.0.children.1 button #tag-tea @124,717 56x33 pad=6,14,6,14 bg=#D9B08C r=16 | font=14 color=#1C1814 align=center fill=#1C1814 tl=#26211C
+body.children.0.children.3.children.1.children.0.children.0.children.2 button @188,717 84x33 pad=6,14,6,14 bg=#1C1814 r=16 | font=14 color=#EDE6DC align=center fill=#1C1814 tl=#26211C
+body.children.0.children.3.children.1.children.0.children.0.children.3 button @280,717 98x33 pad=6,14,6,14 bg=#1C1814 r=16 | font=14 color=#EDE6DC align=center
+body.children.0.children.3.children.1.children.1 text #tags @32,773 228x21 | font=14 color=#A89C8F
+body.children.0.children.3.children.2 text @16,817 328x34 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.3.children.3 text @16,859 311x36 | font=12 color=#A89C8F
+text "\"value\": \"${toggle(state.tags, '紅茶')}\"" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=1
+text "toggle は含んでいれば抜き、なければ足した配列を返します。append・r…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=2
+text "選んでいるもの: 1 件（紅茶を含む）" @0,0 0x0 size=14 color=#A89C8F align=Left lines=1
+text "状態と条件" @56,15 110x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "数を数える（setState）" @16,76 135x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "0 に" @250,119 78x45 size=17 color=#D9B08C align=Center lines=1
+text "3" @32,122 19x38 size=32 weight=700 color=#EDE6DC align=Left lines=1
+text "−1" @106,123 64x36 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "+1" @178,123 64x36 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "奇数・プラス" @32,175 84x21 size=14 color=#A89C8F align=Left lines=1
+text "{ \"type\": \"setState\", \"path\": \"count\", \"…" @26,228 308x28 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=2
+text "条件で分ける（if）" @16,288 109x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "10 を超えたら知らせる +5" @32,331 296x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "{ \"type\": \"if\", \"condition\": \"${state.co…" @26,403 308x42 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
+text "アクションは配列の順に動き、前の setState の結果を次の式が読めます。" @16,461 328x36 size=12 color=#A89C8F align=Left lines=2
+text "出し分ける（visible）" @16,521 125x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "くわしく見る" @32,568 236x25 size=17 color=#FFFFFF align=Left lines=1
+text "\"visible\": \"${state.showMore}\"" @26,628 220x14 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=1
+text "複数選択（配列の関数）" @16,674 139x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "コーヒー" @32,717 84x3 size=14 color=#EDE6DC align=Center lines=1
+text "紅茶" @124,717 56x3 size=14 color=#1C1814 align=Center lines=1
+text "焼き菓子" @188,717 84x3 size=14 color=#EDE6DC align=Center lines=1
+text "季節の限定" @280,717 48x3 size=14 color=#EDE6DC align=Center lines=1
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1

@@ -1,0 +1,10 @@
+name = "jsonui-snapshot-model"
+version = "0.1.0"
+defaultTargets = ["jsonui-snapshot-model"]
+
+[[lean_lib]]
+name = "JsonUISnapshotModel"
+
+[[lean_exe]]
+name = "jsonui-snapshot-model"
+root = "Main"

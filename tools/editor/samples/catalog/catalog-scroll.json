@@ -1,0 +1,1558 @@
+{
+  "version": 1,
+  "state": {
+    "refreshed": 0,
+    "shelf": [
+      {
+        "id": "kyoto",
+        "name": "京都",
+        "note": "紅葉の庭めぐり 🍁"
+      },
+      {
+        "id": "naha",
+        "name": "那覇",
+        "note": "海とそば"
+      },
+      {
+        "id": "sapporo",
+        "name": "札幌",
+        "note": "雪まつり ❄️"
+      },
+      {
+        "id": "kanazawa",
+        "name": "金沢",
+        "note": "市場で海鮮"
+      },
+      {
+        "id": "beppu",
+        "name": "別府",
+        "note": "湯けむりの町 ♨️"
+      },
+      {
+        "id": "hakodate",
+        "name": "函館",
+        "note": "夜景と朝市"
+      }
+    ],
+    "ranking": [
+      {
+        "rank": 1,
+        "name": "リネンのシャツ"
+      },
+      {
+        "rank": 2,
+        "name": "ウールのカーディガン"
+      },
+      {
+        "rank": 3,
+        "name": "デニムのワイドパンツ"
+      },
+      {
+        "rank": 4,
+        "name": "帆布のトート 👜"
+      },
+      {
+        "rank": 5,
+        "name": "綿のワンピース"
+      }
+    ]
+  },
+  "navigation": {
+    "title": "スクロール"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "横のスクロール",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "scroll",
+                    "props": {
+                      "axis": "horizontal",
+                      "showsIndicators": false,
+                      "width": "fill",
+                      "height": 44
+                    },
+                    "children": [
+                      {
+                        "type": "row",
+                        "props": {
+                          "spacing": 8,
+                          "alignment": "center"
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "すべて",
+                              "fontSize": 14,
+                              "color": "@color/text",
+                              "background": "@color/background",
+                              "cornerRadius": 16,
+                              "padding": {
+                                "horizontal": 14,
+                                "vertical": 8
+                              }
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "コーヒー",
+                              "fontSize": 14,
+                              "color": "@color/text",
+                              "background": "@color/background",
+                              "cornerRadius": 16,
+                              "padding": {
+                                "horizontal": 14,
+                                "vertical": 8
+                              }
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "紅茶",
+                              "fontSize": 14,
+                              "color": "@color/text",
+                              "background": "@color/background",
+                              "cornerRadius": 16,
+                              "padding": {
+                                "horizontal": 14,
+                                "vertical": 8
+                              }
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "フード",
+                              "fontSize": 14,
+                              "color": "@color/text",
+                              "background": "@color/background",
+                              "cornerRadius": 16,
+                              "padding": {
+                                "horizontal": 14,
+                                "vertical": 8
+                              }
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "焼き菓子",
+                              "fontSize": 14,
+                              "color": "@color/text",
+                              "background": "@color/background",
+                              "cornerRadius": 16,
+                              "padding": {
+                                "horizontal": 14,
+                                "vertical": 8
+                              }
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "季節の限定",
+                              "fontSize": 14,
+                              "color": "@color/text",
+                              "background": "@color/background",
+                              "cornerRadius": 16,
+                              "padding": {
+                                "horizontal": 14,
+                                "vertical": 8
+                              }
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "豆・器具",
+                              "fontSize": 14,
+                              "color": "@color/text",
+                              "background": "@color/background",
+                              "cornerRadius": 16,
+                              "padding": {
+                                "horizontal": 14,
+                                "vertical": 8
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"scroll\", \"props\": { \"axis\": \"horizontal\", \"height\": 44 }, \"children\": [ { \"type\": \"row\", … } ] }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "縦のスクロールの中の横の一覧（list）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "list",
+                "props": {
+                  "items": "${state.shelf}",
+                  "key": "id",
+                  "axis": "horizontal",
+                  "spacing": 12,
+                  "width": "fill"
+                },
+                "template": {
+                  "type": "column",
+                  "props": {
+                    "spacing": 4,
+                    "width": 140,
+                    "padding": 12,
+                    "background": "@color/surface",
+                    "cornerRadius": 12
+                  },
+                  "children": [
+                    {
+                      "type": "stack",
+                      "props": {
+                        "width": "fill",
+                        "height": 72,
+                        "background": "#C8873A33",
+                        "cornerRadius": 8
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "props": {
+                        "text": "${item.name}",
+                        "fontSize": 15,
+                        "fontWeight": "semibold",
+                        "color": "@color/text"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "props": {
+                        "text": "${item.note}",
+                        "fontSize": 12,
+                        "color": "@color/textSecondary",
+                        "maxLines": 1
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"list\", \"props\": { \"axis\": \"horizontal\", \"items\": \"$${state.shelf}\" }, \"template\": { … } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "縦の scroll の中に、高さを書かない横の list を置くと、項目の高さで並び、横に流れます。",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "width": "fill"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "縦のスクロールの中の 2 列（grid）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "grid",
+                "props": {
+                  "items": "${state.ranking}",
+                  "key": "rank",
+                  "columns": 2,
+                  "spacing": 8,
+                  "width": "fill"
+                },
+                "template": {
+                  "type": "column",
+                  "props": {
+                    "spacing": 6,
+                    "width": "fill",
+                    "padding": 10,
+                    "background": "@color/surface",
+                    "cornerRadius": 12
+                  },
+                  "children": [
+                    {
+                      "type": "stack",
+                      "props": {
+                        "width": "fill",
+                        "aspectRatio": 1,
+                        "background": "#C8873A33",
+                        "cornerRadius": 8,
+                        "alignment": "topStart",
+                        "padding": 6
+                      },
+                      "children": [
+                        {
+                          "type": "text",
+                          "props": {
+                            "text": "${item.rank}",
+                            "fontSize": 12,
+                            "fontWeight": "bold",
+                            "color": "@color/onBrand",
+                            "background": "@color/brand",
+                            "cornerRadius": 10,
+                            "padding": {
+                              "horizontal": 7,
+                              "vertical": 2
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "props": {
+                        "text": "${item.name}",
+                        "fontSize": 13,
+                        "color": "@color/text",
+                        "maxLines": 2
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"grid\", \"props\": { \"columns\": 2, \"items\": \"$${state.ranking}\" }, \"template\": { … } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "縦の scroll の中の縦の list・grid は、自分ではスクロールせず、項目を全部並べて中身の高さになります（5 件なら 3 行目は 1 つで、列の幅は同じ）。ホームのランキングのような、件数の決まった少ない並びに使います。",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "width": "fill"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "子の揃え（alignment）と見切れ",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "scroll",
+                    "props": {
+                      "axis": "horizontal",
+                      "showsIndicators": false,
+                      "width": "fill",
+                      "height": 120,
+                      "alignment": "center",
+                      "background": "@color/background",
+                      "cornerRadius": 8
+                    },
+                    "children": [
+                      {
+                        "type": "stack",
+                        "props": {
+                          "width": 88,
+                          "height": 60,
+                          "background": "@color/brand",
+                          "cornerRadius": 10,
+                          "alignment": "center"
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "高さ 60",
+                              "fontSize": 13,
+                              "color": "#FFFFFF"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "spacer",
+                        "props": {
+                          "minLength": 8
+                        }
+                      },
+                      {
+                        "type": "stack",
+                        "props": {
+                          "width": 88,
+                          "height": 100,
+                          "background": "@color/brand",
+                          "cornerRadius": 10,
+                          "alignment": "center"
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "高さ 100",
+                              "fontSize": 13,
+                              "color": "#FFFFFF"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "spacer",
+                        "props": {
+                          "minLength": 8
+                        }
+                      },
+                      {
+                        "type": "stack",
+                        "props": {
+                          "width": 88,
+                          "height": 160,
+                          "background": "@color/brand",
+                          "cornerRadius": 10,
+                          "alignment": "center"
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "高さ 160 ✂️",
+                              "fontSize": 13,
+                              "color": "#FFFFFF"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "枠（高さ 120）より高い子は縮まず、枠の外が切れる。中央揃えなので上下が同じだけ見切れる。",
+                      "fontSize": 13,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"scroll\", \"props\": { \"axis\": \"horizontal\", \"height\": 120, \"alignment\": \"center\" }, … }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "引っ張って更新（onRefresh）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "この画面の全体が縦の scroll です。いちばん上で下へ引っ張ると、onRefresh のアクションが動き、回数が増えます。",
+                      "fontSize": 14,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "更新した回数: ${state.refreshed}",
+                      "fontSize": 16,
+                      "fontWeight": "semibold",
+                      "color": "@color/brand"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"scroll\", \"onRefresh\": { \"type\": \"setState\", \"path\": \"refreshed\", \"value\": \"$${state.refreshed + 1}\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "onRefresh の中に reload を書くと、読み直しが終わるまでくるくるが出ます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "決まった位置へ動かす（scrollTo）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "scroll",
+                    "id": "numbers",
+                    "props": {
+                      "axis": "horizontal",
+                      "showsIndicators": false,
+                      "width": "fill",
+                      "height": 52
+                    },
+                    "children": [
+                      {
+                        "id": "n1",
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "end": 8
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 52,
+                              "height": 52,
+                              "background": "#C8873A33",
+                              "cornerRadius": 10,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "1",
+                                  "fontSize": 15,
+                                  "fontWeight": "semibold",
+                                  "color": "@color/text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "n2",
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "end": 8
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 52,
+                              "height": 52,
+                              "background": "#C8873A33",
+                              "cornerRadius": 10,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "2",
+                                  "fontSize": 15,
+                                  "fontWeight": "semibold",
+                                  "color": "@color/text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "n3",
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "end": 8
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 52,
+                              "height": 52,
+                              "background": "#C8873A33",
+                              "cornerRadius": 10,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "3",
+                                  "fontSize": 15,
+                                  "fontWeight": "semibold",
+                                  "color": "@color/text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "n4",
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "end": 8
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 52,
+                              "height": 52,
+                              "background": "#C8873A33",
+                              "cornerRadius": 10,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "4",
+                                  "fontSize": 15,
+                                  "fontWeight": "semibold",
+                                  "color": "@color/text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "n5",
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "end": 8
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 52,
+                              "height": 52,
+                              "background": "#C8873A33",
+                              "cornerRadius": 10,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "5",
+                                  "fontSize": 15,
+                                  "fontWeight": "semibold",
+                                  "color": "@color/text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "n6",
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "end": 8
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 52,
+                              "height": 52,
+                              "background": "#C8873A33",
+                              "cornerRadius": 10,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "6",
+                                  "fontSize": 15,
+                                  "fontWeight": "semibold",
+                                  "color": "@color/text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "n7",
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "end": 8
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 52,
+                              "height": 52,
+                              "background": "#C8873A33",
+                              "cornerRadius": 10,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "7",
+                                  "fontSize": 15,
+                                  "fontWeight": "semibold",
+                                  "color": "@color/text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "n8",
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "end": 8
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 52,
+                              "height": 52,
+                              "background": "#C8873A33",
+                              "cornerRadius": 10,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "8",
+                                  "fontSize": 15,
+                                  "fontWeight": "semibold",
+                                  "color": "@color/text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "n9",
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "end": 8
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 52,
+                              "height": 52,
+                              "background": "#C8873A33",
+                              "cornerRadius": 10,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "9",
+                                  "fontSize": 15,
+                                  "fontWeight": "semibold",
+                                  "color": "@color/text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "n10",
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "end": 8
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 52,
+                              "height": 52,
+                              "background": "#3E9B5F33",
+                              "cornerRadius": 10,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "10",
+                                  "fontSize": 15,
+                                  "fontWeight": "semibold",
+                                  "color": "@color/text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "n11",
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "end": 8
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 52,
+                              "height": 52,
+                              "background": "#C8873A33",
+                              "cornerRadius": 10,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "11",
+                                  "fontSize": 15,
+                                  "fontWeight": "semibold",
+                                  "color": "@color/text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "n12",
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "end": 8
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 52,
+                              "height": 52,
+                              "background": "#C8873A33",
+                              "cornerRadius": 10,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "12",
+                                  "fontSize": 15,
+                                  "fontWeight": "semibold",
+                                  "color": "@color/text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "n13",
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "end": 8
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 52,
+                              "height": 52,
+                              "background": "#C8873A33",
+                              "cornerRadius": 10,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "13",
+                                  "fontSize": 15,
+                                  "fontWeight": "semibold",
+                                  "color": "@color/text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "n14",
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "end": 8
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 52,
+                              "height": 52,
+                              "background": "#C8873A33",
+                              "cornerRadius": 10,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "14",
+                                  "fontSize": 15,
+                                  "fontWeight": "semibold",
+                                  "color": "@color/text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "n15",
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "end": 8
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 52,
+                              "height": 52,
+                              "background": "#C8873A33",
+                              "cornerRadius": 10,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "15",
+                                  "fontSize": 15,
+                                  "fontWeight": "semibold",
+                                  "color": "@color/text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "n16",
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "end": 8
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 52,
+                              "height": 52,
+                              "background": "#C8873A33",
+                              "cornerRadius": 10,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "16",
+                                  "fontSize": 15,
+                                  "fontWeight": "semibold",
+                                  "color": "@color/text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "n17",
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "end": 8
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 52,
+                              "height": 52,
+                              "background": "#C8873A33",
+                              "cornerRadius": 10,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "17",
+                                  "fontSize": 15,
+                                  "fontWeight": "semibold",
+                                  "color": "@color/text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "n18",
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "end": 8
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 52,
+                              "height": 52,
+                              "background": "#C8873A33",
+                              "cornerRadius": 10,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "18",
+                                  "fontSize": 15,
+                                  "fontWeight": "semibold",
+                                  "color": "@color/text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "n19",
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "end": 8
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 52,
+                              "height": 52,
+                              "background": "#C8873A33",
+                              "cornerRadius": 10,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "19",
+                                  "fontSize": 15,
+                                  "fontWeight": "semibold",
+                                  "color": "@color/text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "n20",
+                        "type": "column",
+                        "props": {
+                          "padding": 0
+                        },
+                        "children": [
+                          {
+                            "type": "stack",
+                            "props": {
+                              "width": 52,
+                              "height": 52,
+                              "background": "#C8873A33",
+                              "cornerRadius": 10,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "20",
+                                  "fontSize": 15,
+                                  "fontWeight": "semibold",
+                                  "color": "@color/text"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 8
+                    },
+                    "children": [
+                      {
+                        "type": "button",
+                        "props": {
+                          "title": "先頭へ",
+                          "background": "@color/surfaceVariant",
+                          "color": "@color/brand"
+                        },
+                        "onTap": {
+                          "type": "scrollTo",
+                          "target": "numbers",
+                          "to": "top"
+                        }
+                      },
+                      {
+                        "type": "button",
+                        "props": {
+                          "title": "10 へ",
+                          "background": "@color/surfaceVariant",
+                          "color": "@color/brand"
+                        },
+                        "onTap": {
+                          "type": "scrollTo",
+                          "target": "numbers",
+                          "key": "n10"
+                        }
+                      },
+                      {
+                        "type": "button",
+                        "props": {
+                          "title": "末尾へ",
+                          "background": "@color/surfaceVariant",
+                          "color": "@color/brand"
+                        },
+                        "onTap": {
+                          "type": "scrollTo",
+                          "target": "numbers",
+                          "to": "bottom"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"scroll\", \"id\": \"numbers\", … } / { \"type\": \"scrollTo\", \"target\": \"numbers\", \"key\": \"n10\" }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "id を書いた scroll・list・grid を動かします。to は top・bottom、key はすぐ中の子の id（list・grid なら項目の key）です。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "長い中身",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "1 行目",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "2 行目",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "3 行目",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "4 行目",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "5 行目",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "6 行目",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "7 行目",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "8 行目",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "9 行目",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "10 行目",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "11 行目",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "12 行目",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "button",
+            "props": {
+              "title": "いちばん上へ",
+              "width": "fill"
+            },
+            "onTap": {
+              "type": "scrollTo",
+              "target": "page",
+              "to": "top"
+            }
+          }
+        ]
+      }
+    ],
+    "onRefresh": {
+      "type": "setState",
+      "path": "refreshed",
+      "value": "${state.refreshed + 1}"
+    },
+    "id": "page"
+  }
+}

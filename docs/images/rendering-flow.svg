@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="t d">
+  <title id="t">JsonUI が JSON をネイティブの UI にする流れ</title>
+  <desc id="d">サーバの画面の JSON を、共通のコアがパースして Store・式・アクションで動かし、iOS は SwiftUI、Android は Jetpack Compose のネイティブの部品で描く。タップなどの操作はアクションとしてコアに戻り、変わったキーを読むノードだけを描き直す。通信・画面の行き先・独自の処理はアプリが渡す。</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#c2410c"/>
+    </marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", Meiryo, sans-serif; fill: #0f172a; }
+    .h { font-size: 20px; font-weight: 700; }
+    .t { font-size: 16px; font-weight: 700; }
+    .s { font-size: 13px; fill: #334155; }
+    .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; fill: #1e293b; }
+    .l { font-size: 12.5px; fill: #475569; }
+    .lo { font-size: 13px; fill: #c2410c; font-weight: 600; }
+    .lr { font-size: 13px; fill: #6d28d9; font-weight: 600; }
+    .flow { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#a); }
+    .inj { stroke: #c2410c; stroke-width: 2; fill: none; stroke-dasharray: 6 4; marker-end: url(#ao); }
+    .loop { stroke: #7c3aed; stroke-width: 2.5; fill: none; marker-end: url(#ar); }
+  </style>
+
+  <rect x="0" y="0" width="1200" height="720" rx="16" fill="#ffffff"/>
+  <text class="h" x="30" y="46">JsonUI が 1 つの JSON を iOS・Android のネイティブの UI にする流れ</text>
+
+  <!-- サーバ -->
+  <rect x="30" y="80" width="230" height="400" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <text class="t" x="48" y="110">① サーバ</text>
+  <text class="s" x="48" y="132">画面の JSON を配る</text>
+  <rect x="46" y="146" width="198" height="190" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text class="m" x="58" y="170">{</text>
+  <text class="m" x="70" y="190">"state": {"qty": 1},</text>
+  <text class="m" x="70" y="210">"data": {"item": …},</text>
+  <text class="m" x="70" y="230">"body": {</text>
+  <text class="m" x="82" y="250">"type": "button",</text>
+  <text class="m" x="82" y="270">"text": "${state.qty}",</text>
+  <text class="m" x="82" y="290">"onTap": {…}</text>
+  <text class="m" x="70" y="310">}</text>
+  <text class="m" x="58" y="328">}</text>
+  <text class="s" x="48" y="366">作り方：Web エディタ、</text>
+  <text class="s" x="48" y="386">Figma・HTML の取り込み、</text>
+  <text class="s" x="48" y="406">AI（MCP サーバ）</text>
+  <text class="s" x="48" y="436">配信：tools/hosting</text>
+  <text class="s" x="48" y="456">（公開・巻き戻し・A/B）</text>
+
+  <!-- コア -->
+  <rect x="300" y="80" width="540" height="400" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text class="t" x="318" y="110">② コア（両 OS で同じ判定・UI に触らない）</text>
+  <text class="m" x="318" y="132">JsonUICore（Swift） / jsonui-core（Kotlin）</text>
+
+  <rect x="318" y="150" width="230" height="100" rx="8" fill="#ffffff" stroke="#93c5fd"/>
+  <text class="t" x="332" y="176">パース</text>
+  <text class="m" x="332" y="198">JsonUIDocument.parse</text>
+  <text class="s" x="332" y="220">部品の木・部品の束の展開</text>
+  <text class="s" x="332" y="240">知らない type は飛ばして報告</text>
+
+  <rect x="592" y="150" width="230" height="100" rx="8" fill="#ffffff" stroke="#93c5fd"/>
+  <text class="t" x="606" y="176">Store（値の木）</text>
+  <text class="m" x="606" y="198">state.*  data.*  env.*</text>
+  <text class="s" x="606" y="220">データソースの読み込み状態も</text>
+  <text class="s" x="606" y="240">ここに入る</text>
+
+  <rect x="318" y="290" width="230" height="100" rx="8" fill="#ffffff" stroke="#93c5fd"/>
+  <text class="t" x="332" y="316">アクションの実行</text>
+  <text class="m" x="332" y="338">setState・request・navigate</text>
+  <text class="s" x="332" y="360">順番・取り消し・連打の扱い</text>
+  <text class="s" x="332" y="380">もコアで決める</text>
+
+  <rect x="592" y="290" width="230" height="100" rx="8" fill="#ffffff" stroke="#93c5fd"/>
+  <text class="t" x="606" y="316">式の評価</text>
+  <text class="m" x="606" y="338">"${state.qty * 2}"</text>
+  <text class="s" x="606" y="360">各ノードの props の値を出す</text>
+  <text class="s" x="606" y="380">（読むキーもここで分かる）</text>
+
+  <path class="flow" d="M548 200 L588 200"/>
+  <path class="flow" d="M707 250 L707 286"/>
+  <path class="flow" d="M520 290 L600 254"/>
+  <text class="l" x="566" y="284">書く</text>
+
+  <text class="s" x="346" y="424">両 OS の結果をそろえる仕組み：</text>
+  <text class="s" x="346" y="444">schema/samples の共有テスト表を Swift・Kotlin の両方が読み、</text>
+  <text class="s" x="346" y="464">式・アクション・並べ方などは Lean 4 の模型が期待値を決める</text>
+
+  <!-- サーバ → パース -->
+  <path class="flow" d="M260 200 L314 200"/>
+
+  <!-- レンダラ -->
+  <rect x="880" y="80" width="290" height="400" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <text class="t" x="898" y="110">③ レンダラ（OS ごと）</text>
+  <text class="s" x="898" y="132">Store の変化を購読して描くだけ</text>
+
+  <rect x="896" y="150" width="258" height="130" rx="8" fill="#ffffff" stroke="#0ea5e9"/>
+  <text class="t" x="910" y="176">iOS：SwiftUI</text>
+  <text class="m" x="910" y="200">JsonUIView</text>
+  <text class="s" x="910" y="224">VStack・LazyVStack・TextField・</text>
+  <text class="s" x="910" y="244">Toggle・NavigationStack など</text>
+  <text class="s" x="910" y="266">OS 標準の部品で描く</text>
+
+  <rect x="896" y="296" width="258" height="130" rx="8" fill="#ffffff" stroke="#16a34a"/>
+  <text class="t" x="910" y="322">Android：Jetpack Compose</text>
+  <text class="m" x="910" y="346">JsonUIView</text>
+  <text class="s" x="910" y="370">Column・LazyColumn・TextField・</text>
+  <text class="s" x="910" y="390">Switch・Navigation 3 など</text>
+  <text class="s" x="910" y="412">Compose の部品で描く</text>
+
+  <text class="s" x="898" y="456">スタイルの無い部品は各 OS の見た目</text>
+
+  <!-- 式 → レンダラ -->
+  <path class="flow" d="M822 330 C 852 330, 860 215, 892 215"/>
+  <path class="flow" d="M822 350 C 852 350, 860 361, 892 361"/>
+  <text class="l" x="872" y="300" text-anchor="middle">値</text>
+
+  <!-- 操作のループ -->
+  <path class="loop" d="M1025 426 L1025 506 L330 506 L330 394"/>
+
+  <!-- アプリ -->
+  <rect x="30" y="550" width="1140" height="140" rx="12" fill="#fff7ed" stroke="#fb923c" stroke-width="1.5"/>
+  <text class="t" x="48" y="580">アプリ（殻）が渡すもの：ライブラリは HTTP を叩かず、ファイルにも書かない</text>
+
+  <rect x="48" y="596" width="262" height="78" rx="8" fill="#ffffff" stroke="#fdba74"/>
+  <text class="m" x="62" y="622">DataFetcher</text>
+  <text class="s" x="62" y="644">data・request の取得</text>
+  <text class="s" x="62" y="662">（通信・認証・キャッシュ）</text>
+
+  <rect x="326" y="596" width="262" height="78" rx="8" fill="#ffffff" stroke="#fdba74"/>
+  <text class="m" x="340" y="622">ActionHandler</text>
+  <text class="s" x="340" y="644">画面の行き先・custom の処理</text>
+  <text class="s" x="340" y="662">（ログアウト・共有など）</text>
+
+  <rect x="604" y="596" width="262" height="78" rx="8" fill="#ffffff" stroke="#fdba74"/>
+  <text class="m" x="618" y="622">env・テーマ・部品の束</text>
+  <text class="s" x="618" y="644">ロケール・ログイン状態、</text>
+  <text class="s" x="618" y="662">デザインシステムの色・部品</text>
+
+  <rect x="882" y="596" width="272" height="78" rx="8" fill="#ffffff" stroke="#fdba74"/>
+  <text class="m" x="896" y="622">カスタムコンポーネント</text>
+  <text class="s" x="896" y="644">地図・動画・決済など</text>
+  <text class="s" x="896" y="662">アプリのネイティブの部品</text>
+
+  <path class="inj" d="M180 550 C 180 515, 380 515, 380 484"/>
+  <path class="inj" d="M480 550 L480 484"/>
+  <path class="inj" d="M735 550 L735 484"/>
+  <path class="inj" d="M1100 550 L1100 484"/>
+  <rect x="370" y="520" width="718" height="22" rx="4" fill="#ffffff"/>
+  <text class="lr" x="729" y="536" text-anchor="middle">④ タップ・入力 → onTap などのイベント → アクション → Store が変わる → 変わったキーを読むノードだけ描き直す</text>
+</svg>

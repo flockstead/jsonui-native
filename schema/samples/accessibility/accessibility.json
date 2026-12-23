@@ -1,0 +1,190 @@
+{
+  "description": "props に書いた読み上げの指定（JsonUIAccessibility）の解釈（仕様 12.1 節）。props は評価済みの値。expect は指定されたものだけ（label・hint は文字列、hidden・heading・selected は true / false）。issues は invalidProp の場所（props の下）",
+  "cases": [
+    {
+      "name": "empty props",
+      "props": {},
+      "expect": {},
+      "issues": []
+    },
+    {
+      "name": "null means unset and is not reported",
+      "props": {
+        "accessibilityLabel": null,
+        "accessibilityHint": null,
+        "accessibilityHidden": null,
+        "accessibilityHeading": null,
+        "accessibilitySelected": null
+      },
+      "expect": {},
+      "issues": []
+    },
+    {
+      "name": "all five keys",
+      "props": {
+        "accessibilityLabel": "閉じる",
+        "accessibilityHint": "画面を閉じます",
+        "accessibilityHidden": false,
+        "accessibilityHeading": true,
+        "accessibilitySelected": true
+      },
+      "expect": {
+        "label": "閉じる",
+        "hint": "画面を閉じます",
+        "hidden": false,
+        "heading": true,
+        "selected": true
+      },
+      "issues": []
+    },
+    {
+      "name": "selected false is kept as written",
+      "props": {
+        "accessibilitySelected": false
+      },
+      "expect": {
+        "selected": false
+      },
+      "issues": []
+    },
+    {
+      "name": "strings are kept as written (emoji, NFD, variation selector, halfwidth)",
+      "props": {
+        "accessibilityLabel": "が❤️🍎",
+        "accessibilityHint": "ｶﾞ全角Ａ"
+      },
+      "expect": {
+        "label": "が❤️🍎",
+        "hint": "ｶﾞ全角Ａ"
+      },
+      "issues": []
+    },
+    {
+      "name": "whitespace-only strings are labels (not trimmed)",
+      "props": {
+        "accessibilityLabel": " ",
+        "accessibilityHint": "　\n​"
+      },
+      "expect": {
+        "label": " ",
+        "hint": "　\n​"
+      },
+      "issues": []
+    },
+    {
+      "name": "empty strings are reported",
+      "props": {
+        "accessibilityLabel": "",
+        "accessibilityHint": ""
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.accessibilityLabel",
+        "invalidProp@props.accessibilityHint"
+      ]
+    },
+    {
+      "name": "a valid key is kept when another is reported",
+      "props": {
+        "accessibilityLabel": "閉じる",
+        "accessibilityHint": "",
+        "accessibilityHeading": 0
+      },
+      "expect": {
+        "label": "閉じる"
+      },
+      "issues": [
+        "invalidProp@props.accessibilityHint",
+        "invalidProp@props.accessibilityHeading"
+      ]
+    },
+    {
+      "name": "other types are reported",
+      "props": {
+        "accessibilityLabel": 1,
+        "accessibilityHint": true,
+        "accessibilityHidden": "true",
+        "accessibilityHeading": 1,
+        "accessibilitySelected": "true"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.accessibilityLabel",
+        "invalidProp@props.accessibilityHint",
+        "invalidProp@props.accessibilityHidden",
+        "invalidProp@props.accessibilityHeading",
+        "invalidProp@props.accessibilitySelected"
+      ]
+    },
+    {
+      "name": "false, 0, arrays and objects are not strings",
+      "props": {
+        "accessibilityLabel": false,
+        "accessibilityHint": [],
+        "accessibilityHidden": {},
+        "accessibilityHeading": "false",
+        "accessibilitySelected": 0
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.accessibilityLabel",
+        "invalidProp@props.accessibilityHint",
+        "invalidProp@props.accessibilityHidden",
+        "invalidProp@props.accessibilityHeading",
+        "invalidProp@props.accessibilitySelected"
+      ]
+    },
+    {
+      "name": "objects and arrays are reported",
+      "props": {
+        "accessibilityLabel": {
+          "text": "x"
+        },
+        "accessibilityHidden": [
+          true
+        ]
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.accessibilityLabel",
+        "invalidProp@props.accessibilityHidden"
+      ]
+    },
+    {
+      "name": "keys are case-sensitive; unknown keys are not reported",
+      "props": {
+        "AccessibilityLabel": "x",
+        "accessibilitylabel": "y",
+        "accessibilityRole": "button",
+        "accessibilityselected": true
+      },
+      "expect": {},
+      "issues": []
+    },
+    {
+      "name": "hidden with a label keeps both values (hidden wins when drawing)",
+      "props": {
+        "accessibilityLabel": "飾り",
+        "accessibilityHidden": true
+      },
+      "expect": {
+        "label": "飾り",
+        "hidden": true
+      },
+      "issues": []
+    },
+    {
+      "name": "other keys are left to the component",
+      "props": {
+        "text": "見出し",
+        "padding": 8,
+        "alt": "",
+        "accessibilityHeading": false
+      },
+      "expect": {
+        "heading": false
+      },
+      "issues": []
+    }
+  ]
+}

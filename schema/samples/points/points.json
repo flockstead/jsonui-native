@@ -1,0 +1,149 @@
+{
+  "description": "9 つの点（stack の揃えと同じ名前。グラデーションの from・to が使う）の、枠の中の位置（左上が 0、右下が 1）と、中心について反対の点。start・end は右から左の画面で左右を入れ替える（x を 1 - x）。",
+  "cases": [
+    {
+      "name": "topStart left to right",
+      "point": "topStart",
+      "rightToLeft": false,
+      "x": 0,
+      "y": 0,
+      "opposite": "bottomEnd"
+    },
+    {
+      "name": "topStart right to left",
+      "point": "topStart",
+      "rightToLeft": true,
+      "x": 1,
+      "y": 0,
+      "opposite": "bottomEnd"
+    },
+    {
+      "name": "top left to right",
+      "point": "top",
+      "rightToLeft": false,
+      "x": 0.5,
+      "y": 0,
+      "opposite": "bottom"
+    },
+    {
+      "name": "top right to left",
+      "point": "top",
+      "rightToLeft": true,
+      "x": 0.5,
+      "y": 0,
+      "opposite": "bottom"
+    },
+    {
+      "name": "topEnd left to right",
+      "point": "topEnd",
+      "rightToLeft": false,
+      "x": 1,
+      "y": 0,
+      "opposite": "bottomStart"
+    },
+    {
+      "name": "topEnd right to left",
+      "point": "topEnd",
+      "rightToLeft": true,
+      "x": 0,
+      "y": 0,
+      "opposite": "bottomStart"
+    },
+    {
+      "name": "start left to right",
+      "point": "start",
+      "rightToLeft": false,
+      "x": 0,
+      "y": 0.5,
+      "opposite": "end"
+    },
+    {
+      "name": "start right to left",
+      "point": "start",
+      "rightToLeft": true,
+      "x": 1,
+      "y": 0.5,
+      "opposite": "end"
+    },
+    {
+      "name": "center left to right",
+      "point": "center",
+      "rightToLeft": false,
+      "x": 0.5,
+      "y": 0.5,
+      "opposite": "center"
+    },
+    {
+      "name": "center right to left",
+      "point": "center",
+      "rightToLeft": true,
+      "x": 0.5,
+      "y": 0.5,
+      "opposite": "center"
+    },
+    {
+      "name": "end left to right",
+      "point": "end",
+      "rightToLeft": false,
+      "x": 1,
+      "y": 0.5,
+      "opposite": "start"
+    },
+    {
+      "name": "end right to left",
+      "point": "end",
+      "rightToLeft": true,
+      "x": 0,
+      "y": 0.5,
+      "opposite": "start"
+    },
+    {
+      "name": "bottomStart left to right",
+      "point": "bottomStart",
+      "rightToLeft": false,
+      "x": 0,
+      "y": 1,
+      "opposite": "topEnd"
+    },
+    {
+      "name": "bottomStart right to left",
+      "point": "bottomStart",
+      "rightToLeft": true,
+      "x": 1,
+      "y": 1,
+      "opposite": "topEnd"
+    },
+    {
+      "name": "bottom left to right",
+      "point": "bottom",
+      "rightToLeft": false,
+      "x": 0.5,
+      "y": 1,
+      "opposite": "top"
+    },
+    {
+      "name": "bottom right to left",
+      "point": "bottom",
+      "rightToLeft": true,
+      "x": 0.5,
+      "y": 1,
+      "opposite": "top"
+    },
+    {
+      "name": "bottomEnd left to right",
+      "point": "bottomEnd",
+      "rightToLeft": false,
+      "x": 1,
+      "y": 1,
+      "opposite": "topStart"
+    },
+    {
+      "name": "bottomEnd right to left",
+      "point": "bottomEnd",
+      "rightToLeft": true,
+      "x": 0,
+      "y": 1,
+      "opposite": "topStart"
+    }
+  ]
+}

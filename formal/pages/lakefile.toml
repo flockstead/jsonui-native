@@ -1,0 +1,10 @@
+name = "jsonui-pages-model"
+version = "0.1.0"
+defaultTargets = ["jsonui-pages-model"]
+
+[[lean_lib]]
+name = "JsonUIPagesModel"
+
+[[lean_exe]]
+name = "jsonui-pages-model"
+root = "Main"

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><style>
+body { margin: 0; font: 16px/1.5 sans-serif; background: #444; color: #fff; }
+/* 開閉の見出し：右端の「＋」は ::after を absolute で置く */
+.toggle { position: relative; display: block; width: 100%; padding: 18px 25px 18px 15px; border: 0; background: none; color: #fff; font-weight: 700; text-align: left; font-size: 16px; }
+.toggle::after { content: "+"; position: absolute; right: 15px; top: 50%; transform: translateY(-50%); }
+/* 文の続きの疑似要素（absolute でない）は今までどおりつなぐ */
+.price::after { content: "OFF"; }
+</style></head><body>
+<button class="toggle">企業情報</button>
+<button class="toggle">サポート</button>
+<p class="price">30%</p>
+</body></html>

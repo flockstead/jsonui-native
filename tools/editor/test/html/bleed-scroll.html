@@ -1,0 +1,64 @@
+<!doctype html>
+<html>
+<head>
+<style>
+  body { margin: 0; font-family: sans-serif; width: 390px; }
+  h2 { font-size: 20px; margin: 0 0 12px; }
+  .card { flex: 0 0 240px; width: 240px; height: 160px; background-color: rgb(244, 243, 236); }
+  .card h3 { margin: 0; padding: 16px; font-size: 16px; }
+  /* 1：左右の margin で幅を狭めた入れ物の中で、横に送る列が負の margin で窓の端まで張り出す。 */
+  .boxed { margin: 0 20px; padding: 24px 0; }
+  .stack { display: grid; }
+  .shelf { display: flex; gap: 4px; margin: 0 -20px; overflow-x: auto; }
+  /* 2：左右の余白の入れ物の中で、横に送る列を left: 50% と translateX(-50%) で窓の幅いっぱいに出す。 */
+  .padded { padding: 0 20px; }
+  .wide { position: relative; width: 390px; left: 50%; transform: translateX(-50%); }
+  .rail { overflow-x: auto; }
+  .rail .row { display: flex; gap: 3px; }
+  /* 3：1 と同じ入れ物で、張り出す列と同じ grid のセルに、列より小さな前へのボタンを先に重ね、下に真ん中寄せの細い棒を置く。 */
+  .deck { display: grid; row-gap: 16px; }
+  .cell { display: grid; }
+  .cell > * { grid-area: 1 / 1; }
+  .prev { align-self: start; height: 80px; border: 0; background: transparent; }
+  .prev span { display: block; width: 24px; height: 24px; border-radius: 12px; background-color: rgb(40, 40, 40); }
+  .meter { justify-self: center; width: 96px; height: 2px; background-color: rgb(120, 120, 120); }
+</style>
+</head>
+<body>
+  <div class="boxed">
+    <div class="stack">
+      <h2>Fresh arrivals</h2>
+      <div class="shelf">
+        <div class="card"><h3>Morning tea set</h3></div>
+        <div class="card"><h3>Linen napkins</h3></div>
+        <div class="card"><h3>Oak tray</h3></div>
+      </div>
+    </div>
+  </div>
+  <div class="padded">
+    <h2>Shop by room</h2>
+    <div class="wide">
+      <div class="rail">
+        <div class="row">
+          <div class="card"><h3>Kitchen corner</h3></div>
+          <div class="card"><h3>Reading nook</h3></div>
+          <div class="card"><h3>Garden shed</h3></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="boxed">
+    <div class="deck">
+      <div class="cell">
+        <button class="prev" aria-label="Previous"><span></span></button>
+        <div class="shelf">
+          <div class="card"><h3>Picnic basket</h3></div>
+          <div class="card"><h3>Wool throw</h3></div>
+          <div class="card"><h3>Clay mug</h3></div>
+        </div>
+      </div>
+      <div class="meter"></div>
+    </div>
+  </div>
+</body>
+</html>

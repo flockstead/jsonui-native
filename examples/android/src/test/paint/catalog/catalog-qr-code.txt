@@ -1,0 +1,98 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#FAF7F2 fill=#FFFEFE tl=#FAF7F2
+body.children.0 column @0,64 360x1920 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x357 w=fill
+body.children.0.children.0.children.0 text @16,76 25x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.0.children.1 column @16,103 328x216 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.0.children.1.children.0 column @88,119 184x184 pad=12,12,12,12 bg=#FFFFFF r=8 fill=#FFFFFF tl=#FFFFFF
+body.children.0.children.0.children.1.children.0.children.0 qrCode @100,131 160x160
+body.children.0.children.0.children.2 text @16,327 328x44 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#F3EBE2 tl=#FAF7F2
+body.children.0.children.0.children.3 text @16,379 325x54 | font=12 color=#8A7E72
+body.children.0.children.1 column @16,457 328x385 w=fill
+body.children.0.children.1.children.0 text @16,457 51x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.1.children.1 column @16,483 328x244 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.1.children.1.children.0 column @94,499 172x212
+body.children.0.children.1.children.1.children.0.children.0 row @94,499 172x100
+body.children.0.children.1.children.1.children.0.children.0.children.0 column @94,499 80x100
+body.children.0.children.1.children.1.children.0.children.0.children.0.children.0 column @94,499 80x80 pad=8,8,8,8 bg=#FFFFFF r=8 fill=#FFFFFF tl=#FFFFFF
+body.children.0.children.1.children.1.children.0.children.0.children.0.children.0.children.0 qrCode @102,507 64x64 w=64
+body.children.0.children.1.children.1.children.0.children.0.children.0.children.1 text @125,585 19x14 | font=12 color=#8A7E72
+body.children.0.children.1.children.1.children.0.children.0.children.1 column @186,499 80x100
+body.children.0.children.1.children.1.children.0.children.0.children.1.children.0 column @186,499 80x80 pad=8,8,8,8 bg=#FFFFFF r=8 fill=#FFFFFF tl=#FFFFFF
+body.children.0.children.1.children.1.children.0.children.0.children.1.children.0.children.0 qrCode @194,507 64x64 w=64
+body.children.0.children.1.children.1.children.0.children.0.children.1.children.1 text @204,585 44x14 | font=12 color=#8A7E72
+body.children.0.children.1.children.1.children.0.children.1 row @94,611 172x100
+body.children.0.children.1.children.1.children.0.children.1.children.0 column @94,611 80x100
+body.children.0.children.1.children.1.children.0.children.1.children.0.children.0 column @94,611 80x80 pad=8,8,8,8 bg=#FFFFFF r=8 fill=#FFFFFF tl=#FFFFFF
+body.children.0.children.1.children.1.children.0.children.1.children.0.children.0.children.0 qrCode @102,619 64x64 w=64
+body.children.0.children.1.children.1.children.0.children.1.children.0.children.1 text @114,697 41x14 | font=12 color=#8A7E72
+body.children.0.children.1.children.1.children.0.children.1.children.1 column @186,611 80x100
+body.children.0.children.1.children.1.children.0.children.1.children.1.children.0 column @186,611 80x80 pad=8,8,8,8 bg=#FFFFFF r=8 fill=#FFFFFF tl=#FFFFFF
+body.children.0.children.1.children.1.children.0.children.1.children.1.children.0.children.0 qrCode @194,619 64x64 w=64
+body.children.0.children.1.children.1.children.0.children.1.children.1.children.1 text @215,697 23x14 | font=12 color=#8A7E72
+body.children.0.children.1.children.2 text @16,735 328x44 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#FAF6F1 tl=#FAF7F2
+body.children.0.children.1.children.3 text @16,787 319x54 | font=12 color=#8A7E72
+body.children.0.children.2 column @16,865 328x337 w=fill
+body.children.0.children.2.children.0 text @16,865 114x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.2.children.1 column @16,892 328x192 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.2.children.1.children.0 row @32,908 296x160 w=fill
+body.children.0.children.2.children.1.children.0.children.0 column @32,908 136x160
+body.children.0.children.2.children.1.children.0.children.0.children.0 column @32,908 136x136 pad=8,8,8,8 bg=#FFFFFF r=8
+body.children.0.children.2.children.1.children.0.children.0.children.0.children.0 qrCode @40,916 120x120 w=120 | color=#1E3A8A
+body.children.0.children.2.children.1.children.0.children.0.children.1 text @53,1050 95x18 | font=12 color=#8A7E72
+body.children.0.children.2.children.1.children.0.children.1 column @184,908 136x160
+body.children.0.children.2.children.1.children.0.children.1.children.0 column @184,908 136x136 pad=8,8,8,8 bg=#FFFFFF r=8
+body.children.0.children.2.children.1.children.0.children.1.children.0.children.0 qrCode @192,916 120x120 w=120 | color=#7C2D12
+body.children.0.children.2.children.1.children.0.children.1.children.1 text @209,1050 87x18 | font=12 color=#8A7E72
+body.children.0.children.2.children.2 text @16,1092 328x48 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.2.children.3 text @16,1148 314x54 | font=12 color=#8A7E72
+body.children.0.children.3 column @16,1226 328x227 w=fill
+body.children.0.children.3.children.0 text @16,1226 51x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.3.children.1 column @16,1253 328x104 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.3.children.1.children.0 row @32,1269 296x72
+body.children.0.children.3.children.1.children.0.children.0 stack @32,1269 72x72 bg=#C8873A33 r=8
+body.children.0.children.3.children.1.children.0.children.0.children.0 qrCode @32,1269 72x72 w=72
+body.children.0.children.3.children.1.children.0.children.1 text @116,1287 212x36 | font=12 color=#8A7E72
+body.children.0.children.3.children.2 text @16,1365 328x44 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.3.children.3 text @16,1417 319x36 | font=12 color=#8A7E72
+body.children.0.children.4 column @16,1477 328x475 w=fill
+body.children.0.children.4.children.0 text @16,1477 76x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.4.children.1 column @16,1503 328x371 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.4.children.1.children.0 column @32,1519 296x339 pad=16,16,16,16 w=fill bg=#FFFFFF r=16
+body.children.0.children.4.children.1.children.0.children.0 text @142,1535 76x19 | font=13 color=#6B7280
+body.children.0.children.4.children.1.children.0.children.1 text @109,1566 143x27 | font=18 weight=700 color=#111827
+body.children.0.children.4.children.1.children.0.children.2 qrCode @90,1605 180x180 w=180
+body.children.0.children.4.children.1.children.0.children.3 text @114,1797 132x15 | font=13 family=monospace color=#374151
+body.children.0.children.4.children.1.children.0.children.4 text @84,1824 192x18 | font=12 color=#6B7280
+body.children.0.children.4.children.2 text @16,1882 328x44 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.4.children.3 text @16,1934 293x18 | font=12 color=#8A7E72
+text "TKT-2026-1205-0042" @0,0 0x0 size=13 family=FontFamily.Monospace color=#374151 align=Left lines=1
+text "color は黒の升目の色です（読み取りには濃い色を使います）。日本語・絵文字は…" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=3
+text "low・medium（既定）・quartile・high。上げるほど汚れや欠けに…" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=3
+text "value が空なら何も描きません（枠の大きさは保ちます）" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=2
+text "value は式でも書けます。値が変わると描き直します。" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=1
+text "{ \"type\": \"qrCode\", \"props\": { \"value\": …" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
+text "{ \"type\": \"qrCode\", \"props\": { \"value\": …" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
+text "{ \"value\": \"JsonUI\", \"errorCorrection\": …" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
+text "{ \"value\": \"会員番号 0042 🎫\", \"color\": \"#1E3…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
+text "か゛❤️（NFD）" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=1
+text "会員番号 0042 🎫" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=1
+text "入口でこのコードを見せてください" @0,0 0x0 size=12 color=#6B7280 align=Left lines=1
+text "入場チケット" @0,0 0x0 size=13 color=#6B7280 align=Left lines=1
+text "実際の使い方" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "星空ナイトツアー" @0,0 0x0 size=18 weight=700 color=#111827 align=Left lines=1
+text "空のとき" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "色・日本語と絵文字" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "長すぎて入らない値（medium なら 2331 バイトを超えるもの）も、報告し…" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=2
+text "QR コード" @56,15 100x33 size=22 weight=400 family=FontFamily.SansSerif color=#1D1B20 lh=28 ls=0 lines=1
+text "標準" @16,76 25x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "{ \"type\": \"qrCode\", \"props\": { \"value\": …" @26,335 308x28 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
+text "value の文字を UTF-8 で QR コードにします。大きさを書かなければ…" @16,379 328x54 size=12 color=#8A7E72 align=Left lines=3
+text "誤り訂正" @16,457 51x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "low" @125,585 19x14 size=12 color=#8A7E72 align=Left lines=1
+text "medium" @204,585 44x14 size=12 color=#8A7E72 align=Left lines=1
+text "quartile" @114,697 41x14 size=12 color=#8A7E72 align=Left lines=1
+text "high" @215,697 23x14 size=12 color=#8A7E72 align=Left lines=1
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#C8873A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1

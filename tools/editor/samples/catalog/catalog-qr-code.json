@@ -1,0 +1,669 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "QR コード"
+  },
+  "state": {
+    "ticket": "TKT-2026-1205-0042"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "標準",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill",
+                  "alignment": "center"
+                },
+                "children": [
+                  {
+                    "type": "column",
+                    "props": {
+                      "background": "#FFFFFF",
+                      "padding": 12,
+                      "cornerRadius": 8,
+                      "alignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "qrCode",
+                        "props": {
+                          "value": "https://example.com/t/42"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"qrCode\", \"props\": { \"value\": \"https://example.com/t/42\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "value の文字を UTF-8 で QR コードにします。大きさを書かなければ 160×160。白の升目は塗らず、周りの余白も描かないので、白い地と padding を付けて読ませます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "誤り訂正",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill",
+                  "alignment": "center"
+                },
+                "children": [
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 12,
+                      "alignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "row",
+                        "props": {
+                          "spacing": 12,
+                          "alignment": "start"
+                        },
+                        "children": [
+                          {
+                            "type": "column",
+                            "props": {
+                              "spacing": 6,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "column",
+                                "props": {
+                                  "background": "#FFFFFF",
+                                  "padding": 8,
+                                  "cornerRadius": 8,
+                                  "alignment": "center"
+                                },
+                                "children": [
+                                  {
+                                    "type": "qrCode",
+                                    "props": {
+                                      "value": "JsonUI",
+                                      "errorCorrection": "low",
+                                      "width": 64
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "low",
+                                  "fontSize": 12,
+                                  "color": "@color/textSecondary"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "column",
+                            "props": {
+                              "spacing": 6,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "column",
+                                "props": {
+                                  "background": "#FFFFFF",
+                                  "padding": 8,
+                                  "cornerRadius": 8,
+                                  "alignment": "center"
+                                },
+                                "children": [
+                                  {
+                                    "type": "qrCode",
+                                    "props": {
+                                      "value": "JsonUI",
+                                      "errorCorrection": "medium",
+                                      "width": 64
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "medium",
+                                  "fontSize": 12,
+                                  "color": "@color/textSecondary"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "row",
+                        "props": {
+                          "spacing": 12,
+                          "alignment": "start"
+                        },
+                        "children": [
+                          {
+                            "type": "column",
+                            "props": {
+                              "spacing": 6,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "column",
+                                "props": {
+                                  "background": "#FFFFFF",
+                                  "padding": 8,
+                                  "cornerRadius": 8,
+                                  "alignment": "center"
+                                },
+                                "children": [
+                                  {
+                                    "type": "qrCode",
+                                    "props": {
+                                      "value": "JsonUI",
+                                      "errorCorrection": "quartile",
+                                      "width": 64
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "quartile",
+                                  "fontSize": 12,
+                                  "color": "@color/textSecondary"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "column",
+                            "props": {
+                              "spacing": 6,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "column",
+                                "props": {
+                                  "background": "#FFFFFF",
+                                  "padding": 8,
+                                  "cornerRadius": 8,
+                                  "alignment": "center"
+                                },
+                                "children": [
+                                  {
+                                    "type": "qrCode",
+                                    "props": {
+                                      "value": "JsonUI",
+                                      "errorCorrection": "high",
+                                      "width": 64
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "high",
+                                  "fontSize": 12,
+                                  "color": "@color/textSecondary"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"value\": \"JsonUI\", \"errorCorrection\": \"high\", \"width\": 64 }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "low・medium（既定）・quartile・high。上げるほど汚れや欠けに強くなり、升目が細かくなります。width だけ書くと、その幅の正方形です。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "色・日本語と絵文字",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill",
+                  "alignment": "center"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 16,
+                      "width": "fill",
+                      "alignment": "start"
+                    },
+                    "children": [
+                      {
+                        "type": "column",
+                        "props": {
+                          "spacing": 6,
+                          "alignment": "center"
+                        },
+                        "children": [
+                          {
+                            "type": "column",
+                            "props": {
+                              "background": "#FFFFFF",
+                              "padding": 8,
+                              "cornerRadius": 8,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "qrCode",
+                                "props": {
+                                  "value": "会員番号 0042 🎫",
+                                  "color": "#1E3A8A",
+                                  "width": 120
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "会員番号 0042 🎫",
+                              "fontSize": 12,
+                              "color": "@color/textSecondary"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "spacing": 6,
+                          "alignment": "center"
+                        },
+                        "children": [
+                          {
+                            "type": "column",
+                            "props": {
+                              "background": "#FFFFFF",
+                              "padding": 8,
+                              "cornerRadius": 8,
+                              "alignment": "center"
+                            },
+                            "children": [
+                              {
+                                "type": "qrCode",
+                                "props": {
+                                  "value": "が❤️",
+                                  "color": "#7C2D12",
+                                  "width": 120,
+                                  "errorCorrection": "high"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "か゛❤️（NFD）",
+                              "fontSize": 12,
+                              "color": "@color/textSecondary"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"value\": \"会員番号 0042 🎫\", \"color\": \"#1E3A8A\", \"width\": 120 }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "color は黒の升目の色です（読み取りには濃い色を使います）。日本語・絵文字はそのまま UTF-8 のバイトで符号にし、正規化はしません。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "空のとき",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 12,
+                      "alignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "stack",
+                        "props": {
+                          "background": "#C8873A33",
+                          "cornerRadius": 8
+                        },
+                        "children": [
+                          {
+                            "type": "qrCode",
+                            "props": {
+                              "value": "",
+                              "width": 72
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "value が空なら何も描きません（枠の大きさは保ちます）",
+                          "fontSize": 12,
+                          "color": "@color/textSecondary"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"qrCode\", \"props\": { \"value\": \"\", \"width\": 72 } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "長すぎて入らない値（medium なら 2331 バイトを超えるもの）も、報告して何も描きません。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "実際の使い方",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 12,
+                      "width": "fill",
+                      "alignment": "center",
+                      "padding": 16,
+                      "background": "#FFFFFF",
+                      "cornerRadius": 16
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "入場チケット",
+                          "fontSize": 13,
+                          "color": "#6B7280"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "星空ナイトツアー",
+                          "fontSize": 18,
+                          "fontWeight": "bold",
+                          "color": "#111827"
+                        }
+                      },
+                      {
+                        "type": "qrCode",
+                        "props": {
+                          "value": "${state.ticket}",
+                          "width": 180
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "${state.ticket}",
+                          "fontSize": 13,
+                          "fontFamily": "monospace",
+                          "color": "#374151"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "入口でこのコードを見せてください",
+                          "fontSize": 12,
+                          "color": "#6B7280"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"qrCode\", \"props\": { \"value\": \"${state.ticket}\", \"width\": 180 } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "value は式でも書けます。値が変わると描き直します。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

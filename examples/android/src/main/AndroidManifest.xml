@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- URL から画面の JSON を取得するデモのため（ライブラリは HTTP を叩かない。取得はアプリのコード）。 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:label="@string/app_name"
+        android:supportsRtl="true" android:usesCleartextTraffic="true"
+        android:theme="@style/Theme.JsonUIExample">
+        <!-- map を Google の地図で描くときの API キー（ビルドのときに渡す。空なら地図のプロバイダを使わない。SampleApp）。 -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${mapsApiKey}" />
+        <!-- キーボードが出たら画面を縮める（adjustResize）。指定が無いと窓ごと上にずれ（pan）、そのうえ safeDrawingPadding が
+             キーボードの分を足すので、入力欄が画面の中ほどに浮き、下に大きな空きができる。 -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- ディープリンクの見本（jsonui-example://…。iOS の CFBundleURLTypes と同じ）。動いているときは singleTop で
+                 onNewIntent に来る（Activity を重ねない）。 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="jsonui-example" />
+            </intent-filter>
+        </activity>
+        <!-- 既存の Fragment のアプリに JsonUI の画面を 1 つ入れる見本（EmbeddedCampaign。一覧から開く）。 -->
+        <activity
+            android:name=".EmbeddedCampaignActivity"
+            android:exported="false" />
+    </application>
+</manifest>

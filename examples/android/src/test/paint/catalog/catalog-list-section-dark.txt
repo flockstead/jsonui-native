@@ -1,0 +1,90 @@
+body column @0,64 360x656 w=fill h=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.0 column @0,64 360x121 pad=12,16,0,16 w=fill
+body.children.0.children.0 text @16,76 165x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.1 text @16,99 311x26 pad=4,8,4,8 bg=#332C25 r=6 | font=12 family=monospace color=#EDE6DC fill=#332C25 tl=#1C1814
+body.children.0.children.2 text @16,129 320x56 | font=13 color=#A89C8F maxLines=3
+body.children.1 list @0,193 360x527 pad=0,0,16,0 w=fill h=fill
+body.children.1.sectionHeader[k:o1] text @0,193 360x37 pad=12,16,6,16 w=fill bg=#1C1814 | font=13 weight=600 color=#A89C8F fill=#1C1814 tl=#1C1814
+body.children.1.sectionHeader[k:o4] text @0,413 360x37 pad=12,16,6,16 w=fill bg=#1C1814 | font=13 weight=600 color=#A89C8F fill=#1C1814 tl=#1C1814
+body.children.1.sectionHeader[k:o6] text @0,573 360x37 pad=12,16,6,16 w=fill bg=#1C1814 | font=13 weight=600 color=#A89C8F fill=#1C1814 tl=#1C1814
+body.children.1.template[k:o1] row @0,229 360x61 pad=10,16,10,16 w=fill
+body.children.1.template[k:o2] row @0,291 360x61 pad=10,16,10,16 w=fill
+body.children.1.template[k:o3] row @0,352 360x61 pad=10,16,10,16 w=fill
+body.children.1.template[k:o4] row @0,450 360x61 pad=10,16,10,16 w=fill
+body.children.1.template[k:o5] row @0,511 360x61 pad=10,16,10,16 w=fill
+body.children.1.template[k:o6] row @0,609 360x61 pad=10,16,10,16 w=fill
+body.children.1.template[k:o7] row @0,671 360x61 pad=10,16,10,16 w=fill
+body.children.1.template.children.0[k:o1] text @16,247 28x26 | font=22 color=#EDE6DC
+body.children.1.template.children.0[k:o2] text @16,309 28x26 | font=22 color=#EDE6DC
+body.children.1.template.children.0[k:o3] text @16,370 28x26 | font=22 color=#EDE6DC
+body.children.1.template.children.0[k:o4] text @16,468 28x26 | font=22 color=#EDE6DC
+body.children.1.template.children.0[k:o5] text @16,529 28x26 | font=22 color=#EDE6DC
+body.children.1.template.children.0[k:o6] text @16,627 28x26 | font=22 color=#EDE6DC
+body.children.1.template.children.0[k:o7] text @16,689 28x26 | font=22 color=#EDE6DC
+body.children.1.template.children.1[k:o1] column @56,239 242x41 w=fill
+body.children.1.template.children.1[k:o2] column @56,301 242x41 w=fill
+body.children.1.template.children.1[k:o3] column @56,362 242x41 w=fill
+body.children.1.template.children.1[k:o4] column @56,460 242x41 w=fill
+body.children.1.template.children.1[k:o5] column @56,521 242x41 w=fill
+body.children.1.template.children.1[k:o6] column @56,619 242x41 w=fill
+body.children.1.template.children.1[k:o7] column @56,681 242x41 w=fill
+body.children.1.template.children.1.children.0[k:o1] text @56,239 80x24 | font=16 color=#EDE6DC
+body.children.1.template.children.1.children.0[k:o2] text @56,301 96x24 | font=16 color=#EDE6DC
+body.children.1.template.children.1.children.0[k:o3] text @56,362 64x24 | font=16 color=#EDE6DC
+body.children.1.template.children.1.children.0[k:o4] text @56,460 64x24 | font=16 color=#EDE6DC
+body.children.1.template.children.1.children.0[k:o5] text @56,521 95x24 | font=16 color=#EDE6DC
+body.children.1.template.children.1.children.0[k:o6] text @56,619 48x24 | font=16 color=#EDE6DC
+body.children.1.template.children.1.children.0[k:o7] text @56,681 96x24 | font=16 color=#EDE6DC
+body.children.1.template.children.1.children.1[k:o1] text @56,265 33x15 | font=13 color=#A89C8F
+body.children.1.template.children.1.children.1[k:o2] text @56,327 33x15 | font=13 color=#A89C8F
+body.children.1.template.children.1.children.1[k:o3] text @56,388 33x15 | font=13 color=#A89C8F
+body.children.1.template.children.1.children.1[k:o4] text @56,486 33x15 | font=13 color=#A89C8F
+body.children.1.template.children.1.children.1[k:o5] text @56,547 33x15 | font=13 color=#A89C8F
+body.children.1.template.children.1.children.1[k:o6] text @56,645 33x15 | font=13 color=#A89C8F
+body.children.1.template.children.1.children.1[k:o7] text @56,707 33x15 | font=13 color=#A89C8F
+body.children.1.template.children.2[k:o1] text @310,251 34x17 | font=15 weight=600 color=#EDE6DC
+body.children.1.template.children.2[k:o2] text @310,313 34x17 | font=15 weight=600 color=#EDE6DC
+body.children.1.template.children.2[k:o3] text @310,374 34x17 | font=15 weight=600 color=#EDE6DC
+body.children.1.template.children.2[k:o4] text @310,472 34x17 | font=15 weight=600 color=#EDE6DC
+body.children.1.template.children.2[k:o5] text @310,533 34x17 | font=15 weight=600 color=#EDE6DC
+body.children.1.template.children.2[k:o6] text @310,631 34x17 | font=15 weight=600 color=#EDE6DC
+body.children.1.template.children.2[k:o7] text @310,693 34x17 | font=15 weight=600 color=#EDE6DC
+text "見出しで区切る一覧" @56,15 198x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "注文の履歴（日付で区切る）" @16,76 165x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "\"section\": \"day\" ＋ スロット sectionHeader" @24,103 295x18 size=12 family=FontFamily.Monospace color=#EDE6DC align=Left lines=1
+text "続く項目で day が同じ間を 1 つにまとめ、先頭の項目で見出しを描きます。ス…" @16,129 328x56 size=13 color=#A89C8F align=Left lines=3
+text "11月26日（木）" @16,205 93x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "カフェラテ" @56,239 80x24 size=16 color=#EDE6DC align=Left lines=1
+text "☕️" @16,247 28x26 size=22 color=#EDE6DC align=Left lines=1
+text "¥520" @310,251 34x17 size=15 weight=600 color=#EDE6DC align=Left lines=1
+text "08:12" @56,265 33x15 size=13 color=#A89C8F align=Left lines=1
+text "クロワッサン" @56,301 96x24 size=16 color=#EDE6DC align=Left lines=1
+text "🥐" @16,309 28x26 size=22 color=#EDE6DC align=Left lines=1
+text "¥320" @310,313 34x17 size=15 weight=600 color=#EDE6DC align=Left lines=1
+text "08:12" @56,327 33x15 size=13 color=#A89C8F align=Left lines=1
+text "抹茶ラテ" @56,362 64x24 size=16 color=#EDE6DC align=Left lines=1
+text "🍵" @16,370 28x26 size=22 color=#EDE6DC align=Left lines=1
+text "¥560" @310,374 34x17 size=15 weight=600 color=#EDE6DC align=Left lines=1
+text "15:40" @56,388 33x15 size=13 color=#A89C8F align=Left lines=1
+text "11月25日（水）" @16,425 93x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "ブレンド" @56,460 64x24 size=16 color=#EDE6DC align=Left lines=1
+text "☕️" @16,468 28x26 size=22 color=#EDE6DC align=Left lines=1
+text "¥450" @310,472 34x17 size=15 weight=600 color=#EDE6DC align=Left lines=1
+text "09:03" @56,486 33x15 size=13 color=#A89C8F align=Left lines=1
+text "チーズケーキ" @56,521 95x24 size=16 color=#EDE6DC align=Left lines=1
+text "🍰" @16,529 28x26 size=22 color=#EDE6DC align=Left lines=1
+text "¥480" @310,533 34x17 size=15 weight=600 color=#EDE6DC align=Left lines=1
+text "13:20" @56,547 33x15 size=13 color=#A89C8F align=Left lines=1
+text "11月24日（火）" @16,585 93x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "チャイ" @56,619 48x24 size=16 color=#EDE6DC align=Left lines=1
+text "☕️" @16,627 28x26 size=22 color=#EDE6DC align=Left lines=1
+text "¥540" @310,631 34x17 size=15 weight=600 color=#EDE6DC align=Left lines=1
+text "10:30" @56,645 33x15 size=13 color=#A89C8F align=Left lines=1
+text "サンドイッチ" @56,681 96x24 size=16 color=#EDE6DC align=Left lines=1
+text "🥪" @16,689 28x26 size=22 color=#EDE6DC align=Left lines=1
+text "¥620" @310,693 34x17 size=15 weight=600 color=#EDE6DC align=Left lines=1
+text "12:05" @56,707 33x13 size=13 color=#A89C8F align=Left lines=1
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1

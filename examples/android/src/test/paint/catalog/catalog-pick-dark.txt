@@ -1,0 +1,23 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.0 column @0,64 360x423 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x379 w=fill
+body.children.0.children.0.children.0 text @16,76 63x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.0.children.1 column @16,103 328x231 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.0.children.1.children.0 button @32,119 296x41 pad=10,24,10,24 w=fill bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#26211C
+body.children.0.children.0.children.1.children.1 button @32,171 296x41 pad=10,24,10,24 w=fill bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#674FA4 tl=#26211C
+body.children.0.children.0.children.1.children.2 button @32,224 296x41 pad=10,24,10,24 w=fill bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#26211C
+body.children.0.children.0.children.1.children.3 button @32,277 296x41 pad=10,24,10,24 w=fill bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#26211C
+body.children.0.children.0.children.2 text @16,341 328x52 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332B24 tl=#1C1814
+body.children.0.children.0.children.3 text @16,401 325x54 | font=12 color=#A89C8F
+text "果物を選ぶ" @56,15 110x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "選んで戻る" @16,76 63x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "りんご🍎" @32,119 296x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "ぶどう🍇" @32,171 296x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "がき（柿）" @32,224 296x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "選ばずに閉じる" @32,277 296x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "{ \"type\": \"back\", \"result\": { \"name\": \"り…" @26,349 308x36 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=2
+text "result を付けた back は、この画面を閉じて、開いた画面の onRes…" @16,401 328x54 size=12 color=#A89C8F align=Left lines=3
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1

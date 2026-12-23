@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "state": {
+    "columns": 3,
+    "tiles": [
+      {
+        "name": "1",
+        "color": "#F28B82"
+      },
+      {
+        "name": "2",
+        "color": "#FBBC04"
+      },
+      {
+        "name": "3",
+        "color": "#FFF475"
+      },
+      {
+        "name": "4",
+        "color": "#CCFF90"
+      },
+      {
+        "name": "5",
+        "color": "#A7FFEB"
+      },
+      {
+        "name": "6",
+        "color": "#CBF0F8"
+      },
+      {
+        "name": "7",
+        "color": "#AECBFA"
+      },
+      {
+        "name": "8",
+        "color": "#D7AEFB"
+      },
+      {
+        "name": "9",
+        "color": "#FDCFE8"
+      },
+      {
+        "name": "10",
+        "color": "#E6C9A8"
+      },
+      {
+        "name": "11",
+        "color": "#E8EAED"
+      },
+      {
+        "name": "12",
+        "color": "#B0BEC5"
+      }
+    ]
+  },
+  "navigation": {
+    "title": "升目"
+  },
+  "body": {
+    "type": "column",
+    "props": {
+      "spacing": 12,
+      "padding": {
+        "horizontal": 16,
+        "top": 12
+      },
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "grid",
+        "props": {
+          "items": "${state.tiles}",
+          "key": "name",
+          "columns": "${state.columns}",
+          "spacing": 8,
+          "width": "fill",
+          "padding": {
+            "bottom": 16
+          },
+          "height": "fill"
+        },
+        "template": {
+          "type": "column",
+          "props": {
+            "width": "fill",
+            "aspectRatio": 1,
+            "alignment": "center",
+            "padding": {
+              "top": 12
+            },
+            "background": "${item.color}",
+            "cornerRadius": 12
+          },
+          "children": [
+            {
+              "type": "text",
+              "props": {
+                "text": "${item.name}",
+                "fontSize": 13,
+                "color": "#1C1C1E"
+              }
+            }
+          ]
+        },
+        "header": {
+          "type": "row",
+          "props": {
+            "spacing": 8,
+            "width": "fill",
+            "alignment": "center"
+          },
+          "children": [
+            {
+              "type": "text",
+              "props": {
+                "text": "列の数",
+                "fontSize": 14,
+                "color": "@color/text"
+              }
+            },
+            {
+              "type": "spacer"
+            },
+            {
+              "type": "button",
+              "props": {
+                "title": "2",
+                "width": 44,
+                "cornerRadius": 8,
+                "padding": {
+                  "vertical": 6
+                },
+                "background": "${state.columns == 2 ? '@color/brand' : '@color/surfaceVariant'}",
+                "color": "${state.columns == 2 ? '@color/onBrand' : '@color/text'}"
+              },
+              "onTap": {
+                "type": "setState",
+                "path": "columns",
+                "value": 2
+              }
+            },
+            {
+              "type": "button",
+              "props": {
+                "title": "3",
+                "width": 44,
+                "cornerRadius": 8,
+                "padding": {
+                  "vertical": 6
+                },
+                "background": "${state.columns == 3 ? '@color/brand' : '@color/surfaceVariant'}",
+                "color": "${state.columns == 3 ? '@color/onBrand' : '@color/text'}"
+              },
+              "onTap": {
+                "type": "setState",
+                "path": "columns",
+                "value": 3
+              }
+            },
+            {
+              "type": "button",
+              "props": {
+                "title": "4",
+                "width": 44,
+                "cornerRadius": 8,
+                "padding": {
+                  "vertical": 6
+                },
+                "background": "${state.columns == 4 ? '@color/brand' : '@color/surfaceVariant'}",
+                "color": "${state.columns == 4 ? '@color/onBrand' : '@color/text'}"
+              },
+              "onTap": {
+                "type": "setState",
+                "path": "columns",
+                "value": 4
+              }
+            }
+          ]
+        },
+        "footer": {
+          "type": "text",
+          "props": {
+            "text": "${length(state.tiles)} 個の升（頭と末尾は全部の列にまたがる）",
+            "fontSize": 13,
+            "color": "@color/textSecondary",
+            "width": "fill",
+            "textAlign": "center"
+          }
+        }
+      }
+    ]
+  }
+}

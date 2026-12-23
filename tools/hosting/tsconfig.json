@@ -1,0 +1,20 @@
+{
+  // Worker のコードは標準の Web API（Request・Response・crypto.subtle）だけを使い、
+  // D1 などの Cloudflare の型は src/sql.ts の小さなインタフェースで受ける（Node のテストでも同じコードが動く）。
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["es2022", "dom"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts"]
+}

@@ -1,0 +1,176 @@
+{
+ "tag": "body",
+ "name": "body",
+ "kind": "element",
+ "x": 0,
+ "y": 0,
+ "width": 390,
+ "height": 536,
+ "style": {
+  "display": "block",
+  "border-top-color": "rgb(0, 0, 0)",
+  "border-right-color": "rgb(0, 0, 0)",
+  "border-bottom-color": "rgb(0, 0, 0)",
+  "border-left-color": "rgb(0, 0, 0)",
+  "color": "rgb(0, 0, 0)",
+  "font-family": "sans-serif",
+  "font-size": "16px",
+  "font-weight": "400",
+  "line-height": "24px",
+  "list-style-type": "disc"
+ },
+ "children": [
+  {
+   "tag": "section",
+   "name": "section.hero",
+   "kind": "element",
+   "x": 0,
+   "y": 0,
+   "width": 390,
+   "height": 320,
+   "style": {
+    "display": "block",
+    "position": "relative",
+    "border-top-color": "rgb(255, 255, 255)",
+    "border-right-color": "rgb(255, 255, 255)",
+    "border-bottom-color": "rgb(255, 255, 255)",
+    "border-left-color": "rgb(255, 255, 255)",
+    "color": "rgb(255, 255, 255)",
+    "font-family": "sans-serif",
+    "font-size": "16px",
+    "font-weight": "400",
+    "line-height": "24px",
+    "list-style-type": "disc"
+   },
+   "children": [
+    {
+     "tag": "video",
+     "name": "video",
+     "kind": "element",
+     "x": 0,
+     "y": 0,
+     "width": 390,
+     "height": 320,
+     "style": {
+      "display": "block",
+      "position": "absolute",
+      "border-top-color": "rgb(255, 255, 255)",
+      "border-right-color": "rgb(255, 255, 255)",
+      "border-bottom-color": "rgb(255, 255, 255)",
+      "border-left-color": "rgb(255, 255, 255)",
+      "color": "rgb(255, 255, 255)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400",
+      "line-height": "24px",
+      "list-style-type": "disc",
+      "overflow-x": "clip",
+      "overflow-y": "clip",
+      "object-fit": "cover"
+     },
+     "children": [],
+     "src": "hero.mp4",
+     "media": {
+      "poster": "hero.jpg",
+      "autoplay": "true",
+      "loop": "true",
+      "muted": "true",
+      "playsinline": "true"
+     }
+    },
+    {
+     "tag": "div",
+     "name": "div.copy",
+     "kind": "element",
+     "x": 0,
+     "y": 0,
+     "width": 390,
+     "height": 216,
+     "style": {
+      "display": "block",
+      "position": "relative",
+      "padding-top": "120px",
+      "padding-right": "24px",
+      "padding-left": "24px",
+      "border-top-color": "rgb(255, 255, 255)",
+      "border-right-color": "rgb(255, 255, 255)",
+      "border-bottom-color": "rgb(255, 255, 255)",
+      "border-left-color": "rgb(255, 255, 255)",
+      "color": "rgb(255, 255, 255)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400",
+      "text-align": "center",
+      "line-height": "24px",
+      "list-style-type": "disc"
+     },
+     "children": [
+      {
+       "tag": "h1",
+       "name": "h1",
+       "kind": "text",
+       "x": 24,
+       "y": 120,
+       "width": 342,
+       "height": 96,
+       "style": {
+        "display": "block",
+        "border-top-color": "rgb(255, 255, 255)",
+        "border-right-color": "rgb(255, 255, 255)",
+        "border-bottom-color": "rgb(255, 255, 255)",
+        "border-left-color": "rgb(255, 255, 255)",
+        "color": "rgb(255, 255, 255)",
+        "font-family": "sans-serif",
+        "font-size": "32px",
+        "font-weight": "700",
+        "text-align": "center",
+        "line-height": "48px",
+        "list-style-type": "disc"
+       },
+       "children": [],
+       "text": "最後の週、最大 40% 引き",
+       "textWidth": 338.58
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "video",
+   "name": "video.clip",
+   "kind": "element",
+   "x": 24,
+   "y": 344,
+   "width": 342,
+   "height": 192,
+   "style": {
+    "display": "block",
+    "margin-top": "24px",
+    "margin-right": "24px",
+    "margin-bottom": "24px",
+    "margin-left": "24px",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "sans-serif",
+    "font-size": "16px",
+    "font-weight": "400",
+    "line-height": "24px",
+    "list-style-type": "disc",
+    "overflow-x": "clip",
+    "overflow-y": "clip",
+    "object-fit": "contain"
+   },
+   "children": [],
+   "src": "https://example.com/how-to.mp4",
+   "media": {
+    "controls": "true"
+   }
+  }
+ ],
+ "viewportWidth": 390,
+ "viewportHeight": 800,
+ "baseUrl": "https://example.com/lp/"
+}

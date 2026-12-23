@@ -1,0 +1,1009 @@
+{
+  "description": "画面ドキュメントのパース。outline は JsonUIDocument.outline() の行、issues は code@location の集合（順序は問わない）。error はパースそのものが失敗するときの種類",
+  "cases": [
+    {
+      "name": "ノード単体（旧形式）は body として読む",
+      "input": { "type": "column", "children": [ { "type": "text", "props": { "text": "Hello" } } ] },
+      "expect": {
+        "outline": ["version 1", "state {}", "body column", "body.children.0 text"],
+        "issues": []
+      }
+    },
+    {
+      "name": "body だけの最小形",
+      "input": { "version": 1, "body": { "type": "text" } },
+      "expect": { "outline": ["version 1", "state {}", "body text"], "issues": [] }
+    },
+    {
+      "name": "state・data・actions・イベント・スロットを持つ画面",
+      "input": {
+        "version": 1,
+        "state": { "quantity": 1, "form": { "email": "" } },
+        "data": {
+          "product": { "request": { "endpoint": "product", "params": { "id": "${env.route.productId}" } } },
+          "reviews": { "request": { "endpoint": "reviews" }, "load": "manual", "reloadOn": ["state.sort", "env.locale"] }
+        },
+        "actions": {
+          "addToCart": {
+            "type": "request",
+            "request": { "endpoint": "cart.add" },
+            "onSuccess": [ { "type": "reload", "source": "cart" } ]
+          },
+          "submit": {
+            "do": [ { "type": "setState", "path": "submitting", "value": true }, { "type": "call", "name": "addToCart" } ],
+            "finally": { "type": "setState", "path": "submitting", "value": false }
+          }
+        },
+        "body": {
+          "type": "column",
+          "id": "root",
+          "children": [
+            { "type": "text", "props": { "text": "${data.product.value.name}" }, "visible": "${data.product.status == 'success'}" },
+            {
+              "type": "button",
+              "props": { "title": "カートに追加" },
+              "onTap": "never mind",
+              "onAppear": [ { "type": "track", "name": "impression" } ]
+            },
+            {
+              "type": "async",
+              "source": "product",
+              "loading": { "type": "skeleton", "props": { "lines": 3 } },
+              "content": { "type": "text", "props": { "text": "ok" } },
+              "data": { "local": { "request": { "endpoint": "block" } } }
+            },
+            {
+              "type": "textField",
+              "props": { "bind": "form.email" },
+              "onChange": { "do": [ { "type": "setState", "path": "emailError", "value": null } ], "debounceMs": 300, "concurrency": "replace" }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {\"form\":{\"email\":\"\"},\"quantity\":1}",
+          "data.product onAppear reloadOn=",
+          "data.reviews manual reloadOn=state.sort,env.locale",
+          "actions.addToCart request",
+          "actions.submit setState,call | finally setState",
+          "body column #root",
+          "body.children.0 text visible",
+          "body.children.1 button",
+          "body.children.1.onAppear track",
+          "body.children.1.onTap ",
+          "body.children.2 async",
+          "body.children.2.data.local onAppear reloadOn=",
+          "body.children.2.content text",
+          "body.children.2.loading skeleton",
+          "body.children.3 textField",
+          "body.children.3.onChange setState"
+        ],
+        "issues": ["invalidAction@body.children.1.onTap"]
+      }
+    },
+    {
+      "name": "すべての組み込みアクションと未知のアクション",
+      "input": {
+        "body": {
+          "type": "button",
+          "onTap": [
+            { "type": "setState", "path": "items.0.done", "value": "${!item.done}" },
+            { "type": "reload", "source": "list" },
+            { "type": "request", "request": { "endpoint": "x" }, "onFailure": { "type": "back" } },
+            { "type": "navigate", "route": "detail", "params": { "id": 1 }, "presentation": "modal" },
+            { "type": "openURL", "url": "https://example.com" },
+            { "type": "back" },
+            { "type": "track", "name": "tap" },
+            { "type": "call", "name": "shared", "args": { "a": 1 } },
+            { "type": "if", "condition": "${state.ok}", "then": { "type": "back" } },
+            { "type": "custom", "name": "showToast", "params": { "message": "保存しました" } },
+            { "type": "shareSheet", "text": "hello" }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body button",
+          "body.onTap setState,reload,request,navigate,openURL,back,track,call,if,custom,shareSheet"
+        ],
+        "issues": []
+      }
+    },
+    {
+      "name": "不正なアクションは読み飛ばして報告する",
+      "input": {
+        "body": {
+          "type": "button",
+          "onTap": [
+            { "type": "setState", "value": 1 },
+            { "type": "setState", "path": "a..b", "value": 1 },
+            { "type": "setState", "path": "", "value": 1 },
+            { "type": "reload" },
+            { "type": "request" },
+            { "type": "navigate", "route": "x", "presentation": "drawer" },
+            { "type": "navigate" },
+            { "type": "openURL" },
+            { "type": "track" },
+            { "type": "call" },
+            { "type": "if" },
+            { "type": "custom" },
+            { "value": 1 },
+            { "type": 3 },
+            "back",
+            { "type": "back" }
+          ],
+          "onAppear": { "do": [], "concurrency": "queue", "debounceMs": -1 },
+          "onChange": { "do": { "type": "back" }, "debounceMs": 600001 },
+          "onSubmit": { "do": { "type": "back" }, "debounceMs": 600000, "concurrency": "drop" }
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body button",
+          "body.onAppear ",
+          "body.onChange back",
+          "body.onSubmit back",
+          "body.onTap back"
+        ],
+        "issues": [
+          "invalidAction@body.onTap.0",
+          "invalidAction@body.onTap.1",
+          "invalidAction@body.onTap.2",
+          "invalidAction@body.onTap.3",
+          "invalidAction@body.onTap.4",
+          "invalidAction@body.onTap.5",
+          "invalidAction@body.onTap.6",
+          "invalidAction@body.onTap.7",
+          "invalidAction@body.onTap.8",
+          "invalidAction@body.onTap.9",
+          "invalidAction@body.onTap.10",
+          "invalidAction@body.onTap.11",
+          "invalidAction@body.onTap.12",
+          "invalidAction@body.onTap.13",
+          "invalidAction@body.onTap.14",
+          "invalidAction@body.onAppear.concurrency",
+          "invalidAction@body.onAppear.debounceMs",
+          "invalidAction@body.onChange.debounceMs"
+        ]
+      }
+    },
+    {
+      "name": "scrollTo。target は空でない文字列、行き先は to（top・bottom）か key のどちらか 1 つ、animated は bool（null は既定の true）",
+      "input": {
+        "body": {
+          "type": "button",
+          "onTap": [
+            { "type": "scrollTo", "target": "feed", "to": "top" },
+            { "type": "scrollTo", "target": "chat", "to": "bottom", "animated": false },
+            { "type": "scrollTo", "target": "form", "key": "${state.errorField}", "animated": null },
+            { "type": "scrollTo", "target": "list", "key": 0, "to": null },
+            { "type": "scrollTo", "to": "top" },
+            { "type": "scrollTo", "target": "", "to": "top" },
+            { "type": "scrollTo", "target": 1, "to": "top" },
+            { "type": "scrollTo", "target": "feed" },
+            { "type": "scrollTo", "target": "feed", "to": "middle" },
+            { "type": "scrollTo", "target": "feed", "to": "Top" },
+            { "type": "scrollTo", "target": "feed", "to": "top", "key": "a" },
+            { "type": "scrollTo", "target": "feed", "to": "top", "animated": "yes" },
+            { "type": "scrollTo", "target": "feed", "key": null, "to": null }
+          ]
+        }
+      },
+      "expect": {
+        "outline": ["version 1", "state {}", "body button", "body.onTap scrollTo,scrollTo,scrollTo,scrollTo"],
+        "issues": [
+          "invalidAction@body.onTap.4",
+          "invalidAction@body.onTap.5",
+          "invalidAction@body.onTap.6",
+          "invalidAction@body.onTap.7",
+          "invalidAction@body.onTap.8",
+          "invalidAction@body.onTap.9",
+          "invalidAction@body.onTap.10",
+          "invalidAction@body.onTap.11",
+          "invalidAction@body.onTap.12"
+        ]
+      }
+    },
+    {
+      "name": "alert と toast。形の誤りは alert ごと読み飛ばし、onTap の中の誤りはその場所で報告する",
+      "input": {
+        "body": {
+          "type": "button",
+          "onTap": [
+            { "type": "alert", "title": "削除しますか？", "message": "元に戻せません", "buttons": [
+              { "label": "キャンセル", "role": "cancel" },
+              { "label": "削除", "role": "destructive", "onTap": [{ "type": "setState", "path": "deleted", "value": true }, { "type": "reload" }] },
+              { "label": "${state.other}", "role": "default" }
+            ] },
+            { "type": "alert", "title": "${state.title}" },
+            { "type": "toast", "message": "保存しました" },
+            { "type": "alert" },
+            { "type": "alert", "title": null },
+            { "type": "alert", "title": "x", "buttons": { "label": "OK" } },
+            { "type": "alert", "title": "x", "buttons": ["OK"] },
+            { "type": "alert", "title": "x", "buttons": [{ "role": "cancel" }] },
+            { "type": "alert", "title": "x", "buttons": [{ "label": null }] },
+            { "type": "alert", "title": "x", "buttons": [{ "label": "OK", "role": "primary" }] },
+            { "type": "alert", "title": "x", "buttons": [{ "label": "OK", "role": 1 }] },
+            { "type": "alert", "title": "x", "buttons": [{ "label": "A", "role": "cancel" }, { "label": "B", "role": "cancel" }] },
+            { "type": "alert", "title": "x", "style": "actionSheet" },
+            { "type": "alert", "title": "x", "style": null },
+            { "type": "alert", "title": "x", "style": "シート" },
+            { "type": "alert", "title": "x", "style": 1 },
+            { "type": "toast" },
+            { "type": "toast", "message": null }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body button",
+          "body.onTap alert,alert,toast,alert,alert,alert,alert"
+        ],
+        "issues": [
+          "invalidAction@body.onTap.0.buttons.1.onTap.1",
+          "invalidAction@body.onTap.3",
+          "invalidAction@body.onTap.4",
+          "invalidAction@body.onTap.5",
+          "invalidAction@body.onTap.6",
+          "invalidAction@body.onTap.7",
+          "invalidAction@body.onTap.8",
+          "invalidAction@body.onTap.9",
+          "invalidAction@body.onTap.10",
+          "invalidAction@body.onTap.11",
+          "invalidAction@body.onTap.14.style",
+          "invalidAction@body.onTap.15.style",
+          "invalidAction@body.onTap.16",
+          "invalidAction@body.onTap.17"
+        ]
+      }
+    },
+    {
+      "name": "share・copy・haptic。share は text か url のどちらかが要る。haptic の知らない style は報告して読む",
+      "input": {
+        "body": {
+          "type": "button",
+          "onTap": [
+            { "type": "share", "text": "招待コード ${state.code} 🎁", "url": "https://example.com/i" },
+            { "type": "share", "url": "${state.url}" },
+            { "type": "share", "text": "か\u3099" },
+            { "type": "share" },
+            { "type": "share", "text": null, "url": null },
+            { "type": "copy", "text": "東京都 1-2 ❤️" },
+            { "type": "copy", "text": "" },
+            { "type": "copy" },
+            { "type": "copy", "text": null },
+            { "type": "haptic", "style": "success" },
+            { "type": "haptic" },
+            { "type": "haptic", "style": "ぶるぶる" },
+            { "type": "haptic", "style": 1 }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body button",
+          "body.onTap share,share,share,copy,copy,haptic,haptic,haptic,haptic"
+        ],
+        "issues": [
+          "invalidAction@body.onTap.3",
+          "invalidAction@body.onTap.4",
+          "invalidAction@body.onTap.7",
+          "invalidAction@body.onTap.8",
+          "invalidAction@body.onTap.11.style",
+          "invalidAction@body.onTap.12.style"
+        ]
+      }
+    },
+    {
+      "name": "openSettings・requestReview。キーは要らず、ほかのキーは読み飛ばす（大文字小文字の違いは actions/run.json の行で確かめる）",
+      "input": {
+        "body": {
+          "type": "button",
+          "onTap": [
+            { "type": "openSettings" },
+            { "type": "requestReview", "note": "購入のあと🎉" },
+            { "type": "OpenSettings" }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body button",
+          "body.onTap openSettings,requestReview,OpenSettings"
+        ],
+        "issues": []
+      }
+    },
+    {
+      "name": "custom の onSuccess・onFailure。アクション列として読み、形の誤りはその場所で報告する（custom 自体は読む）。null は指定なし",
+      "input": {
+        "body": {
+          "type": "button",
+          "onTap": [
+            {
+              "type": "custom",
+              "name": "pickAddress",
+              "onSuccess": "x",
+              "onFailure": [{ "type": "setState", "path": "error", "value": "${result.error.message}" }]
+            },
+            {
+              "type": "custom",
+              "name": "pick",
+              "onSuccess": [{ "type": "setState", "value": 1 }, { "type": "toast", "message": "が❤️" }],
+              "onFailure": null
+            },
+            { "type": "custom", "name": "pay", "onSuccess": null, "onFailure": { "do": [{ "type": "setState", "path": "", "value": 1 }] } }
+          ]
+        }
+      },
+      "expect": {
+        "outline": ["version 1", "state {}", "body button", "body.onTap custom,custom,custom"],
+        "issues": [
+          "invalidAction@body.onTap.0.onSuccess",
+          "invalidAction@body.onTap.1.onSuccess.0",
+          "invalidAction@body.onTap.2.onFailure.do.0"
+        ]
+      }
+    },
+    {
+      "name": "alert の null は指定なし。label は文字列でなくてもよい。読み飛ばす alert の onTap の誤りは報告しない",
+      "input": {
+        "body": {
+          "type": "button",
+          "onTap": [
+            { "type": "alert", "title": "x", "buttons": null },
+            { "type": "alert", "title": "x", "buttons": [] },
+            { "type": "alert", "title": "x", "message": null, "buttons": [
+              { "label": "取り消し", "role": "cancel", "onTap": null },
+              { "label": 1, "role": null },
+              { "label": { "a": "b" } },
+              { "label": "取り消し", "role": "destructive" }
+            ] },
+            { "type": "alert", "title": "x", "buttons": [
+              { "label": "A", "onTap": [{ "type": "reload" }] },
+              { "label": "B", "role": "primary" }
+            ] }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body button",
+          "body.onTap alert,alert,alert"
+        ],
+        "issues": ["invalidAction@body.onTap.3"]
+      }
+    },
+    {
+      "name": "alert の buttons の null は、ボタンなしと同じ（報告せず、スキーマも通す。仕様 1.3）",
+      "input": { "body": { "type": "button", "onTap": [{ "type": "alert", "title": "x", "buttons": null }] } },
+      "expect": { "outline": ["version 1", "state {}", "body button", "body.onTap alert"], "issues": [] }
+    },
+    {
+      "name": "不正なノード・子・プロパティ・式",
+      "input": {
+        "version": 1,
+        "body": {
+          "type": "column",
+          "id": 5,
+          "props": "bad",
+          "children": [
+            { "props": {} },
+            "text",
+            { "type": "" },
+            { "type": "text", "props": { "text": "${1 +}", "items": ["ok", "${'unterminated}"] }, "visible": "${a b}" },
+            { "type": "row", "children": { "type": "text" } }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 text visible",
+          "body.children.1 row"
+        ],
+        "issues": [
+          "invalidNode@body.id",
+          "invalidNode@body.props",
+          "invalidNode@body.children.0",
+          "invalidNode@body.children.1",
+          "invalidNode@body.children.2",
+          "expressionSyntax@body.children.3.props.text",
+          "expressionSyntax@body.children.3.props.items.1",
+          "expressionSyntax@body.children.3.visible",
+          "invalidNode@body.children.4.children"
+        ]
+      }
+    },
+    {
+      "name": "version・state・data・actions の形の誤り",
+      "input": {
+        "version": "1",
+        "state": [1],
+        "data": { "a": { "load": "onAppear" }, "b": 3, "c": { "request": {}, "load": "eager", "reloadOn": ["state.x", "", 1] }, "d": { "request": {}, "reloadOn": "state.x" } },
+        "actions": [],
+        "body": { "type": "text" }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "data.c onAppear reloadOn=state.x",
+          "data.d onAppear reloadOn=",
+          "body text"
+        ],
+        "issues": [
+          "invalidVersion@version",
+          "invalidState@state",
+          "invalidDataSource@data.a",
+          "invalidDataSource@data.b",
+          "invalidDataSource@data.c.load",
+          "invalidDataSource@data.c.reloadOn.1",
+          "invalidDataSource@data.c.reloadOn.2",
+          "invalidDataSource@data.d.reloadOn",
+          "invalidAction@actions"
+        ]
+      }
+    },
+    {
+      "name": "データソースの paging と loadMore アクション",
+      "input": {
+        "data": {
+          "a": { "request": {}, "paging": { "items": "edges", "cursor": "pageInfo.endCursor", "hasMore": "pageInfo.hasNextPage" } },
+          "b": { "request": {}, "paging": { "items": "" } },
+          "c": { "request": {}, "paging": { "items": "a..b", "cursor": "", "hasMore": 1, "extra": true } },
+          "d": { "request": {}, "paging": "edges" },
+          "e": { "request": {}, "paging": {} },
+          "f": { "request": {}, "paging": null },
+          "g": { "request": {}, "paging": { "items": "結果.一覧", "cursor": null } },
+          "h": { "request": {}, "paging": { "items": "messages", "cursor": "before", "direction": "prepend" } },
+          "i": { "request": {}, "paging": { "items": "messages", "direction": "上へ⬆️" } },
+          "j": { "request": {}, "paging": { "items": "messages", "direction": null } },
+          "k": { "request": {}, "paging": { "items": "messages", "direction": 1 } },
+          "l": { "request": {}, "paging": { "items": "messages", "direction": true } },
+          "m": { "request": {}, "paging": { "items": "messages", "direction": ["prepend"] } },
+          "n": { "request": {}, "paging": { "items": "messages", "direction": { "value": "prepend" } } },
+          "o": { "request": {}, "paging": { "items": "messages", "direction": "Prepend" } },
+          "p": { "request": {}, "paging": { "items": "messages", "direction": "append" } },
+          "q": { "request": {}, "paging": { "direction": "下" } }
+        },
+        "actions": {
+          "more": { "type": "loadMore", "source": "a" },
+          "bad": { "type": "loadMore" }
+        },
+        "body": { "type": "list", "onEndReached": { "type": "loadMore", "source": "a" }, "template": { "type": "text" } }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "data.a onAppear reloadOn= paging=edges,pageInfo.endCursor,pageInfo.hasNextPage",
+          "data.b onAppear reloadOn= paging=.,,",
+          "data.c onAppear reloadOn=",
+          "data.d onAppear reloadOn=",
+          "data.e onAppear reloadOn=",
+          "data.f onAppear reloadOn=",
+          "data.g onAppear reloadOn= paging=結果.一覧,,",
+          "data.h onAppear reloadOn= paging=messages,before,,prepend",
+          "data.i onAppear reloadOn= paging=messages,,",
+          "data.j onAppear reloadOn= paging=messages,,",
+          "data.k onAppear reloadOn= paging=messages,,",
+          "data.l onAppear reloadOn= paging=messages,,",
+          "data.m onAppear reloadOn= paging=messages,,",
+          "data.n onAppear reloadOn= paging=messages,,",
+          "data.o onAppear reloadOn= paging=messages,,",
+          "data.p onAppear reloadOn= paging=messages,,",
+          "data.q onAppear reloadOn=",
+          "actions.bad ",
+          "actions.more loadMore",
+          "body list",
+          "body.onEndReached loadMore",
+          "body.template text"
+        ],
+        "issues": [
+          "invalidDataSource@data.c.paging.extra",
+          "invalidDataSource@data.c.paging.items",
+          "invalidDataSource@data.c.paging.cursor",
+          "invalidDataSource@data.c.paging.hasMore",
+          "invalidDataSource@data.d.paging",
+          "invalidDataSource@data.e.paging.items",
+          "invalidDataSource@data.i.paging.direction",
+          "invalidDataSource@data.k.paging.direction",
+          "invalidDataSource@data.l.paging.direction",
+          "invalidDataSource@data.m.paging.direction",
+          "invalidDataSource@data.n.paging.direction",
+          "invalidDataSource@data.o.paging.direction",
+          "invalidDataSource@data.q.paging.direction",
+          "invalidDataSource@data.q.paging.items",
+          "invalidAction@actions.bad"
+        ]
+      }
+    },
+    {
+      "name": "データソースの refreshInterval: 5〜86400 秒に収めて報告する。数でなければ報告して無いものとする。null は書かないのと同じ。${式} は読むときには評価しない（取得が終わるたびに評価する）",
+      "input": {
+        "data": {
+          "a": { "request": {}, "refreshInterval": 30 },
+          "b": { "request": {}, "refreshInterval": 4.9 },
+          "c": { "request": {}, "refreshInterval": 5 },
+          "d": { "request": {}, "refreshInterval": 86400 },
+          "e": { "request": {}, "refreshInterval": 86401 },
+          "f": { "request": {}, "refreshInterval": "30" },
+          "g": { "request": {}, "refreshInterval": null },
+          "h": { "request": {}, "refreshInterval": 12.5, "load": "manual", "paging": { "items": "" } },
+          "i": { "request": {}, "refreshInterval": 0 },
+          "j": { "request": {}, "refreshInterval": -1 },
+          "k": { "request": {}, "refreshInterval": true },
+          "l": { "request": {}, "refreshInterval": [] },
+          "m": { "request": {}, "refreshInterval": {} },
+          "n": { "request": {}, "refreshInterval": "${state.done ? null : 60}" }
+        },
+        "body": { "type": "text" }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "data.a onAppear reloadOn= refresh=30",
+          "data.b onAppear reloadOn= refresh=5",
+          "data.c onAppear reloadOn= refresh=5",
+          "data.d onAppear reloadOn= refresh=86400",
+          "data.e onAppear reloadOn= refresh=86400",
+          "data.f onAppear reloadOn=",
+          "data.g onAppear reloadOn=",
+          "data.h manual reloadOn= paging=.,, refresh=12.5",
+          "data.i onAppear reloadOn= refresh=5",
+          "data.j onAppear reloadOn= refresh=5",
+          "data.k onAppear reloadOn=",
+          "data.l onAppear reloadOn=",
+          "data.m onAppear reloadOn=",
+          "data.n onAppear reloadOn= refresh=expr",
+          "body text"
+        ],
+        "issues": [
+          "invalidDataSource@data.b.refreshInterval",
+          "invalidDataSource@data.e.refreshInterval",
+          "invalidDataSource@data.f.refreshInterval",
+          "invalidDataSource@data.i.refreshInterval",
+          "invalidDataSource@data.j.refreshInterval",
+          "invalidDataSource@data.k.refreshInterval",
+          "invalidDataSource@data.l.refreshInterval",
+          "invalidDataSource@data.m.refreshInterval"
+        ]
+      }
+    },
+    {
+      "name": "新しい version は報告して読める範囲で読む",
+      "input": { "version": 2, "body": { "type": "text" } },
+      "expect": { "outline": ["version 2", "state {}", "body text"], "issues": ["unsupportedVersion@version"] }
+    },
+    {
+      "name": "前方互換: 新しい版で足されたキー・type は、報告せずに読む（仕様 17 節）",
+      "input": {
+        "version": 1,
+        "meta": { "screen": "home", "experiment": "b" },
+        "experiment": { "bucket": "b" },
+        "state": { "tab": "おすすめ" },
+        "data": { "feed": { "request": { "endpoint": "feed" }, "load": "onAppear", "cachePolicy": "staleWhileRevalidate", "reloadOn": ["state.tab"] } },
+        "actions": {
+          "share": { "do": { "type": "shareSheet", "text": "${state.tab}" }, "retry": 3 }
+        },
+        "body": {
+          "type": "column",
+          "accessibility": { "label": "ホーム" },
+          "props": { "glow": { "radius": 4 }, "padding": 16 },
+          "children": [
+            { "type": "carousel", "props": { "items": [1, 2], "autoplay": true }, "page": { "type": "text", "props": { "text": "${item}" } } },
+            { "type": "button", "props": { "title": "共有❤️", "haptics": "light" }, "onLongPress": { "type": "call", "name": "share" } },
+            { "type": "button", "onTap": [
+              { "type": "navigate", "route": "detail", "animated": false },
+              { "type": "toast", "message": "保存しました", "duration": 3 },
+              { "type": "alert", "title": "削除しますか？", "buttons": [{ "label": "削除", "role": "destructive", "icon": "trash" }] }
+            ] }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {\"tab\":\"おすすめ\"}",
+          "data.feed onAppear reloadOn=state.tab",
+          "actions.share shareSheet",
+          "body column",
+          "body.children.0 carousel",
+          "body.children.0.page text",
+          "body.children.1 button",
+          "body.children.1.onLongPress call",
+          "body.children.2 button",
+          "body.children.2.onTap navigate,toast,alert"
+        ],
+        "issues": []
+      }
+    },
+    {
+      "name": "前方互換: 列挙に足された値は、古いアプリでは不正になる（load は報告して onAppear として読む）",
+      "input": { "data": { "feed": { "request": "r", "load": "onVisible" } }, "body": { "type": "text" } },
+      "expect": {
+        "outline": ["version 1", "state {}", "data.feed onAppear reloadOn=", "body text"],
+        "issues": ["invalidDataSource@data.feed.load"]
+      }
+    },
+    {
+      "name": "version の境界",
+      "input": { "version": 0, "body": { "type": "text" } },
+      "expect": { "outline": ["version 1", "state {}", "body text"], "issues": ["invalidVersion@version"] }
+    },
+    {
+      "name": "version が小数",
+      "input": { "version": 1.5, "body": { "type": "text" } },
+      "expect": { "outline": ["version 1", "state {}", "body text"], "issues": ["invalidVersion@version"] }
+    },
+    {
+      "name": "日本語のキー・ID",
+      "input": { "state": { "名前": "りんご" }, "body": { "type": "text", "id": "見出し🍎", "onTap": { "type": "setState", "path": "名前", "value": "みかん" } } },
+      "expect": { "outline": ["version 1", "state {\"名前\":\"りんご\"}", "body text #見出し🍎", "body.onTap setState"], "issues": [] }
+    },
+    { "name": "ルートが配列", "input": [ { "type": "text" } ], "error": "rootIsNotAnObject" },
+    { "name": "ルートが文字列", "input": "text", "error": "rootIsNotAnObject" },
+    { "name": "body も type も無い", "input": { "version": 1 }, "error": "invalidBody" },
+    { "name": "body が不正", "input": { "version": 1, "body": { "children": [] } }, "error": "invalidBody" },
+    { "name": "旧形式で type が文字列でない", "input": { "type": 1 }, "error": "invalidBody" },
+    {
+      "name": "reloadOn は state と env のパスだけ（data は取得が止まらなくなるので不可）。重複は 1 つにまとめる",
+      "input": { "data": { "a": { "request": "r", "reloadOn": ["state.q", "env.locale", "data.a", "data.a.value", "state.q", "items", ""] } }, "body": { "type": "column" } },
+      "expect": {
+        "outline": ["version 1", "state {}", "data.a onAppear reloadOn=state.q,env.locale", "body column"],
+        "issues": ["invalidDataSource@data.a.reloadOn.2", "invalidDataSource@data.a.reloadOn.3", "invalidDataSource@data.a.reloadOn.5", "invalidDataSource@data.a.reloadOn.6"]
+      }
+    },
+    {
+      "name": "reloadOn の data の下のパスだけの誤り（state・env だけのパスは読める）",
+      "input": { "data": { "a": { "request": "r", "reloadOn": ["state", "env", "data", "data.b", "状態.q"] } }, "body": { "type": "column" } },
+      "expect": {
+        "outline": ["version 1", "state {}", "data.a onAppear reloadOn=state,env", "body column"],
+        "issues": ["invalidDataSource@data.a.reloadOn.2", "invalidDataSource@data.a.reloadOn.3", "invalidDataSource@data.a.reloadOn.4"]
+      }
+    },
+    {
+      "name": "list・grid・pager・swipeCards に template が無ければ報告する（ノードは読む）。型名は正規化しない（List・Pager・SwipeCards は対象外）",
+      "input": { "body": { "type": "column", "children": [{ "type": "list", "props": { "items": [] } }, { "type": "grid", "template": { "type": "text" } }, { "type": "List" }, { "type": "pager" }, { "type": "Pager" }, { "type": "swipeCards" }, { "type": "SwipeCards" }] } },
+      "expect": {
+        "outline": ["version 1", "state {}", "body column", "body.children.0 list", "body.children.1 grid", "body.children.1.template text", "body.children.2 List", "body.children.3 pager", "body.children.4 Pager", "body.children.5 swipeCards", "body.children.6 SwipeCards"],
+        "issues": ["invalidNode@body.children.0.template", "invalidNode@body.children.3.template", "invalidNode@body.children.5.template"]
+      }
+    },
+    {
+      "name": "async には空でない source と content が要る",
+      "input": { "body": { "type": "async", "source": "", "loading": { "type": "text", "props": { "text": "読み込み中…" } } } },
+      "expect": {
+        "outline": ["version 1", "state {}", "body async", "body.loading text"],
+        "issues": ["invalidNode@body.source", "invalidNode@body.content"]
+      }
+    },
+    {
+      "name": "async の source が文字列でない",
+      "input": { "body": { "type": "async", "source": ["商品"], "content": { "type": "text" } } },
+      "expect": {
+        "outline": ["version 1", "state {}", "body async", "body.content text"],
+        "issues": ["invalidNode@body.source"]
+      }
+    },
+    {
+      "name": "reloadOn の重複は正規化せずに比べる（NFC と NFD は別のパス）",
+      "input": { "data": { "a": { "request": "r", "reloadOn": ["state.\u304c", "state.\u304b\u3099", "state.\u304c"] } }, "body": { "type": "column" } },
+      "expect": {
+        "outline": ["version 1", "state {}", "data.a onAppear reloadOn=state.\u304c,state.\u304b\u3099", "body column"],
+        "issues": []
+      }
+    },
+    {"name": "null は指定なし: ドキュメントの state・data、ノードの共通キー、アクション列・do・finally・onTap・presentation・role（仕様 1 節）", "input": {"state": null, "data": null, "actions": {"a": null, "b": {"do": null, "finally": {"type": "back"}}}, "body": {"type": "column", "id": null, "props": null, "children": null, "visible": null, "data": null, "onTap": null, "onAppear": [{"type": "request", "request": "r", "onSuccess": null, "onFailure": null}, {"type": "if", "condition": true, "then": null, "else": null}, {"type": "navigate", "route": "home", "presentation": null}, {"type": "alert", "title": "消しますか？", "buttons": [{"label": "OK", "role": null, "onTap": null}]}]}}, "expect": {"outline": ["version 1", "state {}", "actions.a ", "actions.b  | finally back", "body column", "body.onAppear request,if,navigate,alert", "body.onTap "], "issues": []}},
+    {"name": "null は指定なし: actions と、ノードでないスロットの値（list の empty、async の loading・error）", "input": {"actions": null, "data": {"feed": {"request": "r"}}, "body": {"type": "column", "children": [{"type": "list", "template": {"type": "text"}, "empty": null}, {"type": "async", "source": "feed", "content": {"type": "text"}, "loading": null, "error": null}]}}, "expect": {"outline": ["version 1", "state {}", "data.feed onAppear reloadOn=", "body column", "body.children.0 list", "body.children.0.template text", "body.children.1 async", "body.children.1.content text"], "issues": []}},
+    {"name": "navigate の presentation は push・modal・sheet・root・null だけ。文字列でない値も、知らない値と同じく読み飛ばす（仕様 1.3 節・17 節）", "input": {"body": {"type": "button", "onTap": [{"type": "navigate", "route": "x", "presentation": 1}, {"type": "navigate", "route": "x", "presentation": true}, {"type": "navigate", "route": "x", "presentation": false}, {"type": "navigate", "route": "x", "presentation": 0}, {"type": "navigate", "route": "x", "presentation": {"style": "modal"}}, {"type": "navigate", "route": "x", "presentation": ["modal"]}, {"type": "navigate", "route": "x", "presentation": []}, {"type": "navigate", "route": "x", "presentation": "Modal"}, {"type": "navigate", "route": "x", "presentation": "モーダル"}, {"type": "navigate", "route": "x", "presentation": ""}, {"type": "navigate", "route": "x", "presentation": "ｍｏｄａｌ"}, {"type": "navigate", "route": "x", "presentation": " modal"}, {"type": "navigate", "route": "x", "presentation": "modal "}, {"type": "navigate", "route": "x", "presentation": "Root"}, {"type": "navigate", "route": "x", "presentation": "root "}, {"type": "navigate", "route": "x", "presentation": "ｒｏｏｔ"}, {"type": "navigate", "route": "x", "presentation": "Sheet"}, {"type": "navigate", "route": "x", "presentation": "シート"}, {"type": "navigate", "route": "x", "presentation": "modal"}, {"type": "navigate", "route": "x", "presentation": "root"}, {"type": "navigate", "route": "x", "presentation": null}, {"type": "navigate", "route": "x", "presentation": "sheet"}]}}, "expect": {"outline": ["version 1", "state {}", "body button", "body.onTap navigate,navigate,navigate,navigate"], "issues": ["invalidAction@body.onTap.0", "invalidAction@body.onTap.1", "invalidAction@body.onTap.2", "invalidAction@body.onTap.3", "invalidAction@body.onTap.4", "invalidAction@body.onTap.5", "invalidAction@body.onTap.6", "invalidAction@body.onTap.7", "invalidAction@body.onTap.8", "invalidAction@body.onTap.9", "invalidAction@body.onTap.10", "invalidAction@body.onTap.11", "invalidAction@body.onTap.12", "invalidAction@body.onTap.13", "invalidAction@body.onTap.14", "invalidAction@body.onTap.15", "invalidAction@body.onTap.16", "invalidAction@body.onTap.17"]}},
+    {"name": "sticky: bool・式・null は指定なし（仕様 1.1 節）", "input": {"version": 1, "body": {"type": "scroll", "children": [{"type": "text", "sticky": true}, {"type": "text", "sticky": "${state.pin}"}, {"type": "text", "sticky": false}, {"type": "text", "sticky": null}]}}, "expect": {"outline": ["version 1", "state {}", "body scroll", "body.children.0 text sticky", "body.children.1 text sticky", "body.children.2 text sticky", "body.children.3 text"], "issues": []}},
+    {
+      "name": "transition: 名前だけ・オブジェクト・既定値（slide は下から、300 ms、easeInOut）・null は指定なし（仕様 1.1 節）",
+      "input": {
+        "version": 1,
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "text",
+              "visible": "${state.a}",
+              "transition": "fade"
+            },
+            {
+              "type": "text",
+              "transition": {
+                "type": "slide",
+                "edge": "end",
+                "duration": 250,
+                "curve": "spring"
+              }
+            },
+            {
+              "type": "text",
+              "transition": {
+                "type": "scale"
+              }
+            },
+            {
+              "type": "text",
+              "transition": {
+                "type": "slide",
+                "duration": 0,
+                "curve": "linear"
+              }
+            },
+            {
+              "type": "text",
+              "transition": {
+                "type": "fade",
+                "duration": 10000
+              }
+            },
+            {
+              "type": "text",
+              "transition": null
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 text visible transition=fade/bottom/300/easeInOut",
+          "body.children.1 text transition=slide/end/250/spring",
+          "body.children.2 text transition=scale/bottom/300/easeInOut",
+          "body.children.3 text transition=slide/bottom/0/linear",
+          "body.children.4 text transition=fade/bottom/10000/easeInOut",
+          "body.children.5 text"
+        ],
+        "issues": []
+      }
+    },
+    {"name": "appear: 書き方は transition と同じ（名前だけ・オブジェクト・既定値・null は指定なし）。どのノードにも書け、transition と並べて書ける（仕様 1.1 節「出現の動き」）", "input": {"version": 1, "body": {"type": "scroll", "appear": "fade", "children": [{"type": "text", "appear": {"type": "slide", "edge": "bottom", "duration": 600, "curve": "easeOut"}}, {"type": "image", "props": {"url": "https://example.com/a.png"}, "appear": {"type": "scale"}}, {"type": "column", "visible": "${state.a}", "transition": "fade", "appear": {"type": "slide", "edge": "start", "duration": 0, "curve": "spring"}}, {"type": "text", "appear": {"type": "fade", "duration": 10000}}, {"type": "text", "appear": null}]}}, "expect": {"outline": ["version 1", "state {}", "body scroll appear=fade/bottom/300/easeInOut", "body.children.0 text appear=slide/bottom/600/easeOut", "body.children.1 image appear=scale/bottom/300/easeInOut", "body.children.2 column visible transition=fade/bottom/300/easeInOut appear=slide/start/0/spring", "body.children.3 text appear=fade/bottom/10000/easeInOut", "body.children.4 text"], "issues": []}},
+    {"name": "appear: 読めない値は invalidNode で報告する（場所は <ノード>.appear）。種類が無い・読めないときは動かさない。長さ・速さ・辺だけが読めないときはそこを既定値にする", "input": {"version": 1, "body": {"type": "column", "children": [{"type": "text", "appear": "Fade"}, {"type": "text", "appear": "せり上がり"}, {"type": "text", "appear": "ｓｌｉｄｅ"}, {"type": "text", "appear": "fade❤️"}, {"type": "text", "appear": true}, {"type": "text", "appear": {}}, {"type": "text", "appear": {"type": "slide", "edge": "left", "duration": 10000.5, "curve": "bounce", "delay": 100}}, {"type": "text", "appear": {"type": "bounce"}}]}}, "expect": {"outline": ["version 1", "state {}", "body column", "body.children.0 text", "body.children.1 text", "body.children.2 text", "body.children.3 text", "body.children.4 text", "body.children.5 text", "body.children.6 text appear=slide/bottom/300/easeInOut", "body.children.7 text"], "issues": ["invalidNode@body.children.0.appear", "invalidNode@body.children.1.appear", "invalidNode@body.children.2.appear", "invalidNode@body.children.3.appear", "invalidNode@body.children.4.appear", "invalidNode@body.children.5.appear.type", "invalidNode@body.children.6.appear.delay", "invalidNode@body.children.6.appear.duration", "invalidNode@body.children.6.appear.curve", "invalidNode@body.children.6.appear.edge", "invalidNode@body.children.7.appear.type"]}},
+    {
+      "name": "transition: 読めない値は invalidNode で報告する。種類が無い・読めないときは動かさない。長さ・速さ・辺だけが読めないときはそこを既定値にする",
+      "input": {
+        "version": 1,
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "text",
+              "transition": "Fade"
+            },
+            {
+              "type": "text",
+              "transition": "フェード"
+            },
+            {
+              "type": "text",
+              "transition": "ｆａｄｅ"
+            },
+            {
+              "type": "text",
+              "transition": "fade❤️"
+            },
+            {
+              "type": "text",
+              "transition": 1
+            },
+            {
+              "type": "text",
+              "transition": [
+                "fade"
+              ]
+            },
+            {
+              "type": "text",
+              "transition": {}
+            },
+            {
+              "type": "text",
+              "transition": {
+                "type": null,
+                "edge": "left"
+              }
+            },
+            {
+              "type": "text",
+              "transition": {
+                "type": "spin"
+              }
+            },
+            {
+              "type": "text",
+              "transition": {
+                "type": "slide",
+                "edge": "Top",
+                "duration": 10000.5,
+                "curve": "bounce",
+                "delay": 1
+              }
+            },
+            {
+              "type": "text",
+              "transition": {
+                "type": "fade",
+                "duration": -1,
+                "edge": "start"
+              }
+            },
+            {
+              "type": "text",
+              "transition": {
+                "kind": "fade"
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 text",
+          "body.children.1 text",
+          "body.children.2 text",
+          "body.children.3 text",
+          "body.children.4 text",
+          "body.children.5 text",
+          "body.children.6 text",
+          "body.children.7 text",
+          "body.children.8 text",
+          "body.children.9 text transition=slide/bottom/300/easeInOut",
+          "body.children.10 text transition=fade/start/300/easeInOut",
+          "body.children.11 text"
+        ],
+        "issues": [
+          "invalidNode@body.children.0.transition",
+          "invalidNode@body.children.1.transition",
+          "invalidNode@body.children.2.transition",
+          "invalidNode@body.children.3.transition",
+          "invalidNode@body.children.4.transition",
+          "invalidNode@body.children.5.transition",
+          "invalidNode@body.children.6.transition.type",
+          "invalidNode@body.children.7.transition.edge",
+          "invalidNode@body.children.7.transition.type",
+          "invalidNode@body.children.8.transition.type",
+          "invalidNode@body.children.9.transition.delay",
+          "invalidNode@body.children.9.transition.duration",
+          "invalidNode@body.children.9.transition.curve",
+          "invalidNode@body.children.9.transition.edge",
+          "invalidNode@body.children.10.transition.duration",
+          "invalidNode@body.children.11.transition.kind",
+          "invalidNode@body.children.11.transition.type"
+        ]
+      }
+    },
+    {
+      "name": "transition: null の edge・duration・curve は既定値で報告しない。小数の長さはそのまま。transition は ${} を評価しない（仕様 1.1 節）",
+      "input": {
+        "version": 1,
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "text",
+              "transition": {
+                "type": "slide",
+                "edge": null,
+                "duration": null,
+                "curve": null
+              }
+            },
+            {
+              "type": "text",
+              "transition": {
+                "type": "scale",
+                "duration": 0.5
+              }
+            },
+            {
+              "type": "text",
+              "transition": "${state.t}"
+            },
+            {
+              "type": "text",
+              "transition": ""
+            },
+            {
+              "type": "text",
+              "transition": {
+                "type": 1
+              }
+            },
+            {
+              "type": "text",
+              "transition": {
+                "type": "fade "
+              }
+            },
+            {
+              "type": "text",
+              "transition": {
+                "type": "fade",
+                "が": 1,
+                "😀": 2
+              }
+            },
+            {
+              "type": "text",
+              "transition": {
+                "type": "が"
+              }
+            },
+            {
+              "type": "text",
+              "transition": {
+                "type": "fade",
+                "duration": false
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 text transition=slide/bottom/300/easeInOut",
+          "body.children.1 text transition=scale/bottom/0.5/easeInOut",
+          "body.children.2 text",
+          "body.children.3 text",
+          "body.children.4 text",
+          "body.children.5 text",
+          "body.children.6 text transition=fade/bottom/300/easeInOut",
+          "body.children.7 text",
+          "body.children.8 text transition=fade/bottom/300/easeInOut"
+        ],
+        "issues": [
+          "invalidNode@body.children.2.transition",
+          "invalidNode@body.children.3.transition",
+          "invalidNode@body.children.4.transition.type",
+          "invalidNode@body.children.5.transition.type",
+          "invalidNode@body.children.6.transition.が",
+          "invalidNode@body.children.6.transition.😀",
+          "invalidNode@body.children.7.transition.type",
+          "invalidNode@body.children.8.transition.duration"
+        ]
+      }
+    },
+    {"name": "menu: button と icon に書ける。項目は JSON の順で、role の既定は default、icon は名前のまま読む。label の ${} と日本語・絵文字・結合文字はそのまま（描くときに評価する。仕様 13 節）", "input": {"version": 1, "state": {"name": "こもれび"}, "body": {"type": "row", "children": [{"type": "button", "props": {"title": "…"}, "menu": [{"label": "編集", "icon": "edit", "onTap": {"type": "toast", "message": "編集"}}, {"label": "${state.name}を削除 🐈", "icon": "trash", "role": "destructive", "onTap": [{"type": "alert", "title": "削除しますか", "buttons": [{"label": "削除", "role": "destructive"}, {"label": "やめる", "role": "cancel"}]}, {"type": "toast", "message": "消した"}]}, {"label": 1, "role": null, "icon": null}, {"label": "が❤️", "role": "default", "onTap": {"do": [{"type": "toast", "message": "a"}], "finally": [{"type": "toast", "message": "b"}]}}]}, {"type": "icon", "props": {"name": "more"}, "menu": [{"label": "報告", "icon": "flag", "onTap": {"type": "toast", "message": "報告"}}]}, {"type": "button", "props": {"title": "空"}, "menu": [], "onTap": {"type": "toast", "message": "ふつうに押す"}}, {"type": "text", "menu": null}]}}, "expect": {"outline": ["version 1", "state {\"name\":\"こもれび\"}", "body row", "body.children.0 button", "body.children.0.menu.0 default icon=edit", "body.children.0.menu.0.onTap toast", "body.children.0.menu.1 destructive icon=trash", "body.children.0.menu.1.onTap alert,toast", "body.children.0.menu.2 default", "body.children.0.menu.3 default", "body.children.0.menu.3.onTap toast | finally toast", "body.children.1 icon", "body.children.1.menu.0 default icon=flag", "body.children.1.menu.0.onTap toast", "body.children.2 button", "body.children.2.onTap toast", "body.children.3 text"], "issues": []}},
+    {"name": "menu: 読めない項目は報告して読み飛ばし、残りを詰める。role・icon だけが読めないときは既定値（default・アイコン無し）で残す。button・icon 以外の menu は報告して読まない", "input": {"version": 1, "body": {"type": "column", "children": [{"type": "button", "menu": [1, {}, {"label": null}, {"label": "a", "role": "cancel"}, {"label": "b", "icon": ""}, {"label": "c", "icon": 5}, {"label": "d", "role": "Destructive"}, {"label": "e", "onTap": 3}, {"label": "😀", "role": "destructive"}]}, {"type": "button", "menu": "x"}, {"type": "text", "menu": [{"label": "t"}]}, {"type": "column", "menu": []}, {"type": "Button", "menu": [{"label": "大文字小文字を区別する"}]}]}}, "expect": {"outline": ["version 1", "state {}", "body column", "body.children.0 button", "body.children.0.menu.0 default", "body.children.0.menu.1 default", "body.children.0.menu.2 default", "body.children.0.menu.3 default", "body.children.0.menu.4 default", "body.children.0.menu.5 destructive", "body.children.1 button", "body.children.2 text", "body.children.3 column", "body.children.4 Button"], "issues": ["invalidNode@body.children.0.menu.0", "invalidNode@body.children.0.menu.1", "invalidNode@body.children.0.menu.2", "invalidNode@body.children.0.menu.3.role", "invalidNode@body.children.0.menu.4.icon", "invalidNode@body.children.0.menu.5.icon", "invalidNode@body.children.0.menu.6.role", "invalidAction@body.children.0.menu.7.onTap", "invalidNode@body.children.1.menu", "invalidNode@body.children.2.menu", "invalidNode@body.children.3.menu", "invalidNode@body.children.4.menu"]}},
+    {"name": "menu: 項目のあるメニューを持つノードの onTap・onLongPress は走らないので報告する（列は読む）。空の列は報告しない", "input": {"version": 1, "body": {"type": "column", "children": [{"type": "button", "menu": [{"label": "x"}], "onTap": {"type": "toast", "message": "t"}, "onLongPress": {"type": "toast", "message": "l"}}, {"type": "icon", "props": {"name": "more"}, "menu": [{"label": "y"}], "onTap": [], "onLongPress": null}]}}, "expect": {"outline": ["version 1", "state {}", "body column", "body.children.0 button", "body.children.0.onLongPress toast", "body.children.0.onTap toast", "body.children.0.menu.0 default", "body.children.1 icon", "body.children.1.onLongPress ", "body.children.1.onTap ", "body.children.1.menu.0 default"], "issues": ["invalidNode@body.children.0.onTap", "invalidNode@body.children.0.onLongPress"]}},
+    {"name": "menu: label の ${} の構文の誤りはパースのときに <項目>.label に報告し、項目は残す。空の文字の label も項目になる", "input": {"version": 1, "body": {"type": "button", "menu": [{"label": "${"}, {"label": ""}]}}, "expect": {"outline": ["version 1", "state {}", "body button", "body.menu.0 default", "body.menu.1 default"], "issues": ["expressionSyntax@body.menu.0.label"]}},
+    {"name": "swipeActions: 一覧の行（template のルート）に払うと出すボタンを書ける。leading・trailing は端に近い方から JSON の順、role の既定は default、fullSwipe の既定は false。label の ${} と日本語・絵文字・結合文字はそのまま（描くときに評価する。仕様 14 節）", "input": {"version": 1, "state": {"mails": [{"id": 1, "subject": "こんにちは"}]}, "body": {"type": "list", "props": {"items": "${state.mails}", "key": "id"}, "template": {"type": "text", "props": {"text": "${item.subject}"}, "swipeActions": {"leading": [{"label": "既読 ✉️", "icon": "envelope", "onTap": {"type": "setState", "path": "read", "value": "${item.id}"}}], "trailing": [{"label": "${item.subject}を削除 🐈", "icon": "trash", "role": "destructive", "onTap": [{"type": "toast", "message": "消した"}, {"type": "reload", "source": "mails"}]}, {"label": "が❤️"}], "fullSwipe": true}}}}, "expect": {"outline": ["version 1", "state {\"mails\":[{\"id\":1,\"subject\":\"こんにちは\"}]}", "body list", "body.template text", "body.template.swipeActions fullSwipe", "body.template.swipeActions.leading.0 default icon=envelope", "body.template.swipeActions.leading.0.onTap setState", "body.template.swipeActions.trailing.0 destructive icon=trash", "body.template.swipeActions.trailing.0.onTap toast,reload", "body.template.swipeActions.trailing.1 default"], "issues": []}},
+    {"name": "swipeActions: 読めないボタンは報告して読み飛ばし、残りを詰める。オブジェクトでない・leading・trailing が配列でない・fullSwipe が bool でないときは報告する。ボタンが 1 つも無い・null はボタンが無いのと同じ", "input": {"version": 1, "body": {"type": "column", "children": [{"type": "text", "swipeActions": "x"}, {"type": "text", "swipeActions": {"leading": "x", "trailing": [1, {"label": null}, {"label": "a", "role": "cancel", "icon": ""}, {"label": "b"}], "fullSwipe": "yes"}}, {"type": "text", "swipeActions": {"leading": [], "trailing": [], "fullSwipe": true}}, {"type": "text", "swipeActions": null}, {"type": "text", "swipeActions": {"trailing": [{"label": "c", "onTap": 3}], "fullSwipe": false, "other": 1}}]}}, "expect": {"outline": ["version 1", "state {}", "body column", "body.children.0 text", "body.children.1 text", "body.children.1.swipeActions", "body.children.1.swipeActions.trailing.0 default", "body.children.1.swipeActions.trailing.1 default", "body.children.2 text", "body.children.3 text", "body.children.4 text", "body.children.4.swipeActions", "body.children.4.swipeActions.trailing.0 default"], "issues": ["invalidNode@body.children.0.swipeActions", "invalidNode@body.children.1.swipeActions.leading", "invalidNode@body.children.1.swipeActions.trailing.0", "invalidNode@body.children.1.swipeActions.trailing.1", "invalidNode@body.children.1.swipeActions.trailing.2.role", "invalidNode@body.children.1.swipeActions.trailing.2.icon", "invalidNode@body.children.1.swipeActions.fullSwipe", "invalidAction@body.children.4.swipeActions.trailing.0.onTap"]}},
+    {"name": "swipeActions: 行を部品にしたときは使う側に書く（使う側のスコープで評価する）。部品の中身のルートには書けず、報告して読まない", "input": {"version": 1, "state": {"rows": [{"id": 1, "title": "が"}]}, "components": {"row": {"args": {"title": "無題"}, "body": {"type": "text", "props": {"text": "${args.title}"}, "swipeActions": {"trailing": [{"label": "中身の削除"}]}}}}, "body": {"type": "list", "props": {"items": "${state.rows}", "key": "id"}, "template": {"type": "@component/row", "args": {"title": "${item.title}"}, "swipeActions": {"leading": [{"label": "${item.title}をピン 📌", "icon": "pin", "onTap": {"type": "setState", "path": "pinned", "value": "${item.id}"}}], "fullSwipe": true}}}}, "expect": {"outline": ["version 1", "state {\"rows\":[{\"id\":1,\"title\":\"が\"}]}", "body list", "body.template text component=row", "body.template.swipeActions fullSwipe", "body.template.swipeActions.leading.0 default icon=pin", "body.template.swipeActions.leading.0.onTap setState"], "issues": ["invalidNode@components.row.body.swipeActions"]}},
+    {"name": "swipeActions: 部品を使うノードに書かなければボタンは無い（中身のルートのものは使わない）。使う側の読めない値は報告してボタン無し", "input": {"version": 1, "components": {"row": {"body": {"type": "text", "props": {"text": "x"}, "swipeActions": {"trailing": [{"label": "中身"}]}}}}, "body": {"type": "column", "children": [{"type": "@component/row"}, {"type": "@component/row", "swipeActions": "x"}, {"type": "@component/row", "swipeActions": {"leading": []}}]}}, "expect": {"outline": ["version 1", "state {}", "body column", "body.children.0 text component=row", "body.children.1 text component=row", "body.children.2 text component=row"], "issues": ["invalidNode@components.row.body.swipeActions", "invalidNode@body.children.1.swipeActions"]}},
+    {"name": "scrollEffect: 縦の scroll のすぐ中の子に書ける。書いたキーだけを outline に出す。何も変えない形・null は書かないのと同じ。部品を使うノードに書くと中身のルートのものに代わり、書かなければ中身のルートのものを使う（仕様 13.9 節）", "input": {"version": 1, "components": {"hero": {"body": {"type": "text", "props": {"text": "見出し 🎬"}, "scrollEffect": {"parallax": 0.3}}}}, "body": {"type": "scroll", "children": [{"type": "text", "props": {"text": "大きな画像の代わり が❤️"}, "scrollEffect": {"stretch": true, "parallax": 0.5, "fade": true}}, {"type": "text", "scrollEffect": {"parallax": 1}}, {"type": "text", "scrollEffect": {"stretch": false, "parallax": 0, "fade": false}}, {"type": "text", "scrollEffect": null}, {"type": "@component/hero", "scrollEffect": {"fade": true}}, {"type": "@component/hero"}]}}, "expect": {"outline": ["version 1", "state {}", "body scroll", "body.children.0 text scrollEffect=stretch,parallax:0.5,fade", "body.children.1 text scrollEffect=parallax:1", "body.children.2 text", "body.children.3 text", "body.children.4 text scrollEffect=fade component=hero", "body.children.5 text scrollEffect=parallax:0.3 component=hero"], "issues": []}},
+    {"name": "scrollEffect: オブジェクトでない・stretch・fade が bool でない・parallax が数でないときは報告して既定値。parallax が 0〜1 の外なら報告して収める（0.999 はそのまま）。部品を使うノードの読めない値は報告して中身のルートのものを使う", "input": {"version": 1, "components": {"hero": {"body": {"type": "text", "scrollEffect": {"fade": true}}}}, "body": {"type": "scroll", "children": [{"type": "text", "scrollEffect": "x"}, {"type": "text", "scrollEffect": {"stretch": "yes", "parallax": "0.5", "fade": 1}}, {"type": "text", "scrollEffect": {"parallax": 1.5}}, {"type": "text", "scrollEffect": {"parallax": -0.2, "fade": true}}, {"type": "text", "scrollEffect": {"parallax": 0.999, "stretch": true}}, {"type": "@component/hero", "scrollEffect": 3}]}}, "expect": {"outline": ["version 1", "state {}", "body scroll", "body.children.0 text", "body.children.1 text", "body.children.2 text scrollEffect=parallax:1", "body.children.3 text scrollEffect=fade", "body.children.4 text scrollEffect=stretch,parallax:0.999", "body.children.5 text scrollEffect=fade component=hero"], "issues": ["invalidNode@body.children.0.scrollEffect", "invalidNode@body.children.1.scrollEffect.stretch", "invalidNode@body.children.1.scrollEffect.fade", "invalidNode@body.children.1.scrollEffect.parallax", "invalidNode@body.children.2.scrollEffect.parallax", "invalidNode@body.children.3.scrollEffect.parallax", "invalidNode@body.children.5.scrollEffect"]}},
+    {"name": "scrollEffect: 部品を使うノードに何も変えない形（{}・parallax 0）を書いても、中身のルートのものを使う（書かないのと同じ。transition と同じ）", "input": {"version": 1, "components": {"hero": {"body": {"type": "text", "scrollEffect": {"parallax": 0.5, "fade": true}}}}, "body": {"type": "scroll", "children": [{"type": "@component/hero", "scrollEffect": {}}, {"type": "@component/hero", "scrollEffect": {"parallax": 0}}]}}, "expect": {"outline": ["version 1", "state {}", "body scroll", "body.children.0 text scrollEffect=parallax:0.5,fade component=hero", "body.children.1 text scrollEffect=parallax:0.5,fade component=hero"], "issues": []}},
+    {"name": "scrollEffect: parallax が bool・stretch が数なら報告して既定値。キーごとの null は書かないのと同じ。知らないキーは報告しない。1 をわずかに超える parallax は報告して 1。column の子に書いても報告しない（描くときに効かないだけ）", "input": {"version": 1, "body": {"type": "column", "children": [{"type": "text", "scrollEffect": {"parallax": true, "stretch": 1, "fade": true}}, {"type": "text", "scrollEffect": {"stretch": null, "parallax": 0.5, "fade": null, "blur": 3}}, {"type": "text", "scrollEffect": {"parallax": 1.0000001}}, {"type": "text", "scrollEffect": {"parallax": 1}}]}}, "expect": {"outline": ["version 1", "state {}", "body column", "body.children.0 text scrollEffect=fade", "body.children.1 text scrollEffect=parallax:0.5", "body.children.2 text scrollEffect=parallax:1", "body.children.3 text scrollEffect=parallax:1"], "issues": ["invalidNode@body.children.0.scrollEffect.stretch", "invalidNode@body.children.0.scrollEffect.parallax", "invalidNode@body.children.2.scrollEffect.parallax"]}}
+  ]
+}

@@ -1,0 +1,2571 @@
+{
+ "description": "pager の page・settle（仕様 14.3 節。形は values.json と同じ）の、Lean の模型（formal/pages）が期待値を決めた表。作り直しは formal/pages/difftest/run.sh。手で直さない。",
+ "cases": [
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 53,
+   "fn": "settle",
+   "name": "settle: random 0",
+   "settled": 53,
+   "value": 1
+  },
+  {
+   "count": 10,
+   "expected": 9,
+   "fn": "page",
+   "name": "page: random 1",
+   "value": 10
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 61,
+   "fn": "settle",
+   "name": "settle: random 2",
+   "settled": 61,
+   "value": 4503599627370496
+  },
+  {
+   "bound": false,
+   "count": 100,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 3",
+   "settled": 65,
+   "value": null
+  },
+  {
+   "bound": true,
+   "count": 10,
+   "expected": 8,
+   "fn": "settle",
+   "name": "settle: random 4",
+   "settled": 8,
+   "value": -2
+  },
+  {
+   "bound": false,
+   "count": 0,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 5",
+   "settled": 0,
+   "value": []
+  },
+  {
+   "count": 3,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 6",
+   "value": null
+  },
+  {
+   "bound": true,
+   "count": 1,
+   "expected": 2,
+   "fn": "settle",
+   "name": "settle: random 7",
+   "settled": 2,
+   "value": -9007199254740992
+  },
+  {
+   "count": 100,
+   "expected": 99,
+   "fn": "page",
+   "name": "page: random 8",
+   "value": 1000000000000
+  },
+  {
+   "bound": true,
+   "count": 5,
+   "expected": 6,
+   "fn": "settle",
+   "name": "settle: random 9",
+   "settled": 6,
+   "value": [
+    1
+   ]
+  },
+  {
+   "bound": false,
+   "count": 5,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 10",
+   "settled": 0,
+   "value": -1
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 3,
+   "fn": "settle",
+   "name": "settle: random 11",
+   "settled": 3,
+   "value": 4.5
+  },
+  {
+   "bound": true,
+   "count": 2,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 12",
+   "settled": 0,
+   "value": 0
+  },
+  {
+   "bound": true,
+   "count": 1,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 13",
+   "settled": 0,
+   "value": 3
+  },
+  {
+   "count": 1,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 14",
+   "value": 0
+  },
+  {
+   "count": 1,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 15",
+   "value": 12.5
+  },
+  {
+   "bound": true,
+   "count": 10,
+   "expected": 11,
+   "fn": "settle",
+   "name": "settle: random 16",
+   "settled": 11,
+   "value": 3
+  },
+  {
+   "count": 1,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 17",
+   "value": 9007199254740992
+  },
+  {
+   "count": 1,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 18",
+   "value": 3
+  },
+  {
+   "count": 100,
+   "expected": 94,
+   "fn": "page",
+   "name": "page: random 19",
+   "value": 94
+  },
+  {
+   "count": 100,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 20",
+   "value": null
+  },
+  {
+   "count": 1,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 21",
+   "value": 9007199254740992
+  },
+  {
+   "bound": false,
+   "count": 5,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 22",
+   "settled": 3,
+   "value": 0
+  },
+  {
+   "count": 2,
+   "expected": 1,
+   "fn": "page",
+   "name": "page: random 23",
+   "value": 29
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 99,
+   "fn": "settle",
+   "name": "settle: random 24",
+   "settled": 99,
+   "value": 13
+  },
+  {
+   "count": 3,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 25",
+   "value": 0.875
+  },
+  {
+   "bound": true,
+   "count": 1,
+   "expected": 2,
+   "fn": "settle",
+   "name": "settle: random 26",
+   "settled": 2,
+   "value": 0.5
+  },
+  {
+   "bound": true,
+   "count": 0,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 27",
+   "settled": 0,
+   "value": 1
+  },
+  {
+   "bound": true,
+   "count": 3,
+   "expected": 3,
+   "fn": "settle",
+   "name": "settle: random 28",
+   "settled": 3,
+   "value": true
+  },
+  {
+   "count": 0,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 29",
+   "value": 0
+  },
+  {
+   "bound": true,
+   "count": 10,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 30",
+   "settled": 9,
+   "value": 4503599627370496
+  },
+  {
+   "count": 0,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 31",
+   "value": null
+  },
+  {
+   "count": 0,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 32",
+   "value": 1
+  },
+  {
+   "count": 0,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 33",
+   "value": 2
+  },
+  {
+   "bound": true,
+   "count": 2,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 34",
+   "settled": 0,
+   "value": 0
+  },
+  {
+   "count": 0,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 35",
+   "value": 2
+  },
+  {
+   "bound": true,
+   "count": 10,
+   "expected": 4,
+   "fn": "settle",
+   "name": "settle: random 36",
+   "settled": 4,
+   "value": null
+  },
+  {
+   "bound": true,
+   "count": 1,
+   "expected": 2,
+   "fn": "settle",
+   "name": "settle: random 37",
+   "settled": 2,
+   "value": -1
+  },
+  {
+   "bound": true,
+   "count": 1,
+   "expected": 2,
+   "fn": "settle",
+   "name": "settle: random 38",
+   "settled": 2,
+   "value": null
+  },
+  {
+   "bound": true,
+   "count": 10,
+   "expected": 6,
+   "fn": "settle",
+   "name": "settle: random 39",
+   "settled": 6,
+   "value": 4
+  },
+  {
+   "count": 3,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 40",
+   "value": false
+  },
+  {
+   "count": 0,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 41",
+   "value": "1"
+  },
+  {
+   "bound": true,
+   "count": 10,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 42",
+   "settled": 0,
+   "value": "1"
+  },
+  {
+   "count": 10,
+   "expected": 9,
+   "fn": "page",
+   "name": "page: random 43",
+   "value": 1000000000000
+  },
+  {
+   "bound": true,
+   "count": 1,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 44",
+   "settled": 0,
+   "value": 0.375
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 71,
+   "fn": "settle",
+   "name": "settle: random 45",
+   "settled": 71,
+   "value": 53
+  },
+  {
+   "bound": true,
+   "count": 2,
+   "expected": 3,
+   "fn": "settle",
+   "name": "settle: random 46",
+   "settled": 3,
+   "value": [
+    1
+   ]
+  },
+  {
+   "bound": true,
+   "count": 10,
+   "expected": 10,
+   "fn": "settle",
+   "name": "settle: random 47",
+   "settled": 10,
+   "value": -1
+  },
+  {
+   "bound": true,
+   "count": 5,
+   "expected": 2,
+   "fn": "settle",
+   "name": "settle: random 48",
+   "settled": 2,
+   "value": 6
+  },
+  {
+   "count": 2,
+   "expected": 1,
+   "fn": "page",
+   "name": "page: random 49",
+   "value": 1
+  },
+  {
+   "bound": false,
+   "count": 3,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 50",
+   "settled": 1,
+   "value": 0
+  },
+  {
+   "count": 10,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 51",
+   "value": []
+  },
+  {
+   "count": 2,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 52",
+   "value": 4.625
+  },
+  {
+   "bound": true,
+   "count": 1,
+   "expected": 1,
+   "fn": "settle",
+   "name": "settle: random 53",
+   "settled": 1,
+   "value": 9007199254740992
+  },
+  {
+   "bound": true,
+   "count": 3,
+   "expected": 2,
+   "fn": "settle",
+   "name": "settle: random 54",
+   "settled": 2,
+   "value": "0"
+  },
+  {
+   "count": 1,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 55",
+   "value": null
+  },
+  {
+   "count": 100,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 56",
+   "value": null
+  },
+  {
+   "bound": false,
+   "count": 0,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 57",
+   "settled": 0,
+   "value": 0.5
+  },
+  {
+   "count": 3,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 58",
+   "value": -1
+  },
+  {
+   "bound": true,
+   "count": 2,
+   "expected": 2,
+   "fn": "settle",
+   "name": "settle: random 59",
+   "settled": 2,
+   "value": -1000000
+  },
+  {
+   "count": 2,
+   "expected": 1,
+   "fn": "page",
+   "name": "page: random 60",
+   "value": 29
+  },
+  {
+   "count": 100,
+   "expected": 33,
+   "fn": "page",
+   "name": "page: random 61",
+   "value": 33
+  },
+  {
+   "bound": true,
+   "count": 10,
+   "expected": 4,
+   "fn": "settle",
+   "name": "settle: random 62",
+   "settled": 4,
+   "value": 7
+  },
+  {
+   "count": 0,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 63",
+   "value": 0
+  },
+  {
+   "count": 10,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 64",
+   "value": false
+  },
+  {
+   "bound": false,
+   "count": 5,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 65",
+   "settled": -1,
+   "value": 0
+  },
+  {
+   "bound": false,
+   "count": 10,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 66",
+   "settled": 11,
+   "value": 6
+  },
+  {
+   "count": 5,
+   "expected": 2,
+   "fn": "page",
+   "name": "page: random 67",
+   "value": 2
+  },
+  {
+   "count": 5,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 68",
+   "value": 0
+  },
+  {
+   "count": 2,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 69",
+   "value": 0
+  },
+  {
+   "bound": true,
+   "count": 2,
+   "expected": 3,
+   "fn": "settle",
+   "name": "settle: random 70",
+   "settled": 3,
+   "value": 1.125
+  },
+  {
+   "count": 2,
+   "expected": 1,
+   "fn": "page",
+   "name": "page: random 71",
+   "value": 3
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 82,
+   "fn": "settle",
+   "name": "settle: random 72",
+   "settled": 82,
+   "value": -0.25
+  },
+  {
+   "bound": true,
+   "count": 5,
+   "expected": 2,
+   "fn": "settle",
+   "name": "settle: random 73",
+   "settled": 2,
+   "value": null
+  },
+  {
+   "count": 5,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 74",
+   "value": 0
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 18,
+   "fn": "settle",
+   "name": "settle: random 75",
+   "settled": 18,
+   "value": null
+  },
+  {
+   "count": 0,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 76",
+   "value": false
+  },
+  {
+   "count": 10,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 77",
+   "value": 1.875
+  },
+  {
+   "count": 3,
+   "expected": 2,
+   "fn": "page",
+   "name": "page: random 78",
+   "value": 3
+  },
+  {
+   "bound": true,
+   "count": 0,
+   "expected": -1,
+   "fn": "settle",
+   "name": "settle: random 79",
+   "settled": -1,
+   "value": null
+  },
+  {
+   "count": 1,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 80",
+   "value": 19
+  },
+  {
+   "bound": false,
+   "count": 5,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 81",
+   "settled": 3,
+   "value": -1000000
+  },
+  {
+   "count": 5,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 82",
+   "value": null
+  },
+  {
+   "bound": false,
+   "count": 0,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 83",
+   "settled": -1,
+   "value": "0"
+  },
+  {
+   "bound": true,
+   "count": 10,
+   "expected": 5,
+   "fn": "settle",
+   "name": "settle: random 84",
+   "settled": 5,
+   "value": -5.5
+  },
+  {
+   "count": 0,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 85",
+   "value": -1
+  },
+  {
+   "bound": true,
+   "count": 5,
+   "expected": 0,
+   "fn": "settle",
+   "name": "settle: random 86",
+   "settled": 0,
+   "value": 2
+  },
+  {
+   "count": 3,
+   "expected": 1,
+   "fn": "page",
+   "name": "page: random 87",
+   "value": 1
+  },
+  {
+   "count": 5,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 88",
+   "value": 0
+  },
+  {
+   "bound": true,
+   "count": 10,
+   "expected": 8,
+   "fn": "settle",
+   "name": "settle: random 89",
+   "settled": 8,
+   "value": 9007199254740992
+  },
+  {
+   "bound": false,
+   "count": 10,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 90",
+   "settled": 8,
+   "value": 10
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 94,
+   "fn": "settle",
+   "name": "settle: random 91",
+   "settled": 94,
+   "value": 96
+  },
+  {
+   "count": 0,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 92",
+   "value": 0
+  },
+  {
+   "count": 100,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 93",
+   "value": 5.375
+  },
+  {
+   "count": 10,
+   "expected": 9,
+   "fn": "page",
+   "name": "page: random 94",
+   "value": 12
+  },
+  {
+   "bound": true,
+   "count": 3,
+   "expected": -1,
+   "fn": "settle",
+   "name": "settle: random 95",
+   "settled": -1,
+   "value": true
+  },
+  {
+   "count": 2,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 96",
+   "value": ""
+  },
+  {
+   "count": 3,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 97",
+   "value": null
+  },
+  {
+   "count": 10,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 98",
+   "value": 3.5
+  },
+  {
+   "bound": true,
+   "count": 0,
+   "expected": 1,
+   "fn": "settle",
+   "name": "settle: random 99",
+   "settled": 1,
+   "value": "１"
+  },
+  {
+   "count": 10,
+   "expected": 9,
+   "fn": "page",
+   "name": "page: random 100",
+   "value": 21
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 45,
+   "fn": "settle",
+   "name": "settle: random 101",
+   "settled": 45,
+   "value": 1000000000000
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 42,
+   "fn": "settle",
+   "name": "settle: random 102",
+   "settled": 42,
+   "value": 66
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 9,
+   "fn": "settle",
+   "name": "settle: random 103",
+   "settled": 9,
+   "value": 13.75
+  },
+  {
+   "count": 2,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 104",
+   "value": -2
+  },
+  {
+   "count": 0,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 105",
+   "value": 0
+  },
+  {
+   "count": 10,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 106",
+   "value": 0
+  },
+  {
+   "count": 5,
+   "expected": 4,
+   "fn": "page",
+   "name": "page: random 107",
+   "value": 5
+  },
+  {
+   "bound": true,
+   "count": 0,
+   "expected": 1,
+   "fn": "settle",
+   "name": "settle: random 108",
+   "settled": 1,
+   "value": -2
+  },
+  {
+   "count": 2,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 109",
+   "value": null
+  },
+  {
+   "count": 5,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 110",
+   "value": 11.5
+  },
+  {
+   "bound": true,
+   "count": 5,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 111",
+   "settled": 0,
+   "value": []
+  },
+  {
+   "count": 5,
+   "expected": 4,
+   "fn": "page",
+   "name": "page: random 112",
+   "value": 9007199254740992
+  },
+  {
+   "bound": true,
+   "count": 10,
+   "expected": 8,
+   "fn": "settle",
+   "name": "settle: random 113",
+   "settled": 8,
+   "value": 6
+  },
+  {
+   "bound": false,
+   "count": 1,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 114",
+   "settled": 0,
+   "value": 4503599627370496
+  },
+  {
+   "bound": true,
+   "count": 10,
+   "expected": 10,
+   "fn": "settle",
+   "name": "settle: random 115",
+   "settled": 10,
+   "value": 14.25
+  },
+  {
+   "count": 2,
+   "expected": 1,
+   "fn": "page",
+   "name": "page: random 116",
+   "value": 1
+  },
+  {
+   "count": 100,
+   "expected": 99,
+   "fn": "page",
+   "name": "page: random 117",
+   "value": 1000000000000
+  },
+  {
+   "bound": true,
+   "count": 1,
+   "expected": 1,
+   "fn": "settle",
+   "name": "settle: random 118",
+   "settled": 1,
+   "value": [
+    1
+   ]
+  },
+  {
+   "count": 3,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 119",
+   "value": 0
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 92,
+   "fn": "settle",
+   "name": "settle: random 120",
+   "settled": 92,
+   "value": ""
+  },
+  {
+   "count": 0,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 121",
+   "value": 0
+  },
+  {
+   "bound": true,
+   "count": 1,
+   "expected": 1,
+   "fn": "settle",
+   "name": "settle: random 122",
+   "settled": 1,
+   "value": "0"
+  },
+  {
+   "count": 100,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 123",
+   "value": 10.5
+  },
+  {
+   "count": 100,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 124",
+   "value": true
+  },
+  {
+   "bound": true,
+   "count": 5,
+   "expected": 3,
+   "fn": "settle",
+   "name": "settle: random 125",
+   "settled": 3,
+   "value": "２"
+  },
+  {
+   "count": 100,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 126",
+   "value": {
+    "page": 1
+   }
+  },
+  {
+   "bound": true,
+   "count": 5,
+   "expected": 5,
+   "fn": "settle",
+   "name": "settle: random 127",
+   "settled": 5,
+   "value": 5.125
+  },
+  {
+   "bound": true,
+   "count": 0,
+   "expected": 1,
+   "fn": "settle",
+   "name": "settle: random 128",
+   "settled": 1,
+   "value": 4503599627370496
+  },
+  {
+   "count": 2,
+   "expected": 1,
+   "fn": "page",
+   "name": "page: random 129",
+   "value": 2
+  },
+  {
+   "count": 0,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 130",
+   "value": null
+  },
+  {
+   "count": 2,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 131",
+   "value": true
+  },
+  {
+   "bound": true,
+   "count": 2,
+   "expected": 1,
+   "fn": "settle",
+   "name": "settle: random 132",
+   "settled": 1,
+   "value": null
+  },
+  {
+   "bound": false,
+   "count": 100,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 133",
+   "settled": 53,
+   "value": 4503599627370496
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 41,
+   "fn": "settle",
+   "name": "settle: random 134",
+   "settled": 41,
+   "value": 26
+  },
+  {
+   "bound": true,
+   "count": 3,
+   "expected": 2,
+   "fn": "settle",
+   "name": "settle: random 135",
+   "settled": 2,
+   "value": -2
+  },
+  {
+   "count": 3,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 136",
+   "value": "２"
+  },
+  {
+   "bound": true,
+   "count": 5,
+   "expected": 6,
+   "fn": "settle",
+   "name": "settle: random 137",
+   "settled": 6,
+   "value": 4
+  },
+  {
+   "count": 3,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 138",
+   "value": 5.375
+  },
+  {
+   "bound": true,
+   "count": 2,
+   "expected": 2,
+   "fn": "settle",
+   "name": "settle: random 139",
+   "settled": 2,
+   "value": 10.25
+  },
+  {
+   "bound": false,
+   "count": 0,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 140",
+   "settled": 0,
+   "value": 0
+  },
+  {
+   "count": 0,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 141",
+   "value": 0
+  },
+  {
+   "count": 1,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 142",
+   "value": 3
+  },
+  {
+   "count": 2,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 143",
+   "value": 0
+  },
+  {
+   "count": 100,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 144",
+   "value": 0
+  },
+  {
+   "bound": true,
+   "count": 10,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 145",
+   "settled": 0,
+   "value": -1.5
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 39,
+   "fn": "settle",
+   "name": "settle: random 146",
+   "settled": 39,
+   "value": -1000000
+  },
+  {
+   "bound": true,
+   "count": 2,
+   "expected": -1,
+   "fn": "settle",
+   "name": "settle: random 147",
+   "settled": -1,
+   "value": "２"
+  },
+  {
+   "bound": true,
+   "count": 3,
+   "expected": -1,
+   "fn": "settle",
+   "name": "settle: random 148",
+   "settled": -1,
+   "value": 5
+  },
+  {
+   "count": 2,
+   "expected": 1,
+   "fn": "page",
+   "name": "page: random 149",
+   "value": 3
+  },
+  {
+   "bound": true,
+   "count": 1,
+   "expected": 2,
+   "fn": "settle",
+   "name": "settle: random 150",
+   "settled": 2,
+   "value": null
+  },
+  {
+   "bound": true,
+   "count": 0,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 151",
+   "settled": 0,
+   "value": -2
+  },
+  {
+   "bound": true,
+   "count": 0,
+   "expected": 1,
+   "fn": "settle",
+   "name": "settle: random 152",
+   "settled": 1,
+   "value": -2
+  },
+  {
+   "bound": true,
+   "count": 5,
+   "expected": -1,
+   "fn": "settle",
+   "name": "settle: random 153",
+   "settled": -1,
+   "value": 19
+  },
+  {
+   "count": 5,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 154",
+   "value": "1"
+  },
+  {
+   "bound": true,
+   "count": 3,
+   "expected": -1,
+   "fn": "settle",
+   "name": "settle: random 155",
+   "settled": -1,
+   "value": 9007199254740992
+  },
+  {
+   "count": 1,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 156",
+   "value": ""
+  },
+  {
+   "count": 5,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 157",
+   "value": 0
+  },
+  {
+   "count": 100,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 158",
+   "value": [
+    1
+   ]
+  },
+  {
+   "count": 10,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 159",
+   "value": -1
+  },
+  {
+   "bound": true,
+   "count": 5,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 160",
+   "settled": 0,
+   "value": null
+  },
+  {
+   "bound": true,
+   "count": 2,
+   "expected": 1,
+   "fn": "settle",
+   "name": "settle: random 161",
+   "settled": 1,
+   "value": 0
+  },
+  {
+   "bound": true,
+   "count": 10,
+   "expected": 1,
+   "fn": "settle",
+   "name": "settle: random 162",
+   "settled": 1,
+   "value": {
+    "page": 1
+   }
+  },
+  {
+   "count": 3,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 163",
+   "value": 0
+  },
+  {
+   "count": 2,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 164",
+   "value": 0
+  },
+  {
+   "count": 100,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 165",
+   "value": 1.125
+  },
+  {
+   "bound": true,
+   "count": 1,
+   "expected": 2,
+   "fn": "settle",
+   "name": "settle: random 166",
+   "settled": 2,
+   "value": 4503599627370496
+  },
+  {
+   "bound": true,
+   "count": 10,
+   "expected": 1,
+   "fn": "settle",
+   "name": "settle: random 167",
+   "settled": 1,
+   "value": "１"
+  },
+  {
+   "bound": true,
+   "count": 2,
+   "expected": 2,
+   "fn": "settle",
+   "name": "settle: random 168",
+   "settled": 2,
+   "value": null
+  },
+  {
+   "bound": true,
+   "count": 5,
+   "expected": 2,
+   "fn": "settle",
+   "name": "settle: random 169",
+   "settled": 2,
+   "value": 5
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 12,
+   "fn": "settle",
+   "name": "settle: random 170",
+   "settled": 12,
+   "value": 11.5
+  },
+  {
+   "count": 1,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 171",
+   "value": "0"
+  },
+  {
+   "bound": true,
+   "count": 2,
+   "expected": -1,
+   "fn": "settle",
+   "name": "settle: random 172",
+   "settled": -1,
+   "value": 0
+  },
+  {
+   "count": 0,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 173",
+   "value": -1
+  },
+  {
+   "count": 2,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 174",
+   "value": 0
+  },
+  {
+   "count": 100,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 175",
+   "value": "1"
+  },
+  {
+   "bound": true,
+   "count": 5,
+   "expected": 5,
+   "fn": "settle",
+   "name": "settle: random 176",
+   "settled": 5,
+   "value": 5
+  },
+  {
+   "bound": false,
+   "count": 0,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 177",
+   "settled": -1,
+   "value": null
+  },
+  {
+   "bound": false,
+   "count": 2,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 178",
+   "settled": -1,
+   "value": false
+  },
+  {
+   "bound": true,
+   "count": 5,
+   "expected": 5,
+   "fn": "settle",
+   "name": "settle: random 179",
+   "settled": 5,
+   "value": [
+    1
+   ]
+  },
+  {
+   "count": 1,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 180",
+   "value": null
+  },
+  {
+   "count": 5,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 181",
+   "value": -2
+  },
+  {
+   "count": 5,
+   "expected": 4,
+   "fn": "page",
+   "name": "page: random 182",
+   "value": 6
+  },
+  {
+   "bound": true,
+   "count": 10,
+   "expected": 10,
+   "fn": "settle",
+   "name": "settle: random 183",
+   "settled": 10,
+   "value": -9007199254740992
+  },
+  {
+   "count": 10,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 184",
+   "value": -2
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 23,
+   "fn": "settle",
+   "name": "settle: random 185",
+   "settled": 23,
+   "value": -1
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 16,
+   "fn": "settle",
+   "name": "settle: random 186",
+   "settled": 16,
+   "value": -0.875
+  },
+  {
+   "bound": true,
+   "count": 10,
+   "expected": 10,
+   "fn": "settle",
+   "name": "settle: random 187",
+   "settled": 10,
+   "value": -1000000
+  },
+  {
+   "bound": true,
+   "count": 1,
+   "expected": -1,
+   "fn": "settle",
+   "name": "settle: random 188",
+   "settled": -1,
+   "value": 1
+  },
+  {
+   "bound": true,
+   "count": 2,
+   "expected": 0,
+   "fn": "settle",
+   "name": "settle: random 189",
+   "settled": 0,
+   "value": 4503599627370496
+  },
+  {
+   "count": 5,
+   "expected": 2,
+   "fn": "page",
+   "name": "page: random 190",
+   "value": 2
+  },
+  {
+   "bound": true,
+   "count": 2,
+   "expected": -1,
+   "fn": "settle",
+   "name": "settle: random 191",
+   "settled": -1,
+   "value": 29
+  },
+  {
+   "bound": true,
+   "count": 3,
+   "expected": 4,
+   "fn": "settle",
+   "name": "settle: random 192",
+   "settled": 4,
+   "value": "２"
+  },
+  {
+   "count": 100,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 193",
+   "value": 5.75
+  },
+  {
+   "bound": true,
+   "count": 5,
+   "expected": 2,
+   "fn": "settle",
+   "name": "settle: random 194",
+   "settled": 2,
+   "value": null
+  },
+  {
+   "count": 5,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 195",
+   "value": -1
+  },
+  {
+   "count": 100,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 196",
+   "value": -7
+  },
+  {
+   "bound": true,
+   "count": 5,
+   "expected": 2,
+   "fn": "settle",
+   "name": "settle: random 197",
+   "settled": 2,
+   "value": 0
+  },
+  {
+   "bound": true,
+   "count": 0,
+   "expected": -1,
+   "fn": "settle",
+   "name": "settle: random 198",
+   "settled": -1,
+   "value": 1
+  },
+  {
+   "count": 3,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 199",
+   "value": [
+    1
+   ]
+  },
+  {
+   "count": 1,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 200",
+   "value": -2
+  },
+  {
+   "bound": false,
+   "count": 100,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 201",
+   "settled": 77,
+   "value": 2.75
+  },
+  {
+   "bound": true,
+   "count": 3,
+   "expected": -1,
+   "fn": "settle",
+   "name": "settle: random 202",
+   "settled": -1,
+   "value": -1
+  },
+  {
+   "count": 3,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 203",
+   "value": null
+  },
+  {
+   "bound": true,
+   "count": 1,
+   "expected": 2,
+   "fn": "settle",
+   "name": "settle: random 204",
+   "settled": 2,
+   "value": 14
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 15,
+   "fn": "settle",
+   "name": "settle: random 205",
+   "settled": 15,
+   "value": []
+  },
+  {
+   "count": 3,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 206",
+   "value": 0
+  },
+  {
+   "count": 10,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 207",
+   "value": -1.75
+  },
+  {
+   "count": 5,
+   "expected": 4,
+   "fn": "page",
+   "name": "page: random 208",
+   "value": 1000000000000
+  },
+  {
+   "bound": false,
+   "count": 1,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 209",
+   "settled": -1,
+   "value": null
+  },
+  {
+   "bound": true,
+   "count": 5,
+   "expected": -1,
+   "fn": "settle",
+   "name": "settle: random 210",
+   "settled": -1,
+   "value": -1
+  },
+  {
+   "count": 0,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 211",
+   "value": ""
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 86,
+   "fn": "settle",
+   "name": "settle: random 212",
+   "settled": 86,
+   "value": 0
+  },
+  {
+   "count": 1,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 213",
+   "value": -1
+  },
+  {
+   "bound": true,
+   "count": 1,
+   "expected": -1,
+   "fn": "settle",
+   "name": "settle: random 214",
+   "settled": -1,
+   "value": null
+  },
+  {
+   "count": 5,
+   "expected": 4,
+   "fn": "page",
+   "name": "page: random 215",
+   "value": 7
+  },
+  {
+   "count": 100,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 216",
+   "value": null
+  },
+  {
+   "bound": true,
+   "count": 0,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 217",
+   "settled": 0,
+   "value": null
+  },
+  {
+   "bound": true,
+   "count": 2,
+   "expected": -1,
+   "fn": "settle",
+   "name": "settle: random 218",
+   "settled": -1,
+   "value": 6
+  },
+  {
+   "bound": true,
+   "count": 1,
+   "expected": 2,
+   "fn": "settle",
+   "name": "settle: random 219",
+   "settled": 2,
+   "value": -1
+  },
+  {
+   "bound": false,
+   "count": 10,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 220",
+   "settled": 8,
+   "value": 8.5
+  },
+  {
+   "bound": true,
+   "count": 3,
+   "expected": 3,
+   "fn": "settle",
+   "name": "settle: random 221",
+   "settled": 3,
+   "value": 3
+  },
+  {
+   "count": 1,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 222",
+   "value": 0
+  },
+  {
+   "bound": true,
+   "count": 5,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 223",
+   "settled": 0,
+   "value": -5.5
+  },
+  {
+   "count": 2,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 224",
+   "value": 0
+  },
+  {
+   "count": 5,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 225",
+   "value": null
+  },
+  {
+   "bound": false,
+   "count": 100,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 226",
+   "settled": 88,
+   "value": 7.25
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 53,
+   "fn": "settle",
+   "name": "settle: random 227",
+   "settled": 53,
+   "value": ""
+  },
+  {
+   "bound": true,
+   "count": 10,
+   "expected": 4,
+   "fn": "settle",
+   "name": "settle: random 228",
+   "settled": 4,
+   "value": 12
+  },
+  {
+   "bound": true,
+   "count": 3,
+   "expected": 1,
+   "fn": "settle",
+   "name": "settle: random 229",
+   "settled": 1,
+   "value": null
+  },
+  {
+   "count": 1,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 230",
+   "value": 4.625
+  },
+  {
+   "bound": true,
+   "count": 1,
+   "expected": -1,
+   "fn": "settle",
+   "name": "settle: random 231",
+   "settled": -1,
+   "value": -0.625
+  },
+  {
+   "bound": false,
+   "count": 1,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 232",
+   "settled": 0,
+   "value": 2
+  },
+  {
+   "bound": true,
+   "count": 2,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 233",
+   "settled": 0,
+   "value": null
+  },
+  {
+   "count": 1,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 234",
+   "value": true
+  },
+  {
+   "bound": true,
+   "count": 5,
+   "expected": 6,
+   "fn": "settle",
+   "name": "settle: random 235",
+   "settled": 6,
+   "value": 0
+  },
+  {
+   "count": 5,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 236",
+   "value": -9007199254740992
+  },
+  {
+   "bound": true,
+   "count": 2,
+   "expected": 3,
+   "fn": "settle",
+   "name": "settle: random 237",
+   "settled": 3,
+   "value": -1
+  },
+  {
+   "bound": true,
+   "count": 5,
+   "expected": 5,
+   "fn": "settle",
+   "name": "settle: random 238",
+   "settled": 5,
+   "value": [
+    1
+   ]
+  },
+  {
+   "bound": true,
+   "count": 0,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 239",
+   "settled": 0,
+   "value": true
+  },
+  {
+   "count": 5,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 240",
+   "value": "１"
+  },
+  {
+   "count": 1,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 241",
+   "value": -3.25
+  },
+  {
+   "count": 5,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 242",
+   "value": "２"
+  },
+  {
+   "count": 10,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 243",
+   "value": -9007199254740992
+  },
+  {
+   "count": 3,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 244",
+   "value": -9007199254740992
+  },
+  {
+   "bound": true,
+   "count": 0,
+   "expected": 1,
+   "fn": "settle",
+   "name": "settle: random 245",
+   "settled": 1,
+   "value": -1
+  },
+  {
+   "count": 2,
+   "expected": 1,
+   "fn": "page",
+   "name": "page: random 246",
+   "value": 4503599627370496
+  },
+  {
+   "count": 3,
+   "expected": 2,
+   "fn": "page",
+   "name": "page: random 247",
+   "value": 5
+  },
+  {
+   "bound": true,
+   "count": 5,
+   "expected": 1,
+   "fn": "settle",
+   "name": "settle: random 248",
+   "settled": 1,
+   "value": "２"
+  },
+  {
+   "bound": true,
+   "count": 2,
+   "expected": 3,
+   "fn": "settle",
+   "name": "settle: random 249",
+   "settled": 3,
+   "value": "２"
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 79,
+   "fn": "settle",
+   "name": "settle: random 250",
+   "settled": 79,
+   "value": {
+    "page": 1
+   }
+  },
+  {
+   "count": 1,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 251",
+   "value": false
+  },
+  {
+   "bound": true,
+   "count": 2,
+   "expected": 0,
+   "fn": "settle",
+   "name": "settle: random 252",
+   "settled": 0,
+   "value": 4
+  },
+  {
+   "count": 2,
+   "expected": 1,
+   "fn": "page",
+   "name": "page: random 253",
+   "value": 4
+  },
+  {
+   "count": 3,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 254",
+   "value": "１"
+  },
+  {
+   "bound": true,
+   "count": 5,
+   "expected": 6,
+   "fn": "settle",
+   "name": "settle: random 255",
+   "settled": 6,
+   "value": 2
+  },
+  {
+   "bound": true,
+   "count": 5,
+   "expected": 4,
+   "fn": "settle",
+   "name": "settle: random 256",
+   "settled": 4,
+   "value": -1.375
+  },
+  {
+   "count": 10,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 257",
+   "value": "２"
+  },
+  {
+   "bound": true,
+   "count": 1,
+   "expected": 2,
+   "fn": "settle",
+   "name": "settle: random 258",
+   "settled": 2,
+   "value": 4
+  },
+  {
+   "count": 1,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 259",
+   "value": "1"
+  },
+  {
+   "count": 1,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 260",
+   "value": null
+  },
+  {
+   "bound": false,
+   "count": 5,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 261",
+   "settled": -1,
+   "value": 1
+  },
+  {
+   "bound": true,
+   "count": 0,
+   "expected": -1,
+   "fn": "settle",
+   "name": "settle: random 262",
+   "settled": -1,
+   "value": null
+  },
+  {
+   "bound": true,
+   "count": 1,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 263",
+   "settled": 0,
+   "value": -1
+  },
+  {
+   "bound": true,
+   "count": 3,
+   "expected": 4,
+   "fn": "settle",
+   "name": "settle: random 264",
+   "settled": 4,
+   "value": 5
+  },
+  {
+   "count": 2,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 265",
+   "value": -2
+  },
+  {
+   "bound": false,
+   "count": 0,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 266",
+   "settled": 0,
+   "value": null
+  },
+  {
+   "bound": true,
+   "count": 10,
+   "expected": 5,
+   "fn": "settle",
+   "name": "settle: random 267",
+   "settled": 5,
+   "value": null
+  },
+  {
+   "count": 100,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 268",
+   "value": 0
+  },
+  {
+   "count": 100,
+   "expected": 85,
+   "fn": "page",
+   "name": "page: random 269",
+   "value": 85
+  },
+  {
+   "count": 1,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 270",
+   "value": 2
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 67,
+   "fn": "settle",
+   "name": "settle: random 271",
+   "settled": 67,
+   "value": 0
+  },
+  {
+   "count": 2,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 272",
+   "value": 14.5
+  },
+  {
+   "count": 10,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 273",
+   "value": 0
+  },
+  {
+   "count": 0,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 274",
+   "value": 2
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 84,
+   "fn": "settle",
+   "name": "settle: random 275",
+   "settled": 84,
+   "value": 9
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 15,
+   "fn": "settle",
+   "name": "settle: random 276",
+   "settled": 15,
+   "value": 9007199254740992
+  },
+  {
+   "count": 100,
+   "expected": 46,
+   "fn": "page",
+   "name": "page: random 277",
+   "value": 46
+  },
+  {
+   "bound": true,
+   "count": 1,
+   "expected": 1,
+   "fn": "settle",
+   "name": "settle: random 278",
+   "settled": 1,
+   "value": 1.5
+  },
+  {
+   "bound": true,
+   "count": 3,
+   "expected": 4,
+   "fn": "settle",
+   "name": "settle: random 279",
+   "settled": 4,
+   "value": 5
+  },
+  {
+   "bound": true,
+   "count": 0,
+   "expected": -1,
+   "fn": "settle",
+   "name": "settle: random 280",
+   "settled": -1,
+   "value": 0
+  },
+  {
+   "count": 2,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 281",
+   "value": -1
+  },
+  {
+   "bound": true,
+   "count": 10,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 282",
+   "settled": 0,
+   "value": null
+  },
+  {
+   "bound": true,
+   "count": 10,
+   "expected": 4,
+   "fn": "settle",
+   "name": "settle: random 283",
+   "settled": 4,
+   "value": 8
+  },
+  {
+   "bound": true,
+   "count": 1,
+   "expected": -1,
+   "fn": "settle",
+   "name": "settle: random 284",
+   "settled": -1,
+   "value": 1
+  },
+  {
+   "count": 1,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 285",
+   "value": "１"
+  },
+  {
+   "count": 10,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 286",
+   "value": {
+    "page": 1
+   }
+  },
+  {
+   "bound": true,
+   "count": 1,
+   "expected": 2,
+   "fn": "settle",
+   "name": "settle: random 287",
+   "settled": 2,
+   "value": "１"
+  },
+  {
+   "count": 100,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 288",
+   "value": null
+  },
+  {
+   "count": 0,
+   "expected": 0,
+   "fn": "page",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "page: random 289",
+   "value": 2.25
+  },
+  {
+   "bound": false,
+   "count": 1,
+   "expected": null,
+   "fn": "settle",
+   "name": "settle: random 290",
+   "settled": 0,
+   "value": 4.25
+  },
+  {
+   "bound": true,
+   "count": 3,
+   "expected": 2,
+   "fn": "settle",
+   "name": "settle: random 291",
+   "settled": 2,
+   "value": null
+  },
+  {
+   "bound": true,
+   "count": 100,
+   "expected": 59,
+   "fn": "settle",
+   "name": "settle: random 292",
+   "settled": 59,
+   "value": 47
+  },
+  {
+   "count": 100,
+   "expected": 20,
+   "fn": "page",
+   "name": "page: random 293",
+   "value": 20
+  },
+  {
+   "count": 0,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 294",
+   "value": 4503599627370496
+  },
+  {
+   "bound": true,
+   "count": 0,
+   "expected": -1,
+   "fn": "settle",
+   "name": "settle: random 295",
+   "settled": -1,
+   "value": -1
+  },
+  {
+   "count": 5,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 296",
+   "value": null
+  },
+  {
+   "bound": true,
+   "count": 2,
+   "expected": 0,
+   "fn": "settle",
+   "name": "settle: random 297",
+   "settled": 0,
+   "value": 3
+  },
+  {
+   "count": 10,
+   "expected": 0,
+   "fn": "page",
+   "name": "page: random 298",
+   "value": 0
+  },
+  {
+   "count": 100,
+   "expected": 74,
+   "fn": "page",
+   "name": "page: random 299",
+   "value": 74
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#1C1814
+body.children.0 column @0,64 360x905 pad=12,16,32,16 w=fill
+body.children.0.children.0 text @16,76 327x66 | font=15 color=#EDE6DC
+body.children.0.children.1 text @16,166 217x21 | font=14 weight=600 color=#D9B08C
+body.children.0.children.2 column @16,211 328x241 w=fill
+body.children.0.children.2.children.0 text @16,211 241x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.2.children.1 column @16,237 328x73 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.2.children.1.children.0 button @32,253 132x41 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center
+body.children.0.children.2.children.1.children.1 panel @0,0 0x0
+body.children.0.children.2.children.2 text @16,318 328x70 pad=10,10,10,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#EDE6DC
+body.children.0.children.2.children.3 text @16,396 325x56 | font=13 color=#A89C8F
+body.children.0.children.3 column @16,476 328x219 w=fill
+body.children.0.children.3.children.0 text @16,476 251x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.3.children.1 column @16,503 328x73 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.3.children.1.children.0 button @32,519 146x41 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center
+body.children.0.children.3.children.1.children.1 panel @0,0 0x0
+body.children.0.children.3.children.1.children.1.children.0 column @12,16 280x245 w=fill
+body.children.0.children.3.children.1.children.1.children.0.children.0 text @12,16 156x45 pad=0,12,12,12 | font=22 weight=700 color=#EDE6DC
+body.children.0.children.3.children.1.children.1.children.0.children.1 row @12,65 280x46 pad=12,12,12,12 w=fill r=24
+body.children.0.children.3.children.1.children.1.children.0.children.1.children.0 icon @24,77 22x22 | color=#EDE6DC
+body.children.0.children.3.children.1.children.1.children.0.children.1.children.1 text @58,77 44x22 | font=15 color=#EDE6DC
+body.children.0.children.3.children.1.children.1.children.0.children.2 row @12,115 280x46 pad=12,12,12,12 w=fill r=24
+body.children.0.children.3.children.1.children.1.children.0.children.2.children.0 icon @24,127 22x22 | color=#EDE6DC
+body.children.0.children.3.children.1.children.1.children.0.children.2.children.1 text @58,127 73x22 | font=15 color=#EDE6DC
+body.children.0.children.3.children.1.children.1.children.0.children.3 row @12,165 280x46 pad=12,12,12,12 w=fill r=24
+body.children.0.children.3.children.1.children.1.children.0.children.3.children.0 icon @24,177 22x22 | color=#EDE6DC
+body.children.0.children.3.children.1.children.1.children.0.children.3.children.1 text @58,177 59x22 | font=15 color=#EDE6DC
+body.children.0.children.3.children.1.children.1.children.0.children.4 row @12,215 280x46 pad=12,12,12,12 w=fill r=24
+body.children.0.children.3.children.1.children.1.children.0.children.4.children.0 icon @24,227 22x22 | color=#EDE6DC
+body.children.0.children.3.children.1.children.1.children.0.children.4.children.1 text @58,227 29x22 | font=15 color=#EDE6DC
+body.children.0.children.3.children.2 text @16,583 328x66 pad=10,10,10,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#EDE6DC
+body.children.0.children.3.children.3 text @16,657 324x37 | font=13 color=#A89C8F
+body.children.0.children.4 column @16,719 328x219 w=fill
+body.children.0.children.4.children.0 text @16,719 259x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.4.children.1 column @16,745 328x73 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.4.children.1.children.0 button @32,761 104x41 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center
+body.children.0.children.4.children.1.children.1 panel @0,0 0x0
+body.children.0.children.4.children.2 text @16,826 328x66 pad=10,10,10,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#EDE6DC
+body.children.0.children.4.children.3 text @16,900 328x37 | font=13 color=#A89C8F
+text "{ \"type\": \"panel\", \"props\": { \"bind\": \"f…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#EDE6DC align=Left lines=3
+text "スタイル（padding など）は中身の枠に掛かります。地の色・角・幕・動きは各…" @0,0 0x0 size=13 color=#A89C8F align=Left lines=2
+text "絞り込む" @0,0 0x0 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "引き出しを開いた形" @56,15 198x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "画面の中に重ねるシート・引き出しです。置いた場所では場所を取らず、bind の値…" @16,76 328x66 size=15 color=#EDE6DC align=Left lines=3
+text "最後の操作: まだ何もしていません" @16,166 217x21 size=14 weight=600 color=#D9B08C align=Left lines=1
+text "下から出るシート（edge: bottom・既定）" @16,211 241x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "シートを開く" @32,253 132x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "{ \"type\": \"panel\", \"props\": { \"bind\": \"s…" @26,328 308x50 size=12 family=FontFamily.Monospace color=#EDE6DC align=Left lines=3
+text "開くのも閉じるのも bind の値を書く setState です。利用者が閉じた…" @16,396 328x56 size=13 color=#A89C8F align=Left lines=3
+text "書き始め側から出る引き出し（edge: start）" @16,476 251x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "メニューを開く" @32,519 146x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "{ \"type\": \"panel\", \"props\": { \"bind\": \"d…" @26,593 308x46 size=12 family=FontFamily.Monospace color=#EDE6DC align=Left lines=3
+text "幅は 320 と（窓の幅 − 56）の小さい方。右から左に書く言語では右から出ま…" @16,657 328x37 size=13 color=#A89C8F align=Left lines=2
+text "書き終わり側から出る引き出し（edge: end）" @16,719 259x1 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "こもれび珈琲" window=1 @24,16 132x33 size=22 weight=700 color=#EDE6DC align=Left lines=1
+text "ホーム" window=1 @58,77 44x22 size=15 color=#EDE6DC align=Left lines=1
+text "お気に入り" window=1 @58,127 73x22 size=15 color=#EDE6DC align=Left lines=1
+text "お知らせ" window=1 @58,177 59x22 size=15 color=#EDE6DC align=Left lines=1
+text "設定" window=1 @58,227 29x22 size=15 color=#EDE6DC align=Left lines=1

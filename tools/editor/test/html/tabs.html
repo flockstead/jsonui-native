@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>タブの見本</title>
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  [role="tablist"] { display: flex; gap: 8px; padding: 16px; }
+  [role="tab"] { border: 0; padding: 8px 12px; background: #eee; font-size: 14px; }
+  [role="tab"][aria-selected="true"] { background: #222; color: #fff; }
+  .panel { padding: 16px; }
+  .panel.off { display: none; }
+  .other { padding: 16px; }
+</style>
+</head>
+<body>
+  <h1>タブの見本</h1>
+  <div role="tablist">
+    <button role="tab" id="t1" aria-controls="p1" aria-selected="false">新着</button>
+    <button role="tab" id="t2" aria-controls="p2" aria-selected="true">人気</button>
+    <button role="tab" id="t3" aria-controls="p3" aria-selected="false">セール</button>
+  </div>
+  <div role="tabpanel" id="p1" class="panel" hidden><p>新着の中身</p></div>
+  <div role="tabpanel" id="p2" class="panel"><p>人気の中身</p></div>
+  <div role="tabpanel" id="p3" class="panel off"><p>セールの中身</p></div>
+  <div role="tablist" class="other">
+    <button role="tab" aria-controls="missing" aria-selected="true">指す板が無い</button>
+    <button role="tab" aria-controls="p2" aria-selected="false">人気をもう一度</button>
+  </div>
+  <p>本文</p>
+</body>
+</html>

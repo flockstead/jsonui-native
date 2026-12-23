@@ -1,0 +1,754 @@
+{
+  "description": "イベントの連打の扱い（concurrency・debounceMs）。events を順に与え、各イベントで出る指示（start N・cancel N・schedule 時刻）を比べる。実行の番号は 1 から。時刻はミリ秒。trigger はイベントが来た、finished は実行が終わった（成功・失敗・取り消しを問わない）、tick は予約した時刻になった。concurrency を省けば drop。期限前の tick は同じ期限をもう一度予約する。時刻の溢れ（2^63-1 に丸める）は JSON の数値で書けないので各実装のテストで確かめる。busy は各イベントの後に「実行中の列か、debounce で待っているイベントがあるか」（isBusy。引っ張って更新のインジケータを出し続ける判定）。dropped は各イベントの後に「直前の trigger・tick が、前の列が走っていたので入力を捨てたか」（droppedLast。debounceMs があると捨てるのは期限の tick。onEndReached の見直しに使う。finished では変わらない）",
+  "cases": [
+    {
+      "name": "drop: a trigger while running is ignored",
+      "concurrency": "drop",
+      "events": [
+        {
+          "trigger": 0
+        },
+        {
+          "trigger": 10
+        },
+        {
+          "finished": 1
+        },
+        {
+          "trigger": 20
+        }
+      ],
+      "expect": [
+        [
+          "start 1"
+        ],
+        [],
+        [],
+        [
+          "start 2"
+        ]
+      ],
+      "busy": [
+        true,
+        true,
+        false,
+        true
+      ],
+      "dropped": [
+        false,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "name": "replace: a trigger while running cancels it and starts a new run",
+      "concurrency": "replace",
+      "events": [
+        {
+          "trigger": 0
+        },
+        {
+          "trigger": 10
+        },
+        {
+          "finished": 1
+        },
+        {
+          "finished": 2
+        },
+        {
+          "trigger": 20
+        }
+      ],
+      "expect": [
+        [
+          "start 1"
+        ],
+        [
+          "cancel 1",
+          "start 2"
+        ],
+        [],
+        [],
+        [
+          "start 3"
+        ]
+      ],
+      "busy": [
+        true,
+        true,
+        true,
+        false,
+        true
+      ],
+      "dropped": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "finished for an unknown number or twice for the same run changes nothing",
+      "concurrency": "drop",
+      "events": [
+        {
+          "trigger": 0
+        },
+        {
+          "finished": 7
+        },
+        {
+          "trigger": 5
+        },
+        {
+          "finished": 1
+        },
+        {
+          "finished": 1
+        },
+        {
+          "trigger": 9
+        }
+      ],
+      "expect": [
+        [
+          "start 1"
+        ],
+        [],
+        [],
+        [],
+        [],
+        [
+          "start 2"
+        ]
+      ],
+      "busy": [
+        true,
+        true,
+        true,
+        false,
+        false,
+        true
+      ],
+      "dropped": [
+        false,
+        false,
+        true,
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "name": "debounce: each trigger moves the deadline; an early tick schedules again; only the last fires",
+      "concurrency": "drop",
+      "debounceMs": 300,
+      "events": [
+        {
+          "trigger": 0
+        },
+        {
+          "trigger": 100
+        },
+        {
+          "tick": 300
+        },
+        {
+          "tick": 399
+        },
+        {
+          "tick": 400
+        },
+        {
+          "tick": 401
+        }
+      ],
+      "expect": [
+        [
+          "schedule 300"
+        ],
+        [
+          "schedule 400"
+        ],
+        [
+          "schedule 400"
+        ],
+        [
+          "schedule 400"
+        ],
+        [
+          "start 1"
+        ],
+        []
+      ],
+      "busy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "dropped": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "debounce: a late tick still fires once",
+      "concurrency": "drop",
+      "debounceMs": 50,
+      "events": [
+        {
+          "trigger": 1000
+        },
+        {
+          "tick": 1051
+        },
+        {
+          "tick": 2000
+        }
+      ],
+      "expect": [
+        [
+          "schedule 1050"
+        ],
+        [
+          "start 1"
+        ],
+        []
+      ],
+      "busy": [
+        true,
+        true,
+        true
+      ],
+      "dropped": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "debounce with drop: firing while running is ignored",
+      "concurrency": "drop",
+      "debounceMs": 100,
+      "events": [
+        {
+          "trigger": 0
+        },
+        {
+          "tick": 100
+        },
+        {
+          "trigger": 150
+        },
+        {
+          "tick": 250
+        },
+        {
+          "finished": 1
+        },
+        {
+          "trigger": 300
+        },
+        {
+          "tick": 400
+        }
+      ],
+      "expect": [
+        [
+          "schedule 100"
+        ],
+        [
+          "start 1"
+        ],
+        [
+          "schedule 250"
+        ],
+        [],
+        [],
+        [
+          "schedule 400"
+        ],
+        [
+          "start 2"
+        ]
+      ],
+      "busy": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "dropped": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "debounce with drop: the next tick or trigger clears dropped",
+      "concurrency": "drop",
+      "debounceMs": 100,
+      "events": [
+        {
+          "trigger": 0
+        },
+        {
+          "tick": 100
+        },
+        {
+          "trigger": 150
+        },
+        {
+          "tick": 250
+        },
+        {
+          "tick": 260
+        },
+        {
+          "trigger": 270
+        },
+        {
+          "tick": 370
+        }
+      ],
+      "expect": [
+        [
+          "schedule 100"
+        ],
+        [
+          "start 1"
+        ],
+        [
+          "schedule 250"
+        ],
+        [],
+        [],
+        [
+          "schedule 370"
+        ],
+        []
+      ],
+      "busy": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "dropped": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "name": "debounce with replace: firing while running cancels it",
+      "concurrency": "replace",
+      "debounceMs": 100,
+      "events": [
+        {
+          "trigger": 0
+        },
+        {
+          "tick": 100
+        },
+        {
+          "trigger": 150
+        },
+        {
+          "tick": 250
+        }
+      ],
+      "expect": [
+        [
+          "schedule 100"
+        ],
+        [
+          "start 1"
+        ],
+        [
+          "schedule 250"
+        ],
+        [
+          "cancel 1",
+          "start 2"
+        ]
+      ],
+      "busy": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "dropped": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "debounceMs 0 runs at once",
+      "concurrency": "drop",
+      "debounceMs": 0,
+      "events": [
+        {
+          "trigger": 0
+        },
+        {
+          "trigger": 0
+        }
+      ],
+      "expect": [
+        [
+          "start 1"
+        ],
+        []
+      ],
+      "busy": [
+        true,
+        true
+      ],
+      "dropped": [
+        false,
+        true
+      ]
+    },
+    {
+      "name": "a tick without a pending trigger does nothing",
+      "concurrency": "replace",
+      "debounceMs": 100,
+      "events": [
+        {
+          "tick": 100
+        },
+        {
+          "trigger": 200
+        },
+        {
+          "tick": 300
+        },
+        {
+          "tick": 300
+        }
+      ],
+      "expect": [
+        [],
+        [
+          "schedule 300"
+        ],
+        [
+          "start 1"
+        ],
+        []
+      ],
+      "busy": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "dropped": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "replace: finished for a cancelled run arrives late and changes nothing",
+      "concurrency": "replace",
+      "events": [
+        {
+          "trigger": 0
+        },
+        {
+          "trigger": 10
+        },
+        {
+          "finished": 1
+        },
+        {
+          "trigger": 20
+        }
+      ],
+      "expect": [
+        [
+          "start 1"
+        ],
+        [
+          "cancel 1",
+          "start 2"
+        ],
+        [],
+        [
+          "cancel 2",
+          "start 3"
+        ]
+      ],
+      "busy": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "dropped": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "debounce with drop: finished before the deadline lets the pending trigger run",
+      "concurrency": "drop",
+      "debounceMs": 100,
+      "events": [
+        {
+          "trigger": 0
+        },
+        {
+          "tick": 100
+        },
+        {
+          "trigger": 150
+        },
+        {
+          "finished": 1
+        },
+        {
+          "tick": 250
+        }
+      ],
+      "expect": [
+        [
+          "schedule 100"
+        ],
+        [
+          "start 1"
+        ],
+        [
+          "schedule 250"
+        ],
+        [],
+        [
+          "start 2"
+        ]
+      ],
+      "busy": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "dropped": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "concurrency defaults to drop",
+      "events": [
+        {
+          "trigger": 0
+        },
+        {
+          "trigger": 1
+        }
+      ],
+      "expect": [
+        [
+          "start 1"
+        ],
+        []
+      ],
+      "busy": [
+        true,
+        true
+      ],
+      "dropped": [
+        false,
+        true
+      ]
+    },
+    {
+      "name": "debounceMs 1 (smallest)",
+      "debounceMs": 1,
+      "events": [
+        {
+          "trigger": 5
+        },
+        {
+          "tick": 5
+        },
+        {
+          "tick": 6
+        }
+      ],
+      "expect": [
+        [
+          "schedule 6"
+        ],
+        [
+          "schedule 6"
+        ],
+        [
+          "start 1"
+        ]
+      ],
+      "busy": [
+        true,
+        true,
+        true
+      ],
+      "dropped": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "debounceMs 600000 (largest)",
+      "debounceMs": 600000,
+      "events": [
+        {
+          "trigger": 0
+        },
+        {
+          "tick": 599999
+        },
+        {
+          "tick": 600000
+        }
+      ],
+      "expect": [
+        [
+          "schedule 600000"
+        ],
+        [
+          "schedule 600000"
+        ],
+        [
+          "start 1"
+        ]
+      ],
+      "busy": [
+        true,
+        true,
+        true
+      ],
+      "dropped": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "two triggers at the same time with debounce",
+      "debounceMs": 100,
+      "events": [
+        {
+          "trigger": 7
+        },
+        {
+          "trigger": 7
+        },
+        {
+          "tick": 107
+        }
+      ],
+      "expect": [
+        [
+          "schedule 107"
+        ],
+        [
+          "schedule 107"
+        ],
+        [
+          "start 1"
+        ]
+      ],
+      "busy": [
+        true,
+        true,
+        true
+      ],
+      "dropped": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "a tick earlier than the trigger schedules again",
+      "debounceMs": 100,
+      "events": [
+        {
+          "trigger": 500
+        },
+        {
+          "tick": 10
+        },
+        {
+          "tick": 600
+        }
+      ],
+      "expect": [
+        [
+          "schedule 600"
+        ],
+        [
+          "schedule 600"
+        ],
+        [
+          "start 1"
+        ]
+      ],
+      "busy": [
+        true,
+        true,
+        true
+      ],
+      "dropped": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "no events",
+      "concurrency": "drop",
+      "events": [],
+      "expect": [],
+      "busy": [],
+      "dropped": []
+    }
+  ]
+}

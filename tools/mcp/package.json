@@ -1,0 +1,24 @@
+{
+  "name": "jsonui-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI が JsonUI の画面ドキュメントを作るための MCP サーバ（HTML の取り込みと、言葉から組むための参照の道具）",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --experimental-strip-types --no-warnings src/server.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --experimental-strip-types --no-warnings --stack-size=3000 --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "playwright-core": "1.65.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "typescript": "6.0.2"
+  }
+}

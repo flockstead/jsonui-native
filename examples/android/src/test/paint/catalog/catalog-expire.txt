@@ -1,0 +1,38 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#FAF7F2 fill=#FAF7F2 tl=#FAF7F2
+body.children.0 column @0,64 360x678 pad=12,16,32,16 w=fill
+body.children.0.children.0 text @16,76 328x56 | font=13 color=#8A7E72
+body.children.0.children.1 column @16,156 328x231 w=fill
+body.children.0.children.1.children.0 text @16,156 190x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.1.children.1 column @16,183 328x77 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.1.children.1.children.0 row @32,199 296x45 w=fill
+body.children.0.children.1.children.1.children.0.children.0 icon @32,210 22x22 | color=#8A7E72
+body.children.0.children.1.children.1.children.0.children.1 column @66,199 262x45 w=fill
+body.children.0.children.1.children.1.children.0.children.1.children.0 text @66,199 191x24 | font=16 weight=600 color=#8A7E72
+body.children.0.children.1.children.1.children.0.children.1.children.1 text @66,225 114x19 | font=13 color=#8A7E72
+body.children.0.children.1.children.2 text @16,267 328x58 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#F3EBE2 tl=#FAF7F2
+body.children.0.children.1.children.3 text @16,333 325x54 | font=12 color=#8A7E72
+body.children.0.children.2 column @16,411 328x299 w=fill
+body.children.0.children.2.children.0 text @16,411 186x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.2.children.1 column @16,438 328x158 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.2.children.1.children.0 text @32,454 296x41 w=fill | font=28 weight=700 color=#3A3A3A align=center
+body.children.0.children.2.children.1.children.1 text @32,507 296x19 w=fill | font=13 color=#8A7E72 align=center
+body.children.0.children.2.children.1.children.2 button @32,538 296x42 pad=10,16,10,16 w=fill bg=#6B4A2F r=10 | font=15 color=#FFFFFF align=center fill=#6B4A2F tl=#FFFFFF
+body.children.0.children.2.children.2 text @16,604 328x44 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#F3EBE2 tl=#FAF7F2
+body.children.0.children.2.children.3 text @16,656 323x54 | font=12 color=#8A7E72
+text "締め切り" @56,15 88x33 size=22 weight=400 family=FontFamily.SansSerif color=#1D1B20 lh=28 ls=0 lines=1
+text "expiresAt の時刻に env.now が届くと、onExpire を 1…" @16,76 328x56 size=13 color=#8A7E72 align=Left lines=3
+text "過ぎた締め切り（日時の文字列）" @16,156 190x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "初回クーポン 10% オフ 🎟️" @66,199 191x24 size=16 weight=600 color=#8A7E72 align=Left lines=1
+text "受付は終了しました" @66,225 114x19 size=13 color=#8A7E72 align=Left lines=1
+text "\"expiresAt\": \"2026-11-28T11:59:00+09:00\"…" @26,275 308x42 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=3
+text "開いた時点で過ぎていれば、出たときにすぐ走ります。時差の付いた日時の文字列か、エ…" @16,333 328x54 size=12 color=#8A7E72 align=Left lines=3
+text "押してから 10 秒後（式で書く）" @16,411 186x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "まだ始めていません" @55,454 251x41 size=28 weight=700 color=#3A3A3A align=Center lines=1
+text "onExpire が走った回数: 0 回" @101,507 159x19 size=13 color=#8A7E72 align=Center lines=1
+text "10 秒後に締め切る ⏱️" @32,538 296x42 size=15 color=#FFFFFF align=Center lines=1
+text "\"expiresAt\": \"${state.timer}\"\n\"value\": \"…" @26,612 213x28 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
+text "締め切りの値が変わると、その時刻でもう 1 回走ります。同じ時刻では、描き直して…" @16,656 328x54 size=12 color=#8A7E72 align=Left lines=3
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#C8873A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1

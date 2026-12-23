@@ -1,0 +1,723 @@
+{
+  "description": "縦にスクロールする scroll・list・grid の scrollState（仕様 13 節）で state に書くスクロールの様子（JsonUIScrollPosition）。initial から offsets を順に next(offset, threshold) で進め、各段の value（{scrolled, direction}）を expect と比べる。offset は中身の先頭が止まっているときの位置から上へ動いた量（pt / dp。先頭より下へ引っ張ると負）。parse は props を読んだ scrollState（Store のパス。null は書かない）・threshold と報告",
+  "cases": [
+    {
+      "name": "描き始めは先頭（何も測らない）",
+      "threshold": 0,
+      "offsets": [],
+      "expect": []
+    },
+    {
+      "name": "先頭のまま測っても先頭",
+      "threshold": 0,
+      "offsets": [
+        0
+      ],
+      "expect": [
+        {
+          "scrolled": false,
+          "direction": "none"
+        }
+      ]
+    },
+    {
+      "name": "先頭から 0.5 までは先頭（潜っていない）",
+      "threshold": 0,
+      "offsets": [
+        0,
+        0.5
+      ],
+      "expect": [
+        {
+          "scrolled": false,
+          "direction": "none"
+        },
+        {
+          "scrolled": false,
+          "direction": "none"
+        }
+      ]
+    },
+    {
+      "name": "0.5 を越えると潜るが、少しでは向きはまだ決まらない",
+      "threshold": 0,
+      "offsets": [
+        0,
+        3
+      ],
+      "expect": [
+        {
+          "scrolled": false,
+          "direction": "none"
+        },
+        {
+          "scrolled": true,
+          "direction": "none"
+        }
+      ]
+    },
+    {
+      "name": "下へ続けて 8 動かすと下向き（ちょうど 8）",
+      "threshold": 0,
+      "offsets": [
+        0,
+        4,
+        8
+      ],
+      "expect": [
+        {
+          "scrolled": false,
+          "direction": "none"
+        },
+        {
+          "scrolled": true,
+          "direction": "none"
+        },
+        {
+          "scrolled": true,
+          "direction": "down"
+        }
+      ]
+    },
+    {
+      "name": "8 に届かない揺れでは向きを変えない",
+      "threshold": 0,
+      "offsets": [
+        0,
+        7.9,
+        0.6,
+        7.9
+      ],
+      "expect": [
+        {
+          "scrolled": false,
+          "direction": "none"
+        },
+        {
+          "scrolled": true,
+          "direction": "none"
+        },
+        {
+          "scrolled": true,
+          "direction": "none"
+        },
+        {
+          "scrolled": true,
+          "direction": "none"
+        }
+      ]
+    },
+    {
+      "name": "下向きの後、上へ続けて 8 戻すと上向き",
+      "threshold": 0,
+      "offsets": [
+        0,
+        40,
+        35,
+        32
+      ],
+      "expect": [
+        {
+          "scrolled": false,
+          "direction": "none"
+        },
+        {
+          "scrolled": true,
+          "direction": "down"
+        },
+        {
+          "scrolled": true,
+          "direction": "down"
+        },
+        {
+          "scrolled": true,
+          "direction": "up"
+        }
+      ]
+    },
+    {
+      "name": "逆の向きが挟まると数え直す",
+      "threshold": 0,
+      "offsets": [
+        0,
+        40,
+        35,
+        36,
+        31,
+        28
+      ],
+      "expect": [
+        {
+          "scrolled": false,
+          "direction": "none"
+        },
+        {
+          "scrolled": true,
+          "direction": "down"
+        },
+        {
+          "scrolled": true,
+          "direction": "down"
+        },
+        {
+          "scrolled": true,
+          "direction": "down"
+        },
+        {
+          "scrolled": true,
+          "direction": "down"
+        },
+        {
+          "scrolled": true,
+          "direction": "up"
+        }
+      ]
+    },
+    {
+      "name": "今と同じ向きへの動きは数えない（数えかけの量も捨てる）",
+      "threshold": 0,
+      "offsets": [
+        0,
+        40,
+        33,
+        35,
+        28
+      ],
+      "expect": [
+        {
+          "scrolled": false,
+          "direction": "none"
+        },
+        {
+          "scrolled": true,
+          "direction": "down"
+        },
+        {
+          "scrolled": true,
+          "direction": "down"
+        },
+        {
+          "scrolled": true,
+          "direction": "down"
+        },
+        {
+          "scrolled": true,
+          "direction": "down"
+        }
+      ]
+    },
+    {
+      "name": "上向きの後、下へ 8 送ると下向き",
+      "threshold": 0,
+      "offsets": [
+        0,
+        40,
+        30,
+        38
+      ],
+      "expect": [
+        {
+          "scrolled": false,
+          "direction": "none"
+        },
+        {
+          "scrolled": true,
+          "direction": "down"
+        },
+        {
+          "scrolled": true,
+          "direction": "up"
+        },
+        {
+          "scrolled": true,
+          "direction": "down"
+        }
+      ]
+    },
+    {
+      "name": "先頭に戻ると none に戻る（隠した行はいつも戻る）",
+      "threshold": 0,
+      "offsets": [
+        0,
+        40,
+        0
+      ],
+      "expect": [
+        {
+          "scrolled": false,
+          "direction": "none"
+        },
+        {
+          "scrolled": true,
+          "direction": "down"
+        },
+        {
+          "scrolled": false,
+          "direction": "none"
+        }
+      ]
+    },
+    {
+      "name": "先頭に戻ると数えかけの量も捨てる",
+      "threshold": 0,
+      "offsets": [
+        0,
+        5,
+        0,
+        5
+      ],
+      "expect": [
+        {
+          "scrolled": false,
+          "direction": "none"
+        },
+        {
+          "scrolled": true,
+          "direction": "none"
+        },
+        {
+          "scrolled": false,
+          "direction": "none"
+        },
+        {
+          "scrolled": true,
+          "direction": "none"
+        }
+      ]
+    },
+    {
+      "name": "先頭より下へ引っ張っても先頭（数えない）",
+      "threshold": 0,
+      "offsets": [
+        0,
+        -30,
+        0
+      ],
+      "expect": [
+        {
+          "scrolled": false,
+          "direction": "none"
+        },
+        {
+          "scrolled": false,
+          "direction": "none"
+        },
+        {
+          "scrolled": false,
+          "direction": "none"
+        }
+      ]
+    },
+    {
+      "name": "最初に測った位置では向きを決めない（途中の位置から描き始めたとき）",
+      "threshold": 0,
+      "offsets": [
+        300
+      ],
+      "expect": [
+        {
+          "scrolled": true,
+          "direction": "none"
+        }
+      ]
+    },
+    {
+      "name": "途中から描き始めても、その後の動きで向きを決める",
+      "threshold": 0,
+      "offsets": [
+        300,
+        292
+      ],
+      "expect": [
+        {
+          "scrolled": true,
+          "direction": "none"
+        },
+        {
+          "scrolled": true,
+          "direction": "up"
+        }
+      ]
+    },
+    {
+      "name": "同じ位置を続けて測っても変わらない",
+      "threshold": 0,
+      "offsets": [
+        0,
+        40,
+        40
+      ],
+      "expect": [
+        {
+          "scrolled": false,
+          "direction": "none"
+        },
+        {
+          "scrolled": true,
+          "direction": "down"
+        },
+        {
+          "scrolled": true,
+          "direction": "down"
+        }
+      ]
+    },
+    {
+      "name": "一度に大きく動いても同じ（上へ 100 戻す）",
+      "threshold": 0,
+      "offsets": [
+        0,
+        200,
+        100
+      ],
+      "expect": [
+        {
+          "scrolled": false,
+          "direction": "none"
+        },
+        {
+          "scrolled": true,
+          "direction": "down"
+        },
+        {
+          "scrolled": true,
+          "direction": "up"
+        }
+      ]
+    },
+    {
+      "name": "しきい値を書くと、それを越えたときだけ scrolled",
+      "threshold": 300,
+      "offsets": [
+        0,
+        200,
+        300,
+        300.5
+      ],
+      "expect": [
+        {
+          "scrolled": false,
+          "direction": "none"
+        },
+        {
+          "scrolled": false,
+          "direction": "down"
+        },
+        {
+          "scrolled": false,
+          "direction": "down"
+        },
+        {
+          "scrolled": true,
+          "direction": "down"
+        }
+      ]
+    },
+    {
+      "name": "しきい値の手前で戻すと scrolled は偽に戻り、向きは上",
+      "threshold": 300,
+      "offsets": [
+        0,
+        400,
+        250
+      ],
+      "expect": [
+        {
+          "scrolled": false,
+          "direction": "none"
+        },
+        {
+          "scrolled": true,
+          "direction": "down"
+        },
+        {
+          "scrolled": false,
+          "direction": "up"
+        }
+      ]
+    },
+    {
+      "name": "0.5 より小さいしきい値は 0.5 とみなす",
+      "threshold": 0.2,
+      "offsets": [
+        0,
+        0.4,
+        0.6
+      ],
+      "expect": [
+        {
+          "scrolled": false,
+          "direction": "none"
+        },
+        {
+          "scrolled": false,
+          "direction": "none"
+        },
+        {
+          "scrolled": true,
+          "direction": "none"
+        }
+      ]
+    }
+  ],
+  "parse": [
+    {
+      "name": "書かなければ書かない",
+      "props": {},
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "null も書かない（報告しない）",
+      "props": {
+        "scrollState": null
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "state の下のパス。しきい値の既定は 0",
+      "props": {
+        "scrollState": "home.scroll"
+      },
+      "expect": {
+        "path": "state.home.scroll",
+        "threshold": 0
+      },
+      "issues": []
+    },
+    {
+      "name": "日本語のキーも書ける",
+      "props": {
+        "scrollState": "ホーム"
+      },
+      "expect": {
+        "path": "state.ホーム",
+        "threshold": 0
+      },
+      "issues": []
+    },
+    {
+      "name": "しきい値",
+      "props": {
+        "scrollState": "s",
+        "scrollThreshold": 320
+      },
+      "expect": {
+        "path": "state.s",
+        "threshold": 320
+      },
+      "issues": []
+    },
+    {
+      "name": "しきい値の上限ちょうど",
+      "props": {
+        "scrollState": "s",
+        "scrollThreshold": 100000
+      },
+      "expect": {
+        "path": "state.s",
+        "threshold": 100000
+      },
+      "issues": []
+    },
+    {
+      "name": "上限を越えたしきい値は報告して 0",
+      "props": {
+        "scrollState": "s",
+        "scrollThreshold": 100001
+      },
+      "expect": {
+        "path": "state.s",
+        "threshold": 0
+      },
+      "issues": [
+        "invalidProp@body.props.scrollThreshold"
+      ]
+    },
+    {
+      "name": "負のしきい値は報告して 0",
+      "props": {
+        "scrollState": "s",
+        "scrollThreshold": -1
+      },
+      "expect": {
+        "path": "state.s",
+        "threshold": 0
+      },
+      "issues": [
+        "invalidProp@body.props.scrollThreshold"
+      ]
+    },
+    {
+      "name": "数でないしきい値は報告して 0",
+      "props": {
+        "scrollState": "s",
+        "scrollThreshold": "10"
+      },
+      "expect": {
+        "path": "state.s",
+        "threshold": 0
+      },
+      "issues": [
+        "invalidProp@body.props.scrollThreshold"
+      ]
+    },
+    {
+      "name": "scrollState が無くてもしきい値は確かめる（書かない）",
+      "props": {
+        "scrollThreshold": "10"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@body.props.scrollThreshold"
+      ]
+    },
+    {
+      "name": "文字列でなければ報告して書かない",
+      "props": {
+        "scrollState": true
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@body.props.scrollState"
+      ]
+    },
+    {
+      "name": "空の文字列は報告して書かない",
+      "props": {
+        "scrollState": ""
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@body.props.scrollState"
+      ]
+    },
+    {
+      "name": "数は報告して書かない",
+      "props": {
+        "scrollState": 1
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@body.props.scrollState"
+      ]
+    },
+    {
+      "name": "オブジェクトは報告して書かない",
+      "props": {
+        "scrollState": {
+          "path": "s"
+        }
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@body.props.scrollState"
+      ]
+    },
+    {
+      "name": "state. を書くと state の下の state になる",
+      "props": {
+        "scrollState": "state.x"
+      },
+      "expect": {
+        "path": "state.state.x",
+        "threshold": 0
+      },
+      "issues": []
+    },
+    {
+      "name": "絵文字と結合文字のキー",
+      "props": {
+        "scrollState": "🌙.が"
+      },
+      "expect": {
+        "path": "state.🌙.が",
+        "threshold": 0
+      },
+      "issues": []
+    },
+    {
+      "name": "しきい値の null は 0（報告しない）",
+      "props": {
+        "scrollState": "s",
+        "scrollThreshold": null
+      },
+      "expect": {
+        "path": "state.s",
+        "threshold": 0
+      },
+      "issues": []
+    },
+    {
+      "name": "しきい値 0",
+      "props": {
+        "scrollState": "s",
+        "scrollThreshold": 0
+      },
+      "expect": {
+        "path": "state.s",
+        "threshold": 0
+      },
+      "issues": []
+    },
+    {
+      "name": "小数のしきい値",
+      "props": {
+        "scrollState": "s",
+        "scrollThreshold": 12.5
+      },
+      "expect": {
+        "path": "state.s",
+        "threshold": 12.5
+      },
+      "issues": []
+    },
+    {
+      "name": "bool のしきい値は報告して 0",
+      "props": {
+        "scrollState": "s",
+        "scrollThreshold": true
+      },
+      "expect": {
+        "path": "state.s",
+        "threshold": 0
+      },
+      "issues": [
+        "invalidProp@body.props.scrollThreshold"
+      ]
+    },
+    {
+      "name": "区切りが 255 の scrollState は読める",
+      "props": {
+        "scrollState": "あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀"
+      },
+      "expect": {
+        "path": "state.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀",
+        "threshold": 0
+      },
+      "issues": []
+    },
+    {
+      "name": "区切りが 256 の scrollState は読める",
+      "props": {
+        "scrollState": "あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a"
+      },
+      "expect": {
+        "path": "state.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a",
+        "threshold": 0
+      },
+      "issues": []
+    },
+    {
+      "name": "区切りが 257 の scrollState は報告して書かない（setState と同じ上限）",
+      "props": {
+        "scrollState": "あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ.が.😀.a.あ"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@body.props.scrollState"
+      ]
+    }
+  ]
+}

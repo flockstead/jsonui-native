@@ -1,0 +1,511 @@
+{
+  "version": 1,
+  "state": {
+    "form": {
+      "name": "",
+      "email": "",
+      "password": "",
+      "age": ""
+    },
+    "readonly": "変えられません",
+    "submitted": false,
+    "touched": {
+      "email": false
+    },
+    "memo": "",
+    "keyword": ""
+  },
+  "navigation": {
+    "title": "文字の入力"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "入力の種類",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "textField",
+                    "id": "name",
+                    "props": {
+                      "bind": "form.name",
+                      "placeholder": "お名前",
+                      "contentType": "name",
+                      "maxLength": 50,
+                      "background": "@color/background",
+                      "cornerRadius": 8,
+                      "padding": {
+                        "horizontal": 12,
+                        "vertical": 10
+                      },
+                      "width": "fill",
+                      "submitLabel": "next"
+                    },
+                    "onSubmit": {
+                      "type": "focus",
+                      "id": "catalog-email"
+                    }
+                  },
+                  {
+                    "type": "textField",
+                    "id": "catalog-email",
+                    "props": {
+                      "bind": "form.email",
+                      "placeholder": "メールアドレス",
+                      "keyboard": "email",
+                      "contentType": "email",
+                      "background": "@color/background",
+                      "cornerRadius": 8,
+                      "padding": {
+                        "horizontal": 12,
+                        "vertical": 10
+                      },
+                      "width": "fill",
+                      "submitLabel": "next"
+                    },
+                    "onSubmit": {
+                      "type": "focus",
+                      "id": "catalog-password"
+                    },
+                    "onBlur": {
+                      "type": "setState",
+                      "path": "touched.email",
+                      "value": true
+                    }
+                  },
+                  {
+                    "type": "textField",
+                    "id": "catalog-password",
+                    "props": {
+                      "bind": "form.password",
+                      "placeholder": "パスワード",
+                      "secure": true,
+                      "contentType": "newPassword",
+                      "background": "@color/background",
+                      "cornerRadius": 8,
+                      "padding": {
+                        "horizontal": 12,
+                        "vertical": 10
+                      },
+                      "width": "fill",
+                      "submitLabel": "done"
+                    },
+                    "onSubmit": {
+                      "type": "focus",
+                      "id": null
+                    }
+                  },
+                  {
+                    "type": "textField",
+                    "props": {
+                      "bind": "form.coupon",
+                      "placeholder": "クーポンコード（自動修正なし・大文字）",
+                      "autocorrect": false,
+                      "autocapitalize": "characters",
+                      "background": "@color/background",
+                      "cornerRadius": 8,
+                      "padding": {
+                        "horizontal": 12,
+                        "vertical": 10
+                      },
+                      "width": "fill"
+                    }
+                  },
+                  {
+                    "type": "textField",
+                    "id": "age",
+                    "props": {
+                      "bind": "form.age",
+                      "placeholder": "年齢",
+                      "keyboard": "number",
+                      "maxLength": 3,
+                      "background": "@color/background",
+                      "cornerRadius": 8,
+                      "padding": {
+                        "horizontal": 12,
+                        "vertical": 10
+                      },
+                      "width": "fill"
+                    }
+                  },
+                  {
+                    "type": "textField",
+                    "props": {
+                      "bind": "readonly",
+                      "placeholder": "入力できない欄",
+                      "disabled": true,
+                      "background": "@color/background",
+                      "cornerRadius": 8,
+                      "padding": {
+                        "horizontal": 12,
+                        "vertical": 10
+                      },
+                      "width": "fill"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"textField\", \"props\": { \"bind\": \"form.email\", \"keyboard\": \"email\", \"contentType\": \"email\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "contentType を書くと、OS の自動入力（名前・メール・パスワードの提案）が効きます。確定キーを押すと、onSubmit の focus で次の欄へ移ります（名前 → メール → パスワード。null はキーボードを下げる）。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "複数行と確定キー",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "textField",
+                    "props": {
+                      "bind": "memo",
+                      "placeholder": "メモ（3〜6 行。入力に合わせて伸びます）",
+                      "minRows": 3,
+                      "maxRows": 6,
+                      "background": "@color/background",
+                      "cornerRadius": 8,
+                      "padding": {
+                        "horizontal": 12,
+                        "vertical": 10
+                      },
+                      "width": "fill"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "${length(state.memo)} 文字",
+                      "fontSize": 12,
+                      "color": "@color/textSecondary",
+                      "textAlign": "end",
+                      "width": "fill"
+                    }
+                  },
+                  {
+                    "type": "textField",
+                    "props": {
+                      "bind": "keyword",
+                      "placeholder": "検索（確定キーが「検索」になります）",
+                      "submitLabel": "search",
+                      "background": "@color/background",
+                      "cornerRadius": 8,
+                      "padding": {
+                        "horizontal": 12,
+                        "vertical": 10
+                      },
+                      "width": "fill"
+                    },
+                    "onSubmit": {
+                      "type": "toast",
+                      "message": "「${state.keyword}」を検索します"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"textField\", \"props\": { \"bind\": \"memo\", \"minRows\": 3, \"maxRows\": 6 } } / \"submitLabel\": \"search\", \"onSubmit\": { … }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "maxRows が 2 以上なら複数行の欄になり、minRows 行から maxRows 行まで伸びます。submitLabel は確定キーの種類（done・next・send・search・go）です。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "入れた値を読む",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "id": "hello",
+                    "props": {
+                      "text": "こんにちは、${isEmpty(trim(state.form.name)) ? 'ゲスト' : trim(state.form.name)} さん",
+                      "fontSize": 16,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "id": "name-length",
+                    "props": {
+                      "text": "名前の文字数: ${length(state.form.name)}",
+                      "fontSize": 13,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"text\": \"こんにちは、$${trim(state.form.name)} さん\"",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "length は文字の数（コードポイント）で数えます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "送る前に確かめる",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "id": "name-error",
+                    "props": {
+                      "text": "お名前を入力してください",
+                      "fontSize": 12,
+                      "color": "@color/danger",
+                      "width": "fill"
+                    },
+                    "visible": "${state.submitted && isEmpty(trim(state.form.name))}"
+                  },
+                  {
+                    "type": "text",
+                    "id": "email-error",
+                    "props": {
+                      "text": "メールアドレスの形が正しくありません",
+                      "fontSize": 12,
+                      "color": "@color/danger"
+                    },
+                    "visible": "${(state.submitted || state.touched.email) && !matches(state.form.email, '[^@\\\\s]+@[^@\\\\s]+\\\\.[^@\\\\s]+')}"
+                  },
+                  {
+                    "type": "text",
+                    "id": "password-error",
+                    "props": {
+                      "text": "パスワードは 8 文字以上にしてください",
+                      "fontSize": 12,
+                      "color": "@color/danger"
+                    },
+                    "visible": "${state.submitted && length(state.form.password) < 8}"
+                  },
+                  {
+                    "type": "text",
+                    "id": "age-error",
+                    "props": {
+                      "text": "年齢は 18〜120 の数で入力してください",
+                      "fontSize": 12,
+                      "color": "@color/danger"
+                    },
+                    "visible": "${state.submitted && !(toNumber(state.form.age) >= 18 && toNumber(state.form.age) <= 120)}"
+                  },
+                  {
+                    "type": "text",
+                    "id": "ready",
+                    "props": {
+                      "text": "送る準備ができました",
+                      "fontSize": 14,
+                      "color": "@color/success"
+                    },
+                    "visible": "${state.submitted && !isEmpty(trim(state.form.name)) && matches(state.form.email, '[^@\\\\s]+@[^@\\\\s]+\\\\.[^@\\\\s]+') && length(state.form.password) >= 8 && toNumber(state.form.age) >= 18 && toNumber(state.form.age) <= 120}"
+                  },
+                  {
+                    "type": "button",
+                    "id": "check",
+                    "props": {
+                      "title": "確かめる",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "setState",
+                      "path": "submitted",
+                      "value": true
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"visible\": \"$${state.submitted && !matches(state.form.email, '…')}\"",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "押したら submitted を true にし、条件に合わない欄の下にだけ注意を出します。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

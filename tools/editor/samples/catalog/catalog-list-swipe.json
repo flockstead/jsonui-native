@@ -1,0 +1,322 @@
+{
+  "version": 1,
+  "state": {
+    "mails": [
+      {
+        "id": "m1",
+        "from": "こもれび珈琲",
+        "subject": "新しい豆が入りました ☕️",
+        "preview": "エチオピアの浅煎りを、今週から店頭で。"
+      },
+      {
+        "id": "m2",
+        "from": "山田 花子",
+        "subject": "週末の予定 ❤️",
+        "preview": "土曜のお昼、あいてる？"
+      },
+      {
+        "id": "m3",
+        "from": "ことのは",
+        "subject": "今日のひとこと",
+        "preview": "ゆっくりでいい。止まらなければ。"
+      },
+      {
+        "id": "m4",
+        "from": "よぞら",
+        "subject": "今夜は流れ星が見えるかも 🌠",
+        "preview": "22 時ごろ、東の空を見上げてみて。"
+      },
+      {
+        "id": "m5",
+        "from": "佐藤 一郎",
+        "subject": "資料を送ります",
+        "preview": "先日の件、まとめておきました。"
+      },
+      {
+        "id": "m6",
+        "from": "ひとこと",
+        "subject": "ご利用ありがとうございます",
+        "preview": "今月のまとめが届きました。"
+      }
+    ],
+    "original": [
+      {
+        "id": "m1",
+        "from": "こもれび珈琲",
+        "subject": "新しい豆が入りました ☕️",
+        "preview": "エチオピアの浅煎りを、今週から店頭で。"
+      },
+      {
+        "id": "m2",
+        "from": "山田 花子",
+        "subject": "週末の予定 ❤️",
+        "preview": "土曜のお昼、あいてる？"
+      },
+      {
+        "id": "m3",
+        "from": "ことのは",
+        "subject": "今日のひとこと",
+        "preview": "ゆっくりでいい。止まらなければ。"
+      },
+      {
+        "id": "m4",
+        "from": "よぞら",
+        "subject": "今夜は流れ星が見えるかも 🌠",
+        "preview": "22 時ごろ、東の空を見上げてみて。"
+      },
+      {
+        "id": "m5",
+        "from": "佐藤 一郎",
+        "subject": "資料を送ります",
+        "preview": "先日の件、まとめておきました。"
+      },
+      {
+        "id": "m6",
+        "from": "ひとこと",
+        "subject": "ご利用ありがとうございます",
+        "preview": "今月のまとめが届きました。"
+      }
+    ],
+    "read": {
+      "m3": true
+    },
+    "pinned": {}
+  },
+  "navigation": {
+    "title": "行を払う操作"
+  },
+  "body": {
+    "type": "column",
+    "props": {
+      "spacing": 8,
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 4,
+          "width": "fill",
+          "padding": {
+            "horizontal": 16,
+            "top": 12
+          }
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "受信箱（行を左右に払う）",
+              "fontSize": 13,
+              "color": "@color/textSecondary",
+              "fontWeight": "semibold"
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "\"swipeActions\": { \"leading\": [既読], \"trailing\": [削除, ピン], \"fullSwipe\": true }",
+              "fontSize": 12,
+              "fontFamily": "monospace",
+              "color": "@color/text",
+              "background": "@color/surfaceVariant",
+              "cornerRadius": 6,
+              "maxLines": 3,
+              "padding": {
+                "horizontal": 8,
+                "vertical": 4
+              }
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "右へ払うと「既読」、左へ払うと「削除」と「ピン」が出ます。左へ端まで払い切ると、いちばん端の「削除」を押したのと同じです。行を消すのはライブラリではなく、ボタンの onTap（setState）です。読み上げでは、行の操作の一覧から選べます。",
+              "fontSize": 13,
+              "color": "@color/textSecondary",
+              "maxLines": 5
+            }
+          },
+          {
+            "type": "button",
+            "props": {
+              "title": "元に戻す"
+            },
+            "onTap": [
+              {
+                "type": "setState",
+                "path": "mails",
+                "value": "${state.original}"
+              },
+              {
+                "type": "setState",
+                "path": "read",
+                "value": {}
+              },
+              {
+                "type": "setState",
+                "path": "pinned",
+                "value": {}
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "list",
+        "props": {
+          "items": "${state.mails}",
+          "key": "id",
+          "width": "fill",
+          "height": "fill",
+          "padding": {
+            "bottom": 16
+          }
+        },
+        "template": {
+          "type": "row",
+          "props": {
+            "spacing": 12,
+            "width": "fill",
+            "alignment": "center",
+            "background": "@color/background",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 10
+            }
+          },
+          "swipeActions": {
+            "leading": [
+              {
+                "label": "${state.read[item.id] == true ? '未読' : '既読'}",
+                "icon": "mail",
+                "onTap": {
+                  "type": "setState",
+                  "path": "read.${item.id}",
+                  "value": "${state.read[item.id] != true}"
+                }
+              }
+            ],
+            "trailing": [
+              {
+                "label": "削除",
+                "icon": "trash",
+                "role": "destructive",
+                "onTap": [
+                  {
+                    "type": "setState",
+                    "path": "mails",
+                    "value": "${remove(state.mails, item)}"
+                  },
+                  {
+                    "type": "toast",
+                    "message": "「${item.subject}」を削除しました"
+                  }
+                ]
+              },
+              {
+                "label": "${state.pinned[item.id] == true ? 'ピンを外す' : 'ピン'}",
+                "icon": "star",
+                "onTap": {
+                  "type": "setState",
+                  "path": "pinned.${item.id}",
+                  "value": "${state.pinned[item.id] != true}"
+                }
+              }
+            ],
+            "fullSwipe": true
+          },
+          "children": [
+            {
+              "type": "column",
+              "props": {
+                "width": 10,
+                "height": 10
+              },
+              "children": [
+                {
+                  "type": "column",
+                  "visible": "${state.read[item.id] != true}",
+                  "props": {
+                    "width": 10,
+                    "height": 10,
+                    "cornerRadius": 5,
+                    "background": "@color/brand"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "column",
+              "props": {
+                "spacing": 2,
+                "width": "fill"
+              },
+              "children": [
+                {
+                  "type": "row",
+                  "props": {
+                    "spacing": 6,
+                    "width": "fill",
+                    "alignment": "center"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "props": {
+                        "text": "${item.from}",
+                        "fontSize": 15,
+                        "fontWeight": "semibold",
+                        "color": "@color/text",
+                        "width": "fill",
+                        "maxLines": 1
+                      }
+                    },
+                    {
+                      "type": "icon",
+                      "visible": "${state.pinned[item.id] == true}",
+                      "props": {
+                        "name": "star.fill",
+                        "size": 14,
+                        "color": "@color/brand"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "${item.subject}",
+                    "fontSize": 14,
+                    "color": "@color/text",
+                    "maxLines": 1
+                  }
+                },
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "${item.preview}",
+                    "fontSize": 13,
+                    "color": "@color/textSecondary",
+                    "maxLines": 1
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "empty": {
+          "type": "text",
+          "props": {
+            "text": "受信箱は空です。「元に戻す」で戻せます。",
+            "fontSize": 14,
+            "color": "@color/textSecondary",
+            "padding": 16
+          }
+        }
+      }
+    ]
+  }
+}

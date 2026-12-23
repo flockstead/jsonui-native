@@ -1,0 +1,85 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.0 column @0,64 360x1593 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x307 w=fill
+body.children.0.children.0.children.0 text @16,76 153x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.0.children.1 column @16,103 328x138 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.0.children.1.children.0 async @32,119 192x49
+body.children.0.children.0.children.1.children.0.content column @32,119 192x49
+body.children.0.children.0.children.1.children.0.content.children.0 text #product-name @32,119 192x25 | font=17 weight=600 color=#EDE6DC
+body.children.0.children.0.children.1.children.0.content.children.1 text #product-stock @32,147 57x21 | font=14 color=#F07070
+body.children.0.children.0.children.1.children.1 button @32,180 194x45 pad=10,24,10,24 bg=#332C25 r=20 | color=#D9B08C align=center fill=#332C25 tl=#26211C
+body.children.0.children.0.children.2 text @16,249 328x72 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.0.children.3 text @16,329 325x54 | font=12 color=#A89C8F
+body.children.0.children.1 column @16,407 328x221 w=fill
+body.children.0.children.1.children.0 text @16,407 76x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.1.children.1 column @16,433 328x130 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.1.children.1.children.0 async @32,449 281x41
+body.children.0.children.1.children.1.children.0.loading text #broken-loading @32,449 281x41 | font=14 color=#A89C8F
+body.children.0.children.1.children.1.children.1 button #broken-load @32,503 115x45 pad=10,24,10,24 bg=#332C25 r=20 | color=#D9B08C align=center fill=#332C25 tl=#26211C
+body.children.0.children.1.children.2 text @16,571 328x30 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.1.children.3 text @16,609 299x18 | font=12 color=#A89C8F
+body.children.0.children.2 column @16,651 328x256 w=fill
+body.children.0.children.2.children.0 text @16,651 235x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.2.children.1 row @16,678 328x79 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.2.children.1.children.0 icon @32,708 20x20 | color=#D9B08C
+body.children.0.children.2.children.1.children.1 column @64,694 264x47 w=fill
+body.children.0.children.2.children.1.children.1.children.0 text @64,694 67x25 | font=17 weight=600 color=#EDE6DC
+body.children.0.children.2.children.1.children.1.children.1 text @64,723 145x19 | font=13 color=#A89C8F
+body.children.0.children.2.children.2 text @16,765 328x44 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.2.children.3 text @16,817 325x90 | font=12 color=#A89C8F
+body.children.0.children.3 column @16,931 328x372 w=fill
+body.children.0.children.3.children.0 text @16,931 202x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.3.children.1 column @16,958 328x199 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.3.children.1.children.0 async @32,974 296x167
+body.children.0.children.3.children.1.children.0.content column @32,974 296x167 w=fill
+body.children.0.children.3.children.1.children.0.content.children.0 text #history-count @32,974 81x21 | font=14 color=#A89C8F
+body.children.0.children.3.children.1.children.0.content.children.1 list @32,1007 296x82 w=fill
+body.children.0.children.3.children.1.children.0.content.children.1.template[k:h1] text #history-item @32,1007 204x22 | font=15 color=#EDE6DC
+body.children.0.children.3.children.1.children.0.content.children.1.template[k:h2] text #history-item @32,1037 147x22 | font=15 color=#EDE6DC
+body.children.0.children.3.children.1.children.0.content.children.1.template[k:h3] text #history-item @32,1067 176x22 | font=15 color=#EDE6DC
+body.children.0.children.3.children.1.children.0.content.children.3 button #history-more @32,1101 296x41 pad=10,24,10,24 w=fill bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center
+body.children.0.children.3.children.2 text @16,1165 328x58 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.3.children.3 text @16,1231 320x72 | font=12 color=#A89C8F
+body.children.0.children.4 column @16,1327 328x256 w=fill
+body.children.0.children.4.children.0 text @16,1327 133x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.4.children.1 column @16,1354 328x105 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.4.children.1.children.0 button #add @32,1370 296x41 pad=10,24,10,24 w=fill bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center
+body.children.0.children.4.children.1.children.1 text #sent @32,1423 85x21 | font=14 color=#A89C8F
+body.children.0.children.4.children.2 text @16,1467 328x72 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.4.children.3 text @16,1547 317x36 | font=12 color=#A89C8F
+body.children.0.children.5 text @16,1607 311x18 | font=12 color=#A89C8F
+text "\"actions\": { \"addToCart\": { \"do\": [{ \"ty…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=4
+text "\"paging\": { \"items\": \"items\", \"hasMore\":…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
+text "\"stock\": { \"request\": { \"endpoint\": \"pro…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=2
+text "3 件を表示中" @0,0 0x0 size=14 color=#A89C8F align=Left lines=1
+text "30 秒ごとに読み直します" @0,0 0x0 size=13 color=#A89C8F align=Left lines=1
+text "この画面は上から引っ張ると、読み込みをやり直します。" @0,0 0x0 size=12 color=#A89C8F align=Left lines=1
+text "ぶどうジュースを注文しました" @0,0 0x0 size=15 color=#EDE6DC align=Left lines=1
+text "よく使う手順は actions に名前を付けて置き、call で呼びます。成功は…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=2
+text "カートに入れる" @0,0 0x0 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "クーポンが届きました" @0,0 0x0 size=15 color=#EDE6DC align=Left lines=1
+text "会員ランクが上がりました" @0,0 0x0 size=15 color=#EDE6DC align=Left lines=1
+text "続きは前の値の後ろに足されます。request の中では page.index（…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=4
+text "続きを読む" @0,0 0x0 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "続きを読む（paging と loadMore）" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "表示している間だけ、前の取得が終わってから決まった秒数ごとに読み直します（5〜8…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=5
+text "送った回数: 0" @0,0 0x0 size=14 color=#A89C8F align=Left lines=1
+text "送る（request と call）" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "データの読み込みと送信" @56,15 242x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "読み込み（data と async）" @16,76 153x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "ぶどうジュース 🍇（1L）" @32,119 192x25 size=17 weight=600 color=#EDE6DC align=Left lines=1
+text "残り 3 点" @32,147 57x21 size=14 color=#F07070 align=Left lines=1
+text "読み直す（reload）" @32,180 194x45 size=17 color=#D9B08C align=Center lines=1
+text "\"data\": { \"product\": { \"request\": { \"end…" @26,257 308x56 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=4
+text "取得はアプリが受け持ちます（ライブラリは HTTP を叩きません）。reques…" @16,329 328x54 size=12 color=#A89C8F align=Left lines=3
+text "失敗したとき" @16,407 76x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "下のボタンで読み込みます（わざと失敗します）" @32,449 296x41 size=14 color=#A89C8F align=Left lines=2
+text "読み込む" @32,503 115x45 size=17 color=#D9B08C align=Center lines=1
+text "\"load\": \"manual\"" @26,579 117x14 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=1
+text "load: manual のデータは、reload するまで読みません。" @16,609 299x18 size=12 color=#A89C8F align=Left lines=1
+text "一定の間隔で読み直す（refreshInterval）" @16,651 235x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "在庫 3 点" @64,694 67x25 size=17 weight=600 color=#EDE6DC align=Left lines=1
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1

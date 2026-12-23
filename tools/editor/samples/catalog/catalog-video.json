@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "動画"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "見えたら自動で再生（音なし・繰り返し・操作なし）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "video",
+                    "props": {
+                      "url": "https://jsonui-cdn.jsonui.workers.dev/v1/demo/videos/ripple.mp4",
+                      "width": "fill",
+                      "aspectRatio": 1.7778,
+                      "cornerRadius": 8,
+                      "poster": "https://jsonui-cdn.jsonui.workers.dev/v1/demo/images/ripple.jpg",
+                      "autoplay": true,
+                      "loop": true,
+                      "controls": false,
+                      "contentMode": "fill",
+                      "alt": "湯気の立つコーヒー☕️の動画"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "こもれび珈琲の朝の一杯",
+                      "fontSize": 15,
+                      "fontWeight": "semibold",
+                      "color": "@color/text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "画面に半分以上見えたら音を消して再生し、見えなくなると止めます。画面の中で同時に流れるのは 1 本だけです。",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"video\", \"props\": { \"url\": \"…/ripple.mp4\", \"poster\": \"…\", \"autoplay\": true, \"loop\": true, \"controls\": false, \"contentMode\": \"fill\", \"aspectRatio\": 1.7778 } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surface",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "押して再生（OS の標準の操作）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "video",
+                    "props": {
+                      "url": "https://jsonui-cdn.jsonui.workers.dev/v1/demo/videos/ripple.mp4",
+                      "width": "fill",
+                      "aspectRatio": 1.7778,
+                      "cornerRadius": 8,
+                      "poster": "https://jsonui-cdn.jsonui.workers.dev/v1/demo/images/ripple.jpg",
+                      "contentMode": "fit",
+                      "alt": "ハンドドリップの淹れ方"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "controls は既定で出します。音は autoplay でなければ出ます（muted の既定は autoplay と同じ）。",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"video\", \"props\": { \"url\": \"…\", \"poster\": \"…\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surface",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "再生前の画像が無いとき",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "video",
+                    "props": {
+                      "url": "https://jsonui-cdn.jsonui.workers.dev/v1/demo/videos/ripple.mp4",
+                      "width": "fill",
+                      "aspectRatio": 1.7778,
+                      "cornerRadius": 8
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "poster が無ければ、再生できるまで黒で塗ります。",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"video\", \"props\": { \"url\": \"…\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surface",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

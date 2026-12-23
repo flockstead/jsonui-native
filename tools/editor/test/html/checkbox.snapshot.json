@@ -1,0 +1,671 @@
+{
+ "tag": "body",
+ "name": "body",
+ "kind": "element",
+ "x": 0,
+ "y": 16,
+ "width": 390,
+ "height": 161,
+ "style": {
+  "display": "block",
+  "border-top-color": "rgb(0, 0, 0)",
+  "border-right-color": "rgb(0, 0, 0)",
+  "border-bottom-color": "rgb(0, 0, 0)",
+  "border-left-color": "rgb(0, 0, 0)",
+  "color": "rgb(0, 0, 0)",
+  "font-family": "sans-serif",
+  "font-size": "14px",
+  "font-weight": "400",
+  "list-style-type": "disc"
+ },
+ "children": [
+  {
+   "tag": "form",
+   "name": "form",
+   "kind": "element",
+   "x": 0,
+   "y": 16,
+   "width": 390,
+   "height": 161,
+   "style": {
+    "display": "block",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "sans-serif",
+    "font-size": "14px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [
+    {
+     "tag": "div",
+     "name": "div.optin",
+     "kind": "element",
+     "x": 16,
+     "y": 16,
+     "width": 358,
+     "height": 18,
+     "style": {
+      "display": "block",
+      "margin-top": "16px",
+      "margin-right": "16px",
+      "margin-bottom": "16px",
+      "margin-left": "16px",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "14px",
+      "font-weight": "400",
+      "list-style-type": "disc",
+      "white-space": "nowrap"
+     },
+     "children": [
+      {
+       "tag": "input",
+       "name": "input",
+       "kind": "element",
+       "x": 16,
+       "y": 19.3,
+       "width": 12,
+       "height": 12,
+       "style": {
+        "display": "inline-block",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "background-color": "rgb(145, 145, 145)",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "Arial",
+        "font-size": "13.3333px",
+        "font-weight": "400",
+        "list-style-type": "disc",
+        "white-space": "nowrap"
+       },
+       "children": [],
+       "field": {
+        "type": "checkbox",
+        "name": "opt-in",
+        "checked": ""
+       }
+      },
+      {
+       "tag": "label",
+       "name": "label",
+       "kind": "text",
+       "x": 33,
+       "y": 16,
+       "width": 300,
+       "height": 18,
+       "style": {
+        "display": "inline-block",
+        "margin-left": "5px",
+        "border-top-color": "rgb(145, 145, 145)",
+        "border-right-color": "rgb(145, 145, 145)",
+        "border-bottom-color": "rgb(145, 145, 145)",
+        "border-left-color": "rgb(145, 145, 145)",
+        "color": "rgb(145, 145, 145)",
+        "font-family": "sans-serif",
+        "font-size": "13px",
+        "font-weight": "400",
+        "list-style-type": "disc"
+       },
+       "children": [],
+       "text": "ニュースレターを受け取ることに同意します 📮",
+       "textWidth": 284.11,
+       "mixed": true,
+       "runs": [
+        {
+         "text": "ニュースレターを受け取ることに",
+         "fontWeight": "400",
+         "color": "rgb(145, 145, 145)",
+         "fontStyle": "normal",
+         "fontSize": "13px",
+         "decoration": "none"
+        },
+        {
+         "text": "同意",
+         "fontWeight": "700",
+         "color": "rgb(145, 145, 145)",
+         "fontStyle": "normal",
+         "fontSize": "13px",
+         "decoration": "none"
+        },
+        {
+         "text": "します 📮",
+         "fontWeight": "400",
+         "color": "rgb(145, 145, 145)",
+         "fontStyle": "normal",
+         "fontSize": "13px",
+         "decoration": "none"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "div",
+     "name": "div.optin",
+     "kind": "element",
+     "x": 16,
+     "y": 50,
+     "width": 358,
+     "height": 18,
+     "style": {
+      "display": "block",
+      "margin-top": "16px",
+      "margin-right": "16px",
+      "margin-bottom": "16px",
+      "margin-left": "16px",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "14px",
+      "font-weight": "400",
+      "list-style-type": "disc",
+      "white-space": "nowrap"
+     },
+     "children": [
+      {
+       "tag": "input",
+       "name": "input",
+       "kind": "element",
+       "x": 16,
+       "y": 53.3,
+       "width": 12,
+       "height": 12,
+       "style": {
+        "display": "inline-block",
+        "border-top-color": "rgb(84, 84, 84)",
+        "border-right-color": "rgb(84, 84, 84)",
+        "border-bottom-color": "rgb(84, 84, 84)",
+        "border-left-color": "rgb(84, 84, 84)",
+        "background-color": "rgb(145, 145, 145)",
+        "color": "rgb(84, 84, 84)",
+        "font-family": "Arial",
+        "font-size": "13.3333px",
+        "font-weight": "400",
+        "list-style-type": "disc",
+        "white-space": "nowrap"
+       },
+       "children": [],
+       "field": {
+        "type": "checkbox",
+        "disabled": "",
+        "checked": ""
+       }
+      },
+      {
+       "tag": "label",
+       "name": "label",
+       "kind": "text",
+       "x": 33,
+       "y": 50,
+       "width": 300,
+       "height": 18,
+       "style": {
+        "display": "inline-block",
+        "margin-left": "5px",
+        "border-top-color": "rgb(145, 145, 145)",
+        "border-right-color": "rgb(145, 145, 145)",
+        "border-bottom-color": "rgb(145, 145, 145)",
+        "border-left-color": "rgb(145, 145, 145)",
+        "color": "rgb(145, 145, 145)",
+        "font-family": "sans-serif",
+        "font-size": "13px",
+        "font-weight": "400",
+        "list-style-type": "disc"
+       },
+       "children": [],
+       "text": "受け取らない",
+       "textWidth": 79.22
+      }
+     ]
+    },
+    {
+     "tag": "label",
+     "name": "label",
+     "kind": "element",
+     "x": 0,
+     "y": 87,
+     "width": 62.66,
+     "height": 16,
+     "style": {
+      "display": "inline",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "14px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [
+      {
+       "tag": "input",
+       "name": "input",
+       "kind": "element",
+       "x": 4,
+       "y": 87,
+       "width": 13,
+       "height": 13,
+       "style": {
+        "display": "inline-block",
+        "margin-top": "3px",
+        "margin-right": "3px",
+        "margin-bottom": "3px",
+        "margin-left": "4px",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "Arial",
+        "font-size": "13.3333px",
+        "font-weight": "400",
+        "list-style-type": "disc"
+       },
+       "children": [],
+       "field": {
+        "type": "checkbox",
+        "name": "topics",
+        "value": "sale"
+       }
+      },
+      {
+       "tag": "#text",
+       "name": "文字",
+       "kind": "#text",
+       "x": 20,
+       "y": 87,
+       "width": 42.66,
+       "height": 16,
+       "textWidth": 42.66,
+       "style": {
+        "color": "rgb(0, 0, 0)",
+        "font-family": "sans-serif",
+        "font-size": "14px",
+        "font-weight": "400"
+       },
+       "text": "セール",
+       "children": []
+      }
+     ]
+    },
+    {
+     "tag": "label",
+     "name": "label",
+     "kind": "element",
+     "x": 66.55,
+     "y": 87,
+     "width": 48,
+     "height": 16,
+     "style": {
+      "display": "inline",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "14px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [
+      {
+       "tag": "input",
+       "name": "input",
+       "kind": "element",
+       "x": 70.55,
+       "y": 87,
+       "width": 13,
+       "height": 13,
+       "style": {
+        "display": "inline-block",
+        "margin-top": "3px",
+        "margin-right": "3px",
+        "margin-bottom": "3px",
+        "margin-left": "4px",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "Arial",
+        "font-size": "13.3333px",
+        "font-weight": "400",
+        "list-style-type": "disc"
+       },
+       "children": [],
+       "field": {
+        "type": "checkbox",
+        "name": "topics",
+        "value": "new"
+       }
+      },
+      {
+       "tag": "#text",
+       "name": "文字",
+       "kind": "#text",
+       "x": 86.55,
+       "y": 87,
+       "width": 28,
+       "height": 16,
+       "textWidth": 28,
+       "style": {
+        "color": "rgb(0, 0, 0)",
+        "font-family": "sans-serif",
+        "font-size": "14px",
+        "font-weight": "400"
+       },
+       "text": "新作",
+       "children": []
+      }
+     ]
+    },
+    {
+     "tag": "p",
+     "name": "p",
+     "kind": "element",
+     "x": 0,
+     "y": 119,
+     "width": 390,
+     "height": 21,
+     "style": {
+      "display": "block",
+      "margin-top": "14px",
+      "margin-bottom": "14px",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "14px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [
+      {
+       "tag": "input",
+       "name": "input",
+       "kind": "element",
+       "x": 4,
+       "y": 122,
+       "width": 13,
+       "height": 13,
+       "style": {
+        "display": "inline-block",
+        "margin-top": "3px",
+        "margin-right": "3px",
+        "margin-bottom": "3px",
+        "margin-left": "4px",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "Arial",
+        "font-size": "13.3333px",
+        "font-weight": "400",
+        "list-style-type": "disc"
+       },
+       "children": [],
+       "field": {
+        "type": "checkbox",
+        "name": "terms"
+       }
+      },
+      {
+       "tag": "a",
+       "name": "a",
+       "kind": "text",
+       "x": 23.89,
+       "y": 122,
+       "width": 56,
+       "height": 16,
+       "style": {
+        "display": "inline",
+        "border-top-color": "rgb(0, 0, 238)",
+        "border-right-color": "rgb(0, 0, 238)",
+        "border-bottom-color": "rgb(0, 0, 238)",
+        "border-left-color": "rgb(0, 0, 238)",
+        "color": "rgb(0, 0, 238)",
+        "font-family": "sans-serif",
+        "font-size": "14px",
+        "font-weight": "400",
+        "text-decoration-line": "underline",
+        "list-style-type": "disc"
+       },
+       "children": [],
+       "href": "https://example.com/terms",
+       "label": "利用規約",
+       "text": "利用規約",
+       "textWidth": 56
+      },
+      {
+       "tag": "#text",
+       "name": "文字",
+       "kind": "#text",
+       "x": 79.89,
+       "y": 122,
+       "width": 70.98,
+       "height": 16,
+       "textWidth": 70.98,
+       "style": {
+        "color": "rgb(0, 0, 0)",
+        "font-family": "sans-serif",
+        "font-size": "14px",
+        "font-weight": "400"
+       },
+       "text": "に同意する",
+       "children": []
+      }
+     ]
+    },
+    {
+     "tag": "label",
+     "name": "label.custom",
+     "kind": "element",
+     "x": 0,
+     "y": 159,
+     "width": 80.33,
+     "height": 16,
+     "style": {
+      "display": "inline",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "14px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [
+      {
+       "tag": "input",
+       "name": "input",
+       "kind": "element",
+       "x": 4,
+       "y": 157,
+       "width": 13,
+       "height": 13,
+       "style": {
+        "display": "block",
+        "position": "absolute",
+        "opacity": "0",
+        "margin-top": "3px",
+        "margin-right": "3px",
+        "margin-bottom": "3px",
+        "margin-left": "4px",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "Arial",
+        "font-size": "13.3333px",
+        "font-weight": "400",
+        "list-style-type": "disc"
+       },
+       "children": [],
+       "field": {
+        "type": "checkbox",
+        "name": "hidden"
+       }
+      },
+      {
+       "tag": "span",
+       "name": "span",
+       "kind": "text",
+       "x": 0,
+       "y": 159,
+       "width": 80.33,
+       "height": 16,
+       "style": {
+        "display": "inline",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "sans-serif",
+        "font-size": "14px",
+        "font-weight": "400",
+        "list-style-type": "disc"
+       },
+       "children": [],
+       "text": "自前の箱",
+       "textWidth": 56.33
+      }
+     ]
+    },
+    {
+     "tag": "label",
+     "name": "label.away",
+     "kind": "element",
+     "x": 84.22,
+     "y": 159,
+     "width": 94.66,
+     "height": 16,
+     "style": {
+      "display": "inline",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "14px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [
+      {
+       "tag": "input",
+       "name": "input",
+       "kind": "element",
+       "x": -9995,
+       "y": 157,
+       "width": 13,
+       "height": 13,
+       "style": {
+        "display": "block",
+        "position": "absolute",
+        "margin-top": "3px",
+        "margin-right": "3px",
+        "margin-bottom": "3px",
+        "margin-left": "4px",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "Arial",
+        "font-size": "13.3333px",
+        "font-weight": "400",
+        "list-style-type": "disc"
+       },
+       "children": [],
+       "field": {
+        "type": "checkbox",
+        "name": "away"
+       }
+      },
+      {
+       "tag": "span",
+       "name": "span",
+       "kind": "text",
+       "x": 84.22,
+       "y": 159,
+       "width": 94.66,
+       "height": 16,
+       "style": {
+        "display": "inline",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "sans-serif",
+        "font-size": "14px",
+        "font-weight": "400",
+        "list-style-type": "disc"
+       },
+       "children": [],
+       "text": "窓の外の箱",
+       "textWidth": 70.66
+      }
+     ]
+    },
+    {
+     "tag": "input",
+     "name": "input.tiny",
+     "kind": "element",
+     "x": 182.88,
+     "y": 157,
+     "width": 1,
+     "height": 1,
+     "style": {
+      "display": "block",
+      "position": "absolute",
+      "margin-top": "3px",
+      "margin-right": "3px",
+      "margin-bottom": "3px",
+      "margin-left": "4px",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "Arial",
+      "font-size": "13.3333px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [],
+     "field": {
+      "type": "checkbox",
+      "name": "tiny"
+     }
+    }
+   ]
+  }
+ ],
+ "viewportWidth": 390,
+ "viewportHeight": 800
+}

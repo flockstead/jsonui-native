@@ -1,0 +1,498 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "端末の機能"
+  },
+  "state": {
+    "code": "KOMORE-🍵42",
+    "copied": 0
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "共有シート・クリップボード・触覚・設定画面は、アプリが何も書かなくても画面が OS の標準で動かします。アプリの出し方にしたいときだけ、アプリのハンドラで受けます。",
+              "fontSize": 12,
+              "color": "@color/textSecondary"
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "共有（share）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "こもれび珈琲の季節のブレンド ☕️",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "共有する",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "share",
+                      "text": "こもれび珈琲の季節のブレンド ☕️",
+                      "url": "https://example.com/products/blend"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "URL だけ共有する",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "share",
+                      "url": "https://example.com/"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"share\", \"text\": \"…\", \"url\": \"https://example.com/products/blend\" }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "text と url の少なくとも一方を書きます。評価して両方が空なら、共有シートを出さずに失敗します。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "コピー（copy）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 12,
+                      "width": "fill",
+                      "alignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "column",
+                        "props": {
+                          "spacing": 2,
+                          "width": "fill"
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "招待コード",
+                              "fontSize": 12,
+                              "color": "@color/textSecondary"
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "${state.code}",
+                              "fontSize": 17,
+                              "fontWeight": "semibold",
+                              "fontFamily": "monospace",
+                              "color": "@color/text"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "button",
+                        "props": {
+                          "title": "コピー"
+                        },
+                        "onTap": [
+                          {
+                            "type": "copy",
+                            "text": "${state.code}"
+                          },
+                          {
+                            "type": "setState",
+                            "path": "copied",
+                            "value": "${state.copied + 1}"
+                          },
+                          {
+                            "type": "toast",
+                            "message": "コピーしました"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "visible": "${state.copied > 0}",
+                    "props": {
+                      "text": "${state.copied} 回コピーしました",
+                      "fontSize": 13,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "[{ \"type\": \"copy\", \"text\": \"${state.code}\" }, { \"type\": \"toast\", \"message\": \"コピーしました\" }]",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "「コピーしました」は後ろに toast で書きます（Android 13 以上は OS も知らせを出します）。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "触覚（haptic）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "軽く（light）",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "haptic",
+                      "style": "light"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "ふつう（medium）",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "haptic",
+                      "style": "medium"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "成功（success）",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "haptic",
+                      "style": "success"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "注意（warning）",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "haptic",
+                      "style": "warning"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "失敗（error）",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "haptic",
+                      "style": "error"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"haptic\", \"style\": \"success\" }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "style は light・medium（既定）・success・warning・error。端末の設定で触覚を切っていれば鳴りません。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "設定画面（openSettings）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "通知が届かないときは、端末の設定でこもれび珈琲の通知を許可してください 🔔",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "設定を開く",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "openSettings"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"openSettings\" }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "このアプリの設定画面（iOS の設定のアプリの欄、Android のアプリ情報）を開きます。許可を断られた後の案内に使います。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "レビュー依頼（requestReview）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "レビューを頼む",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "requestReview"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"requestReview\" }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "出すか・いつ出すかは OS が決めます（押しても出ないことがあります）。Android はストアのライブラリが要るので、アプリのハンドラで出します。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.0 column @0,64 360x1027 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x269 w=fill
+body.children.0.children.0.children.0 text @16,76 209x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.0.children.1 column @16,103 328x133 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.0.children.1.children.0 row @32,119 296x48 w=fill
+body.children.0.children.0.children.1.children.0.children.0 stack @32,119 80x48 w=80 h=48 bg=#E0A15A r=8 fill=#E0A15A tl=#26211C
+body.children.0.children.0.children.1.children.1 button @32,179 118x41 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#26211C
+body.children.0.children.0.children.2 text @16,243 328x58 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.0.children.3 text @16,309 325x36 | font=12 color=#A89C8F
+body.children.0.children.1 column @16,369 328x339 w=fill
+body.children.0.children.1.children.0 text @16,369 169x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.1.children.1 column @16,396 328x216 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.1.children.1.children.0 toggle @32,412 296x32 w=fill
+body.children.0.children.1.children.1.children.1 column @32,456 163x39 pad=10,12,10,12 bg=#C8873A33 r=8 fill=#463522 tl=#26211C
+body.children.0.children.1.children.1.children.1.children.0 text @44,466 139x19 | font=13 color=#EDE6DC
+body.children.0.children.1.children.1.children.2 column @32,507 191x39 pad=10,12,10,12 bg=#3E9B5F33 r=8 fill=#2A3828 tl=#26211C
+body.children.0.children.1.children.1.children.2.children.0 text @44,517 167x19 | font=13 color=#EDE6DC
+body.children.0.children.1.children.1.children.3 column @32,557 181x39 pad=10,12,10,12 bg=#D6454526 r=8 fill=#402622 tl=#26211C
+body.children.0.children.1.children.1.children.3.children.0 text @44,567 157x19 | font=13 color=#EDE6DC
+body.children.0.children.1.children.2 text @16,620 328x44 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.1.children.3 text @16,672 311x36 | font=12 color=#A89C8F
+body.children.0.children.2 column @16,732 328x327 w=fill
+body.children.0.children.2.children.0 text @16,732 267x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.2.children.1 column @16,759 328x172 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.2.children.1.children.0 column @32,775 296x39 pad=10,12,10,12 w=fill bg=#3E9B5F33 r=8
+body.children.0.children.2.children.1.children.0.children.0 text @44,809 183x19 | font=13 color=#EDE6DC
+body.children.0.children.2.children.1.children.1 column @32,825 296x39 pad=10,12,10,12 w=fill bg=#C8873A33 r=8
+body.children.0.children.2.children.1.children.1.children.0 text @44,835 152x19 | font=13 color=#EDE6DC
+body.children.0.children.2.children.1.children.2 column @32,876 296x39 pad=10,12,10,12 w=fill bg=#D6454526 r=8
+body.children.0.children.2.children.1.children.2.children.0 text @71,888 173x19 | font=13 color=#EDE6DC
+body.children.0.children.2.children.2 text @16,939 328x58 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.2.children.3 text @16,1005 323x54 | font=12 color=#A89C8F
+text "\"appear\": { \"type\": \"slide\", \"edge\": \"bo…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
+text "せり上がる（slide・下から）🌱" @0,0 0x0 size=13 color=#EDE6DC align=Left lines=1
+text "フェードで現れる（fade）" @0,0 0x0 size=13 color=#EDE6DC align=Left lines=1
+text "小さくから大きく（scale）✨" @0,0 0x0 size=13 color=#EDE6DC align=Left lines=1
+text "枠の 2 割が見えたら一度だけ動きます。スクロールで戻っても繰り返さず、画面を開…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=3
+text "画面に入ったときに一度だけ動かす（appear）" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "動き" @56,15 44x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "見た目の変化を動かす（animation）" @16,76 209x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "切り替える" @32,179 118x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "\"width\": \"${state.wide ? 280 : 80}\", \"an…" @26,251 308x42 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
+text "式の値が変わると、前の見た目から新しい見た目へ動かします。" @16,309 328x36 size=12 color=#A89C8F align=Left lines=2
+text "出入りを動かす（transition）" @16,369 169x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "出す" @32,416 236x25 size=17 color=#FFFFFF align=Left lines=1
+text "fade（透明から現れる）" @44,466 139x19 size=13 color=#EDE6DC align=Left lines=1
+text "slide（横から滑って現れる）" @44,517 167x19 size=13 color=#EDE6DC align=Left lines=1
+text "scale（小さくから大きく）" @44,567 157x19 size=13 color=#EDE6DC align=Left lines=1
+text "\"visible\": \"${state.shown}\", \"transition…" @26,628 308x28 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=2
+text "column・row・stack・scroll の子に書いたときだけ動きます。" @16,672 328x36 size=12 color=#A89C8F align=Left lines=2
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1

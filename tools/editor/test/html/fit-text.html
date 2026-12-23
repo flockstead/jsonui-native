@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+body { margin: 0; font-family: sans-serif; }
+h1 { margin: 0; font-size: 32px; line-height: 40px; }
+p { margin: 0; font-size: 16px; }
+.nowrap { white-space: nowrap; font-size: 14px; }
+.cut { display: block; width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 24px; }
+.wrap2 { width: 200px; font-size: 24px; line-height: 30px; }
+.off { display: flex; align-items: center; gap: 4px; width: 270px; font-weight: 700; }
+.num { font-size: 160px; line-height: 120px; }
+.unit { display: flex; flex-direction: column; width: 88px; flex-shrink: 0; font-size: 40px; }
+</style></head>
+<body>
+<h1>大見出しのテキスト</h1>
+<p>本文の 1 行</p>
+<div class="nowrap">ボタンの文字</div>
+<span class="cut">省略する長い見出しの文字</span>
+<div class="wrap2">2 行に折り返す大きめの見出しの文字です</div>
+<div class="off"><b class="num">50</b><span class="unit"><span>OFF</span></span></div>
+</body></html>

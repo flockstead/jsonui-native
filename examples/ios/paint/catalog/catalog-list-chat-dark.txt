@@ -1,0 +1,36 @@
+body column @0,116 402x675 w=fill h=fill bg=#1C1814
+body.children.0 column @0,116 402x217 pad=12,16,8,16 w=fill
+body.children.0.children.0 text @16,128 163x16 | font=13 weight=600 color=#A89C8F ink=#B6A99B
+body.children.0.children.1 text @16,148 268x22 pad=4,8,4,8 bg=#332C25 r=6 | font=12 family=monospace color=#EDE6DC fill=#322B24 ink=#FFFFF5
+body.children.0.children.2 text @16,174 366x62 | font=13 color=#A89C8F maxLines=6 ink=#BCAEA1
+body.children.0.children.3 row @16,240 231x40
+body.children.0.children.3.children.0 button @16,240 128x40 pad=10,16,10,16 bg=#007AFF r=10 | weight=600 color=#FFFFFF align=center fill=#0079FE tl=#1C1814
+body.children.0.children.3.children.1 button @152,240 96x40 pad=10,16,10,16 bg=#007AFF r=10 | weight=600 color=#FFFFFF align=center fill=#0079FE tl=#1C1814
+body.children.0.children.4 row @16,285 168x40
+body.children.0.children.4.children.0 button @16,285 80x40 pad=10,16,10,16 bg=#007AFF r=10 | weight=600 color=#FFFFFF align=center fill=#0079FE tl=#1C1814
+body.children.0.children.4.children.1 button @104,285 80x40 pad=10,16,10,16 bg=#007AFF r=10 | weight=600 color=#FFFFFF align=center fill=#0079FE tl=#1C1814
+body.children.1 list #chat @0,333 402x401 pad=8,12,8,12 w=fill h=fill
+body.children.1.template[k:10] row @12,652 378x34 w=fill
+body.children.1.template[k:11] row @12,692 378x34 w=fill
+body.children.1.template[k:2] row @12,332 378x34 w=fill
+body.children.1.template[k:3] row @12,372 378x34 w=fill
+body.children.1.template[k:4] row @12,412 378x34 w=fill
+body.children.1.template[k:5] row @12,452 378x34 w=fill
+body.children.1.template[k:6] row @12,492 378x34 w=fill
+body.children.1.template[k:7] row @12,532 378x34 w=fill
+body.children.1.template[k:8] row @12,572 378x34 w=fill
+body.children.1.template[k:9] row @12,612 378x34 w=fill
+body.children.1.template.children.1[k:11] text @296,692 94x34 pad=8,12,8,12 bg=#D9B08C r=16 | font=15 color=#1C1814 maxLines=10 fill=#D9B08C ink=#070707
+body.children.1.template.children.1[k:3] text @211,372 179x34 pad=8,12,8,12 bg=#D9B08C r=16 | font=15 color=#1C1814 maxLines=10 fill=#D9B08C ink=#060606
+body.children.1.template.children.1[k:5] text @239,452 151x34 pad=8,12,8,12 bg=#D9B08C r=16 | font=15 color=#1C1814 maxLines=10 fill=#D9B08C ink=#080808
+body.children.1.template.children.1[k:7] text @228,532 162x34 pad=8,12,8,12 bg=#D9B08C r=16 | font=15 color=#1C1814 maxLines=10 fill=#D9B08C ink=#010303
+body.children.1.template.children.1[k:9] text @99,612 291x34 pad=8,12,8,12 bg=#D9B08C r=16 | font=15 color=#1C1814 maxLines=10 fill=#D9B08C ink=#070707
+body.children.1.template.children.2[k:10] text @12,652 246x34 pad=8,12,8,12 bg=#26211C r=16 | font=15 color=#EDE6DC maxLines=10 fill=#25201B ink=#FFFFF5
+body.children.1.template.children.2[k:2] text @12,332 305x34 pad=8,12,8,12 bg=#26211C r=16 | font=15 color=#EDE6DC maxLines=10 fill=#25201B ink=#FFFEF3
+body.children.1.template.children.2[k:4] text @12,412 139x34 pad=8,12,8,12 bg=#26211C r=16 | font=15 color=#EDE6DC maxLines=10 fill=#26201B ink=#FFFBF0
+body.children.1.template.children.2[k:6] text @12,492 316x34 pad=8,12,8,12 bg=#26211C r=16 | font=15 color=#EDE6DC maxLines=10 fill=#25201B ink=#F7FFFF
+body.children.1.template.children.2[k:8] text @12,572 277x34 pad=8,12,8,12 bg=#26211C r=16 | font=15 color=#EDE6DC maxLines=10 fill=#25201B ink=#FFFAF0
+body.children.2 divider @0,734 402x1 | color=#3A332C
+body.children.3 row @0,735 402x56 pad=8,12,8,12 w=fill
+body.children.3.children.0 textField @12,744 306x38 pad=8,12,8,12 w=fill bg=#332C25 r=18 fill=#322B24 tl=#1C1814
+body.children.3.children.1 button @326,743 64x40 pad=10,16,10,16 bg=#007AFF r=10 | weight=600 color=#FFFFFF align=center fill=#103E71 tl=#1C1814

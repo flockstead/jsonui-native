@@ -1,0 +1,5708 @@
+{
+ "description": "picker の selected・select（仕様 13.1 節。形は values.json と同じ）の、Lean の模型（formal/inputs の Picker.lean）が期待値を決めた表。作り直しは formal/inputs/difftest/run.sh。手で直さない。",
+ "cases": [
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 1",
+   "options": [
+    1.25,
+    0
+   ],
+   "value": 0,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 3",
+   "options": [
+    -0.5,
+    1.25,
+    "❤"
+   ],
+   "value": {
+    "v": "s"
+   },
+   "written": false
+  },
+  {
+   "expected": -1,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 5",
+   "options": [
+    -1,
+    "❤",
+    0
+   ],
+   "value": "が"
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 7",
+   "options": [
+    true,
+    false,
+    -0.0
+   ],
+   "value": "true"
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 9",
+   "options": [
+    "❤️",
+    true,
+    2,
+    -1
+   ],
+   "value": "❤️",
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "selected: random 11",
+   "options": [
+    "",
+    "😀",
+    0,
+    "が",
+    "❤️",
+    true
+   ],
+   "value": [
+    "s"
+   ]
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 13",
+   "options": [
+    false,
+    "",
+    true
+   ],
+   "value": "❤"
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 15",
+   "options": [
+    1,
+    false
+   ],
+   "value": 1,
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 17",
+   "options": [
+    "true",
+    "😀",
+    true,
+    false
+   ],
+   "value": "1"
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "selected: random 19",
+   "options": [
+    false,
+    true,
+    "m",
+    1
+   ],
+   "value": {
+    "v": "s"
+   }
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 21",
+   "options": [
+    "が",
+    -0.5,
+    ""
+   ],
+   "value": true
+  },
+  {
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 23",
+   "options": [
+    true,
+    "サイズ",
+    "true",
+    0.25
+   ],
+   "value": "サイズ",
+   "written": false
+  },
+  {
+   "expected": false,
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 25",
+   "options": [
+    -0.0,
+    true,
+    "true",
+    -0.25,
+    false,
+    "❤"
+   ],
+   "value": {
+    "v": "s"
+   }
+  },
+  {
+   "expected": "❤️",
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 27",
+   "options": [
+    "が",
+    false,
+    "❤️",
+    "1"
+   ],
+   "value": "が"
+  },
+  {
+   "expected": "s",
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 29",
+   "options": [
+    false,
+    true,
+    "s"
+   ],
+   "value": true
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 31",
+   "options": [
+    -1
+   ],
+   "value": true
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 33",
+   "options": [
+    -0.0,
+    0.5,
+    1.75,
+    "❤️",
+    false,
+    1
+   ],
+   "value": -0.75
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 35",
+   "options": [
+    "サイズ",
+    true,
+    1,
+    "m",
+    "true",
+    "が"
+   ],
+   "value": "サイズ"
+  },
+  {
+   "expected": 0,
+   "fn": "select",
+   "index": 3,
+   "name": "select: random 37",
+   "options": [
+    true,
+    "が",
+    "❤",
+    0
+   ],
+   "value": "❤"
+  },
+  {
+   "expected": 2,
+   "fn": "selected",
+   "name": "selected: random 39",
+   "options": [
+    -0.25,
+    false,
+    "😀"
+   ],
+   "value": "😀"
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 41",
+   "options": [
+    false,
+    "が",
+    "サイズ"
+   ],
+   "value": "が"
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 43",
+   "options": [],
+   "value": 0.75
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "selected: random 45",
+   "options": [
+    -0.0,
+    0.5,
+    1,
+    2,
+    "s"
+   ],
+   "value": [
+    "s"
+   ]
+  },
+  {
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 47",
+   "options": [
+    "サイズ",
+    0,
+    "s",
+    0.25
+   ],
+   "value": "1",
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 49",
+   "options": [],
+   "value": 1.25,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 51",
+   "options": [
+    -0.5
+   ],
+   "value": -0.5,
+   "written": false
+  },
+  {
+   "expected": 1.5,
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 53",
+   "options": [
+    -0.75,
+    "😀",
+    0,
+    "が",
+    1.5,
+    true
+   ],
+   "value": {
+    "v": "s"
+   }
+  },
+  {
+   "expected": false,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 55",
+   "options": [
+    2,
+    false
+   ],
+   "value": 2
+  },
+  {
+   "expected": 2,
+   "fn": "selected",
+   "name": "selected: random 57",
+   "options": [
+    2,
+    "が",
+    0,
+    0.25,
+    -0.25,
+    -0.75
+   ],
+   "value": -0.0
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 59",
+   "options": [
+    false
+   ],
+   "value": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 61",
+   "options": [
+    1.5
+   ],
+   "value": 1.5,
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 63",
+   "options": [
+    "true",
+    "s",
+    "サイズ"
+   ],
+   "value": "true"
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 65",
+   "options": [
+    false,
+    -0.75,
+    -0.0
+   ],
+   "value": -0.75
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 67",
+   "options": [
+    true,
+    -1,
+    false,
+    ""
+   ],
+   "value": "が"
+  },
+  {
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 69",
+   "options": [
+    true,
+    false,
+    "❤️",
+    -0.0
+   ],
+   "value": false,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 71",
+   "options": [
+    false,
+    -0.25,
+    "❤️",
+    "😀"
+   ],
+   "value": false,
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 73",
+   "options": [
+    0,
+    false,
+    true,
+    "😀",
+    0.25
+   ],
+   "value": "m"
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 75",
+   "options": [
+    false
+   ],
+   "value": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 77",
+   "options": [
+    -0.0
+   ],
+   "value": -0.0
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 79",
+   "options": [
+    "サイズ",
+    false,
+    true,
+    "true",
+    "s"
+   ],
+   "value": "サイズ",
+   "written": false
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 81",
+   "options": [
+    "😀",
+    0
+   ],
+   "value": 0
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 83",
+   "options": [
+    -0.0
+   ],
+   "value": ""
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 85",
+   "options": [
+    0.25
+   ],
+   "value": 0.25,
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 87",
+   "options": [
+    true,
+    false
+   ],
+   "value": true
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 89",
+   "options": [
+    true
+   ],
+   "value": 0.5
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 91",
+   "options": [
+    true
+   ],
+   "value": true
+  },
+  {
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 93",
+   "options": [
+    false,
+    "❤️",
+    true,
+    "❤"
+   ],
+   "value": true,
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 95",
+   "options": [
+    -0.0,
+    "1",
+    1,
+    "s"
+   ],
+   "value": ""
+  },
+  {
+   "expected": 0,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 97",
+   "options": [
+    0,
+    false,
+    "😀"
+   ],
+   "value": null
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 99",
+   "options": [
+    "",
+    1.25
+   ],
+   "value": 1.25
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 101",
+   "options": [
+    "❤",
+    "true"
+   ],
+   "value": "❤"
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 103",
+   "options": [
+    true,
+    0.5
+   ],
+   "value": "m",
+   "written": false
+  },
+  {
+   "expected": 0.25,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 105",
+   "options": [
+    false,
+    0.25,
+    true
+   ],
+   "value": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 107",
+   "options": [
+    ""
+   ],
+   "value": ""
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 109",
+   "options": [
+    -0.5
+   ],
+   "value": 1.5
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 111",
+   "options": [
+    2,
+    0.25,
+    "true"
+   ],
+   "value": 0.25,
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 113",
+   "options": [
+    0,
+    false,
+    0.5
+   ],
+   "value": 0
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 115",
+   "options": [
+    1.5
+   ],
+   "value": "が",
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 117",
+   "options": [],
+   "value": true
+  },
+  {
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 119",
+   "options": [
+    -1,
+    false
+   ],
+   "value": false,
+   "written": false
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 121",
+   "options": [
+    true,
+    false
+   ],
+   "value": false
+  },
+  {
+   "expected": false,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 123",
+   "options": [
+    "が",
+    false,
+    -0.0
+   ],
+   "value": {
+    "v": "s"
+   }
+  },
+  {
+   "expected": false,
+   "fn": "select",
+   "index": 3,
+   "name": "select: random 125",
+   "options": [
+    "が",
+    1.75,
+    "true",
+    false,
+    -0.75
+   ],
+   "value": "true"
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 127",
+   "options": [
+    -0.0,
+    "が"
+   ],
+   "value": "が"
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 129",
+   "options": [
+    false,
+    true,
+    "s",
+    "が"
+   ],
+   "value": true
+  },
+  {
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 131",
+   "options": [
+    true
+   ],
+   "value": true,
+   "written": false
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 133",
+   "options": [
+    true,
+    "が",
+    "s",
+    0.25
+   ],
+   "value": "が"
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 135",
+   "options": [],
+   "value": "",
+   "written": false
+  },
+  {
+   "expected": "1",
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 137",
+   "options": [
+    true,
+    "1",
+    -0.0
+   ],
+   "value": [
+    "s"
+   ]
+  },
+  {
+   "expected": 0,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 139",
+   "options": [
+    0,
+    false,
+    "",
+    "❤️",
+    "😀",
+    true
+   ],
+   "value": "😀"
+  },
+  {
+   "expected": "が",
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 141",
+   "options": [
+    "が",
+    1.25
+   ],
+   "value": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 143",
+   "options": [],
+   "value": 0.25
+  },
+  {
+   "expected": "s",
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 145",
+   "options": [
+    false,
+    "s",
+    "サイズ"
+   ],
+   "value": false
+  },
+  {
+   "expected": 2,
+   "fn": "selected",
+   "name": "selected: random 147",
+   "options": [
+    -0.5,
+    -0.0,
+    "❤️",
+    "true"
+   ],
+   "value": "❤️"
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 149",
+   "options": [
+    2,
+    -0.0,
+    -0.25
+   ],
+   "value": 0
+  },
+  {
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 151",
+   "options": [
+    -0.0,
+    "❤",
+    "😀",
+    "サイズ"
+   ],
+   "value": "サイズ",
+   "written": false
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 153",
+   "options": [
+    true,
+    "❤️",
+    "m",
+    false
+   ],
+   "value": "❤️"
+  },
+  {
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 155",
+   "options": [
+    "❤",
+    false,
+    true,
+    "s"
+   ],
+   "value": "❤",
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 157",
+   "options": [
+    "1"
+   ],
+   "value": "1"
+  },
+  {
+   "fn": "select",
+   "index": 3,
+   "name": "select: random 159",
+   "options": [
+    "❤",
+    -0.0,
+    false
+   ],
+   "value": false,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 161",
+   "options": [],
+   "value": null,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 163",
+   "options": [
+    1.25,
+    0.75
+   ],
+   "value": 1.25,
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 165",
+   "options": [],
+   "value": true
+  },
+  {
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 167",
+   "options": [
+    1.75,
+    "が",
+    false,
+    "😀"
+   ],
+   "value": "が",
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 169",
+   "options": [
+    "が",
+    true,
+    -0.5,
+    "❤️",
+    "が"
+   ],
+   "value": null,
+   "written": false
+  },
+  {
+   "expected": 2,
+   "fn": "selected",
+   "name": "selected: random 171",
+   "options": [
+    1.5,
+    -0.75,
+    false
+   ],
+   "value": false
+  },
+  {
+   "expected": 0,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 173",
+   "options": [
+    0,
+    0.25,
+    "",
+    "❤"
+   ],
+   "value": "true"
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 175",
+   "options": [
+    -0.0,
+    "1"
+   ],
+   "value": false,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 177",
+   "options": [
+    true
+   ],
+   "value": true,
+   "written": false
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 179",
+   "options": [
+    true,
+    "サイズ"
+   ],
+   "value": "サイズ"
+  },
+  {
+   "expected": 3,
+   "fn": "selected",
+   "name": "selected: random 181",
+   "options": [
+    false,
+    "❤",
+    "サイズ",
+    true
+   ],
+   "value": true
+  },
+  {
+   "expected": 1.75,
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 183",
+   "options": [
+    true,
+    "s",
+    1.75
+   ],
+   "value": "s"
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 185",
+   "options": [
+    true,
+    "1"
+   ],
+   "value": ""
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 187",
+   "options": [],
+   "value": -0.0,
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 189",
+   "options": [],
+   "value": "😀"
+  },
+  {
+   "expected": 2,
+   "fn": "selected",
+   "name": "selected: random 191",
+   "options": [
+    -0.0,
+    1.75,
+    "❤",
+    -0.75,
+    true
+   ],
+   "value": "❤"
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 193",
+   "options": [
+    1.75,
+    -0.0,
+    "true"
+   ],
+   "value": null
+  },
+  {
+   "expected": "",
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 195",
+   "options": [
+    ""
+   ],
+   "value": {
+    "v": "s"
+   }
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 197",
+   "options": [
+    "1"
+   ],
+   "value": "1"
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 199",
+   "options": [],
+   "value": "が"
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 201",
+   "options": [
+    "",
+    true
+   ],
+   "value": ""
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 203",
+   "options": [
+    false,
+    "が",
+    true,
+    "が",
+    "サイズ"
+   ],
+   "value": "が"
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 205",
+   "options": [
+    "❤",
+    "true",
+    true,
+    false
+   ],
+   "value": 0
+  },
+  {
+   "expected": true,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 207",
+   "options": [
+    true
+   ],
+   "value": [
+    "s"
+   ]
+  },
+  {
+   "expected": -0.0,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 209",
+   "options": [
+    true,
+    -0.0,
+    false,
+    "1"
+   ],
+   "value": "😀"
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 211",
+   "options": [],
+   "value": true,
+   "written": false
+  },
+  {
+   "expected": 4,
+   "fn": "selected",
+   "name": "selected: random 213",
+   "options": [
+    "❤",
+    "m",
+    "が",
+    0.75,
+    0
+   ],
+   "value": -0.0
+  },
+  {
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 215",
+   "options": [
+    "❤",
+    1.75,
+    0.5,
+    -0.0
+   ],
+   "value": "❤",
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 217",
+   "options": [
+    true,
+    "true",
+    ""
+   ],
+   "value": null,
+   "written": false
+  },
+  {
+   "expected": "",
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 219",
+   "options": [
+    "",
+    "😀",
+    0.5,
+    true
+   ],
+   "value": 0.5
+  },
+  {
+   "expected": "が",
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 221",
+   "options": [
+    "が",
+    "😀",
+    "❤",
+    -0.5
+   ],
+   "value": -0.5
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 223",
+   "options": [
+    false,
+    "😀"
+   ],
+   "value": "😀"
+  },
+  {
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 225",
+   "options": [
+    -0.75
+   ],
+   "value": "m",
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 227",
+   "options": [
+    false
+   ],
+   "value": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "selected: random 229",
+   "options": [
+    true
+   ],
+   "value": [
+    "s"
+   ]
+  },
+  {
+   "expected": 2,
+   "fn": "selected",
+   "name": "selected: random 231",
+   "options": [
+    false,
+    1.25,
+    true,
+    -0.0,
+    -0.25
+   ],
+   "value": true
+  },
+  {
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 233",
+   "options": [
+    "が",
+    false
+   ],
+   "value": false,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 235",
+   "options": [
+    true,
+    "true",
+    0.75,
+    0
+   ],
+   "value": {
+    "v": "s"
+   },
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 237",
+   "options": [
+    true,
+    "m",
+    false,
+    0,
+    -0.25
+   ],
+   "value": true,
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 239",
+   "options": [
+    "が",
+    "❤️"
+   ],
+   "value": 1.75
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 241",
+   "options": [
+    1.25
+   ],
+   "value": 1.25
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 243",
+   "options": [
+    -0.0,
+    "1"
+   ],
+   "value": "が"
+  },
+  {
+   "expected": "true",
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 245",
+   "options": [
+    2,
+    "true",
+    1.25
+   ],
+   "value": "😀"
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 247",
+   "options": [
+    1.75,
+    "true",
+    0,
+    "s"
+   ],
+   "value": "true",
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 249",
+   "options": [
+    true
+   ],
+   "value": true
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 251",
+   "options": [
+    0.5,
+    true
+   ],
+   "value": true
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 253",
+   "options": [
+    false,
+    true,
+    0
+   ],
+   "value": false,
+   "written": false
+  },
+  {
+   "expected": 3,
+   "fn": "selected",
+   "name": "selected: random 255",
+   "options": [
+    0.75,
+    "❤",
+    "😀",
+    true,
+    0.25
+   ],
+   "value": true
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 257",
+   "options": [],
+   "value": null,
+   "written": false
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 259",
+   "options": [
+    "😀",
+    "が"
+   ],
+   "value": "が"
+  },
+  {
+   "expected": "が",
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 261",
+   "options": [
+    "が",
+    "true"
+   ],
+   "value": "true"
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 263",
+   "options": [
+    0.25,
+    true
+   ],
+   "value": true
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 265",
+   "options": [
+    false,
+    "true",
+    true,
+    "❤"
+   ],
+   "value": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 267",
+   "options": [
+    2,
+    "s",
+    -0.0,
+    true
+   ],
+   "value": 2
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 269",
+   "options": [
+    false,
+    true
+   ],
+   "value": false,
+   "written": false
+  },
+  {
+   "expected": 3,
+   "fn": "selected",
+   "name": "selected: random 271",
+   "options": [
+    "",
+    0,
+    false,
+    true
+   ],
+   "value": true
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 273",
+   "options": [
+    "❤️",
+    -0.0
+   ],
+   "value": -0.0,
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 275",
+   "options": [
+    false,
+    "が",
+    0
+   ],
+   "value": false
+  },
+  {
+   "expected": 2,
+   "fn": "selected",
+   "name": "selected: random 277",
+   "options": [
+    false,
+    "❤",
+    "s"
+   ],
+   "value": "s"
+  },
+  {
+   "expected": 2,
+   "fn": "selected",
+   "name": "selected: random 279",
+   "options": [
+    0.75,
+    false,
+    -0.0
+   ],
+   "value": 0
+  },
+  {
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 281",
+   "options": [
+    true,
+    false,
+    0
+   ],
+   "value": 0,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 3,
+   "name": "select: random 283",
+   "options": [
+    "1",
+    "😀",
+    0.5,
+    true,
+    2
+   ],
+   "value": true,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 285",
+   "options": [
+    "true",
+    true,
+    1.5,
+    "m"
+   ],
+   "value": "true",
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 287",
+   "options": [
+    false,
+    -0.0,
+    "true"
+   ],
+   "value": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "selected: random 289",
+   "options": [
+    1
+   ],
+   "value": {
+    "v": "s"
+   }
+  },
+  {
+   "expected": -1,
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 291",
+   "options": [
+    1.5,
+    "サイズ",
+    true,
+    "true",
+    -1
+   ],
+   "value": null
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 293",
+   "options": [
+    "❤",
+    true,
+    "s",
+    "が",
+    false
+   ],
+   "value": "❤"
+  },
+  {
+   "expected": 0.25,
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 295",
+   "options": [
+    false,
+    true,
+    0.25,
+    2,
+    0.5
+   ],
+   "value": true
+  },
+  {
+   "expected": 3,
+   "fn": "selected",
+   "name": "selected: random 297",
+   "options": [
+    0.75,
+    false,
+    -0.5,
+    -0.25
+   ],
+   "value": -0.25
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "selected: random 299",
+   "options": [],
+   "value": [
+    "s"
+   ]
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 301",
+   "options": [
+    "😀",
+    2
+   ],
+   "value": "😀"
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 303",
+   "options": [],
+   "value": -0.75,
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 305",
+   "options": [
+    true,
+    "😀",
+    0
+   ],
+   "value": true
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 307",
+   "options": [
+    false,
+    true
+   ],
+   "value": false
+  },
+  {
+   "expected": -0.0,
+   "fn": "select",
+   "index": 5,
+   "name": "select: random 309",
+   "options": [
+    true,
+    -0.75,
+    -1,
+    "1",
+    false,
+    -0.0
+   ],
+   "value": ""
+  },
+  {
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 311",
+   "options": [
+    -1
+   ],
+   "value": -1,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 313",
+   "options": [],
+   "value": {
+    "v": "s"
+   },
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 315",
+   "options": [
+    true
+   ],
+   "value": true
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 317",
+   "options": [
+    false,
+    true,
+    0.5,
+    -0.75
+   ],
+   "value": "❤️"
+  },
+  {
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 319",
+   "options": [
+    2
+   ],
+   "value": true,
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 321",
+   "options": [
+    false
+   ],
+   "value": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 323",
+   "options": [
+    true,
+    1.75
+   ],
+   "value": 1.5
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 325",
+   "options": [
+    0,
+    true,
+    "が"
+   ],
+   "value": "😀"
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 327",
+   "options": [
+    0
+   ],
+   "value": 0
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 329",
+   "options": [
+    false
+   ],
+   "value": null
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 331",
+   "options": [
+    true
+   ],
+   "value": true
+  },
+  {
+   "expected": "が",
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 333",
+   "options": [
+    1,
+    "が",
+    "true"
+   ],
+   "value": 1
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 335",
+   "options": [],
+   "value": -0.25,
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 337",
+   "options": [
+    "1",
+    1.5,
+    false
+   ],
+   "value": true
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 339",
+   "options": [
+    "true"
+   ],
+   "value": -0.5
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 341",
+   "options": [
+    1,
+    0.5,
+    "が"
+   ],
+   "value": 0.5
+  },
+  {
+   "expected": false,
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 343",
+   "options": [
+    "",
+    "が",
+    false
+   ],
+   "value": null
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 345",
+   "options": [
+    -0.0
+   ],
+   "value": true
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 347",
+   "options": [
+    "❤️",
+    true
+   ],
+   "value": true
+  },
+  {
+   "expected": 2,
+   "fn": "selected",
+   "name": "selected: random 349",
+   "options": [
+    0,
+    false,
+    "が"
+   ],
+   "value": "が"
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 351",
+   "options": [
+    "が",
+    1,
+    "true",
+    true,
+    0
+   ],
+   "value": 0.75
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 353",
+   "options": [
+    "😀",
+    -1,
+    "s",
+    false
+   ],
+   "value": -0.25
+  },
+  {
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 355",
+   "options": [
+    -0.5,
+    true,
+    "s",
+    0.5
+   ],
+   "value": "サイズ",
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 357",
+   "options": [
+    0.5,
+    -0.0
+   ],
+   "value": 0.5,
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 359",
+   "options": [
+    0.5,
+    0,
+    "true",
+    true
+   ],
+   "value": -0.25
+  },
+  {
+   "expected": "true",
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 361",
+   "options": [
+    2,
+    "true",
+    0,
+    1.75
+   ],
+   "value": "1"
+  },
+  {
+   "expected": "❤️",
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 363",
+   "options": [
+    0.75,
+    false,
+    "❤️"
+   ],
+   "value": ""
+  },
+  {
+   "fn": "select",
+   "index": 5,
+   "name": "select: random 365",
+   "options": [
+    "サイズ",
+    "m",
+    0,
+    false,
+    -0.5
+   ],
+   "value": 1.25,
+   "written": false
+  },
+  {
+   "expected": "m",
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 367",
+   "options": [
+    "m",
+    "サイズ"
+   ],
+   "value": "true"
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 369",
+   "options": [
+    -0.0
+   ],
+   "value": -0.0,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 371",
+   "options": [
+    0
+   ],
+   "value": -0.0,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 373",
+   "options": [
+    true,
+    0,
+    false,
+    "1",
+    2,
+    "が"
+   ],
+   "value": -0.0,
+   "written": false
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 375",
+   "options": [
+    0,
+    1.75,
+    "1",
+    "s"
+   ],
+   "value": 1.75
+  },
+  {
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 377",
+   "options": [
+    -0.0,
+    "s",
+    -0.5,
+    "😀"
+   ],
+   "value": -0.0,
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 379",
+   "options": [
+    "s"
+   ],
+   "value": false
+  },
+  {
+   "expected": true,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 381",
+   "options": [
+    true,
+    "s",
+    false,
+    2,
+    "1"
+   ],
+   "value": "s"
+  },
+  {
+   "expected": 0.5,
+   "fn": "select",
+   "index": 3,
+   "name": "select: random 383",
+   "options": [
+    "s",
+    0,
+    "サイズ",
+    0.5,
+    false
+   ],
+   "value": -0.0
+  },
+  {
+   "expected": 0.75,
+   "fn": "select",
+   "index": 3,
+   "name": "select: random 385",
+   "options": [
+    -0.25,
+    true,
+    "1",
+    0.75,
+    false
+   ],
+   "value": [
+    "s"
+   ]
+  },
+  {
+   "expected": 3,
+   "fn": "selected",
+   "name": "selected: random 387",
+   "options": [
+    false,
+    "が",
+    1,
+    true
+   ],
+   "value": true
+  },
+  {
+   "expected": false,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 389",
+   "options": [
+    false,
+    true,
+    "m"
+   ],
+   "value": [
+    "s"
+   ]
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 391",
+   "options": [
+    false
+   ],
+   "value": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 393",
+   "options": [
+    1.5,
+    true,
+    -1,
+    0
+   ],
+   "value": null,
+   "written": false
+  },
+  {
+   "expected": 0.75,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 395",
+   "options": [
+    "❤️",
+    0.75
+   ],
+   "value": {
+    "v": "s"
+   }
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 397",
+   "options": [],
+   "value": true,
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 399",
+   "options": [
+    1,
+    1.75,
+    "m",
+    "サイズ"
+   ],
+   "value": true
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 401",
+   "options": [],
+   "value": 0.5,
+   "written": false
+  },
+  {
+   "expected": -1,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 403",
+   "options": [
+    -1,
+    false,
+    0,
+    true
+   ],
+   "value": 0
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 405",
+   "options": [],
+   "value": false,
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 407",
+   "options": [
+    -1,
+    "",
+    -0.0,
+    1.5,
+    1.75
+   ],
+   "value": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 409",
+   "options": [
+    false,
+    -0.0,
+    true
+   ],
+   "value": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 411",
+   "options": [
+    true,
+    "サイズ",
+    -0.0
+   ],
+   "value": true
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 413",
+   "options": [
+    0.5,
+    1.75,
+    0.75,
+    "true"
+   ],
+   "value": 0.5
+  },
+  {
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 415",
+   "options": [
+    1.75,
+    -0.0,
+    "が",
+    false
+   ],
+   "value": false,
+   "written": false
+  },
+  {
+   "expected": -1,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 417",
+   "options": [
+    -1,
+    0
+   ],
+   "value": 0.5
+  },
+  {
+   "expected": -0.0,
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 419",
+   "options": [
+    false,
+    "が",
+    -0.0
+   ],
+   "value": "が"
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 421",
+   "options": [],
+   "value": "サイズ"
+  },
+  {
+   "expected": 0,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 423",
+   "options": [
+    "1",
+    0,
+    "s",
+    false,
+    "❤"
+   ],
+   "value": "❤"
+  },
+  {
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 425",
+   "options": [
+    "true",
+    true
+   ],
+   "value": true,
+   "written": false
+  },
+  {
+   "expected": "が",
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 427",
+   "options": [
+    -0.0,
+    -0.75,
+    "が"
+   ],
+   "value": -0.0
+  },
+  {
+   "expected": 3,
+   "fn": "selected",
+   "name": "selected: random 429",
+   "options": [
+    "😀",
+    false,
+    1.5,
+    2
+   ],
+   "value": 2
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "selected: random 431",
+   "options": [],
+   "value": [
+    "s"
+   ]
+  },
+  {
+   "expected": 2,
+   "fn": "selected",
+   "name": "selected: random 433",
+   "options": [
+    "m",
+    0,
+    false,
+    true
+   ],
+   "value": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 435",
+   "options": [],
+   "value": -0.25
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 437",
+   "options": [],
+   "value": -0.0
+  },
+  {
+   "expected": 2,
+   "fn": "selected",
+   "name": "selected: random 439",
+   "options": [
+    "❤",
+    "サイズ",
+    true
+   ],
+   "value": true
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 441",
+   "options": [
+    "が",
+    -1,
+    1.75,
+    -0.0
+   ],
+   "value": "が"
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 443",
+   "options": [
+    false,
+    "サイズ",
+    "m"
+   ],
+   "value": "m",
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 445",
+   "options": [
+    "",
+    "s",
+    0
+   ],
+   "value": ""
+  },
+  {
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 447",
+   "options": [
+    true
+   ],
+   "value": true,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 3,
+   "name": "select: random 449",
+   "options": [
+    true,
+    "😀",
+    false
+   ],
+   "value": "😀",
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 451",
+   "options": [],
+   "value": {
+    "v": "s"
+   },
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "selected: random 453",
+   "options": [
+    false,
+    true,
+    "s"
+   ],
+   "value": [
+    "s"
+   ]
+  },
+  {
+   "expected": -0.0,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 455",
+   "options": [
+    false,
+    -0.0
+   ],
+   "value": [
+    "s"
+   ]
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "selected: random 457",
+   "options": [
+    "❤️"
+   ],
+   "value": {
+    "v": "s"
+   }
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 459",
+   "options": [
+    "",
+    true
+   ],
+   "value": "😀",
+   "written": false
+  },
+  {
+   "expected": "が",
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 461",
+   "options": [
+    "が",
+    "1"
+   ],
+   "value": "1"
+  },
+  {
+   "expected": 5,
+   "fn": "selected",
+   "name": "selected: random 463",
+   "options": [
+    1,
+    "が",
+    -0.25,
+    "❤",
+    "",
+    false
+   ],
+   "value": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "selected: random 465",
+   "options": [],
+   "value": {
+    "v": "s"
+   }
+  },
+  {
+   "expected": 3,
+   "fn": "selected",
+   "name": "selected: random 467",
+   "options": [
+    "が",
+    "s",
+    false,
+    "サイズ"
+   ],
+   "value": "サイズ"
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 469",
+   "options": [],
+   "value": -0.0
+  },
+  {
+   "expected": "❤️",
+   "fn": "select",
+   "index": 3,
+   "name": "select: random 471",
+   "options": [
+    -0.5,
+    false,
+    0.5,
+    "❤️",
+    1
+   ],
+   "value": [
+    "s"
+   ]
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 473",
+   "options": [],
+   "value": [
+    "s"
+   ],
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 475",
+   "options": [
+    "s",
+    true,
+    0.5,
+    false
+   ],
+   "value": 0
+  },
+  {
+   "expected": 2,
+   "fn": "selected",
+   "name": "selected: random 477",
+   "options": [
+    true,
+    "true",
+    0,
+    "1"
+   ],
+   "value": 0
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 479",
+   "options": [],
+   "value": "true",
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 481",
+   "options": [
+    false,
+    0,
+    true,
+    -1
+   ],
+   "value": "❤"
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 483",
+   "options": [
+    "",
+    0,
+    "s",
+    "1",
+    "true"
+   ],
+   "value": ""
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 485",
+   "options": [
+    true,
+    false,
+    0
+   ],
+   "value": true,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 487",
+   "options": [
+    -0.0,
+    true,
+    "😀",
+    "❤"
+   ],
+   "value": "❤",
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 3,
+   "name": "select: random 489",
+   "options": [
+    0.5,
+    true,
+    "😀"
+   ],
+   "value": "😀",
+   "written": false
+  },
+  {
+   "expected": true,
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 491",
+   "options": [
+    false,
+    "m",
+    true
+   ],
+   "value": {
+    "v": "s"
+   }
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "selected: random 493",
+   "options": [
+    "s",
+    "サイズ",
+    -0.0,
+    1.5,
+    false
+   ],
+   "value": {
+    "v": "s"
+   }
+  },
+  {
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 495",
+   "options": [
+    "m",
+    true
+   ],
+   "value": "1",
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 497",
+   "options": [],
+   "value": null
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 499",
+   "options": [],
+   "value": false,
+   "written": false
+  },
+  {
+   "expected": -0.25,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 501",
+   "options": [
+    false,
+    -0.25
+   ],
+   "value": false
+  },
+  {
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 503",
+   "options": [
+    1.5
+   ],
+   "value": 1.5,
+   "written": false
+  },
+  {
+   "expected": false,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 505",
+   "options": [
+    true,
+    false,
+    "s",
+    -0.25,
+    -0.5,
+    0
+   ],
+   "value": -0.0
+  },
+  {
+   "expected": 2,
+   "fn": "selected",
+   "name": "selected: random 507",
+   "options": [
+    0,
+    -1,
+    true,
+    "😀"
+   ],
+   "value": true
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 509",
+   "options": [
+    "",
+    "が",
+    true,
+    false
+   ],
+   "value": "が"
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 511",
+   "options": [
+    -0.0,
+    "が"
+   ],
+   "value": "が"
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 513",
+   "options": [
+    0.75,
+    0,
+    2
+   ],
+   "value": 0
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 515",
+   "options": [
+    false,
+    "true",
+    "❤️",
+    "😀"
+   ],
+   "value": 1
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 517",
+   "options": [
+    false,
+    true,
+    -0.0,
+    -0.75
+   ],
+   "value": true
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 519",
+   "options": [
+    false,
+    "true",
+    true,
+    "",
+    2
+   ],
+   "value": false,
+   "written": false
+  },
+  {
+   "expected": 2,
+   "fn": "selected",
+   "name": "selected: random 521",
+   "options": [
+    "1",
+    0.5,
+    -0.0
+   ],
+   "value": 0
+  },
+  {
+   "expected": -0.75,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 523",
+   "options": [
+    "m",
+    -0.75,
+    true
+   ],
+   "value": true
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 525",
+   "options": [],
+   "value": 0.25,
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 527",
+   "options": [
+    "❤",
+    true,
+    "true"
+   ],
+   "value": "❤"
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 529",
+   "options": [
+    "😀",
+    false
+   ],
+   "value": false
+  },
+  {
+   "expected": true,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 531",
+   "options": [
+    "",
+    true,
+    -0.0,
+    "サイズ"
+   ],
+   "value": ""
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 533",
+   "options": [
+    -0.0,
+    -0.75,
+    -0.25,
+    "true"
+   ],
+   "value": -0.25,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 535",
+   "options": [],
+   "value": [
+    "s"
+   ],
+   "written": false
+  },
+  {
+   "expected": 2,
+   "fn": "selected",
+   "name": "selected: random 537",
+   "options": [
+    -0.0,
+    false,
+    "1",
+    "が",
+    "❤"
+   ],
+   "value": "1"
+  },
+  {
+   "expected": true,
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 539",
+   "options": [
+    -0.0,
+    "が",
+    true
+   ],
+   "value": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 541",
+   "options": [
+    "s",
+    "❤",
+    false,
+    true,
+    "1"
+   ],
+   "value": true,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 543",
+   "options": [
+    0
+   ],
+   "value": 0,
+   "written": false
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 545",
+   "options": [
+    "s",
+    0.5
+   ],
+   "value": 0.5
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 547",
+   "options": [
+    0,
+    "が"
+   ],
+   "value": true
+  },
+  {
+   "expected": -0.25,
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 549",
+   "options": [
+    1,
+    -0.75,
+    -0.25,
+    false,
+    -0.0
+   ],
+   "value": 0
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 551",
+   "options": [
+    true
+   ],
+   "value": "が"
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 553",
+   "options": [
+    true,
+    false,
+    "が"
+   ],
+   "value": true,
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 555",
+   "options": [],
+   "value": -1
+  },
+  {
+   "expected": true,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 557",
+   "options": [
+    true,
+    "が",
+    "❤",
+    "s"
+   ],
+   "value": -0.0
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 559",
+   "options": [
+    true,
+    false
+   ],
+   "value": true
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 561",
+   "options": [],
+   "value": 2,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 563",
+   "options": [
+    false
+   ],
+   "value": false,
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 565",
+   "options": [
+    "true",
+    true
+   ],
+   "value": 0
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 567",
+   "options": [
+    false,
+    0.25,
+    0,
+    "",
+    true
+   ],
+   "value": 0.25
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 569",
+   "options": [
+    "サイズ",
+    0,
+    false,
+    "❤️",
+    "❤"
+   ],
+   "value": {
+    "v": "s"
+   },
+   "written": false
+  },
+  {
+   "expected": -0.0,
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 571",
+   "options": [
+    0.75,
+    false,
+    -0.0,
+    true
+   ],
+   "value": true
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 573",
+   "options": [
+    "true",
+    "❤"
+   ],
+   "value": "❤",
+   "written": false
+  },
+  {
+   "expected": 3,
+   "fn": "selected",
+   "name": "selected: random 575",
+   "options": [
+    "サイズ",
+    "1",
+    true,
+    false,
+    "が"
+   ],
+   "value": false
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 577",
+   "options": [
+    -0.0,
+    "😀",
+    true
+   ],
+   "value": "😀"
+  },
+  {
+   "expected": 0.75,
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 579",
+   "options": [
+    false,
+    "1",
+    0.75,
+    "😀",
+    0
+   ],
+   "value": ""
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 581",
+   "options": [
+    -0.0,
+    "が",
+    true,
+    false
+   ],
+   "value": -0.0
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 583",
+   "options": [
+    0,
+    false,
+    "が",
+    "が"
+   ],
+   "value": true
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 585",
+   "options": [
+    "❤"
+   ],
+   "value": 0
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 587",
+   "options": [
+    0.25,
+    "😀",
+    1,
+    0.5,
+    "s",
+    "❤"
+   ],
+   "value": null
+  },
+  {
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 589",
+   "options": [
+    "m",
+    "サイズ"
+   ],
+   "value": "サイズ",
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 591",
+   "options": [],
+   "value": -0.0,
+   "written": false
+  },
+  {
+   "expected": 2,
+   "fn": "selected",
+   "name": "selected: random 593",
+   "options": [
+    0,
+    "が",
+    "が"
+   ],
+   "value": "が"
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 595",
+   "options": [
+    "😀",
+    true,
+    false,
+    1.25
+   ],
+   "value": 1.75
+  },
+  {
+   "expected": "",
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 597",
+   "options": [
+    ""
+   ],
+   "value": [
+    "s"
+   ]
+  },
+  {
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 599",
+   "options": [
+    1.5,
+    true
+   ],
+   "value": true,
+   "written": false
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 601",
+   "options": [
+    -0.0,
+    "サイズ",
+    "❤️"
+   ],
+   "value": "サイズ"
+  },
+  {
+   "expected": true,
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 603",
+   "options": [
+    "😀",
+    1.5,
+    true,
+    false
+   ],
+   "value": false
+  },
+  {
+   "expected": 4,
+   "fn": "selected",
+   "name": "selected: random 605",
+   "options": [
+    -0.0,
+    true,
+    "m",
+    false,
+    "が"
+   ],
+   "value": "が"
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 607",
+   "options": [
+    "が",
+    1.75,
+    true
+   ],
+   "value": "が",
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 609",
+   "options": [
+    0,
+    0.25,
+    "が",
+    1.25,
+    true
+   ],
+   "value": null
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 611",
+   "options": [
+    "1"
+   ],
+   "value": "1"
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 613",
+   "options": [],
+   "value": 1.75,
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 615",
+   "options": [
+    "1",
+    "❤️",
+    -0.75,
+    1
+   ],
+   "value": "s"
+  },
+  {
+   "fn": "select",
+   "index": 5,
+   "name": "select: random 617",
+   "options": [
+    2,
+    true,
+    "s",
+    false,
+    "m"
+   ],
+   "value": false,
+   "written": false
+  },
+  {
+   "expected": -0.0,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 619",
+   "options": [
+    "が",
+    -0.0
+   ],
+   "value": "が"
+  },
+  {
+   "fn": "select",
+   "index": 6,
+   "name": "select: random 621",
+   "options": [
+    "サイズ",
+    false,
+    "s",
+    "true",
+    "が",
+    -0.0
+   ],
+   "value": "true",
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 623",
+   "options": [],
+   "value": "true",
+   "written": false
+  },
+  {
+   "expected": 3,
+   "fn": "selected",
+   "name": "selected: random 625",
+   "options": [
+    "m",
+    1.75,
+    2,
+    false
+   ],
+   "value": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 627",
+   "options": [],
+   "value": {
+    "v": "s"
+   },
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 5,
+   "name": "select: random 629",
+   "options": [
+    0,
+    -1,
+    "1",
+    1.5,
+    "true"
+   ],
+   "value": 0,
+   "written": false
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 631",
+   "options": [
+    false,
+    0
+   ],
+   "value": 0
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "selected: random 633",
+   "options": [
+    -0.25
+   ],
+   "value": {
+    "v": "s"
+   }
+  },
+  {
+   "expected": 0.25,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 635",
+   "options": [
+    0.25,
+    0,
+    "s"
+   ],
+   "value": "s"
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 637",
+   "options": [
+    -0.75,
+    0.5,
+    -0.0
+   ],
+   "value": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "selected: random 639",
+   "options": [],
+   "value": [
+    "s"
+   ]
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 641",
+   "options": [
+    1
+   ],
+   "value": ""
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 643",
+   "options": [
+    "m"
+   ],
+   "value": -0.0
+  },
+  {
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 645",
+   "options": [
+    "",
+    true,
+    "1",
+    "が"
+   ],
+   "value": true,
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 647",
+   "options": [
+    0,
+    "s",
+    "が"
+   ],
+   "value": "s"
+  },
+  {
+   "expected": 1.5,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 649",
+   "options": [
+    "❤",
+    1.5
+   ],
+   "value": "❤"
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 651",
+   "options": [
+    -0.0,
+    "true",
+    true,
+    false
+   ],
+   "value": "true"
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 653",
+   "options": [
+    "m",
+    -1,
+    true,
+    "❤",
+    false,
+    0
+   ],
+   "value": "m",
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 655",
+   "options": [
+    "",
+    "❤️",
+    "😀",
+    -0.0
+   ],
+   "value": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 657",
+   "options": [
+    "s",
+    "❤",
+    false,
+    0.75
+   ],
+   "value": "s"
+  },
+  {
+   "expected": false,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 659",
+   "options": [
+    false,
+    "サイズ"
+   ],
+   "value": true
+  },
+  {
+   "expected": -0.25,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 661",
+   "options": [
+    -0.25
+   ],
+   "value": 1.5
+  },
+  {
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 663",
+   "options": [
+    "s",
+    false,
+    2,
+    "",
+    "😀",
+    -0.75
+   ],
+   "value": "😀",
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 665",
+   "options": [
+    true,
+    "❤️"
+   ],
+   "value": "❤️",
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 667",
+   "options": [
+    ""
+   ],
+   "value": false,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 669",
+   "options": [
+    1.25,
+    -1,
+    1
+   ],
+   "value": 1.25,
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 671",
+   "options": [
+    true,
+    "❤️",
+    "m"
+   ],
+   "value": true
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 673",
+   "options": [
+    false,
+    "1",
+    "サイズ",
+    -0.5,
+    ""
+   ],
+   "value": "1"
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 675",
+   "options": [
+    -0.0,
+    "true",
+    "が",
+    "❤️",
+    true
+   ],
+   "value": "😀"
+  },
+  {
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 677",
+   "options": [
+    "true"
+   ],
+   "value": "true",
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 679",
+   "options": [
+    true,
+    false,
+    -0.0,
+    -0.5,
+    2
+   ],
+   "value": -0.0,
+   "written": false
+  },
+  {
+   "expected": "true",
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 681",
+   "options": [
+    0,
+    "true",
+    false,
+    1,
+    "❤"
+   ],
+   "value": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 683",
+   "options": [
+    "1",
+    true,
+    0.75,
+    1.25
+   ],
+   "value": null
+  },
+  {
+   "expected": 2,
+   "fn": "selected",
+   "name": "selected: random 685",
+   "options": [
+    "m",
+    "s",
+    2,
+    "😀",
+    -1
+   ],
+   "value": 2
+  },
+  {
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 687",
+   "options": [
+    "m"
+   ],
+   "value": "m",
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 689",
+   "options": [],
+   "value": -0.0,
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "selected: random 691",
+   "options": [
+    "😀",
+    "が",
+    "s",
+    true
+   ],
+   "value": {
+    "v": "s"
+   }
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 693",
+   "options": [
+    -0.25,
+    "❤"
+   ],
+   "value": 1.25
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "selected: random 695",
+   "options": [],
+   "value": {
+    "v": "s"
+   }
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 697",
+   "options": [
+    1.75,
+    false
+   ],
+   "value": false
+  },
+  {
+   "expected": 3,
+   "fn": "selected",
+   "name": "selected: random 699",
+   "options": [
+    "が",
+    "true",
+    0.75,
+    false,
+    "1",
+    -0.25
+   ],
+   "value": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 701",
+   "options": [
+    -0.0,
+    true,
+    -0.25,
+    false,
+    "が"
+   ],
+   "value": 0
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 703",
+   "options": [
+    "❤",
+    "😀",
+    -0.0,
+    0.5,
+    false
+   ],
+   "value": "❤"
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 705",
+   "options": [
+    "s"
+   ],
+   "value": "s"
+  },
+  {
+   "expected": 0,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 707",
+   "options": [
+    0,
+    true,
+    "❤",
+    false
+   ],
+   "value": true
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 709",
+   "options": [
+    true,
+    0.25
+   ],
+   "value": 0.25
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "selected: random 711",
+   "options": [
+    -0.0,
+    true
+   ],
+   "value": {
+    "v": "s"
+   }
+  },
+  {
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 713",
+   "options": [
+    false,
+    0,
+    "true",
+    true
+   ],
+   "value": "が",
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 715",
+   "options": [
+    1.5,
+    false,
+    "",
+    "❤"
+   ],
+   "value": {
+    "v": "s"
+   },
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 717",
+   "options": [
+    "が",
+    0,
+    "",
+    "1",
+    "が",
+    "❤"
+   ],
+   "value": "m"
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 719",
+   "options": [
+    "サイズ",
+    false
+   ],
+   "value": true
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 721",
+   "options": [
+    false
+   ],
+   "value": true
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 723",
+   "options": [],
+   "value": null
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 725",
+   "options": [
+    "が",
+    0.25,
+    true,
+    "❤️"
+   ],
+   "value": ""
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 727",
+   "options": [
+    0.25,
+    "サイズ",
+    -0.0
+   ],
+   "value": 0.25,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 729",
+   "options": [
+    "❤",
+    -1
+   ],
+   "value": "❤",
+   "written": false
+  },
+  {
+   "expected": false,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 731",
+   "options": [
+    false,
+    1
+   ],
+   "value": "が"
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 733",
+   "options": [
+    "1",
+    1.75
+   ],
+   "value": "サイズ"
+  },
+  {
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 735",
+   "options": [
+    "1",
+    0
+   ],
+   "value": -0.0,
+   "written": false
+  },
+  {
+   "expected": true,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 737",
+   "options": [
+    true
+   ],
+   "value": "が"
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 739",
+   "options": [
+    -0.0,
+    true,
+    1.75
+   ],
+   "value": -0.0,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 741",
+   "options": [
+    0.75,
+    true,
+    -0.0,
+    false
+   ],
+   "value": true,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 743",
+   "options": [
+    "true",
+    0
+   ],
+   "value": -0.0,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 745",
+   "options": [
+    false
+   ],
+   "value": false,
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 747",
+   "options": [
+    true,
+    "が",
+    0.75
+   ],
+   "value": true
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "selected: random 749",
+   "options": [
+    2,
+    false,
+    "❤️",
+    "true"
+   ],
+   "value": [
+    "s"
+   ]
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 751",
+   "options": [
+    "サイズ",
+    true,
+    "1"
+   ],
+   "value": true
+  },
+  {
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 753",
+   "options": [
+    true
+   ],
+   "value": "❤",
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 755",
+   "options": [
+    "😀",
+    false,
+    -0.5
+   ],
+   "value": "m"
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 757",
+   "options": [
+    false
+   ],
+   "value": -0.0
+  },
+  {
+   "expected": 2,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 759",
+   "options": [
+    true,
+    2,
+    -1,
+    -0.75,
+    false
+   ],
+   "value": -0.75
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 761",
+   "options": [
+    "s",
+    false,
+    1.5,
+    true
+   ],
+   "value": "s"
+  },
+  {
+   "expected": true,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 763",
+   "options": [
+    "サイズ",
+    true
+   ],
+   "value": {
+    "v": "s"
+   }
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 765",
+   "options": [
+    0
+   ],
+   "value": "😀"
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 767",
+   "options": [],
+   "value": false
+  },
+  {
+   "expected": false,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 769",
+   "options": [
+    false,
+    true
+   ],
+   "value": [
+    "s"
+   ]
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 771",
+   "options": [
+    0
+   ],
+   "value": 0,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 773",
+   "options": [
+    "true"
+   ],
+   "value": "true",
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 775",
+   "options": [
+    false
+   ],
+   "value": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 777",
+   "options": [
+    true,
+    "1",
+    0.5
+   ],
+   "value": true,
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 779",
+   "options": [],
+   "value": 0
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 781",
+   "options": [
+    "が"
+   ],
+   "value": "が",
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 783",
+   "options": [
+    true,
+    "が"
+   ],
+   "value": true
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 785",
+   "options": [],
+   "value": -0.0
+  },
+  {
+   "fn": "select",
+   "index": 3,
+   "name": "select: random 787",
+   "options": [
+    -1,
+    "❤",
+    false
+   ],
+   "value": false,
+   "written": false
+  },
+  {
+   "expected": "s",
+   "fn": "select",
+   "index": 3,
+   "name": "select: random 789",
+   "options": [
+    "true",
+    0,
+    -0.75,
+    "s",
+    "が"
+   ],
+   "value": "true"
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 791",
+   "options": [
+    false,
+    true
+   ],
+   "value": false,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 793",
+   "options": [
+    true,
+    "m"
+   ],
+   "value": null,
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 795",
+   "options": [
+    true
+   ],
+   "value": true
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 797",
+   "options": [],
+   "value": "が"
+  },
+  {
+   "expected": false,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 799",
+   "options": [
+    1.75,
+    false,
+    true
+   ],
+   "value": 1.75
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 801",
+   "options": [],
+   "value": null
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 803",
+   "options": [
+    "❤",
+    "1"
+   ],
+   "value": 0
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 805",
+   "options": [
+    "m",
+    true,
+    "😀",
+    false
+   ],
+   "value": null
+  },
+  {
+   "expected": 2,
+   "fn": "selected",
+   "name": "selected: random 807",
+   "options": [
+    false,
+    "が",
+    "s"
+   ],
+   "value": "s"
+  },
+  {
+   "expected": -0.5,
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 809",
+   "options": [
+    "s",
+    0.25,
+    -0.5,
+    -0.0
+   ],
+   "value": true
+  },
+  {
+   "expected": 2,
+   "fn": "selected",
+   "name": "selected: random 811",
+   "options": [
+    -0.75,
+    "",
+    "s",
+    "が",
+    true,
+    1.25
+   ],
+   "value": "s"
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 813",
+   "options": [
+    "1",
+    false,
+    2,
+    0
+   ],
+   "value": 1.5
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 815",
+   "options": [
+    "が",
+    -0.0
+   ],
+   "value": -0.0
+  },
+  {
+   "expected": false,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 817",
+   "options": [
+    0,
+    false,
+    true,
+    -1
+   ],
+   "value": 0
+  },
+  {
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 819",
+   "options": [
+    false,
+    1.75
+   ],
+   "value": 1.75,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 3,
+   "name": "select: random 821",
+   "options": [
+    "true",
+    false,
+    -0.0
+   ],
+   "value": 1,
+   "written": false
+  },
+  {
+   "expected": true,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 823",
+   "options": [
+    true,
+    "😀",
+    -0.0,
+    "❤",
+    "が"
+   ],
+   "value": "❤"
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 825",
+   "options": [
+    true
+   ],
+   "value": false
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 827",
+   "options": [
+    1,
+    0
+   ],
+   "value": 0
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "selected: random 829",
+   "options": [
+    "😀"
+   ],
+   "value": {
+    "v": "s"
+   }
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 831",
+   "options": [],
+   "value": "❤️",
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 833",
+   "options": [
+    -0.5,
+    "❤️",
+    "❤",
+    true,
+    1
+   ],
+   "value": -0.5,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 835",
+   "options": [
+    false
+   ],
+   "value": false,
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 837",
+   "options": [],
+   "value": null
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 839",
+   "options": [
+    1.5
+   ],
+   "value": ""
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 841",
+   "options": [
+    "true",
+    "が"
+   ],
+   "value": "true"
+  },
+  {
+   "expected": 1.5,
+   "fn": "select",
+   "index": 3,
+   "name": "select: random 843",
+   "options": [
+    -0.75,
+    false,
+    "",
+    1.5
+   ],
+   "value": "m"
+  },
+  {
+   "expected": "true",
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 845",
+   "options": [
+    "true"
+   ],
+   "value": {
+    "v": "s"
+   }
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 847",
+   "options": [
+    "m",
+    false,
+    0
+   ],
+   "value": null
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 849",
+   "options": [],
+   "value": true
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 851",
+   "options": [],
+   "value": 2
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 853",
+   "options": [],
+   "value": null,
+   "written": false
+  },
+  {
+   "expected": 1,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 855",
+   "options": [
+    1.25,
+    1,
+    "サイズ",
+    true
+   ],
+   "value": {
+    "v": "s"
+   }
+  },
+  {
+   "fn": "select",
+   "index": 3,
+   "name": "select: random 857",
+   "options": [
+    true,
+    "😀",
+    "が"
+   ],
+   "value": "が",
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 859",
+   "options": [
+    1.75
+   ],
+   "value": 1.75,
+   "written": false
+  },
+  {
+   "expected": true,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 861",
+   "options": [
+    true,
+    -0.0
+   ],
+   "value": null
+  },
+  {
+   "expected": true,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 863",
+   "options": [
+    "s",
+    true,
+    "が",
+    false
+   ],
+   "value": ""
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "selected: random 865",
+   "options": [
+    false
+   ],
+   "value": [
+    "s"
+   ]
+  },
+  {
+   "expected": true,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 867",
+   "options": [
+    true,
+    "が",
+    0.5
+   ],
+   "value": -0.0
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 869",
+   "options": [
+    "が",
+    false
+   ],
+   "value": null
+  },
+  {
+   "fn": "select",
+   "index": 3,
+   "name": "select: random 871",
+   "options": [
+    2,
+    false,
+    "が"
+   ],
+   "value": "が",
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "selected: random 873",
+   "options": [
+    -0.0,
+    -0.25,
+    2,
+    "m"
+   ],
+   "value": [
+    "s"
+   ]
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 875",
+   "options": [
+    true,
+    0.75
+   ],
+   "value": true,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 877",
+   "options": [
+    0,
+    true
+   ],
+   "value": true,
+   "written": false
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 879",
+   "options": [
+    "が",
+    false,
+    "s"
+   ],
+   "value": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 881",
+   "options": [
+    0,
+    true,
+    false,
+    2,
+    "が",
+    -0.5
+   ],
+   "value": "1"
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 883",
+   "options": [],
+   "value": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 885",
+   "options": [
+    0.75,
+    true,
+    -0.0
+   ],
+   "value": true,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 887",
+   "options": [],
+   "value": {
+    "v": "s"
+   },
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 889",
+   "options": [
+    "s"
+   ],
+   "value": "s",
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 891",
+   "options": [
+    true,
+    "s",
+    -0.75,
+    "サイズ"
+   ],
+   "value": true,
+   "written": false
+  },
+  {
+   "expected": -0.5,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 893",
+   "options": [
+    0,
+    -0.5,
+    false,
+    "",
+    1
+   ],
+   "value": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 895",
+   "options": [
+    false
+   ],
+   "value": false,
+   "written": false
+  },
+  {
+   "expected": "1",
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 897",
+   "options": [
+    1,
+    "1",
+    "が",
+    "❤",
+    -0.0,
+    ""
+   ],
+   "value": 0
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 899",
+   "options": [
+    false
+   ],
+   "value": -0.25,
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 901",
+   "options": [
+    "😀"
+   ],
+   "value": "😀"
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "selected: random 903",
+   "options": [],
+   "value": {
+    "v": "s"
+   }
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 905",
+   "options": [
+    false,
+    "true",
+    1.25
+   ],
+   "value": false,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 907",
+   "options": [
+    true,
+    0,
+    "が",
+    "1"
+   ],
+   "value": "1",
+   "written": false
+  },
+  {
+   "expected": false,
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 909",
+   "options": [
+    "❤",
+    -0.25,
+    false,
+    "が"
+   ],
+   "value": true
+  },
+  {
+   "fn": "select",
+   "index": 3,
+   "name": "select: random 911",
+   "options": [
+    -0.0,
+    "が",
+    true,
+    false
+   ],
+   "value": false,
+   "written": false
+  },
+  {
+   "expected": "サイズ",
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 913",
+   "options": [
+    "サイズ"
+   ],
+   "value": 0
+  },
+  {
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 915",
+   "options": [
+    false,
+    "1",
+    0.25,
+    true
+   ],
+   "value": [
+    "s"
+   ],
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 917",
+   "options": [
+    true,
+    0
+   ],
+   "value": "s",
+   "written": false
+  },
+  {
+   "expected": "サイズ",
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 919",
+   "options": [
+    "❤️",
+    "😀",
+    "サイズ",
+    true
+   ],
+   "value": "😀"
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 921",
+   "options": [
+    1.75,
+    2
+   ],
+   "value": 1.75
+  },
+  {
+   "expected": -0.0,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 923",
+   "options": [
+    -0.0,
+    true,
+    1.25,
+    false
+   ],
+   "value": false
+  },
+  {
+   "expected": false,
+   "fn": "select",
+   "index": 3,
+   "name": "select: random 925",
+   "options": [
+    "❤️",
+    -0.0,
+    true,
+    false
+   ],
+   "value": "❤️"
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 927",
+   "options": [
+    0
+   ],
+   "value": 0,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 929",
+   "options": [
+    1,
+    "m",
+    "❤"
+   ],
+   "value": "❤",
+   "written": false
+  },
+  {
+   "expected": 0.25,
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 931",
+   "options": [
+    "サイズ",
+    0.25
+   ],
+   "value": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 933",
+   "options": [],
+   "value": -0.75
+  },
+  {
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 935",
+   "options": [
+    true
+   ],
+   "value": null,
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 937",
+   "options": [],
+   "value": -0.0
+  },
+  {
+   "fn": "select",
+   "index": 2,
+   "name": "select: random 939",
+   "options": [
+    -1,
+    "❤️"
+   ],
+   "value": {
+    "v": "s"
+   },
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 941",
+   "options": [
+    1.5,
+    "true",
+    0,
+    "❤",
+    1.25
+   ],
+   "value": "true",
+   "written": false
+  },
+  {
+   "expected": false,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 943",
+   "options": [
+    false,
+    "true",
+    1.25
+   ],
+   "value": "true"
+  },
+  {
+   "fn": "select",
+   "index": 5,
+   "name": "select: random 945",
+   "options": [
+    -0.5,
+    false,
+    1,
+    1.25,
+    0
+   ],
+   "value": 1,
+   "written": false
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 947",
+   "options": [
+    true
+   ],
+   "value": true
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 949",
+   "options": [
+    -0.0
+   ],
+   "value": "s"
+  },
+  {
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 951",
+   "options": [
+    false
+   ],
+   "value": "❤",
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 953",
+   "options": [
+    1.75,
+    "s"
+   ],
+   "value": 1.25
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 955",
+   "options": [
+    false,
+    true,
+    "❤",
+    1.5,
+    "が"
+   ],
+   "value": 0
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 957",
+   "options": [
+    -1,
+    "が"
+   ],
+   "value": -1
+  },
+  {
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 959",
+   "options": [
+    0,
+    false,
+    true,
+    "true"
+   ],
+   "value": -0.0,
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 961",
+   "options": [
+    true,
+    0
+   ],
+   "value": null
+  },
+  {
+   "expected": "😀",
+   "fn": "select",
+   "index": 1,
+   "name": "select: random 963",
+   "options": [
+    true,
+    "😀",
+    false,
+    1.75
+   ],
+   "value": {
+    "v": "s"
+   }
+  },
+  {
+   "fn": "select",
+   "index": 3,
+   "name": "select: random 965",
+   "options": [
+    "😀",
+    true,
+    false,
+    "が",
+    "1"
+   ],
+   "value": "が",
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 967",
+   "options": [],
+   "value": true,
+   "written": false
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 969",
+   "options": [
+    1.5
+   ],
+   "value": true
+  },
+  {
+   "expected": -0.0,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 971",
+   "options": [
+    -0.0,
+    "が",
+    "true",
+    0.25
+   ],
+   "value": 0.25
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 973",
+   "options": [
+    "true"
+   ],
+   "value": "true"
+  },
+  {
+   "expected": true,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 975",
+   "options": [
+    true,
+    0.5
+   ],
+   "value": 0.5
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 977",
+   "options": [],
+   "value": -0.25
+  },
+  {
+   "expected": 0,
+   "fn": "selected",
+   "name": "selected: random 979",
+   "options": [
+    0.75
+   ],
+   "value": 0.75
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "name": "selected: random 981",
+   "options": [],
+   "value": true
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 983",
+   "options": [
+    true,
+    "true",
+    false,
+    1.75
+   ],
+   "value": false,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 985",
+   "options": [
+    "が",
+    "サイズ",
+    -0.0
+   ],
+   "value": -0.0,
+   "written": false
+  },
+  {
+   "expected": -0.0,
+   "fn": "select",
+   "index": 3,
+   "name": "select: random 987",
+   "options": [
+    false,
+    "s",
+    -0.25,
+    -0.0,
+    true,
+    "m"
+   ],
+   "value": [
+    "s"
+   ]
+  },
+  {
+   "fn": "select",
+   "index": 6,
+   "name": "select: random 989",
+   "options": [
+    -0.25,
+    1.75,
+    0.75,
+    false,
+    -0.5,
+    1.25
+   ],
+   "value": -0.25,
+   "written": false
+  },
+  {
+   "expected": true,
+   "fn": "select",
+   "index": 0,
+   "name": "select: random 991",
+   "options": [
+    true,
+    false,
+    -0.0
+   ],
+   "value": [
+    "s"
+   ]
+  },
+  {
+   "fn": "select",
+   "index": 4,
+   "name": "select: random 993",
+   "options": [
+    "サイズ",
+    true,
+    "m",
+    "true"
+   ],
+   "value": true,
+   "written": false
+  },
+  {
+   "fn": "select",
+   "index": -1,
+   "name": "select: random 995",
+   "options": [
+    0.5,
+    true
+   ],
+   "value": true,
+   "written": false
+  },
+  {
+   "expected": 1,
+   "fn": "selected",
+   "name": "selected: random 997",
+   "options": [
+    1.25,
+    0.25,
+    1.5
+   ],
+   "value": 0.25
+  },
+  {
+   "expected": null,
+   "fn": "selected",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "selected: random 999",
+   "options": [],
+   "value": [
+    "s"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1662 @@
+{
+  "description": "calendar の振る舞い（仕様 13.1 節）。fn ごとに: selection は bind の値 → 選んでいる日 {start, end}（null は無し。issues は場所を bind として報告）、selectable は押せるか、select は押したときに書く値（null は書かない）、mark は升目の印、weeks は month の升目（週ごとに 7 つ、日の数、月の外は null）、opening は初めに出す月（deviceToday は端末の今日）、move は month から delta か月送った月（送れなければ null）、names は曜日の見出し・month の見出し・day の読み上げ。props は calendar の props（bind は書かない。読むときに d を足す）",
+  "cases": [
+    {
+      "fn": "selection",
+      "name": "selection: null is nothing",
+      "props": {},
+      "value": null,
+      "expect": null,
+      "issues": []
+    },
+    {
+      "fn": "selection",
+      "name": "selection: one day",
+      "props": {},
+      "value": "2026-12-05",
+      "expect": {
+        "start": "2026-12-05",
+        "end": "2026-12-05"
+      },
+      "issues": []
+    },
+    {
+      "fn": "selection",
+      "name": "selection: a day not in the calendar is reported",
+      "props": {},
+      "value": "2026-02-29",
+      "expect": null,
+      "issues": [
+        "invalidProp@bind"
+      ]
+    },
+    {
+      "fn": "selection",
+      "name": "selection: a leap day",
+      "props": {},
+      "value": "2028-02-29",
+      "expect": {
+        "start": "2028-02-29",
+        "end": "2028-02-29"
+      },
+      "issues": []
+    },
+    {
+      "fn": "selection",
+      "name": "selection: a number is reported",
+      "props": {},
+      "value": 20261205,
+      "expect": null,
+      "issues": [
+        "invalidProp@bind"
+      ]
+    },
+    {
+      "fn": "selection",
+      "name": "selection: full-width digits are reported",
+      "props": {},
+      "value": "２０２６-１２-０５",
+      "expect": null,
+      "issues": [
+        "invalidProp@bind"
+      ]
+    },
+    {
+      "fn": "selection",
+      "name": "selection: a range value in a one-day calendar is reported",
+      "props": {},
+      "value": {
+        "start": "2026-12-05",
+        "end": null
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@bind"
+      ]
+    },
+    {
+      "fn": "selection",
+      "name": "selection: range: null is nothing",
+      "props": {
+        "range": true
+      },
+      "value": null,
+      "expect": null,
+      "issues": []
+    },
+    {
+      "fn": "selection",
+      "name": "selection: range: only the start",
+      "props": {
+        "range": true
+      },
+      "value": {
+        "start": "2026-12-05",
+        "end": null
+      },
+      "expect": {
+        "start": "2026-12-05",
+        "end": null
+      },
+      "issues": []
+    },
+    {
+      "fn": "selection",
+      "name": "selection: range: a missing end is only the start",
+      "props": {
+        "range": true
+      },
+      "value": {
+        "start": "2026-12-05"
+      },
+      "expect": {
+        "start": "2026-12-05",
+        "end": null
+      },
+      "issues": []
+    },
+    {
+      "fn": "selection",
+      "name": "selection: range: start and end",
+      "props": {
+        "range": true
+      },
+      "value": {
+        "start": "2026-12-05",
+        "end": "2026-12-08"
+      },
+      "expect": {
+        "start": "2026-12-05",
+        "end": "2026-12-08"
+      },
+      "issues": []
+    },
+    {
+      "fn": "selection",
+      "name": "selection: range: the same day",
+      "props": {
+        "range": true
+      },
+      "value": {
+        "start": "2026-12-05",
+        "end": "2026-12-05"
+      },
+      "expect": {
+        "start": "2026-12-05",
+        "end": "2026-12-05"
+      },
+      "issues": []
+    },
+    {
+      "fn": "selection",
+      "name": "selection: range: an end before the start is reported and swapped",
+      "props": {
+        "range": true
+      },
+      "value": {
+        "start": "2026-12-08",
+        "end": "2026-12-05"
+      },
+      "expect": {
+        "start": "2026-12-05",
+        "end": "2026-12-08"
+      },
+      "issues": [
+        "invalidProp@bind"
+      ]
+    },
+    {
+      "fn": "selection",
+      "name": "selection: range: a bad end is reported and only the start is kept",
+      "props": {
+        "range": true
+      },
+      "value": {
+        "start": "2026-12-05",
+        "end": "12/08"
+      },
+      "expect": {
+        "start": "2026-12-05",
+        "end": null
+      },
+      "issues": [
+        "invalidProp@bind"
+      ]
+    },
+    {
+      "fn": "selection",
+      "name": "selection: range: a missing start is reported",
+      "props": {
+        "range": true
+      },
+      "value": {
+        "end": "2026-12-08"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@bind"
+      ]
+    },
+    {
+      "fn": "selection",
+      "name": "selection: range: a string is reported",
+      "props": {
+        "range": true
+      },
+      "value": "2026-12-05",
+      "expect": null,
+      "issues": [
+        "invalidProp@bind"
+      ]
+    },
+    {
+      "fn": "selection",
+      "name": "selection: range: an array is reported",
+      "props": {
+        "range": true
+      },
+      "value": [
+        "2026-12-05",
+        "2026-12-08"
+      ],
+      "expect": null,
+      "issues": [
+        "invalidProp@bind"
+      ]
+    },
+    {
+      "fn": "selectable",
+      "name": "selectable: any day without limits",
+      "props": {},
+      "day": "2026-12-05",
+      "expect": true
+    },
+    {
+      "fn": "selectable",
+      "name": "selectable: min itself",
+      "props": {
+        "min": "2026-12-05"
+      },
+      "day": "2026-12-05",
+      "expect": true
+    },
+    {
+      "fn": "selectable",
+      "name": "selectable: the day before min",
+      "props": {
+        "min": "2026-12-05"
+      },
+      "day": "2026-12-04",
+      "expect": false
+    },
+    {
+      "fn": "selectable",
+      "name": "selectable: max itself",
+      "props": {
+        "max": "2026-12-05"
+      },
+      "day": "2026-12-05",
+      "expect": true
+    },
+    {
+      "fn": "selectable",
+      "name": "selectable: the day after max",
+      "props": {
+        "max": "2026-12-05"
+      },
+      "day": "2026-12-06",
+      "expect": false
+    },
+    {
+      "fn": "selectable",
+      "name": "selectable: a disabled date",
+      "props": {
+        "disabledDates": [
+          "2026-12-05"
+        ]
+      },
+      "day": "2026-12-05",
+      "expect": false
+    },
+    {
+      "fn": "selectable",
+      "name": "selectable: the day after a disabled date",
+      "props": {
+        "disabledDates": [
+          "2026-12-05"
+        ]
+      },
+      "day": "2026-12-06",
+      "expect": true
+    },
+    {
+      "fn": "selectable",
+      "name": "selectable: nothing when disabled",
+      "props": {
+        "disabled": true
+      },
+      "day": "2026-12-05",
+      "expect": false
+    },
+    {
+      "fn": "select",
+      "name": "select: one day: a new day",
+      "props": {},
+      "current": null,
+      "day": "2026-12-05",
+      "expect": "2026-12-05"
+    },
+    {
+      "fn": "select",
+      "name": "select: one day: another day",
+      "props": {},
+      "current": "2026-12-01",
+      "day": "2026-12-05",
+      "expect": "2026-12-05"
+    },
+    {
+      "fn": "select",
+      "name": "select: one day: the same day is not written",
+      "props": {},
+      "current": "2026-12-05",
+      "day": "2026-12-05",
+      "expect": null
+    },
+    {
+      "fn": "select",
+      "name": "select: one day: a broken value is replaced",
+      "props": {},
+      "current": 42,
+      "day": "2026-12-05",
+      "expect": "2026-12-05"
+    },
+    {
+      "fn": "select",
+      "name": "select: one day: a disabled date is not written",
+      "props": {
+        "disabledDates": [
+          "2026-12-05"
+        ]
+      },
+      "current": null,
+      "day": "2026-12-05",
+      "expect": null
+    },
+    {
+      "fn": "select",
+      "name": "select: one day: before min is not written",
+      "props": {
+        "min": "2026-12-06"
+      },
+      "current": null,
+      "day": "2026-12-05",
+      "expect": null
+    },
+    {
+      "fn": "select",
+      "name": "select: one day: after max is not written",
+      "props": {
+        "max": "2026-12-04"
+      },
+      "current": null,
+      "day": "2026-12-05",
+      "expect": null
+    },
+    {
+      "fn": "select",
+      "name": "select: one day: nothing when disabled",
+      "props": {
+        "disabled": true
+      },
+      "current": null,
+      "day": "2026-12-05",
+      "expect": null
+    },
+    {
+      "fn": "select",
+      "name": "select: range: the first tap is the start",
+      "props": {
+        "range": true
+      },
+      "current": null,
+      "day": "2026-12-05",
+      "expect": {
+        "start": "2026-12-05",
+        "end": null
+      }
+    },
+    {
+      "fn": "select",
+      "name": "select: range: a later day is the end",
+      "props": {
+        "range": true
+      },
+      "current": {
+        "start": "2026-12-05",
+        "end": null
+      },
+      "day": "2026-12-08",
+      "expect": {
+        "start": "2026-12-05",
+        "end": "2026-12-08"
+      }
+    },
+    {
+      "fn": "select",
+      "name": "select: range: the start again is a one-day range",
+      "props": {
+        "range": true
+      },
+      "current": {
+        "start": "2026-12-05",
+        "end": null
+      },
+      "day": "2026-12-05",
+      "expect": {
+        "start": "2026-12-05",
+        "end": "2026-12-05"
+      }
+    },
+    {
+      "fn": "select",
+      "name": "select: range: an earlier day is a new start",
+      "props": {
+        "range": true
+      },
+      "current": {
+        "start": "2026-12-05",
+        "end": null
+      },
+      "day": "2026-12-03",
+      "expect": {
+        "start": "2026-12-03",
+        "end": null
+      }
+    },
+    {
+      "fn": "select",
+      "name": "select: range: after a full range a tap starts again",
+      "props": {
+        "range": true
+      },
+      "current": {
+        "start": "2026-12-05",
+        "end": "2026-12-08"
+      },
+      "day": "2026-12-10",
+      "expect": {
+        "start": "2026-12-10",
+        "end": null
+      }
+    },
+    {
+      "fn": "select",
+      "name": "select: range: the start of a full range starts again",
+      "props": {
+        "range": true
+      },
+      "current": {
+        "start": "2026-12-05",
+        "end": "2026-12-08"
+      },
+      "day": "2026-12-05",
+      "expect": {
+        "start": "2026-12-05",
+        "end": null
+      }
+    },
+    {
+      "fn": "select",
+      "name": "select: range: a disabled date between is a new start",
+      "props": {
+        "range": true,
+        "disabledDates": [
+          "2026-12-07"
+        ]
+      },
+      "current": {
+        "start": "2026-12-05",
+        "end": null
+      },
+      "day": "2026-12-09",
+      "expect": {
+        "start": "2026-12-09",
+        "end": null
+      }
+    },
+    {
+      "fn": "select",
+      "name": "select: range: a disabled date just after the end is fine",
+      "props": {
+        "range": true,
+        "disabledDates": [
+          "2026-12-09"
+        ]
+      },
+      "current": {
+        "start": "2026-12-05",
+        "end": null
+      },
+      "day": "2026-12-08",
+      "expect": {
+        "start": "2026-12-05",
+        "end": "2026-12-08"
+      }
+    },
+    {
+      "fn": "select",
+      "name": "select: range: a disabled date before the start does not matter",
+      "props": {
+        "range": true,
+        "disabledDates": [
+          "2026-12-04"
+        ]
+      },
+      "current": {
+        "start": "2026-12-05",
+        "end": null
+      },
+      "day": "2026-12-08",
+      "expect": {
+        "start": "2026-12-05",
+        "end": "2026-12-08"
+      }
+    },
+    {
+      "fn": "select",
+      "name": "select: range: a value without the end key is a pending start",
+      "props": {
+        "range": true
+      },
+      "current": {
+        "start": "2026-12-05"
+      },
+      "day": "2026-12-05",
+      "expect": {
+        "start": "2026-12-05",
+        "end": "2026-12-05"
+      }
+    },
+    {
+      "fn": "select",
+      "name": "select: range: across a month and a year",
+      "props": {
+        "range": true
+      },
+      "current": {
+        "start": "2026-12-30",
+        "end": null
+      },
+      "day": "2027-01-02",
+      "expect": {
+        "start": "2026-12-30",
+        "end": "2027-01-02"
+      }
+    },
+    {
+      "fn": "select",
+      "name": "select: range: a disabled tap does nothing",
+      "props": {
+        "range": true,
+        "disabledDates": [
+          "2026-12-08"
+        ]
+      },
+      "current": {
+        "start": "2026-12-05",
+        "end": null
+      },
+      "day": "2026-12-08",
+      "expect": null
+    },
+    {
+      "fn": "select",
+      "name": "select: range: a swapped value is read as start and end",
+      "props": {
+        "range": true
+      },
+      "current": {
+        "start": "2026-12-08",
+        "end": "2026-12-05"
+      },
+      "day": "2026-12-10",
+      "expect": {
+        "start": "2026-12-10",
+        "end": null
+      }
+    },
+    {
+      "fn": "select",
+      "name": "select: range: a disabled start does not block the end",
+      "props": {
+        "range": true,
+        "disabledDates": [
+          "2026-12-05"
+        ]
+      },
+      "current": {
+        "start": "2026-12-05",
+        "end": null
+      },
+      "day": "2026-12-08",
+      "expect": {
+        "start": "2026-12-05",
+        "end": "2026-12-08"
+      }
+    },
+    {
+      "fn": "select",
+      "name": "select: range: a broken end is a pending start",
+      "props": {
+        "range": true
+      },
+      "current": {
+        "start": "2026-12-05",
+        "end": "12/08"
+      },
+      "day": "2026-12-08",
+      "expect": {
+        "start": "2026-12-05",
+        "end": "2026-12-08"
+      }
+    },
+    {
+      "fn": "select",
+      "name": "select: range: a one-day string value starts again",
+      "props": {
+        "range": true
+      },
+      "current": "2026-12-05",
+      "day": "2026-12-08",
+      "expect": {
+        "start": "2026-12-08",
+        "end": null
+      }
+    },
+    {
+      "fn": "mark",
+      "name": "mark: nothing selected",
+      "selection": null,
+      "day": "2026-12-05",
+      "expect": "unselected"
+    },
+    {
+      "fn": "mark",
+      "name": "mark: the selected day",
+      "selection": {
+        "start": "2026-12-05",
+        "end": "2026-12-05"
+      },
+      "day": "2026-12-05",
+      "expect": "single"
+    },
+    {
+      "fn": "mark",
+      "name": "mark: another day",
+      "selection": {
+        "start": "2026-12-05",
+        "end": "2026-12-05"
+      },
+      "day": "2026-12-06",
+      "expect": "unselected"
+    },
+    {
+      "fn": "mark",
+      "name": "mark: the start of a pending range",
+      "selection": {
+        "start": "2026-12-05",
+        "end": null
+      },
+      "day": "2026-12-05",
+      "expect": "single"
+    },
+    {
+      "fn": "mark",
+      "name": "mark: a day after a pending start",
+      "selection": {
+        "start": "2026-12-05",
+        "end": null
+      },
+      "day": "2026-12-06",
+      "expect": "unselected"
+    },
+    {
+      "fn": "mark",
+      "name": "mark: the start of a range",
+      "selection": {
+        "start": "2026-12-05",
+        "end": "2026-12-08"
+      },
+      "day": "2026-12-05",
+      "expect": "start"
+    },
+    {
+      "fn": "mark",
+      "name": "mark: between",
+      "selection": {
+        "start": "2026-12-05",
+        "end": "2026-12-08"
+      },
+      "day": "2026-12-06",
+      "expect": "middle"
+    },
+    {
+      "fn": "mark",
+      "name": "mark: the end of a range",
+      "selection": {
+        "start": "2026-12-05",
+        "end": "2026-12-08"
+      },
+      "day": "2026-12-08",
+      "expect": "end"
+    },
+    {
+      "fn": "mark",
+      "name": "mark: after the end",
+      "selection": {
+        "start": "2026-12-05",
+        "end": "2026-12-08"
+      },
+      "day": "2026-12-09",
+      "expect": "unselected"
+    },
+    {
+      "fn": "mark",
+      "name": "mark: before the start",
+      "selection": {
+        "start": "2026-12-05",
+        "end": "2026-12-08"
+      },
+      "day": "2026-12-04",
+      "expect": "unselected"
+    },
+    {
+      "fn": "mark",
+      "name": "mark: a two-day range has no middle",
+      "selection": {
+        "start": "2026-12-05",
+        "end": "2026-12-06"
+      },
+      "day": "2026-12-06",
+      "expect": "end"
+    },
+    {
+      "fn": "weeks",
+      "name": "weeks: December 2026 from Sunday",
+      "props": {},
+      "month": "2026-12",
+      "expect": [
+        [
+          null,
+          null,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        [
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26
+        ],
+        [
+          27,
+          28,
+          29,
+          30,
+          31,
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "fn": "weeks",
+      "name": "weeks: December 2026 from Monday",
+      "props": {
+        "weekStart": "monday"
+      },
+      "month": "2026-12",
+      "expect": [
+        [
+          null,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        [
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ],
+        [
+          28,
+          29,
+          30,
+          31,
+          null,
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "fn": "weeks",
+      "name": "weeks: February 2026 fits in four weeks",
+      "props": {},
+      "month": "2026-02",
+      "expect": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        [
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21
+        ],
+        [
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28
+        ]
+      ]
+    },
+    {
+      "fn": "weeks",
+      "name": "weeks: February 2026 from Monday",
+      "props": {
+        "weekStart": "monday"
+      },
+      "month": "2026-02",
+      "expect": [
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          1
+        ],
+        [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        [
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22
+        ],
+        [
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          null
+        ]
+      ]
+    },
+    {
+      "fn": "weeks",
+      "name": "weeks: a leap February",
+      "props": {},
+      "month": "2028-02",
+      "expect": [
+        [
+          null,
+          null,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        [
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26
+        ],
+        [
+          27,
+          28,
+          29,
+          null,
+          null,
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "fn": "weeks",
+      "name": "weeks: May 2026 needs six weeks",
+      "props": {},
+      "month": "2026-05",
+      "expect": [
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          1,
+          2
+        ],
+        [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        [
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        [
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        [
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        [
+          31,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "fn": "weeks",
+      "name": "weeks: August 2026 from Monday needs six weeks",
+      "props": {
+        "weekStart": "monday"
+      },
+      "month": "2026-08",
+      "expect": [
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          1,
+          2
+        ],
+        [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        [
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        [
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        [
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        [
+          31,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "fn": "weeks",
+      "name": "weeks: 0001-01 starts on Monday",
+      "props": {},
+      "month": "0001-01",
+      "expect": [
+        [
+          null,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        [
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27
+        ],
+        [
+          28,
+          29,
+          30,
+          31,
+          null,
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "fn": "weeks",
+      "name": "weeks: 9999-12",
+      "props": {},
+      "month": "9999-12",
+      "expect": [
+        [
+          null,
+          null,
+          null,
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        [
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        [
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          null
+        ]
+      ]
+    },
+    {
+      "fn": "weeks",
+      "name": "weeks: 1582-10 is the proleptic Gregorian month (31 days)",
+      "props": {},
+      "month": "1582-10",
+      "expect": [
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          1,
+          2
+        ],
+        [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        [
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        [
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        [
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        [
+          31,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "fn": "opening",
+      "name": "opening: the selected day's month",
+      "props": {},
+      "value": "2027-03-10",
+      "deviceToday": "2026-12-05",
+      "expect": "2027-03"
+    },
+    {
+      "fn": "opening",
+      "name": "opening: the start of a range",
+      "props": {
+        "range": true
+      },
+      "value": {
+        "start": "2027-01-30",
+        "end": "2027-02-02"
+      },
+      "deviceToday": "2026-12-05",
+      "expect": "2027-01"
+    },
+    {
+      "fn": "opening",
+      "name": "opening: today from props wins over the device",
+      "props": {
+        "today": "2027-05-01"
+      },
+      "value": null,
+      "deviceToday": "2026-12-05",
+      "expect": "2027-05"
+    },
+    {
+      "fn": "opening",
+      "name": "opening: the device's today",
+      "props": {},
+      "value": null,
+      "deviceToday": "2026-12-05",
+      "expect": "2026-12"
+    },
+    {
+      "fn": "opening",
+      "name": "opening: nothing at all is the first month",
+      "props": {
+        "min": "2026-11-20"
+      },
+      "value": null,
+      "deviceToday": null,
+      "expect": "2026-11"
+    },
+    {
+      "fn": "opening",
+      "name": "opening: nothing at all without min is 0001-01",
+      "props": {},
+      "value": null,
+      "deviceToday": null,
+      "expect": "0001-01"
+    },
+    {
+      "fn": "opening",
+      "name": "opening: clamped to min",
+      "props": {
+        "min": "2027-02-14"
+      },
+      "value": null,
+      "deviceToday": "2026-12-05",
+      "expect": "2027-02"
+    },
+    {
+      "fn": "opening",
+      "name": "opening: clamped to max",
+      "props": {
+        "max": "2026-10-31"
+      },
+      "value": null,
+      "deviceToday": "2026-12-05",
+      "expect": "2026-10"
+    },
+    {
+      "fn": "opening",
+      "name": "opening: a selected day outside the range is clamped too",
+      "props": {
+        "min": "2026-12-01",
+        "max": "2027-01-31"
+      },
+      "value": "2027-06-01",
+      "deviceToday": null,
+      "expect": "2027-01"
+    },
+    {
+      "fn": "opening",
+      "name": "opening: a broken value falls back to today",
+      "props": {},
+      "value": "nope",
+      "deviceToday": "2026-12-05",
+      "expect": "2026-12"
+    },
+    {
+      "fn": "move",
+      "name": "move: next month",
+      "props": {},
+      "month": "2026-12",
+      "delta": 1,
+      "expect": "2027-01"
+    },
+    {
+      "fn": "move",
+      "name": "move: previous month",
+      "props": {},
+      "month": "2026-01",
+      "delta": -1,
+      "expect": "2025-12"
+    },
+    {
+      "fn": "move",
+      "name": "move: twelve months",
+      "props": {},
+      "month": "2026-05",
+      "delta": 12,
+      "expect": "2027-05"
+    },
+    {
+      "fn": "move",
+      "name": "move: up to max's month",
+      "props": {
+        "max": "2027-01-15"
+      },
+      "month": "2026-12",
+      "delta": 1,
+      "expect": "2027-01"
+    },
+    {
+      "fn": "move",
+      "name": "move: past max's month",
+      "props": {
+        "max": "2027-01-15"
+      },
+      "month": "2027-01",
+      "delta": 1,
+      "expect": null
+    },
+    {
+      "fn": "move",
+      "name": "move: down to min's month",
+      "props": {
+        "min": "2026-11-30"
+      },
+      "month": "2026-12",
+      "delta": -1,
+      "expect": "2026-11"
+    },
+    {
+      "fn": "move",
+      "name": "move: before min's month",
+      "props": {
+        "min": "2026-11-30"
+      },
+      "month": "2026-11",
+      "delta": -1,
+      "expect": null
+    },
+    {
+      "fn": "move",
+      "name": "move: before 0001-01",
+      "props": {},
+      "month": "0001-01",
+      "delta": -1,
+      "expect": null
+    },
+    {
+      "fn": "move",
+      "name": "move: after 9999-12",
+      "props": {},
+      "month": "9999-12",
+      "delta": 1,
+      "expect": null
+    },
+    {
+      "fn": "move",
+      "name": "move: zero stays",
+      "props": {},
+      "month": "2026-12",
+      "delta": 0,
+      "expect": "2026-12"
+    },
+    {
+      "fn": "names",
+      "name": "names: en from Sunday",
+      "props": {},
+      "month": "2026-12",
+      "day": "2026-12-05",
+      "expect": {
+        "weekdays": [
+          "Sun",
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat"
+        ],
+        "title": "December 2026",
+        "spoken": "Saturday, December 5, 2026"
+      }
+    },
+    {
+      "fn": "names",
+      "name": "names: en from Monday",
+      "props": {
+        "weekStart": "monday"
+      },
+      "month": "2026-12",
+      "day": "2026-12-07",
+      "expect": {
+        "weekdays": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat",
+          "Sun"
+        ],
+        "title": "December 2026",
+        "spoken": "Monday, December 7, 2026"
+      }
+    },
+    {
+      "fn": "names",
+      "name": "names: ja from Sunday",
+      "props": {
+        "locale": "ja"
+      },
+      "month": "2026-12",
+      "day": "2026-12-05",
+      "expect": {
+        "weekdays": [
+          "日",
+          "月",
+          "火",
+          "水",
+          "木",
+          "金",
+          "土"
+        ],
+        "title": "2026年12月",
+        "spoken": "2026年12月5日(土)"
+      }
+    },
+    {
+      "fn": "names",
+      "name": "names: ja from Monday",
+      "props": {
+        "locale": "ja",
+        "weekStart": "monday"
+      },
+      "month": "2027-01",
+      "day": "2027-01-01",
+      "expect": {
+        "weekdays": [
+          "月",
+          "火",
+          "水",
+          "木",
+          "金",
+          "土",
+          "日"
+        ],
+        "title": "2027年1月",
+        "spoken": "2027年1月1日(金)"
+      }
+    },
+    {
+      "fn": "names",
+      "name": "names: a label follows the spoken day",
+      "props": {
+        "locale": "ja",
+        "labels": {
+          "2026-12-05": "¥12,000"
+        }
+      },
+      "month": "2026-12",
+      "day": "2026-12-05",
+      "expect": {
+        "weekdays": [
+          "日",
+          "月",
+          "火",
+          "水",
+          "木",
+          "金",
+          "土"
+        ],
+        "title": "2026年12月",
+        "spoken": "2026年12月5日(土), ¥12,000"
+      }
+    },
+    {
+      "fn": "names",
+      "name": "names: an empty label is not spoken",
+      "props": {
+        "labels": {
+          "2026-12-05": ""
+        }
+      },
+      "month": "2026-12",
+      "day": "2026-12-05",
+      "expect": {
+        "weekdays": [
+          "Sun",
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat"
+        ],
+        "title": "December 2026",
+        "spoken": "Saturday, December 5, 2026"
+      }
+    },
+    {
+      "fn": "names",
+      "name": "names: emoji and NFD labels are spoken as they are",
+      "props": {
+        "labels": {
+          "2026-12-05": "🍎 が"
+        }
+      },
+      "month": "2026-12",
+      "day": "2026-12-05",
+      "expect": {
+        "weekdays": [
+          "Sun",
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat"
+        ],
+        "title": "December 2026",
+        "spoken": "Saturday, December 5, 2026, 🍎 が"
+      }
+    },
+    {
+      "fn": "names",
+      "name": "names: year 1 is not padded",
+      "props": {},
+      "month": "0001-01",
+      "day": "0001-01-01",
+      "expect": {
+        "weekdays": [
+          "Sun",
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat"
+        ],
+        "title": "January 1",
+        "spoken": "Monday, January 1, 1"
+      }
+    }
+  ]
+}

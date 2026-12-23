@@ -1,0 +1,180 @@
+{
+ "tag": "body",
+ "name": "body",
+ "kind": "element",
+ "x": 0,
+ "y": 0,
+ "width": 390,
+ "height": 210.81,
+ "style": {
+  "display": "block",
+  "border-top-color": "rgb(0, 0, 0)",
+  "border-right-color": "rgb(0, 0, 0)",
+  "border-bottom-color": "rgb(0, 0, 0)",
+  "border-left-color": "rgb(0, 0, 0)",
+  "color": "rgb(0, 0, 0)",
+  "font-family": "sans-serif",
+  "font-size": "16px",
+  "font-weight": "400",
+  "list-style-type": "disc"
+ },
+ "children": [
+  {
+   "tag": "div",
+   "name": "div.card",
+   "kind": "element",
+   "x": 0,
+   "y": 0,
+   "width": 390,
+   "height": 143,
+   "style": {
+    "display": "block",
+    "position": "relative",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "sans-serif",
+    "font-size": "16px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [
+    {
+     "tag": "div",
+     "name": "div.title",
+     "kind": "text",
+     "x": 10,
+     "y": 0,
+     "width": 380,
+     "height": 23,
+     "style": {
+      "display": "block",
+      "margin-left": "10px",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "20px",
+      "font-weight": "700",
+      "text-align": "left",
+      "list-style-type": "disc"
+     },
+     "children": [],
+     "text": "Summer Sale",
+     "textWidth": 126.73
+    },
+    {
+     "tag": "div",
+     "name": "div.slides",
+     "kind": "element",
+     "x": 0,
+     "y": 23,
+     "width": 390,
+     "height": 120,
+     "style": {
+      "display": "block",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "background-color": "rgb(0, 0, 255)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "tag": "div",
+   "name": "div.card",
+   "kind": "element",
+   "x": 0,
+   "y": 143,
+   "width": 390,
+   "height": 67.81,
+   "style": {
+    "display": "block",
+    "position": "relative",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "sans-serif",
+    "font-size": "16px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [
+    {
+     "tag": "a",
+     "name": "a.panel",
+     "kind": "element",
+     "x": 48,
+     "y": 143,
+     "width": 342,
+     "height": 67.81,
+     "style": {
+      "display": "flex",
+      "flex-direction": "column",
+      "padding-right": "16px",
+      "padding-left": "12px",
+      "margin-left": "48px",
+      "border-top-color": "rgb(0, 0, 238)",
+      "border-right-color": "rgb(0, 0, 238)",
+      "border-bottom-color": "rgb(0, 0, 238)",
+      "border-left-color": "rgb(0, 0, 238)",
+      "color": "rgb(0, 0, 238)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400",
+      "text-align": "right",
+      "text-decoration-line": "underline",
+      "list-style-type": "disc"
+     },
+     "children": [
+      {
+       "tag": "h2",
+       "name": "h2",
+       "kind": "text",
+       "x": 60,
+       "y": 162.91,
+       "width": 314,
+       "height": 28,
+       "style": {
+        "display": "block",
+        "margin-top": "19.92px",
+        "margin-bottom": "19.92px",
+        "border-top-color": "rgb(0, 0, 238)",
+        "border-right-color": "rgb(0, 0, 238)",
+        "border-bottom-color": "rgb(0, 0, 238)",
+        "border-left-color": "rgb(0, 0, 238)",
+        "color": "rgb(0, 0, 238)",
+        "font-family": "sans-serif",
+        "font-size": "24px",
+        "font-weight": "700",
+        "text-align": "right",
+        "list-style-type": "disc"
+       },
+       "children": [],
+       "text": "Mountain living",
+       "textWidth": 175.98
+      }
+     ],
+     "href": "https://example.com/sale",
+     "label": "Mountain living"
+    }
+   ]
+  }
+ ],
+ "viewportWidth": 390,
+ "viewportHeight": 800
+}

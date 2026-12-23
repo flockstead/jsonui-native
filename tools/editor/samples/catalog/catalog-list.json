@@ -1,0 +1,301 @@
+{
+  "version": 1,
+  "state": {
+    "drinks": [
+      {
+        "id": "latte",
+        "name": "カフェラテ",
+        "price": 520,
+        "note": "エスプレッソとミルク"
+      },
+      {
+        "id": "mocha",
+        "name": "カフェモカ",
+        "price": 580,
+        "note": "チョコレートの甘み"
+      },
+      {
+        "id": "tea",
+        "name": "アールグレイ",
+        "price": 480,
+        "note": "ベルガモットの香り"
+      },
+      {
+        "id": "matcha",
+        "name": "抹茶ラテ 🍵",
+        "price": 560,
+        "note": "宇治の抹茶"
+      },
+      {
+        "id": "cocoa",
+        "name": "ココア",
+        "price": 500,
+        "note": "ホイップをのせて"
+      },
+      {
+        "id": "lemon",
+        "name": "レモネード",
+        "price": 450,
+        "note": "はちみつ入り"
+      },
+      {
+        "id": "chai",
+        "name": "チャイ",
+        "price": 540,
+        "note": "スパイスの効いた紅茶"
+      },
+      {
+        "id": "soda",
+        "name": "クリームソーダ",
+        "price": 600,
+        "note": "バニラアイスをのせて"
+      }
+    ],
+    "all": [
+      {
+        "id": "latte",
+        "name": "カフェラテ",
+        "price": 520,
+        "note": "エスプレッソとミルク"
+      },
+      {
+        "id": "mocha",
+        "name": "カフェモカ",
+        "price": 580,
+        "note": "チョコレートの甘み"
+      },
+      {
+        "id": "tea",
+        "name": "アールグレイ",
+        "price": 480,
+        "note": "ベルガモットの香り"
+      },
+      {
+        "id": "matcha",
+        "name": "抹茶ラテ 🍵",
+        "price": 560,
+        "note": "宇治の抹茶"
+      },
+      {
+        "id": "cocoa",
+        "name": "ココア",
+        "price": 500,
+        "note": "ホイップをのせて"
+      },
+      {
+        "id": "lemon",
+        "name": "レモネード",
+        "price": 450,
+        "note": "はちみつ入り"
+      },
+      {
+        "id": "chai",
+        "name": "チャイ",
+        "price": 540,
+        "note": "スパイスの効いた紅茶"
+      },
+      {
+        "id": "soda",
+        "name": "クリームソーダ",
+        "price": 600,
+        "note": "バニラアイスをのせて"
+      }
+    ]
+  },
+  "navigation": {
+    "title": "一覧"
+  },
+  "body": {
+    "type": "column",
+    "props": {
+      "spacing": 12,
+      "padding": {
+        "horizontal": 16,
+        "top": 12
+      },
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "text",
+        "props": {
+          "text": "横の一覧",
+          "fontSize": 13,
+          "fontWeight": "semibold",
+          "color": "@color/textSecondary"
+        }
+      },
+      {
+        "type": "list",
+        "props": {
+          "items": "${state.drinks}",
+          "key": "id",
+          "axis": "horizontal",
+          "spacing": 8,
+          "width": "fill",
+          "height": 40
+        },
+        "template": {
+          "type": "text",
+          "props": {
+            "text": "${item.name}",
+            "fontSize": 14,
+            "color": "@color/text",
+            "background": "@color/surface",
+            "cornerRadius": 16,
+            "padding": {
+              "horizontal": 14,
+              "vertical": 8
+            }
+          }
+        }
+      },
+      {
+        "type": "row",
+        "props": {
+          "spacing": 16,
+          "width": "fill",
+          "alignment": "center"
+        },
+        "children": [
+          {
+            "type": "text",
+            "id": "title",
+            "props": {
+              "text": "縦の一覧（${length(state.drinks)} 件）",
+              "fontSize": 13,
+              "fontWeight": "semibold",
+              "color": "@color/textSecondary",
+              "width": "fill"
+            }
+          },
+          {
+            "type": "button",
+            "id": "clear",
+            "props": {
+              "title": "すべて消す",
+              "fontSize": 13,
+              "background": "#00000000",
+              "color": "@color/danger",
+              "padding": 0
+            },
+            "onTap": {
+              "type": "setState",
+              "path": "drinks",
+              "value": []
+            }
+          },
+          {
+            "type": "button",
+            "id": "restore",
+            "props": {
+              "title": "戻す",
+              "fontSize": 13,
+              "background": "#00000000",
+              "color": "@color/brand",
+              "padding": 0
+            },
+            "onTap": {
+              "type": "setState",
+              "path": "drinks",
+              "value": "${state.all}"
+            }
+          }
+        ]
+      },
+      {
+        "type": "list",
+        "props": {
+          "items": "${state.drinks}",
+          "key": "id",
+          "spacing": 8,
+          "width": "fill",
+          "padding": {
+            "bottom": 16
+          }
+        },
+        "template": {
+          "type": "row",
+          "props": {
+            "spacing": 12,
+            "width": "fill",
+            "alignment": "center",
+            "padding": 14,
+            "background": "@color/surface",
+            "cornerRadius": 12
+          },
+          "children": [
+            {
+              "type": "column",
+              "props": {
+                "spacing": 2,
+                "width": "fill"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "${item.name}",
+                    "fontSize": 16,
+                    "color": "@color/text"
+                  }
+                },
+                {
+                  "type": "text",
+                  "id": "note",
+                  "props": {
+                    "text": "${item.note}",
+                    "fontSize": 13,
+                    "color": "@color/textSecondary"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "price",
+              "props": {
+                "text": "¥${item.price}",
+                "fontSize": 15,
+                "fontWeight": "semibold",
+                "color": "@color/text"
+              }
+            }
+          ]
+        },
+        "empty": {
+          "type": "column",
+          "props": {
+            "spacing": 8,
+            "alignment": "center",
+            "width": "fill",
+            "padding": {
+              "vertical": 48
+            }
+          },
+          "children": [
+            {
+              "type": "icon",
+              "props": {
+                "name": "list",
+                "size": 36,
+                "color": "@color/textSecondary"
+              }
+            },
+            {
+              "type": "text",
+              "id": "empty",
+              "props": {
+                "text": "一覧は空です",
+                "fontSize": 15,
+                "color": "@color/textSecondary"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

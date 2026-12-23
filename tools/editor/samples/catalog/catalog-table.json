@@ -1,0 +1,1010 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "表"
+  },
+  "state": {
+    "stores": [
+      {
+        "store": "渋谷店",
+        "stock": {
+          "count": 12
+        },
+        "pickup": "今日"
+      },
+      {
+        "store": "新宿店",
+        "stock": {
+          "count": 0
+        },
+        "pickup": "−"
+      },
+      {
+        "store": "横浜店 🚃",
+        "stock": {
+          "count": 3
+        },
+        "pickup": "明日"
+      }
+    ],
+    "pickedSize": "M",
+    "priceSort": {
+      "column": 1,
+      "descending": true
+    }
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "標準（サイズ表）",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "table",
+                    "props": {
+                      "fontSize": 14,
+                      "color": "@color/text",
+                      "columns": [
+                        "サイズ",
+                        "着丈",
+                        "身幅",
+                        "袖丈"
+                      ],
+                      "rows": [
+                        [
+                          "S",
+                          66,
+                          49,
+                          20
+                        ],
+                        [
+                          "M",
+                          69,
+                          52,
+                          21
+                        ],
+                        [
+                          "L",
+                          72,
+                          55,
+                          22
+                        ],
+                        [
+                          "XL",
+                          75,
+                          58,
+                          23
+                        ]
+                      ],
+                      "dividerColor": "@color/separator"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"table\", \"props\": { \"columns\": [\"サイズ\", \"着丈\", …], \"rows\": [[\"S\", 66, …], …] } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "columns に見出し、rows に行ごとのセルを並べます。幅は親いっぱいで、余りは中身の幅に比べて分けます。見出しの行は薄く塗り、太字にします。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "揃え・固定の幅・縞・線",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "table",
+                    "props": {
+                      "fontSize": 14,
+                      "color": "@color/text",
+                      "columns": [
+                        {
+                          "title": "項目",
+                          "width": 96
+                        },
+                        {
+                          "title": "内容"
+                        },
+                        {
+                          "title": "重さ",
+                          "align": "end"
+                        }
+                      ],
+                      "rows": [
+                        [
+                          "素材",
+                          "綿 100%（オーガニックコットン）",
+                          "180g"
+                        ],
+                        [
+                          "原産国",
+                          "日本",
+                          "—"
+                        ],
+                        [
+                          "お手入れ",
+                          "洗濯機で洗えます。乾燥機は避けてください 🧺",
+                          "—"
+                        ]
+                      ],
+                      "striped": true,
+                      "gridLines": "all",
+                      "dividerColor": "@color/separator",
+                      "border": {
+                        "width": 1,
+                        "color": "@color/separator"
+                      },
+                      "cornerRadius": 8
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"columns\": [{ \"title\": \"項目\", \"width\": 96 }, { \"title\": \"内容\" }, { \"title\": \"重さ\", \"align\": \"end\" }], \"striped\": true, \"gridLines\": \"all\" }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "列ごとに align（start・center・end）と固定の width を書けます。長い文は列の幅で折り返し、行はいちばん高いセルに合わせます。striped で 1 行おきに塗り、gridLines: all で列の間にも線を引きます。外側の枠線と角丸は border・cornerRadius で付けます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "データから（オブジェクトの行）",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "table",
+                    "props": {
+                      "fontSize": 14,
+                      "color": "@color/text",
+                      "columns": [
+                        {
+                          "title": "店舗",
+                          "key": "store"
+                        },
+                        {
+                          "title": "在庫",
+                          "key": "stock.count",
+                          "align": "end"
+                        },
+                        {
+                          "title": "受け取り",
+                          "key": "pickup",
+                          "align": "center"
+                        }
+                      ],
+                      "rows": "${state.stores}",
+                      "header": true,
+                      "headerBackground": "@color/surfaceVariant",
+                      "dividerColor": "@color/separator",
+                      "cellPadding": {
+                        "horizontal": 10,
+                        "vertical": 6
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"columns\": [{ \"title\": \"店舗\", \"key\": \"store\" }, { \"title\": \"在庫\", \"key\": \"stock.count\" }, …], \"rows\": \"$${state.stores}\" }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "行がオブジェクトなら、列の key のパスでセルを引きます。API の配列を $${data.…} でそのまま渡せます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "横に長い表",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "scroll",
+                    "props": {
+                      "axis": "horizontal",
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "table",
+                        "props": {
+                          "fontSize": 14,
+                          "color": "@color/text",
+                          "columns": [
+                            "プラン",
+                            "月額",
+                            "通話",
+                            "データ",
+                            "5G",
+                            "海外",
+                            "家族割",
+                            "特典"
+                          ],
+                          "rows": [
+                            [
+                              "ライト",
+                              "¥990",
+                              "30秒 ¥22",
+                              "3GB",
+                              "○",
+                              "×",
+                              "−¥110",
+                              "なし"
+                            ],
+                            [
+                              "スタンダード",
+                              "¥2,480",
+                              "5分かけ放題",
+                              "20GB",
+                              "○",
+                              "○",
+                              "−¥330",
+                              "ポイント 2 倍"
+                            ],
+                            [
+                              "無制限",
+                              "¥4,980",
+                              "かけ放題",
+                              "無制限",
+                              "○",
+                              "○",
+                              "−¥550",
+                              "動画見放題"
+                            ]
+                          ],
+                          "gridLines": "all",
+                          "dividerColor": "@color/separator"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"scroll\", \"props\": { \"axis\": \"horizontal\" }, \"children\": [{ \"type\": \"table\", … }] }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "横の scroll の中では、どの列も中身の幅になり、表ごと横にスクロールします。列が多い比べる表に使います。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "比べる表（アイコン・おすすめの列・左の見出し）",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "table",
+                    "props": {
+                      "fontSize": 14,
+                      "color": "@color/text",
+                      "rowHeader": true,
+                      "dividerColor": "@color/separator",
+                      "columns": [
+                        "",
+                        {
+                          "title": "フリー",
+                          "align": "center"
+                        },
+                        {
+                          "title": "メンバー ⭐️",
+                          "align": "center",
+                          "background": "#C8873A26",
+                          "fontWeight": "semibold"
+                        }
+                      ],
+                      "rows": [
+                        [
+                          "送料無料",
+                          {
+                            "icon": "close",
+                            "color": "@color/textSecondary",
+                            "alt": "なし"
+                          },
+                          {
+                            "icon": "check",
+                            "color": "@color/brand",
+                            "alt": "あり"
+                          }
+                        ],
+                        [
+                          "ポイント",
+                          "1%",
+                          "5%"
+                        ],
+                        [
+                          "先行セール",
+                          {
+                            "icon": "close",
+                            "color": "@color/textSecondary",
+                            "alt": "なし"
+                          },
+                          {
+                            "icon": "check",
+                            "color": "@color/brand",
+                            "alt": "あり"
+                          }
+                        ],
+                        [
+                          "お直し",
+                          {
+                            "text": "¥500",
+                            "color": "@color/textSecondary"
+                          },
+                          {
+                            "text": "無料",
+                            "icon": "tag"
+                          }
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"rowHeader\": true, \"columns\": [\"\", \"フリー\", { \"title\": \"メンバー\", \"background\": \"#C8873A26\" }], \"rows\": [[\"送料無料\", { \"icon\": \"close\", \"alt\": \"なし\" }, { \"icon\": \"check\", \"alt\": \"あり\" }]] }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "セルに {text, icon, color, background, fontWeight, textDecoration, alt} を書くと、そのセルだけの見た目になります。アイコンは文字の前に文字の 1.2 倍で置き、alt があれば読み上げは文字の代わりに alt を読みます。列の background は見出しの行から塗り、rowHeader で左の列を太字の見出しにします。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "値下げ（取り消し線・色・塗り）",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "table",
+                    "props": {
+                      "fontSize": 14,
+                      "color": "@color/text",
+                      "headerColor": "@color/onBrand",
+                      "headerBackground": "@color/brand",
+                      "striped": true,
+                      "dividerColor": "@color/separator",
+                      "cornerRadius": 8,
+                      "columns": [
+                        {
+                          "title": "通常",
+                          "align": "end"
+                        },
+                        {
+                          "title": "セール",
+                          "align": "end",
+                          "color": "#D0453A",
+                          "fontWeight": "bold"
+                        }
+                      ],
+                      "rows": [
+                        [
+                          {
+                            "text": "¥4,990",
+                            "textDecoration": "strikethrough",
+                            "color": "@color/textSecondary"
+                          },
+                          "¥3,490"
+                        ],
+                        [
+                          {
+                            "text": "¥6,990",
+                            "textDecoration": "strikethrough",
+                            "color": "@color/textSecondary"
+                          },
+                          {
+                            "text": "¥2,990",
+                            "icon": "tag",
+                            "background": "#FFB0202E"
+                          }
+                        ],
+                        [
+                          "¥1,990",
+                          {
+                            "text": "対象外",
+                            "color": "@color/textSecondary",
+                            "fontWeight": "regular"
+                          }
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"headerColor\": \"@color/onBrand\", \"columns\": [\"通常\", { \"title\": \"セール\", \"color\": \"#D0453A\", \"fontWeight\": \"bold\" }], \"rows\": [[{ \"text\": \"¥4,990\", \"textDecoration\": \"strikethrough\" }, \"¥3,490\"]] }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "列の color・fontWeight はその列のセルに効き、セルに書いたものが勝ちます。塗りは行（見出し・縞）→ 列 → セルの順に重ねます。headerColor で見出しの文字の色を変えます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "左の列を止めて横にスクロール（frozenColumns）",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "table",
+                    "props": {
+                      "fontSize": 14,
+                      "color": "@color/text",
+                      "frozenColumns": 1,
+                      "frozenBackground": "@color/surface",
+                      "rowHeader": true,
+                      "gridLines": "all",
+                      "dividerColor": "@color/separator",
+                      "columns": [
+                        "プラン",
+                        "月額",
+                        "通話",
+                        "データ",
+                        "5G",
+                        "海外",
+                        "家族割",
+                        "特典"
+                      ],
+                      "rows": [
+                        [
+                          "ライト",
+                          "¥990",
+                          "30秒 ¥22",
+                          "3GB",
+                          "○",
+                          "×",
+                          "−¥110",
+                          "なし"
+                        ],
+                        [
+                          "スタンダード",
+                          "¥2,480",
+                          "5分かけ放題",
+                          "20GB",
+                          "○",
+                          "○",
+                          "−¥330",
+                          "ポイント 2 倍"
+                        ],
+                        [
+                          "無制限 🚀",
+                          "¥4,980",
+                          "かけ放題",
+                          "無制限",
+                          "○",
+                          "○",
+                          "−¥550",
+                          "動画見放題"
+                        ]
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"frozenColumns\": 1, \"frozenBackground\": \"@color/surface\", \"columns\": [\"プラン\", \"月額\", …] }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "横に収まらないときは、列を縮めずに表が自分で横にスクロールし、左の frozenColumns 列はその場に残ります。止めた列には frozenBackground の地を敷き、右側に線を引きます。収まるときはふつうの表と同じです。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "行を押す（onRowTap）",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "table",
+                    "props": {
+                      "fontSize": 14,
+                      "color": "@color/text",
+                      "dividerColor": "@color/separator",
+                      "columns": [
+                        {
+                          "title": "サイズ",
+                          "key": "size"
+                        },
+                        {
+                          "title": "着丈",
+                          "key": "length",
+                          "align": "end"
+                        },
+                        {
+                          "title": "身幅",
+                          "key": "width",
+                          "align": "end"
+                        }
+                      ],
+                      "rows": [
+                        {
+                          "size": "S",
+                          "length": 66,
+                          "width": 49
+                        },
+                        {
+                          "size": "M",
+                          "length": 69,
+                          "width": 52
+                        },
+                        {
+                          "size": "L",
+                          "length": 72,
+                          "width": 55
+                        }
+                      ]
+                    },
+                    "onRowTap": [
+                      {
+                        "type": "setState",
+                        "path": "pickedSize",
+                        "value": "${item.size}"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "選んだサイズ：${state.pickedSize}",
+                      "fontSize": 14,
+                      "color": "@color/text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"table\", \"props\": { … }, \"onRowTap\": [{ \"type\": \"setState\", \"path\": \"pickedSize\", \"value\": \"${item.size}\" }] }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "onRowTap を書くと、データの行を押せます。item で JSON に書いた行、index で rows の中の番号を読めます。見出しの行は押せません。Android は押した行全体に波紋が出ます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "見出しで並べ替える（sortable・bind）",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "table",
+                    "props": {
+                      "fontSize": 14,
+                      "color": "@color/text",
+                      "dividerColor": "@color/separator",
+                      "bind": "priceSort",
+                      "columns": [
+                        {
+                          "title": "商品",
+                          "key": "name"
+                        },
+                        {
+                          "title": "価格",
+                          "key": "price",
+                          "align": "end",
+                          "sortable": true
+                        },
+                        {
+                          "title": "評価",
+                          "key": "rating",
+                          "align": "end",
+                          "sortable": true
+                        }
+                      ],
+                      "rows": [
+                        {
+                          "name": "リネンシャツ",
+                          "price": 5900,
+                          "rating": 4.2
+                        },
+                        {
+                          "name": "デニム",
+                          "price": 8900,
+                          "rating": 4.6
+                        },
+                        {
+                          "name": "ニット帽",
+                          "price": 2400,
+                          "rating": 3.9
+                        },
+                        {
+                          "name": "コート",
+                          "price": 19800,
+                          "rating": 4.8
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"table\", \"props\": { \"bind\": \"priceSort\", \"columns\": [{ \"title\": \"価格\", \"key\": \"price\", \"sortable\": true }, …] } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "列に sortable: true を書き、表に bind を書くと、見出しを押して並べ替えられます。もう一度押すと向きが逆になります。並べ替えの状態は bind の先に {column, descending} で入ります。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

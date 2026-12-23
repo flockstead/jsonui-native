@@ -1,0 +1,111 @@
+API breakage: enumelement JsonUIIssue.Code.invalidNavigation has been added as a new enum case
+API breakage: enumelement JsonUIComponent.icon has been added as a new enum case
+API breakage: constructor JsonUITheme.init(colors:spaces:radii:typography:styles:defaults:) has been removed
+API breakage: enumelement JsonUIIssue.Code.invalidApp has been added as a new enum case
+API breakage: enumelement JsonUIAction.setState has declared type change from (JsonUICore.JsonUIAction.Type) -> (JsonUICore.JsonPath, JsonUICore.JsonValue) -> JsonUICore.JsonUIAction to (JsonUICore.JsonUIAction.Type) -> (JsonUICore.JsonUIStatePath, JsonUICore.JsonValue) -> JsonUICore.JsonUIAction
+API breakage: enumelement JsonUIAction.navigate has declared type change from (JsonUICore.JsonUIAction.Type) -> (JsonUICore.JsonValue, JsonUICore.JsonValue, Swift.String) -> JsonUICore.JsonUIAction to (JsonUICore.JsonUIAction.Type) -> (JsonUICore.JsonValue, JsonUICore.JsonValue, Swift.String, JsonUICore.JsonUISheet?) -> JsonUICore.JsonUIAction
+API breakage: func JsonUINavigationStack.navigate(_:params:presentation:) has been renamed to func navigate(_:params:presentation:sheet:)
+API breakage: func JsonUITabNavigation.navigate(_:params:presentation:) has been renamed to func navigate(_:params:presentation:sheet:)
+API breakage: func JsonUINavigator.navigate(_:params:presentation:) has been renamed to func navigate(_:params:presentation:sheet:)
+API breakage: enumelement JsonUIComponent.markdown has been added as a new enum case
+API breakage: enumelement JsonUIAction.loadMore has been added as a new enum case
+API breakage: enumelement JsonUIAction.scrollTo has been added as a new enum case
+API breakage: constructor JsonUIActionRunner.init(store:actions:handler:fetcher:functions:report:strings:reload:) has been removed
+API breakage: enumelement JsonUIComponent.progress has been added as a new enum case
+API breakage: enumelement JsonUIComponent.slider has been added as a new enum case
+API breakage: enumelement JsonUIAction.alert has declared type change from (JsonUICore.JsonUIAction.Type) -> (JsonUICore.JsonValue, JsonUICore.JsonValue, [JsonUICore.JsonUIAlertButton]) -> JsonUICore.JsonUIAction to (JsonUICore.JsonUIAction.Type) -> (JsonUICore.JsonValue, JsonUICore.JsonValue, [JsonUICore.JsonUIAlertButton], JsonUICore.JsonUIAlertStyle) -> JsonUICore.JsonUIAction
+API breakage: enumelement JsonUIComponent.skeleton has been added as a new enum case
+API breakage: enumelement JsonUIComponent.marquee has been added as a new enum case
+API breakage: constructor JsonUIActionRunner.init(store:actions:handler:fetcher:functions:report:strings:reload:loadMore:) has been removed
+API breakage: enumelement JsonUIAction.share has been added as a new enum case
+API breakage: enumelement JsonUIAction.copy has been added as a new enum case
+API breakage: enumelement JsonUIAction.haptic has been added as a new enum case
+API breakage: enumelement JsonUIAction.focus has been added as a new enum case
+API breakage: constructor JsonUIActionRunner.init(store:actions:handler:fetcher:functions:report:strings:reload:loadMore:scroll:) has been removed
+API breakage: enumelement JsonUIAction.custom has declared type change from (JsonUICore.JsonUIAction.Type) -> (Swift.String, JsonUICore.JsonValue) -> JsonUICore.JsonUIAction to (JsonUICore.JsonUIAction.Type) -> (Swift.String, JsonUICore.JsonValue, JsonUICore.JsonUIActionList, JsonUICore.JsonUIActionList) -> JsonUICore.JsonUIAction
+API breakage: constructor JsonUIComponent.Image.init(url:contentMode:alt:) has been removed
+API breakage: enumelement JsonUIAction.navigate has declared type change from (JsonUICore.JsonUIAction.Type) -> (JsonUICore.JsonValue, JsonUICore.JsonValue, Swift.String, JsonUICore.JsonUISheet?) -> JsonUICore.JsonUIAction to (JsonUICore.JsonUIAction.Type) -> (JsonUICore.JsonValue, JsonUICore.JsonValue, Swift.String, JsonUICore.JsonUISheet?, JsonUICore.JsonUIActionList) -> JsonUICore.JsonUIAction
+API breakage: enumelement JsonUIAction.back has declared type change from (JsonUICore.JsonUIAction.Type) -> JsonUICore.JsonUIAction to (JsonUICore.JsonUIAction.Type) -> (JsonUICore.JsonValue?) -> JsonUICore.JsonUIAction
+API breakage: enumelement JsonUIComponent.confetti has been added as a new enum case
+API breakage: constructor JsonUIScreenLoader.init(request:fetcher:cache:maxAge:fallback:report:now:) has been removed
+API breakage: constructor JsonUIScreenLoader.init(request:currentFetcher:cache:maxAge:fallback:report:now:) has been removed
+API breakage: enumelement JsonUIAction.openSettings has been added as a new enum case
+API breakage: enumelement JsonUIAction.requestReview has been added as a new enum case
+API breakage: constructor JsonUIScreenView.init(request:cache:maxAge:fallback:env:restorationID:) has been removed
+API breakage: enumelement JsonUIComponent.video has been added as a new enum case
+API breakage: enumelement JsonUIIssue.Code.mediaFailed has been added as a new enum case
+API breakage: enumelement JsonUIVideoPlayback.Event.failed has been added as a new enum case
+API breakage: enumelement JsonUIComponent.swipeCards has been added as a new enum case
+API breakage: enumelement JsonUIComponent.panel has been added as a new enum case
+API breakage: enumelement JsonUIAction.swipeCard has been added as a new enum case
+API breakage: constructor JsonUIActionRunner.init(store:actions:handler:fetcher:functions:report:strings:reload:loadMore:scroll:focus:) has been removed
+API breakage: enumelement JsonUIVideoPlayback.Event.batch has been added as a new enum case
+API breakage: enumelement JsonUIComponent.qrCode has been added as a new enum case
+API breakage: enumelement JsonUIComponent.barcode has been added as a new enum case
+API breakage: enumelement JsonUIComponent.table has been added as a new enum case
+API breakage: enumelement JsonUIComponent.chart has been added as a new enum case
+API breakage: enumelement JsonUIComponent.calendar has been added as a new enum case
+API breakage: enumelement JsonUIComponent.map has been added as a new enum case
+API breakage: enumelement JsonUIAction.navigate has declared type change from (JsonUICore.JsonUIAction.Type) -> (JsonUICore.JsonValue, JsonUICore.JsonValue, Swift.String, JsonUICore.JsonUISheet?, JsonUICore.JsonUIActionList) -> JsonUICore.JsonUIAction to (JsonUICore.JsonUIAction.Type) -> (JsonUICore.JsonValue, JsonUICore.JsonValue, Swift.String, JsonUICore.JsonUISheet?, JsonUICore.JsonUIActionList, JsonUICore.JsonUINavigationTransition) -> JsonUICore.JsonUIAction
+API breakage: func JsonUIScreenExplorer.explore(_:given:limits:functions:strings:responses:) has been renamed to func explore(_:given:limits:functions:strings:responses:requests:)
+API breakage: func JsonUIScreenExplorer.explore(_:given:limits:functions:strings:responses:requests:) has been renamed to func explore(_:given:limits:functions:strings:responses:requests:results:)
+API breakage: constructor JsonUIComponent.Table.init(columns:rows:header:striped:gridLines:headerBackground:stripeColor:dividerColor:cellPadding:) has been removed
+API breakage: accessor JsonUIComponent.Table.rows.Get() has return type change from [[Swift.String]] to [[JsonUICore.JsonUITableCell]]
+API breakage: accessor JsonUIComponent.Table.rows.Set() has parameter 0 type change from [[Swift.String]] to [[JsonUICore.JsonUITableCell]]
+API breakage: var JsonUIComponent.Table.rows has declared type change from [[Swift.String]] to [[JsonUICore.JsonUITableCell]]
+API breakage: constructor JsonUITableColumn.init(title:align:width:) has been removed
+API breakage: constructor JsonUIComponent.Table.init(columns:rows:header:striped:gridLines:headerBackground:stripeColor:dividerColor:cellPadding:headerColor:rowHeader:) has been removed
+API breakage: constructor JsonUIComponent.Table.init(columns:rows:header:striped:gridLines:headerBackground:stripeColor:dividerColor:cellPadding:headerColor:rowHeader:frozenColumns:frozenBackground:) has been removed
+API breakage: constructor JsonUITableColumn.init(title:align:width:color:background:fontWeight:) has been removed
+API breakage: constructor JsonUIComponent.Table.init(columns:rows:header:striped:gridLines:headerBackground:stripeColor:dividerColor:cellPadding:headerColor:rowHeader:frozenColumns:frozenBackground:rowSources:) has been removed
+API breakage: constructor JsonUITableRowSource.init(item:index:) has been removed
+API breakage: enumelement JsonUIAction.navigate has declared type change from (JsonUICore.JsonUIAction.Type) -> (JsonUICore.JsonValue, JsonUICore.JsonValue, Swift.String, JsonUICore.JsonUISheet?, JsonUICore.JsonUIActionList, JsonUICore.JsonUINavigationTransition) -> JsonUICore.JsonUIAction to (JsonUICore.JsonUIAction.Type) -> (JsonUICore.JsonValue, JsonUICore.JsonValue, JsonUICore.JsonUIPresentation, JsonUICore.JsonUIActionList) -> JsonUICore.JsonUIAction
+API breakage: var JsonUIDeepLinks.Link.presentation has declared type change from Swift.String to JsonUICore.JsonUIPresentation
+API breakage: accessor JsonUIDeepLinks.Link.presentation.Get() has return type change from Swift.String to JsonUICore.JsonUIPresentation
+API breakage: var JsonUIDeepLinks.Target.presentation has declared type change from Swift.String to JsonUICore.JsonUIPresentation
+API breakage: accessor JsonUIDeepLinks.Target.presentation.Get() has return type change from Swift.String to JsonUICore.JsonUIPresentation
+API breakage: func JsonUINavigationStack.navigate(_:params:presentation:sheet:) has parameter 2 type change from Swift.String to JsonUICore.JsonUIPresentation
+API breakage: func JsonUINavigationStack.navigate(_:params:presentation:sheet:) has parameter 3 type change from JsonUICore.JsonUISheet? to JsonUICore.JsonUIActionList
+API breakage: func JsonUITabNavigation.switchesTab(_:presentation:) has parameter 1 type change from Swift.String to JsonUICore.JsonUIPresentation
+API breakage: func JsonUITabNavigation.navigate(_:params:presentation:sheet:) has parameter 2 type change from Swift.String to JsonUICore.JsonUIPresentation
+API breakage: constructor JsonUINavigationStack.Entry.init(id:route:params:modal:) has been removed
+API breakage: constructor JsonUINavigationStack.Entry.init(id:route:params:modal:sheet:) has been removed
+API breakage: constructor JsonUINavigationStack.Entry.init(id:route:params:modal:sheet:transition:) has been removed
+API breakage: func JsonUINavigationStack.navigate(_:params:presentation:sheet:) has been renamed to func navigate(_:params:presentation:onResult:from:)
+API breakage: func JsonUINavigationStack.navigate(_:params:presentation:sheet:onResult:from:) has been removed
+API breakage: func JsonUINavigationStack.navigate(_:params:presentation:sheet:onResult:from:transition:) has been removed
+API breakage: func JsonUITabNavigation.navigate(_:params:presentation:sheet:) has been renamed to func navigate(_:params:presentation:)
+API breakage: func JsonUITabNavigation.navigate(_:params:presentation:sheet:transition:) has been removed
+API breakage: func JsonUINavigator.navigate(_:params:presentation:sheet:) has parameter 2 type change from Swift.String to JsonUICore.JsonUIPresentation
+API breakage: func JsonUINavigator.navigate(_:params:presentation:sheet:) has been renamed to func navigate(_:params:presentation:)
+API breakage: func JsonUINavigator.navigate(_:params:presentation:sheet:transition:) has been removed
+API breakage: constructor JsonUIEndReachedGate.init(threshold:) has been removed
+API breakage: constructor JsonUIChartSeries.init(name:values:color:) has been removed
+API breakage: constructor JsonUIComponent.Text.init(text:) has been removed
+API breakage: constructor JsonUIComponent.Icon.init(name:size:color:alt:) has been removed
+API breakage: constructor JsonUIComponent.Row.init(spacing:alignment:) has been removed
+API breakage: constructor JsonUIComponent.Scroll.init(axis:showsIndicators:) has been removed
+API breakage: constructor JsonUIComponent.DatePicker.init(bind:placeholder:min:max:disabled:) has been removed
+API breakage: constructor JsonUIComponent.TextField.init(bind:placeholder:keyboard:contentType:secure:maxLength:disabled:) has been removed
+API breakage: constructor JsonUIComponent.TextField.init(bind:placeholder:keyboard:contentType:secure:maxLength:disabled:minRows:maxRows:submitLabel:) has been removed
+API breakage: constructor JsonUIComponent.Toggle.init(bind:label:disabled:) has been removed
+API breakage: constructor JsonUIComponent.Toggle.init(bind:label:disabled:tint:) has been removed
+API breakage: constructor JsonUIComponent.List.init(entries:axis:spacing:) has been removed
+API breakage: constructor JsonUIListEntry.init(index:item:key:) has been removed
+API breakage: constructor JsonUIAppTabBar.init(tint:background:) has been removed
+API breakage: constructor JsonUIAppNavigationBar.init(background:backgroundToken:) has been removed
+API breakage: func JsonUINavigationStack.restore(_:) has been removed
+API breakage: func JsonUINavigationStack.back() has been removed
+API breakage: constructor JsonUIAccessibility.init(label:hint:hidden:heading:) has been removed
+API breakage: constructor JsonUIGradient.init(stops:from:to:) has been removed
+API breakage: var JsonUIScreenExploreSkippedInput.reason has declared type change from Swift.String to JsonUICore.JsonUIScreenExploreSkippedInput.Reason
+API breakage: accessor JsonUIScreenExploreSkippedInput.reason.Get() has return type change from Swift.String to JsonUICore.JsonUIScreenExploreSkippedInput.Reason
+API breakage: constructor JsonUIScreenExploreSkippedInput.init(node:location:reason:) has parameter 2 type change from Swift.String to JsonUICore.JsonUIScreenExploreSkippedInput.Reason
+API breakage: var JsonUIScreenExploreFinding.kind has declared type change from Swift.String to JsonUICore.JsonUIScreenExploreFinding.Kind
+API breakage: accessor JsonUIScreenExploreFinding.kind.Get() has return type change from Swift.String to JsonUICore.JsonUIScreenExploreFinding.Kind
+API breakage: var JsonUIScreenExploreResult.truncatedBy has declared type change from [Swift.String] to [JsonUICore.JsonUIScreenExploreResult.Limit]
+API breakage: accessor JsonUIScreenExploreResult.truncatedBy.Get() has return type change from [Swift.String] to [JsonUICore.JsonUIScreenExploreResult.Limit]
+API breakage: var JsonUIScreenTestFailure.check has declared type change from Swift.String to JsonUICore.JsonUIScreenTestFailure.Check
+API breakage: accessor JsonUIScreenTestFailure.check.Get() has return type change from Swift.String to JsonUICore.JsonUIScreenTestFailure.Check
+API breakage: constructor JsonUIScreenTestFailure.init(step:check:target:message:) has parameter 1 type change from Swift.String to JsonUICore.JsonUIScreenTestFailure.Check
+API breakage: typealias JsonUIAsyncPlaceholder has underlying type change from (JsonUICore.JsonUIAsyncPhase) -> SwiftUI.AnyView to (JsonUICore.JsonUIAsyncPhase, @escaping () -> Swift.Void) -> SwiftUI.AnyView

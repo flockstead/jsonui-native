@@ -1,0 +1,598 @@
+{
+  "description": "zoomable の image の拡大（仕様 13 節。JsonUIImageZoom）。size は枠の幅・高さ（pt / dp）。from の倍率・ずらしを size で収めて作り、op（make はそのまま・pinch は factor 倍・pan は dx・dy ずらす・doubleTap は x・y（左上から）で押す・settle はピンチを終えたとき）の後の値を expect と比べる（小数 9 桁）。倍率は 1〜4、ずらしは どちらの向きも 枠の長さ × (倍率 − 1) ÷ 2 まで。ダブルタップは元の大きさなら 2.5 倍にして押した所を残し、拡大していれば元に戻す。ピンチを終えたとき、倍率が 1.05 より小さければ元の大きさに戻す",
+  "cases": [
+    {
+      "name": "make: 上限より大きい倍率は 4 に収める",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 5,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "op": "make",
+      "expect": {
+        "scale": 4.0,
+        "offsetX": 0.0,
+        "offsetY": 0.0
+      }
+    },
+    {
+      "name": "make: 1 より小さい倍率は 1 にし、ずらしも捨てる",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 0.5,
+        "offsetX": 30,
+        "offsetY": -20
+      },
+      "op": "make",
+      "expect": {
+        "scale": 1.0,
+        "offsetX": 0.0,
+        "offsetY": 0.0
+      }
+    },
+    {
+      "name": "make: ずらしは 枠の長さ × (倍率 − 1) ÷ 2 に収める",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 2,
+        "offsetX": 500,
+        "offsetY": -500
+      },
+      "op": "make",
+      "expect": {
+        "scale": 2.0,
+        "offsetX": 150.0,
+        "offsetY": -100.0
+      }
+    },
+    {
+      "name": "pinch: 元の大きさから 2 倍",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "op": "pinch",
+      "factor": 2,
+      "expect": {
+        "scale": 2.0,
+        "offsetX": 0.0,
+        "offsetY": 0.0
+      }
+    },
+    {
+      "name": "pinch: 上限の 4 倍で止まる",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "op": "pinch",
+      "factor": 10,
+      "expect": {
+        "scale": 4.0,
+        "offsetX": 0.0,
+        "offsetY": 0.0
+      }
+    },
+    {
+      "name": "pinch: 元の大きさより小さくしない",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "op": "pinch",
+      "factor": 0.5,
+      "expect": {
+        "scale": 1.0,
+        "offsetX": 0.0,
+        "offsetY": 0.0
+      }
+    },
+    {
+      "name": "pinch: ずらしは倍率と同じ割合で増やし、収める",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 2,
+        "offsetX": 100,
+        "offsetY": 50
+      },
+      "op": "pinch",
+      "factor": 1.5,
+      "expect": {
+        "scale": 3.0,
+        "offsetX": 150.0,
+        "offsetY": 75.0
+      }
+    },
+    {
+      "name": "pinch: 元の大きさに戻ると、ずらしは 0",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 2,
+        "offsetX": 150,
+        "offsetY": 100
+      },
+      "op": "pinch",
+      "factor": 0.5,
+      "expect": {
+        "scale": 1.0,
+        "offsetX": 0.0,
+        "offsetY": 0.0
+      }
+    },
+    {
+      "name": "pinch: 上限ちょうどから広げても変わらない",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 4,
+        "offsetX": 100,
+        "offsetY": -60
+      },
+      "op": "pinch",
+      "factor": 1.0001,
+      "expect": {
+        "scale": 4.0,
+        "offsetX": 100.0,
+        "offsetY": -60.0
+      }
+    },
+    {
+      "name": "pinch: 上限の手前から広げると上限で止まり、ずらしは止まった倍率の割合",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 3.9,
+        "offsetX": 100,
+        "offsetY": -60
+      },
+      "op": "pinch",
+      "factor": 1.1,
+      "expect": {
+        "scale": 4.0,
+        "offsetX": 102.564102564,
+        "offsetY": -61.538461538
+      }
+    },
+    {
+      "name": "pinch: 0 以下の factor は何もしない",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 2,
+        "offsetX": 10,
+        "offsetY": 10
+      },
+      "op": "pinch",
+      "factor": 0,
+      "expect": {
+        "scale": 2.0,
+        "offsetX": 10.0,
+        "offsetY": 10.0
+      }
+    },
+    {
+      "name": "pinch: 負の factor は何もしない",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 2,
+        "offsetX": 10,
+        "offsetY": 10
+      },
+      "op": "pinch",
+      "factor": -1,
+      "expect": {
+        "scale": 2.0,
+        "offsetX": 10.0,
+        "offsetY": 10.0
+      }
+    },
+    {
+      "name": "pan: 元の大きさではずらさない（めくりに渡す）",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "op": "pan",
+      "dx": 10,
+      "dy": 10,
+      "expect": {
+        "scale": 1.0,
+        "offsetX": 0.0,
+        "offsetY": 0.0
+      }
+    },
+    {
+      "name": "pan: 拡大していればずらす",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 2,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "op": "pan",
+      "dx": 40,
+      "dy": -30,
+      "expect": {
+        "scale": 2.0,
+        "offsetX": 40.0,
+        "offsetY": -30.0
+      }
+    },
+    {
+      "name": "pan: 端を越えないように収める",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 2,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "op": "pan",
+      "dx": 500,
+      "dy": -500,
+      "expect": {
+        "scale": 2.0,
+        "offsetX": 150.0,
+        "offsetY": -100.0
+      }
+    },
+    {
+      "name": "pan: 端の 1 手前から 1 だけずらすと端ちょうど",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 2,
+        "offsetX": 149,
+        "offsetY": 0
+      },
+      "op": "pan",
+      "dx": 1,
+      "dy": 0,
+      "expect": {
+        "scale": 2.0,
+        "offsetX": 150.0,
+        "offsetY": 0.0
+      }
+    },
+    {
+      "name": "pan: 端の 1 手前から 2 ずらしても端で止まる",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 2,
+        "offsetX": 149,
+        "offsetY": 0
+      },
+      "op": "pan",
+      "dx": 2,
+      "dy": 0,
+      "expect": {
+        "scale": 2.0,
+        "offsetX": 150.0,
+        "offsetY": 0.0
+      }
+    },
+    {
+      "name": "doubleTap: 真ん中を押すと 2.5 倍で、ずらしは 0",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "op": "doubleTap",
+      "x": 150,
+      "y": 100,
+      "expect": {
+        "scale": 2.5,
+        "offsetX": 0.0,
+        "offsetY": 0.0
+      }
+    },
+    {
+      "name": "doubleTap: 左上の隅を押すと、隅を残す（端ちょうど）",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "op": "doubleTap",
+      "x": 0,
+      "y": 0,
+      "expect": {
+        "scale": 2.5,
+        "offsetX": 225.0,
+        "offsetY": 150.0
+      }
+    },
+    {
+      "name": "doubleTap: 右下の隅",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "op": "doubleTap",
+      "x": 300,
+      "y": 200,
+      "expect": {
+        "scale": 2.5,
+        "offsetX": -225.0,
+        "offsetY": -150.0
+      }
+    },
+    {
+      "name": "doubleTap: 押した所を指の下に残す",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "op": "doubleTap",
+      "x": 200,
+      "y": 50,
+      "expect": {
+        "scale": 2.5,
+        "offsetX": -75.0,
+        "offsetY": 75.0
+      }
+    },
+    {
+      "name": "doubleTap: 少しでも拡大していれば元の大きさに戻す",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 1.2,
+        "offsetX": 10,
+        "offsetY": 5
+      },
+      "op": "doubleTap",
+      "x": 200,
+      "y": 50,
+      "expect": {
+        "scale": 1.0,
+        "offsetX": 0.0,
+        "offsetY": 0.0
+      }
+    },
+    {
+      "name": "doubleTap: 大きさ 0 の枠では、ずらさずに拡大する",
+      "size": [
+        0,
+        0
+      ],
+      "from": {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "op": "doubleTap",
+      "x": 0,
+      "y": 0,
+      "expect": {
+        "scale": 2.5,
+        "offsetX": 0.0,
+        "offsetY": 0.0
+      }
+    },
+    {
+      "name": "make: 倍率ちょうど 1 では、ずらしを捨てる",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 1,
+        "offsetX": 30,
+        "offsetY": -20
+      },
+      "op": "make",
+      "expect": {
+        "scale": 1.0,
+        "offsetX": 0.0,
+        "offsetY": 0.0
+      }
+    },
+    {
+      "name": "pinch: factor ちょうど 1 は変えない",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 2,
+        "offsetX": 40,
+        "offsetY": -30
+      },
+      "op": "pinch",
+      "factor": 1,
+      "expect": {
+        "scale": 2.0,
+        "offsetX": 40.0,
+        "offsetY": -30.0
+      }
+    },
+    {
+      "name": "pinch: 元の大きさから 4 倍ちょうど（上限）",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "op": "pinch",
+      "factor": 4,
+      "expect": {
+        "scale": 4.0,
+        "offsetX": 0.0,
+        "offsetY": 0.0
+      }
+    },
+    {
+      "name": "doubleTap: 1 よりわずかに大きい倍率でも、拡大しているとみなして元に戻す",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 1.0001,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "op": "doubleTap",
+      "x": 10,
+      "y": 10,
+      "expect": {
+        "scale": 1.0,
+        "offsetX": 0.0,
+        "offsetY": 0.0
+      }
+    },
+    {
+      "name": "settle: 1.05 より小さい倍率で終えたら元の大きさに戻す",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 1.04,
+        "offsetX": 5,
+        "offsetY": 1
+      },
+      "op": "settle",
+      "expect": {
+        "scale": 1.0,
+        "offsetX": 0.0,
+        "offsetY": 0.0
+      }
+    },
+    {
+      "name": "settle: 1.05 ちょうどはそのまま",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 1.05,
+        "offsetX": 5,
+        "offsetY": 1
+      },
+      "op": "settle",
+      "expect": {
+        "scale": 1.05,
+        "offsetX": 5.0,
+        "offsetY": 1.0
+      }
+    },
+    {
+      "name": "settle: 1.06 はそのまま",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 1.06,
+        "offsetX": 5,
+        "offsetY": 1
+      },
+      "op": "settle",
+      "expect": {
+        "scale": 1.06,
+        "offsetX": 5.0,
+        "offsetY": 1.0
+      }
+    },
+    {
+      "name": "settle: 元の大きさは元のまま",
+      "size": [
+        300,
+        200
+      ],
+      "from": {
+        "scale": 1,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "op": "settle",
+      "expect": {
+        "scale": 1.0,
+        "offsetX": 0.0,
+        "offsetY": 0.0
+      }
+    }
+  ]
+}

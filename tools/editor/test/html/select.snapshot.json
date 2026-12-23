@@ -1,0 +1,224 @@
+{
+ "tag": "body",
+ "name": "body",
+ "kind": "element",
+ "x": 0,
+ "y": 0,
+ "width": 390,
+ "height": 40.5,
+ "style": {
+  "display": "block",
+  "border-top-color": "rgb(255, 255, 255)",
+  "border-right-color": "rgb(255, 255, 255)",
+  "border-bottom-color": "rgb(255, 255, 255)",
+  "border-left-color": "rgb(255, 255, 255)",
+  "background-color": "rgb(0, 0, 0)",
+  "color": "rgb(255, 255, 255)",
+  "font-family": "sans-serif",
+  "font-size": "14px",
+  "font-weight": "400",
+  "list-style-type": "disc"
+ },
+ "children": [
+  {
+   "tag": "form",
+   "name": "form",
+   "kind": "element",
+   "x": 0,
+   "y": 0,
+   "width": 390,
+   "height": 40.5,
+   "style": {
+    "display": "block",
+    "border-top-color": "rgb(255, 255, 255)",
+    "border-right-color": "rgb(255, 255, 255)",
+    "border-bottom-color": "rgb(255, 255, 255)",
+    "border-left-color": "rgb(255, 255, 255)",
+    "color": "rgb(255, 255, 255)",
+    "font-family": "sans-serif",
+    "font-size": "14px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [
+    {
+     "tag": "select",
+     "name": "select#country-selector",
+     "kind": "element",
+     "x": 0,
+     "y": 8.5,
+     "width": 80,
+     "height": 32,
+     "style": {
+      "display": "inline-block",
+      "align-items": "center",
+      "padding-right": "8px",
+      "padding-left": "8px",
+      "border-top-width": "1px",
+      "border-right-width": "1px",
+      "border-bottom-width": "1px",
+      "border-left-width": "1px",
+      "border-top-style": "solid",
+      "border-right-style": "solid",
+      "border-bottom-style": "solid",
+      "border-left-style": "solid",
+      "border-top-color": "rgb(255, 255, 255)",
+      "border-right-color": "rgb(255, 255, 255)",
+      "border-bottom-color": "rgb(255, 255, 255)",
+      "border-left-color": "rgb(255, 255, 255)",
+      "border-top-left-radius": "4px",
+      "border-top-right-radius": "4px",
+      "border-bottom-right-radius": "4px",
+      "border-bottom-left-radius": "4px",
+      "background-color": "rgb(0, 0, 0)",
+      "color": "rgb(255, 255, 255)",
+      "font-family": "Arial",
+      "font-size": "13.3333px",
+      "font-weight": "400",
+      "list-style-type": "disc",
+      "overflow-x": "clip",
+      "overflow-y": "clip",
+      "white-space": "pre"
+     },
+     "children": [],
+     "field": {
+      "type": "select",
+      "value": "US",
+      "name": "country"
+     },
+     "choices": [
+      {
+       "value": "JP",
+       "label": "日本"
+      },
+      {
+       "value": "US",
+       "label": "US"
+      },
+      {
+       "value": "FR",
+       "label": "France"
+      }
+     ]
+    },
+    {
+     "tag": "select",
+     "name": "select",
+     "kind": "element",
+     "x": 83.89,
+     "y": 8.5,
+     "width": 80,
+     "height": 32,
+     "style": {
+      "display": "inline-block",
+      "align-items": "center",
+      "padding-right": "8px",
+      "padding-left": "8px",
+      "border-top-width": "1px",
+      "border-right-width": "1px",
+      "border-bottom-width": "1px",
+      "border-left-width": "1px",
+      "border-top-style": "solid",
+      "border-right-style": "solid",
+      "border-bottom-style": "solid",
+      "border-left-style": "solid",
+      "border-top-color": "rgb(255, 255, 255)",
+      "border-right-color": "rgb(255, 255, 255)",
+      "border-bottom-color": "rgb(255, 255, 255)",
+      "border-left-color": "rgb(255, 255, 255)",
+      "border-top-left-radius": "4px",
+      "border-top-right-radius": "4px",
+      "border-bottom-right-radius": "4px",
+      "border-bottom-left-radius": "4px",
+      "background-color": "rgb(0, 0, 0)",
+      "color": "rgb(255, 255, 255)",
+      "font-family": "Arial",
+      "font-size": "13.3333px",
+      "font-weight": "400",
+      "list-style-type": "disc",
+      "overflow-x": "clip",
+      "overflow-y": "clip",
+      "white-space": "pre"
+     },
+     "children": [],
+     "field": {
+      "type": "select",
+      "value": "サイズを選ぶ"
+     },
+     "choices": [
+      {
+       "value": "サイズを選ぶ",
+       "label": "サイズを選ぶ"
+      },
+      {
+       "value": "S",
+       "label": "S"
+      },
+      {
+       "value": "M",
+       "label": "M"
+      }
+     ]
+    },
+    {
+     "tag": "select",
+     "name": "select",
+     "kind": "element",
+     "x": 167.78,
+     "y": 0,
+     "width": 80,
+     "height": 32,
+     "style": {
+      "display": "inline-block",
+      "align-items": "flow-start",
+      "padding-right": "8px",
+      "padding-left": "8px",
+      "border-top-width": "1px",
+      "border-right-width": "1px",
+      "border-bottom-width": "1px",
+      "border-left-width": "1px",
+      "border-top-style": "solid",
+      "border-right-style": "solid",
+      "border-bottom-style": "solid",
+      "border-left-style": "solid",
+      "border-top-color": "rgb(255, 255, 255)",
+      "border-right-color": "rgb(255, 255, 255)",
+      "border-bottom-color": "rgb(255, 255, 255)",
+      "border-left-color": "rgb(255, 255, 255)",
+      "border-top-left-radius": "4px",
+      "border-top-right-radius": "4px",
+      "border-bottom-right-radius": "4px",
+      "border-bottom-left-radius": "4px",
+      "background-color": "rgb(0, 0, 0)",
+      "color": "rgb(255, 255, 255)",
+      "font-family": "Arial",
+      "font-size": "13.3333px",
+      "font-weight": "400",
+      "list-style-type": "disc",
+      "overflow-x": "hidden",
+      "overflow-y": "scroll",
+      "white-space": "nowrap"
+     },
+     "children": [],
+     "field": {
+      "type": "select-multiple",
+      "value": "",
+      "name": "tags"
+     },
+     "choices": [
+      {
+       "value": "A",
+       "label": "A"
+      },
+      {
+       "value": "B",
+       "label": "B"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "viewportWidth": 390,
+ "viewportHeight": 800
+}

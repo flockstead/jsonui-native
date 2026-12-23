@@ -1,0 +1,790 @@
+{
+  "description": "custom の name と params を、アプリのアクションの型（Swift の JsonUIAppAction の enum・Kotlin の JsonUIAppAction の sealed）に読んだ結果（JsonUIAppActions.decode）。両方のテストが同じ型を宣言する: addFavorite(id: String)・setCount(count: 32 ビットの整数。Swift の Int32・Kotlin の Int)・logout（値なし）・rate(stars: 32 ビットの整数, comment: String?。comment は省ける)・setLimits(limits: 文字列をキーにした 32 ビットの整数の辞書。Swift の [String: Int32]・Kotlin の Map<String, Int>)・setCaps(caps: 同じ辞書を 1 つだけ包んだ型。JSON では中身の辞書をそのまま書く。Swift は単一の値として読む struct・Kotlin は value class)・setColumns(columns: 文字列の値の enum。値は \"2\"・\"3\"。Swift は String の生の値の enum・Kotlin は @SerialName を付けた enum class)。expect は decoded（読めた値。rate の comment は省けば null）・unknown（名前が型に無い。ハンドラは次へ渡す）・mismatch（名前はあるが params の形が合わない。ハンドラは failed）。余分なキーは読まない。名前は case・クラスの名前（先頭を小文字）と大文字小文字・全角を区別して比べる。数・真偽値のキーに文字列（\"3\"）が来たら合わない（Kotlin の kotlinx.serialization は読んでしまうので、読む前に確かめる）。逆に、文字列の値の enum のキーに数（2）が来ても合わない。 値をそのまま読む決まりの型: setId(id: 64 ビットの整数。Swift の Int64・Kotlin の Long)・tune(rate: 浮動小数の Double?。省ける)・search(キーワード: String。Kotlin は @SerialName(\"キーワード\"))・contact(kind: 文字列の enum の値 \"でんわ\"。Swift は String の raw value・Kotlin は @SerialName)・remind(at: 日時。Swift の Date・Kotlin の kotlin.time.Instant。decoded では 1970-01-01T00:00:00Z からのミリ秒の整数で書く。ミリ秒より細かい桁は丸める)。setId の decoded は、読んだ整数を 10 進の文字列で書く（Double に戻すと 2^53 を超える整数の違いが見えないため）。64 ビットの整数は Double が正確に持つ整数（2^60・-2^63）をそのまま読み、2^63 は範囲の外。nonFinite は JSON に書けない数を params に入れる（キー → \"NaN\"・\"Infinity\"・\"-Infinity\"）。NaN・±∞ は Optional でも null として読まず、合わない。キーと enum の値はスカラーの並びで比べる（NFD は別のキー・別の値）。日時は ISO 8601（RFC 3339）の文字列だけを読み、数は合わない。受ける形は Kotlin の Instant.parse に合わせる: YYYY-MM-DD、区切りは T（小文字の t も受ける）、HH:MM:SS（秒は省けない。うるう秒の 60 は断る）、秒の小数は 1〜9 桁、時差は Z（z）か ±HH・±HH:MM・±HH:MM:SS（18 時間まで。省けない）。月ごとの日数とうるう年を確かめ、全角の数字は断る。setTags(tags: 32 ビットの整数のリスト。Swift の [Int32]・Kotlin の List<Int>) は、リストの中の 1 つでも形が合わなければ合わない。整数の型は、Double が正確に持てない整数（Int64.max の 9223372036854775807 など）を読めない（JSON の数は Double で持つため）。",
+  "cases": [
+    {
+      "name": "addFavorite reads id (Japanese, emoji, NFD)",
+      "action": "addFavorite",
+      "params": {
+        "id": "🍵が❤️"
+      },
+      "expect": {
+        "decoded": {
+          "id": "🍵が❤️"
+        }
+      }
+    },
+    {
+      "name": "extra keys are ignored",
+      "action": "addFavorite",
+      "params": {
+        "id": "x",
+        "extra": 1
+      },
+      "expect": {
+        "decoded": {
+          "id": "x"
+        }
+      }
+    },
+    {
+      "name": "an empty string is a string",
+      "action": "addFavorite",
+      "params": {
+        "id": ""
+      },
+      "expect": {
+        "decoded": {
+          "id": ""
+        }
+      }
+    },
+    {
+      "name": "a missing key does not match",
+      "action": "addFavorite",
+      "params": {},
+      "expect": "mismatch"
+    },
+    {
+      "name": "a null for a required key does not match",
+      "action": "addFavorite",
+      "params": {
+        "id": null
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a number for a string does not match",
+      "action": "addFavorite",
+      "params": {
+        "id": 3
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "an array for a string does not match",
+      "action": "addFavorite",
+      "params": {
+        "id": [
+          "x"
+        ]
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "params that are not an object do not match",
+      "action": "addFavorite",
+      "params": 1,
+      "expect": "mismatch"
+    },
+    {
+      "name": "setCount reads an integer",
+      "action": "setCount",
+      "params": {
+        "count": 3
+      },
+      "expect": {
+        "decoded": {
+          "count": 3
+        }
+      }
+    },
+    {
+      "name": "a negative integer",
+      "action": "setCount",
+      "params": {
+        "count": -2
+      },
+      "expect": {
+        "decoded": {
+          "count": -2
+        }
+      }
+    },
+    {
+      "name": "a fraction for an integer does not match",
+      "action": "setCount",
+      "params": {
+        "count": 3.5
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a bool for an integer does not match",
+      "action": "setCount",
+      "params": {
+        "count": true
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a quoted number for an integer does not match",
+      "action": "setCount",
+      "params": {
+        "count": "3"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "the largest 32-bit integer",
+      "action": "setCount",
+      "params": {
+        "count": 2147483647
+      },
+      "expect": {
+        "decoded": {
+          "count": 2147483647
+        }
+      }
+    },
+    {
+      "name": "just over the 32-bit range does not match",
+      "action": "setCount",
+      "params": {
+        "count": 2147483648
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "the smallest 32-bit integer",
+      "action": "setCount",
+      "params": {
+        "count": -2147483648
+      },
+      "expect": {
+        "decoded": {
+          "count": -2147483648
+        }
+      }
+    },
+    {
+      "name": "a quoted number inside rate does not match",
+      "action": "rate",
+      "params": {
+        "stars": "5"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "logout reads empty params",
+      "action": "logout",
+      "params": {},
+      "expect": {
+        "decoded": {}
+      }
+    },
+    {
+      "name": "logout ignores extra keys",
+      "action": "logout",
+      "params": {
+        "x": 1
+      },
+      "expect": {
+        "decoded": {}
+      }
+    },
+    {
+      "name": "logout with params that are not an object does not match",
+      "action": "logout",
+      "params": "x",
+      "expect": "mismatch"
+    },
+    {
+      "name": "rate without the optional key",
+      "action": "rate",
+      "params": {
+        "stars": 5
+      },
+      "expect": {
+        "decoded": {
+          "stars": 5,
+          "comment": null
+        }
+      }
+    },
+    {
+      "name": "rate with the optional key",
+      "action": "rate",
+      "params": {
+        "stars": 4,
+        "comment": "おいしい☕️"
+      },
+      "expect": {
+        "decoded": {
+          "stars": 4,
+          "comment": "おいしい☕️"
+        }
+      }
+    },
+    {
+      "name": "rate with an explicit null optional",
+      "action": "rate",
+      "params": {
+        "stars": 1,
+        "comment": null
+      },
+      "expect": {
+        "decoded": {
+          "stars": 1,
+          "comment": null
+        }
+      }
+    },
+    {
+      "name": "an unknown name",
+      "action": "share",
+      "params": {
+        "url": "https://example.com"
+      },
+      "expect": "unknown"
+    },
+    {
+      "name": "names are case sensitive",
+      "action": "AddFavorite",
+      "params": {
+        "id": "x"
+      },
+      "expect": "unknown"
+    },
+    {
+      "name": "a lowercased name is another name",
+      "action": "addfavorite",
+      "params": {
+        "id": "x"
+      },
+      "expect": "unknown"
+    },
+    {
+      "name": "a full-width name is another name",
+      "action": "ａｄｄFavorite",
+      "params": {
+        "id": "x"
+      },
+      "expect": "unknown"
+    },
+    {
+      "name": "an empty name",
+      "action": "",
+      "params": {},
+      "expect": "unknown"
+    },
+    {
+      "name": "an unknown name with params that are not an object is still unknown",
+      "action": "share",
+      "params": 1,
+      "expect": "unknown"
+    },
+    {
+      "name": "setLimits reads a map of integers",
+      "action": "setLimits",
+      "params": {
+        "limits": {
+          "a": 1,
+          "が": 2
+        }
+      },
+      "expect": {
+        "decoded": {
+          "limits": {
+            "a": 1,
+            "が": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "a fraction inside a map does not match",
+      "action": "setLimits",
+      "params": {
+        "limits": {
+          "a": 1.5
+        }
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a quoted number inside a map does not match",
+      "action": "setLimits",
+      "params": {
+        "limits": {
+          "a": "1"
+        }
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "setColumns reads a string enum value",
+      "action": "setColumns",
+      "params": {
+        "columns": "2"
+      },
+      "expect": {
+        "decoded": {
+          "columns": "2"
+        }
+      }
+    },
+    {
+      "name": "an unknown string enum value does not match",
+      "action": "setColumns",
+      "params": {
+        "columns": "4"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a number for a string enum does not match",
+      "action": "setColumns",
+      "params": {
+        "columns": 2
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a boolean for a string enum does not match",
+      "action": "setColumns",
+      "params": {
+        "columns": true
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "null for a string enum that is not optional does not match",
+      "action": "setColumns",
+      "params": {
+        "columns": null
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "setCaps reads a wrapped dictionary",
+      "action": "setCaps",
+      "params": {
+        "caps": {
+          "a": 1,
+          "珈琲": 2
+        }
+      },
+      "expect": {
+        "decoded": {
+          "caps": {
+            "a": 1,
+            "珈琲": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "a quoted number inside a wrapped dictionary does not match",
+      "action": "setCaps",
+      "params": {
+        "caps": {
+          "a": "1"
+        }
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a 64-bit integer that a double holds exactly (2^60)",
+      "action": "setId",
+      "params": {
+        "id": 1152921504606846976
+      },
+      "expect": {
+        "decoded": {
+          "id": "1152921504606846976"
+        }
+      }
+    },
+    {
+      "name": "the smallest 64-bit integer (-2^63)",
+      "action": "setId",
+      "params": {
+        "id": -9223372036854775808
+      },
+      "expect": {
+        "decoded": {
+          "id": "-9223372036854775808"
+        }
+      }
+    },
+    {
+      "name": "2^63 is over the 64-bit range",
+      "action": "setId",
+      "params": {
+        "id": 9223372036854775808
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a fraction for a 64-bit integer does not match",
+      "action": "setId",
+      "params": {
+        "id": 1.5
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "tune reads a fraction",
+      "action": "tune",
+      "params": {
+        "rate": 0.25
+      },
+      "expect": {
+        "decoded": {
+          "rate": 0.25
+        }
+      }
+    },
+    {
+      "name": "tune without the optional rate",
+      "action": "tune",
+      "params": {},
+      "expect": {
+        "decoded": {
+          "rate": null
+        }
+      }
+    },
+    {
+      "name": "tune with an explicit null rate",
+      "action": "tune",
+      "params": {
+        "rate": null
+      },
+      "expect": {
+        "decoded": {
+          "rate": null
+        }
+      }
+    },
+    {
+      "name": "NaN is not an absent value",
+      "action": "tune",
+      "params": {},
+      "nonFinite": {
+        "rate": "NaN"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "infinity is not an absent value",
+      "action": "tune",
+      "params": {},
+      "nonFinite": {
+        "rate": "Infinity"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "negative infinity is not an absent value",
+      "action": "tune",
+      "params": {},
+      "nonFinite": {
+        "rate": "-Infinity"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "NaN for a required integer does not match",
+      "action": "setCount",
+      "params": {},
+      "nonFinite": {
+        "count": "NaN"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a Japanese key (NFC)",
+      "action": "search",
+      "params": {
+        "キーワード": "珈琲"
+      },
+      "expect": {
+        "decoded": {
+          "キーワード": "珈琲"
+        }
+      }
+    },
+    {
+      "name": "an NFD key is another key",
+      "action": "search",
+      "params": {
+        "キーワード": "珈琲"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a Japanese enum value (NFC)",
+      "action": "contact",
+      "params": {
+        "kind": "でんわ"
+      },
+      "expect": {
+        "decoded": {
+          "kind": "でんわ"
+        }
+      }
+    },
+    {
+      "name": "an NFD enum value is another value",
+      "action": "contact",
+      "params": {
+        "kind": "でんわ"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "an unknown enum value does not match",
+      "action": "contact",
+      "params": {
+        "kind": "めーる"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a date in ISO 8601 with milliseconds",
+      "action": "remind",
+      "params": {
+        "at": "2026-11-23T10:00:00.250Z"
+      },
+      "expect": {
+        "decoded": {
+          "at": 1795428000250
+        }
+      }
+    },
+    {
+      "name": "a date in ISO 8601 without fractional seconds",
+      "action": "remind",
+      "params": {
+        "at": "2026-11-23T10:00:00Z"
+      },
+      "expect": {
+        "decoded": {
+          "at": 1795428000000
+        }
+      }
+    },
+    {
+      "name": "a number for a date does not match",
+      "action": "remind",
+      "params": {
+        "at": 1795428000
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a date without a time does not match",
+      "action": "remind",
+      "params": {
+        "at": "2026-11-23"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a Japanese string for a date does not match",
+      "action": "remind",
+      "params": {
+        "at": "明日"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a date with a time zone offset",
+      "action": "remind",
+      "params": {
+        "at": "2026-11-23T19:00:00+09:00"
+      },
+      "expect": {
+        "decoded": {
+          "at": 1795428000000
+        }
+      }
+    },
+    {
+      "name": "a date with one fractional digit",
+      "action": "remind",
+      "params": {
+        "at": "2026-11-23T10:00:00.2Z"
+      },
+      "expect": {
+        "decoded": {
+          "at": 1795428000200
+        }
+      }
+    },
+    {
+      "name": "a date with nine fractional digits",
+      "action": "remind",
+      "params": {
+        "at": "2026-11-23T10:00:00.123456789Z"
+      },
+      "expect": {
+        "decoded": {
+          "at": 1795428000123
+        }
+      }
+    },
+    {
+      "name": "a lowercase date",
+      "action": "remind",
+      "params": {
+        "at": "2026-11-23t10:00:00z"
+      },
+      "expect": {
+        "decoded": {
+          "at": 1795428000000
+        }
+      }
+    },
+    {
+      "name": "a date without seconds does not match",
+      "action": "remind",
+      "params": {
+        "at": "2026-11-23T10:00Z"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a date with ten fractional digits does not match",
+      "action": "remind",
+      "params": {
+        "at": "2026-11-23T10:00:00.1234567890Z"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a date with a compact offset does not match",
+      "action": "remind",
+      "params": {
+        "at": "2026-11-23T19:00:00+0900"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a date with an hour-only offset",
+      "action": "remind",
+      "params": {
+        "at": "2026-11-23T19:00:00+09"
+      },
+      "expect": {
+        "decoded": {
+          "at": 1795428000000
+        }
+      }
+    },
+    {
+      "name": "a date with an offset beyond 18 hours does not match",
+      "action": "remind",
+      "params": {
+        "at": "2026-11-23T10:00:00+18:01"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a leap second does not match",
+      "action": "remind",
+      "params": {
+        "at": "2026-12-31T23:59:60Z"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "February 29 in a leap year",
+      "action": "remind",
+      "params": {
+        "at": "2024-02-29T00:00:00Z"
+      },
+      "expect": {
+        "decoded": {
+          "at": 1709164800000
+        }
+      }
+    },
+    {
+      "name": "February 29 in a common year does not match",
+      "action": "remind",
+      "params": {
+        "at": "2026-02-29T00:00:00Z"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "February 29 in 1900 does not match",
+      "action": "remind",
+      "params": {
+        "at": "1900-02-29T00:00:00Z"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a date before 1970",
+      "action": "remind",
+      "params": {
+        "at": "1969-12-31T23:59:59.5Z"
+      },
+      "expect": {
+        "decoded": {
+          "at": -500
+        }
+      }
+    },
+    {
+      "name": "a date with full-width digits does not match",
+      "action": "remind",
+      "params": {
+        "at": "２０２６-11-23T10:00:00Z"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a date with a space separator does not match",
+      "action": "remind",
+      "params": {
+        "at": "2026-11-23 10:00:00Z"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "setTags reads a list of 32-bit integers",
+      "action": "setTags",
+      "params": {
+        "tags": [
+          1,
+          -2,
+          2147483647
+        ]
+      },
+      "expect": {
+        "decoded": {
+          "tags": [
+            1,
+            -2,
+            2147483647
+          ]
+        }
+      }
+    },
+    {
+      "name": "setTags with a string in the list does not match",
+      "action": "setTags",
+      "params": {
+        "tags": [
+          1,
+          "x"
+        ]
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "setTags with a number beyond 32 bits does not match",
+      "action": "setTags",
+      "params": {
+        "tags": [
+          2147483648
+        ]
+      },
+      "expect": "mismatch"
+    }
+  ]
+}

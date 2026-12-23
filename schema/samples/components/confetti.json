@@ -1,0 +1,1225 @@
+{
+  "description": "confetti（紙吹雪を一度だけ舞わせる。仕様 13 節）の props の解釈。表の形は basic.json と同じ。count は 1 以上 300 以下の整数（既定 100）、colors は 1 以上 16 以下の色の配列（1 つでも読めなければ全体を報告して既定）、origin は bottom（下の 3 か所から打ち上げる。既定）・top（上から降らせる）、duration は 1000 以上 10000 以下のミリ秒（既定 4000）、delay は 0 以上 10000 以下のミリ秒（既定 0）、seed は 0 以上 4294967295 以下の整数（既定 0）、trigger は何でもよい（変わると舞わせ直す。既定 null）。issues は invalidProp の場所（props の下）",
+  "cases": [
+    {
+      "name": "confetti: defaults (100 pieces from the bottom for 4 seconds)",
+      "type": "confetti",
+      "props": {},
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: every prop",
+      "type": "confetti",
+      "props": {
+        "count": 40,
+        "colors": [
+          "#D4A842",
+          "#FFECAA"
+        ],
+        "origin": "top",
+        "duration": 2500,
+        "delay": 300,
+        "seed": 7,
+        "trigger": 2
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 40,
+        "colors": [
+          "#D4A842FF",
+          "#FFECAAFF"
+        ],
+        "origin": "top",
+        "duration": 2500,
+        "delay": 300,
+        "seed": 7,
+        "trigger": 2
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: 1 piece (min)",
+      "type": "confetti",
+      "props": {
+        "count": 1
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 1,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: 0 pieces is reported",
+      "type": "confetti",
+      "props": {
+        "count": 0
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": [
+        "invalidProp@props.count"
+      ]
+    },
+    {
+      "name": "confetti: 299 pieces (cap-1)",
+      "type": "confetti",
+      "props": {
+        "count": 299
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 299,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: 300 pieces (cap)",
+      "type": "confetti",
+      "props": {
+        "count": 300
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 300,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: 301 pieces (over the cap) is reported",
+      "type": "confetti",
+      "props": {
+        "count": 301
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": [
+        "invalidProp@props.count"
+      ]
+    },
+    {
+      "name": "confetti: a fractional count is reported",
+      "type": "confetti",
+      "props": {
+        "count": 2.5
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": [
+        "invalidProp@props.count"
+      ]
+    },
+    {
+      "name": "confetti: a numeric string count is not read",
+      "type": "confetti",
+      "props": {
+        "count": "40"
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": [
+        "invalidProp@props.count"
+      ]
+    },
+    {
+      "name": "confetti: a full-width numeric string count is not read",
+      "type": "confetti",
+      "props": {
+        "count": "４０"
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": [
+        "invalidProp@props.count"
+      ]
+    },
+    {
+      "name": "confetti: null count is the default",
+      "type": "confetti",
+      "props": {
+        "count": null
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: one color",
+      "type": "confetti",
+      "props": {
+        "colors": [
+          "#FFF"
+        ]
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: 16 colors (cap)",
+      "type": "confetti",
+      "props": {
+        "colors": [
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000"
+        ]
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: 17 colors (over the cap) is reported",
+      "type": "confetti",
+      "props": {
+        "colors": [
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000"
+        ]
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": [
+        "invalidProp@props.colors"
+      ]
+    },
+    {
+      "name": "confetti: an empty color list is reported",
+      "type": "confetti",
+      "props": {
+        "colors": []
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": [
+        "invalidProp@props.colors"
+      ]
+    },
+    {
+      "name": "confetti: one unreadable color drops the list",
+      "type": "confetti",
+      "props": {
+        "colors": [
+          "#FFF",
+          "gold"
+        ]
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": [
+        "invalidProp@props.colors"
+      ]
+    },
+    {
+      "name": "confetti: a single color string is not a list",
+      "type": "confetti",
+      "props": {
+        "colors": "#FFF"
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": [
+        "invalidProp@props.colors"
+      ]
+    },
+    {
+      "name": "confetti: colors keep their alpha",
+      "type": "confetti",
+      "props": {
+        "colors": [
+          "#FFFFFF80"
+        ]
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFFFFF80"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: origin names are case-sensitive",
+      "type": "confetti",
+      "props": {
+        "origin": "Top"
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": [
+        "invalidProp@props.origin"
+      ]
+    },
+    {
+      "name": "confetti: center is not an origin",
+      "type": "confetti",
+      "props": {
+        "origin": "center"
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": [
+        "invalidProp@props.origin"
+      ]
+    },
+    {
+      "name": "confetti: 1000 ms (min)",
+      "type": "confetti",
+      "props": {
+        "duration": 1000
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 1000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: 999 ms (under the min) is reported",
+      "type": "confetti",
+      "props": {
+        "duration": 999
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": [
+        "invalidProp@props.duration"
+      ]
+    },
+    {
+      "name": "confetti: 10000 ms (cap)",
+      "type": "confetti",
+      "props": {
+        "duration": 10000
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 10000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: 10001 ms (over the cap) is reported",
+      "type": "confetti",
+      "props": {
+        "duration": 10001
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": [
+        "invalidProp@props.duration"
+      ]
+    },
+    {
+      "name": "confetti: a fractional duration is read",
+      "type": "confetti",
+      "props": {
+        "duration": 1500.5
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 1500.5,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: delay 0",
+      "type": "confetti",
+      "props": {
+        "delay": 0
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: delay -0 is 0",
+      "type": "confetti",
+      "props": {
+        "delay": -0.0
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: delay 9999 (cap-1)",
+      "type": "confetti",
+      "props": {
+        "delay": 9999
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 9999,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: delay 10000 (cap)",
+      "type": "confetti",
+      "props": {
+        "delay": 10000
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 10000,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: duration 1001 (min+1)",
+      "type": "confetti",
+      "props": {
+        "duration": 1001
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 1001,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: duration 9999 (cap-1)",
+      "type": "confetti",
+      "props": {
+        "duration": 9999
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 9999,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: seed 4294967294 (cap-1)",
+      "type": "confetti",
+      "props": {
+        "seed": 4294967294
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 4294967294,
+        "trigger": null
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: 15 colors (cap-1)",
+      "type": "confetti",
+      "props": {
+        "colors": [
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000",
+          "#000"
+        ]
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF",
+          "#000000FF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: #RGBA colors",
+      "type": "confetti",
+      "props": {
+        "colors": [
+          "#F008"
+        ]
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FF000088"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: a bool count is not read",
+      "type": "confetti",
+      "props": {
+        "count": true
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": [
+        "invalidProp@props.count"
+      ]
+    },
+    {
+      "name": "confetti: delay over the cap is reported",
+      "type": "confetti",
+      "props": {
+        "delay": 10001
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": [
+        "invalidProp@props.delay"
+      ]
+    },
+    {
+      "name": "confetti: a negative delay is reported",
+      "type": "confetti",
+      "props": {
+        "delay": -1
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": [
+        "invalidProp@props.delay"
+      ]
+    },
+    {
+      "name": "confetti: seed 4294967295 (cap)",
+      "type": "confetti",
+      "props": {
+        "seed": 4294967295
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 4294967295,
+        "trigger": null
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: seed 4294967296 (over the cap) is reported",
+      "type": "confetti",
+      "props": {
+        "seed": 4294967296
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": [
+        "invalidProp@props.seed"
+      ]
+    },
+    {
+      "name": "confetti: a negative seed is reported",
+      "type": "confetti",
+      "props": {
+        "seed": -1
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": [
+        "invalidProp@props.seed"
+      ]
+    },
+    {
+      "name": "confetti: a fractional seed is reported",
+      "type": "confetti",
+      "props": {
+        "seed": 1.5
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": [
+        "invalidProp@props.seed"
+      ]
+    },
+    {
+      "name": "confetti: a string trigger is kept",
+      "type": "confetti",
+      "props": {
+        "trigger": "あ❤️"
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": "あ❤️"
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: an object trigger is kept",
+      "type": "confetti",
+      "props": {
+        "trigger": {
+          "n": 1
+        }
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": {
+          "n": 1
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "confetti: every prop wrong at once",
+      "type": "confetti",
+      "props": {
+        "count": "many",
+        "colors": 1,
+        "origin": 1,
+        "duration": null,
+        "delay": "0",
+        "seed": true
+      },
+      "expect": {
+        "component": "confetti",
+        "count": 100,
+        "colors": [
+          "#FFC107FF",
+          "#FF5252FF",
+          "#40C4FFFF",
+          "#69F0AEFF",
+          "#E040FBFF",
+          "#FFFFFFFF"
+        ],
+        "origin": "bottom",
+        "duration": 4000,
+        "delay": 0,
+        "seed": 0,
+        "trigger": null
+      },
+      "issues": [
+        "invalidProp@props.count",
+        "invalidProp@props.colors",
+        "invalidProp@props.origin",
+        "invalidProp@props.delay",
+        "invalidProp@props.seed"
+      ]
+    }
+  ]
+}

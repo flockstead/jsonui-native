@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "state": {
+    "form": {
+      "name": "",
+      "email": "",
+      "postalCode": "",
+      "age": "",
+      "agreed": false
+    },
+    "patterns": {
+      "email": "[^@\\s]+@[^@\\s]+\\.[^@\\s]+",
+      "postalCode": "\\d{3}-?\\d{4}"
+    },
+    "submitted": false,
+    "serverErrors": {},
+    "formError": null,
+    "submitting": false
+  },
+  "actions": {
+    "submit": {
+      "do": [
+        {
+          "type": "setState",
+          "path": "submitted",
+          "value": true
+        },
+        {
+          "type": "if",
+          "condition": "${!isEmpty(trim(state.form.name)) && matches(state.form.email, state.patterns.email) && matches(state.form.postalCode, state.patterns.postalCode) && toNumber(state.form.age) >= 18 && toNumber(state.form.age) <= 120 && state.form.agreed}",
+          "then": [
+            {
+              "type": "setState",
+              "path": "submitting",
+              "value": true
+            },
+            {
+              "type": "setState",
+              "path": "serverErrors",
+              "value": {}
+            },
+            {
+              "type": "setState",
+              "path": "formError",
+              "value": null
+            },
+            {
+              "type": "request",
+              "request": {
+                "endpoint": "signup",
+                "body": "${state.form}"
+              },
+              "onSuccess": [
+                {
+                  "type": "navigate",
+                  "route": "welcome",
+                  "params": {}
+                }
+              ],
+              "onFailure": [
+                {
+                  "type": "setState",
+                  "path": "serverErrors",
+                  "value": "${result.error.data.fields}"
+                },
+                {
+                  "type": "setState",
+                  "path": "formError",
+                  "value": "${result.error.message}"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "finally": [
+        {
+          "type": "setState",
+          "path": "submitting",
+          "value": false
+        }
+      ]
+    }
+  },
+  "body": {
+    "type": "column",
+    "props": {
+      "spacing": 12,
+      "padding": 16
+    },
+    "children": [
+      {
+        "type": "text",
+        "props": {
+          "text": "${state.formError}",
+          "color": "#D32F2F"
+        },
+        "visible": "${state.formError != null}"
+      },
+      {
+        "type": "textField",
+        "props": {
+          "bind": "form.name",
+          "placeholder": "お名前",
+          "contentType": "name",
+          "maxLength": 50
+        }
+      },
+      {
+        "type": "text",
+        "props": {
+          "text": "お名前を入力してください",
+          "color": "#D32F2F"
+        },
+        "visible": "${state.submitted && isEmpty(trim(state.form.name))}"
+      },
+      {
+        "type": "textField",
+        "props": {
+          "bind": "form.email",
+          "placeholder": "メールアドレス",
+          "keyboard": "email",
+          "contentType": "email"
+        },
+        "onChange": [
+          {
+            "type": "setState",
+            "path": "serverErrors.email",
+            "value": null
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "props": {
+          "text": "メールアドレスの形が正しくありません",
+          "color": "#D32F2F"
+        },
+        "visible": "${state.submitted && !matches(state.form.email, state.patterns.email)}"
+      },
+      {
+        "type": "text",
+        "props": {
+          "text": "${state.serverErrors.email}",
+          "color": "#D32F2F"
+        },
+        "visible": "${state.serverErrors.email != null}"
+      },
+      {
+        "type": "textField",
+        "props": {
+          "bind": "form.postalCode",
+          "placeholder": "郵便番号（7 桁）",
+          "keyboard": "number",
+          "contentType": "postalCode",
+          "maxLength": 8
+        }
+      },
+      {
+        "type": "text",
+        "props": {
+          "text": "郵便番号は 7 桁の数字で入力してください",
+          "color": "#D32F2F"
+        },
+        "visible": "${state.submitted && !matches(state.form.postalCode, state.patterns.postalCode)}"
+      },
+      {
+        "type": "textField",
+        "props": {
+          "bind": "form.age",
+          "placeholder": "年齢",
+          "keyboard": "number",
+          "maxLength": 3
+        }
+      },
+      {
+        "type": "text",
+        "props": {
+          "text": "18 歳以上の方だけ登録できます",
+          "color": "#D32F2F"
+        },
+        "visible": "${state.submitted && !(toNumber(state.form.age) >= 18 && toNumber(state.form.age) <= 120)}"
+      },
+      {
+        "type": "toggle",
+        "props": {
+          "bind": "form.agreed",
+          "label": "利用規約に同意する"
+        }
+      },
+      {
+        "type": "button",
+        "props": {
+          "title": "登録する",
+          "disabled": "${state.submitting || !state.form.agreed}"
+        },
+        "onTap": {
+          "type": "call",
+          "name": "submit"
+        }
+      }
+    ]
+  }
+}

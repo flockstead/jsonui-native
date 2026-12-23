@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" role="img" aria-labelledby="t d">
+  <title id="t">動的な値の流れ</title>
+  <desc id="d">動的な値は state・data・env と、list の項目・戻ってきた結果の一時スコープから来る。state・data・env は画面ごとの Store に入り、ノードの props に書いた ${...} の式が Store を読む。パースのときに式が読むキーを抜き出しておき、変わったキーを読むノードだけを描き直す。書き換えられるのは state だけで、入力欄と setState が書く。</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", Meiryo, sans-serif; fill: #0f172a; }
+    .h { font-size: 20px; font-weight: 700; }
+    .t { font-size: 16px; font-weight: 700; }
+    .s { font-size: 13px; fill: #334155; }
+    .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; fill: #1e293b; }
+    .mk { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; fill: #1d4ed8; font-weight: 700; }
+    .l { font-size: 12.5px; fill: #475569; }
+    .lr { font-size: 13px; fill: #6d28d9; font-weight: 600; }
+    .flow { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#a); }
+    .loop { stroke: #7c3aed; stroke-width: 2.5; fill: none; marker-end: url(#ar); }
+  </style>
+
+  <rect x="0" y="0" width="1200" height="660" rx="16" fill="#ffffff"/>
+  <text class="h" x="30" y="46">動的な値の流れ：値は Store に集め、JSON の中の ${…} の式で読む</text>
+
+  <!-- 値の出どころ -->
+  <text class="t" x="30" y="88">値の出どころ</text>
+
+  <rect x="30" y="102" width="330" height="82" rx="10" fill="#f5f3ff" stroke="#a78bfa"/>
+  <text class="mk" x="44" y="126">state</text>
+  <text class="s" x="100" y="126">画面の中の値</text>
+  <text class="s" x="44" y="148">初めの値は JSON に書く。書き換えられる</text>
+  <text class="s" x="44" y="168">のはここだけ（setState・入力欄）</text>
+
+  <rect x="30" y="196" width="330" height="82" rx="10" fill="#ecfdf5" stroke="#34d399"/>
+  <text class="mk" x="44" y="220">data</text>
+  <text class="s" x="100" y="220">API の結果（DataFetcher が取る）</text>
+  <text class="s" x="44" y="242">status（loading・success・error）と value。</text>
+  <text class="s" x="44" y="262">reload・続きの読み込み・購読で入れ替わる</text>
+
+  <rect x="30" y="290" width="330" height="82" rx="10" fill="#fff7ed" stroke="#fb923c"/>
+  <text class="mk" x="44" y="314">env</text>
+  <text class="s" x="100" y="314">アプリが渡す読み取り専用の値</text>
+  <text class="s" x="44" y="336">ロケール・ログイン状態・画面の引数（route）</text>
+  <text class="s" x="44" y="356">など。アプリが差し替えると描き直る</text>
+
+  <rect x="30" y="384" width="330" height="82" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="5 4"/>
+  <text class="mk" x="44" y="408">item・index・result</text>
+  <text class="s" x="44" y="430">その場だけの一時スコープ：list の 1 行、</text>
+  <text class="s" x="44" y="450">request の応答、戻った画面が返した値</text>
+
+  <!-- Store -->
+  <rect x="410" y="102" width="330" height="364" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text class="t" x="428" y="130">Store（画面ごとに 1 つの値の木）</text>
+  <text class="m" x="428" y="164">state</text>
+  <text class="m" x="440" y="186">├ qty: 2</text>
+  <text class="m" x="440" y="208">└ keyword: "コート"</text>
+  <text class="m" x="428" y="238">data</text>
+  <text class="m" x="440" y="260">└ cart</text>
+  <text class="m" x="464" y="282">├ status: "success"</text>
+  <text class="m" x="464" y="304">└ value: { total: 5980, … }</text>
+  <text class="m" x="428" y="334">env</text>
+  <text class="m" x="440" y="356">├ locale: "ja"</text>
+  <text class="m" x="440" y="378">└ route: { id: "p-12" }</text>
+  <text class="s" x="428" y="414">変化はキーごとに知らせる</text>
+  <text class="m" x="428" y="436">Swift: AsyncStream / Kotlin: Flow</text>
+
+  <path class="flow" d="M360 143 L406 160"/>
+  <path class="flow" d="M360 237 L406 250"/>
+  <path class="flow" d="M360 331 L406 340"/>
+
+  <!-- ノード -->
+  <text class="t" x="790" y="88">JSON の書き方とノードの描き直し</text>
+  <rect x="790" y="102" width="380" height="150" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text class="m" x="804" y="126">{ "type": "text",</text>
+  <text class="m" x="816" y="148">"text": "${t('total',</text>
+  <text class="m" x="904" y="170">data.cart.value.total)}" }</text>
+  <text class="m" x="804" y="200">{ "type": "textField",</text>
+  <text class="m" x="816" y="222">"value": "${state.keyword}" }</text>
+
+  <rect x="790" y="268" width="380" height="88" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+  <text class="t" x="804" y="292">パースで「読むキー」を抜き出す</text>
+  <text class="s" x="804" y="314">text → data.cart</text>
+  <text class="s" x="804" y="336">textField → state.keyword</text>
+
+  <rect x="790" y="372" width="380" height="94" rx="10" fill="#ecfdf5" stroke="#34d399"/>
+  <text class="t" x="804" y="396">変わったキーを読むノードだけ描き直す</text>
+  <text class="s" x="804" y="418">state.qty が変わっても、上の 2 つは描き直さない。</text>
+  <text class="s" x="804" y="440">式のエラーは落とさず既定値で描き、報告に流す</text>
+
+  <path class="flow" d="M740 200 L786 180"/>
+  <text class="l" x="766" y="214" text-anchor="middle">読む</text>
+  <path class="flow" d="M980 252 L980 264"/>
+  <path class="flow" d="M980 356 L980 368"/>
+
+  <!-- 書き戻し -->
+  <path class="loop" d="M980 466 L980 500 L16 500 L16 143 L26 143"/>
+  <text class="lr" x="588" y="526" text-anchor="middle">入力欄の文字・トグル・ボタンの setState が state に書く → Store が変わり、読むノードが描き直る</text>
+
+  <!-- 読み込みの状態 -->
+  <rect x="30" y="566" width="1140" height="70" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text class="t" x="48" y="594">data の読み込み中・失敗・空</text>
+  <text class="s" x="48" y="618">async の部品が data.&lt;名前&gt;.status を見て loading・error・content を出し分ける。条件は visible: "${…}"、一覧は list の template が item ごとに描く。</text>
+</svg>

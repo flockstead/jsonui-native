@@ -1,0 +1,65 @@
+body scroll @0,128 360x592 w=fill h=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.0 column @0,128 360x626 pad=0,0,24,0 w=fill
+body.children.0.children.0 column @0,128 360x190 pad=8,16,8,16 w=fill
+body.children.0.children.0.children.0 text @16,136 311x54 pad=4,8,4,8 bg=#332C25 r=6 | font=12 family=monospace color=#EDE6DC fill=#332C25 tl=#1C1814
+body.children.0.children.0.children.1 text @16,196 327x90 | font=12 color=#A89C8F
+body.children.0.children.0.children.2 text @16,292 276x18 | font=12 color=#EDE6DC
+body.children.0.children.1 column @0,318 360x412 w=fill
+body.children.0.children.1.children.0 row @0,318 360x69 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.0.children.0 text @16,336 35x33 | font=28
+body.children.0.children.1.children.0.children.1 column @63,330 281x45 w=fill
+body.children.0.children.1.children.0.children.1.children.0 text @63,330 64x24 | font=16 color=#EDE6DC
+body.children.0.children.1.children.0.children.1.children.1 text @63,356 127x19 | font=13 color=#A89C8F
+body.children.0.children.1.children.1 row @0,387 360x69 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.1.children.0 text @16,405 35x33 | font=28
+body.children.0.children.1.children.1.children.1 column @63,399 281x45 w=fill
+body.children.0.children.1.children.1.children.1.children.0 text @63,399 80x24 | font=16 color=#EDE6DC
+body.children.0.children.1.children.1.children.1.children.1 text @63,425 63x19 | font=13 color=#A89C8F
+body.children.0.children.1.children.2 row @0,455 360x69 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.2.children.0 text @16,473 35x33 | font=28
+body.children.0.children.1.children.2.children.1 column @63,467 281x45 w=fill
+body.children.0.children.1.children.2.children.1.children.0 text @63,467 64x24 | font=16 color=#EDE6DC
+body.children.0.children.1.children.2.children.1.children.1 text @63,493 63x19 | font=13 color=#A89C8F
+body.children.0.children.1.children.3 row @0,524 360x69 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.3.children.0 text @16,542 35x33 | font=28
+body.children.0.children.1.children.3.children.1 column @63,536 281x45 w=fill
+body.children.0.children.1.children.3.children.1.children.0 text @63,536 95x24 | font=16 color=#EDE6DC
+body.children.0.children.1.children.3.children.1.children.1 text @63,562 76x19 | font=13 color=#A89C8F
+body.children.0.children.1.children.4 row @0,593 360x69 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.4.children.0 text @16,611 35x33 | font=28
+body.children.0.children.1.children.4.children.1 column @63,605 281x45 w=fill
+body.children.0.children.1.children.4.children.1.children.0 text @63,605 96x24 | font=16 color=#EDE6DC
+body.children.0.children.1.children.4.children.1.children.1 text @63,631 63x19 | font=13 color=#A89C8F
+body.children.0.children.1.children.5 row @0,661 360x69 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.5.children.0 text @16,679 35x33 | font=28
+body.children.0.children.1.children.5.children.1 column @63,673 281x45 w=fill
+body.children.0.children.1.children.5.children.1.children.0 text @63,673 112x24 | font=16 color=#EDE6DC
+body.children.0.children.1.children.5.children.1.children.1 text @63,699 51x19 | font=13 color=#A89C8F
+text "メニューを探す" @56,15 154x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "" @16,64 328x56 size=16 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=24 ls=0.5 lines=1
+text "名前・説明で探す" @68,80 133x24 size=16 weight=400 family=FontFamily.SansSerif color=#CAC4D0 lh=24 ls=0.5 lines=1
+text "\"navigation\": { \"search\": { \"bind\": \"que…" @24,140 303x46 size=12 family=FontFamily.Monospace color=#EDE6DC align=Left lines=3
+text "search を書くと、バーのタイトルの下に OS の標準の検索欄をいつも出しま…" @16,196 328x90 size=12 color=#A89C8F align=Left lines=5
+text "検索した語: （まだ無し） ・ キャンセルした回数: 0" @16,292 276x18 size=12 color=#EDE6DC align=Left lines=1
+text "ブレンド" @63,330 64x24 size=16 color=#EDE6DC align=Left lines=1
+text "☕️" @16,336 35x33 size=28 color=#FFFFFF align=Left lines=1
+text "深煎り・苦味しっかり" @63,356 127x19 size=13 color=#A89C8F align=Left lines=1
+text "カフェラテ" @63,399 80x24 size=16 color=#EDE6DC align=Left lines=1
+text "🥛" @16,405 35x33 size=28 color=#FFFFFF align=Left lines=1
+text "ミルク多め" @63,425 63x19 size=13 color=#A89C8F align=Left lines=1
+text "抹茶ラテ" @63,467 64x24 size=16 color=#EDE6DC align=Left lines=1
+text "🍵" @16,473 35x33 size=28 color=#FFFFFF align=Left lines=1
+text "京都の抹茶" @63,493 63x19 size=13 color=#A89C8F align=Left lines=1
+text "チーズケーキ" @63,536 95x24 size=16 color=#EDE6DC align=Left lines=1
+text "🍰" @16,542 35x33 size=28 color=#FFFFFF align=Left lines=1
+text "しっとり濃厚" @63,562 76x19 size=13 color=#A89C8F align=Left lines=1
+text "クロワッサン" @63,605 96x24 size=16 color=#EDE6DC align=Left lines=1
+text "🥐" @16,611 35x33 size=28 color=#FFFFFF align=Left lines=1
+text "バター香る" @63,631 63x19 size=13 color=#A89C8F align=Left lines=1
+text "ガトーショコラ" @63,673 112x24 size=16 color=#EDE6DC align=Left lines=1
+text "🍫" @16,679 35x33 size=28 color=#FFFFFF align=Left lines=1
+text "ほろ苦い" @63,699 51x19 size=13 color=#A89C8F align=Left lines=1
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1

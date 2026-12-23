@@ -1,0 +1,31 @@
+body column @0,116 402x675 pad=12,16,16,16 w=fill h=fill bg=#FAF7F2
+body.children.0 text @16,128 366x67 | font=14 color=#8A7E72 ink=#796C5F
+body.children.1 swipeCards #menuDeck @16,207 370x349 w=fill
+body.children.1.template[k:blend] stack @25,228 352x332 w=fill h=fill bg=#F3ECE3 r=20 border=1#EDE6DC tl=#E3DCD5 edge=#E3DCD5
+body.children.1.template[k:cookie] stack @35,248 333x314 w=fill h=fill bg=#F3ECE3 r=20 border=1#EDE6DC tl=#E3DCD5 edge=#E3DCD5
+body.children.1.template[k:latte] stack @16,207 370x349 w=fill h=fill bg=#F3ECE3 r=20 border=1#EDE6DC tl=#FAF7F2 edge=#EDE6DC
+body.children.1.template.children.0[k:blend] image @25,228 352x332 w=fill h=fill
+body.children.1.template.children.0[k:cookie] image @35,248 333x314 w=fill h=fill
+body.children.1.template.children.0[k:latte] image @16,207 370x349 w=fill h=fill
+body.children.1.template.children.1[k:blend] column @25,443 352x117 pad=48,20,24,20 w=fill bg=linear(#00000000>#000000B3)
+body.children.1.template.children.1[k:cookie] column @35,452 333x110 pad=48,20,24,20 w=fill bg=linear(#00000000>#000000B3)
+body.children.1.template.children.1[k:latte] column @16,434 370x123 pad=48,20,24,20 w=fill bg=linear(#00000000>#000000B3)
+body.children.1.template.children.1.children.0[k:blend] row @44,489 314x27 w=fill
+body.children.1.template.children.1.children.0[k:cookie] row @53,496 297x26 w=fill
+body.children.1.template.children.1.children.0[k:latte] row @36,482 330x29 w=fill
+body.children.1.template.children.1.children.0.children.0[k:blend] text @44,489 264x27 w=fill | font=24 weight=700 color=#FFFFFF maxLines=1 ink=#FFFFFF
+body.children.1.template.children.1.children.0.children.0[k:cookie] text @53,496 251x26 w=fill | font=24 weight=700 color=#FFFFFF maxLines=1 ink=#FFFFFF
+body.children.1.template.children.1.children.0.children.0[k:latte] text @36,482 279x29 w=fill | font=24 weight=700 color=#FFFFFF maxLines=1 ink=#FFFFFF
+body.children.1.template.children.1.children.0.children.1[k:blend] text @316,497 41x19 | font=17 weight=600 color=#FFFFFF ink=#FFFFFF
+body.children.1.template.children.1.children.0.children.1[k:cookie] text @311,503 39x18 | font=17 weight=600 color=#FFFFFF ink=#FFFFFF
+body.children.1.template.children.1.children.0.children.1[k:latte] text @323,490 43x20 | font=17 weight=600 color=#FFFFFF ink=#7D7974
+body.children.1.template.children.1.children.1[k:blend] text @44,520 161x17 | font=15 color=#FFFFFFE6 maxLines=2 ink=#FEFFFE
+body.children.1.template.children.1.children.1[k:cookie] text @52,525 101x16 | font=15 color=#FFFFFFE6 maxLines=2 ink=#FEFEFF
+body.children.1.template.children.1.children.1[k:latte] text @36,514 183x18 | font=15 color=#FFFFFFE6 maxLines=2 ink=#FFFEFF
+body.children.2 row @16,568 221x40
+body.children.2.children.0 button @16,568 81x40 pad=10,16,10,16 bg=#007AFF r=10 | weight=600 color=#FFFFFF align=center fill=#0079FE tl=#FAF7F2
+body.children.2.children.1 button @121,568 116x40 pad=10,16,10,16 bg=#007AFF r=10 | weight=600 color=#FFFFFF align=center fill=#0079FE tl=#FAF7F2
+body.children.3 row @16,621 370x40 w=fill
+body.children.3.children.0 text @16,632 266x18 w=fill | font=15 color=#3A3A3A ink=#232425
+body.children.3.children.1 button @294,621 92x40 pad=10,16,10,16 bg=#007AFF r=10 | weight=600 color=#FFFFFF align=center fill=#96C5F7 tl=#FAF7F2
+body.children.4 text @16,673 370x102 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 maxLines=10 fill=#F3ECE3 ink=#7B6E61

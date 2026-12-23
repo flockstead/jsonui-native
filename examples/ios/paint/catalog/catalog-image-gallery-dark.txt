@@ -1,0 +1,2 @@
+body pager @0,116 402x675 w=fill h=fill bg=#000000
+body.template[i:0] image @0,116 402x675 w=fill h=fill

@@ -1,0 +1,69 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.0 column @0,64 360x1247 pad=12,16,32,16 w=fill
+body.children.0.children.0 text @16,76 328x41 | font=14 color=#A89C8F
+body.children.0.children.1 column @16,141 328x153 w=fill
+body.children.0.children.1.children.0 text @16,141 182x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.1.children.1 column @16,168 328x62 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.1.children.1.children.0 text @32,184 140x30 | font=20 weight=600 color=#EDE6DC
+body.children.0.children.1.children.2 text @16,238 328x30 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.1.children.3 text @16,276 167x18 | font=12 color=#A89C8F
+body.children.0.children.2 column @16,318 328x187 w=fill
+body.children.0.children.2.children.0 text @16,318 183x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.2.children.1 column @16,345 328x64 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.2.children.1.children.0 row @32,361 140x32
+body.children.0.children.2.children.1.children.0.children.0 button @32,361 41x32 pad=8,16,8,16 bg=#332C25 r=18 | font=14 weight=600 color=#EDE6DC align=center fill=#332C25 tl=#26211C
+body.children.0.children.2.children.1.children.0.children.1 button @81,361 44x32 pad=8,16,8,16 bg=#EDE6DC r=18 | font=14 weight=600 color=#1C1814 align=center fill=#EDE6DC tl=#26211C
+body.children.0.children.2.children.1.children.0.children.2 button @133,361 39x32 pad=8,16,8,16 bg=#332C25 r=18 | font=14 weight=600 color=#EDE6DC align=center fill=#332C25 tl=#26211C
+body.children.0.children.2.children.2 text @16,417 328x44 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.2.children.3 text @16,469 311x36 | font=12 color=#A89C8F
+body.children.0.children.3 column @16,529 328x187 w=fill
+body.children.0.children.3.children.0 text @16,529 228x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.3.children.1 column @16,555 328x57 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.3.children.1.children.0 row @32,571 107x25
+body.children.0.children.3.children.1.children.0.children.0 text @32,571 80x25 | font=18 color=#F4B400
+body.children.0.children.3.children.1.children.0.children.1 text @118,575 21x19 | font=16 color=#EDE6DC
+body.children.0.children.3.children.2 text @16,620 328x52 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.3.children.3 text @16,680 325x36 | font=12 color=#A89C8F
+body.children.0.children.4 column @16,740 328x329 w=fill
+body.children.0.children.4.children.0 text @16,740 290x37 | font=13 weight=600 color=#A89C8F
+body.children.0.children.4.children.1 column @16,785 328x166 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.4.children.1.children.0 image @32,801 296x100 w=fill h=100 r=8
+body.children.0.children.4.children.1.children.1 row @32,913 99x22
+body.children.0.children.4.children.1.children.1.children.0 icon @32,915 20x20 | color=#F4B400
+body.children.0.children.4.children.1.children.1.children.1 text @58,913 73x22 | font=15 color=#EDE6DC
+body.children.0.children.4.children.2 text @16,959 328x66 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.4.children.3 text @16,1033 323x36 | font=12 color=#A89C8F
+body.children.0.children.5 column @16,1093 328x185 w=fill
+body.children.0.children.5.children.0 text @16,1093 221x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.5.children.1 column @16,1120 328x73 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.5.children.1.children.0 button @32,1136 73x41 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center
+body.children.0.children.5.children.2 text @16,1201 328x34 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.5.children.3 text @16,1243 316x36 | font=12 color=#A89C8F
+text "\"accessibilityHint\": \"1 つ増えます\"" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=1
+text "\"alt\": \"白いカップのカフェラテ\" / { \"type\": \"icon\",…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
+text "ヒントは button だけに効きます。入力の部品（スイッチなど）は OS の読…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=2
+text "季節の限定" @0,0 0x0 size=15 color=#EDE6DC align=Left lines=1
+text "押したときの説明（accessibilityHint）" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "読まない飾り（accessibilityHidden）と画像の名前（alt）" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=2
+text "飾りのアイコンは accessibilityHidden で読まず、隣の文字だけ…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=2
+text "読み上げ" @56,15 88x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "VoiceOver（iOS）・TalkBack（Android）を入れて、この画…" @16,76 328x41 size=14 color=#A89C8F align=Left lines=2
+text "見出し（accessibilityHeading）" @16,141 182x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "お知らせの設定" @32,184 140x30 size=20 weight=600 color=#EDE6DC align=Left lines=1
+text "\"accessibilityHeading\": true" @26,246 205x14 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=1
+text "見出しだけを順にたどれます。" @16,276 167x18 size=12 color=#A89C8F align=Left lines=1
+text "選択中（accessibilitySelected）" @16,318 183x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "S" @32,361 41x32 size=14 weight=600 color=#EDE6DC align=Center lines=1
+text "M" @81,361 44x32 size=14 weight=600 color=#1C1814 align=Center lines=1
+text "L" @133,361 39x32 size=14 weight=600 color=#EDE6DC align=Center lines=1
+text "\"accessibilitySelected\": \"${state.size =…" @26,425 308x28 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=2
+text "選んでいるサイズを「選択中」と読みます。名前に「選択中」と書き足す必要はありませ…" @16,469 328x36 size=12 color=#A89C8F align=Left lines=2
+text "まとめて読む名前（accessibilityLabel）" @16,529 228x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "★★★★☆" @32,571 80x25 size=18 color=#F4B400 align=Left lines=1
+text "4.5" @118,575 21x19 size=16 color=#EDE6DC align=Left lines=1
+text "\"accessibilityLabel\": \"評価 ${state.rating…" @26,628 308x36 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=2
+text "子の文字（★★★★☆ と 4.5）を読む代わりに、この名前を 1 つの要素として…" @16,680 328x36 size=12 color=#A89C8F align=Left lines=2
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1

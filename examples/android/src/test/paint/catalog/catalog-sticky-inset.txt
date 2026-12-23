@@ -1,0 +1,54 @@
+body stack @0,64 360x656 w=fill h=fill
+body.children.0 scroll #insetScroll @0,64 360x656 w=fill h=fill bg=#FAF7F2 tl=#6B4A2F
+body.children.0.children.0 column @0,64 360x226 pad=68,16,8,16 w=fill
+body.children.0.children.0.children.0 text @16,132 277x26 pad=4,8,4,8 bg=#F3ECE3 r=6 | font=12 family=monospace color=#3A3A3A fill=#F3ECE3 tl=#FAF7F2
+body.children.0.children.0.children.1 text @16,170 316x44 pad=4,8,4,8 bg=#F3ECE3 r=6 | font=12 family=monospace color=#3A3A3A fill=#F3ECE3 tl=#FAF7F2
+body.children.0.children.0.children.2 text @16,226 317x56 | font=13 color=#8A7E72 maxLines=5
+body.children.0.children.1 row @0,290 360x41 pad=0,8,0,8 w=fill bg=#FAF7F2 fill=#FAF7F2 tl=#FAF7F2
+body.children.0.children.1.children.0 column @8,290 115x41 w=fill
+body.children.0.children.1.children.0.children.0 text @23,290 84x39 pad=10,14,8,14 | font=14 weight=700 color=#6B4A2F
+body.children.0.children.1.children.0.children.1 column @8,329 115x2 w=fill h=2 bg=#6B4A2F
+body.children.0.children.1.children.1 column @123,290 115x41 w=fill
+body.children.0.children.1.children.1.children.0 text @152,290 56x39 pad=10,14,8,14 | font=14 weight=400 color=#8A7E72
+body.children.0.children.1.children.1.children.1 column @123,329 115x2 w=fill h=2 bg=#00000000
+body.children.0.children.1.children.2 column @237,290 115x41 w=fill
+body.children.0.children.1.children.2.children.0 text @253,290 84x39 pad=10,14,8,14 | font=14 weight=400 color=#8A7E72
+body.children.0.children.1.children.2.children.1 column @237,329 115x2 w=fill h=2 bg=#00000000
+body.children.0.children.2 column #coffee @0,331 360x235 pad=20,16,8,16 w=fill
+body.children.0.children.2.children.0 text @16,351 72x27 | font=18 weight=700 color=#3A3A3A
+body.children.0.children.2.children.1 row @16,387 328x50 pad=14,14,14,14 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.2.children.1.children.0 text @30,401 81x22 | font=15 color=#3A3A3A
+body.children.0.children.2.children.2 row @16,447 328x50 pad=14,14,14,14 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.2.children.2.children.0 text @30,461 127x22 | font=15 color=#3A3A3A
+body.children.0.children.2.children.3 row @16,507 328x50 pad=14,14,14,14 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.2.children.3.children.0 text @30,521 95x22 | font=15 color=#3A3A3A
+body.children.0.children.3 column #tea @0,565 360x235 pad=20,16,8,16 w=fill
+body.children.0.children.3.children.0 text @16,585 36x27 | font=18 weight=700 color=#3A3A3A
+body.children.0.children.3.children.1 row @16,622 328x50 pad=14,14,14,14 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.3.children.1.children.0 text @30,636 81x22 | font=15 color=#3A3A3A
+body.children.0.children.3.children.2 row @16,682 328x50 pad=14,14,14,14 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.3.children.2.children.0 text @30,696 83x22 | font=15 color=#3A3A3A
+body.children.0.children.3.children.3 row @16,742 328x50 pad=14,14,14,14 w=fill bg=#FFFFFF r=12 fill=#FAF6F1 tl=#F2E5D4
+body.children.0.children.3.children.3.children.0 text @30,756 159x22 | font=15 color=#3A3A3A
+body.children.1 row @0,64 360x52 pad=0,16,0,16 w=fill h=52 bg=#6B4A2F fill=#6B4A2F tl=#6B4A2F
+body.children.1.children.0 text @16,79 187x22 | font=15 weight=700 color=#FFFFFF maxLines=1
+text "🧋 タピオカ ミルクティー" @0,0 0x0 size=15 color=#3A3A3A align=Left lines=1
+text "重ねたヘッダーの下に貼り付ける" @56,15 296x33 size=22 weight=400 family=FontFamily.SansSerif color=#1D1B20 lh=28 ls=0 lines=1
+text "固定のヘッダー ⏰ 残り 2 日" @16,79 187x22 size=15 weight=700 color=#FFFFFF align=Left lines=1
+text "\"scroll\" の props: \"stickyInset\": 52" @24,136 261x18 size=12 family=FontFamily.Monospace color=#3A3A3A align=Left lines=1
+text "上に重ねた固定のヘッダーの高さ（stack で scroll の上に重ねる）" @24,174 308x36 size=12 family=FontFamily.Monospace color=#3A3A3A align=Left lines=2
+text "送ると、タブはヘッダーの裏ではなく、その下に貼り付きます。タブを押すと、節の頭が…" @16,226 328x56 size=13 color=#8A7E72 align=Left lines=3
+text "コーヒー" @37,300 56x21 size=14 weight=700 color=#6B4A2F align=Left lines=1
+text "お茶" @166,300 28x21 size=14 weight=400 color=#8A7E72 align=Left lines=1
+text "焼き菓子" @267,300 56x21 size=14 weight=400 color=#8A7E72 align=Left lines=1
+text "コーヒー" @16,351 72x27 size=18 weight=700 color=#3A3A3A align=Left lines=1
+text "☕️ ブレンド" @30,401 81x22 size=15 color=#3A3A3A align=Left lines=1
+text "🫘 シングルオリジン" @30,461 127x22 size=15 color=#3A3A3A align=Left lines=1
+text "🥛 カフェラテ" @30,521 95x22 size=15 color=#3A3A3A align=Left lines=1
+text "お茶" @16,585 36x27 size=18 weight=700 color=#3A3A3A align=Left lines=1
+text "🍵 ほうじ茶" @30,636 81x22 size=15 color=#3A3A3A align=Left lines=1
+text "🫖 ダージリン" @30,696 83x22 size=15 color=#3A3A3A align=Left lines=1
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#C8873A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1

@@ -1,0 +1,880 @@
+{
+  "description": "表（table）のセルの見た目（仕様 13 節「表」のセルの見た目、Table.lines()）。props を読んで、描く行（header なら見出しの行が先頭）ごとのセルの見た目を比べる。fills は下から重ねる塗り（行・列・セル）、color・fontWeight・textDecoration・alt・icon は null なら指定なし（ノードの見た目）、header は見出しとして読み上げるセル。issues は報告の場所（順は問わない）",
+  "cases": [
+    {
+      "name": "plain cells keep the node's text style (defaults)",
+      "props": {
+        "columns": [
+          "サイズ",
+          "在庫"
+        ],
+        "rows": [
+          [
+            "S",
+            3
+          ],
+          [
+            "M",
+            null
+          ]
+        ]
+      },
+      "expect": [
+        [
+          {
+            "text": "サイズ",
+            "icon": null,
+            "fills": [
+              "#7676801F"
+            ],
+            "color": null,
+            "fontWeight": 600,
+            "textDecoration": null,
+            "alt": null,
+            "header": true
+          },
+          {
+            "text": "在庫",
+            "icon": null,
+            "fills": [
+              "#7676801F"
+            ],
+            "color": null,
+            "fontWeight": 600,
+            "textDecoration": null,
+            "alt": null,
+            "header": true
+          }
+        ],
+        [
+          {
+            "text": "S",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          },
+          {
+            "text": "3",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          }
+        ],
+        [
+          {
+            "text": "M",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          },
+          {
+            "text": "",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          }
+        ]
+      ],
+      "issues": []
+    },
+    {
+      "name": "stripe, column background and cell background stack in that order",
+      "props": {
+        "columns": [
+          "プラン",
+          {
+            "title": "おすすめ",
+            "background": "#FFF4D6"
+          }
+        ],
+        "striped": true,
+        "rows": [
+          [
+            "月",
+            "¥980"
+          ],
+          [
+            "年",
+            {
+              "text": "¥9,800",
+              "background": "#FFE0A0"
+            }
+          ]
+        ]
+      },
+      "expect": [
+        [
+          {
+            "text": "プラン",
+            "icon": null,
+            "fills": [
+              "#7676801F"
+            ],
+            "color": null,
+            "fontWeight": 600,
+            "textDecoration": null,
+            "alt": null,
+            "header": true
+          },
+          {
+            "text": "おすすめ",
+            "icon": null,
+            "fills": [
+              "#7676801F",
+              "#FFF4D6FF"
+            ],
+            "color": null,
+            "fontWeight": 600,
+            "textDecoration": null,
+            "alt": null,
+            "header": true
+          }
+        ],
+        [
+          {
+            "text": "月",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          },
+          {
+            "text": "¥980",
+            "icon": null,
+            "fills": [
+              "#FFF4D6FF"
+            ],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          }
+        ],
+        [
+          {
+            "text": "年",
+            "icon": null,
+            "fills": [
+              "#7676800F"
+            ],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          },
+          {
+            "text": "¥9,800",
+            "icon": null,
+            "fills": [
+              "#7676800F",
+              "#FFF4D6FF",
+              "#FFE0A0FF"
+            ],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          }
+        ]
+      ],
+      "issues": []
+    },
+    {
+      "name": "cell color and weight win over the column; header uses headerColor before the column color",
+      "props": {
+        "columns": [
+          {
+            "title": "名前"
+          },
+          {
+            "title": "価格",
+            "color": "#D00",
+            "fontWeight": "bold"
+          }
+        ],
+        "headerColor": "#FFF",
+        "headerBackground": "#222",
+        "rows": [
+          [
+            "Tシャツ",
+            {
+              "text": "¥1,990",
+              "color": "#090",
+              "fontWeight": 400
+            }
+          ],
+          [
+            "パーカー",
+            "¥4,990"
+          ]
+        ]
+      },
+      "expect": [
+        [
+          {
+            "text": "名前",
+            "icon": null,
+            "fills": [
+              "#222222FF"
+            ],
+            "color": "#FFFFFFFF",
+            "fontWeight": 600,
+            "textDecoration": null,
+            "alt": null,
+            "header": true
+          },
+          {
+            "text": "価格",
+            "icon": null,
+            "fills": [
+              "#222222FF"
+            ],
+            "color": "#FFFFFFFF",
+            "fontWeight": 600,
+            "textDecoration": null,
+            "alt": null,
+            "header": true
+          }
+        ],
+        [
+          {
+            "text": "Tシャツ",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          },
+          {
+            "text": "¥1,990",
+            "icon": null,
+            "fills": [],
+            "color": "#009900FF",
+            "fontWeight": 400,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          }
+        ],
+        [
+          {
+            "text": "パーカー",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          },
+          {
+            "text": "¥4,990",
+            "icon": null,
+            "fills": [],
+            "color": "#DD0000FF",
+            "fontWeight": 700,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          }
+        ]
+      ],
+      "issues": []
+    },
+    {
+      "name": "header cells take the column color when headerColor is unset",
+      "props": {
+        "columns": [
+          {
+            "title": "A",
+            "color": "#00F"
+          }
+        ],
+        "rows": [
+          [
+            "x"
+          ]
+        ]
+      },
+      "expect": [
+        [
+          {
+            "text": "A",
+            "icon": null,
+            "fills": [
+              "#7676801F"
+            ],
+            "color": "#0000FFFF",
+            "fontWeight": 600,
+            "textDecoration": null,
+            "alt": null,
+            "header": true
+          }
+        ],
+        [
+          {
+            "text": "x",
+            "icon": null,
+            "fills": [],
+            "color": "#0000FFFF",
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          }
+        ]
+      ],
+      "issues": []
+    },
+    {
+      "name": "rowHeader makes the first column semibold headings unless a weight is written",
+      "props": {
+        "columns": [
+          "",
+          "S",
+          "M"
+        ],
+        "rowHeader": true,
+        "header": false,
+        "rows": [
+          [
+            "着丈",
+            66,
+            68
+          ],
+          [
+            {
+              "text": "身幅",
+              "fontWeight": "regular"
+            },
+            49,
+            52
+          ]
+        ]
+      },
+      "expect": [
+        [
+          {
+            "text": "着丈",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": 600,
+            "textDecoration": null,
+            "alt": null,
+            "header": true
+          },
+          {
+            "text": "66",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          },
+          {
+            "text": "68",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          }
+        ],
+        [
+          {
+            "text": "身幅",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": 400,
+            "textDecoration": null,
+            "alt": null,
+            "header": true
+          },
+          {
+            "text": "49",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          },
+          {
+            "text": "52",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          }
+        ]
+      ],
+      "issues": []
+    },
+    {
+      "name": "icons, alt and strikethrough for comparison and price tables",
+      "props": {
+        "columns": [
+          "機能",
+          "無料",
+          "有料"
+        ],
+        "header": false,
+        "rows": [
+          [
+            "送料無料",
+            {
+              "icon": "close",
+              "color": "#999",
+              "alt": "なし"
+            },
+            {
+              "icon": "check",
+              "color": "#0A0",
+              "alt": "あり"
+            }
+          ],
+          [
+            "価格",
+            {
+              "text": "¥1,200",
+              "textDecoration": "strikethrough"
+            },
+            {
+              "text": "¥980",
+              "icon": "local_offer"
+            }
+          ]
+        ]
+      },
+      "expect": [
+        [
+          {
+            "text": "送料無料",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          },
+          {
+            "text": "",
+            "icon": "close",
+            "fills": [],
+            "color": "#999999FF",
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": "なし",
+            "header": false
+          },
+          {
+            "text": "",
+            "icon": "check",
+            "fills": [],
+            "color": "#00AA00FF",
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": "あり",
+            "header": false
+          }
+        ],
+        [
+          {
+            "text": "価格",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          },
+          {
+            "text": "¥1,200",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": "strikethrough",
+            "alt": null,
+            "header": false
+          },
+          {
+            "text": "¥980",
+            "icon": "local_offer",
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          }
+        ]
+      ],
+      "issues": []
+    },
+    {
+      "name": "object rows can hold cell objects at the column key",
+      "props": {
+        "columns": [
+          {
+            "title": "サイズ",
+            "key": "size"
+          },
+          {
+            "title": "在庫",
+            "key": "stock"
+          }
+        ],
+        "header": false,
+        "rows": [
+          {
+            "size": "S",
+            "stock": {
+              "text": "残りわずか",
+              "color": "#E60"
+            }
+          },
+          {
+            "size": "M",
+            "stock": "あり"
+          }
+        ]
+      },
+      "expect": [
+        [
+          {
+            "text": "S",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          },
+          {
+            "text": "残りわずか",
+            "icon": null,
+            "fills": [],
+            "color": "#EE6600FF",
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          }
+        ],
+        [
+          {
+            "text": "M",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          },
+          {
+            "text": "あり",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          }
+        ]
+      ],
+      "issues": []
+    },
+    {
+      "name": "cell text follows the text reading: numbers, bools and Japanese with emoji and combining marks",
+      "props": {
+        "columns": [
+          "a",
+          "b",
+          "c"
+        ],
+        "header": false,
+        "rows": [
+          [
+            {
+              "text": 12.5
+            },
+            {
+              "text": true
+            },
+            {
+              "text": "が❤️全角ＡＢ"
+            }
+          ]
+        ]
+      },
+      "expect": [
+        [
+          {
+            "text": "12.5",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          },
+          {
+            "text": "true",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          },
+          {
+            "text": "が❤️全角ＡＢ",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          }
+        ]
+      ],
+      "issues": []
+    },
+    {
+      "name": "unknown cell and column keys, bad values and arrays are reported and ignored",
+      "props": {
+        "columns": [
+          {
+            "title": "A",
+            "bold": true,
+            "background": 5
+          },
+          "B"
+        ],
+        "header": false,
+        "rows": [
+          [
+            {
+              "text": "x",
+              "colour": "#000",
+              "icon": "",
+              "fontWeight": 450,
+              "textDecoration": "wavy",
+              "alt": ""
+            },
+            [
+              "y"
+            ]
+          ]
+        ]
+      },
+      "expect": [
+        [
+          {
+            "text": "x",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          },
+          {
+            "text": "",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          }
+        ]
+      ],
+      "issues": [
+        "props.columns.0.bold",
+        "props.columns.0.background",
+        "props.rows.0.0.colour",
+        "props.rows.0.0.icon",
+        "props.rows.0.0.fontWeight",
+        "props.rows.0.0.textDecoration",
+        "props.rows.0.1"
+      ]
+    },
+    {
+      "name": "with header and rowHeader, the column weight beats the row heading; textDecoration none and underline are kept",
+      "props": {
+        "columns": [
+          {
+            "title": "項目",
+            "fontWeight": "light"
+          },
+          "値"
+        ],
+        "rowHeader": true,
+        "rows": [
+          [
+            "素材",
+            {
+              "text": "綿",
+              "textDecoration": "none"
+            }
+          ],
+          [
+            {
+              "text": "重さ",
+              "textDecoration": "underline"
+            },
+            "180g"
+          ]
+        ]
+      },
+      "expect": [
+        [
+          {
+            "text": "項目",
+            "icon": null,
+            "fills": [
+              "#7676801F"
+            ],
+            "color": null,
+            "fontWeight": 600,
+            "textDecoration": null,
+            "alt": null,
+            "header": true
+          },
+          {
+            "text": "値",
+            "icon": null,
+            "fills": [
+              "#7676801F"
+            ],
+            "color": null,
+            "fontWeight": 600,
+            "textDecoration": null,
+            "alt": null,
+            "header": true
+          }
+        ],
+        [
+          {
+            "text": "素材",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": 300,
+            "textDecoration": null,
+            "alt": null,
+            "header": true
+          },
+          {
+            "text": "綿",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": "none",
+            "alt": null,
+            "header": false
+          }
+        ],
+        [
+          {
+            "text": "重さ",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": 300,
+            "textDecoration": "underline",
+            "alt": null,
+            "header": true
+          },
+          {
+            "text": "180g",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          }
+        ]
+      ],
+      "issues": []
+    },
+    {
+      "name": "an empty cell object is an empty cell",
+      "props": {
+        "columns": [
+          "A"
+        ],
+        "header": false,
+        "rows": [
+          [
+            {}
+          ]
+        ]
+      },
+      "expect": [
+        [
+          {
+            "text": "",
+            "icon": null,
+            "fills": [],
+            "color": null,
+            "fontWeight": null,
+            "textDecoration": null,
+            "alt": null,
+            "header": false
+          }
+        ]
+      ],
+      "issues": []
+    }
+  ]
+}

@@ -1,0 +1,296 @@
+{
+  "description": "barcode（1 次元のバーコード。仕様 13 節）の props の解釈。表の形は basic.json と同じ。value は文字（数値・bool は文字にする。空なら何も描かない）、format は code128（既定。今はこれだけ）、color は線の色（既定 null で黒）。modules は横の升の数（描かないときは null）。value が空でなく、ASCII の表示できる文字（U+0020〜U+007E）の 1〜80 文字でないときは、props.value に invalidProp を報告して何も描かない。線そのものは barcode/code128.json。issues は invalidProp の場所（props の下）",
+  "cases": [
+    {
+      "name": "barcode: defaults (code128, black)",
+      "type": "barcode",
+      "props": {
+        "value": "MEMBER-0042"
+      },
+      "expect": {
+        "component": "barcode",
+        "value": "MEMBER-0042",
+        "format": "code128",
+        "color": null,
+        "modules": 145
+      },
+      "issues": []
+    },
+    {
+      "name": "barcode: a color",
+      "type": "barcode",
+      "props": {
+        "value": "0042",
+        "color": "#1e3a8a"
+      },
+      "expect": {
+        "component": "barcode",
+        "value": "0042",
+        "format": "code128",
+        "color": "#1E3A8AFF",
+        "modules": 57
+      },
+      "issues": []
+    },
+    {
+      "name": "barcode: format code128 written out",
+      "type": "barcode",
+      "props": {
+        "value": "JsonUI",
+        "format": "code128"
+      },
+      "expect": {
+        "component": "barcode",
+        "value": "JsonUI",
+        "format": "code128",
+        "color": null,
+        "modules": 101
+      },
+      "issues": []
+    },
+    {
+      "name": "barcode: a number is written as text",
+      "type": "barcode",
+      "props": {
+        "value": 12345
+      },
+      "expect": {
+        "component": "barcode",
+        "value": "12345",
+        "format": "code128",
+        "color": null,
+        "modules": 79
+      },
+      "issues": []
+    },
+    {
+      "name": "barcode: true is written as text",
+      "type": "barcode",
+      "props": {
+        "value": true
+      },
+      "expect": {
+        "component": "barcode",
+        "value": "true",
+        "format": "code128",
+        "color": null,
+        "modules": 79
+      },
+      "issues": []
+    },
+    {
+      "name": "barcode: an empty value draws nothing and is not reported",
+      "type": "barcode",
+      "props": {
+        "value": ""
+      },
+      "expect": {
+        "component": "barcode",
+        "value": "",
+        "format": "code128",
+        "color": null,
+        "modules": null
+      },
+      "issues": []
+    },
+    {
+      "name": "barcode: a missing value draws nothing and is not reported",
+      "type": "barcode",
+      "props": {},
+      "expect": {
+        "component": "barcode",
+        "value": "",
+        "format": "code128",
+        "color": null,
+        "modules": null
+      },
+      "issues": []
+    },
+    {
+      "name": "barcode: null draws nothing and is not reported",
+      "type": "barcode",
+      "props": {
+        "value": null
+      },
+      "expect": {
+        "component": "barcode",
+        "value": "",
+        "format": "code128",
+        "color": null,
+        "modules": null
+      },
+      "issues": []
+    },
+    {
+      "name": "barcode: an unknown format is reported and code128 is used",
+      "type": "barcode",
+      "props": {
+        "value": "A",
+        "format": "qr"
+      },
+      "expect": {
+        "component": "barcode",
+        "value": "A",
+        "format": "code128",
+        "color": null,
+        "modules": 46
+      },
+      "issues": [
+        "invalidProp@props.format"
+      ]
+    },
+    {
+      "name": "barcode: an array value is reported and nothing is drawn",
+      "type": "barcode",
+      "props": {
+        "value": [
+          "a"
+        ]
+      },
+      "expect": {
+        "component": "barcode",
+        "value": "",
+        "format": "code128",
+        "color": null,
+        "modules": null
+      },
+      "issues": [
+        "invalidProp@props.value"
+      ]
+    },
+    {
+      "name": "barcode: 80 characters fit",
+      "type": "barcode",
+      "props": {
+        "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "expect": {
+        "component": "barcode",
+        "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "format": "code128",
+        "color": null,
+        "modules": 915
+      },
+      "issues": []
+    },
+    {
+      "name": "barcode: 81 characters are reported",
+      "type": "barcode",
+      "props": {
+        "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "expect": {
+        "component": "barcode",
+        "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "format": "code128",
+        "color": null,
+        "modules": null
+      },
+      "issues": [
+        "invalidProp@props.value"
+      ]
+    },
+    {
+      "name": "barcode: Japanese is reported",
+      "type": "barcode",
+      "props": {
+        "value": "会員 0042"
+      },
+      "expect": {
+        "component": "barcode",
+        "value": "会員 0042",
+        "format": "code128",
+        "color": null,
+        "modules": null
+      },
+      "issues": [
+        "invalidProp@props.value"
+      ]
+    },
+    {
+      "name": "barcode: an emoji is reported",
+      "type": "barcode",
+      "props": {
+        "value": "A😀"
+      },
+      "expect": {
+        "component": "barcode",
+        "value": "A😀",
+        "format": "code128",
+        "color": null,
+        "modules": null
+      },
+      "issues": [
+        "invalidProp@props.value"
+      ]
+    },
+    {
+      "name": "barcode: NFD kana are reported",
+      "type": "barcode",
+      "props": {
+        "value": "が"
+      },
+      "expect": {
+        "component": "barcode",
+        "value": "が",
+        "format": "code128",
+        "color": null,
+        "modules": null
+      },
+      "issues": [
+        "invalidProp@props.value"
+      ]
+    },
+    {
+      "name": "barcode: a tab is reported",
+      "type": "barcode",
+      "props": {
+        "value": "A\tB"
+      },
+      "expect": {
+        "component": "barcode",
+        "value": "A\tB",
+        "format": "code128",
+        "color": null,
+        "modules": null
+      },
+      "issues": [
+        "invalidProp@props.value"
+      ]
+    },
+    {
+      "name": "barcode: an emoji with a variation selector is reported",
+      "type": "barcode",
+      "props": {
+        "value": "A❤️"
+      },
+      "expect": {
+        "component": "barcode",
+        "value": "A❤️",
+        "format": "code128",
+        "color": null,
+        "modules": null
+      },
+      "issues": [
+        "invalidProp@props.value"
+      ]
+    },
+    {
+      "name": "barcode: full-width digits are reported",
+      "type": "barcode",
+      "props": {
+        "value": "０４２"
+      },
+      "expect": {
+        "component": "barcode",
+        "value": "０４２",
+        "format": "code128",
+        "color": null,
+        "modules": null
+      },
+      "issues": [
+        "invalidProp@props.value"
+      ]
+    }
+  ]
+}

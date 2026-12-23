@@ -1,0 +1,939 @@
+package io.github.flockstead.jsonui.core.testing
+
+import io.github.flockstead.jsonui.core.JsonKeys
+import io.github.flockstead.jsonui.core.JsonPath
+import io.github.flockstead.jsonui.core.JsonPathException
+import io.github.flockstead.jsonui.core.JsonUIIssue
+import io.github.flockstead.jsonui.core.JsonUIStore
+import io.github.flockstead.jsonui.core.JsonUIStoreException
+import io.github.flockstead.jsonui.core.JsonValue
+import io.github.flockstead.jsonui.core.action.JsonUIActionHandler
+import io.github.flockstead.jsonui.core.action.JsonUIActionResult
+import io.github.flockstead.jsonui.core.action.JsonUIActionRunner
+import io.github.flockstead.jsonui.core.action.JsonUIDataFetcher
+import io.github.flockstead.jsonui.core.action.JsonUIError
+import io.github.flockstead.jsonui.core.component.JsonUIAsyncPhase
+import io.github.flockstead.jsonui.core.component.JsonUISwipeDeck
+import io.github.flockstead.jsonui.core.component.parseStatePath
+import io.github.flockstead.jsonui.core.data.JsonUIDataSourceState
+import io.github.flockstead.jsonui.core.document.JsonUIAction
+import io.github.flockstead.jsonui.core.document.JsonUIActionList
+import io.github.flockstead.jsonui.core.document.JsonUIAlertStyle
+import io.github.flockstead.jsonui.core.document.JsonUIDocument
+import io.github.flockstead.jsonui.core.document.JsonUINavigation
+import io.github.flockstead.jsonui.core.document.JsonUINavigationTransition
+import io.github.flockstead.jsonui.core.document.JsonUINode
+import io.github.flockstead.jsonui.core.document.JsonUIPresentation
+import io.github.flockstead.jsonui.core.expression.JsonUIBinding
+import io.github.flockstead.jsonui.core.expression.JsonUIFunctions
+import io.github.flockstead.jsonui.core.expression.JsonUIScope
+import io.github.flockstead.jsonui.core.expression.JsonUIStrings
+import io.github.flockstead.jsonui.core.expression.JsonUITemplate
+import io.github.flockstead.jsonui.core.valueAt
+
+/**
+ * 画面ドキュメントを描かずに、コアの Store・アクションの実行・式の評価だけで「操作 → 状態・アクション・表示」を確かめる
+ * （仕様 `docs/spec/screen-tests.md`、#1066）。Swift の `JsonUIScreenTest` と同じ書式・同じ判定。
+ *
+ * アプリのハンドラ・取得は、テストの `given` に書いた返事を返す偽物に置き換える（ネットワークに出ない）。
+ */
+public object JsonUIScreenTest {
+    /**
+     * テスト（`{name?, given?, steps}`）を 1 つ実行します。
+     *
+     * @param functions アプリが登録した式の関数。
+     * @param strings `t(key, 値…)` が引く文言の表。
+     */
+    public suspend fun run(
+        document: JsonUIDocument,
+        test: JsonValue,
+        functions: JsonUIFunctions = JsonUIFunctions(),
+        strings: JsonUIStrings = JsonUIStrings(),
+    ): JsonUIScreenTestResult {
+        val fields = test.objectValue
+            ?: return JsonUIScreenTestResult(null, listOf(JsonUIScreenTestFailure(-1, JsonUIScreenTestFailure.Check.STEP, "", "テストはオブジェクトで書く")))
+        val name = fields["name"]?.stringValue
+        val failures = mutableListOf<JsonUIScreenTestFailure>()
+        val givenError = { message: String -> failures += JsonUIScreenTestFailure(-1, JsonUIScreenTestFailure.Check.STEP, "", message) }
+        val given = readGiven(fields["given"], givenError)
+        val steps = fields["steps"]?.arrayValue
+        if (steps == null) givenError("steps が無い（配列で書く）")
+        for (key in fields.keys.sorted()) if (key !in TEST_KEYS) givenError("知らないキー $key")
+        if (failures.isNotEmpty() || given == null || steps == null) return JsonUIScreenTestResult(name, failures)
+
+        val store = JsonUIStore(state = mergeState(document.state, given.state), env = given.env)
+        // 画面の data は読み込む前の値（status: idle）から始め、given.data で上書きする（描いたときに出る値と同じ）。
+        for ((source, declared) in document.data) store.setData(JsonUIDataSourceState(declared).published, source)
+        for ((source, value) in given.data) store.setData(value, source)
+        val issues = mutableListOf<JsonUIIssue>()
+        val calls = mutableListOf<JsonValue>()
+        val requests = mutableListOf<JsonValue>()
+        val recording = RecordingHandler(calls, given.actions)
+        val runner = JsonUIActionRunner(
+            store = store,
+            actions = document.actions,
+            handler = recording,
+            fetcher = QueueFetcher(given.fetch, requests),
+            functions = functions,
+            report = { issues += it },
+            strings = strings,
+            // reload・loadMore は取得をせず、アプリに渡ったアクションと同じく actions に記録する（#1456）。
+            reload = { source -> recording.dataAction("reload", source) },
+            loadMore = { source -> recording.dataAction("loadMore", source) },
+        )
+        val context = Context(store, runner, NodeIndex(document.body, document.navigation), functions, strings, issues)
+        val seen = Seen()
+        for ((index, step) in steps.withIndex()) {
+            val fail = { check: JsonUIScreenTestFailure.Check, target: String, message: String -> failures += JsonUIScreenTestFailure(index, check, target, message) }
+            val stepFields = step.objectValue
+            val kinds = stepFields?.keys?.filter { it in STEP_KINDS }.orEmpty()
+            if (stepFields == null || stepFields.size != 1 || kinds.size != 1) {
+                fail(JsonUIScreenTestFailure.Check.STEP, "", "手順は ${STEP_KINDS.joinToString("・")} のどれか 1 つのキーのオブジェクトで書く")
+                continue
+            }
+            val value = stepFields.getValue(kinds[0])
+            when (kinds[0]) {
+                "tap" -> value.stringValue?.let { context.fire(it, "onTap", fail) } ?: fail(JsonUIScreenTestFailure.Check.STEP, "", "tap はノードの id（文字列）で書く")
+                "event" -> {
+                    val event = value.objectValue
+                    val id = event?.get("id")?.stringValue
+                    val eventName = event?.get("name")?.stringValue
+                    if (id == null || eventName == null) fail(JsonUIScreenTestFailure.Check.STEP, "", "event は {id, name} で書く") else context.fire(id, eventName, fail)
+                }
+                "input" -> {
+                    val input = value.objectValue
+                    val id = input?.get("id")?.stringValue
+                    if (id == null || input["value"] == null) fail(JsonUIScreenTestFailure.Check.STEP, "", "input は {id, value} で書く") else context.input(id, input.getValue("value"), fail)
+                }
+                "swipe" -> {
+                    val swipe = value.objectValue
+                    val id = swipe?.get("id")?.stringValue
+                    val direction = when (swipe?.get("direction")?.stringValue) {
+                        "left" -> "onSwipeLeft"
+                        "right" -> "onSwipeRight"
+                        else -> null
+                    }
+                    if (id == null || direction == null) fail(JsonUIScreenTestFailure.Check.STEP, "", "swipe は {id, direction: left か right} で書く") else context.swipe(id, direction, fail)
+                }
+                "menu" -> {
+                    val menu = value.objectValue
+                    val id = menu?.get("id")?.stringValue
+                    val item = menu?.get("item")?.let(::itemIndex)
+                    if (id == null || item == null) fail(JsonUIScreenTestFailure.Check.STEP, "", "menu は {id, item: 0 からの番号} で書く") else context.menu(id, item, fail)
+                }
+                "swipeAction" -> {
+                    val swipe = value.objectValue
+                    val id = swipe?.get("id")?.stringValue
+                    val side = swipe?.get("side")?.stringValue?.takeIf { it == "leading" || it == "trailing" }
+                    val item = swipe?.get("item")?.let(::itemIndex)
+                    if (id == null || side == null || item == null) {
+                        fail(JsonUIScreenTestFailure.Check.STEP, "", "swipeAction は {id, side: leading か trailing, item: 0 からの番号} で書く")
+                    } else {
+                        context.swipeAction(id, side, item, fail)
+                    }
+                }
+                "data" -> value.objectValue?.forEach { (source, data) -> store.setData(data, source) }
+                    ?: fail(JsonUIScreenTestFailure.Check.STEP, "", "data はデータソースの名前 → 値 のオブジェクトで書く")
+                "env" -> if (value is JsonValue.Object) store.updateEnv(value) else fail(JsonUIScreenTestFailure.Check.STEP, "", "env はオブジェクトで書く")
+                "expect" -> {
+                    val expect = value.objectValue
+                    if (expect == null) {
+                        fail(JsonUIScreenTestFailure.Check.STEP, "", "expect はオブジェクトで書く")
+                        continue
+                    }
+                    context.expect(expect, calls, requests, seen, fail)
+                }
+            }
+            // 開いた画面が返した結果（given.actions の navigate の handled）で、手順の後に onResult を走らせる（#1483）。
+            var delivered = 0
+            while (recording.results.isNotEmpty()) {
+                val (onResult, result) = recording.results.removeFirst()
+                if (++delivered > MAX_RESULTS_PER_STEP) {
+                    recording.results.clear()
+                    fail(JsonUIScreenTestFailure.Check.STEP, "", "onResult の中の navigate が続き、1 つの手順で $MAX_RESULTS_PER_STEP 回を超えた")
+                    break
+                }
+                runner.run(onResult, RESULT_LOCATION, mapOf("result" to result))
+            }
+        }
+        return JsonUIScreenTestResult(name, failures)
+    }
+
+    /** 手順の `item`（0 以上の整数。32 ビットに収まるもの）。ほかは `null`。 */
+    private fun itemIndex(value: JsonValue): Int? {
+        val n = (value as? JsonValue.Number)?.value ?: return null
+        return if (n >= 0 && n <= Int.MAX_VALUE && n == kotlin.math.floor(n)) n.toInt() else null
+    }
+
+    /** `given` の中身。読めなければ [error] に書いて `null`。 */
+    private class Given(
+        val state: Map<String, JsonValue>,
+        val data: Map<String, JsonValue>,
+        val env: JsonValue,
+        val actions: Map<String, JsonValue>,
+        val fetch: List<JsonValue>,
+    )
+
+    private fun readGiven(value: JsonValue?, error: (String) -> Unit): Given? {
+        if (value == null) return Given(emptyMap(), emptyMap(), JsonValue.Object(emptyMap()), emptyMap(), emptyList())
+        val fields = value.objectValue ?: return null.also { error("given はオブジェクトで書く") }
+        var ok = true
+        for (key in fields.keys.sorted()) {
+            if (key !in GIVEN_KEYS) {
+                error("given に知らないキー $key")
+                ok = false
+            }
+        }
+        fun obj(key: String): Map<String, JsonValue> {
+            val v = fields[key] ?: return emptyMap()
+            return v.objectValue ?: emptyMap<String, JsonValue>().also {
+                error("given.$key はオブジェクトで書く")
+                ok = false
+            }
+        }
+        val state = obj("state")
+        val data = obj("data")
+        val env = obj("env")
+        val actions = obj("actions")
+        val fetch = fields["fetch"]?.let { v ->
+            v.arrayValue ?: emptyList<JsonValue>().also {
+                error("given.fetch は配列で書く")
+                ok = false
+            }
+        }.orEmpty()
+        return if (ok) Given(state, data, JsonValue.Object(env), actions, fetch) else null
+    }
+
+    /** 画面の `state` に `given.state` を重ねる。オブジェクトどうしは入れ子まで重ね、ほか（`null` を含む）は置き換える。 */
+    private fun mergeState(base: JsonValue, over: Map<String, JsonValue>): JsonValue {
+        val out = LinkedHashMap(base.objectValue.orEmpty())
+        for ((key, value) in over) put(out, key, value)
+        return JsonValue.Object(out)
+    }
+
+    private fun merge(base: JsonValue?, over: JsonValue): JsonValue {
+        if (base !is JsonValue.Object || over !is JsonValue.Object) return over
+        val out = LinkedHashMap(base.fields)
+        for ((key, value) in over.fields) put(out, key, value)
+        return JsonValue.Object(out)
+    }
+
+    /** Store の書き込みと同じく、正規等価なキーが既にあればその綴りのキーに重ねる（Swift の `Dictionary` と同じ結果）。 */
+    private fun put(out: LinkedHashMap<String, JsonValue>, key: String, value: JsonValue) {
+        val existing = JsonKeys.existing(out, key) ?: key
+        out[existing] = merge(out[existing], value)
+    }
+
+    private val TEST_KEYS = setOf("name", "given", "steps")
+
+    /** 1 つの手順の後に走らせる onResult の数の上限（onResult の中の navigate が結果を返し続けても止まる）。 */
+    private const val MAX_RESULTS_PER_STEP = 16
+
+    /** onResult の報告の場所（描画の JsonUIView と同じ）。 */
+    private const val RESULT_LOCATION = "onResult"
+    private val GIVEN_KEYS = setOf("state", "data", "env", "actions", "fetch")
+    private val STEP_KINDS = listOf("tap", "event", "input", "swipe", "menu", "swipeAction", "data", "env", "expect")
+}
+
+/** 1 つのテストの実行中に使うもの。 */
+private class Context(
+    val store: JsonUIStore,
+    val runner: JsonUIActionRunner,
+    val nodes: NodeIndex,
+    val functions: JsonUIFunctions,
+    val strings: JsonUIStrings,
+    val issues: MutableList<JsonUIIssue>,
+) {
+    fun scope(): JsonUIScope = store.scope(functions = functions, strings = strings)
+
+    /** 押せる・イベントを起こせるノードを引く。無い・2 つある・出ていない・押せないなら [fail] に書いて `null`。バーはいつも押せる。 */
+    private fun operable(id: String, event: String, fail: ScreenTestFail): Pair<Target, Map<String, JsonValue>>? {
+        val target = lookup(id, JsonUIScreenTestFailure.Check.STEP, fail) ?: return null
+        if (target is Target.Bar) {
+            if (target.shown) return target to emptyMap()
+            fail(JsonUIScreenTestFailure.Check.STEP, id, "$id はバーにあり、バーを出さない画面（bar: hidden）")
+            return null
+        }
+        val node = target as? Target.Node ?: return null
+        val found = node.found
+        val scope = scope()
+        val locals = node.locals(scope)
+        if (locals == null) {
+            fail(JsonUIScreenTestFailure.Check.STEP, id, "$id が出ていない（visible が偽か、番号の項目が無い）")
+            return null
+        }
+        val props = found.node.propsBinding.evaluate(scope.adding(locals), null).objectValue.orEmpty()
+        // 行を払うボタンは行の disabled を見ない（描画と同じ）。
+        if (props["disabled"] == JsonValue.Bool(true) && event != "swipeAction") {
+            fail(JsonUIScreenTestFailure.Check.STEP, id, "$id は disabled")
+            return null
+        }
+        if (found.node.menu.isNotEmpty() && (event == "onTap" || event == "onLongPress")) {
+            fail(JsonUIScreenTestFailure.Check.STEP, id, "$id は menu を持つので押すとメニューが開く（$event は走らない）")
+            return null
+        }
+        return target to locals
+    }
+
+    /** [id] の指す先を引く。無い・2 つある・項目の番号が合わないなら [check] の失敗。 */
+    fun lookup(id: String, check: JsonUIScreenTestFailure.Check, fail: ScreenTestFail): Target? = when (val hit = nodes.find(id)) {
+        is NodeIndex.Hit.Failed -> null.also { fail(check, id, hit.message) }
+        is NodeIndex.Hit.Found -> hit.target
+    }
+
+    suspend fun fire(id: String, event: String, fail: ScreenTestFail) {
+        val (target, locals) = operable(id, event, fail) ?: return
+        val (list, location) = when (target) {
+            is Target.Node -> target.found.node.events[event] to target.found.location
+            is Target.Bar -> target.events[event] to target.location
+        }
+        if (list == null) {
+            fail(JsonUIScreenTestFailure.Check.STEP, id, "$id に $event が無い")
+            return
+        }
+        runner.run(list, "$location.$event", locals)
+    }
+
+    /** 入力部品に値を入れたのと同じ: 評価した `bind` の先に書き、`onChange` を走らせる（部品ごとの値の変換はしない）。 */
+    suspend fun input(id: String, value: JsonValue, fail: ScreenTestFail) {
+        val (target, locals) = operable(id, "onChange", fail) ?: return
+        var unselectable: String? = null
+        val (bind, location, onChange) = when (target) {
+            is Target.Node -> {
+                val props = target.found.node.propsBinding.evaluate(scope().adding(locals), null).objectValue.orEmpty()
+                val path = props["bind"]?.stringValue?.let(::parseStatePath)?.let { JsonPath(listOf(JsonUIStore.STATE_SCOPE) + it.segments) }
+                unselectable = unselectableDate(target.found.node.type, props, target.found.location, value)
+                Triple(path, target.found.location, target.found.node.events["onChange"])
+            }
+            // 検索欄の bind は読んだときに `state.` から始まる Store のパスになっている。
+            is Target.Bar -> Triple(target.bind, target.location, target.events["onChange"])
+        }
+        if (bind == null) {
+            fail(JsonUIScreenTestFailure.Check.STEP, id, "$id に読める bind が無い")
+            return
+        }
+        // 描画で押せない日（calendar の範囲の外・disabledDates、datePicker の min〜max の外）は入らない（#1479）。
+        unselectable?.let {
+            fail(JsonUIScreenTestFailure.Check.STEP, id, "$id に $it は入れられない（選べない日）")
+            return
+        }
+        val bindAt = if (target is Target.Node) "$location.props.bind" else "$location.bind"
+        try {
+            store.set(value, bind)
+        } catch (e: JsonPathException) {
+            issues += JsonUIIssue(JsonUIIssue.Code.INVALID_PROP, bindAt, "cannot write the input: ${e.message}")
+            return
+        } catch (e: JsonUIStoreException) {
+            // 描画の入力欄と同じく、書けないパス（途中が配列・文字列など）には書かずに報告して続ける。
+            issues += JsonUIIssue(JsonUIIssue.Code.INVALID_PROP, bindAt, "cannot write the input: ${e.message}")
+            return
+        }
+        onChange?.let { runner.run(it, "$location.onChange", locals) }
+    }
+
+    /** `bind` の無い `swipeCards` の、いちばん上のカードの番号（レンダラの中で持つ番号の代わり）。ノードの場所と項目の番号ごと。 */
+    private val decks = HashMap<String, Int>()
+
+    /**
+     * `swipeCards` のいちばん上のカードを払い切ったのと同じ（仕様 14.4 節）: 番号を `bind`（無ければ実行器の中の番号）から決め、
+     * 次の番号を書いてから、払ったカードの `item`・`index` で [event]（`onSwipeLeft`・`onSwipeRight`）を実行する。
+     * 残りのカードが無ければ手順の失敗。読めない `bind` は報告して実行器の中の番号を使い、書けなければ `invalidProp` を報告して払わなかったことにする。
+     */
+    suspend fun swipe(id: String, event: String, fail: ScreenTestFail) {
+        val (target, locals) = operable(id, event, fail) ?: return
+        val node = target as? Target.Node
+        if (node == null || node.found.node.type != "swipeCards") {
+            fail(JsonUIScreenTestFailure.Check.STEP, id, "$id は swipeCards でない")
+            return
+        }
+        val location = node.found.location
+        val props = node.found.node.propsBinding.evaluate(scope().adding(locals), null).objectValue.orEmpty()
+        val items = props["items"]?.arrayValue.orEmpty()
+        val bindValue = props["bind"]?.takeIf { it != JsonValue.Null }
+        val bindAt = "$location.props.bind"
+        val bind = bindValue?.stringValue?.let(::parseStatePath)?.let { JsonPath(listOf(JsonUIStore.STATE_SCOPE) + it.segments) }
+        // 読めない bind は報告して、無いときと同じく実行器の中の番号で払う（レンダラと同じ）。
+        if (bindValue != null && bind == null) issues += JsonUIIssue(JsonUIIssue.Code.INVALID_PROP, bindAt, "cannot read the swipeCards bind")
+        val deckKey = "$location${node.indices.joinToString("") { "[$it]" }}"
+        val top = if (bind != null) {
+            JsonUISwipeDeck.top(store.value(bind), items.size, bindAt) { issues += it }
+        } else {
+            (decks[deckKey] ?: 0).coerceIn(0, items.size)
+        }
+        if (top >= items.size) {
+            fail(JsonUIScreenTestFailure.Check.STEP, id, "$id に残りのカードが無い")
+            return
+        }
+        val next = JsonValue.Number((top + 1).toDouble())
+        if (bind != null) {
+            try {
+                store.set(next, bind)
+            } catch (e: JsonPathException) {
+                issues += JsonUIIssue(JsonUIIssue.Code.INVALID_PROP, bindAt, "cannot write the swipeCards index: ${e.message}")
+                return
+            } catch (e: JsonUIStoreException) {
+                issues += JsonUIIssue(JsonUIIssue.Code.INVALID_PROP, bindAt, "cannot write the swipeCards index: ${e.message}")
+                return
+            }
+        } else {
+            decks[deckKey] = top + 1
+        }
+        val list = node.found.node.events[event] ?: return
+        runner.run(list, "$location.$event", locals + mapOf("item" to items[top], "index" to JsonValue.Number(top.toDouble())))
+    }
+
+    /** `button`・`icon` の `menu`（仕様 13 節）を開いて [item] 番目（読めない項目を飛ばして詰めた番号）の項目を選んだのと同じ。 */
+    suspend fun menu(id: String, item: Int, fail: ScreenTestFail) {
+        val (target, locals) = operable(id, "menu", fail) ?: return
+        val node = target as? Target.Node
+        val items = node?.found?.node?.menu.orEmpty()
+        if (node == null || items.isEmpty()) {
+            fail(JsonUIScreenTestFailure.Check.STEP, id, "$id に menu が無い")
+            return
+        }
+        val chosen = items.getOrNull(item) ?: run {
+            fail(JsonUIScreenTestFailure.Check.STEP, id, "$id の menu は ${items.size} 項目で、$item 番目が無い")
+            return
+        }
+        runner.run(chosen.onTap, "${node.found.location}.menu.$item.onTap", locals)
+    }
+
+    /**
+     * 一覧の行を払って出したボタン（`swipeActions`、仕様 14.1 節）の [side] 側の [item] 番目を押したのと同じ。
+     * 効くのは縦の `list` の `template` のルート（行）だけで、ほかの所のノードは手順の失敗。
+     */
+    suspend fun swipeAction(id: String, side: String, item: Int, fail: ScreenTestFail) {
+        val (target, locals) = operable(id, "swipeAction", fail) ?: return
+        val node = target as? Target.Node
+        val found = node?.found
+        val actions = found?.node?.swipeActions
+        val owner = found?.path?.getOrNull(found.path.size - 2)
+        // list の axis は list 自身のスコープ（行の item ではなく、list の外の item・部品の args）で評価する（描画と同じ）。
+        val ownerLocals = found?.let { it.locals(scope(), node.indices, ignoreVisible = true, upTo = it.path.size - 1) }.orEmpty()
+        val horizontal = owner?.propsBinding?.evaluate(scope().adding(ownerLocals), null)?.get("axis")?.stringValue == "horizontal"
+        if (found == null || actions == null || found.viaTemplate.last() != true || owner?.type != "list" || horizontal) {
+            fail(JsonUIScreenTestFailure.Check.STEP, id, "$id は縦の list の行（template のルート）で swipeActions を持つノードでない")
+            return
+        }
+        val buttons = if (side == "leading") actions.leading else actions.trailing
+        val chosen = buttons.getOrNull(item) ?: run {
+            fail(JsonUIScreenTestFailure.Check.STEP, id, "$id の swipeActions.$side は ${buttons.size} 個で、$item 番目が無い")
+            return
+        }
+        // 部品を使う行の swipeActions は使う側に書くので、行の item・index のスコープで実行する（部品の args は入れない）。
+        val rowLocals = found.locals(scope(), node.indices, ownArgs = false) ?: locals
+        runner.run(chosen.onTap, "${found.location}.swipeActions.$side.$item.onTap", rowLocals)
+    }
+
+    /**
+     * `expect` を state → visible → hidden → enabled → disabled → text → props → actions → requests → issues の順に確かめる。
+     * 比べ終えたアクション・取得の数を [seen] に書く。
+     */
+    fun expect(
+        expect: Map<String, JsonValue>,
+        calls: List<JsonValue>,
+        requests: List<JsonValue>,
+        seen: Seen,
+        fail: ScreenTestFail,
+    ) {
+        for (key in expect.keys.sorted()) if (key !in EXPECT_KEYS) fail(JsonUIScreenTestFailure.Check.STEP, "", "expect に知らないキー $key")
+        val scope = scope()
+        expect["state"]?.let { want ->
+            if (want !is JsonValue.Object) {
+                fail(JsonUIScreenTestFailure.Check.STEP, "", "expect.state はオブジェクトで書く")
+            } else {
+                compare(want, store.value(JsonPath.of(JsonUIStore.STATE_SCOPE)), "state") { path, message -> fail(JsonUIScreenTestFailure.Check.STATE, path, message) }
+            }
+        }
+        for (check in listOf(JsonUIScreenTestFailure.Check.VISIBLE, JsonUIScreenTestFailure.Check.HIDDEN)) {
+            val ids = expect[check.rawValue] ?: continue
+            val list = ids.arrayValue?.map { it.stringValue }
+            if (list == null || list.any { it == null }) {
+                fail(JsonUIScreenTestFailure.Check.STEP, "", "expect.${check.rawValue} は id の配列で書く")
+                continue
+            }
+            for (id in list.filterNotNull()) {
+                val target = lookup(id, check, fail) ?: continue
+                val shown = when (target) {
+                    is Target.Node -> target.locals(scope) != null
+                    is Target.Bar -> target.shown
+                }
+                if (check == JsonUIScreenTestFailure.Check.VISIBLE && !shown) fail(check, id, "$id が出ていない")
+                if (check == JsonUIScreenTestFailure.Check.HIDDEN && shown) fail(check, id, "$id が出ている")
+            }
+        }
+        for (check in listOf(JsonUIScreenTestFailure.Check.ENABLED, JsonUIScreenTestFailure.Check.DISABLED)) {
+            val ids = expect[check.rawValue] ?: continue
+            val list = ids.arrayValue?.map { it.stringValue }
+            if (list == null || list.any { it == null }) {
+                fail(JsonUIScreenTestFailure.Check.STEP, "", "expect.${check.rawValue} は id の配列で書く")
+                continue
+            }
+            for (id in list.filterNotNull()) {
+                val target = lookup(id, check, fail) ?: continue
+                // バーのボタン・検索欄は disabled を持たない。出ていないノードも props を評価して見る（text と同じ）。
+                val disabled = when (target) {
+                    is Target.Bar -> false
+                    is Target.Node -> {
+                        val locals = target.locals(scope) ?: target.locals(scope, ignoreVisible = true)
+                        if (locals == null) {
+                            fail(check, id, "$id の項目が無い")
+                            continue
+                        }
+                        val props = target.found.node.propsBinding.evaluate(scope.adding(locals), null).objectValue.orEmpty()
+                        props["disabled"] == JsonValue.Bool(true)
+                    }
+                }
+                if (check == JsonUIScreenTestFailure.Check.ENABLED && disabled) fail(check, id, "$id は disabled")
+                if (check == JsonUIScreenTestFailure.Check.DISABLED && !disabled) fail(check, id, "$id は disabled でない")
+            }
+        }
+        expect["text"]?.let { texts ->
+            val map = texts.objectValue
+            if (map == null) {
+                fail(JsonUIScreenTestFailure.Check.STEP, "", "expect.text は id → 文字 のオブジェクトで書く")
+                return@let
+            }
+            for (id in map.keys.sorted()) {
+                val target = lookup(id, JsonUIScreenTestFailure.Check.TEXT, fail) ?: continue
+                val raw = when (target) {
+                    is Target.Node -> {
+                        val locals = target.locals(scope) ?: target.locals(scope, ignoreVisible = true)
+                        if (locals == null) {
+                            fail(JsonUIScreenTestFailure.Check.TEXT, id, "$id の項目が無い")
+                            continue
+                        }
+                        val props = target.found.node.propsBinding.evaluate(scope.adding(locals), null).objectValue.orEmpty()
+                        TEXT_KEYS.firstNotNullOfOrNull { props[it] } ?: JsonValue.Null
+                    }
+                    // バーのボタンは文字（label）、検索欄は入っている文字（bind の値）。
+                    is Target.Bar -> target.label?.evaluate(scope, null) ?: target.bind?.let { store.value(it) } ?: JsonValue.Null
+                }
+                // 描くときと同じく、数値・bool は `${}` の埋め込みと同じ文字にして比べる（`"${state.qty}"` は `"1"` と出る）。
+                val actual = when (raw) {
+                    is JsonValue.Number, is JsonValue.Bool -> JsonValue.Str(JsonUITemplate.embed(raw))
+                    else -> raw
+                }
+                val want = map.getValue(id)
+                if (!actual.strictlyEquals(want)) fail(JsonUIScreenTestFailure.Check.TEXT, id, "$id の文字は ${want.canonicalJson} のはずが ${actual.canonicalJson}")
+            }
+        }
+        expect["props"]?.let { value ->
+            val map = value.objectValue
+            if (map == null || map.values.any { it !is JsonValue.Object }) {
+                fail(JsonUIScreenTestFailure.Check.STEP, "", "expect.props は id → props のオブジェクトで書く")
+                return@let
+            }
+            for (id in map.keys.sorted()) {
+                val target = lookup(id, JsonUIScreenTestFailure.Check.PROPS, fail) ?: continue
+                if (target !is Target.Node) {
+                    fail(JsonUIScreenTestFailure.Check.PROPS, id, "$id はナビゲーションのバーのボタン・検索欄で、props を比べられない（text で確かめる）")
+                    continue
+                }
+                // text と同じく、出ていないノードも評価して比べる。値は評価したまま（文字にしない）で部分一致。
+                val locals = target.locals(scope) ?: target.locals(scope, ignoreVisible = true)
+                if (locals == null) {
+                    fail(JsonUIScreenTestFailure.Check.PROPS, id, "$id の項目が無い")
+                    continue
+                }
+                val props = target.found.node.propsBinding.evaluate(scope.adding(locals), null).objectValue.orEmpty()
+                compare(map.getValue(id), JsonValue.Object(props), id) { path, message -> fail(JsonUIScreenTestFailure.Check.PROPS, path, message) }
+            }
+        }
+        expect["actions"]?.let { value ->
+            val want = value.arrayValue
+            if (want == null) {
+                fail(JsonUIScreenTestFailure.Check.STEP, "", "expect.actions は配列で書く")
+                return@let
+            }
+            val got = calls.drop(seen.calls)
+            if (want.size != got.size || want.indices.any { !contains(got[it], want[it]) }) {
+                fail(JsonUIScreenTestFailure.Check.ACTIONS, "", "アクションは ${JsonValue.Array(want).canonicalJson} のはずが ${JsonValue.Array(got).canonicalJson}")
+            }
+            seen.calls = calls.size
+        }
+        expect["requests"]?.let { value ->
+            val want = value.arrayValue
+            if (want == null) {
+                fail(JsonUIScreenTestFailure.Check.STEP, "", "expect.requests は配列で書く")
+                return@let
+            }
+            val got = requests.drop(seen.requests)
+            if (want.size != got.size || want.indices.any { !contains(got[it], want[it]) }) {
+                fail(JsonUIScreenTestFailure.Check.REQUESTS, "", "取得は ${JsonValue.Array(want).canonicalJson} のはずが ${JsonValue.Array(got).canonicalJson}")
+            }
+            seen.requests = requests.size
+        }
+        expect["issues"]?.let { value ->
+            val want = value.arrayValue?.map { it.stringValue }
+            if (want == null || want.any { it == null }) {
+                fail(JsonUIScreenTestFailure.Check.STEP, "", "expect.issues は報告の種類の配列で書く")
+                return@let
+            }
+            val got = issues.map { it.code.rawValue }
+            if (want != got) fail(JsonUIScreenTestFailure.Check.ISSUES, "", "報告は $want のはずが $got")
+        }
+    }
+
+    /** [want] のキーが [actual] にすべてあり同じか（オブジェクトは入れ子まで部分一致、無いキーは `null`、ほかは同じ値）。キーは UTF-16 の順に見る。 */
+    private fun compare(want: JsonValue, actual: JsonValue, path: String, fail: (String, String) -> Unit) {
+        if (want is JsonValue.Object && actual is JsonValue.Object) {
+            for (key in want.fields.keys.sorted()) compare(want.fields.getValue(key), actual.fields[key] ?: JsonValue.Null, "$path.$key", fail)
+        } else if (!actual.strictlyEquals(want)) {
+            fail(path, "$path は ${want.canonicalJson} のはずが ${actual.canonicalJson}")
+        }
+    }
+
+    private fun contains(actual: JsonValue, want: JsonValue): Boolean {
+        if (want is JsonValue.Object && actual is JsonValue.Object) {
+            return want.fields.all { (key, value) -> contains(actual.fields[key] ?: JsonValue.Null, value) }
+        }
+        return actual.strictlyEquals(want)
+    }
+
+    private companion object {
+        val EXPECT_KEYS = setOf("state", "visible", "hidden", "enabled", "disabled", "text", "props", "actions", "requests", "issues")
+
+        /** 文字として比べる `props` のキー（`text` の `text`、`button` の `title`、`toggle` などの `label`）。 */
+        val TEXT_KEYS = listOf("text", "title", "label")
+    }
+}
+
+/**
+ * テストが指す先（仕様 `docs/spec/screen-tests.md` の「ノードの指し方」）。本文のノード（項目の中なら [indices] に外側から順の項目の番号）か、
+ * ナビゲーションのバーのボタン・検索欄（[Bar]）。
+ */
+private sealed interface Target {
+    class Node(val found: FoundNode, val indices: List<Int>) : Target {
+        /** 出ていれば一時スコープを、出ていない（visible が偽・項目が無い）なら `null`。 */
+        fun locals(scope: JsonUIScope, ignoreVisible: Boolean = false): Map<String, JsonValue>? = found.locals(scope, indices, ignoreVisible)
+    }
+
+    /**
+     * バーは、`navigation.bar` が `hidden` でなければいつも出ていて押せる（[shown]）。[events] はボタンの `onTap`、
+     * 検索欄の `onChange`・`onSubmit`・`onCancel`。
+     */
+    class Bar(
+        val location: String,
+        val events: Map<String, JsonUIActionList>,
+        val bind: JsonPath?,
+        val label: JsonUIBinding?,
+        val shown: Boolean,
+    ) : Target
+}
+
+/**
+ * 木の中のノードと、その場所・ルートからの道（ルートから自分まで）。[viaSlot] は [path] の各ノードを親のどのスロットから辿ったか
+ * （子・ルートは `null`）。
+ */
+private class FoundNode(val node: JsonUINode, val location: String, val path: List<JsonUINode>, val viaSlot: List<String?>) {
+    /** [path] の各ノードが親の `template` か。 */
+    val viaTemplate: List<Boolean> = viaSlot.map { it == "template" }
+
+    /** 自分を囲む項目（`template`）の段の数。 */
+    val templateDepth: Int = viaTemplate.count { it }
+
+    /**
+     * ルートから自分まで `visible` を見て、出ていれば自分の中の一時スコープ（部品の `args`、項目の `item`・`index`）を返す。どこかが偽なら `null`。
+     * 描画と同じく、`async` のスロットは `data.<source>` で選ばれたものだけ、並び（`list`・`grid`・`pager`・`swipeCards`）の `empty` は
+     * 項目が無いとき（`swipeCards` は `bind` の番号で払い終えたときも）だけ、`panel` の中身は `bind` が `true` の間だけ出ているとみなす
+     * （[ignoreVisible] では見ない）。
+     * 部品を使うノードは、`visible` を使う側のスコープで見てから、中を `args` だけのスコープにする（描画と同じ。仕様 1.6 節）。
+     * 項目の中では、持ち主の `items` の [indices] 番目（外側から順）を `item` にする。`items` が配列でない・番号の項目が無いなら
+     * （[ignoreVisible] でも）`null`。
+     */
+    fun locals(
+        scope: JsonUIScope,
+        indices: List<Int>,
+        ignoreVisible: Boolean = false,
+        ownArgs: Boolean = true,
+        upTo: Int = path.size,
+    ): Map<String, JsonValue>? {
+        var locals = emptyMap<String, JsonValue>()
+        var level = 0
+        // upTo は道の先頭から何個のノードまで見るか（行の持ち主の list のスコープを取るときは、行の手前まで）。
+        for ((i, n) in path.take(upTo).withIndex()) {
+            if (viaTemplate[i]) {
+                val owner = path[i - 1]
+                val here = if (locals.isEmpty()) scope else scope.adding(locals)
+                val index = indices.getOrNull(level++) ?: return null
+                val item = owner.propsBinding.evaluate(here, null)["items"]?.arrayValue?.getOrNull(index) ?: return null
+                locals = locals + mapOf("item" to item, "index" to JsonValue.Number(index.toDouble()))
+            }
+            val here = if (locals.isEmpty()) scope else scope.adding(locals)
+            if (!ignoreVisible && i > 0 && !slotShown(path[i - 1], viaSlot[i], here)) return null
+            if (!ignoreVisible && n.visible?.evaluate(here, null)?.isTruthy == false) return null
+            // ownArgs が偽なら、自分（部品を使うノード）の args は入れない（使う側に書いた swipeActions は使う側のスコープで評価する）。
+            if (ownArgs || i < path.size - 1) n.componentArgs?.let { locals = it.locals(here, null) }
+        }
+        return locals
+    }
+}
+
+/**
+ * 親 [owner] のスロット [slot]（子なら `null`）が今描かれているか（`async` の選ぶスロット、並びの `empty`、`panel` の中身）。
+ * ほかの子・スロットはいつも描かれている。
+ */
+private fun slotShown(owner: JsonUINode, slot: String?, scope: JsonUIScope): Boolean = when {
+    // panel の中身は bind が true の間だけ描く（13 節。null・bool 以外は閉じている）。
+    owner.type == "panel" && slot == null -> {
+        val bind = owner.propsBinding.evaluate(scope, null).objectValue?.get("bind")?.stringValue?.let(::parseStatePath)
+        bind != null && scope.values[JsonUIStore.STATE_SCOPE]?.valueAt(bind) == JsonValue.Bool(true)
+    }
+    slot == null -> true
+    owner.type == "async" && slot in ASYNC_SLOTS -> {
+        val source = owner.fields["source"]?.stringValue
+        val published = source?.let { scope.values[JsonUIStore.DATA_SCOPE]?.objectValue?.get(it) }
+        JsonUIAsyncPhase.of(published).rawValue == slot
+    }
+    owner.type in COLLECTIONS && slot == "empty" -> {
+        val props = owner.propsBinding.evaluate(scope, null).objectValue.orEmpty()
+        val count = props["items"]?.arrayValue?.size ?: 0
+        // swipeCards は bind の番号が項目の数に届けば払い終え（14.4 節）。bind の無い払い終えは実行器の中の番号なので見ない。
+        val bind = props["bind"]?.stringValue?.let(::parseStatePath)
+        val swiped = owner.type == "swipeCards" && bind != null && count > 0 &&
+            JsonUISwipeDeck.top(scope.values[JsonUIStore.STATE_SCOPE]?.valueAt(bind) ?: JsonValue.Null, count, "", null) >= count
+        count == 0 || swiped
+    }
+    else -> true
+}
+
+private val ASYNC_SLOTS = setOf("content", "loading", "error")
+private val COLLECTIONS = setOf("list", "grid", "pager", "swipeCards")
+
+/** `id` で指す先を引く。本文のノードと、ナビゲーションのバー（ボタンの `id`・検索欄の `navigation.search`）。 */
+private class NodeIndex(root: JsonUINode, navigation: JsonUINavigation?) {
+    sealed interface Hit {
+        class Found(val target: Target) : Hit
+
+        class Failed(val message: String) : Hit
+    }
+
+    private sealed interface Entry {
+        class One(val value: Any) : Entry
+
+        data object Duplicate : Entry
+    }
+
+    private val byId = HashMap<String, Entry>()
+
+    init {
+        visit(root, "body", emptyList(), listOf(null), emptyList(), 0)
+        // `bar: hidden` の画面はバーを描かない（仕様 1.4 節）ので、ボタン・検索欄は出ていないとみなす。
+        val shown = navigation?.bar != JsonUINavigation.Bar.HIDDEN
+        navigation?.actions?.forEach { action ->
+            add(action.id, Target.Bar("navigation.actions.${action.index}", mapOf("onTap" to action.onTap), null, action.label, shown))
+        }
+        navigation?.search?.let { search ->
+            val events = mapOf("onChange" to search.onChange, "onSubmit" to search.onSubmit, "onCancel" to search.onCancel)
+            add(SEARCH, Target.Bar(SEARCH, events, search.bind, null, shown))
+        }
+    }
+
+    /** 同じ id が 2 つ以上あれば指せない（項目の中も外も、バーも同じ）。 */
+    private fun add(id: String, value: Any) {
+        byId[id] = if (byId.containsKey(id)) Entry.Duplicate else Entry.One(value)
+    }
+
+    /**
+     * [uses] は自分を囲む部品の使う側（`componentArgs` を持つノード）の `id` を外側から順に（`id` の無い使う側は飛ばす）。
+     * 部品の中のノードは、そのままの `id` と、[uses] と自分の `id` を `/` でつないだ名前の両方で引ける（同じ部品を 2 回使う画面のため）。
+     */
+    private fun visit(node: JsonUINode, location: String, ancestors: List<JsonUINode>, via: List<String?>, uses: List<String>, depth: Int) {
+        if (depth > MAX_DEPTH) return
+        val path = ancestors + node
+        node.id?.let { id ->
+            val found = FoundNode(node, location, path, via)
+            add(id, found)
+            if (uses.isNotEmpty()) add((uses + id).joinToString(SCOPE), found)
+        }
+        val inner = if (node.componentArgs != null && node.id != null) uses + node.id else uses
+        node.children.forEachIndexed { i, child -> visit(child, "$location.children.$i", path, via + null, inner, depth + 1) }
+        for ((key, slot) in node.slots) visit(slot, "$location.$key", path, via + key, inner, depth + 1)
+    }
+
+    /**
+     * [target] を引く。そのままの id が無ければ、末尾の `[番号]`（項目の番号。入れ子なら外側から `[i][j]`）を外した id の
+     * 項目の中のノードとして引く。番号の数は、そのノードを囲む項目の段の数と同じでなければならない。
+     */
+    fun find(target: String): Hit {
+        when (val entry = byId[target]) {
+            Entry.Duplicate -> return Hit.Failed("id が $target のものが 2 つ以上ある")
+            is Entry.One -> return when (val value = entry.value) {
+                is FoundNode -> if (value.templateDepth == 0) {
+                    Hit.Found(Target.Node(value, emptyList()))
+                } else {
+                    Hit.Failed("$target は項目（template）の中にある。$target${"[0]".repeat(value.templateDepth)} のように項目の番号を付けて指す")
+                }
+                else -> Hit.Found(value as Target)
+            }
+            null -> Unit
+        }
+        val match = INDEXED.matchEntire(target) ?: return Hit.Failed(missing(target, target))
+        val base = match.groupValues[1]
+        // Int に収まらない番号は、どの items にも無い項目（出ていない）とみなす（Swift と同じ）。
+        val indices = INDEX.findAll(match.groupValues[2]).map { it.groupValues[1].toIntOrNull() ?: Int.MAX_VALUE }.toList()
+        return when (val entry = byId[base]) {
+            null -> Hit.Failed(missing(target, base))
+            Entry.Duplicate -> Hit.Failed("id が $base のものが 2 つ以上ある")
+            is Entry.One -> {
+                val node = entry.value as? FoundNode
+                if (node == null || node.templateDepth != indices.size) {
+                    Hit.Failed("$base を囲む項目は ${node?.templateDepth ?: 0} 段で、番号の数 ${indices.size} と合わない")
+                } else {
+                    Hit.Found(Target.Node(node, indices))
+                }
+            }
+        }
+    }
+
+    /** 無い id の報告。近い id を 3 つまで添える（#1405。TS・Swift の実行器と同じ）。 */
+    private fun missing(target: String, base: String): String {
+        val near = screenTestNearIds(base, byId.keys)
+        return "id が $target のものが無い" + if (near.isEmpty()) "" else "（近い id: ${near.joinToString("・")}）"
+    }
+
+    companion object {
+        /** 検索欄を指す id。 */
+        const val SEARCH = "navigation.search"
+
+        /** 部品の使う側の `id` と中の `id` をつなぐ文字。 */
+        private const val SCOPE = "/"
+
+        /** 壊れた入力でも止まる深さ（パースの入れ子の上限と同じ桁）。 */
+        private const val MAX_DEPTH = 512
+        private val INDEXED = Regex("""^(.*?)((?:\[(?:0|[1-9][0-9]*)\])+)$""", RegexOption.DOT_MATCHES_ALL)
+        private val INDEX = Regex("""\[([0-9]+)\]""")
+    }
+}
+
+/**
+ * 無い id [target] に近い id を 3 つまで、辞書の順（UTF-16 の並び）に返す。近いのは、`/` の前の頭（部品を使う側の id）と
+ * 同じもの、最後の区切りが同じもの、小文字にしてコードポイントで 2 つ以内の書き換えで同じになるもの。
+ */
+internal fun screenTestNearIds(target: String, ids: Collection<String>): List<String> {
+    val parts = target.split("/")
+    val head = parts.first()
+    val last = parts.last()
+    val lower = codePointsOf(target.lowercase())
+    return ids.toSet().filter { id ->
+        id != target && (id == head || id.split("/").last() == last || idEditDistance(codePointsOf(id.lowercase()), lower) <= 2)
+    }.sorted().take(3)
+}
+
+private fun codePointsOf(s: String): IntArray = s.codePoints().toArray()
+
+/** コードポイントの並びの編集の距離（長さが 3 以上違えば 3）。 */
+private fun idEditDistance(a: IntArray, b: IntArray): Int {
+    if (kotlin.math.abs(a.size - b.size) > 2) return 3
+    var row = IntArray(b.size + 1) { it }
+    for (i in 1..a.size) {
+        val next = IntArray(b.size + 1)
+        next[0] = i
+        for (j in 1..b.size) next[j] = minOf(row[j] + 1, next[j - 1] + 1, row[j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1)
+        row = next
+    }
+    return row[b.size]
+}
+
+/**
+ * アプリに渡ったアクションを記録し、`given.actions` の返事を返すハンドラ。返事が配列なら、同じキーのアクションが来るたびに順に使い、
+ * 尽きたら書かなかったときと同じにする（#1375）。
+ */
+private class RecordingHandler(
+    private val calls: MutableList<JsonValue>,
+    private val responses: Map<String, JsonValue>,
+) : JsonUIActionHandler {
+    /** キー → 配列の返事を使った数。 */
+    private val used = HashMap<String, Int>()
+
+    /** 開いた画面が返した結果を待つ `onResult` と、その値（手順の後に順に走らせる）。 */
+    val results = ArrayDeque<Pair<JsonUIActionList, JsonValue>>()
+
+    override suspend fun handle(action: JsonUIAction): JsonUIActionResult {
+        val described = describe(action)
+        calls += JsonValue.Object(linkedMapOf<String, JsonValue>("type" to JsonValue.Str(action.typeName)) + described.objectValue.orEmpty())
+        val key = if (action is JsonUIAction.Custom) "custom:${action.name}" else action.typeName
+        val reply = answer(key, if (action is JsonUIAction.Alert) JsonUIActionResult.NotHandled else JsonUIActionResult.Handled())
+        // navigate の handled の値（null でないもの）は、開いた画面が back の result で返した値とみなす。root は onResult を走らせない（仕様 1.5 節）。
+        if (action is JsonUIAction.Navigate && action.presentation != JsonUIPresentation.Root && (action.onResult.steps.isNotEmpty() || action.onResult.finally.isNotEmpty())) {
+            val result = (reply as? JsonUIActionResult.Handled)?.result
+            if (result != null && result != JsonValue.Null) results.addLast(action.onResult to result)
+        }
+        return reply
+    }
+
+    /**
+     * `reload`・`loadMore` を `{type, source}` で記録し、`given.actions` の同じ `type` の返事を返す（書かなければ成功）。
+     * 取得はしないので、データソースの値は変わらない（読み直した後の様子は `data` の手順で書く）。
+     */
+    fun dataAction(type: String, source: String): JsonUIActionResult {
+        calls += JsonValue.Object(linkedMapOf("type" to JsonValue.Str(type), "source" to JsonValue.Str(source)))
+        return answer(type, JsonUIActionResult.Handled())
+    }
+
+    /** [key] の返事（配列なら次の 1 つ）。書いていない・尽きたら [unwritten]。 */
+    private fun answer(key: String, unwritten: JsonUIActionResult): JsonUIActionResult {
+        val written = responses[key]
+        val response = written?.arrayValue?.let { list ->
+            val n = used[key] ?: 0
+            used[key] = n + 1
+            list.getOrNull(n)
+        } ?: written?.takeIf { it.arrayValue == null }
+        if (response == null) return unwritten
+        response["handled"]?.let { return JsonUIActionResult.Handled(it) }
+        response["failed"]?.stringValue?.let { return JsonUIActionResult.Failed(JsonUIError(it, response["data"] ?: JsonValue.Null)) }
+        return JsonUIActionResult.NotHandled
+    }
+
+    /** 評価し終えたアクションの中身（共有の表 `schema/samples/actions` の calls と同じ形）。 */
+    private fun describe(action: JsonUIAction): JsonValue = when (action) {
+        is JsonUIAction.Navigate -> obj(
+            *listOfNotNull(
+                "route" to action.route,
+                "params" to action.params,
+                "presentation" to JsonValue.Str(action.presentation.rawValue),
+                (action.presentation as? JsonUIPresentation.Sheet)?.let { "detents" to JsonValue.Array(it.sheet.detents.map { JsonValue.Str(it.rawValue) }) },
+                action.presentation.transition.takeIf { it != JsonUINavigationTransition.STANDARD }?.let { "transition" to JsonValue.Str(it.rawValue) },
+            ).toTypedArray(),
+        )
+        is JsonUIAction.OpenURL -> obj("url" to action.url)
+        is JsonUIAction.Back -> action.result?.let { obj("result" to it) } ?: obj()
+        is JsonUIAction.Track -> obj("name" to action.name, "params" to action.params)
+        is JsonUIAction.Custom -> obj("name" to JsonValue.Str(action.name), "params" to action.params)
+        is JsonUIAction.Alert -> JsonValue.Object(
+            listOfNotNull(
+                "title" to action.title,
+                "message" to action.message,
+                "buttons" to JsonValue.Array(action.buttons.map { obj("label" to it.label, "role" to JsonValue.Str(it.role.rawValue)) }),
+                ("style" to JsonValue.Str(action.style.rawValue)).takeIf { action.style != JsonUIAlertStyle.ALERT },
+            ).toMap(),
+        )
+        is JsonUIAction.Toast -> obj("message" to action.message)
+        is JsonUIAction.Share -> obj("text" to action.text, "url" to action.url)
+        is JsonUIAction.Copy -> obj("text" to action.text)
+        is JsonUIAction.Haptic -> obj("style" to JsonValue.Str(action.style.rawValue))
+        is JsonUIAction.Unknown -> action.params.takeIf { it is JsonValue.Object } ?: obj()
+        else -> obj()
+    }
+
+    private fun obj(vararg pairs: Pair<String, JsonValue>): JsonValue = JsonValue.Object(linkedMapOf(*pairs))
+}
+
+/** 前の `actions`・`requests` の確かめまでに比べ終えた数。 */
+private class Seen {
+    var calls = 0
+    var requests = 0
+}
+
+/** `given.fetch` の返事（`{ok: 値}` / `{fail: 文言, data?}`）を順に返す取得。尽きたら失敗。渡された中身は [requests] に残す。 */
+private class QueueFetcher(responses: List<JsonValue>, private val requests: MutableList<JsonValue>) : JsonUIDataFetcher {
+    private val queue = ArrayDeque(responses)
+
+    override suspend fun fetch(request: JsonValue): JsonValue {
+        requests += request
+        val response = queue.removeFirstOrNull() ?: throw JsonUIError("given.fetch に返事が残っていない")
+        response["ok"]?.let { return it }
+        throw JsonUIError(response["fail"]?.stringValue ?: "", response["data"] ?: JsonValue.Null)
+    }
+}

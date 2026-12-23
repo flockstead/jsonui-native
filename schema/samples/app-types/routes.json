@@ -1,0 +1,339 @@
+{
+  "description": "navigate の route と params を、アプリが自分で描く画面の型（Swift の JsonUIAppRoute の enum・Kotlin の JsonUIAppRoute の sealed）に当てた結果（JsonUIAppRoutes.match）と、当てた値から作り直した行き先（JsonUIAppRoutes.target）。名前と params の読み方は app-types/actions.json と同じ（params が無い・null なら空のオブジェクト）。両方のテストが同じ型を宣言する: settings（値なし）・product(id: String)・search(query: String?。省ける)・page(number: 32 ビットの整数。Swift の Int32・Kotlin の Int)・マイページ（値なし。名前は日本語）。expect は target（型に当たった。その値の target の route と params。nil の Optional はキーを書かない）・invalid（名前はあるが params の形が合わない。invalidNavigation を報告する）・other（名前が型に無い。配信の画面などとして開く）。contains(route) は other の行だけ false。名前は大文字小文字・全角・正規化（NFC と NFD）を区別して比べる。",
+  "cases": [
+    {
+      "name": "settings without params",
+      "route": "settings",
+      "expect": {
+        "target": {
+          "route": "settings",
+          "params": {}
+        }
+      }
+    },
+    {
+      "name": "settings with null params",
+      "route": "settings",
+      "params": null,
+      "expect": {
+        "target": {
+          "route": "settings",
+          "params": {}
+        }
+      }
+    },
+    {
+      "name": "settings with empty params",
+      "route": "settings",
+      "params": {},
+      "expect": {
+        "target": {
+          "route": "settings",
+          "params": {}
+        }
+      }
+    },
+    {
+      "name": "extra keys are ignored",
+      "route": "settings",
+      "params": {
+        "from": "push"
+      },
+      "expect": {
+        "target": {
+          "route": "settings",
+          "params": {}
+        }
+      }
+    },
+    {
+      "name": "product reads id (Japanese, emoji)",
+      "route": "product",
+      "params": {
+        "id": "🍵が❤️"
+      },
+      "expect": {
+        "target": {
+          "route": "product",
+          "params": {
+            "id": "🍵が❤️"
+          }
+        }
+      }
+    },
+    {
+      "name": "product keeps NFD as is",
+      "route": "product",
+      "params": {
+        "id": "が"
+      },
+      "expect": {
+        "target": {
+          "route": "product",
+          "params": {
+            "id": "が"
+          }
+        }
+      }
+    },
+    {
+      "name": "an empty id is a string",
+      "route": "product",
+      "params": {
+        "id": ""
+      },
+      "expect": {
+        "target": {
+          "route": "product",
+          "params": {
+            "id": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "product without id",
+      "route": "product",
+      "params": {},
+      "expect": "invalid"
+    },
+    {
+      "name": "product without params",
+      "route": "product",
+      "expect": "invalid"
+    },
+    {
+      "name": "product id must be a string",
+      "route": "product",
+      "params": {
+        "id": 1
+      },
+      "expect": "invalid"
+    },
+    {
+      "name": "product id null",
+      "route": "product",
+      "params": {
+        "id": null
+      },
+      "expect": "invalid"
+    },
+    {
+      "name": "params must be an object",
+      "route": "product",
+      "params": "p-1",
+      "expect": "invalid"
+    },
+    {
+      "name": "params as an array",
+      "route": "settings",
+      "params": [],
+      "expect": "invalid"
+    },
+    {
+      "name": "search query can be omitted (no key in the target)",
+      "route": "search",
+      "params": {},
+      "expect": {
+        "target": {
+          "route": "search",
+          "params": {}
+        }
+      }
+    },
+    {
+      "name": "search query null is omitted",
+      "route": "search",
+      "params": {
+        "query": null
+      },
+      "expect": {
+        "target": {
+          "route": "search",
+          "params": {}
+        }
+      }
+    },
+    {
+      "name": "search reads the query",
+      "route": "search",
+      "params": {
+        "query": "珈琲 ❤️"
+      },
+      "expect": {
+        "target": {
+          "route": "search",
+          "params": {
+            "query": "珈琲 ❤️"
+          }
+        }
+      }
+    },
+    {
+      "name": "search query must be a string",
+      "route": "search",
+      "params": {
+        "query": true
+      },
+      "expect": "invalid"
+    },
+    {
+      "name": "page reads a 32-bit number",
+      "route": "page",
+      "params": {
+        "number": 3
+      },
+      "expect": {
+        "target": {
+          "route": "page",
+          "params": {
+            "number": 3
+          }
+        }
+      }
+    },
+    {
+      "name": "page reads a negative number",
+      "route": "page",
+      "params": {
+        "number": -1
+      },
+      "expect": {
+        "target": {
+          "route": "page",
+          "params": {
+            "number": -1
+          }
+        }
+      }
+    },
+    {
+      "name": "page reads the 32-bit max - 1",
+      "route": "page",
+      "params": {
+        "number": 2147483646
+      },
+      "expect": {
+        "target": {
+          "route": "page",
+          "params": {
+            "number": 2147483646
+          }
+        }
+      }
+    },
+    {
+      "name": "page reads the 32-bit max",
+      "route": "page",
+      "params": {
+        "number": 2147483647
+      },
+      "expect": {
+        "target": {
+          "route": "page",
+          "params": {
+            "number": 2147483647
+          }
+        }
+      }
+    },
+    {
+      "name": "page over 32 bits does not match",
+      "route": "page",
+      "params": {
+        "number": 2147483648
+      },
+      "expect": "invalid"
+    },
+    {
+      "name": "page reads the 32-bit min",
+      "route": "page",
+      "params": {
+        "number": -2147483648
+      },
+      "expect": {
+        "target": {
+          "route": "page",
+          "params": {
+            "number": -2147483648
+          }
+        }
+      }
+    },
+    {
+      "name": "page under 32 bits does not match",
+      "route": "page",
+      "params": {
+        "number": -2147483649
+      },
+      "expect": "invalid"
+    },
+    {
+      "name": "page with a fraction does not match",
+      "route": "page",
+      "params": {
+        "number": 1.5
+      },
+      "expect": "invalid"
+    },
+    {
+      "name": "page with a quoted number does not match",
+      "route": "page",
+      "params": {
+        "number": "3"
+      },
+      "expect": "invalid"
+    },
+    {
+      "name": "page with a bool does not match",
+      "route": "page",
+      "params": {
+        "number": true
+      },
+      "expect": "invalid"
+    },
+    {
+      "name": "a Japanese route name",
+      "route": "マイページ",
+      "expect": {
+        "target": {
+          "route": "マイページ",
+          "params": {}
+        }
+      }
+    },
+    {
+      "name": "names compare scalars (NFD is a different name)",
+      "route": "マイページ",
+      "expect": "other"
+    },
+    {
+      "name": "names are case sensitive",
+      "route": "Settings",
+      "expect": "other"
+    },
+    {
+      "name": "full-width letters are a different name",
+      "route": "ｓettings",
+      "expect": "other"
+    },
+    {
+      "name": "an empty name is not in the type",
+      "route": "",
+      "expect": "other"
+    },
+    {
+      "name": "a published screen name is not in the type",
+      "route": "home",
+      "params": {
+        "id": "x"
+      },
+      "expect": "other"
+    },
+    {
+      "name": "a dotted name is not in the type",
+      "route": "settings.detail",
+      "expect": "other"
+    }
+  ]
+}

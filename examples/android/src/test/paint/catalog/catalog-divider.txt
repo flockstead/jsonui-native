@@ -1,0 +1,24 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#FAF7F2 fill=#FAF7F2 tl=#FAF7F2
+body.children.0 column @0,64 360x353 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x309 w=fill
+body.children.0.children.0.children.0 text @16,76 51x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.0.children.1 column @16,103 328x155 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.0.children.1.children.0 text @32,119 25x19 | font=13 color=#8A7E72
+body.children.0.children.0.children.1.children.1 divider @32,149 296x1
+body.children.0.children.0.children.1.children.2 text @32,163 87x19 | font=13 color=#8A7E72
+body.children.0.children.0.children.1.children.3 divider @32,193 296x4 | color=#6B4A2F
+body.children.0.children.0.children.1.children.4 text @32,209 165x19 | font=13 color=#8A7E72
+body.children.0.children.0.children.1.children.5 divider @32,240 296x1 pad=0,0,0,40 | color=#EDE6DC
+body.children.0.children.0.children.2 text @16,265 328x58 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#F3EBE2 tl=#FAF7F2
+body.children.0.children.0.children.3 text @16,331 323x54 | font=12 color=#8A7E72
+text "区切り線" @56,15 88x33 size=22 weight=400 family=FontFamily.SansSerif color=#1D1B20 lh=28 ls=0 lines=1
+text "区切り線" @16,76 51x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "標準" @32,119 25x19 size=13 color=#8A7E72 align=Left lines=1
+text "太さ 4・色付き" @32,163 87x19 size=13 color=#8A7E72 align=Left lines=1
+text "一覧の行のように字下げする" @32,209 165x19 size=13 color=#8A7E72 align=Left lines=1
+text "{ \"type\": \"divider\", \"props\": { \"thickne…" @26,273 308x42 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=3
+text "いつも横線です。row の中では、ほかの子を測った残りの幅を取ります。縦の線は、…" @16,331 328x54 size=12 color=#8A7E72 align=Left lines=3
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#C8873A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1

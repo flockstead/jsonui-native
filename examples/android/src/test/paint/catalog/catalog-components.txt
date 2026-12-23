@@ -1,0 +1,91 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#FAF7F2 fill=#FAF6F1 tl=#FAF7F2
+body.children.0 column @0,64 360x1278 pad=12,16,32,16 w=fill
+body.children.0.children.0 text @16,76 326x83 | font=14 color=#8A7E72
+body.children.0.children.1 column @16,183 328x302 w=fill
+body.children.0.children.1.children.0 text @16,183 139x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.1.children.1 column @16,209 328x175 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.1.children.1.children.0 row @32,225 296x45 w=fill
+body.children.0.children.1.children.1.children.0.children.0 column @32,225 236x45 w=fill
+body.children.0.children.1.children.1.children.0.children.0.children.0 text @32,225 104x24 | font=16 color=#3A3A3A
+body.children.0.children.1.children.1.children.0.children.0.children.1 text @32,251 190x19 | font=13 color=#8A7E72 maxLines=2
+body.children.0.children.1.children.1.children.0.children.1 text @280,236 48x24 | font=16 weight=600 color=#3A3A3A
+body.children.0.children.1.children.1.children.1 divider @32,282 296x1 | color=#EDE6DC
+body.children.0.children.1.children.1.children.2 row @32,295 296x24 w=fill
+body.children.0.children.1.children.1.children.2.children.0 column @32,295 236x24 w=fill
+body.children.0.children.1.children.1.children.2.children.0.children.0 text @32,295 88x24 | font=16 color=#3A3A3A
+body.children.0.children.1.children.1.children.2.children.1 text @280,295 48x24 | font=16 weight=600 color=#3A3A3A
+body.children.0.children.1.children.1.children.3 divider @32,331 296x1 | color=#EDE6DC
+body.children.0.children.1.children.1.children.4 row @32,345 296x24 w=fill
+body.children.0.children.1.children.1.children.4.children.0 column @32,345 255x24 w=fill
+body.children.0.children.1.children.1.children.4.children.0.children.0 text @32,345 32x24 | font=16 color=#3A3A3A
+body.children.0.children.1.children.1.children.4.children.1 text @299,345 29x24 | font=16 weight=600 color=#3A3A3A
+body.children.0.children.1.children.2 text @16,393 328x48 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#F3EBE2 tl=#FAF7F2
+body.children.0.children.1.children.3 text @16,449 317x36 | font=12 color=#8A7E72
+body.children.0.children.2 column @16,509 328x293 w=fill
+body.children.0.children.2.children.0 text @16,509 89x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.2.children.1 column @16,535 328x142 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.2.children.1.children.0 list @32,551 296x110 w=fill h=110
+body.children.0.children.2.children.1.children.0.template[k:1] row @32,551 296x24 w=fill
+body.children.0.children.2.children.1.children.0.template[k:2] row @32,587 296x24 w=fill
+body.children.0.children.2.children.1.children.0.template.children.0[k:1] column @32,551 236x24 w=fill
+body.children.0.children.2.children.1.children.0.template.children.0[k:2] column @32,587 236x24 w=fill
+body.children.0.children.2.children.1.children.0.template.children.0.children.0[k:1] text @32,551 96x24 | font=16 color=#3A3A3A
+body.children.0.children.2.children.1.children.0.template.children.0.children.0[k:2] text @32,587 104x24 | font=16 color=#3A3A3A
+body.children.0.children.2.children.1.children.0.template.children.1[k:1] text @280,551 48x24 | font=16 weight=600 color=#3A3A3A
+body.children.0.children.2.children.1.children.0.template.children.1[k:2] text @280,587 48x24 | font=16 weight=600 color=#3A3A3A
+body.children.0.children.2.children.2 text @16,685 328x72 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#FAF6F1 tl=#FAF7F2
+body.children.0.children.2.children.3 text @16,765 328x36 | font=12 color=#8A7E72
+body.children.0.children.3 column @16,825 328x256 w=fill
+body.children.0.children.3.children.0 text @16,825 177x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.3.children.1 column @16,852 328x105 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.3.children.1.children.0 row @32,868 208x41
+body.children.0.children.3.children.1.children.0.children.0 button @32,868 90x41 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center
+body.children.0.children.3.children.1.children.0.children.1 button @130,868 110x41 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center
+body.children.0.children.3.children.1.children.1 text @32,921 105x21 | font=14 color=#3A3A3A
+body.children.0.children.3.children.2 text @16,965 328x72 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.3.children.3 text @16,1045 314x36 | font=12 color=#8A7E72
+body.children.0.children.4 column @16,1105 328x205 w=fill
+body.children.0.children.4.children.0 text @16,1105 127x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.4.children.1 column @16,1132 328x64 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.4.children.1.children.0 row @32,1148 296x32 w=fill
+body.children.0.children.4.children.1.children.0.children.0 text @32,1152 112x24 | font=16 color=#3A3A3A
+body.children.0.children.4.children.1.children.0.children.1 text @156,1153 82x22 pad=2,8,2,8 bg=#6B4A2F r=10 | font=12 weight=600 color=#FFFFFF
+body.children.0.children.4.children.1.children.0.children.2 spacer @250,1164 33x0
+body.children.0.children.4.children.1.children.0.children.3 toggle @268,1148 60x32
+body.children.0.children.4.children.2 text @16,1204 328x62 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.4.children.3 text @16,1274 324x36 | font=12 color=#8A7E72
+text "" @0,0 0x0 size=17 color=#000000 align=Left lines=1
+text "\"body\": { \"type\": \"button\", \"props\": { \"…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=4
+text "args は使う側（item が見える所）で評価します。部品の中から見えるのは …" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=2
+text "onTap は部品の中に書きます。使う所に書けるのは type・args・id・…" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=2
+text "visible は使う側に書き、使う側の値で決めます（部品の中身のルートには書け…" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=2
+text "{ \"type\": \"@component/badge\", \"visible\":…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=3
+text "アイス 🧊" @0,0 0x0 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "ホット" @0,0 0x0 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "出す・隠すは使う側で" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "季節のおすすめ" @0,0 0x0 size=16 color=#3A3A3A align=Left lines=1
+text "押したときの動きも部品の中に" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "期間限定 🌸" @0,0 0x0 size=12 weight=600 color=#FFFFFF align=Left lines=1
+text "選んだもの: まだ" @0,0 0x0 size=14 color=#3A3A3A align=Left lines=1
+text "部品の使い回し" @56,15 154x33 size=22 weight=400 family=FontFamily.SansSerif color=#1D1B20 lh=28 ls=0 lines=1
+text "画面の components に部品を書き、type に \"@component…" @16,76 328x83 size=14 color=#8A7E72 align=Left lines=4
+text "同じ形を名前で使い回す" @16,183 139x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "カフェラテ ☕️" @32,225 104x24 size=16 color=#3A3A3A align=Left lines=1
+text "520 円" @280,236 48x24 size=16 weight=600 color=#3A3A3A align=Left lines=1
+text "エスプレッソにミルクをたっぷり" @32,251 190x19 size=13 color=#8A7E72 align=Left lines=1
+text "抹茶ラテ 🍵" @32,295 88x24 size=16 color=#3A3A3A align=Left lines=1
+text "580 円" @280,295 48x24 size=16 weight=600 color=#3A3A3A align=Left lines=1
+text "無題" @32,345 32x24 size=16 color=#3A3A3A align=Left lines=1
+text "0 円" @299,345 29x24 size=16 weight=600 color=#3A3A3A align=Left lines=1
+text "{ \"type\": \"@component/menuRow\", \"args\": …" @26,401 308x32 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
+text "書かなかった引数は、部品の args に書いた既定値になります（3 行目は ti…" @16,449 328x36 size=12 color=#8A7E72 align=Left lines=2
+text "一覧の行にする" @16,509 89x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "ほうじ茶ラテ" @32,551 96x24 size=16 color=#3A3A3A align=Left lines=1
+text "540 円" @280,551 48x24 size=16 weight=600 color=#3A3A3A align=Left lines=1
+text "レモネード 🍋" @32,587 104x24 size=16 color=#3A3A3A align=Left lines=1
+text "480 円" @280,587 48x24 size=16 weight=600 color=#3A3A3A align=Left lines=1
+text "\"template\": { \"type\": \"@component/menuRo…" @26,693 308x27 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=4
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#C8873A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1

@@ -1,0 +1,259 @@
+{
+  "description": "画面の移り方（仕様 1.3 節の navigate の transition。JsonUINavigationStack の movingEntry・transition）。stack.json と同じ形で、event に [move, route, presentation, transition] を足す（onResult なしの navigate）。motion は前の履歴からこの step の後の履歴へ移るときの動き（transition(to)）、mover は動かす画面の id（movingEntry(to)。無ければ null）、transitions は画面ごとの移り方。repeat は使わない。",
+  "cases": [
+    {
+      "name": "push and modal keep their transition; opening moves with the opened screen and closing with the lowest closed screen",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "transitions": [
+          "standard"
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "move",
+            "a",
+            "push",
+            "none"
+          ],
+          "changed": true,
+          "motion": "none",
+          "mover": 1,
+          "transitions": [
+            "standard",
+            "none"
+          ]
+        },
+        {
+          "event": [
+            "move",
+            "b",
+            "modal",
+            "fade"
+          ],
+          "changed": true,
+          "motion": "fade",
+          "mover": 2,
+          "transitions": [
+            "standard",
+            "none",
+            "fade"
+          ]
+        },
+        {
+          "event": [
+            "move",
+            "c",
+            "push",
+            "standard"
+          ],
+          "changed": true,
+          "motion": "standard",
+          "mover": 3,
+          "stack": [
+            "0 home",
+            "1 a",
+            "2 +b",
+            "3 c"
+          ],
+          "transitions": [
+            "standard",
+            "none",
+            "fade",
+            "standard"
+          ]
+        },
+        {
+          "event": [
+            "back"
+          ],
+          "changed": true,
+          "motion": "standard",
+          "mover": 3,
+          "stack": [
+            "0 home",
+            "1 a",
+            "2 +b"
+          ]
+        },
+        {
+          "event": [
+            "move",
+            "c",
+            "push",
+            "standard"
+          ],
+          "changed": true,
+          "motion": "standard",
+          "mover": 4
+        },
+        {
+          "event": [
+            "dismiss"
+          ],
+          "changed": true,
+          "motion": "fade",
+          "mover": 2,
+          "stack": [
+            "0 home",
+            "1 a"
+          ]
+        },
+        {
+          "event": [
+            "back"
+          ],
+          "changed": true,
+          "motion": "none",
+          "mover": 1,
+          "stack": [
+            "0 home"
+          ]
+        },
+        {
+          "event": [
+            "back"
+          ],
+          "changed": false,
+          "motion": "standard",
+          "mover": null,
+          "stack": [
+            "0 home"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sheet and root do not keep a transition; popTo and close move with the lowest closed screen",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "move",
+            "a",
+            "push",
+            "fade"
+          ],
+          "changed": true,
+          "motion": "fade",
+          "mover": 1
+        },
+        {
+          "event": [
+            "move",
+            "s",
+            "sheet",
+            "fade"
+          ],
+          "changed": true,
+          "motion": "standard",
+          "mover": 2,
+          "stack": [
+            "0 home",
+            "1 a",
+            "2 +s sheet:medium,large"
+          ],
+          "transitions": [
+            "standard",
+            "fade",
+            "standard"
+          ]
+        },
+        {
+          "event": [
+            "move",
+            "home",
+            "root",
+            "fade"
+          ],
+          "changed": true,
+          "motion": "standard",
+          "mover": 3,
+          "stack": [
+            "3 home"
+          ],
+          "transitions": [
+            "standard"
+          ]
+        },
+        {
+          "event": [
+            "move",
+            "x",
+            "push",
+            "none"
+          ],
+          "changed": true,
+          "motion": "none",
+          "mover": 4
+        },
+        {
+          "event": [
+            "move",
+            "x2",
+            "push",
+            "fade"
+          ],
+          "changed": true,
+          "motion": "fade",
+          "mover": 5
+        },
+        {
+          "event": [
+            "popTo",
+            3
+          ],
+          "changed": true,
+          "motion": "none",
+          "mover": 4,
+          "stack": [
+            "3 home"
+          ]
+        },
+        {
+          "event": [
+            "move",
+            "y",
+            "modal",
+            "fade"
+          ],
+          "changed": true,
+          "motion": "fade",
+          "mover": 6
+        },
+        {
+          "event": [
+            "move",
+            "z",
+            "push",
+            "none"
+          ],
+          "changed": true,
+          "motion": "none",
+          "mover": 7
+        },
+        {
+          "event": [
+            "close",
+            6
+          ],
+          "changed": true,
+          "motion": "fade",
+          "mover": 6,
+          "stack": [
+            "3 home"
+          ]
+        }
+      ]
+    }
+  ]
+}

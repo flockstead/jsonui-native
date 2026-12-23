@@ -1,0 +1,475 @@
+{
+  "version": 1,
+  "state": {
+    "picked": "まだ",
+    "showBadge": true,
+    "menu": [
+      {
+        "id": 1,
+        "name": "ほうじ茶ラテ",
+        "price": 540
+      },
+      {
+        "id": 2,
+        "name": "レモネード 🍋",
+        "price": 480
+      }
+    ]
+  },
+  "navigation": {
+    "title": "部品の使い回し"
+  },
+  "components": {
+    "menuRow": {
+      "args": {
+        "title": "無題",
+        "price": 0,
+        "note": ""
+      },
+      "body": {
+        "type": "row",
+        "props": {
+          "spacing": 12,
+          "alignment": "center",
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 2,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "${args.title}",
+                  "fontSize": 16,
+                  "color": "@color/text"
+                }
+              },
+              {
+                "type": "text",
+                "visible": "${args.note != ''}",
+                "props": {
+                  "text": "${args.note}",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "maxLines": 2
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "${args.price} 円",
+              "fontSize": 16,
+              "fontWeight": "semibold",
+              "color": "@color/text"
+            }
+          }
+        ]
+      }
+    },
+    "choice": {
+      "args": {
+        "title": ""
+      },
+      "body": {
+        "type": "button",
+        "props": {
+          "title": "${args.title}"
+        },
+        "onTap": {
+          "type": "setState",
+          "path": "picked",
+          "value": "${args.title}"
+        }
+      }
+    },
+    "badge": {
+      "args": {
+        "text": "NEW"
+      },
+      "body": {
+        "type": "text",
+        "props": {
+          "text": "${args.text}",
+          "fontSize": 12,
+          "fontWeight": "semibold",
+          "color": "@color/onBrand",
+          "background": "@color/brand",
+          "padding": {
+            "horizontal": 8,
+            "vertical": 2
+          },
+          "cornerRadius": 10
+        }
+      }
+    }
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "画面の components に部品を書き、type に \"@component/名前\" と書いて何度でも使います。中では args.<名前> で、使う側が渡した値を読みます。",
+              "fontSize": 14,
+              "color": "@color/textSecondary"
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "同じ形を名前で使い回す",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "@component/menuRow",
+                    "args": {
+                      "title": "カフェラテ ☕️",
+                      "price": 520,
+                      "note": "エスプレッソにミルクをたっぷり"
+                    }
+                  },
+                  {
+                    "type": "divider",
+                    "props": {
+                      "color": "@color/separator"
+                    }
+                  },
+                  {
+                    "type": "@component/menuRow",
+                    "args": {
+                      "title": "抹茶ラテ 🍵",
+                      "price": 580
+                    }
+                  },
+                  {
+                    "type": "divider",
+                    "props": {
+                      "color": "@color/separator"
+                    }
+                  },
+                  {
+                    "type": "@component/menuRow"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"@component/menuRow\", \"args\": { \"title\": \"抹茶ラテ 🍵\", \"price\": 580 } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "書かなかった引数は、部品の args に書いた既定値になります（3 行目は title も price も既定値）。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "一覧の行にする",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "list",
+                    "props": {
+                      "items": "${state.menu}",
+                      "key": "id",
+                      "spacing": 12,
+                      "width": "fill",
+                      "height": 110
+                    },
+                    "template": {
+                      "type": "@component/menuRow",
+                      "args": {
+                        "title": "${item.name}",
+                        "price": "${item.price}"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"template\": { \"type\": \"@component/menuRow\", \"args\": { \"title\": \"$${item.name}\", \"price\": \"$${item.price}\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "args は使う側（item が見える所）で評価します。部品の中から見えるのは args と、画面の state・data・env だけです。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "押したときの動きも部品の中に",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 8
+                    },
+                    "children": [
+                      {
+                        "type": "@component/choice",
+                        "args": {
+                          "title": "ホット"
+                        }
+                      },
+                      {
+                        "type": "@component/choice",
+                        "args": {
+                          "title": "アイス 🧊"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "選んだもの: ${state.picked}",
+                      "fontSize": 14,
+                      "color": "@color/text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"body\": { \"type\": \"button\", \"props\": { \"title\": \"$${args.title}\" }, \"onTap\": { \"type\": \"setState\", \"path\": \"picked\", \"value\": \"$${args.title}\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "onTap は部品の中に書きます。使う所に書けるのは type・args・id・visible・sticky・transition だけです。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "出す・隠すは使う側で",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 12,
+                      "alignment": "center",
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "季節のおすすめ",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "@component/badge",
+                        "visible": "${state.showBadge}",
+                        "args": {
+                          "text": "期間限定 🌸"
+                        }
+                      },
+                      {
+                        "type": "spacer"
+                      },
+                      {
+                        "type": "toggle",
+                        "props": {
+                          "bind": "showBadge",
+                          "accessibilityLabel": "バッジを出す"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"@component/badge\", \"visible\": \"$${state.showBadge}\", \"args\": { \"text\": \"期間限定 🌸\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "visible は使う側に書き、使う側の値で決めます（部品の中身のルートには書けません）。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

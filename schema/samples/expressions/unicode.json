@@ -1,0 +1,129 @@
+{
+  "description": "\u65e5\u672c\u8a9e\u30fb\u5168\u89d2\u30fb\u7d75\u6587\u5b57\u30fb\u7d50\u5408\u6587\u5b57\uff08NFD\uff09\u30fb\u7570\u4f53\u5b57\u30bb\u30ec\u30af\u30bf\u3002\u6587\u5b57\u5217\u306e\u9577\u3055\u306f\u30b3\u30fc\u30c9\u30dd\u30a4\u30f3\u30c8\u3067\u6570\u3048\u3001\u6bd4\u8f03\u306f\u30b3\u30fc\u30c9\u30dd\u30a4\u30f3\u30c8\u306e\u4e26\u3073\uff08\u5927\u5c0f\u306f UTF-16\uff09\u3067\u884c\u3046\u3002\u6b63\u898f\u5316\u306f\u3057\u306a\u3044",
+  "scope": {
+    "state": {
+      "nfc": "\u304c",
+      "nfd": "\u304b\u3099",
+      "heart": "\u2764\ufe0f",
+      "family": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67",
+      "emoji": "\ud83c\udf4e",
+      "fw": "\uff21\uff22\uff23",
+      "nfdList": [
+        "\u304b\u3099"
+      ],
+      "keyNfc": {
+        "\u304c": 1
+      },
+      "keyNfd": {
+        "\u304b\u3099": 1
+      },
+      "zwsp": "\u200b\u3042\u200b"
+    }
+  },
+  "cases": [
+    {
+      "template": "${length(state.nfc)}",
+      "expect": 1
+    },
+    {
+      "template": "${length(state.nfd)}",
+      "expect": 2
+    },
+    {
+      "template": "${state.nfc == state.nfd}",
+      "expect": false
+    },
+    {
+      "template": "${state.nfc != state.nfd}",
+      "expect": true
+    },
+    {
+      "template": "${state.nfd == '\u304b\u3099'}",
+      "expect": true
+    },
+    {
+      "template": "${contains(state.nfd, '\u304b')}",
+      "expect": true
+    },
+    {
+      "template": "${contains(state.nfc, '\u304b')}",
+      "expect": false
+    },
+    {
+      "template": "${contains(state.nfdList, state.nfc)}",
+      "expect": false
+    },
+    {
+      "template": "${contains(state.nfdList, state.nfd)}",
+      "expect": true
+    },
+    {
+      "template": "${state.keyNfc == state.keyNfd}",
+      "expect": false
+    },
+    {
+      "template": "${state.keyNfc['\u304c']}",
+      "expect": 1
+    },
+    {
+      "template": "${state.keyNfc['\u304b\u3099']}",
+      "expect": null
+    },
+    {
+      "template": "${length(trim(state.zwsp))}",
+      "expect": 3
+    },
+    {
+      "template": "${lowercase('\u039f\u0394\u039f\u03a3')}",
+      "expect": "\u03bf\u03b4\u03bf\u03c3"
+    },
+    {
+      "template": "${length(state.heart)}",
+      "expect": 2
+    },
+    {
+      "template": "${length(state.family)}",
+      "expect": 5
+    },
+    {
+      "template": "${length(state.emoji)}",
+      "expect": 1
+    },
+    {
+      "template": "${length(state.fw)}",
+      "expect": 3
+    },
+    {
+      "template": "${lowercase(state.fw)}",
+      "expect": "\uff41\uff42\uff43"
+    },
+    {
+      "template": "${state.emoji < '\uffff'}",
+      "expect": true
+    },
+    {
+      "template": "${'\uff5e' < state.emoji}",
+      "expect": false
+    },
+    {
+      "template": "${state.heart + state.nfd}",
+      "expect": "\u2764\ufe0f\u304b\u3099"
+    },
+    {
+      "template": "\u2192${state.emoji}\u2190",
+      "expect": "\u2192\ud83c\udf4e\u2190"
+    },
+    {
+      "template": "${trim('\u3000' + state.nfd + '\u3000')}",
+      "expect": "\u304b\u3099"
+    },
+    {
+      "template": "${'\ud83c\udf4e'}",
+      "expect": "\ud83c\udf4e"
+    },
+    {
+      "template": "${uppercase(state.heart)}",
+      "expect": "\u2764\ufe0f"
+    }
+  ]
+}

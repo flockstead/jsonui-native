@@ -1,0 +1,1155 @@
+{
+  "description": "画面とは別に配る部品の束（JsonUIComponentLibrary。仕様 1.6 節「部品の束」）。library を JsonUIComponentLibrary.parse で読み、input をその束を使ってパースする。expect の outline・issues・locals は components.json と同じ。libraryIssues は束の issues（code@location の集合）。readsNow があれば JsonUIDocument.readsNow と比べる。",
+  "cases": [
+    {
+      "name": "束の部品を画面から使う。args の既定値も束のもの",
+      "library": {
+        "version": 1,
+        "components": {
+          "行": {
+            "args": {
+              "title": "無題"
+            },
+            "body": {
+              "type": "text",
+              "props": {
+                "text": "${args.title}"
+              }
+            }
+          }
+        }
+      },
+      "input": {
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/行",
+              "args": {
+                "title": "こんにちは👋"
+              }
+            },
+            {
+              "type": "@component/行"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 text component=行",
+          "body.children.1 text component=行"
+        ],
+        "issues": [],
+        "libraryIssues": []
+      },
+      "locals": [
+        {
+          "at": "body.children.0",
+          "scope": {},
+          "expect": {
+            "title": "こんにちは👋"
+          }
+        },
+        {
+          "at": "body.children.1",
+          "scope": {},
+          "expect": {
+            "title": "無題"
+          }
+        }
+      ]
+    },
+    {
+      "name": "画面の components に同じ名前があれば画面の部品を使う",
+      "library": {
+        "components": {
+          "card": {
+            "body": {
+              "type": "text"
+            }
+          },
+          "only": {
+            "body": {
+              "type": "spacer"
+            }
+          }
+        }
+      },
+      "input": {
+        "components": {
+          "card": {
+            "body": {
+              "type": "divider"
+            }
+          }
+        },
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/card"
+            },
+            {
+              "type": "@component/only"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 divider component=card",
+          "body.children.1 spacer component=only"
+        ],
+        "issues": [],
+        "libraryIssues": []
+      }
+    },
+    {
+      "name": "束の部品の中で使う部品は束の中だけから探す（画面の同じ名前の部品は使わない）",
+      "library": {
+        "components": {
+          "outer": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/inner"
+                }
+              ]
+            }
+          },
+          "inner": {
+            "body": {
+              "type": "text"
+            }
+          }
+        }
+      },
+      "input": {
+        "components": {
+          "inner": {
+            "body": {
+              "type": "divider"
+            }
+          }
+        },
+        "body": {
+          "type": "@component/outer"
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column component=outer",
+          "body.children.0 text component=inner"
+        ],
+        "issues": [],
+        "libraryIssues": []
+      }
+    },
+    {
+      "name": "束の部品の中から画面だけの部品は使えない（束をパースしたときに報告し、画面では黙って読み飛ばす）",
+      "library": {
+        "components": {
+          "outer": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/screenOnly"
+                },
+                {
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "input": {
+        "components": {
+          "screenOnly": {
+            "body": {
+              "type": "divider"
+            }
+          }
+        },
+        "body": {
+          "type": "@component/outer"
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column component=outer",
+          "body.children.0 text"
+        ],
+        "issues": [],
+        "libraryIssues": [
+          "invalidNode@components.outer.body.children.0.type"
+        ]
+      }
+    },
+    {
+      "name": "画面の部品の中から束の部品を使える",
+      "library": {
+        "components": {
+          "行": {
+            "body": {
+              "type": "text"
+            }
+          }
+        }
+      },
+      "input": {
+        "components": {
+          "page": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/行"
+                }
+              ]
+            }
+          }
+        },
+        "body": {
+          "type": "@component/page"
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column component=page",
+          "body.children.0 text component=行"
+        ],
+        "issues": [],
+        "libraryIssues": []
+      }
+    },
+    {
+      "name": "束の誤りは束の issues に 1 回だけ出し、使う画面では報告しない。中身の無い部品を使う所は黙って読み飛ばす",
+      "library": {
+        "version": 2,
+        "extra": true,
+        "components": {
+          "broken": {
+            "args": {}
+          },
+          "bad": {
+            "body": {
+              "type": "text",
+              "props": {
+                "text": "${1 +}"
+              }
+            },
+            "unknown": 1
+          },
+          "ok": {
+            "body": {
+              "type": "divider"
+            }
+          }
+        }
+      },
+      "input": {
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/broken"
+            },
+            {
+              "type": "@component/bad"
+            },
+            {
+              "type": "@component/ok"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 text component=bad",
+          "body.children.1 divider component=ok"
+        ],
+        "issues": [],
+        "libraryIssues": [
+          "unsupportedVersion@version",
+          "invalidNode@extra",
+          "invalidNode@components.broken.body",
+          "invalidNode@components.bad.unknown",
+          "expressionSyntax@components.bad.body.props.text"
+        ]
+      }
+    },
+    {
+      "name": "どちらにも無い名前は使う所に報告する",
+      "library": {
+        "components": {
+          "something": {
+            "body": {
+              "type": "text"
+            }
+          }
+        }
+      },
+      "input": {
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/nothing"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column"
+        ],
+        "issues": [
+          "invalidNode@body.children.0.type"
+        ],
+        "libraryIssues": []
+      }
+    },
+    {
+      "name": "束の部品が自分を使う（循環）は、展開する画面の使う所に報告して読み飛ばす。画面の部品と束の部品は同じ名前でも別",
+      "library": {
+        "components": {
+          "self": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/self"
+                },
+                {
+                  "type": "@component/loop"
+                }
+              ]
+            }
+          },
+          "loop": {
+            "body": {
+              "type": "text"
+            }
+          }
+        }
+      },
+      "input": {
+        "components": {
+          "loop": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/loop"
+                }
+              ]
+            }
+          },
+          "wrap": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/self"
+                }
+              ]
+            }
+          }
+        },
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/wrap"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 column component=wrap",
+          "body.children.0.children.0 column component=self",
+          "body.children.0.children.0.children.0 text component=loop"
+        ],
+        "issues": [
+          "invalidNode@body.children.0.children.0.children.0.type"
+        ],
+        "libraryIssues": []
+      }
+    },
+    {
+      "name": "ノード単体のルートからも束の部品を使える",
+      "library": {
+        "components": {
+          "行": {
+            "body": {
+              "type": "text"
+            }
+          }
+        }
+      },
+      "input": {
+        "type": "column",
+        "children": [
+          {
+            "type": "@component/行"
+          }
+        ]
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 text component=行"
+        ],
+        "issues": [],
+        "libraryIssues": []
+      }
+    },
+    {
+      "name": "名前は正規化しない（NFD の「か + U+3099」と NFC の「が」は別）。絵文字の名前も使える",
+      "library": {
+        "components": {
+          "が": {
+            "body": {
+              "type": "text"
+            }
+          },
+          "❤️": {
+            "body": {
+              "type": "divider"
+            }
+          }
+        }
+      },
+      "input": {
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/が"
+            },
+            {
+              "type": "@component/が"
+            },
+            {
+              "type": "@component/❤️"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 text component=が",
+          "body.children.1 divider component=❤️"
+        ],
+        "issues": [
+          "invalidNode@body.children.0.type"
+        ],
+        "libraryIssues": []
+      }
+    },
+    {
+      "name": "束の部品が env.now を読めば、使う画面も env.now を読む画面になる。使わない束の部品（idle）は数えない",
+      "library": {
+        "components": {
+          "clock": {
+            "body": {
+              "type": "text",
+              "props": {
+                "text": "${env.now}"
+              }
+            }
+          },
+          "idle": {
+            "body": {
+              "type": "text",
+              "props": {
+                "text": "${env.now}"
+              }
+            }
+          }
+        }
+      },
+      "input": {
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/clock"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 text component=clock"
+        ],
+        "issues": [],
+        "libraryIssues": []
+      },
+      "readsNow": true
+    },
+    {
+      "name": "束を使っても、env.now を読む束の部品を使わない画面は読まない",
+      "library": {
+        "components": {
+          "plain": {
+            "body": {
+              "type": "text",
+              "props": {
+                "text": "${args.x}"
+              }
+            },
+            "args": {
+              "x": "${env.now}"
+            }
+          },
+          "idle": {
+            "body": {
+              "type": "text",
+              "props": {
+                "text": "${env.now}"
+              }
+            }
+          }
+        }
+      },
+      "input": {
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/plain"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column",
+          "body.children.0 text component=plain"
+        ],
+        "issues": [],
+        "libraryIssues": []
+      },
+      "readsNow": false
+    },
+    {
+      "name": "components が null の束は部品が無い",
+      "library": {
+        "components": null
+      },
+      "input": {
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/a"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column"
+        ],
+        "issues": [
+          "invalidNode@body.children.0.type"
+        ],
+        "libraryIssues": []
+      }
+    },
+    {
+      "name": "空の束（{}・components が空）は部品が無い",
+      "library": {},
+      "input": {
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/a"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column"
+        ],
+        "issues": [
+          "invalidNode@body.children.0.type"
+        ],
+        "libraryIssues": []
+      }
+    },
+    {
+      "name": "components がオブジェクトでなければ束に報告して、部品は無いものとする",
+      "library": {
+        "components": [
+          {
+            "a": {
+              "body": {
+                "type": "text"
+              }
+            }
+          }
+        ]
+      },
+      "input": {
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "@component/a"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body column"
+        ],
+        "issues": [
+          "invalidNode@body.children.0.type"
+        ],
+        "libraryIssues": [
+          "invalidNode@components"
+        ]
+      }
+    },
+    {
+      "name": "束の version が読めない値（0）は invalidVersion を報告して、部品は読む",
+      "library": {
+        "version": 0,
+        "components": {
+          "行": {
+            "body": {
+              "type": "text"
+            }
+          }
+        }
+      },
+      "input": {
+        "body": {
+          "type": "@component/行"
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body text component=行"
+        ],
+        "issues": [],
+        "libraryIssues": [
+          "invalidVersion@version"
+        ]
+      }
+    },
+    {
+      "name": "束の version が読めない値（\"1\"）は invalidVersion を報告して、部品は読む",
+      "library": {
+        "version": "1",
+        "components": {
+          "行": {
+            "body": {
+              "type": "text"
+            }
+          }
+        }
+      },
+      "input": {
+        "body": {
+          "type": "@component/行"
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body text component=行"
+        ],
+        "issues": [],
+        "libraryIssues": [
+          "invalidVersion@version"
+        ]
+      }
+    },
+    {
+      "name": "束の version が読めない値（1.5）は invalidVersion を報告して、部品は読む",
+      "library": {
+        "version": 1.5,
+        "components": {
+          "行": {
+            "body": {
+              "type": "text"
+            }
+          }
+        }
+      },
+      "input": {
+        "body": {
+          "type": "@component/行"
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body text component=行"
+        ],
+        "issues": [],
+        "libraryIssues": [
+          "invalidVersion@version"
+        ]
+      }
+    },
+    {
+      "name": "束の version が読めない値（null）は invalidVersion を報告して、部品は読む",
+      "library": {
+        "version": null,
+        "components": {
+          "行": {
+            "body": {
+              "type": "text"
+            }
+          }
+        }
+      },
+      "input": {
+        "body": {
+          "type": "@component/行"
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body text component=行"
+        ],
+        "issues": [],
+        "libraryIssues": [
+          "invalidVersion@version"
+        ]
+      }
+    },
+    {
+      "name": "束の version が読めない値（true）は invalidVersion を報告して、部品は読む",
+      "library": {
+        "version": true,
+        "components": {
+          "行": {
+            "body": {
+              "type": "text"
+            }
+          }
+        }
+      },
+      "input": {
+        "body": {
+          "type": "@component/行"
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body text component=行"
+        ],
+        "issues": [],
+        "libraryIssues": [
+          "invalidVersion@version"
+        ]
+      }
+    },
+    {
+      "name": "束の version が読めない値（1000001）は invalidVersion を報告して、部品は読む",
+      "library": {
+        "version": 1000001,
+        "components": {
+          "行": {
+            "body": {
+              "type": "text"
+            }
+          }
+        }
+      },
+      "input": {
+        "body": {
+          "type": "@component/行"
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body text component=行"
+        ],
+        "issues": [],
+        "libraryIssues": [
+          "invalidVersion@version"
+        ]
+      }
+    },
+    {
+      "name": "束のルートがオブジェクトでなければ、束のパースの失敗",
+      "library": [
+        {
+          "components": {}
+        }
+      ],
+      "input": {
+        "body": {
+          "type": "text"
+        }
+      },
+      "expect": {
+        "outline": [],
+        "issues": []
+      },
+      "libraryError": "rootIsNotAnObject"
+    },
+    {
+      "name": "入れ子の深さは画面と束の部品を合わせて数える: cap（画面の部品 1 段 + 束の部品 7 段 = 8 段）は読む",
+      "library": {
+        "components": {
+          "l1": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/l2"
+                }
+              ]
+            }
+          },
+          "l2": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/l3"
+                }
+              ]
+            }
+          },
+          "l3": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/l4"
+                }
+              ]
+            }
+          },
+          "l4": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/l5"
+                }
+              ]
+            }
+          },
+          "l5": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/l6"
+                }
+              ]
+            }
+          },
+          "l6": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/l7"
+                }
+              ]
+            }
+          },
+          "l7": {
+            "body": {
+              "type": "text"
+            }
+          }
+        }
+      },
+      "input": {
+        "components": {
+          "s": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/l1"
+                }
+              ]
+            }
+          }
+        },
+        "body": {
+          "type": "@component/s"
+        }
+      },
+      "expect": {
+        "outlineLines": 10,
+        "issues": [],
+        "libraryIssues": []
+      }
+    },
+    {
+      "name": "入れ子の深さは画面と束の部品を合わせて数える: cap+1（9 段目の束の部品）を報告して読み飛ばす",
+      "library": {
+        "components": {
+          "l1": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/l2"
+                }
+              ]
+            }
+          },
+          "l2": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/l3"
+                }
+              ]
+            }
+          },
+          "l3": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/l4"
+                }
+              ]
+            }
+          },
+          "l4": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/l5"
+                }
+              ]
+            }
+          },
+          "l5": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/l6"
+                }
+              ]
+            }
+          },
+          "l6": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/l7"
+                }
+              ]
+            }
+          },
+          "l7": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/l8"
+                }
+              ]
+            }
+          },
+          "l8": {
+            "body": {
+              "type": "text"
+            }
+          }
+        }
+      },
+      "input": {
+        "components": {
+          "s": {
+            "body": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "@component/l1"
+                }
+              ]
+            }
+          }
+        },
+        "body": {
+          "type": "@component/s"
+        }
+      },
+      "expect": {
+        "outlineLines": 10,
+        "issues": [
+          "invalidNode@body.children.0.children.0.children.0.children.0.children.0.children.0.children.0.children.0.type"
+        ],
+        "libraryIssues": []
+      }
+    },
+    {
+      "name": "list の template で束の部品を使える（項目の数によらず 1 回展開する）。中身が env.now を読めば画面も読む",
+      "library": {
+        "components": {
+          "row": {
+            "args": {
+              "label": ""
+            },
+            "body": {
+              "type": "text",
+              "props": {
+                "text": "${args.label} ${env.now}"
+              }
+            }
+          }
+        }
+      },
+      "input": {
+        "body": {
+          "type": "list",
+          "props": {
+            "items": "${state.rows}"
+          },
+          "template": {
+            "type": "@component/row",
+            "args": {
+              "label": "${item.name}"
+            }
+          }
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body list",
+          "body.template text component=row"
+        ],
+        "issues": [],
+        "libraryIssues": []
+      },
+      "readsNow": true,
+      "locals": [
+        {
+          "at": "body.template",
+          "scope": {
+            "item": {
+              "name": "コーヒー☕"
+            }
+          },
+          "expect": {
+            "label": "コーヒー☕"
+          }
+        }
+      ]
+    },
+    {
+      "name": "束の部品が宣言していない引数は、使う画面の args.<名前> に報告して除く。名前は正規化しない（正規等価なキーは最初の綴りに後の値が入り（8 節）、NFD の「か + U+3099」は宣言の NFC の「が」と別なので、除いて既定値になる）",
+      "library": {
+        "components": {
+          "行": {
+            "args": {
+              "が": 0
+            },
+            "body": {
+              "type": "text"
+            }
+          }
+        }
+      },
+      "input": {
+        "body": {
+          "type": "@component/行",
+          "args": {
+            "が": 1,
+            "が": 2,
+            "x": 3
+          }
+        }
+      },
+      "expect": {
+        "outline": [
+          "version 1",
+          "state {}",
+          "body text component=行"
+        ],
+        "issues": [
+          "invalidNode@body.args.が",
+          "invalidNode@body.args.x"
+        ],
+        "libraryIssues": []
+      },
+      "locals": [
+        {
+          "at": "body",
+          "scope": {},
+          "expect": {
+            "が": 0
+          }
+        }
+      ]
+    }
+  ]
+}

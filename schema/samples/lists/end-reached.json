@@ -1,0 +1,104 @@
+{
+  "description": "list・grid の onEndReached（仕様 14.1 節）を実行するかの判定（JsonUIEndReachedGate）。steps を順に与え、appeared（添字 i の項目が描かれた。項目の数 count）が fire（実行する）を返すかを比べる。disappeared は項目が消えた。dropped は直前の fire を列のゲートが捨てた（前の列がまだ走っている）。idle は列が終わった（fire は捨てた実行をやり直すか）。edge が start の行は先頭の範囲（onStartReached。添字はそのままの添字で書き、disappeared の count はそのときの項目の数）。thresholds は props.endThreshold（edge が start なら startThreshold）の読み方（場所は props）",
+  "cases": [
+    {
+      "name": "entering the last 5 items fires once; moving inside the zone does not",
+      "threshold": 5,
+      "steps": [{"appeared": 0, "count": 20, "fire": false}, {"appeared": 1, "count": 20, "fire": false}, {"appeared": 2, "count": 20, "fire": false}, {"appeared": 3, "count": 20, "fire": false}, {"appeared": 4, "count": 20, "fire": false}, {"appeared": 5, "count": 20, "fire": false}, {"appeared": 6, "count": 20, "fire": false}, {"appeared": 7, "count": 20, "fire": false}, {"appeared": 8, "count": 20, "fire": false}, {"appeared": 9, "count": 20, "fire": false}, {"appeared": 15, "count": 20, "fire": true}, {"appeared": 16, "count": 20, "fire": false}, {"appeared": 17, "count": 20, "fire": false}]
+    },
+    {
+      "name": "more items while the zone is visible fires again",
+      "threshold": 5,
+      "steps": [{"appeared": 15, "count": 20, "fire": true}, {"appeared": 16, "count": 20, "fire": false}, {"appeared": 17, "count": 20, "fire": false}, {"appeared": 18, "count": 20, "fire": false}, {"appeared": 19, "count": 20, "fire": false}, {"appeared": 20, "count": 25, "fire": true}, {"appeared": 21, "count": 25, "fire": false}]
+    },
+    {
+      "name": "leaving the zone and coming back fires again with the same count (after a reload)",
+      "threshold": 5,
+      "steps": [{"appeared": 15, "count": 20, "fire": true}, {"disappeared": 15}, {"appeared": 0, "count": 20, "fire": false}, {"appeared": 15, "count": 20, "fire": true}]
+    },
+    {
+      "name": "a short list fires on its first item, and again when items are added",
+      "threshold": 5,
+      "steps": [{"appeared": 0, "count": 3, "fire": true}, {"appeared": 1, "count": 3, "fire": false}, {"appeared": 2, "count": 3, "fire": false}, {"appeared": 3, "count": 6, "fire": true}, {"appeared": 4, "count": 6, "fire": false}]
+    },
+    {
+      "name": "threshold 1 fires only on the last item",
+      "threshold": 1,
+      "steps": [{"appeared": 8, "count": 10, "fire": false}, {"appeared": 9, "count": 10, "fire": true}, {"appeared": 9, "count": 10, "fire": false}]
+    },
+    {
+      "name": "items outside the count never fire; an empty list never fires",
+      "threshold": 5,
+      "steps": [{"appeared": 0, "count": 0, "fire": false}, {"appeared": 5, "count": 5, "fire": false}, {"appeared": 4, "count": 5, "fire": true}]
+    },
+    {
+      "name": "a stale visible index beyond the count does not block entering the zone",
+      "threshold": 2,
+      "steps": [{"appeared": 8, "count": 10, "fire": true}, {"appeared": 9, "count": 10, "fire": false}, {"appeared": 3, "count": 4, "fire": true}]
+    },
+    {
+      "name": "a dropped run is retried by the next item, and when the running sequence ends",
+      "threshold": 5,
+      "steps": [{"appeared": 0, "count": 3, "fire": true}, {"appeared": 1, "count": 3, "fire": false}, {"appeared": 2, "count": 3, "fire": false}, {"appeared": 3, "count": 6, "fire": true}, {"dropped": true}, {"appeared": 4, "count": 6, "fire": true}, {"dropped": true}, {"idle": true, "fire": true}, {"idle": true, "fire": false}, {"appeared": 5, "count": 6, "fire": false}]
+    },
+    {
+      "name": "idle without a dropped run does nothing",
+      "threshold": 5,
+      "steps": [{"appeared": 15, "count": 20, "fire": true}, {"idle": true, "fire": false}, {"appeared": 16, "count": 20, "fire": false}]
+    },
+    {
+      "name": "a dropped run is not retried once the zone has scrolled away",
+      "threshold": 5,
+      "steps": [{"appeared": 15, "count": 20, "fire": true}, {"dropped": true}, {"disappeared": 15}, {"appeared": 5, "count": 20, "fire": false}, {"idle": true, "fire": false}, {"appeared": 15, "count": 20, "fire": true}]
+    },
+    {
+      "name": "re-telling the drawn items after the count changed fires once (the renderer does this)",
+      "threshold": 5,
+      "steps": [{"appeared": 15, "count": 20, "fire": true}, {"appeared": 16, "count": 20, "fire": false}, {"appeared": 17, "count": 20, "fire": false}, {"appeared": 18, "count": 20, "fire": false}, {"appeared": 19, "count": 20, "fire": false}, {"disappeared": 17}, {"appeared": 17, "count": 22, "fire": true}, {"disappeared": 18}, {"appeared": 18, "count": 22, "fire": false}, {"disappeared": 19}, {"appeared": 19, "count": 22, "fire": false}]
+    },
+    {
+      "name": "start edge: entering the first 5 items fires once; moving inside the zone does not",
+      "threshold": 5,
+      "edge": "start",
+      "steps": [{"appeared": 19, "count": 20, "fire": false}, {"appeared": 18, "count": 20, "fire": false}, {"appeared": 10, "count": 20, "fire": false}, {"appeared": 5, "count": 20, "fire": false}, {"appeared": 4, "count": 20, "fire": true}, {"appeared": 3, "count": 20, "fire": false}, {"appeared": 0, "count": 20, "fire": false}]
+    },
+    {
+      "name": "start edge: a page put in front shifts the drawn items; they are told again and do not fire until the new start zone is drawn",
+      "threshold": 3,
+      "edge": "start",
+      "steps": [{"appeared": 9, "count": 10, "fire": false}, {"appeared": 5, "count": 10, "fire": false}, {"appeared": 2, "count": 10, "fire": true}, {"appeared": 1, "count": 10, "fire": false}, {"appeared": 0, "count": 10, "fire": false}, {"disappeared": 10, "count": 20}, {"appeared": 10, "count": 20, "fire": false}, {"disappeared": 11, "count": 20}, {"appeared": 11, "count": 20, "fire": false}, {"disappeared": 12, "count": 20}, {"appeared": 12, "count": 20, "fire": false}, {"appeared": 2, "count": 20, "fire": true}]
+    },
+    {
+      "name": "start edge: a short list fires again when a page put in front still leaves the start zone drawn",
+      "threshold": 5,
+      "edge": "start",
+      "steps": [{"appeared": 2, "count": 3, "fire": true}, {"appeared": 1, "count": 3, "fire": false}, {"appeared": 0, "count": 3, "fire": false}, {"disappeared": 3, "count": 4}, {"appeared": 3, "count": 4, "fire": true}, {"disappeared": 2}, {"appeared": 2, "count": 4, "fire": false}, {"appeared": 0, "count": 4, "fire": false}]
+    }
+  ],
+  "thresholds": [
+    {"props": {}, "expect": 5, "issues": []},
+    {"props": {"endThreshold": null}, "expect": 5, "issues": []},
+    {"props": {"endThreshold": 1}, "expect": 1, "issues": []},
+    {"props": {"endThreshold": 100}, "expect": 100, "issues": []},
+    {"props": {"endThreshold": 5.0}, "expect": 5, "issues": []},
+    {"props": {"endThreshold": 0}, "expect": 5, "issues": ["invalidProp@props.endThreshold"]},
+    {"props": {"endThreshold": 101}, "expect": 5, "issues": ["invalidProp@props.endThreshold"]},
+    {"props": {"endThreshold": 2.5}, "expect": 5, "issues": ["invalidProp@props.endThreshold"]},
+    {"props": {"endThreshold": "3"}, "expect": 5, "issues": ["invalidProp@props.endThreshold"]},
+    {"props": {"endThreshold": -1}, "expect": 5, "issues": ["invalidProp@props.endThreshold"]},
+    {"props": {"endThreshold": "３"}, "expect": 5, "issues": ["invalidProp@props.endThreshold"]},
+    {"props": {"endThreshold": 99}, "expect": 99, "issues": []},
+    {"props": {"endThreshold": true}, "expect": 5, "issues": ["invalidProp@props.endThreshold"]},
+    {"props": {"endThreshold": [5]}, "expect": 5, "issues": ["invalidProp@props.endThreshold"]},
+    {"props": {"endThreshold": {"n": 5}}, "expect": 5, "issues": ["invalidProp@props.endThreshold"]},
+    {"edge": "start", "props": {}, "expect": 5, "issues": []},
+    {"edge": "start", "props": {"startThreshold": null}, "expect": 5, "issues": []},
+    {"edge": "start", "props": {"startThreshold": 1}, "expect": 1, "issues": []},
+    {"edge": "start", "props": {"startThreshold": 100}, "expect": 100, "issues": []},
+    {"edge": "start", "props": {"startThreshold": 0}, "expect": 5, "issues": ["invalidProp@props.startThreshold"]},
+    {"edge": "start", "props": {"startThreshold": 101}, "expect": 5, "issues": ["invalidProp@props.startThreshold"]},
+    {"edge": "start", "props": {"startThreshold": "２"}, "expect": 5, "issues": ["invalidProp@props.startThreshold"]},
+    {"edge": "start", "props": {"endThreshold": 2}, "expect": 5, "issues": []},
+    {"props": {"startThreshold": 2}, "expect": 5, "issues": []}
+  ]
+}

@@ -1,0 +1,1866 @@
+{
+  "description": "list・grid・pager・swipeCards の props の解釈。表の読み方は basic.json と同じ。entries は描く項目（index と key）。key は k:<値>（key のパスで引いた文字列・数値）か、引けない・重なったときの i:<添字>。itemCount があれば items は 0 から itemCount-1 までの数の配列で、entries の代わりに entryCount で数を比べる",
+  "cases": [
+    {
+      "name": "list: no key gives index keys",
+      "type": "list",
+      "props": {
+        "items": [
+          "a",
+          "b"
+        ]
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "i:0"
+          },
+          {
+            "index": 1,
+            "key": "i:1"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "list: a key path into each item",
+      "type": "list",
+      "props": {
+        "items": [
+          {
+            "id": "p1",
+            "name": "りんご🍎"
+          },
+          {
+            "id": "p2",
+            "name": "みかん"
+          },
+          {
+            "id": 3,
+            "name": "がき"
+          }
+        ],
+        "key": "id"
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "k:p1"
+          },
+          {
+            "index": 1,
+            "key": "k:p2"
+          },
+          {
+            "index": 2,
+            "key": "k:3"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "list: a nested key path",
+      "type": "list",
+      "props": {
+        "items": [
+          {
+            "sku": {
+              "code": "A-1"
+            }
+          },
+          {
+            "sku": {
+              "code": "日本"
+            }
+          }
+        ],
+        "key": "sku.code"
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "k:A-1"
+          },
+          {
+            "index": 1,
+            "key": "k:日本"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "list: number keys use the number format",
+      "type": "list",
+      "props": {
+        "items": [
+          {
+            "id": 1.0
+          },
+          {
+            "id": 1e+21
+          },
+          {
+            "id": -0.0
+          }
+        ],
+        "key": "id"
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "k:1"
+          },
+          {
+            "index": 1,
+            "key": "k:1e+21"
+          },
+          {
+            "index": 2,
+            "key": "k:0"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "list: a missing or unusable key falls back to the index and is reported once",
+      "type": "list",
+      "props": {
+        "items": [
+          {
+            "id": "a"
+          },
+          {},
+          {
+            "id": null
+          },
+          {
+            "id": true
+          },
+          {
+            "id": [
+              1
+            ]
+          }
+        ],
+        "key": "id"
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "k:a"
+          },
+          {
+            "index": 1,
+            "key": "i:1"
+          },
+          {
+            "index": 2,
+            "key": "i:2"
+          },
+          {
+            "index": 3,
+            "key": "i:3"
+          },
+          {
+            "index": 4,
+            "key": "i:4"
+          }
+        ]
+      },
+      "issues": [
+        "invalidProp@props.key"
+      ]
+    },
+    {
+      "name": "list: duplicate keys fall back to the index and are reported once",
+      "type": "list",
+      "props": {
+        "items": [
+          {
+            "id": "a"
+          },
+          {
+            "id": "a"
+          },
+          {
+            "id": "b"
+          },
+          {
+            "id": "a"
+          }
+        ],
+        "key": "id"
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "k:a"
+          },
+          {
+            "index": 1,
+            "key": "i:1"
+          },
+          {
+            "index": 2,
+            "key": "k:b"
+          },
+          {
+            "index": 3,
+            "key": "i:3"
+          }
+        ]
+      },
+      "issues": [
+        "invalidProp@props.key"
+      ]
+    },
+    {
+      "name": "list: a key that looks like a fallback does not collide",
+      "type": "list",
+      "props": {
+        "items": [
+          {
+            "id": "i:1"
+          },
+          {
+            "id": "x"
+          }
+        ],
+        "key": "id"
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "k:i:1"
+          },
+          {
+            "index": 1,
+            "key": "k:x"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "list: NFC and NFD keys are different",
+      "type": "list",
+      "props": {
+        "items": [
+          {
+            "id": "が"
+          },
+          {
+            "id": "が"
+          }
+        ],
+        "key": "id"
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "k:が"
+          },
+          {
+            "index": 1,
+            "key": "k:が"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "list: null and missing items are empty without a report",
+      "type": "list",
+      "props": {
+        "items": null
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": []
+    },
+    {
+      "name": "list: missing items",
+      "type": "list",
+      "props": {},
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": []
+    },
+    {
+      "name": "list: items that are not an array are reported",
+      "type": "list",
+      "props": {
+        "items": {
+          "a": 1
+        }
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": [
+        "invalidProp@props.items"
+      ]
+    },
+    {
+      "name": "list: items as a string",
+      "type": "list",
+      "props": {
+        "items": "abc"
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": [
+        "invalidProp@props.items"
+      ]
+    },
+    {
+      "name": "list: a key that is not a string is reported",
+      "type": "list",
+      "props": {
+        "items": [
+          1
+        ],
+        "key": 5
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "i:0"
+          }
+        ]
+      },
+      "issues": [
+        "invalidProp@props.key"
+      ]
+    },
+    {
+      "name": "list: an empty key path is reported",
+      "type": "list",
+      "props": {
+        "items": [
+          1
+        ],
+        "key": ""
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "i:0"
+          }
+        ]
+      },
+      "issues": [
+        "invalidProp@props.key"
+      ]
+    },
+    {
+      "name": "list: axis and spacing",
+      "type": "list",
+      "props": {
+        "items": [],
+        "axis": "horizontal",
+        "spacing": 12
+      },
+      "expect": {
+        "component": "list",
+        "axis": "horizontal",
+        "anchor": "top",
+        "spacing": 12,
+        "entries": []
+      },
+      "issues": []
+    },
+    {
+      "name": "list: bad axis and spacing",
+      "type": "list",
+      "props": {
+        "items": [],
+        "axis": "diagonal",
+        "spacing": -1
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": [
+        "invalidProp@props.axis",
+        "invalidProp@props.spacing"
+      ]
+    },
+    {
+      "name": "list: anchor bottom",
+      "type": "list",
+      "props": {
+        "items": [
+          "a"
+        ],
+        "anchor": "bottom"
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "bottom",
+        "spacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "i:0"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "list: anchor top is the default",
+      "type": "list",
+      "props": {
+        "items": [],
+        "anchor": "top"
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": []
+    },
+    {
+      "name": "list: anchor null is unset",
+      "type": "list",
+      "props": {
+        "items": [],
+        "anchor": null
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": []
+    },
+    {
+      "name": "list: bad anchor falls back to top",
+      "type": "list",
+      "props": {
+        "items": [],
+        "anchor": "Bottom"
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": [
+        "invalidProp@props.anchor"
+      ]
+    },
+    {
+      "name": "list: non-string anchor",
+      "type": "list",
+      "props": {
+        "items": [],
+        "anchor": 1
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": [
+        "invalidProp@props.anchor"
+      ]
+    },
+    {
+      "name": "list: anchor bottom on a horizontal list stays top",
+      "type": "list",
+      "props": {
+        "items": [],
+        "axis": "horizontal",
+        "anchor": "bottom"
+      },
+      "expect": {
+        "component": "list",
+        "axis": "horizontal",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": []
+    },
+    {
+      "name": "list: bad anchor on a horizontal list is still reported",
+      "type": "list",
+      "props": {
+        "items": [],
+        "axis": "horizontal",
+        "anchor": "middle"
+      },
+      "expect": {
+        "component": "list",
+        "axis": "horizontal",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": [
+        "invalidProp@props.anchor"
+      ]
+    },
+    {
+      "name": "list: a key starting with a combining mark is still checked for duplicates",
+      "type": "list",
+      "props": {
+        "items": [
+          {
+            "id": "́x"
+          },
+          {
+            "id": "́x"
+          }
+        ],
+        "key": "id"
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "k:́x"
+          },
+          {
+            "index": 1,
+            "key": "i:1"
+          }
+        ]
+      },
+      "issues": [
+        "invalidProp@props.key"
+      ]
+    },
+    {
+      "name": "list: the number 1 and the string \"1\" are the same key",
+      "type": "list",
+      "props": {
+        "items": [
+          {
+            "id": 1
+          },
+          {
+            "id": "1"
+          }
+        ],
+        "key": "id"
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "k:1"
+          },
+          {
+            "index": 1,
+            "key": "i:1"
+          }
+        ]
+      },
+      "issues": [
+        "invalidProp@props.key"
+      ]
+    },
+    {
+      "name": "list: -0 and 0 are the same key",
+      "type": "list",
+      "props": {
+        "items": [
+          {
+            "id": -0.0
+          },
+          {
+            "id": 0
+          }
+        ],
+        "key": "id"
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "k:0"
+          },
+          {
+            "index": 1,
+            "key": "i:1"
+          }
+        ]
+      },
+      "issues": [
+        "invalidProp@props.key"
+      ]
+    },
+    {
+      "name": "list: emoji, variation selectors and ZWJ sequences are different keys",
+      "type": "list",
+      "props": {
+        "items": [
+          {
+            "id": "❤️"
+          },
+          {
+            "id": "❤"
+          },
+          {
+            "id": "👨‍👩‍👧"
+          },
+          {
+            "id": "👨👩👧"
+          }
+        ],
+        "key": "id"
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "k:❤️"
+          },
+          {
+            "index": 1,
+            "key": "k:❤"
+          },
+          {
+            "index": 2,
+            "key": "k:👨‍👩‍👧"
+          },
+          {
+            "index": 3,
+            "key": "k:👨👩👧"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "list: a key path through an array index",
+      "type": "list",
+      "props": {
+        "items": [
+          {
+            "tags": [
+              "夏"
+            ]
+          },
+          {
+            "tags": [
+              "冬"
+            ]
+          }
+        ],
+        "key": "tags.0"
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "k:夏"
+          },
+          {
+            "index": 1,
+            "key": "k:冬"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "list: items that are arrays with key 0",
+      "type": "list",
+      "props": {
+        "items": [
+          [
+            "a"
+          ],
+          [
+            "b"
+          ]
+        ],
+        "key": "0"
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "k:a"
+          },
+          {
+            "index": 1,
+            "key": "k:b"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "list: 01 is an object key, not an index",
+      "type": "list",
+      "props": {
+        "items": [
+          {
+            "01": "z"
+          },
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "key": "01"
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "k:z"
+          },
+          {
+            "index": 1,
+            "key": "i:1"
+          }
+        ]
+      },
+      "issues": [
+        "invalidProp@props.key"
+      ]
+    },
+    {
+      "name": "list: missing and duplicate keys are each reported once",
+      "type": "list",
+      "props": {
+        "items": [
+          {
+            "tags": [
+              "x"
+            ]
+          },
+          {
+            "tags": []
+          },
+          {
+            "tags": [
+              "x"
+            ]
+          },
+          {},
+          {
+            "tags": [
+              "x"
+            ]
+          }
+        ],
+        "key": "tags.0"
+      },
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "k:x"
+          },
+          {
+            "index": 1,
+            "key": "i:1"
+          },
+          {
+            "index": 2,
+            "key": "i:2"
+          },
+          {
+            "index": 3,
+            "key": "i:3"
+          },
+          {
+            "index": 4,
+            "key": "i:4"
+          }
+        ]
+      },
+      "issues": [
+        "invalidProp@props.key",
+        "invalidProp@props.key"
+      ]
+    },
+    {
+      "name": "list: 9999 items",
+      "type": "list",
+      "itemCount": 9999,
+      "props": {},
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entryCount": 9999
+      },
+      "issues": []
+    },
+    {
+      "name": "list: 10000 items",
+      "type": "list",
+      "itemCount": 10000,
+      "props": {},
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entryCount": 10000
+      },
+      "issues": []
+    },
+    {
+      "name": "list: 10001 items",
+      "type": "list",
+      "itemCount": 10001,
+      "props": {},
+      "expect": {
+        "component": "list",
+        "axis": "vertical",
+        "anchor": "top",
+        "spacing": 0,
+        "entryCount": 10000
+      },
+      "issues": [
+        "invalidProp@props.items"
+      ]
+    },
+    {
+      "name": "grid: defaults to 2 columns",
+      "type": "grid",
+      "props": {
+        "items": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "expect": {
+        "component": "grid",
+        "columns": 2,
+        "spacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "i:0"
+          },
+          {
+            "index": 1,
+            "key": "i:1"
+          },
+          {
+            "index": 2,
+            "key": "i:2"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "grid: columns and spacing",
+      "type": "grid",
+      "props": {
+        "items": [],
+        "columns": 3,
+        "spacing": 8
+      },
+      "expect": {
+        "component": "grid",
+        "columns": 3,
+        "spacing": 8,
+        "entries": []
+      },
+      "issues": []
+    },
+    {
+      "name": "grid: 12 columns",
+      "type": "grid",
+      "props": {
+        "items": [],
+        "columns": 12
+      },
+      "expect": {
+        "component": "grid",
+        "columns": 12,
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": []
+    },
+    {
+      "name": "grid: 1 column",
+      "type": "grid",
+      "props": {
+        "items": [],
+        "columns": 1
+      },
+      "expect": {
+        "component": "grid",
+        "columns": 1,
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": []
+    },
+    {
+      "name": "grid: 0 columns is reported",
+      "type": "grid",
+      "props": {
+        "items": [],
+        "columns": 0
+      },
+      "expect": {
+        "component": "grid",
+        "columns": 2,
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": [
+        "invalidProp@props.columns"
+      ]
+    },
+    {
+      "name": "grid: 13 columns is reported",
+      "type": "grid",
+      "props": {
+        "items": [],
+        "columns": 13
+      },
+      "expect": {
+        "component": "grid",
+        "columns": 2,
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": [
+        "invalidProp@props.columns"
+      ]
+    },
+    {
+      "name": "grid: fractional columns",
+      "type": "grid",
+      "props": {
+        "items": [],
+        "columns": 2.5
+      },
+      "expect": {
+        "component": "grid",
+        "columns": 2,
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": [
+        "invalidProp@props.columns"
+      ]
+    },
+    {
+      "name": "grid: 11 columns",
+      "type": "grid",
+      "props": {
+        "items": [],
+        "columns": 11
+      },
+      "expect": {
+        "component": "grid",
+        "columns": 11,
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": []
+    },
+    {
+      "name": "grid: 12.0 is 12",
+      "type": "grid",
+      "props": {
+        "items": [],
+        "columns": 12.0
+      },
+      "expect": {
+        "component": "grid",
+        "columns": 12,
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": []
+    },
+    {
+      "name": "grid: a string column count is reported",
+      "type": "grid",
+      "props": {
+        "items": [],
+        "columns": "3"
+      },
+      "expect": {
+        "component": "grid",
+        "columns": 2,
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": [
+        "invalidProp@props.columns"
+      ]
+    },
+    {
+      "name": "grid: key works like list",
+      "type": "grid",
+      "props": {
+        "items": [
+          {
+            "id": "p1",
+            "name": "りんご🍎"
+          },
+          {
+            "id": "p2",
+            "name": "みかん"
+          }
+        ],
+        "key": "id"
+      },
+      "expect": {
+        "component": "grid",
+        "columns": 2,
+        "spacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "k:p1"
+          },
+          {
+            "index": 1,
+            "key": "k:p2"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "pager: defaults (no bind is fine, indicator on, default colors)",
+      "type": "pager",
+      "props": {
+        "items": [
+          "a",
+          "b"
+        ]
+      },
+      "expect": {
+        "component": "pager",
+        "entries": [
+          {
+            "index": 0,
+            "key": "i:0"
+          },
+          {
+            "index": 1,
+            "key": "i:1"
+          }
+        ],
+        "bind": null,
+        "showsIndicator": true,
+        "indicatorColor": "#C8C8C8FF",
+        "indicatorActiveColor": "#5F6368FF"
+      },
+      "issues": []
+    },
+    {
+      "name": "pager: key works like list",
+      "type": "pager",
+      "props": {
+        "items": [
+          {
+            "id": "p1",
+            "name": "りんご🍎"
+          },
+          {
+            "id": "p2",
+            "name": "みかん"
+          },
+          {
+            "id": 3,
+            "name": "がき"
+          }
+        ],
+        "key": "id"
+      },
+      "expect": {
+        "component": "pager",
+        "entries": [
+          {
+            "index": 0,
+            "key": "k:p1"
+          },
+          {
+            "index": 1,
+            "key": "k:p2"
+          },
+          {
+            "index": 2,
+            "key": "k:3"
+          }
+        ],
+        "bind": null,
+        "showsIndicator": true,
+        "indicatorColor": "#C8C8C8FF",
+        "indicatorActiveColor": "#5F6368FF"
+      },
+      "issues": []
+    },
+    {
+      "name": "pager: bind is a path under state",
+      "type": "pager",
+      "props": {
+        "items": [],
+        "bind": "carousel.page"
+      },
+      "expect": {
+        "component": "pager",
+        "entries": [],
+        "bind": [
+          "state",
+          "carousel",
+          "page"
+        ],
+        "showsIndicator": true,
+        "indicatorColor": "#C8C8C8FF",
+        "indicatorActiveColor": "#5F6368FF"
+      },
+      "issues": []
+    },
+    {
+      "name": "pager: a Japanese bind path",
+      "type": "pager",
+      "props": {
+        "items": [],
+        "bind": "ページ"
+      },
+      "expect": {
+        "component": "pager",
+        "entries": [],
+        "bind": [
+          "state",
+          "ページ"
+        ],
+        "showsIndicator": true,
+        "indicatorColor": "#C8C8C8FF",
+        "indicatorActiveColor": "#5F6368FF"
+      },
+      "issues": []
+    },
+    {
+      "name": "pager: null bind is not reported",
+      "type": "pager",
+      "props": {
+        "items": [],
+        "bind": null
+      },
+      "expect": {
+        "component": "pager",
+        "entries": [],
+        "bind": null,
+        "showsIndicator": true,
+        "indicatorColor": "#C8C8C8FF",
+        "indicatorActiveColor": "#5F6368FF"
+      },
+      "issues": []
+    },
+    {
+      "name": "pager: a number bind is reported",
+      "type": "pager",
+      "props": {
+        "items": [],
+        "bind": 1
+      },
+      "expect": {
+        "component": "pager",
+        "entries": [],
+        "bind": null,
+        "showsIndicator": true,
+        "indicatorColor": "#C8C8C8FF",
+        "indicatorActiveColor": "#5F6368FF"
+      },
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "pager: an unreadable bind path is reported",
+      "type": "pager",
+      "props": {
+        "items": [],
+        "bind": "a..b"
+      },
+      "expect": {
+        "component": "pager",
+        "entries": [],
+        "bind": null,
+        "showsIndicator": true,
+        "indicatorColor": "#C8C8C8FF",
+        "indicatorActiveColor": "#5F6368FF"
+      },
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "pager: indicator off and colors",
+      "type": "pager",
+      "props": {
+        "items": [],
+        "showsIndicator": false,
+        "indicatorColor": "#fff",
+        "indicatorActiveColor": "#1A73E880"
+      },
+      "expect": {
+        "component": "pager",
+        "entries": [],
+        "bind": null,
+        "showsIndicator": false,
+        "indicatorColor": "#FFFFFFFF",
+        "indicatorActiveColor": "#1A73E880"
+      },
+      "issues": []
+    },
+    {
+      "name": "pager: unreadable indicator props are reported and use the defaults",
+      "type": "pager",
+      "props": {
+        "items": [],
+        "showsIndicator": "yes",
+        "indicatorColor": "red",
+        "indicatorActiveColor": 1
+      },
+      "expect": {
+        "component": "pager",
+        "entries": [],
+        "bind": null,
+        "showsIndicator": true,
+        "indicatorColor": "#C8C8C8FF",
+        "indicatorActiveColor": "#5F6368FF"
+      },
+      "issues": [
+        "invalidProp@props.showsIndicator",
+        "invalidProp@props.indicatorColor",
+        "invalidProp@props.indicatorActiveColor"
+      ]
+    },
+    {
+      "name": "pager: items that are not an array are reported",
+      "type": "pager",
+      "props": {
+        "items": "abc"
+      },
+      "expect": {
+        "component": "pager",
+        "entries": [],
+        "bind": null,
+        "showsIndicator": true,
+        "indicatorColor": "#C8C8C8FF",
+        "indicatorActiveColor": "#5F6368FF"
+      },
+      "issues": [
+        "invalidProp@props.items"
+      ]
+    },
+    {
+      "name": "swipeCards: defaults (no bind is fine)",
+      "type": "swipeCards",
+      "props": {
+        "items": [
+          "a",
+          "b"
+        ]
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [
+          {
+            "index": 0,
+            "key": "i:0"
+          },
+          {
+            "index": 1,
+            "key": "i:1"
+          }
+        ],
+        "bind": null,
+        "visibleCount": 3,
+        "threshold": 0.3,
+        "leftLabel": "Swipe left",
+        "rightLabel": "Swipe right"
+      },
+      "issues": []
+    },
+    {
+      "name": "swipeCards: key works like list",
+      "type": "swipeCards",
+      "props": {
+        "items": [
+          {
+            "id": "p1",
+            "name": "りんご🍎"
+          },
+          {
+            "id": "p2",
+            "name": "みかん"
+          },
+          {
+            "id": 3,
+            "name": "がき"
+          }
+        ],
+        "key": "id"
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [
+          {
+            "index": 0,
+            "key": "k:p1"
+          },
+          {
+            "index": 1,
+            "key": "k:p2"
+          },
+          {
+            "index": 2,
+            "key": "k:3"
+          }
+        ],
+        "bind": null,
+        "visibleCount": 3,
+        "threshold": 0.3,
+        "leftLabel": "Swipe left",
+        "rightLabel": "Swipe right"
+      },
+      "issues": []
+    },
+    {
+      "name": "swipeCards: bind is a path under state",
+      "type": "swipeCards",
+      "props": {
+        "items": [],
+        "bind": "deck.top"
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [],
+        "bind": [
+          "state",
+          "deck",
+          "top"
+        ],
+        "visibleCount": 3,
+        "threshold": 0.3,
+        "leftLabel": "Swipe left",
+        "rightLabel": "Swipe right"
+      },
+      "issues": []
+    },
+    {
+      "name": "swipeCards: a Japanese bind path",
+      "type": "swipeCards",
+      "props": {
+        "items": [],
+        "bind": "めくった数"
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [],
+        "bind": [
+          "state",
+          "めくった数"
+        ],
+        "visibleCount": 3,
+        "threshold": 0.3,
+        "leftLabel": "Swipe left",
+        "rightLabel": "Swipe right"
+      },
+      "issues": []
+    },
+    {
+      "name": "swipeCards: an unreadable bind path is reported",
+      "type": "swipeCards",
+      "props": {
+        "items": [],
+        "bind": "a..b"
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [],
+        "bind": null,
+        "visibleCount": 3,
+        "threshold": 0.3,
+        "leftLabel": "Swipe left",
+        "rightLabel": "Swipe right"
+      },
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "swipeCards: visibleCount 1",
+      "type": "swipeCards",
+      "props": {
+        "items": [],
+        "visibleCount": 1
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [],
+        "bind": null,
+        "visibleCount": 1,
+        "threshold": 0.3,
+        "leftLabel": "Swipe left",
+        "rightLabel": "Swipe right"
+      },
+      "issues": []
+    },
+    {
+      "name": "swipeCards: visibleCount 5",
+      "type": "swipeCards",
+      "props": {
+        "items": [],
+        "visibleCount": 5.0
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [],
+        "bind": null,
+        "visibleCount": 5,
+        "threshold": 0.3,
+        "leftLabel": "Swipe left",
+        "rightLabel": "Swipe right"
+      },
+      "issues": []
+    },
+    {
+      "name": "swipeCards: visibleCount 0 is reported",
+      "type": "swipeCards",
+      "props": {
+        "items": [],
+        "visibleCount": 0
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [],
+        "bind": null,
+        "visibleCount": 3,
+        "threshold": 0.3,
+        "leftLabel": "Swipe left",
+        "rightLabel": "Swipe right"
+      },
+      "issues": [
+        "invalidProp@props.visibleCount"
+      ]
+    },
+    {
+      "name": "swipeCards: visibleCount 6 is reported",
+      "type": "swipeCards",
+      "props": {
+        "items": [],
+        "visibleCount": 6
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [],
+        "bind": null,
+        "visibleCount": 3,
+        "threshold": 0.3,
+        "leftLabel": "Swipe left",
+        "rightLabel": "Swipe right"
+      },
+      "issues": [
+        "invalidProp@props.visibleCount"
+      ]
+    },
+    {
+      "name": "swipeCards: visibleCount 2.5 is reported",
+      "type": "swipeCards",
+      "props": {
+        "items": [],
+        "visibleCount": 2.5
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [],
+        "bind": null,
+        "visibleCount": 3,
+        "threshold": 0.3,
+        "leftLabel": "Swipe left",
+        "rightLabel": "Swipe right"
+      },
+      "issues": [
+        "invalidProp@props.visibleCount"
+      ]
+    },
+    {
+      "name": "swipeCards: threshold up to 1",
+      "type": "swipeCards",
+      "props": {
+        "items": [],
+        "threshold": 1
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [],
+        "bind": null,
+        "visibleCount": 3,
+        "threshold": 1,
+        "leftLabel": "Swipe left",
+        "rightLabel": "Swipe right"
+      },
+      "issues": []
+    },
+    {
+      "name": "swipeCards: a small threshold",
+      "type": "swipeCards",
+      "props": {
+        "items": [],
+        "threshold": 0.05
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [],
+        "bind": null,
+        "visibleCount": 3,
+        "threshold": 0.05,
+        "leftLabel": "Swipe left",
+        "rightLabel": "Swipe right"
+      },
+      "issues": []
+    },
+    {
+      "name": "swipeCards: threshold 0 is reported",
+      "type": "swipeCards",
+      "props": {
+        "items": [],
+        "threshold": 0
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [],
+        "bind": null,
+        "visibleCount": 3,
+        "threshold": 0.3,
+        "leftLabel": "Swipe left",
+        "rightLabel": "Swipe right"
+      },
+      "issues": [
+        "invalidProp@props.threshold"
+      ]
+    },
+    {
+      "name": "swipeCards: threshold over 1 is reported",
+      "type": "swipeCards",
+      "props": {
+        "items": [],
+        "threshold": 1.01
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [],
+        "bind": null,
+        "visibleCount": 3,
+        "threshold": 0.3,
+        "leftLabel": "Swipe left",
+        "rightLabel": "Swipe right"
+      },
+      "issues": [
+        "invalidProp@props.threshold"
+      ]
+    },
+    {
+      "name": "swipeCards: a string threshold is reported",
+      "type": "swipeCards",
+      "props": {
+        "items": [],
+        "threshold": "0.5"
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [],
+        "bind": null,
+        "visibleCount": 3,
+        "threshold": 0.3,
+        "leftLabel": "Swipe left",
+        "rightLabel": "Swipe right"
+      },
+      "issues": [
+        "invalidProp@props.threshold"
+      ]
+    },
+    {
+      "name": "swipeCards: labels in Japanese with emoji",
+      "type": "swipeCards",
+      "props": {
+        "items": [],
+        "leftLabel": "イマイチ👎",
+        "rightLabel": "いいかも❤️"
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [],
+        "bind": null,
+        "visibleCount": 3,
+        "threshold": 0.3,
+        "leftLabel": "イマイチ👎",
+        "rightLabel": "いいかも❤️"
+      },
+      "issues": []
+    },
+    {
+      "name": "swipeCards: empty labels use the defaults",
+      "type": "swipeCards",
+      "props": {
+        "items": [],
+        "leftLabel": "",
+        "rightLabel": null
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [],
+        "bind": null,
+        "visibleCount": 3,
+        "threshold": 0.3,
+        "leftLabel": "Swipe left",
+        "rightLabel": "Swipe right"
+      },
+      "issues": []
+    },
+    {
+      "name": "swipeCards: an object label is reported and uses the default",
+      "type": "swipeCards",
+      "props": {
+        "items": [],
+        "leftLabel": {
+          "a": 1
+        }
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [],
+        "bind": null,
+        "visibleCount": 3,
+        "threshold": 0.3,
+        "leftLabel": "Swipe left",
+        "rightLabel": "Swipe right"
+      },
+      "issues": [
+        "invalidProp@props.leftLabel"
+      ]
+    },
+    {
+      "name": "swipeCards: null bind is not reported",
+      "type": "swipeCards",
+      "props": {
+        "items": [],
+        "bind": null
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [],
+        "bind": null,
+        "visibleCount": 3,
+        "threshold": 0.3,
+        "leftLabel": "Swipe left",
+        "rightLabel": "Swipe right"
+      },
+      "issues": []
+    },
+    {
+      "name": "swipeCards: visibleCount 1.0 is 1",
+      "type": "swipeCards",
+      "props": {
+        "items": [],
+        "visibleCount": 1.0
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [],
+        "bind": null,
+        "visibleCount": 1,
+        "threshold": 0.3,
+        "leftLabel": "Swipe left",
+        "rightLabel": "Swipe right"
+      },
+      "issues": []
+    },
+    {
+      "name": "swipeCards: visibleCount -1 is reported",
+      "type": "swipeCards",
+      "props": {
+        "items": [],
+        "visibleCount": -1
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [],
+        "bind": null,
+        "visibleCount": 3,
+        "threshold": 0.3,
+        "leftLabel": "Swipe left",
+        "rightLabel": "Swipe right"
+      },
+      "issues": [
+        "invalidProp@props.visibleCount"
+      ]
+    },
+    {
+      "name": "swipeCards: number and bool labels are text",
+      "type": "swipeCards",
+      "props": {
+        "items": [],
+        "leftLabel": 1,
+        "rightLabel": true
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [],
+        "bind": null,
+        "visibleCount": 3,
+        "threshold": 0.3,
+        "leftLabel": "1",
+        "rightLabel": "true"
+      },
+      "issues": []
+    },
+    {
+      "name": "swipeCards: items that are not an array are reported",
+      "type": "swipeCards",
+      "props": {
+        "items": 3
+      },
+      "expect": {
+        "component": "swipeCards",
+        "entries": [],
+        "bind": null,
+        "visibleCount": 3,
+        "threshold": 0.3,
+        "leftLabel": "Swipe left",
+        "rightLabel": "Swipe right"
+      },
+      "issues": [
+        "invalidProp@props.items"
+      ]
+    }
+  ]
+}

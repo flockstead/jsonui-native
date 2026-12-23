@@ -1,0 +1,115 @@
+{
+  "description": "icon の絵をどこから引くか（仕様 13.5 節）。name を、アプリが登録した名前（app）と組み込みの名前（builtIn）に照らして、expect（app・builtIn・missing・unset）を決める。名前は正規化せず、コードポイントの並びで比べる。",
+  "cases": [
+    {
+      "name": "a built-in name",
+      "icon": "home",
+      "app": [],
+      "builtIn": [
+        "home"
+      ],
+      "expect": "builtIn"
+    },
+    {
+      "name": "the app's picture wins over the built-in one",
+      "icon": "home",
+      "app": [
+        "home"
+      ],
+      "builtIn": [
+        "home"
+      ],
+      "expect": "app"
+    },
+    {
+      "name": "a name only the app knows",
+      "icon": "ロゴ🚀",
+      "app": [
+        "ロゴ🚀"
+      ],
+      "builtIn": [
+        "home"
+      ],
+      "expect": "app"
+    },
+    {
+      "name": "a name nobody knows is missing",
+      "icon": "rocket",
+      "app": [
+        "logo"
+      ],
+      "builtIn": [
+        "home"
+      ],
+      "expect": "missing"
+    },
+    {
+      "name": "registering heart does not cover heart.fill",
+      "icon": "heart.fill",
+      "app": [
+        "heart"
+      ],
+      "builtIn": [
+        "heart"
+      ],
+      "expect": "missing"
+    },
+    {
+      "name": "the filled name is its own built-in name",
+      "icon": "heart.fill",
+      "app": [],
+      "builtIn": [
+        "heart",
+        "heart.fill"
+      ],
+      "expect": "builtIn"
+    },
+    {
+      "name": "names are not normalized: NFD does not match an NFC registration",
+      "icon": "が",
+      "app": [
+        "が"
+      ],
+      "builtIn": [],
+      "expect": "missing"
+    },
+    {
+      "name": "names are not normalized: NFC matches NFC",
+      "icon": "が",
+      "app": [
+        "が"
+      ],
+      "builtIn": [],
+      "expect": "app"
+    },
+    {
+      "name": "a variation selector is part of the name",
+      "icon": "❤️",
+      "app": [
+        "❤"
+      ],
+      "builtIn": [],
+      "expect": "missing"
+    },
+    {
+      "name": "case matters",
+      "icon": "Home",
+      "app": [],
+      "builtIn": [
+        "home"
+      ],
+      "expect": "missing"
+    },
+    {
+      "name": "no name is unset (not reported again)",
+      "icon": null,
+      "app": [
+        "home"
+      ],
+      "builtIn": [
+        "home"
+      ],
+      "expect": "unset"
+    }
+  ]
+}

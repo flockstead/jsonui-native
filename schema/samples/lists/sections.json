@@ -1,0 +1,607 @@
+{
+  "description": "縦の list の項目を、props.section のパスで引いた値で区切ったもの（JsonUIListSection.sections。仕様 14.1 節）。props で list を読み、List.sections を expect と比べる。header は見出しを描く項目の添字（かたまりの先頭。値の無いかたまりは null）、rows はかたまりの項目の添字。issues は props の場所を props として読んだときの報告（種類@場所）",
+  "cases": [
+    {
+      "name": "section を書かなければ区切らない（空。今までどおりに並べる）",
+      "props": {
+        "items": [
+          {
+            "d": "a"
+          },
+          {
+            "d": "a"
+          }
+        ]
+      },
+      "expect": [],
+      "issues": []
+    },
+    {
+      "name": "横の list では section を書いても区切らない",
+      "props": {
+        "items": [
+          {
+            "d": "a"
+          },
+          {
+            "d": "b"
+          }
+        ],
+        "section": "d",
+        "axis": "horizontal"
+      },
+      "expect": [],
+      "issues": []
+    },
+    {
+      "name": "項目が無ければ空",
+      "props": {
+        "items": [],
+        "section": "d"
+      },
+      "expect": [],
+      "issues": []
+    },
+    {
+      "name": "続く項目で値が同じ間を 1 つのかたまりにし、先頭の項目で見出しを描く",
+      "props": {
+        "items": [
+          {
+            "d": "11月26日"
+          },
+          {
+            "d": "11月26日"
+          },
+          {
+            "d": "11月27日"
+          }
+        ],
+        "section": "d"
+      },
+      "expect": [
+        {
+          "header": 0,
+          "rows": [
+            0,
+            1
+          ]
+        },
+        {
+          "header": 2,
+          "rows": [
+            2
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "name": "離れた所の同じ値はまとめない（並びを変えない）",
+      "props": {
+        "items": [
+          {
+            "d": "あ"
+          },
+          {
+            "d": "い"
+          },
+          {
+            "d": "あ"
+          }
+        ],
+        "section": "d"
+      },
+      "expect": [
+        {
+          "header": 0,
+          "rows": [
+            0
+          ]
+        },
+        {
+          "header": 1,
+          "rows": [
+            1
+          ]
+        },
+        {
+          "header": 2,
+          "rows": [
+            2
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "name": "値が引けない項目は見出しの無いかたまり（続けば 1 つ。報告しない）",
+      "props": {
+        "items": [
+          {
+            "d": "あ"
+          },
+          {},
+          {
+            "x": 1
+          },
+          {
+            "d": "あ"
+          }
+        ],
+        "section": "d"
+      },
+      "expect": [
+        {
+          "header": 0,
+          "rows": [
+            0
+          ]
+        },
+        {
+          "header": null,
+          "rows": [
+            1,
+            2
+          ]
+        },
+        {
+          "header": 3,
+          "rows": [
+            3
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "name": "文字列でも数値でもない値（真偽・null・配列・オブジェクト）は引けないのと同じ",
+      "props": {
+        "items": [
+          {
+            "d": true
+          },
+          {
+            "d": null
+          },
+          {
+            "d": [
+              1
+            ]
+          },
+          {
+            "d": {
+              "a": 1
+            }
+          }
+        ],
+        "section": "d"
+      },
+      "expect": [
+        {
+          "header": null,
+          "rows": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "name": "数値は最短表現の文字列で比べる（1 と 1.0 と \"1\" は同じ。key と同じ読み方）",
+      "props": {
+        "items": [
+          {
+            "d": 1
+          },
+          {
+            "d": 1.0
+          },
+          {
+            "d": "1"
+          },
+          {
+            "d": 2
+          }
+        ],
+        "section": "d"
+      },
+      "expect": [
+        {
+          "header": 0,
+          "rows": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "header": 3,
+          "rows": [
+            3
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "name": "正規化せずに比べる（NFC の が と NFD の か+゛ は別）",
+      "props": {
+        "items": [
+          {
+            "d": "が"
+          },
+          {
+            "d": "が"
+          },
+          {
+            "d": "が"
+          }
+        ],
+        "section": "d"
+      },
+      "expect": [
+        {
+          "header": 0,
+          "rows": [
+            0
+          ]
+        },
+        {
+          "header": 1,
+          "rows": [
+            1,
+            2
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "name": "異体字セレクタ付きの絵文字・全角もそのまま比べる",
+      "props": {
+        "items": [
+          {
+            "d": "❤️"
+          },
+          {
+            "d": "❤️"
+          },
+          {
+            "d": "❤"
+          },
+          {
+            "d": "ＡＢ"
+          }
+        ],
+        "section": "d"
+      },
+      "expect": [
+        {
+          "header": 0,
+          "rows": [
+            0,
+            1
+          ]
+        },
+        {
+          "header": 2,
+          "rows": [
+            2
+          ]
+        },
+        {
+          "header": 3,
+          "rows": [
+            3
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "name": "入れ子のパスで引く",
+      "props": {
+        "items": [
+          {
+            "g": {
+              "name": "🌏"
+            }
+          },
+          {
+            "g": {
+              "name": "🌏"
+            }
+          },
+          {
+            "g": {
+              "name": "🌙"
+            }
+          }
+        ],
+        "section": "g.name"
+      },
+      "expect": [
+        {
+          "header": 0,
+          "rows": [
+            0,
+            1
+          ]
+        },
+        {
+          "header": 2,
+          "rows": [
+            2
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "name": "どの項目にも値が無ければ、見出しの無いかたまり 1 つ",
+      "props": {
+        "items": [
+          {
+            "a": 1
+          },
+          {
+            "a": 2
+          }
+        ],
+        "section": "d"
+      },
+      "expect": [
+        {
+          "header": null,
+          "rows": [
+            0,
+            1
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "name": "空の文字列も値（見出しを描く）",
+      "props": {
+        "items": [
+          {
+            "d": ""
+          },
+          {
+            "d": ""
+          },
+          {
+            "d": "あ"
+          }
+        ],
+        "section": "d"
+      },
+      "expect": [
+        {
+          "header": 0,
+          "rows": [
+            0,
+            1
+          ]
+        },
+        {
+          "header": 2,
+          "rows": [
+            2
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "name": "section がパスでなければ区切らずに報告する",
+      "props": {
+        "items": [
+          {
+            "d": "あ"
+          }
+        ],
+        "section": 3
+      },
+      "expect": [],
+      "issues": [
+        "invalidProp@props.section"
+      ]
+    },
+    {
+      "name": "section の null は書かなかったのと同じ",
+      "props": {
+        "items": [
+          {
+            "d": "あ"
+          }
+        ],
+        "section": null
+      },
+      "expect": [],
+      "issues": []
+    },
+    {
+      "name": "section が空文字列なら、パスとして読めないので報告する",
+      "props": {
+        "items": [
+          {
+            "d": "あ"
+          }
+        ],
+        "section": ""
+      },
+      "expect": [],
+      "issues": [
+        "invalidProp@props.section"
+      ]
+    },
+    {
+      "name": "section が a..b なら、パスとして読めないので報告する",
+      "props": {
+        "items": [
+          {
+            "d": "あ"
+          }
+        ],
+        "section": "a..b"
+      },
+      "expect": [],
+      "issues": [
+        "invalidProp@props.section"
+      ]
+    },
+    {
+      "name": "section が真偽なら報告する",
+      "props": {
+        "items": [
+          {
+            "d": "あ"
+          }
+        ],
+        "section": true
+      },
+      "expect": [],
+      "issues": [
+        "invalidProp@props.section"
+      ]
+    },
+    {
+      "name": "section が配列なら報告する",
+      "props": {
+        "items": [
+          {
+            "d": "あ"
+          }
+        ],
+        "section": [
+          "d"
+        ]
+      },
+      "expect": [],
+      "issues": [
+        "invalidProp@props.section"
+      ]
+    },
+    {
+      "name": "横の list でも、読めない section は報告する（区切りはしない）",
+      "props": {
+        "items": [
+          {
+            "d": "あ"
+          }
+        ],
+        "section": 3,
+        "axis": "horizontal"
+      },
+      "expect": [],
+      "issues": [
+        "invalidProp@props.section"
+      ]
+    },
+    {
+      "name": "結合文字の直後の . でもパスを区切る（が の下の d）",
+      "props": {
+        "items": [
+          {
+            "が": {
+              "d": "朝"
+            }
+          },
+          {
+            "が": {
+              "d": "朝"
+            }
+          },
+          {
+            "が": {
+              "d": "夜"
+            }
+          }
+        ],
+        "section": "が.d"
+      },
+      "expect": [
+        {
+          "header": 0,
+          "rows": [
+            0,
+            1
+          ]
+        },
+        {
+          "header": 2,
+          "rows": [
+            2
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "name": "-0 と 0 は同じ値（数値は最短表現にして比べる）",
+      "props": {
+        "items": [
+          {
+            "d": 0
+          },
+          {
+            "d": -0.0
+          },
+          {
+            "d": "0"
+          }
+        ],
+        "section": "d"
+      },
+      "expect": [
+        {
+          "header": 0,
+          "rows": [
+            0,
+            1,
+            2
+          ]
+        }
+      ],
+      "issues": []
+    },
+    {
+      "name": "指数表記になる数値は 1e+21 の形で比べる（1e21 と \"1e+21\" は同じ、\"1e21\" は別）",
+      "props": {
+        "items": [
+          {
+            "d": 1e+21
+          },
+          {
+            "d": "1e+21"
+          },
+          {
+            "d": "1e21"
+          }
+        ],
+        "section": "d"
+      },
+      "expect": [
+        {
+          "header": 0,
+          "rows": [
+            0,
+            1
+          ]
+        },
+        {
+          "header": 2,
+          "rows": [
+            2
+          ]
+        }
+      ],
+      "issues": []
+    }
+  ]
+}

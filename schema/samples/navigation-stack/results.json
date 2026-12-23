@@ -1,0 +1,1352 @@
+{
+  "description": "開いた画面から結果を返す（JsonUINavigationStack の onResult・result。仕様 1.5 節）。stack.json と同じ形で、event に [open, route, presentation, onResult, from?]（onResult はアクション列の JSON。navigate に onResult を付けて当てる。from は navigate を送った画面の id）・[back, result]（2 つめがあれば result 付きの back。null も値）・[close, id, result?]（id の画面から上を閉じる）・[take, id]（id の画面への結果を受け取る。changed は受け取れたか）を足す。pending は受け取っていない結果（無ければ null）で、entry は受け取る画面の id、result は返した値、onResult は預けた列の長さ。[restore] は今の並びと awaitingResults から作り直す（保存からの読み戻し。changed はいつも true）。awaiting は開いた側が値を待っている画面の id（小さい順）、loses は読み戻しで onResult を失った画面の id（小さい順）",
+  "cases": [
+    {
+      "name": "back with result returns it to the screen that opened with onResult, and it is taken once",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "pending": null
+      },
+      "steps": [
+        {
+          "event": [
+            "open",
+            "住所を選ぶ",
+            "push",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ]
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 住所を選ぶ"
+          ],
+          "pending": null
+        },
+        {
+          "event": [
+            "back",
+            "東京都🗼"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "pending": {
+            "entry": 0,
+            "result": "東京都🗼",
+            "onResult": 1
+          }
+        },
+        {
+          "event": [
+            "take",
+            1
+          ],
+          "changed": false,
+          "pending": {
+            "entry": 0,
+            "result": "東京都🗼",
+            "onResult": 1
+          }
+        },
+        {
+          "event": [
+            "take",
+            0
+          ],
+          "changed": true,
+          "pending": null
+        },
+        {
+          "event": [
+            "take",
+            0
+          ],
+          "changed": false,
+          "pending": null
+        }
+      ]
+    },
+    {
+      "name": "onResult with more than one step is kept as written",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "pending": null
+      },
+      "steps": [
+        {
+          "event": [
+            "open",
+            "a",
+            "push",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              },
+              {
+                "type": "toast",
+                "message": "${result}"
+              }
+            ]
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a"
+          ],
+          "pending": null
+        },
+        {
+          "event": [
+            "back",
+            {
+              "id": "が",
+              "label": "❤️"
+            }
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "pending": {
+            "entry": 0,
+            "result": {
+              "id": "が",
+              "label": "❤️"
+            },
+            "onResult": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "result null is a result; back without result returns nothing",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "pending": null
+      },
+      "steps": [
+        {
+          "event": [
+            "open",
+            "a",
+            "push",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ]
+          ],
+          "changed": true,
+          "pending": null
+        },
+        {
+          "event": [
+            "back",
+            null
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "pending": {
+            "entry": 0,
+            "result": null,
+            "onResult": 1
+          }
+        },
+        {
+          "event": [
+            "take",
+            0
+          ],
+          "changed": true,
+          "pending": null
+        },
+        {
+          "event": [
+            "open",
+            "b",
+            "push",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ]
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "2 b"
+          ],
+          "pending": null
+        },
+        {
+          "event": [
+            "back"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "pending": null
+        }
+      ]
+    },
+    {
+      "name": "a screen opened without onResult (or with an empty one) returns nothing",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "pending": null
+      },
+      "steps": [
+        {
+          "event": [
+            "push",
+            "a"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a"
+          ],
+          "pending": null
+        },
+        {
+          "event": [
+            "back",
+            "x"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "pending": null
+        },
+        {
+          "event": [
+            "open",
+            "b",
+            "push",
+            []
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "2 b"
+          ],
+          "pending": null
+        },
+        {
+          "event": [
+            "back",
+            "x"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "pending": null
+        }
+      ]
+    },
+    {
+      "name": "modal and sheet return to the screen under them",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "pending": null
+      },
+      "steps": [
+        {
+          "event": [
+            "push",
+            "list"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 list"
+          ]
+        },
+        {
+          "event": [
+            "open",
+            "filter",
+            "sheet",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ]
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 list",
+            "2 +filter sheet:medium,large"
+          ],
+          "pending": null
+        },
+        {
+          "event": [
+            "back",
+            {
+              "sort": "new"
+            }
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 list"
+          ],
+          "pending": {
+            "entry": 1,
+            "result": {
+              "sort": "new"
+            },
+            "onResult": 1
+          }
+        },
+        {
+          "event": [
+            "take",
+            1
+          ],
+          "changed": true,
+          "pending": null
+        },
+        {
+          "event": [
+            "open",
+            "edit",
+            "modal",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ]
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 list",
+            "3 +edit"
+          ],
+          "pending": null
+        },
+        {
+          "event": [
+            "back",
+            "saved"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 list"
+          ],
+          "pending": {
+            "entry": 1,
+            "result": "saved",
+            "onResult": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "results nest: each screen returns to its own opener, and a new result replaces one not taken",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "pending": null
+      },
+      "steps": [
+        {
+          "event": [
+            "open",
+            "a",
+            "push",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ]
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a"
+          ]
+        },
+        {
+          "event": [
+            "open",
+            "b",
+            "push",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ]
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a",
+            "2 b"
+          ]
+        },
+        {
+          "event": [
+            "back",
+            "B"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a"
+          ],
+          "pending": {
+            "entry": 1,
+            "result": "B",
+            "onResult": 1
+          }
+        },
+        {
+          "event": [
+            "back",
+            "A"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "pending": {
+            "entry": 0,
+            "result": "A",
+            "onResult": 1
+          }
+        },
+        {
+          "event": [
+            "open",
+            "c",
+            "push",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ]
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "3 c"
+          ],
+          "pending": {
+            "entry": 0,
+            "result": "A",
+            "onResult": 1
+          }
+        },
+        {
+          "event": [
+            "back",
+            "C"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "pending": {
+            "entry": 0,
+            "result": "C",
+            "onResult": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "close from a screen under the top returns its result and drops the ones above",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "pending": null
+      },
+      "steps": [
+        {
+          "event": [
+            "open",
+            "a",
+            "push",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ]
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a"
+          ]
+        },
+        {
+          "event": [
+            "open",
+            "b",
+            "push",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ]
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a",
+            "2 b"
+          ]
+        },
+        {
+          "event": [
+            "close",
+            1,
+            "A"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "pending": {
+            "entry": 0,
+            "result": "A",
+            "onResult": 1
+          }
+        },
+        {
+          "event": [
+            "close",
+            1,
+            "again"
+          ],
+          "changed": false,
+          "stack": [
+            "0 home"
+          ],
+          "pending": {
+            "entry": 0,
+            "result": "A",
+            "onResult": 1
+          }
+        },
+        {
+          "event": [
+            "close",
+            0,
+            "root"
+          ],
+          "changed": false,
+          "stack": [
+            "0 home"
+          ],
+          "pending": {
+            "entry": 0,
+            "result": "A",
+            "onResult": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "close without result, dismiss and popTo return nothing",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "pending": null
+      },
+      "steps": [
+        {
+          "event": [
+            "open",
+            "a",
+            "push",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ]
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a"
+          ]
+        },
+        {
+          "event": [
+            "close",
+            1
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "pending": null
+        },
+        {
+          "event": [
+            "open",
+            "m",
+            "modal",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ]
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "2 +m"
+          ]
+        },
+        {
+          "event": [
+            "dismiss"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "pending": null
+        },
+        {
+          "event": [
+            "open",
+            "p",
+            "push",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ]
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "3 p"
+          ]
+        },
+        {
+          "event": [
+            "popTo",
+            0
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "pending": null
+        }
+      ]
+    },
+    {
+      "name": "a result not taken is dropped when the screen that would take it goes away",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "pending": null
+      },
+      "steps": [
+        {
+          "event": [
+            "push",
+            "list"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 list"
+          ]
+        },
+        {
+          "event": [
+            "open",
+            "a",
+            "push",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ]
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 list",
+            "2 a"
+          ]
+        },
+        {
+          "event": [
+            "back",
+            "x"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 list"
+          ],
+          "pending": {
+            "entry": 1,
+            "result": "x",
+            "onResult": 1
+          }
+        },
+        {
+          "event": [
+            "back"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "pending": null
+        },
+        {
+          "event": [
+            "take",
+            1
+          ],
+          "changed": false,
+          "pending": null
+        }
+      ]
+    },
+    {
+      "name": "a result not taken stays while the screen that takes it is covered",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "pending": null
+      },
+      "steps": [
+        {
+          "event": [
+            "open",
+            "a",
+            "push",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ]
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a"
+          ]
+        },
+        {
+          "event": [
+            "back",
+            "x"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "pending": {
+            "entry": 0,
+            "result": "x",
+            "onResult": 1
+          }
+        },
+        {
+          "event": [
+            "push",
+            "next"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "2 next"
+          ],
+          "pending": {
+            "entry": 0,
+            "result": "x",
+            "onResult": 1
+          }
+        },
+        {
+          "event": [
+            "back"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "pending": {
+            "entry": 0,
+            "result": "x",
+            "onResult": 1
+          }
+        },
+        {
+          "event": [
+            "take",
+            0
+          ],
+          "changed": true,
+          "pending": null
+        }
+      ]
+    },
+    {
+      "name": "root replaces the history and drops results",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "pending": null
+      },
+      "steps": [
+        {
+          "event": [
+            "open",
+            "a",
+            "push",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ]
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a"
+          ]
+        },
+        {
+          "event": [
+            "back",
+            "x"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "pending": {
+            "entry": 0,
+            "result": "x",
+            "onResult": 1
+          }
+        },
+        {
+          "event": [
+            "reset",
+            "top"
+          ],
+          "changed": true,
+          "stack": [
+            "2 top"
+          ],
+          "pending": null
+        },
+        {
+          "event": [
+            "open",
+            "r",
+            "root",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ]
+          ],
+          "changed": true,
+          "stack": [
+            "3 r"
+          ],
+          "pending": null
+        },
+        {
+          "event": [
+            "push",
+            "b"
+          ],
+          "changed": true,
+          "stack": [
+            "3 r",
+            "4 b"
+          ],
+          "pending": null
+        },
+        {
+          "event": [
+            "back",
+            "y"
+          ],
+          "changed": true,
+          "stack": [
+            "3 r"
+          ],
+          "pending": null
+        }
+      ]
+    },
+    {
+      "name": "only the root: back with result does nothing",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "pending": null
+      },
+      "steps": [
+        {
+          "event": [
+            "back",
+            "x"
+          ],
+          "changed": false,
+          "stack": [
+            "0 home"
+          ],
+          "pending": null
+        }
+      ]
+    },
+    {
+      "name": "onResult is kept only when the screen that sent navigate is on top",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "pending": null
+      },
+      "steps": [
+        {
+          "event": [
+            "open",
+            "a",
+            "push",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ],
+            0
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a"
+          ],
+          "pending": null
+        },
+        {
+          "event": [
+            "back",
+            "x"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "pending": {
+            "entry": 0,
+            "result": "x",
+            "onResult": 1
+          }
+        },
+        {
+          "event": [
+            "take",
+            0
+          ],
+          "changed": true,
+          "pending": null
+        },
+        {
+          "event": [
+            "push",
+            "b"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "2 b"
+          ]
+        },
+        {
+          "event": [
+            "open",
+            "c",
+            "push",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ],
+            0
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "2 b",
+            "3 c"
+          ],
+          "pending": null
+        },
+        {
+          "event": [
+            "back",
+            "y"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "2 b"
+          ],
+          "pending": null
+        },
+        {
+          "event": [
+            "open",
+            "d",
+            "modal",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ],
+            99
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "2 b",
+            "4 +d"
+          ],
+          "pending": null
+        },
+        {
+          "event": [
+            "back",
+            "z"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "2 b"
+          ],
+          "pending": null
+        }
+      ]
+    },
+    {
+      "name": "restore: waiting for a result survives only as a lost result; returning a value reports nothing to run",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "awaiting": [],
+        "loses": []
+      },
+      "steps": [
+        {
+          "event": [
+            "open",
+            "住所",
+            "sheet",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ],
+            0
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 +住所 sheet:medium,large"
+          ],
+          "awaiting": [
+            1
+          ],
+          "loses": []
+        },
+        {
+          "event": [
+            "push",
+            "詳細"
+          ],
+          "changed": true,
+          "awaiting": [
+            1
+          ],
+          "loses": []
+        },
+        {
+          "event": [
+            "restore"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 +住所 sheet:medium,large",
+            "2 詳細"
+          ],
+          "awaiting": [
+            1
+          ],
+          "loses": [
+            1
+          ],
+          "pending": null
+        },
+        {
+          "event": [
+            "restore"
+          ],
+          "changed": true,
+          "awaiting": [
+            1
+          ],
+          "loses": [
+            1
+          ]
+        },
+        {
+          "event": [
+            "back",
+            "x"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 +住所 sheet:medium,large"
+          ],
+          "awaiting": [
+            1
+          ],
+          "loses": [
+            1
+          ],
+          "pending": null
+        },
+        {
+          "event": [
+            "back",
+            "が❤️"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "awaiting": [],
+          "loses": [],
+          "pending": null
+        },
+        {
+          "event": [
+            "open",
+            "a",
+            "push",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ],
+            0
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "3 a"
+          ],
+          "awaiting": [
+            3
+          ],
+          "loses": []
+        },
+        {
+          "event": [
+            "restore"
+          ],
+          "changed": true,
+          "loses": [
+            3
+          ]
+        },
+        {
+          "event": [
+            "open",
+            "b",
+            "push",
+            [
+              {
+                "type": "setState",
+                "path": "picked",
+                "value": "${result}"
+              }
+            ],
+            3
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "3 a",
+            "4 b"
+          ],
+          "awaiting": [
+            3,
+            4
+          ],
+          "loses": [
+            3
+          ]
+        },
+        {
+          "event": [
+            "back",
+            "y"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "3 a"
+          ],
+          "awaiting": [
+            3
+          ],
+          "loses": [
+            3
+          ],
+          "pending": {
+            "entry": 3,
+            "result": "y",
+            "onResult": 1
+          }
+        },
+        {
+          "event": [
+            "close",
+            3
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "awaiting": [],
+          "loses": [],
+          "pending": null
+        }
+      ]
+    },
+    {
+      "name": "restore: a root alone has nothing to lose",
+      "root": "home",
+      "initial": {
+        "awaiting": [],
+        "loses": []
+      },
+      "steps": [
+        {
+          "event": [
+            "restore"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "awaiting": [],
+          "loses": []
+        }
+      ]
+    }
+  ]
+}

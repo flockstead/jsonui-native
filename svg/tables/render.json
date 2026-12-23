@@ -1,0 +1,459 @@
+{
+ "description": "MiniSVG の描き手（iOS の SVGDocument.draw(in:size:)・Android の SvgDocument.draw）の表。svg を size の大きさに描き、pixels の [x, y, 色, 許す差] の画素（左上が 0、画素の中心で見る）を比べる。色は #RRGGBBAA（アルファを掛けていない値）。許す差は各チャンネルの差の上限で、書かなければ 4。アルファが 0 の画素は色を比べない。",
+ "cases": [
+  {
+   "name": "塗りの四角",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><rect width=\"10\" height=\"20\" fill=\"#f00\"/></svg>",
+   "pixels": [
+    [
+     5,
+     10,
+     "#FF0000FF"
+    ],
+    [
+     15,
+     10,
+     "#00000000"
+    ]
+   ],
+   "size": [
+    20,
+    20
+   ]
+  },
+  {
+   "name": "viewBox で大きさを合わせる",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 2 2\"><rect width=\"1\" height=\"2\" fill=\"blue\"/></svg>",
+   "pixels": [
+    [
+     5,
+     10,
+     "#0000FFFF"
+    ],
+    [
+     15,
+     10,
+     "#00000000"
+    ]
+   ],
+   "size": [
+    20,
+    20
+   ]
+  },
+  {
+   "name": "真ん中に寄せて収める",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 20\"><rect width=\"10\" height=\"20\" fill=\"#0f0\"/></svg>",
+   "pixels": [
+    [
+     2,
+     10,
+     "#00000000"
+    ],
+    [
+     10,
+     10,
+     "#00FF00FF"
+    ],
+    [
+     17,
+     10,
+     "#00000000"
+    ]
+   ],
+   "size": [
+    20,
+    20
+   ]
+  },
+  {
+   "name": "線",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><rect x=\"5\" y=\"5\" width=\"10\" height=\"10\" fill=\"none\" stroke=\"#0f0\" stroke-width=\"4\"/></svg>",
+   "pixels": [
+    [
+     5,
+     10,
+     "#00FF00FF"
+    ],
+    [
+     10,
+     10,
+     "#00000000"
+    ],
+    [
+     1,
+     10,
+     "#00000000"
+    ]
+   ],
+   "size": [
+    20,
+    20
+   ]
+  },
+  {
+   "name": "不透明度はまとめて掛ける",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><g opacity=\"0.5\"><rect width=\"20\" height=\"20\" fill=\"#000\"/><rect width=\"10\" height=\"20\" fill=\"#000\"/></g></svg>",
+   "pixels": [
+    [
+     5,
+     10,
+     "#00000080"
+    ],
+    [
+     15,
+     10,
+     "#00000080"
+    ]
+   ],
+   "size": [
+    20,
+    20
+   ]
+  },
+  {
+   "name": "塗りの不透明度",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><rect width=\"20\" height=\"20\" fill=\"#000\" fill-opacity=\"0.25\"/></svg>",
+   "pixels": [
+    [
+     10,
+     10,
+     "#00000040"
+    ]
+   ],
+   "size": [
+    20,
+    20
+   ]
+  },
+  {
+   "name": "evenodd は内側を抜く",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><path fill-rule=\"evenodd\" d=\"M0 0H20V20H0Z M5 5H15V15H5Z\"/></svg>",
+   "pixels": [
+    [
+     2,
+     10,
+     "#000000FF"
+    ],
+    [
+     10,
+     10,
+     "#00000000"
+    ]
+   ],
+   "size": [
+    20,
+    20
+   ]
+  },
+  {
+   "name": "nonzero は同じ向きの内側も塗る",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><path d=\"M0 0H20V20H0Z M5 5H15V15H5Z\"/></svg>",
+   "pixels": [
+    [
+     10,
+     10,
+     "#000000FF"
+    ]
+   ],
+   "size": [
+    20,
+    20
+   ]
+  },
+  {
+   "name": "変換",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><rect width=\"10\" height=\"20\" fill=\"red\" transform=\"translate(10 0)\"/></svg>",
+   "pixels": [
+    [
+     5,
+     10,
+     "#00000000"
+    ],
+    [
+     15,
+     10,
+     "#FF0000FF"
+    ]
+   ],
+   "size": [
+    20,
+    20
+   ]
+  },
+  {
+   "name": "切り抜き",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><clipPath id=\"c\"><rect width=\"10\" height=\"10\"/></clipPath><rect width=\"20\" height=\"20\" fill=\"red\" clip-path=\"url(#c)\"/></svg>",
+   "pixels": [
+    [
+     5,
+     5,
+     "#FF0000FF"
+    ],
+    [
+     15,
+     15,
+     "#00000000"
+    ],
+    [
+     15,
+     5,
+     "#00000000"
+    ]
+   ],
+   "size": [
+    20,
+    20
+   ]
+  },
+  {
+   "name": "規則の違う切り抜きは和を取る",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><clipPath id=\"c\"><rect width=\"10\" height=\"20\" clip-rule=\"evenodd\"/><rect x=\"5\" width=\"15\" height=\"10\"/></clipPath><rect width=\"20\" height=\"20\" fill=\"red\" clip-path=\"url(#c)\"/></svg>",
+   "pixels": [
+    [
+     7,
+     5,
+     "#FF0000FF"
+    ],
+    [
+     15,
+     5,
+     "#FF0000FF"
+    ],
+    [
+     3,
+     15,
+     "#FF0000FF"
+    ],
+    [
+     15,
+     15,
+     "#00000000"
+    ]
+   ],
+   "size": [
+    20,
+    20
+   ]
+  },
+  {
+   "name": "線形のグラデーション（外は端の色）",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><linearGradient id=\"g\" x1=\"0.25\" x2=\"0.75\"><stop offset=\"0\" stop-color=\"#f00\"/><stop offset=\"1\" stop-color=\"#00f\"/></linearGradient><rect width=\"20\" height=\"20\" fill=\"url(#g)\"/></svg>",
+   "pixels": [
+    [
+     2,
+     10,
+     "#FF0000FF"
+    ],
+    [
+     17,
+     10,
+     "#0000FFFF"
+    ],
+    [
+     10,
+     10,
+     "#800080FF",
+     24
+    ]
+   ],
+   "size": [
+    20,
+    20
+   ]
+  },
+  {
+   "name": "放射状のグラデーション",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><radialGradient id=\"g\" r=\"0.4\"><stop offset=\"0\" stop-color=\"#fff\"/><stop offset=\"1\" stop-color=\"#000\"/></radialGradient><rect width=\"20\" height=\"20\" fill=\"url(#g)\"/></svg>",
+   "pixels": [
+    [
+     10,
+     10,
+     "#FFFFFFFF",
+     32
+    ],
+    [
+     0,
+     0,
+     "#000000FF"
+    ]
+   ],
+   "size": [
+    20,
+    20
+   ]
+  },
+  {
+   "name": "グラデーションの線",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><linearGradient id=\"g\"><stop offset=\"0\" stop-color=\"#f00\"/><stop offset=\"1\" stop-color=\"#f00\"/></linearGradient><rect x=\"4\" y=\"4\" width=\"12\" height=\"12\" fill=\"none\" stroke=\"url(#g)\" stroke-width=\"4\"/></svg>",
+   "pixels": [
+    [
+     4,
+     10,
+     "#FF0000FF"
+    ],
+    [
+     10,
+     10,
+     "#00000000"
+    ]
+   ],
+   "size": [
+    20,
+    20
+   ]
+  },
+  {
+   "name": "長さ 0 の線形のグラデーションは最後の色",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><linearGradient id=\"g\" gradientUnits=\"userSpaceOnUse\" x1=\"5\" x2=\"5\"><stop offset=\"0\" stop-color=\"#f00\"/><stop offset=\"1\" stop-color=\"#00f\"/></linearGradient><rect width=\"20\" height=\"20\" fill=\"url(#g)\"/></svg>",
+   "pixels": [
+    [
+     10,
+     10,
+     "#0000FFFF"
+    ]
+   ],
+   "size": [
+    20,
+    20
+   ]
+  },
+  {
+   "name": "点線",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><line x1=\"0\" y1=\"10\" x2=\"20\" y2=\"10\" stroke=\"#000\" stroke-width=\"4\" stroke-dasharray=\"5 5\"/></svg>",
+   "pixels": [
+    [
+     2,
+     10,
+     "#000000FF"
+    ],
+    [
+     7,
+     10,
+     "#00000000"
+    ],
+    [
+     12,
+     10,
+     "#000000FF"
+    ]
+   ],
+   "size": [
+    20,
+    20
+   ]
+  },
+  {
+   "name": "描く範囲の外にははみ出さない",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><rect x=\"-10\" y=\"-10\" width=\"40\" height=\"40\" fill=\"red\"/></svg>",
+   "size": [
+    20,
+    20
+   ],
+   "pixels": [
+    [
+     5,
+     10,
+     "#FF0000FF"
+    ],
+    [
+     15,
+     10,
+     "#00000000"
+    ]
+   ],
+   "drawSize": [
+    10,
+    20
+   ]
+  },
+  {
+   "name": "evenodd の 1 つの切り抜き",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><clipPath id=\"c\"><path clip-rule=\"evenodd\" d=\"M0 0H20V20H0Z M5 5H15V15H5Z\"/></clipPath><rect width=\"20\" height=\"20\" fill=\"red\" clip-path=\"url(#c)\"/></svg>",
+   "size": [
+    20,
+    20
+   ],
+   "pixels": [
+    [
+     2,
+     10,
+     "#FF0000FF"
+    ],
+    [
+     10,
+     10,
+     "#00000000"
+    ]
+   ]
+  },
+  {
+   "name": "倍率のある長さ 0 の線形のグラデーション",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 2 2\"><linearGradient id=\"g\" gradientUnits=\"userSpaceOnUse\" x1=\"1\" x2=\"1\"><stop offset=\"0\" stop-color=\"#f00\"/><stop offset=\"1\" stop-color=\"#00f\"/></linearGradient><rect width=\"2\" height=\"2\" fill=\"url(#g)\"/></svg>",
+   "size": [
+    20,
+    20
+   ],
+   "pixels": [
+    [
+     10,
+     10,
+     "#0000FFFF"
+    ]
+   ]
+  },
+  {
+   "name": "float にするとあふれるグラデーションは最後の色",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><linearGradient id=\"g\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" x2=\"1e39\"><stop offset=\"0\" stop-color=\"#f00\"/><stop offset=\"1\" stop-color=\"#00f\"/></linearGradient><rect width=\"20\" height=\"20\" fill=\"url(#g)\"/></svg>",
+   "size": [
+    20,
+    20
+   ],
+   "pixels": [
+    [
+     10,
+     10,
+     "#0000FFFF"
+    ]
+   ]
+  },
+  {
+   "name": "透明な段へはアルファを掛けて混ぜる（黒ずまない）",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><linearGradient id=\"g\"><stop offset=\"0\" stop-color=\"#f00\"/><stop offset=\"1\" stop-color=\"#000\" stop-opacity=\"0\"/></linearGradient><rect width=\"20\" height=\"20\" fill=\"url(#g)\"/></svg>",
+   "size": [
+    20,
+    20
+   ],
+   "pixels": [
+    [
+     9,
+     10,
+     "#FF000080",
+     24
+    ]
+   ]
+  },
+  {
+   "name": "焦点のずれた放射状のグラデーション",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\"><radialGradient id=\"g\" fx=\"0.2\"><stop offset=\"0\" stop-color=\"#fff\"/><stop offset=\"1\" stop-color=\"#000\"/></radialGradient><rect width=\"20\" height=\"20\" fill=\"url(#g)\"/></svg>",
+   "size": [
+    20,
+    20
+   ],
+   "pixels": [
+    [
+     4,
+     10,
+     "#FFFFFFFF",
+     32
+    ],
+    [
+     16,
+     10,
+     "#383838FF",
+     16
+    ]
+   ]
+  }
+ ]
+}

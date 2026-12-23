@@ -1,0 +1,4 @@
+public final class io/github/flockstead/jsonui/compose/video/JsonUIMedia3VideoKt {
+	public static final fun JsonUIMedia3Video (Lio/github/flockstead/jsonui/compose/JsonUIVideoState;Landroidx/compose/ui/Modifier;Landroidx/media3/exoplayer/source/MediaSource$Factory;Landroidx/compose/runtime/Composer;II)V
+}
+

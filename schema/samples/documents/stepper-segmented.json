@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "state": { "quantity": 1, "size": "m" },
+  "body": {
+    "type": "column",
+    "props": { "spacing": 16, "padding": 16, "width": "fill" },
+    "children": [
+      {
+        "type": "row",
+        "props": { "spacing": 12, "alignment": "center" },
+        "children": [
+          { "type": "text", "props": { "text": "数量" } },
+          { "type": "spacer" },
+          {
+            "type": "button",
+            "props": {
+              "title": "−",
+              "padding": { "horizontal": 12, "vertical": 4 },
+              "border": { "color": "#DADCE0" },
+              "background": "#FFFFFF",
+              "color": "#202124",
+              "cornerRadius": 8,
+              "disabled": "${state.quantity <= 1}"
+            },
+            "onTap": { "type": "setState", "path": "quantity", "value": "${state.quantity > 1 ? state.quantity - 1 : 1}" }
+          },
+          { "type": "text", "props": { "text": "${state.quantity}", "fontWeight": "semibold" } },
+          {
+            "type": "button",
+            "props": {
+              "title": "＋",
+              "padding": { "horizontal": 12, "vertical": 4 },
+              "border": { "color": "#DADCE0" },
+              "background": "#FFFFFF",
+              "color": "#202124",
+              "cornerRadius": 8,
+              "disabled": "${state.quantity >= 10}"
+            },
+            "onTap": { "type": "setState", "path": "quantity", "value": "${state.quantity < 10 ? state.quantity + 1 : 10}" }
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "props": { "spacing": 0, "border": { "color": "#DADCE0" }, "cornerRadius": 8 },
+        "children": [
+          {
+            "type": "button",
+            "props": {
+              "title": "S",
+              "width": "fill",
+              "cornerRadius": 0,
+              "padding": { "vertical": 8 },
+              "background": "${state.size == 's' ? '#1A73E8' : '#F1F3F4'}",
+              "color": "${state.size == 's' ? '#FFFFFF' : '#202124'}"
+            },
+            "onTap": { "type": "setState", "path": "size", "value": "s" }
+          },
+          {
+            "type": "button",
+            "props": {
+              "title": "M",
+              "width": "fill",
+              "cornerRadius": 0,
+              "padding": { "vertical": 8 },
+              "background": "${state.size == 'm' ? '#1A73E8' : '#F1F3F4'}",
+              "color": "${state.size == 'm' ? '#FFFFFF' : '#202124'}"
+            },
+            "onTap": { "type": "setState", "path": "size", "value": "m" }
+          },
+          {
+            "type": "button",
+            "props": {
+              "title": "L（大きめ）",
+              "width": "fill",
+              "cornerRadius": 0,
+              "padding": { "vertical": 8 },
+              "background": "${state.size == 'l' ? '#1A73E8' : '#F1F3F4'}",
+              "color": "${state.size == 'l' ? '#FFFFFF' : '#202124'}"
+            },
+            "onTap": { "type": "setState", "path": "size", "value": "l" }
+          }
+        ]
+      },
+      { "type": "text", "props": { "text": "${state.size} を ${state.quantity} 個" } }
+    ]
+  }
+}

@@ -1,0 +1,347 @@
+{
+  "description": "marquee の中身の位置（仕様 13 節。JsonUIComponent.Marquee の offset）。offset は中身の先頭の、帯の先頭からの位置（書き終わりの向きが正。小数 9 桁で比べる）。1 周は中身の幅 + 帯の幅を speed で進む時間。start は 0 から中身が先頭の端の外へ出切るまで進み、出切ったら末尾の端の外から入って 0 に戻る。end はその逆。paused（視差効果を減らす・裏にいる・スクショのテスト）、0 秒以下、幅が 0 以下、数でない値（\"Infinity\"・\"NaN\" と書く）は 0。speed は部品を作るときにならす（0 以下・数でなければ 30、1000 を超えれば 1000）",
+  "rows": [
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 0,
+      "paused": false,
+      "offset": 0
+    },
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 1,
+      "paused": false,
+      "offset": -50.0
+    },
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 3.9,
+      "paused": false,
+      "offset": -195.0
+    },
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 4,
+      "paused": false,
+      "offset": -200.0
+    },
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 4.1,
+      "paused": false,
+      "offset": 295.0
+    },
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 6,
+      "paused": false,
+      "offset": 200.0
+    },
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 9.9,
+      "paused": false,
+      "offset": 5.0
+    },
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 10,
+      "paused": false,
+      "offset": 0.0
+    },
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 10.1,
+      "paused": false,
+      "offset": -5.0
+    },
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 25,
+      "paused": false,
+      "offset": 250.0
+    },
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 1000000.0,
+      "paused": false,
+      "offset": 0.0
+    },
+    {
+      "speed": 50,
+      "direction": "end",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 0,
+      "paused": false,
+      "offset": 0
+    },
+    {
+      "speed": 50,
+      "direction": "end",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 1,
+      "paused": false,
+      "offset": 50.0
+    },
+    {
+      "speed": 50,
+      "direction": "end",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 6,
+      "paused": false,
+      "offset": 300.0
+    },
+    {
+      "speed": 50,
+      "direction": "end",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 6.1,
+      "paused": false,
+      "offset": -195.0
+    },
+    {
+      "speed": 50,
+      "direction": "end",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 9,
+      "paused": false,
+      "offset": -50.0
+    },
+    {
+      "speed": 50,
+      "direction": "end",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 10,
+      "paused": false,
+      "offset": 0.0
+    },
+    {
+      "speed": 50,
+      "direction": "end",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 12,
+      "paused": false,
+      "offset": 100.0
+    },
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": 500,
+      "frameWidth": 300,
+      "seconds": 0,
+      "paused": false,
+      "offset": 0
+    },
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": 500,
+      "frameWidth": 300,
+      "seconds": 5,
+      "paused": false,
+      "offset": -250.0
+    },
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": 500,
+      "frameWidth": 300,
+      "seconds": 10,
+      "paused": false,
+      "offset": -500.0
+    },
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": 500,
+      "frameWidth": 300,
+      "seconds": 10.1,
+      "paused": false,
+      "offset": 295.0
+    },
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": 500,
+      "frameWidth": 300,
+      "seconds": 16,
+      "paused": false,
+      "offset": 0.0
+    },
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 3,
+      "paused": true,
+      "offset": 0
+    },
+    {
+      "speed": 50,
+      "direction": "end",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 3,
+      "paused": true,
+      "offset": 0
+    },
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": -1,
+      "paused": false,
+      "offset": 0
+    },
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": 0,
+      "frameWidth": 300,
+      "seconds": 3,
+      "paused": false,
+      "offset": 0
+    },
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 0,
+      "seconds": 3,
+      "paused": false,
+      "offset": 0
+    },
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": "Infinity",
+      "paused": false,
+      "offset": 0
+    },
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": "NaN",
+      "paused": false,
+      "offset": 0
+    },
+    {
+      "speed": 50,
+      "direction": "start",
+      "contentWidth": "Infinity",
+      "frameWidth": 300,
+      "seconds": 3,
+      "paused": false,
+      "offset": 0
+    },
+    {
+      "speed": 0,
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 0.1,
+      "paused": false,
+      "offset": -3.0
+    },
+    {
+      "speed": -1,
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 0.1,
+      "paused": false,
+      "offset": -3.0
+    },
+    {
+      "speed": "NaN",
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 0.1,
+      "paused": false,
+      "offset": -3.0
+    },
+    {
+      "speed": "Infinity",
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 0.1,
+      "paused": false,
+      "offset": -3.0
+    },
+    {
+      "speed": 1000,
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 0.1,
+      "paused": false,
+      "offset": -100.0
+    },
+    {
+      "speed": 1000.5,
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 0.1,
+      "paused": false,
+      "offset": -100.0
+    },
+    {
+      "speed": 999,
+      "direction": "start",
+      "contentWidth": 200,
+      "frameWidth": 300,
+      "seconds": 0.1,
+      "paused": false,
+      "offset": -99.9
+    }
+  ]
+}

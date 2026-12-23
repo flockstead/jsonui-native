@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "state": {
+    "banner": { "page": 1 },
+    "banners": [
+      { "id": "spring", "title": "春のセール🌸", "color": "#FCE8E6" },
+      { "id": "new", "title": "新着アイテム", "color": "#E8F0FE" },
+      { "id": "free", "title": "送料無料キャンペーン", "color": "#E6F4EA" }
+    ]
+  },
+  "body": {
+    "type": "column",
+    "props": { "spacing": 12, "width": "fill" },
+    "children": [
+      {
+        "type": "pager",
+        "props": { "items": "${state.banners}", "key": "id", "bind": "banner.page", "height": 180, "width": "fill" },
+        "template": {
+          "type": "stack",
+          "props": { "width": "fill", "height": "fill", "background": "${item.color}", "alignment": "center" },
+          "children": [{ "type": "text", "props": { "text": "${item.title}", "fontSize": 20, "fontWeight": "bold" } }]
+        },
+        "empty": { "type": "text", "props": { "text": "お知らせはありません" } },
+        "onChange": { "type": "track", "name": "banner_viewed", "params": { "page": "${state.banner.page}" } }
+      },
+      { "type": "text", "props": { "text": "${state.banner.page + 1} / ${length(state.banners)}", "textAlign": "center", "width": "fill" } }
+    ]
+  }
+}

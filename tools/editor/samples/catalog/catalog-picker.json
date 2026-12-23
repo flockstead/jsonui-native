@@ -1,0 +1,237 @@
+{
+  "version": 1,
+  "state": {
+    "size": "m",
+    "store": null,
+    "fixed": "only"
+  },
+  "navigation": {
+    "title": "選択肢"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "選択肢から 1 つ",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 16,
+                      "width": "fill",
+                      "alignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "サイズ",
+                          "fontSize": 15,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "picker",
+                        "props": {
+                          "bind": "size",
+                          "options": [
+                            {
+                              "value": "s",
+                              "label": "S（240ml）"
+                            },
+                            {
+                              "value": "m",
+                              "label": "M（350ml）"
+                            },
+                            {
+                              "value": "l",
+                              "label": "L（470ml）"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 16,
+                      "width": "fill",
+                      "alignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "受け取る店舗",
+                          "fontSize": 15,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "picker",
+                        "props": {
+                          "bind": "store",
+                          "placeholder": "選ぶ",
+                          "options": [
+                            {
+                              "value": "station",
+                              "label": "駅前店"
+                            },
+                            {
+                              "value": "park",
+                              "label": "公園通り店"
+                            },
+                            {
+                              "value": "harbor",
+                              "label": "港町店"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 16,
+                      "width": "fill",
+                      "alignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "選べない",
+                          "fontSize": 15,
+                          "color": "@color/textSecondary"
+                        }
+                      },
+                      {
+                        "type": "picker",
+                        "props": {
+                          "bind": "fixed",
+                          "disabled": true,
+                          "options": [
+                            {
+                              "value": "only",
+                              "label": "これだけ"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"picker\", \"props\": { \"bind\": \"size\", \"options\": [{ \"value\": \"s\", \"label\": \"S\" }, …] } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "まだ選んでいない（state が null）ときは placeholder を出します。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "値を読む",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "サイズ: ${state.size} / 店舗: ${state.store ?? '未選択'}",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

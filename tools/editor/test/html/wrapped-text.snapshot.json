@@ -1,0 +1,82 @@
+{
+ "tag": "body",
+ "name": "body",
+ "kind": "element",
+ "x": 0,
+ "y": 0,
+ "width": 390,
+ "height": 60,
+ "style": {
+  "display": "block",
+  "border-top-color": "rgb(0, 0, 0)",
+  "border-right-color": "rgb(0, 0, 0)",
+  "border-bottom-color": "rgb(0, 0, 0)",
+  "border-left-color": "rgb(0, 0, 0)",
+  "color": "rgb(0, 0, 0)",
+  "font-family": "sans-serif",
+  "font-size": "14px",
+  "font-weight": "400",
+  "list-style-type": "disc"
+ },
+ "children": [
+  {
+   "tag": "h2",
+   "name": "h2",
+   "kind": "text",
+   "x": 0,
+   "y": 0,
+   "width": 390,
+   "height": 60,
+   "style": {
+    "display": "block",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "sans-serif",
+    "font-size": "20px",
+    "font-weight": "700",
+    "text-align": "center",
+    "line-height": "30px",
+    "letter-spacing": "1px",
+    "list-style-type": "disc"
+   },
+   "children": [],
+   "text": "朝早く開くから\n庭を見ながら朝食も、注文できる",
+   "textWidth": 318.75,
+   "mixed": true,
+   "runs": [
+    {
+     "text": "朝早く開くから",
+     "fontWeight": "700",
+     "color": "rgb(0, 0, 0)",
+     "fontStyle": "normal",
+     "fontSize": "20px",
+     "decoration": "none"
+    },
+    {
+     "text": "\n"
+    },
+    {
+     "text": "庭を見ながら朝食",
+     "fontWeight": "900",
+     "color": "rgb(204, 0, 0)",
+     "fontStyle": "normal",
+     "fontSize": "20px",
+     "decoration": "none"
+    },
+    {
+     "text": "も、注文できる",
+     "fontWeight": "700",
+     "color": "rgb(0, 0, 0)",
+     "fontStyle": "normal",
+     "fontSize": "20px",
+     "decoration": "none"
+    }
+   ]
+  }
+ ],
+ "viewportWidth": 390,
+ "viewportHeight": 800
+}

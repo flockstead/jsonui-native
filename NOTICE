@@ -1,0 +1,9 @@
+JsonUI
+Copyright 2026 The JsonUI Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes icons from Material Symbols (https://github.com/google/material-design-icons),
+Copyright Google LLC, licensed under the Apache License, Version 2.0. The icon paths are embedded in
+kotlin/jsonui-compose (JsonUIBuiltInIcons.kt), kotlin/jsonui-compose-navigation (res/drawable/jsonui_ic_*.xml)
+and tools/editor (icons.generated.ts).

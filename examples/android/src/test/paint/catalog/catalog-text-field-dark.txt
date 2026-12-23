@@ -1,0 +1,70 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.0 column @0,64 360x1397 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x533 w=fill
+body.children.0.children.0.children.0 text @16,76 63x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.0.children.1 column @16,103 328x360 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.0.children.1.children.0 textField #name @32,119 296x45 pad=10,12,10,12 w=fill bg=#1C1814 r=8 fill=#1C1814 tl=#26211C
+body.children.0.children.0.children.1.children.1 textField #catalog-email @32,175 296x45 pad=10,12,10,12 w=fill bg=#1C1814 r=8 fill=#1C1814 tl=#26211C
+body.children.0.children.0.children.1.children.2 textField #catalog-password @32,232 296x45 pad=10,12,10,12 w=fill bg=#1C1814 r=8 fill=#1C1814 tl=#26211C
+body.children.0.children.0.children.1.children.3 textField @32,289 296x45 pad=10,12,10,12 w=fill bg=#1C1814 r=8 fill=#1C1814 tl=#26211C
+body.children.0.children.0.children.1.children.4 textField #age @32,345 296x45 pad=10,12,10,12 w=fill bg=#1C1814 r=8 fill=#1C1814 tl=#26211C
+body.children.0.children.0.children.1.children.5 textField @32,402 296x45 pad=10,12,10,12 w=fill bg=#1C1814 r=8 fill=#1C1814 tl=#26211C
+body.children.0.children.0.children.2 text @16,471 328x58 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.0.children.3 text @16,537 328x72 | font=12 color=#A89C8F
+body.children.0.children.1 column @16,633 328x353 w=fill
+body.children.0.children.1.children.0 text @16,633 101x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.1.children.1 column @16,659 328x199 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.1.children.1.children.0 textField @32,675 296x80 pad=10,12,10,12 w=fill bg=#1C1814 r=8 fill=#1C1814 tl=#26211C
+body.children.0.children.1.children.1.children.1 text @32,767 296x18 w=fill | font=12 color=#A89C8F align=end
+body.children.0.children.1.children.1.children.2 textField @32,797 296x45 pad=10,12,10,12 w=fill bg=#1C1814 r=8
+body.children.0.children.1.children.2 text @16,866 328x58 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.1.children.3 text @16,932 324x54 | font=12 color=#A89C8F
+body.children.0.children.2 column @16,1010 328x199 w=fill
+body.children.0.children.2.children.0 text @16,1010 89x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.2.children.1 column @16,1037 328x87 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.2.children.1.children.0 text #hello @32,1053 180x24 | font=16 color=#EDE6DC
+body.children.0.children.2.children.1.children.1 text #name-length @32,1089 90x19 | font=13 color=#A89C8F
+body.children.0.children.2.children.2 text @16,1131 328x52 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.2.children.3 text @16,1191 275x18 | font=12 color=#A89C8F
+body.children.0.children.3 column @16,1233 328x195 w=fill
+body.children.0.children.3.children.0 text @16,1233 101x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.3.children.1 column @16,1260 328x73 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.3.children.1.children.5 button #check @32,1276 296x41 pad=10,24,10,24 w=fill bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center
+body.children.0.children.3.children.2 text @16,1341 328x44 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.3.children.3 text @16,1393 327x36 | font=12 color=#A89C8F
+text "" @0,0 0x0 size=17 color=#FFFFFF align=Left lines=1
+text "\"text\": \"こんにちは、${trim(state.form.name)} …" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=2
+text "\"visible\": \"${state.submitted && !matche…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=2
+text "0 文字" @0,0 0x0 size=12 color=#A89C8F align=Right lines=1
+text "length は文字の数（コードポイント）で数えます。" @0,0 0x0 size=12 color=#A89C8F align=Left lines=1
+text "maxRows が 2 以上なら複数行の欄になり、minRows 行から max…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=3
+text "{ \"type\": \"textField\", \"props\": { \"bind\"…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
+text "こんにちは、ゲスト さん" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
+text "入れた値を読む" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "名前の文字数: 0" @0,0 0x0 size=13 color=#A89C8F align=Left lines=1
+text "押したら submitted を true にし、条件に合わない欄の下にだけ注意…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=2
+text "検索（確定キーが「検索」になります）" @0,0 0x0 size=17 color=#FFFFFF66 align=Left lines=1
+text "確かめる" @0,0 0x0 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "送る前に確かめる" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "文字の入力" @56,15 110x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "入力の種類" @16,76 63x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "" @44,129 272x25 size=17 color=#FFFFFF align=Left lines=1
+text "お名前" @44,129 272x25 size=17 color=#FFFFFF66 align=Left lines=1
+text "" @44,185 272x25 size=17 color=#FFFFFF align=Left lines=1
+text "メールアドレス" @44,185 272x25 size=17 color=#FFFFFF66 align=Left lines=1
+text "" @44,242 272x25 size=17 color=#FFFFFF align=Left lines=1
+text "パスワード" @44,242 272x25 size=17 color=#FFFFFF66 align=Left lines=1
+text "" @44,299 272x25 size=17 color=#FFFFFF align=Left lines=1
+text "クーポンコード（自動修正なし・大文字）" @44,299 272x25 size=17 color=#FFFFFF66 align=Left lines=1
+text "" @44,355 272x25 size=17 color=#FFFFFF align=Left lines=1
+text "年齢" @44,355 272x25 size=17 color=#FFFFFF66 align=Left lines=1
+text "変えられません" @44,412 272x25 size=17 color=#FFFFFF align=Left lines=1
+text "{ \"type\": \"textField\", \"props\": { \"bind\"…" @26,479 308x42 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
+text "contentType を書くと、OS の自動入力（名前・メール・パスワードの提…" @16,537 328x72 size=12 color=#A89C8F align=Left lines=4
+text "複数行と確定キー" @16,633 101x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "" @44,685 272x35 size=17 color=#FFFFFF align=Left lines=1
+text "メモ（3〜6 行。入力に合わせて伸びます）" @44,685 272x25 size=17 color=#FFFFFF66 align=Left lines=1
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1

@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "state": {
+    "quantity": 1,
+    "selectedTab": "detail",
+    "submitting": false,
+    "errorMessage": null
+  },
+  "data": {
+    "product": {
+      "request": { "endpoint": "product", "params": { "id": "${env.route.productId}" } }
+    },
+    "reviews": {
+      "request": { "endpoint": "reviews", "params": { "id": "${env.route.productId}", "sort": "${state.reviewSort}" } },
+      "reloadOn": ["state.reviewSort"]
+    }
+  },
+  "actions": {
+    "addToCart": {
+      "do": [
+        { "type": "setState", "path": "submitting", "value": true },
+        {
+          "type": "request",
+          "request": { "endpoint": "cart.add", "body": { "id": "${env.route.productId}", "qty": "${state.quantity}" } },
+          "onSuccess": [
+            { "type": "track", "name": "add_to_cart", "params": { "id": "${env.route.productId}" } },
+            { "type": "custom", "name": "showToast", "params": { "message": "カートに追加しました" } }
+          ],
+          "onFailure": [
+            { "type": "setState", "path": "errorMessage", "value": "${result.error.message}" }
+          ]
+        }
+      ],
+      "finally": [
+        { "type": "setState", "path": "submitting", "value": false }
+      ]
+    }
+  },
+  "body": {
+    "type": "column",
+    "children": [
+      {
+        "type": "async",
+        "source": "product",
+        "loading": { "type": "skeleton", "props": { "lines": 3 } },
+        "error": {
+          "type": "column",
+          "children": [
+            { "type": "text", "props": { "text": "読み込みに失敗しました" } },
+            { "type": "button", "props": { "title": "再試行" }, "onTap": { "type": "reload", "source": "product" } }
+          ]
+        },
+        "content": {
+          "type": "column",
+          "children": [
+            { "type": "text", "props": { "text": "${data.product.value.name}" } },
+            { "type": "text", "props": { "text": "残り ${data.product.value.stock} 点" }, "visible": "${data.product.value.stock < 10}" },
+            {
+              "type": "row",
+              "children": [
+                {
+                  "type": "button",
+                  "props": { "title": "−" },
+                  "onTap": { "type": "if", "condition": "${state.quantity > 1}", "then": { "type": "setState", "path": "quantity", "value": "${state.quantity - 1}" } }
+                },
+                { "type": "text", "props": { "text": "${state.quantity}" } },
+                { "type": "button", "props": { "title": "＋" }, "onTap": { "type": "setState", "path": "quantity", "value": "${state.quantity + 1}" } }
+              ]
+            },
+            {
+              "type": "button",
+              "props": { "title": "${state.submitting ? '追加中…' : 'カートに追加'}", "disabled": "${state.submitting}" },
+              "onTap": { "type": "call", "name": "addToCart" }
+            },
+            { "type": "text", "props": { "text": "${state.errorMessage}" }, "visible": "${state.errorMessage != null}" },
+            {
+              "type": "list",
+              "props": { "items": "${data.reviews.value.items}", "key": "id", "spacing": 8 },
+              "template": { "type": "text", "props": { "text": "${index + 1}. ${item.body}", "maxLines": 3 } },
+              "empty": { "type": "text", "props": { "text": "レビューはまだありません" } }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

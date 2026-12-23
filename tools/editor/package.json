@@ -1,0 +1,31 @@
+{
+  "name": "jsonui-editor",
+  "private": true,
+  "description": "JsonUI の画面ドキュメントをブラウザで組み立てる Web エディタ（React Flow）",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:preview": "vite build --config vite.preview.config.ts",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.app.json",
+    "check-screens": "node --experimental-strip-types --no-warnings scripts/check-screens.ts",
+    "test": "node --experimental-strip-types --no-warnings --stack-size=3000 --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@xyflow/react": "13.0.2",
+    "ajv": "8.20.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "6.0.2",
+    "vite": "8.4.4"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "Markdown"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "Markdown の文字",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "markdown",
+                    "props": {
+                      "text": "### 受け取りのご案内\n\n**注文番号**を店頭で伝えてください。*混み合う時間*は少しお待ちいただきます。\n\n1. 受け取り棚で番号を探す\n2. 見当たらなければスタッフへ\n\n- 支払いは注文時に済んでいます\n- `ABC-123` のような番号です\n\n---\n\n~~11 月 30 日まで~~ 12 月も受け取りの時間を延ばします。\n\nくわしくは[よくある質問](https://example.com/faq)へ。",
+                      "fontSize": 15,
+                      "color": "@color/text",
+                      "linkColor": "@color/brand"
+                    },
+                    "onLink": {
+                      "type": "toast",
+                      "message": "${link} を開きます"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"markdown\", \"props\": { \"text\": \"### 見出し\\n\\n**太字** と [リンク](https://…)\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "サーバから届く説明文・お知らせのように、文の形が決まっていない所に使います。リンクは onLink で受けます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

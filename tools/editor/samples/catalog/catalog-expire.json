@@ -1,0 +1,250 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "締め切り"
+  },
+  "state": {
+    "couponExpired": false,
+    "timer": null,
+    "rings": 0
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "expiresAt の時刻に env.now が届くと、onExpire を 1 回だけ走らせます。期限・セールの終わりで表示を替えるときに使います。",
+              "fontSize": 13,
+              "color": "@color/textSecondary"
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "過ぎた締め切り（日時の文字列）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 12,
+                      "alignment": "center",
+                      "width": "fill"
+                    },
+                    "expiresAt": "2026-11-28T11:59:00+09:00",
+                    "onExpire": {
+                      "type": "setState",
+                      "path": "couponExpired",
+                      "value": true
+                    },
+                    "children": [
+                      {
+                        "type": "icon",
+                        "props": {
+                          "name": "clock",
+                          "size": 22,
+                          "color": "${state.couponExpired ? '@color/textSecondary' : '@color/brand'}"
+                        }
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "spacing": 2,
+                          "width": "fill"
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "初回クーポン 10% オフ 🎟️",
+                              "fontSize": 16,
+                              "fontWeight": "semibold",
+                              "color": "${state.couponExpired ? '@color/textSecondary' : '@color/text'}"
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "${state.couponExpired ? '受付は終了しました' : '11 月 28 日 11:59 まで使えます'}",
+                              "fontSize": 13,
+                              "color": "@color/textSecondary"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"expiresAt\": \"2026-11-28T11:59:00+09:00\",\n\"onExpire\": {\"type\": \"setState\", \"path\": \"couponExpired\", \"value\": true}",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "開いた時点で過ぎていれば、出たときにすぐ走ります。時差の付いた日時の文字列か、エポックからのミリ秒の数で書きます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "押してから 10 秒後（式で書く）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "expiresAt": "${state.timer}",
+                    "onExpire": {
+                      "type": "setState",
+                      "path": "rings",
+                      "value": "${state.rings + 1}"
+                    },
+                    "props": {
+                      "text": "${state.timer == null ? 'まだ始めていません' : (state.timer > env.now ? 'あと ' + formatDuration(state.timer - env.now, 'mm:ss') : '締め切りました')}",
+                      "fontSize": 28,
+                      "fontWeight": "bold",
+                      "color": "@color/text",
+                      "width": "fill",
+                      "textAlign": "center"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "onExpire が走った回数: ${state.rings} 回",
+                      "fontSize": 13,
+                      "color": "@color/textSecondary",
+                      "width": "fill",
+                      "textAlign": "center"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "10 秒後に締め切る ⏱️",
+                      "fontSize": 15,
+                      "cornerRadius": 10,
+                      "padding": {
+                        "horizontal": 16,
+                        "vertical": 10
+                      },
+                      "background": "@color/brand",
+                      "color": "@color/onBrand",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "setState",
+                      "path": "timer",
+                      "value": "${env.now + 10000}"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"expiresAt\": \"$${state.timer}\"\n\"value\": \"$${env.now + 10000}\"",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "締め切りの値が変わると、その時刻でもう 1 回走ります。同じ時刻では、描き直しても隠して出し直しても 1 回だけです。null なら締め切りはありません。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

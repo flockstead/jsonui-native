@@ -1,0 +1,78 @@
+{
+  "$schema": "../../schema/app-capabilities.schema.json",
+  "library": "0.1.0",
+  "components": {},
+  "actions": {},
+  "custom": {
+    "showToast": {
+      "params": {
+        "message": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "share": {
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "play": {
+      "params": {
+        "id": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "openMap": {
+      "params": {
+        "query": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "openDrawer": {
+      "params": {}
+    },
+    "attachFile": {
+      "params": {}
+    },
+    "pickPhoto": {
+      "params": {}
+    },
+    "pickLocation": {
+      "params": {}
+    },
+    "openSettings": {
+      "params": {}
+    },
+    "openPaymentSettings": {
+      "params": {}
+    },
+    "cast": {
+      "params": {}
+    },
+    "logout": {
+      "params": {}
+    }
+  },
+  "functions": {},
+  "routes": {
+    "home": {
+      "params": {}
+    },
+    "Web エディタで公開した画面": {
+      "params": {}
+    }
+  },
+  "env": [
+    "locale",
+    "cartCount",
+    "unread"
+  ]
+}

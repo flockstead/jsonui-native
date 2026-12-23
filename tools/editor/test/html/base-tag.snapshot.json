@@ -1,0 +1,268 @@
+{
+ "tag": "body",
+ "name": "body",
+ "kind": "element",
+ "x": 0,
+ "y": 0,
+ "width": 390,
+ "height": 611,
+ "style": {
+  "display": "block",
+  "border-top-color": "rgb(0, 0, 0)",
+  "border-right-color": "rgb(0, 0, 0)",
+  "border-bottom-color": "rgb(0, 0, 0)",
+  "border-left-color": "rgb(0, 0, 0)",
+  "color": "rgb(0, 0, 0)",
+  "font-family": "\"Times New Roman\"",
+  "font-size": "16px",
+  "font-weight": "400",
+  "list-style-type": "disc"
+ },
+ "children": [
+  {
+   "tag": "img",
+   "name": "img",
+   "kind": "element",
+   "x": 0,
+   "y": 0,
+   "width": 390,
+   "height": 200,
+   "style": {
+    "display": "block",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "\"Times New Roman\"",
+    "font-size": "16px",
+    "font-weight": "400",
+    "list-style-type": "disc",
+    "overflow-x": "clip",
+    "overflow-y": "clip"
+   },
+   "children": [],
+   "src": "/images/hero.jpg",
+   "alt": "ヒーロー"
+  },
+  {
+   "tag": "img",
+   "name": "img",
+   "kind": "element",
+   "x": 0,
+   "y": 200,
+   "width": 100,
+   "height": 100,
+   "style": {
+    "display": "block",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "\"Times New Roman\"",
+    "font-size": "16px",
+    "font-weight": "400",
+    "list-style-type": "disc",
+    "overflow-x": "clip",
+    "overflow-y": "clip"
+   },
+   "children": [],
+   "src": "img/かき氷.png"
+  },
+  {
+   "tag": "video",
+   "name": "video",
+   "kind": "element",
+   "x": 0,
+   "y": 300,
+   "width": 390,
+   "height": 200,
+   "style": {
+    "display": "block",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "\"Times New Roman\"",
+    "font-size": "16px",
+    "font-weight": "400",
+    "list-style-type": "disc",
+    "overflow-x": "clip",
+    "overflow-y": "clip",
+    "object-fit": "contain"
+   },
+   "children": [],
+   "src": "movie/intro.mp4",
+   "media": {
+    "poster": "../poster.jpg",
+    "autoplay": "true",
+    "loop": "true",
+    "muted": "true"
+   }
+  },
+  {
+   "tag": "p",
+   "name": "p",
+   "kind": "element",
+   "x": 0,
+   "y": 516,
+   "width": 390,
+   "height": 21,
+   "style": {
+    "display": "block",
+    "margin-top": "16px",
+    "margin-bottom": "16px",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "\"Times New Roman\"",
+    "font-size": "16px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [
+    {
+     "tag": "a",
+     "name": "a",
+     "kind": "text",
+     "x": 0,
+     "y": 516,
+     "width": 48.75,
+     "height": 21,
+     "style": {
+      "display": "inline-block",
+      "border-top-color": "rgb(0, 0, 238)",
+      "border-right-color": "rgb(0, 0, 238)",
+      "border-bottom-color": "rgb(0, 0, 238)",
+      "border-left-color": "rgb(0, 0, 238)",
+      "color": "rgb(0, 0, 238)",
+      "font-family": "\"Times New Roman\"",
+      "font-size": "16px",
+      "font-weight": "400",
+      "text-decoration-line": "underline",
+      "list-style-type": "disc"
+     },
+     "children": [],
+     "href": "/shop?item=1",
+     "label": "お店へ",
+     "text": "お店へ",
+     "textWidth": 48.75
+    }
+   ]
+  },
+  {
+   "tag": "p",
+   "name": "p",
+   "kind": "element",
+   "x": 0,
+   "y": 553,
+   "width": 390,
+   "height": 21,
+   "style": {
+    "display": "block",
+    "margin-top": "16px",
+    "margin-bottom": "16px",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "\"Times New Roman\"",
+    "font-size": "16px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [
+    {
+     "tag": "a",
+     "name": "a",
+     "kind": "text",
+     "x": 0,
+     "y": 553,
+     "width": 32.38,
+     "height": 21,
+     "style": {
+      "display": "inline-block",
+      "border-top-color": "rgb(0, 0, 238)",
+      "border-right-color": "rgb(0, 0, 238)",
+      "border-bottom-color": "rgb(0, 0, 238)",
+      "border-left-color": "rgb(0, 0, 238)",
+      "color": "rgb(0, 0, 238)",
+      "font-family": "\"Times New Roman\"",
+      "font-size": "16px",
+      "font-weight": "400",
+      "text-decoration-line": "underline",
+      "list-style-type": "disc"
+     },
+     "children": [],
+     "href": "#top",
+     "label": "上へ",
+     "text": "上へ",
+     "textWidth": 32.38
+    }
+   ]
+  },
+  {
+   "tag": "p",
+   "name": "p",
+   "kind": "text",
+   "x": 0,
+   "y": 590,
+   "width": 390,
+   "height": 21,
+   "style": {
+    "display": "block",
+    "margin-top": "16px",
+    "margin-bottom": "16px",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "\"Times New Roman\"",
+    "font-size": "16px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [],
+   "text": "詳しくはご利用条件へ",
+   "textWidth": 161.88,
+   "mixed": true,
+   "inlineLinks": 1,
+   "runs": [
+    {
+     "text": "詳しくは",
+     "fontWeight": "400",
+     "color": "rgb(0, 0, 0)",
+     "fontStyle": "normal",
+     "fontSize": "16px",
+     "decoration": "none"
+    },
+    {
+     "text": "ご利用条件",
+     "fontWeight": "400",
+     "color": "rgb(0, 0, 238)",
+     "fontStyle": "normal",
+     "fontSize": "16px",
+     "decoration": "underline",
+     "href": "terms.html"
+    },
+    {
+     "text": "へ",
+     "fontWeight": "400",
+     "color": "rgb(0, 0, 0)",
+     "fontStyle": "normal",
+     "fontSize": "16px",
+     "decoration": "none"
+    }
+   ]
+  }
+ ],
+ "viewportWidth": 390,
+ "viewportHeight": 800,
+ "baseUrl": "https://base.example.com/assets/"
+}

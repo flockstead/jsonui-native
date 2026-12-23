@@ -1,0 +1,413 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "画面の移動",
+    "actions": [
+      {
+        "id": "news",
+        "label": "新着",
+        "badge": "NEW",
+        "onTap": {
+          "type": "toast",
+          "message": "新着のボタンを押しました"
+        }
+      },
+      {
+        "id": "share",
+        "label": "共有",
+        "icon": "share",
+        "onTap": {
+          "type": "toast",
+          "message": "共有のボタンを押しました"
+        }
+      },
+      {
+        "id": "bell",
+        "label": "お知らせ",
+        "icon": "bell",
+        "badge": true,
+        "onTap": {
+          "type": "toast",
+          "message": "お知らせのボタンを押しました"
+        }
+      },
+      {
+        "id": "cart",
+        "label": "カート",
+        "icon": "cart",
+        "badge": 3,
+        "onTap": {
+          "type": "toast",
+          "message": "カートのボタンを押しました"
+        }
+      }
+    ]
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "画面を開く",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "積んで開く（push）",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "navigate",
+                      "route": "catalog-detail",
+                      "params": {
+                        "from": "積んで開く"
+                      }
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "モーダルで開く（modal）",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "navigate",
+                      "route": "catalog-modal",
+                      "presentation": "modal"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "最初のタブに戻す（root）",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "navigate",
+                      "route": "catalog-display",
+                      "presentation": "root"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"navigate\", \"route\": \"catalog-detail\", \"params\": { \"from\": \"…\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "params は開いた画面の式から $${env.route.from} で読めます。root は履歴を消して、その画面だけにします。タブの最初の画面なら、そのタブに移ります。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "動きを選ぶ（transition）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "動かさずに開く（none）",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "navigate",
+                      "route": "catalog-detail",
+                      "params": {
+                        "from": "動かさずに開く"
+                      },
+                      "transition": "none"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "薄れて開く（fade）",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "navigate",
+                      "route": "catalog-detail",
+                      "params": {
+                        "from": "薄れて開く"
+                      },
+                      "transition": "fade"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "モーダルを薄れて開く（modal・fade）",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "navigate",
+                      "route": "catalog-modal",
+                      "presentation": "modal",
+                      "transition": "fade"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"navigate\", \"route\": \"catalog-detail\", \"transition\": \"fade\" }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "既定の standard はその OS の標準の動きです。戻るときは開いたときの逆に動きます（画面の端から払う戻る・予測型の戻るジェスチャーは OS の動きのまま）。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "選んで戻る（onResult・result）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "選んだ果物: ${state.picked ?? 'まだ選んでいません'}",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "果物を選ぶ",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "navigate",
+                      "route": "catalog-pick",
+                      "presentation": "modal",
+                      "onResult": [
+                        {
+                          "type": "setState",
+                          "path": "picked",
+                          "value": "${result.name}"
+                        },
+                        {
+                          "type": "toast",
+                          "message": "${result.name} を選びました"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"navigate\", \"route\": \"catalog-pick\", \"onResult\": { \"type\": \"setState\", \"path\": \"picked\", \"value\": \"$${result.name}\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "開いた画面が back の result で値を返すと、開いた側の onResult が走り、返った値を $${result} で読めます。result を書かない back・×・下に払って閉じたときは走りません。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "上のバー（navigation）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "この画面の右上の共有のボタンは、画面の JSON の navigation.actions に書いています。",
+                      "fontSize": 14,
+                      "color": "@color/text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"navigation\": { \"title\": \"画面の移動\", \"actions\": [{ \"id\": \"share\", \"label\": \"共有\", \"icon\": \"share\", \"onTap\": … }] }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "タイトル・戻るボタン・右のボタンを、iOS は NavigationStack、Android は Material の TopAppBar で描きます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "state": {
+    "picked": null
+  }
+}

@@ -1,0 +1,302 @@
+{
+  "version": 1,
+  "state": {
+    "deleted": 0,
+    "photo": null
+  },
+  "navigation": {
+    "title": "知らせる"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "アラート（alert）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "確認のダイアログを出す",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "alert",
+                      "title": "下書きを削除しますか？",
+                      "message": "削除した下書きは元に戻せません。",
+                      "buttons": [
+                        {
+                          "label": "キャンセル",
+                          "role": "cancel"
+                        },
+                        {
+                          "label": "削除",
+                          "role": "destructive",
+                          "onTap": [
+                            {
+                              "type": "setState",
+                              "path": "deleted",
+                              "value": "${state.deleted + 1}"
+                            },
+                            {
+                              "type": "toast",
+                              "message": "削除しました"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "削除した回数: ${state.deleted}",
+                      "fontSize": 14,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"alert\", \"title\": \"…\", \"buttons\": [{ \"label\": \"削除\", \"role\": \"destructive\", \"onTap\": … }] }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "role は default・cancel・destructive です。出すのはアプリで、見本のアプリは各 OS の標準のダイアログで出します。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "下から出る選択肢（style: actionSheet）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "写真を変える",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "alert",
+                      "style": "actionSheet",
+                      "title": "プロフィールの写真",
+                      "buttons": [
+                        {
+                          "label": "写真を撮る",
+                          "onTap": {
+                            "type": "setState",
+                            "path": "photo",
+                            "value": "カメラ"
+                          }
+                        },
+                        {
+                          "label": "ライブラリから選ぶ",
+                          "onTap": {
+                            "type": "setState",
+                            "path": "photo",
+                            "value": "ライブラリ"
+                          }
+                        },
+                        {
+                          "label": "写真を削除",
+                          "role": "destructive",
+                          "onTap": {
+                            "type": "setState",
+                            "path": "photo",
+                            "value": "削除"
+                          }
+                        },
+                        {
+                          "label": "キャンセル",
+                          "role": "cancel"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "選んだもの: ${state.photo ?? 'まだありません'}",
+                      "fontSize": 14,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"alert\", \"style\": \"actionSheet\", \"title\": \"…\", \"buttons\": [ … ] }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "いくつかの中から選ぶときは、画面の下から出します（iOS の confirmationDialog、Android の下から出るシート）。ボタンの書き方は alert と同じです。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "トースト（toast）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "短いお知らせを出す",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "toast",
+                      "message": "カートに追加しました 🛒"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"toast\", \"message\": \"カートに追加しました\" }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "どう出すかはアプリが決めます（見本のアプリは Android の Toast と、iOS の上に出る帯）。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

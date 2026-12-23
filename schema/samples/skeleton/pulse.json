@@ -1,0 +1,127 @@
+{
+  "description": "skeleton の明滅と文字の行（仕様 13 節。JsonUIComponent.Skeleton）。pulse は時刻（秒）→ 不透明度（0.7 + 0.3 × cos(2π × 秒 ÷ 1.6)。小数 9 桁で比べる）。reduceMotion なら 1。lines は行の数 → 高さ（12 × 行 + 8 × (行 - 1)）と、各行の幅の割合（2 行以上の最後の行だけ 0.6）",
+  "pulse": [
+    {
+      "seconds": 0,
+      "reduceMotion": false,
+      "opacity": 1.0
+    },
+    {
+      "seconds": 0.4,
+      "reduceMotion": false,
+      "opacity": 0.7
+    },
+    {
+      "seconds": 0.8,
+      "reduceMotion": false,
+      "opacity": 0.4
+    },
+    {
+      "seconds": 1.2,
+      "reduceMotion": false,
+      "opacity": 0.7
+    },
+    {
+      "seconds": 1.6,
+      "reduceMotion": false,
+      "opacity": 1.0
+    },
+    {
+      "seconds": 2.0,
+      "reduceMotion": false,
+      "opacity": 0.7
+    },
+    {
+      "seconds": 3.2,
+      "reduceMotion": false,
+      "opacity": 1.0
+    },
+    {
+      "seconds": 100.4,
+      "reduceMotion": false,
+      "opacity": 0.7
+    },
+    {
+      "seconds": 1000000000.0,
+      "reduceMotion": false,
+      "opacity": 1.0
+    },
+    {
+      "seconds": -0.4,
+      "reduceMotion": false,
+      "opacity": 0.7
+    },
+    {
+      "seconds": -2.0,
+      "reduceMotion": false,
+      "opacity": 0.7
+    },
+    {
+      "seconds": 0,
+      "reduceMotion": true,
+      "opacity": 1
+    },
+    {
+      "seconds": 0.8,
+      "reduceMotion": true,
+      "opacity": 1
+    },
+    {
+      "seconds": 1000000000.0,
+      "reduceMotion": true,
+      "opacity": 1
+    }
+  ],
+  "lines": [
+    {
+      "lines": 1,
+      "height": 12,
+      "widths": [
+        1
+      ]
+    },
+    {
+      "lines": 2,
+      "height": 32,
+      "widths": [
+        1,
+        0.6
+      ]
+    },
+    {
+      "lines": 3,
+      "height": 52,
+      "widths": [
+        1,
+        1,
+        0.6
+      ]
+    },
+    {
+      "lines": 20,
+      "height": 392,
+      "widths": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0.6
+      ]
+    }
+  ]
+}

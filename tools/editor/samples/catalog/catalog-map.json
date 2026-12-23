@@ -1,0 +1,301 @@
+{
+  "version": 1,
+  "state": {
+    "picked": null
+  },
+  "navigation": {
+    "title": "地図"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "ピンを押す（onPinTap）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 12,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "map",
+                    "props": {
+                      "latitude": 35.6815,
+                      "longitude": 139.7672,
+                      "zoom": 15,
+                      "pins": [
+                        {
+                          "latitude": 35.6812,
+                          "longitude": 139.7671,
+                          "title": "集合場所 🚩",
+                          "tint": "@color/brand",
+                          "id": "meet"
+                        },
+                        {
+                          "latitude": 35.6840,
+                          "longitude": 139.7628,
+                          "title": "展望テラス",
+                          "id": "terrace"
+                        },
+                        {
+                          "latitude": 35.6779,
+                          "longitude": 139.772,
+                          "title": "かもめ食堂",
+                          "tint": "#1A73E8",
+                          "id": "lunch"
+                        }
+                      ],
+                      "alt": "集合場所のまわりの地図",
+                      "width": "fill",
+                      "height": 240,
+                      "cornerRadius": 8
+                    },
+                    "onPinTap": {
+                      "type": "setState",
+                      "path": "picked",
+                      "value": "${item.title}"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "${state.picked == null ? 'ピンを押してください' : '選んだ所: ' + state.picked}",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "ピンを押すと、そのピンの item（JSON に書いた要素）と index を読んで onPinTap を実行します。指で動かす・2 本指で拡大縮小できます。",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"map\", \"props\": { \"latitude\": 35.68, \"longitude\": 139.77, \"zoom\": 15, \"pins\": [{ \"latitude\": …, \"longitude\": …, \"title\": \"集合場所\" }] }, \"onPinTap\": … }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "動かせない小さな地図（interactive: false）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 12,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 12,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "map",
+                        "props": {
+                          "latitude": 35.6840,
+                          "longitude": 139.7628,
+                          "zoom": 16,
+                          "interactive": false,
+                          "pins": [
+                            {
+                              "latitude": 35.6840,
+                              "longitude": 139.7628,
+                              "title": "展望テラス",
+                              "id": "terrace"
+                            }
+                          ],
+                          "alt": "展望テラスの地図",
+                          "width": 96,
+                          "height": 96,
+                          "cornerRadius": 8
+                        }
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "spacing": 4,
+                          "width": "fill"
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "展望テラス",
+                              "fontSize": 16,
+                              "fontWeight": "semibold",
+                              "color": "@color/text"
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "集合場所から歩いて 6 分",
+                              "fontSize": 13,
+                              "color": "@color/textSecondary"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "一覧の中に置く地図は interactive を false にすると、指の動きをスクロールに渡します。",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "縮尺を引く（zoom: 1）・180 度をまたぐピン",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 12,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "map",
+                    "props": {
+                      "latitude": 20,
+                      "longitude": 180,
+                      "zoom": 1,
+                      "interactive": false,
+                      "alt": "太平洋の地図",
+                      "width": "fill",
+                      "height": 200,
+                      "cornerRadius": 8,
+                      "pins": [
+                        {
+                          "latitude": 35.68,
+                          "longitude": 139.77,
+                          "title": "東の港"
+                        },
+                        {
+                          "latitude": 21.31,
+                          "longitude": -157.86,
+                          "title": "南の島",
+                          "tint": "#0F9D58"
+                        },
+                        {
+                          "latitude": -33.87,
+                          "longitude": 151.21,
+                          "title": "南の港",
+                          "tint": "#F4B400"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "zoom が 1 増えると 2 倍に拡大します。経度 180 度をまたいだピンは、真ん中に近い側に置きます。",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

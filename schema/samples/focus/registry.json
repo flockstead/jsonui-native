@@ -1,0 +1,187 @@
+{
+  "description": "focus アクションが引く、描いている textField の表（JsonUIFocusRegistry）。steps を順に行い、register は番号（1 から順に振り、使い回さない）を、target は {field: 番号} / \"none\" / {ambiguous: 数} を期待する。id はコードポイントの並びで比べる（正規化しない）。",
+  "cases": [
+    {
+      "name": "empty: no field",
+      "steps": [
+        {
+          "target": "email",
+          "expect": "none"
+        }
+      ]
+    },
+    {
+      "name": "one field",
+      "steps": [
+        {
+          "register": "email",
+          "expect": 1
+        },
+        {
+          "target": "email",
+          "expect": {
+            "field": 1
+          }
+        },
+        {
+          "target": "password",
+          "expect": "none"
+        }
+      ]
+    },
+    {
+      "name": "two fields with the same id are ambiguous",
+      "steps": [
+        {
+          "register": "name",
+          "expect": 1
+        },
+        {
+          "register": "name",
+          "expect": 2
+        },
+        {
+          "target": "name",
+          "expect": {
+            "ambiguous": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "unregistering one leaves the other",
+      "steps": [
+        {
+          "register": "name",
+          "expect": 1
+        },
+        {
+          "register": "name",
+          "expect": 2
+        },
+        {
+          "unregister": 1
+        },
+        {
+          "target": "name",
+          "expect": {
+            "field": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "tokens are not reused",
+      "steps": [
+        {
+          "register": "a",
+          "expect": 1
+        },
+        {
+          "unregister": 1
+        },
+        {
+          "register": "a",
+          "expect": 2
+        },
+        {
+          "target": "a",
+          "expect": {
+            "field": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "an unknown token is ignored",
+      "steps": [
+        {
+          "register": "a",
+          "expect": 1
+        },
+        {
+          "unregister": 9
+        },
+        {
+          "target": "a",
+          "expect": {
+            "field": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "NFD is not NFC",
+      "steps": [
+        {
+          "register": "が",
+          "expect": 1
+        },
+        {
+          "target": "が",
+          "expect": "none"
+        },
+        {
+          "target": "が",
+          "expect": {
+            "field": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "Japanese and emoji ids",
+      "steps": [
+        {
+          "register": "メール❤️",
+          "expect": 1
+        },
+        {
+          "target": "メール❤",
+          "expect": "none"
+        },
+        {
+          "target": "メール❤️",
+          "expect": {
+            "field": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "three fields with the same id, one unregistered, are still ambiguous",
+      "steps": [
+        {
+          "register": "name",
+          "expect": 1
+        },
+        {
+          "register": "name",
+          "expect": 2
+        },
+        {
+          "register": "name",
+          "expect": 3
+        },
+        {
+          "unregister": 2
+        },
+        {
+          "target": "name",
+          "expect": {
+            "ambiguous": 2
+          }
+        },
+        {
+          "unregister": 1
+        },
+        {
+          "target": "name",
+          "expect": {
+            "field": 3
+          }
+        }
+      ]
+    }
+  ]
+}

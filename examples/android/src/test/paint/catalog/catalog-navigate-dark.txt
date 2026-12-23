@@ -1,0 +1,60 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.0 column @0,64 360x1283 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x333 w=fill
+body.children.0.children.0.children.0 text @16,76 63x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.0.children.1 column @16,103 328x178 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.0.children.1.children.0 button @32,119 296x41 pad=10,24,10,24 w=fill bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#26211C
+body.children.0.children.0.children.1.children.1 button @32,171 296x41 pad=10,24,10,24 w=fill bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#26211C
+body.children.0.children.0.children.1.children.2 button @32,224 296x41 pad=10,24,10,24 w=fill bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#26211C
+body.children.0.children.0.children.2 text @16,289 328x58 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.0.children.3 text @16,355 321x54 | font=12 color=#A89C8F
+body.children.0.children.1 column @16,433 328x319 w=fill
+body.children.0.children.1.children.0 text @16,433 143x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.1.children.1 column @16,459 328x178 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.1.children.1.children.0 button @32,475 296x41 pad=10,24,10,24 w=fill bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#26211C
+body.children.0.children.1.children.1.children.1 button @32,528 296x41 pad=10,24,10,24 w=fill bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#26211C
+body.children.0.children.1.children.1.children.2 button @32,581 296x41 pad=10,24,10,24 w=fill bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#26211C
+body.children.0.children.1.children.2 text @16,645 328x44 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.1.children.3 text @16,697 325x54 | font=12 color=#A89C8F
+body.children.0.children.2 column @16,775 328x275 w=fill
+body.children.0.children.2.children.0 text @16,775 184x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.2.children.1 column @16,802 328x107 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.2.children.1.children.0 text @32,818 212x22 | font=15 color=#EDE6DC
+body.children.0.children.2.children.1.children.1 button @32,852 296x41 pad=10,24,10,24 w=fill bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center
+body.children.0.children.2.children.2 text @16,917 328x72 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.2.children.3 text @16,997 323x54 | font=12 color=#A89C8F
+body.children.0.children.3 column @16,1075 328x240 w=fill
+body.children.0.children.3.children.0 text @16,1075 135x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.3.children.1 column @16,1101 328x73 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.3.children.1.children.0 text @32,1117 285x41 | font=14 color=#EDE6DC
+body.children.0.children.3.children.2 text @16,1183 328x70 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.3.children.3 text @16,1261 318x54 | font=12 color=#A89C8F
+text "\"navigation\": { \"title\": \"画面の移動\", \"actio…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
+text "{ \"type\": \"navigate\", \"route\": \"catalog-…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=4
+text "この画面の右上の共有のボタンは、画面の JSON の navigation.ac…" @0,0 0x0 size=14 color=#EDE6DC align=Left lines=2
+text "タイトル・戻るボタン・右のボタンを、iOS は NavigationStack、…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=3
+text "上のバー（navigation）" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "果物を選ぶ" @0,0 0x0 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "選んだ果物: まだ選んでいません" @0,0 0x0 size=15 color=#EDE6DC align=Left lines=1
+text "選んで戻る（onResult・result）" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "開いた画面が back の result で値を返すと、開いた側の onResu…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=3
+text "画面の移動" @56,15 61x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "3" @337,18 7x16 size=11 weight=500 family=FontFamily.SansSerif color=#601410 lh=16 ls=0.5 lines=1
+text "新着" @133,22 29x21 size=14 weight=500 family=FontFamily.SansSerif color=#E6E0E9 lh=20 ls=0.1 lines=1
+text "NEW" @171,24 25x16 size=11 weight=500 family=FontFamily.SansSerif color=#601410 lh=16 ls=0.5 lines=1
+text "画面を開く" @16,76 63x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "積んで開く（push）" @32,119 296x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "モーダルで開く（modal）" @32,171 296x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "最初のタブに戻す（root）" @32,224 296x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "{ \"type\": \"navigate\", \"route\": \"catalog-…" @26,297 308x42 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
+text "params は開いた画面の式から ${env.route.from} で読めま…" @16,355 328x54 size=12 color=#A89C8F align=Left lines=3
+text "動きを選ぶ（transition）" @16,433 143x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "動かさずに開く（none）" @32,475 296x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "薄れて開く（fade）" @32,528 296x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "モーダルを薄れて開く（modal・fade）" @32,581 296x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "{ \"type\": \"navigate\", \"route\": \"catalog-…" @26,653 308x28 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=2
+text "既定の standard はその OS の標準の動きです。戻るときは開いたときの…" @16,697 328x23 size=12 color=#A89C8F align=Left lines=3
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1

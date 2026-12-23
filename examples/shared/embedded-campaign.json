@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "キャンペーン",
+    "actions": [
+      { "id": "share", "label": "共有", "icon": "share", "onTap": { "type": "setState", "path": "shared", "value": true } }
+    ]
+  },
+  "state": { "shared": false },
+  "body": {
+    "type": "column",
+    "props": { "width": "fill", "padding": 16, "spacing": 12 },
+    "children": [
+      { "type": "text", "props": { "text": "冬のキャンペーン", "fontSize": 22, "fontWeight": "bold" } },
+      { "type": "text", "props": { "text": "応募すると、開いた画面に結果を返して戻ります。" } },
+      { "type": "text", "props": { "text": "${state.shared ? '共有しました' : 'まだ共有していません'}" } },
+      { "type": "button", "props": { "title": "応募する" }, "onTap": { "type": "back", "result": { "entry": "winter" } } }
+    ]
+  }
+}

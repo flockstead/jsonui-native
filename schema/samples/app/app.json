@@ -1,0 +1,2750 @@
+{
+  "description": "アプリの骨格のドキュメント（JsonUIAppDocument。仕様 18 節）の読み方と、ラベル・バッジの評価。app を parse し、appearance（無ければ null。テーマに従う）・theme（無ければ null。ホストの既定のテーマ）・tabTransition（無ければ standard）・tabBar（無ければ null。色は #RRGGBBAA。@color/ のトークンは theme（無ければテーマなし）を JsonUITheme.parse で読み、scheme（light・dark。無ければ light）の見た目の色で引いた結果）・navigationBar（無ければ null。background・tint・title を tabBar と同じ読み方で読む。書いていない色は null）と、env（無ければ {}）を式の env に入れて resolve した結果が expect（initialTab は添字、tabs は JsonUIAppTab。badge の null は出さない・空文字は印だけ。links（あれば）は読めた対応の pattern を書いた順に並べたもの。当て方は links.json）。error は parse の失敗（rootIsNotAnObject・noTabs）。issues は parse と resolve の報告（code@場所。noTabs なら失敗に付いた報告）",
+  "cases": [
+    {
+      "name": "two tabs with icons, params and an env badge",
+      "app": {
+        "version": 1,
+        "initialTab": "inbox",
+        "tabs": [
+          {
+            "id": "home",
+            "label": "ホーム",
+            "icon": "house",
+            "route": "home"
+          },
+          {
+            "id": "inbox",
+            "label": "通知",
+            "icon": "bell",
+            "selectedIcon": "bell.fill",
+            "route": "inbox",
+            "params": {
+              "filter": "all"
+            },
+            "badge": "${env.unread}"
+          }
+        ]
+      },
+      "env": {
+        "unread": 3
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 1,
+        "tabs": [
+          {
+            "id": "home",
+            "label": "ホーム",
+            "icon": "house",
+            "selectedIcon": null,
+            "route": "home",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "inbox",
+            "label": "通知",
+            "icon": "bell",
+            "selectedIcon": "bell.fill",
+            "route": "inbox",
+            "params": {
+              "filter": "all"
+            },
+            "badge": "3"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "badges that are not shown",
+      "app": {
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0",
+            "badge": null
+          },
+          {
+            "id": "t1",
+            "label": "タブ1",
+            "route": "r1",
+            "badge": false
+          },
+          {
+            "id": "t2",
+            "label": "タブ2",
+            "route": "r2",
+            "badge": ""
+          },
+          {
+            "id": "t3",
+            "label": "タブ3",
+            "route": "r3",
+            "badge": 0
+          },
+          {
+            "id": "t4",
+            "label": "タブ4",
+            "route": "r4",
+            "badge": 0.5
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t1",
+            "label": "タブ1",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r1",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t2",
+            "label": "タブ2",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r2",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t3",
+            "label": "タブ3",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r3",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t4",
+            "label": "タブ4",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r4",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "badges that are shown: dot, numbers around 99 and strings",
+      "app": {
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0",
+            "badge": true
+          },
+          {
+            "id": "t1",
+            "label": "タブ1",
+            "route": "r1",
+            "badge": 1
+          },
+          {
+            "id": "t2",
+            "label": "タブ2",
+            "route": "r2",
+            "badge": 99
+          },
+          {
+            "id": "t3",
+            "label": "タブ3",
+            "route": "r3",
+            "badge": 100
+          },
+          {
+            "id": "t4",
+            "label": "タブ4",
+            "route": "r4",
+            "badge": "新"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": ""
+          },
+          {
+            "id": "t1",
+            "label": "タブ1",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r1",
+            "params": null,
+            "badge": "1"
+          },
+          {
+            "id": "t2",
+            "label": "タブ2",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r2",
+            "params": null,
+            "badge": "99"
+          },
+          {
+            "id": "t3",
+            "label": "タブ3",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r3",
+            "params": null,
+            "badge": "99+"
+          },
+          {
+            "id": "t4",
+            "label": "タブ4",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r4",
+            "params": null,
+            "badge": "新"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "badge expressions: missing env, negative, large, emoji string, array",
+      "app": {
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0",
+            "badge": "${env.missing}"
+          },
+          {
+            "id": "t1",
+            "label": "タブ1",
+            "route": "r1",
+            "badge": "${env.n - 10}"
+          },
+          {
+            "id": "t2",
+            "label": "タブ2",
+            "route": "r2",
+            "badge": "${env.n * 100}"
+          },
+          {
+            "id": "t3",
+            "label": "タブ3",
+            "route": "r3",
+            "badge": "${env.mark}"
+          },
+          {
+            "id": "t4",
+            "label": "タブ4",
+            "route": "r4",
+            "badge": "${env.list}"
+          }
+        ]
+      },
+      "env": {
+        "n": 5,
+        "mark": "❤️",
+        "list": [
+          1
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t1",
+            "label": "タブ1",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r1",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t2",
+            "label": "タブ2",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r2",
+            "params": null,
+            "badge": "99+"
+          },
+          {
+            "id": "t3",
+            "label": "タブ3",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r3",
+            "params": null,
+            "badge": "❤️"
+          },
+          {
+            "id": "t4",
+            "label": "タブ4",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r4",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@tabs.4.badge"
+      ]
+    },
+    {
+      "name": "labels: Japanese only, emoji, NFD, numbers, bool and expressions",
+      "app": {
+        "tabs": [
+          {
+            "id": "a",
+            "label": "がぞく",
+            "route": "a"
+          },
+          {
+            "id": "b",
+            "label": 1.5,
+            "route": "b"
+          },
+          {
+            "id": "c",
+            "label": true,
+            "route": "c"
+          },
+          {
+            "id": "d",
+            "label": "${env.name}さん",
+            "route": "d"
+          },
+          {
+            "id": "e",
+            "label": "${env.obj}",
+            "route": "e"
+          }
+        ]
+      },
+      "env": {
+        "name": "👩‍💻",
+        "obj": {
+          "x": 1
+        }
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "a",
+            "label": "がぞく",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "a",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "b",
+            "label": "1.5",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "b",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "c",
+            "label": "true",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "c",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "d",
+            "label": "👩‍💻さん",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "d",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "e",
+            "label": "",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "e",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@tabs.4.label"
+      ]
+    },
+    {
+      "name": "four tabs (cap - 1)",
+      "app": {
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          },
+          {
+            "id": "t1",
+            "label": "タブ1",
+            "route": "r1"
+          },
+          {
+            "id": "t2",
+            "label": "タブ2",
+            "route": "r2"
+          },
+          {
+            "id": "t3",
+            "label": "タブ3",
+            "route": "r3"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t1",
+            "label": "タブ1",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r1",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t2",
+            "label": "タブ2",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r2",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t3",
+            "label": "タブ3",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r3",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "five tabs (cap)",
+      "app": {
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          },
+          {
+            "id": "t1",
+            "label": "タブ1",
+            "route": "r1"
+          },
+          {
+            "id": "t2",
+            "label": "タブ2",
+            "route": "r2"
+          },
+          {
+            "id": "t3",
+            "label": "タブ3",
+            "route": "r3"
+          },
+          {
+            "id": "t4",
+            "label": "タブ4",
+            "route": "r4"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t1",
+            "label": "タブ1",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r1",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t2",
+            "label": "タブ2",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r2",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t3",
+            "label": "タブ3",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r3",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t4",
+            "label": "タブ4",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r4",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "six tabs (cap + 1): the sixth is dropped and initialTab can't reach it",
+      "app": {
+        "initialTab": "t5",
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          },
+          {
+            "id": "t1",
+            "label": "タブ1",
+            "route": "r1"
+          },
+          {
+            "id": "t2",
+            "label": "タブ2",
+            "route": "r2"
+          },
+          {
+            "id": "t3",
+            "label": "タブ3",
+            "route": "r3"
+          },
+          {
+            "id": "t4",
+            "label": "タブ4",
+            "route": "r4"
+          },
+          {
+            "id": "t5",
+            "label": "タブ5",
+            "route": "r5"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t1",
+            "label": "タブ1",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r1",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t2",
+            "label": "タブ2",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r2",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t3",
+            "label": "タブ3",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r3",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t4",
+            "label": "タブ4",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r4",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@tabs.5",
+        "invalidApp@initialTab"
+      ]
+    },
+    {
+      "name": "broken tabs are skipped but do not count toward the cap",
+      "app": {
+        "tabs": [
+          "home",
+          {
+            "label": "x",
+            "route": "x"
+          },
+          {
+            "id": "",
+            "label": "x",
+            "route": "x"
+          },
+          {
+            "id": "a",
+            "route": "a"
+          },
+          {
+            "id": "b",
+            "label": null,
+            "route": "b"
+          },
+          {
+            "id": "c",
+            "label": "c"
+          },
+          {
+            "id": "d",
+            "label": "d",
+            "route": ""
+          },
+          {
+            "id": "e",
+            "label": [
+              "e"
+            ],
+            "route": "e"
+          },
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          },
+          {
+            "id": "t1",
+            "label": "タブ1",
+            "route": "r1"
+          },
+          {
+            "id": "t2",
+            "label": "タブ2",
+            "route": "r2"
+          },
+          {
+            "id": "t3",
+            "label": "タブ3",
+            "route": "r3"
+          },
+          {
+            "id": "t4",
+            "label": "タブ4",
+            "route": "r4"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t1",
+            "label": "タブ1",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r1",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t2",
+            "label": "タブ2",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r2",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t3",
+            "label": "タブ3",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r3",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t4",
+            "label": "タブ4",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r4",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@tabs.0",
+        "invalidApp@tabs.1.id",
+        "invalidApp@tabs.2.id",
+        "invalidApp@tabs.3.label",
+        "invalidApp@tabs.4.label",
+        "invalidApp@tabs.5.route",
+        "invalidApp@tabs.6.route",
+        "invalidApp@tabs.7.label"
+      ]
+    },
+    {
+      "name": "duplicate ids keep the first; the same route twice is allowed",
+      "app": {
+        "tabs": [
+          {
+            "id": "a",
+            "label": "A",
+            "route": "home"
+          },
+          {
+            "id": "a",
+            "label": "A2",
+            "route": "x"
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "route": "home"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "a",
+            "label": "A",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "home",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "home",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@tabs.1.id"
+      ]
+    },
+    {
+      "name": "icons: names only (no expressions, no capitals first)",
+      "app": {
+        "tabs": [
+          {
+            "id": "a",
+            "label": "A",
+            "route": "a",
+            "icon": "Home"
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "route": "b",
+            "icon": "${env.icon}"
+          },
+          {
+            "id": "c",
+            "label": "C",
+            "route": "c",
+            "icon": 1,
+            "selectedIcon": "star.fill"
+          },
+          {
+            "id": "d",
+            "label": "D",
+            "route": "d",
+            "icon": null,
+            "selectedIcon": "ホーム"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "a",
+            "label": "A",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "a",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "b",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "c",
+            "label": "C",
+            "icon": null,
+            "selectedIcon": "star.fill",
+            "route": "c",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "d",
+            "label": "D",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "d",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@tabs.0.icon",
+        "invalidApp@tabs.1.icon",
+        "invalidApp@tabs.2.icon",
+        "invalidApp@tabs.3.selectedIcon"
+      ]
+    },
+    {
+      "name": "unknown keys are reported and ignored",
+      "app": {
+        "version": 1,
+        "brand": {},
+        "tabs": [
+          {
+            "id": "a",
+            "label": "A",
+            "route": "a",
+            "color": "#fff"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "a",
+            "label": "A",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "a",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@brand",
+        "invalidApp@tabs.0.color"
+      ]
+    },
+    {
+      "name": "initialTab that is not a string",
+      "app": {
+        "initialTab": 1,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          },
+          {
+            "id": "t1",
+            "label": "タブ1",
+            "route": "r1"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t1",
+            "label": "タブ1",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r1",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@initialTab"
+      ]
+    },
+    {
+      "name": "newer version is read as far as possible",
+      "app": {
+        "version": 2,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 2,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "unsupportedVersion@version"
+      ]
+    },
+    {
+      "name": "invalid version falls back to 1",
+      "app": {
+        "version": "1",
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidVersion@version"
+      ]
+    },
+    {
+      "name": "badge numbers: 1e2, 99.0, 99.5 and -0; arrays and objects are rejected when read",
+      "app": {
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0",
+            "badge": 100.0
+          },
+          {
+            "id": "t1",
+            "label": "タブ1",
+            "route": "r1",
+            "badge": 99.0
+          },
+          {
+            "id": "t2",
+            "label": "タブ2",
+            "route": "r2",
+            "badge": 99.5
+          },
+          {
+            "id": "t3",
+            "label": "タブ3",
+            "route": "r3",
+            "badge": -0.0
+          },
+          {
+            "id": "t4",
+            "label": "タブ4",
+            "route": "r4",
+            "badge": {
+              "b": "${1+}",
+              "a": "${1+}"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": "99+"
+          },
+          {
+            "id": "t1",
+            "label": "タブ1",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r1",
+            "params": null,
+            "badge": "99"
+          },
+          {
+            "id": "t2",
+            "label": "タブ2",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r2",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t3",
+            "label": "タブ3",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r3",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "t4",
+            "label": "タブ4",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r4",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@tabs.4.badge"
+      ]
+    },
+    {
+      "name": "ids are not normalized: NFD and NFC are different tabs, initialTab picks the exact one",
+      "app": {
+        "initialTab": "が",
+        "tabs": [
+          {
+            "id": "が",
+            "label": "A",
+            "route": "a"
+          },
+          {
+            "id": "が",
+            "label": "B",
+            "route": "b"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 1,
+        "tabs": [
+          {
+            "id": "が",
+            "label": "A",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "a",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "が",
+            "label": "B",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "b",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "appearance fixes the whole app to dark",
+      "app": {
+        "appearance": "dark",
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "appearance": "dark",
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "theme names the delivered theme the app uses",
+      "app": {
+        "theme": "shop",
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "theme": "shop",
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "theme null uses the host's default theme",
+      "app": {
+        "theme": null,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "an empty or non-string theme is reported and uses the default theme",
+      "app": {
+        "theme": "",
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@theme"
+      ]
+    },
+    {
+      "name": "a numeric theme is reported",
+      "app": {
+        "theme": 3,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@theme"
+      ]
+    },
+    {
+      "name": "unknown appearance is reported and follows the theme",
+      "app": {
+        "appearance": "Dark",
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@appearance"
+      ]
+    },
+    {
+      "name": "tabTransition none switches tabs without motion",
+      "app": {
+        "tabTransition": "none",
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabTransition": "none",
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "tabTransition standard is the OS standard",
+      "app": {
+        "tabTransition": "standard",
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabTransition": "standard",
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "tabTransition null is the OS standard",
+      "app": {
+        "tabTransition": null,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "unknown tabTransition is reported and uses the OS standard",
+      "app": {
+        "tabTransition": "fade",
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@tabTransition"
+      ]
+    },
+    {
+      "name": "tabTransition is case-sensitive",
+      "app": {
+        "tabTransition": "None",
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@tabTransition"
+      ]
+    },
+    {
+      "name": "tabTransition must be a string",
+      "app": {
+        "tabTransition": false,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@tabTransition"
+      ]
+    },
+    {
+      "name": "tabBar colors",
+      "app": {
+        "tabBar": {
+          "tint": "#10a37f",
+          "background": "#fff"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabBar": {
+          "tint": "#10A37FFF",
+          "background": "#FFFFFFFF"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "tabBar with only a tint",
+      "app": {
+        "tabBar": {
+          "tint": "#E0457B80",
+          "background": null
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabBar": {
+          "tint": "#E0457B80",
+          "background": null
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "tabBar: color names and unknown keys are reported, a token without a theme is the OS default",
+      "app": {
+        "tabBar": {
+          "tint": "@color/brand",
+          "background": "紺",
+          "shadow": true
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabBar": {
+          "tint": null,
+          "background": null
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@tabBar.shadow",
+        "invalidApp@tabBar.background",
+        "invalidApp@tabBar.tint"
+      ]
+    },
+    {
+      "name": "tabBar: @color/ tokens are looked up in the theme (light)",
+      "app": {
+        "tabBar": {
+          "tint": "@color/accent🎨",
+          "background": "@color/バーの背景"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "theme": {
+        "colors": {
+          "バーの背景": {
+            "light": "#FAF7F2",
+            "dark": "#1C1814"
+          },
+          "accent🎨": "#C8873A",
+          "が": "#336699"
+        }
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabBar": {
+          "tint": "#C8873AFF",
+          "background": "#FAF7F2FF"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "tabBar: @color/ tokens use the dark colors in dark",
+      "app": {
+        "tabBar": {
+          "tint": "@color/accent🎨",
+          "background": "@color/バーの背景"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "theme": {
+        "colors": {
+          "バーの背景": {
+            "light": "#FAF7F2",
+            "dark": "#1C1814"
+          },
+          "accent🎨": "#C8873A",
+          "が": "#336699"
+        }
+      },
+      "scheme": "dark",
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabBar": {
+          "tint": "#C8873AFF",
+          "background": "#1C1814FF"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "tabBar: a token missing from the theme is the OS default and reported, the other color stays (NFD か+U+3099 is not the NFC が key)",
+      "app": {
+        "tabBar": {
+          "tint": "#10a37f",
+          "background": "@color/が"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "theme": {
+        "colors": {
+          "バーの背景": {
+            "light": "#FAF7F2",
+            "dark": "#1C1814"
+          },
+          "accent🎨": "#C8873A",
+          "が": "#336699"
+        }
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabBar": {
+          "tint": "#10A37FFF",
+          "background": null
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@tabBar.background"
+      ]
+    },
+    {
+      "name": "tabBar: other token kinds and an empty name are not colors",
+      "app": {
+        "tabBar": {
+          "tint": "@space/m",
+          "background": "@color/"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "theme": {
+        "colors": {
+          "バーの背景": {
+            "light": "#FAF7F2",
+            "dark": "#1C1814"
+          },
+          "accent🎨": "#C8873A",
+          "が": "#336699"
+        }
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@tabBar.tint",
+        "invalidApp@tabBar.background"
+      ]
+    },
+    {
+      "name": "tabBar: an empty object is no colors",
+      "app": {
+        "tabBar": {},
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "tabBar: null is no colors",
+      "app": {
+        "tabBar": null,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "tabBar: colors must be strings",
+      "app": {
+        "tabBar": {
+          "tint": 1,
+          "background": {}
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@tabBar.tint",
+        "invalidApp@tabBar.background"
+      ]
+    },
+    {
+      "name": "tabBar must be an object",
+      "app": {
+        "tabBar": "#fff",
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@tabBar"
+      ]
+    },
+    {
+      "name": "navigationBar background",
+      "app": {
+        "navigationBar": {
+          "background": "#fff"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "navigationBar": {
+          "background": "#FFFFFFFF"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "navigationBar: an @color/ token is looked up in the theme (light)",
+      "app": {
+        "navigationBar": {
+          "background": "@color/バーの背景"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "theme": {
+        "colors": {
+          "バーの背景": {
+            "light": "#FAF7F2",
+            "dark": "#1C1814"
+          },
+          "accent🎨": "#C8873A",
+          "が": "#336699"
+        }
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "navigationBar": {
+          "background": "#FAF7F2FF"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "navigationBar: an @color/ token uses the dark color in dark, separately from tabBar",
+      "app": {
+        "navigationBar": {
+          "background": "@color/バーの背景"
+        },
+        "tabBar": {
+          "tint": "@color/accent🎨"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "theme": {
+        "colors": {
+          "バーの背景": {
+            "light": "#FAF7F2",
+            "dark": "#1C1814"
+          },
+          "accent🎨": "#C8873A",
+          "が": "#336699"
+        }
+      },
+      "scheme": "dark",
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabBar": {
+          "tint": "#C8873AFF",
+          "background": null
+        },
+        "navigationBar": {
+          "background": "#1C1814FF"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "navigationBar: a token missing from the theme is the OS default and reported (NFD か+U+3099 is not the NFC が key)",
+      "app": {
+        "navigationBar": {
+          "background": "@color/が"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "theme": {
+        "colors": {
+          "バーの背景": {
+            "light": "#FAF7F2",
+            "dark": "#1C1814"
+          },
+          "accent🎨": "#C8873A",
+          "が": "#336699"
+        }
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "navigationBar": {
+          "background": null
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@navigationBar.background"
+      ]
+    },
+    {
+      "name": "navigationBar: a token without a theme is the OS default and reported",
+      "app": {
+        "navigationBar": {
+          "background": "@color/x"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "navigationBar": {
+          "background": null
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@navigationBar.background"
+      ]
+    },
+    {
+      "name": "navigationBar: unknown keys and non-colors are reported, the readable color stays",
+      "app": {
+        "navigationBar": {
+          "subtitle": "#000",
+          "tint": "#fff",
+          "background": "@space/m"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "navigationBar": {
+          "tint": "#FFFFFFFF"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@navigationBar.subtitle",
+        "invalidApp@navigationBar.background"
+      ]
+    },
+    {
+      "name": "navigationBar tint and title",
+      "app": {
+        "navigationBar": {
+          "tint": "#123",
+          "title": "#ffffff80"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "navigationBar": {
+          "tint": "#112233FF",
+          "title": "#FFFFFF80"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "navigationBar: tint and title tokens use the dark colors in dark, with the background",
+      "app": {
+        "navigationBar": {
+          "background": "@color/バーの背景",
+          "tint": "@color/accent🎨",
+          "title": "@color/バーの背景"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "theme": {
+        "colors": {
+          "バーの背景": {
+            "light": "#FAF7F2",
+            "dark": "#1C1814"
+          },
+          "accent🎨": "#C8873A",
+          "が": "#336699"
+        }
+      },
+      "scheme": "dark",
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "navigationBar": {
+          "background": "#1C1814FF",
+          "tint": "#C8873AFF",
+          "title": "#1C1814FF"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "navigationBar: a missing tint token is the OS default and reported, the title stays (NFD か+U+3099 is not the NFC が key)",
+      "app": {
+        "navigationBar": {
+          "tint": "@color/が",
+          "title": "@color/が"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "theme": {
+        "colors": {
+          "バーの背景": {
+            "light": "#FAF7F2",
+            "dark": "#1C1814"
+          },
+          "accent🎨": "#C8873A",
+          "が": "#336699"
+        }
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "navigationBar": {
+          "tint": null,
+          "title": "#336699FF"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@navigationBar.tint"
+      ]
+    },
+    {
+      "name": "navigationBar: tint and title must be colors",
+      "app": {
+        "navigationBar": {
+          "tint": 1,
+          "title": "紺"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@navigationBar.tint",
+        "invalidApp@navigationBar.title"
+      ]
+    },
+    {
+      "name": "navigationBar: a null background is no colors",
+      "app": {
+        "navigationBar": {
+          "background": null
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "navigationBar: a number is not a color",
+      "app": {
+        "navigationBar": {
+          "background": 1
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@navigationBar.background"
+      ]
+    },
+    {
+      "name": "navigationBar: a color name is not a color",
+      "app": {
+        "navigationBar": {
+          "background": "紺"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@navigationBar.background"
+      ]
+    },
+    {
+      "name": "navigationBar: an empty token name is not a color",
+      "app": {
+        "navigationBar": {
+          "background": "@color/"
+        },
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@navigationBar.background"
+      ]
+    },
+    {
+      "name": "navigationBar: an empty object is no colors",
+      "app": {
+        "navigationBar": {},
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "navigationBar: null is no colors",
+      "app": {
+        "navigationBar": null,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "navigationBar must be an object",
+      "app": {
+        "navigationBar": [
+          "#fff"
+        ],
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "t0",
+            "label": "タブ0",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "r0",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@navigationBar"
+      ]
+    },
+    {
+      "name": "links are read with the app; an unreadable link is reported and skipped",
+      "app": {
+        "tabs": [
+          {
+            "id": "home",
+            "label": "ホーム",
+            "route": "home"
+          }
+        ],
+        "links": [
+          {
+            "pattern": "/items/{id}",
+            "route": "item",
+            "params": {
+              "id": "{id}"
+            }
+          },
+          {
+            "pattern": "/news"
+          },
+          {
+            "pattern": "/",
+            "route": "home",
+            "presentation": "root"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "links": [
+          "/items/{id}",
+          "/"
+        ],
+        "tabs": [
+          {
+            "id": "home",
+            "label": "ホーム",
+            "icon": null,
+            "selectedIcon": null,
+            "route": "home",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@links.1.route"
+      ]
+    },
+    {
+      "name": "root is not an object",
+      "app": [
+        {
+          "id": "t0",
+          "label": "タブ0",
+          "route": "r0"
+        }
+      ],
+      "error": "rootIsNotAnObject",
+      "issues": []
+    },
+    {
+      "name": "no tabs key",
+      "app": {
+        "version": 1
+      },
+      "error": "noTabs",
+      "issues": [
+        "invalidApp@tabs"
+      ]
+    },
+    {
+      "name": "tabs is not an array",
+      "app": {
+        "tabs": {
+          "home": {
+            "id": "t0",
+            "label": "タブ0",
+            "route": "r0"
+          }
+        }
+      },
+      "error": "noTabs",
+      "issues": [
+        "invalidApp@tabs"
+      ]
+    },
+    {
+      "name": "empty tabs",
+      "app": {
+        "tabs": []
+      },
+      "error": "noTabs",
+      "issues": []
+    },
+    {
+      "name": "no usable tab",
+      "app": {
+        "tabs": [
+          {
+            "id": "a"
+          }
+        ]
+      },
+      "error": "noTabs",
+      "issues": [
+        "invalidApp@tabs.0.label"
+      ]
+    }
+  ]
+}

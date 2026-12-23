@@ -1,0 +1,323 @@
+{
+  "description": "購読型の取得で mode が append のデータソースが、届いた値を今の値に足す規則（#238。JsonUIStreamAppend）。配列は後ろにつなぎ（配列でない値は 1 項目として足す）、文字列は連結する。limit は残す項目の数・文字列のコードポイントの数で、古い側から捨てる。文字列を切った先頭が結合文字（U+0300〜U+036F・U+3099〜U+309A・U+FE00〜U+FE0F・U+200D・U+1F3FB〜U+1F3FF・U+E0100〜U+E01EF）なら、それも捨てる（limit を超えない）。型が合わないときは、今の値が null だったとして足し直し、problem を報告する。null が届いたら値を変えずに報告する",
+  "cases": [
+    {
+      "name": "array + array: concatenates",
+      "current": [
+        "a"
+      ],
+      "incoming": [
+        "b",
+        "c"
+      ],
+      "limit": 10,
+      "expected": [
+        "a",
+        "b",
+        "c"
+      ],
+      "problem": false
+    },
+    {
+      "name": "null + array: takes the array",
+      "current": null,
+      "incoming": [
+        "a"
+      ],
+      "limit": 10,
+      "expected": [
+        "a"
+      ],
+      "problem": false
+    },
+    {
+      "name": "array + object: adds it as one item",
+      "current": [
+        {
+          "id": 1
+        }
+      ],
+      "incoming": {
+        "id": 2
+      },
+      "limit": 10,
+      "expected": [
+        {
+          "id": 1
+        },
+        {
+          "id": 2
+        }
+      ],
+      "problem": false
+    },
+    {
+      "name": "null + object: starts an array",
+      "current": null,
+      "incoming": {
+        "id": 1
+      },
+      "limit": 10,
+      "expected": [
+        {
+          "id": 1
+        }
+      ],
+      "problem": false
+    },
+    {
+      "name": "array + number: adds it as one item",
+      "current": [
+        1
+      ],
+      "incoming": 2,
+      "limit": 10,
+      "expected": [
+        1,
+        2
+      ],
+      "problem": false
+    },
+    {
+      "name": "array + string: adds it as one item (log lines)",
+      "current": [
+        "一行目"
+      ],
+      "incoming": "二行目",
+      "limit": 10,
+      "expected": [
+        "一行目",
+        "二行目"
+      ],
+      "problem": false
+    },
+    {
+      "name": "string + string: concatenates Japanese text",
+      "current": "こんにちは",
+      "incoming": "、世界",
+      "limit": 100,
+      "expected": "こんにちは、世界",
+      "problem": false
+    },
+    {
+      "name": "null + string: takes the string",
+      "current": null,
+      "incoming": "返答",
+      "limit": 100,
+      "expected": "返答",
+      "problem": false
+    },
+    {
+      "name": "string + empty string: no change",
+      "current": "あ",
+      "incoming": "",
+      "limit": 100,
+      "expected": "あ",
+      "problem": false
+    },
+    {
+      "name": "array keeps the newest items at the limit",
+      "current": [
+        1,
+        2
+      ],
+      "incoming": [
+        3,
+        4
+      ],
+      "limit": 3,
+      "expected": [
+        2,
+        3,
+        4
+      ],
+      "problem": false
+    },
+    {
+      "name": "array: limit 1 keeps only the newest",
+      "current": [
+        1
+      ],
+      "incoming": [
+        2,
+        3
+      ],
+      "limit": 1,
+      "expected": [
+        3
+      ],
+      "problem": false
+    },
+    {
+      "name": "null + long array is trimmed to the limit",
+      "current": null,
+      "incoming": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "limit": 2,
+      "expected": [
+        3,
+        4
+      ],
+      "problem": false
+    },
+    {
+      "name": "string at limit - 1 keeps everything",
+      "current": "あいう",
+      "incoming": "え",
+      "limit": 5,
+      "expected": "あいうえ",
+      "problem": false
+    },
+    {
+      "name": "string at limit keeps everything",
+      "current": "あいう",
+      "incoming": "え",
+      "limit": 4,
+      "expected": "あいうえ",
+      "problem": false
+    },
+    {
+      "name": "string over the limit drops the oldest code points",
+      "current": "あいう",
+      "incoming": "え",
+      "limit": 3,
+      "expected": "いうえ",
+      "problem": false
+    },
+    {
+      "name": "full-width and emoji count as one code point each",
+      "current": "ＡＢ",
+      "incoming": "👍😀",
+      "limit": 3,
+      "expected": "Ｂ👍😀",
+      "problem": false
+    },
+    {
+      "name": "combining mark joins the previous text",
+      "current": "あか",
+      "incoming": "゙",
+      "limit": 3,
+      "expected": "あが",
+      "problem": false
+    },
+    {
+      "name": "trimming never starts with a combining mark",
+      "current": "あか",
+      "incoming": "゙",
+      "limit": 1,
+      "expected": "",
+      "problem": false
+    },
+    {
+      "name": "trimming keeps a whole base + combining pair",
+      "current": "あか",
+      "incoming": "゙",
+      "limit": 2,
+      "expected": "が",
+      "problem": false
+    },
+    {
+      "name": "emoji with a variation selector: trim drops a lone selector",
+      "current": "a",
+      "incoming": "❤️",
+      "limit": 1,
+      "expected": "",
+      "problem": false
+    },
+    {
+      "name": "emoji with a variation selector: kept whole when it fits",
+      "current": "a",
+      "incoming": "❤️",
+      "limit": 2,
+      "expected": "❤️",
+      "problem": false
+    },
+    {
+      "name": "string + array: type mismatch starts over with the array",
+      "current": "あ",
+      "incoming": [
+        "b"
+      ],
+      "limit": 10,
+      "expected": [
+        "b"
+      ],
+      "problem": true
+    },
+    {
+      "name": "string + object: type mismatch starts over as an array",
+      "current": "あ",
+      "incoming": {
+        "id": 1
+      },
+      "limit": 10,
+      "expected": [
+        {
+          "id": 1
+        }
+      ],
+      "problem": true
+    },
+    {
+      "name": "object + string: type mismatch starts over with the string",
+      "current": {
+        "id": 1
+      },
+      "incoming": "あ",
+      "limit": 10,
+      "expected": "あ",
+      "problem": true
+    },
+    {
+      "name": "number + array: type mismatch starts over",
+      "current": 3,
+      "incoming": [
+        1
+      ],
+      "limit": 10,
+      "expected": [
+        1
+      ],
+      "problem": true
+    },
+    {
+      "name": "mismatch is trimmed to the limit too",
+      "current": "あ",
+      "incoming": [
+        1,
+        2,
+        3
+      ],
+      "limit": 2,
+      "expected": [
+        2,
+        3
+      ],
+      "problem": true
+    },
+    {
+      "name": "null incoming is ignored",
+      "current": [
+        "a"
+      ],
+      "incoming": null,
+      "limit": 10,
+      "expected": [
+        "a"
+      ],
+      "problem": true
+    },
+    {
+      "name": "null incoming into null stays null",
+      "current": null,
+      "incoming": null,
+      "limit": 10,
+      "expected": null,
+      "problem": true
+    }
+  ]
+}

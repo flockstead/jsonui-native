@@ -1,0 +1,1841 @@
+{
+  "description": "カスタムコンポーネント（仕様 13.3 節）の props を JsonUIProps で読んだ結果。props（評価済み）から read.key を read.kind で読み、結果（読めない・無い・null は null。色は #RRGGBBAA の大文字）と報告を比べる。range は [下限, 上限]（両端を含む）、names は choice の名前。kind が props なら、その中を inner の読み方で読む。数値は -0 と 0 を区別して比べる。issues は invalidProp の場所（props の下）。theme があればテーマとして渡す",
+  "cases": [
+    {
+      "name": "value: missing is null and not reported",
+      "props": {},
+      "read": {
+        "kind": "value",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "value: null is null and not reported",
+      "props": {
+        "v": null
+      },
+      "read": {
+        "kind": "value",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "string: missing is null and not reported",
+      "props": {},
+      "read": {
+        "kind": "string",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "string: null is null and not reported",
+      "props": {
+        "v": null
+      },
+      "read": {
+        "kind": "string",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "text: missing is null and not reported",
+      "props": {},
+      "read": {
+        "kind": "text",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "text: null is null and not reported",
+      "props": {
+        "v": null
+      },
+      "read": {
+        "kind": "text",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "number: missing is null and not reported",
+      "props": {},
+      "read": {
+        "kind": "number",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "number: null is null and not reported",
+      "props": {
+        "v": null
+      },
+      "read": {
+        "kind": "number",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "integer: missing is null and not reported",
+      "props": {},
+      "read": {
+        "kind": "integer",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "integer: null is null and not reported",
+      "props": {
+        "v": null
+      },
+      "read": {
+        "kind": "integer",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "bool: missing is null and not reported",
+      "props": {},
+      "read": {
+        "kind": "bool",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "bool: null is null and not reported",
+      "props": {
+        "v": null
+      },
+      "read": {
+        "kind": "bool",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "color: missing is null and not reported",
+      "props": {},
+      "read": {
+        "kind": "color",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "color: null is null and not reported",
+      "props": {
+        "v": null
+      },
+      "read": {
+        "kind": "color",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "length: missing is null and not reported",
+      "props": {},
+      "read": {
+        "kind": "length",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "length: null is null and not reported",
+      "props": {
+        "v": null
+      },
+      "read": {
+        "kind": "length",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "array: missing is null and not reported",
+      "props": {},
+      "read": {
+        "kind": "array",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "array: null is null and not reported",
+      "props": {
+        "v": null
+      },
+      "read": {
+        "kind": "array",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "fields: missing is null and not reported",
+      "props": {},
+      "read": {
+        "kind": "fields",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "fields: null is null and not reported",
+      "props": {
+        "v": null
+      },
+      "read": {
+        "kind": "fields",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "choice: missing is null and not reported",
+      "props": {},
+      "read": {
+        "kind": "choice",
+        "key": "v",
+        "names": [
+          "small",
+          "large"
+        ]
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "choice: null is null and not reported",
+      "props": {
+        "v": null
+      },
+      "read": {
+        "kind": "choice",
+        "key": "v",
+        "names": [
+          "small",
+          "large"
+        ]
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "value: any JSON as it is",
+      "props": {
+        "v": {
+          "a": [
+            1,
+            "か"
+          ]
+        }
+      },
+      "read": {
+        "kind": "value",
+        "key": "v"
+      },
+      "expect": {
+        "a": [
+          1,
+          "か"
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "value: keys are compared by code points (NFC key does not find NFD)",
+      "props": {
+        "が": 1
+      },
+      "read": {
+        "kind": "value",
+        "key": "が"
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "string: Japanese and emoji",
+      "props": {
+        "v": "こんにちは、世界🌏"
+      },
+      "read": {
+        "kind": "string",
+        "key": "v"
+      },
+      "expect": "こんにちは、世界🌏",
+      "issues": []
+    },
+    {
+      "name": "string: NFD and variation selectors are kept",
+      "props": {
+        "v": "が❤️"
+      },
+      "read": {
+        "kind": "string",
+        "key": "v"
+      },
+      "expect": "が❤️",
+      "issues": []
+    },
+    {
+      "name": "string: empty string",
+      "props": {
+        "v": ""
+      },
+      "read": {
+        "kind": "string",
+        "key": "v"
+      },
+      "expect": "",
+      "issues": []
+    },
+    {
+      "name": "string: a number is not a string",
+      "props": {
+        "v": 1
+      },
+      "read": {
+        "kind": "string",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "string: a bool is not a string",
+      "props": {
+        "v": true
+      },
+      "read": {
+        "kind": "string",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "text: a string",
+      "props": {
+        "v": "全角ＡＢＣ"
+      },
+      "read": {
+        "kind": "text",
+        "key": "v"
+      },
+      "expect": "全角ＡＢＣ",
+      "issues": []
+    },
+    {
+      "name": "text: numbers use the number format of section 4",
+      "props": {
+        "v": 1.0
+      },
+      "read": {
+        "kind": "text",
+        "key": "v"
+      },
+      "expect": "1",
+      "issues": []
+    },
+    {
+      "name": "text: a bool",
+      "props": {
+        "v": false
+      },
+      "read": {
+        "kind": "text",
+        "key": "v"
+      },
+      "expect": "false",
+      "issues": []
+    },
+    {
+      "name": "text: an array is reported",
+      "props": {
+        "v": [
+          1
+        ]
+      },
+      "read": {
+        "kind": "text",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "text: an object is reported",
+      "props": {
+        "v": {}
+      },
+      "read": {
+        "kind": "text",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "number: a fraction",
+      "props": {
+        "v": 1.5
+      },
+      "read": {
+        "kind": "number",
+        "key": "v"
+      },
+      "expect": 1.5,
+      "issues": []
+    },
+    {
+      "name": "number: negative",
+      "props": {
+        "v": -3
+      },
+      "read": {
+        "kind": "number",
+        "key": "v"
+      },
+      "expect": -3,
+      "issues": []
+    },
+    {
+      "name": "number: a numeric string is not a number",
+      "props": {
+        "v": "1"
+      },
+      "read": {
+        "kind": "number",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "number: range 0 to 10, -0.5",
+      "props": {
+        "v": -0.5
+      },
+      "read": {
+        "kind": "number",
+        "key": "v",
+        "range": [
+          0,
+          10
+        ]
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "number: range 0 to 10, 0",
+      "props": {
+        "v": 0
+      },
+      "read": {
+        "kind": "number",
+        "key": "v",
+        "range": [
+          0,
+          10
+        ]
+      },
+      "expect": 0,
+      "issues": []
+    },
+    {
+      "name": "number: range 0 to 10, 10",
+      "props": {
+        "v": 10
+      },
+      "read": {
+        "kind": "number",
+        "key": "v",
+        "range": [
+          0,
+          10
+        ]
+      },
+      "expect": 10,
+      "issues": []
+    },
+    {
+      "name": "number: range 0 to 10, 10.5",
+      "props": {
+        "v": 10.5
+      },
+      "read": {
+        "kind": "number",
+        "key": "v",
+        "range": [
+          0,
+          10
+        ]
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "integer: a whole number",
+      "props": {
+        "v": 3
+      },
+      "read": {
+        "kind": "integer",
+        "key": "v"
+      },
+      "expect": 3,
+      "issues": []
+    },
+    {
+      "name": "integer: 3.0 is a whole number",
+      "props": {
+        "v": 3.0
+      },
+      "read": {
+        "kind": "integer",
+        "key": "v"
+      },
+      "expect": 3,
+      "issues": []
+    },
+    {
+      "name": "integer: a fraction is reported",
+      "props": {
+        "v": 2.5
+      },
+      "read": {
+        "kind": "integer",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "integer: range 1 to 12, 0",
+      "props": {
+        "v": 0
+      },
+      "read": {
+        "kind": "integer",
+        "key": "v",
+        "range": [
+          1,
+          12
+        ]
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "integer: range 1 to 12, 1",
+      "props": {
+        "v": 1
+      },
+      "read": {
+        "kind": "integer",
+        "key": "v",
+        "range": [
+          1,
+          12
+        ]
+      },
+      "expect": 1,
+      "issues": []
+    },
+    {
+      "name": "integer: range 1 to 12, 12",
+      "props": {
+        "v": 12
+      },
+      "read": {
+        "kind": "integer",
+        "key": "v",
+        "range": [
+          1,
+          12
+        ]
+      },
+      "expect": 12,
+      "issues": []
+    },
+    {
+      "name": "integer: range 1 to 12, 13",
+      "props": {
+        "v": 13
+      },
+      "read": {
+        "kind": "integer",
+        "key": "v",
+        "range": [
+          1,
+          12
+        ]
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "integer: default range is 32-bit, 2147483647",
+      "props": {
+        "v": 2147483647
+      },
+      "read": {
+        "kind": "integer",
+        "key": "v"
+      },
+      "expect": 2147483647,
+      "issues": []
+    },
+    {
+      "name": "integer: default range is 32-bit, 2147483648",
+      "props": {
+        "v": 2147483648
+      },
+      "read": {
+        "kind": "integer",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "integer: default range is 32-bit, -2147483648",
+      "props": {
+        "v": -2147483648
+      },
+      "read": {
+        "kind": "integer",
+        "key": "v"
+      },
+      "expect": -2147483648,
+      "issues": []
+    },
+    {
+      "name": "integer: default range is 32-bit, -2147483649",
+      "props": {
+        "v": -2147483649
+      },
+      "read": {
+        "kind": "integer",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "integer: default range is 32-bit, 1e+300",
+      "props": {
+        "v": 1e+300
+      },
+      "read": {
+        "kind": "integer",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "bool: true",
+      "props": {
+        "v": true
+      },
+      "read": {
+        "kind": "bool",
+        "key": "v"
+      },
+      "expect": true,
+      "issues": []
+    },
+    {
+      "name": "bool: false",
+      "props": {
+        "v": false
+      },
+      "read": {
+        "kind": "bool",
+        "key": "v"
+      },
+      "expect": false,
+      "issues": []
+    },
+    {
+      "name": "bool: a string is reported",
+      "props": {
+        "v": "true"
+      },
+      "read": {
+        "kind": "bool",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "bool: 0 is reported",
+      "props": {
+        "v": 0
+      },
+      "read": {
+        "kind": "bool",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "color: #RGB",
+      "props": {
+        "v": "#f00"
+      },
+      "read": {
+        "kind": "color",
+        "key": "v"
+      },
+      "expect": "#FF0000FF",
+      "issues": []
+    },
+    {
+      "name": "color: #RRGGBBAA",
+      "props": {
+        "v": "#11223344"
+      },
+      "read": {
+        "kind": "color",
+        "key": "v"
+      },
+      "expect": "#11223344",
+      "issues": []
+    },
+    {
+      "name": "color: a name is reported",
+      "props": {
+        "v": "red"
+      },
+      "read": {
+        "kind": "color",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "color: full-width # is reported",
+      "props": {
+        "v": "＃fff"
+      },
+      "read": {
+        "kind": "color",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "color: a theme token",
+      "props": {
+        "v": "@color/brand"
+      },
+      "read": {
+        "kind": "color",
+        "key": "v"
+      },
+      "expect": "#0A84FFFF",
+      "issues": [],
+      "theme": {
+        "colors": {
+          "brand": "#0a84ff"
+        },
+        "spaces": {
+          "m": 16
+        },
+        "radii": {}
+      }
+    },
+    {
+      "name": "color: a token not in the theme is reported",
+      "props": {
+        "v": "@color/nothing"
+      },
+      "read": {
+        "kind": "color",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ],
+      "theme": {
+        "colors": {
+          "brand": "#0a84ff"
+        },
+        "spaces": {
+          "m": 16
+        },
+        "radii": {}
+      }
+    },
+    {
+      "name": "color: a token without a theme is reported",
+      "props": {
+        "v": "@color/brand"
+      },
+      "read": {
+        "kind": "color",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "length: 0",
+      "props": {
+        "v": 0
+      },
+      "read": {
+        "kind": "length",
+        "key": "v"
+      },
+      "expect": 0,
+      "issues": []
+    },
+    {
+      "name": "length: a fraction",
+      "props": {
+        "v": 0.5
+      },
+      "read": {
+        "kind": "length",
+        "key": "v"
+      },
+      "expect": 0.5,
+      "issues": []
+    },
+    {
+      "name": "length: negative is reported",
+      "props": {
+        "v": -1
+      },
+      "read": {
+        "kind": "length",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "length: 10000 is the cap",
+      "props": {
+        "v": 10000
+      },
+      "read": {
+        "kind": "length",
+        "key": "v"
+      },
+      "expect": 10000,
+      "issues": []
+    },
+    {
+      "name": "length: over the cap is reported",
+      "props": {
+        "v": 10001
+      },
+      "read": {
+        "kind": "length",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "length: a theme token",
+      "props": {
+        "v": "@space/m"
+      },
+      "read": {
+        "kind": "length",
+        "key": "v"
+      },
+      "expect": 16,
+      "issues": [],
+      "theme": {
+        "colors": {
+          "brand": "#0a84ff"
+        },
+        "spaces": {
+          "m": 16
+        },
+        "radii": {}
+      }
+    },
+    {
+      "name": "length: a color token is reported",
+      "props": {
+        "v": "@color/brand"
+      },
+      "read": {
+        "kind": "length",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ],
+      "theme": {
+        "colors": {
+          "brand": "#0a84ff"
+        },
+        "spaces": {
+          "m": 16
+        },
+        "radii": {}
+      }
+    },
+    {
+      "name": "choice: one of the names",
+      "props": {
+        "v": "large"
+      },
+      "read": {
+        "kind": "choice",
+        "key": "v",
+        "names": [
+          "small",
+          "large"
+        ]
+      },
+      "expect": "large",
+      "issues": []
+    },
+    {
+      "name": "choice: names are case-sensitive",
+      "props": {
+        "v": "Large"
+      },
+      "read": {
+        "kind": "choice",
+        "key": "v",
+        "names": [
+          "small",
+          "large"
+        ]
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "choice: a number is reported",
+      "props": {
+        "v": 1
+      },
+      "read": {
+        "kind": "choice",
+        "key": "v",
+        "names": [
+          "small",
+          "large"
+        ]
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "choice: Japanese names, compared by code points (NFC)",
+      "props": {
+        "v": "が"
+      },
+      "read": {
+        "kind": "choice",
+        "key": "v",
+        "names": [
+          "が",
+          "ぱ"
+        ]
+      },
+      "expect": "が",
+      "issues": []
+    },
+    {
+      "name": "choice: NFD does not match an NFC name",
+      "props": {
+        "v": "が"
+      },
+      "read": {
+        "kind": "choice",
+        "key": "v",
+        "names": [
+          "が",
+          "ぱ"
+        ]
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "array: items as they are",
+      "props": {
+        "v": [
+          1,
+          "あ",
+          null,
+          {
+            "k": true
+          }
+        ]
+      },
+      "read": {
+        "kind": "array",
+        "key": "v"
+      },
+      "expect": [
+        1,
+        "あ",
+        null,
+        {
+          "k": true
+        }
+      ],
+      "issues": []
+    },
+    {
+      "name": "array: empty",
+      "props": {
+        "v": []
+      },
+      "read": {
+        "kind": "array",
+        "key": "v"
+      },
+      "expect": [],
+      "issues": []
+    },
+    {
+      "name": "array: an object is reported",
+      "props": {
+        "v": {}
+      },
+      "read": {
+        "kind": "array",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "array: a string is reported",
+      "props": {
+        "v": "[]"
+      },
+      "read": {
+        "kind": "array",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "fields: fields as they are",
+      "props": {
+        "v": {
+          "名前": "❤️",
+          "n": 1
+        }
+      },
+      "read": {
+        "kind": "fields",
+        "key": "v"
+      },
+      "expect": {
+        "名前": "❤️",
+        "n": 1
+      },
+      "issues": []
+    },
+    {
+      "name": "fields: empty",
+      "props": {
+        "v": {}
+      },
+      "read": {
+        "kind": "fields",
+        "key": "v"
+      },
+      "expect": {},
+      "issues": []
+    },
+    {
+      "name": "fields: an array is reported",
+      "props": {
+        "v": []
+      },
+      "read": {
+        "kind": "fields",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "number: -0 is 0",
+      "props": {
+        "v": -0.0
+      },
+      "read": {
+        "kind": "number",
+        "key": "v"
+      },
+      "expect": 0,
+      "issues": []
+    },
+    {
+      "name": "number: range 0 to 10, -0 is 0",
+      "props": {
+        "v": -0.0
+      },
+      "read": {
+        "kind": "number",
+        "key": "v",
+        "range": [
+          0,
+          10
+        ]
+      },
+      "expect": 0,
+      "issues": []
+    },
+    {
+      "name": "length: -0 is 0",
+      "props": {
+        "v": -0.0
+      },
+      "read": {
+        "kind": "length",
+        "key": "v"
+      },
+      "expect": 0,
+      "issues": []
+    },
+    {
+      "name": "integer: -0 is 0",
+      "props": {
+        "v": -0.0
+      },
+      "read": {
+        "kind": "integer",
+        "key": "v"
+      },
+      "expect": 0,
+      "issues": []
+    },
+    {
+      "name": "text: -0 is \"0\"",
+      "props": {
+        "v": -0.0
+      },
+      "read": {
+        "kind": "text",
+        "key": "v"
+      },
+      "expect": "0",
+      "issues": []
+    },
+    {
+      "name": "bool: 1 is reported",
+      "props": {
+        "v": 1
+      },
+      "read": {
+        "kind": "bool",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "number: a bool is reported",
+      "props": {
+        "v": true
+      },
+      "read": {
+        "kind": "number",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "integer: a bool is reported",
+      "props": {
+        "v": true
+      },
+      "read": {
+        "kind": "integer",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "integer: a numeric string is reported",
+      "props": {
+        "v": "3"
+      },
+      "read": {
+        "kind": "integer",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "integer: 1e21 is over the range",
+      "props": {
+        "v": 1e+21
+      },
+      "read": {
+        "kind": "integer",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "integer: range 1 to 12, 1.5 is reported",
+      "props": {
+        "v": 1.5
+      },
+      "read": {
+        "kind": "integer",
+        "key": "v",
+        "range": [
+          1,
+          12
+        ]
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "integer: range -10 to -1, -11",
+      "props": {
+        "v": -11
+      },
+      "read": {
+        "kind": "integer",
+        "key": "v",
+        "range": [
+          -10,
+          -1
+        ]
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "integer: range -10 to -1, -10",
+      "props": {
+        "v": -10
+      },
+      "read": {
+        "kind": "integer",
+        "key": "v",
+        "range": [
+          -10,
+          -1
+        ]
+      },
+      "expect": -10,
+      "issues": []
+    },
+    {
+      "name": "integer: range -10 to -1, -1",
+      "props": {
+        "v": -1
+      },
+      "read": {
+        "kind": "integer",
+        "key": "v",
+        "range": [
+          -10,
+          -1
+        ]
+      },
+      "expect": -1,
+      "issues": []
+    },
+    {
+      "name": "integer: range -10 to -1, 0",
+      "props": {
+        "v": 0
+      },
+      "read": {
+        "kind": "integer",
+        "key": "v",
+        "range": [
+          -10,
+          -1
+        ]
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "number: range 0.5 to 1.5, 0.4",
+      "props": {
+        "v": 0.4
+      },
+      "read": {
+        "kind": "number",
+        "key": "v",
+        "range": [
+          0.5,
+          1.5
+        ]
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "number: range 0.5 to 1.5, 0.5",
+      "props": {
+        "v": 0.5
+      },
+      "read": {
+        "kind": "number",
+        "key": "v",
+        "range": [
+          0.5,
+          1.5
+        ]
+      },
+      "expect": 0.5,
+      "issues": []
+    },
+    {
+      "name": "number: range 0.5 to 1.5, 1.5",
+      "props": {
+        "v": 1.5
+      },
+      "read": {
+        "kind": "number",
+        "key": "v",
+        "range": [
+          0.5,
+          1.5
+        ]
+      },
+      "expect": 1.5,
+      "issues": []
+    },
+    {
+      "name": "number: range 0.5 to 1.5, 1.6",
+      "props": {
+        "v": 1.6
+      },
+      "read": {
+        "kind": "number",
+        "key": "v",
+        "range": [
+          0.5,
+          1.5
+        ]
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "value: false is a value, not null",
+      "props": {
+        "v": false
+      },
+      "read": {
+        "kind": "value",
+        "key": "v"
+      },
+      "expect": false,
+      "issues": []
+    },
+    {
+      "name": "value: 0 is a value, not null",
+      "props": {
+        "v": 0
+      },
+      "read": {
+        "kind": "value",
+        "key": "v"
+      },
+      "expect": 0,
+      "issues": []
+    },
+    {
+      "name": "value: \"\" is a value, not null",
+      "props": {
+        "v": ""
+      },
+      "read": {
+        "kind": "value",
+        "key": "v"
+      },
+      "expect": "",
+      "issues": []
+    },
+    {
+      "name": "value: [] is a value, not null",
+      "props": {
+        "v": []
+      },
+      "read": {
+        "kind": "value",
+        "key": "v"
+      },
+      "expect": [],
+      "issues": []
+    },
+    {
+      "name": "text: 1e21 uses the exponent form of section 4",
+      "props": {
+        "v": 1e+21
+      },
+      "read": {
+        "kind": "text",
+        "key": "v"
+      },
+      "expect": "1e+21",
+      "issues": []
+    },
+    {
+      "name": "text: 1e-7 uses the exponent form of section 4",
+      "props": {
+        "v": 1e-07
+      },
+      "read": {
+        "kind": "text",
+        "key": "v"
+      },
+      "expect": "1e-7",
+      "issues": []
+    },
+    {
+      "name": "choice: an emoji name",
+      "props": {
+        "v": "❤️"
+      },
+      "read": {
+        "kind": "choice",
+        "key": "v",
+        "names": [
+          "❤️",
+          "⭐"
+        ]
+      },
+      "expect": "❤️",
+      "issues": []
+    },
+    {
+      "name": "choice: without the variation selector is another name",
+      "props": {
+        "v": "❤"
+      },
+      "read": {
+        "kind": "choice",
+        "key": "v",
+        "names": [
+          "❤️",
+          "⭐"
+        ]
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "choice: empty names read nothing",
+      "props": {
+        "v": "a"
+      },
+      "read": {
+        "kind": "choice",
+        "key": "v",
+        "names": []
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "string: a Japanese key",
+      "props": {
+        "見出し": "本日のおすすめ"
+      },
+      "read": {
+        "kind": "string",
+        "key": "見出し"
+      },
+      "expect": "本日のおすすめ",
+      "issues": []
+    },
+    {
+      "name": "string: an emoji key",
+      "props": {
+        "⭐": "星"
+      },
+      "read": {
+        "kind": "string",
+        "key": "⭐"
+      },
+      "expect": "星",
+      "issues": []
+    },
+    {
+      "name": "string: an empty key",
+      "props": {
+        "": "空"
+      },
+      "read": {
+        "kind": "string",
+        "key": ""
+      },
+      "expect": "空",
+      "issues": []
+    },
+    {
+      "name": "length: a radius token",
+      "props": {
+        "v": "@radius/card"
+      },
+      "read": {
+        "kind": "length",
+        "key": "v"
+      },
+      "expect": 12,
+      "issues": [],
+      "theme": {
+        "colors": {
+          "brand": "#0a84ff"
+        },
+        "spaces": {
+          "m": 16
+        },
+        "radii": {
+          "card": 12
+        }
+      }
+    },
+    {
+      "name": "length: a bool is reported",
+      "props": {
+        "v": true
+      },
+      "read": {
+        "kind": "length",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "length: a numeric string is reported",
+      "props": {
+        "v": "16"
+      },
+      "read": {
+        "kind": "length",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "color: #RGBA",
+      "props": {
+        "v": "#f00a"
+      },
+      "read": {
+        "kind": "color",
+        "key": "v"
+      },
+      "expect": "#FF0000AA",
+      "issues": []
+    },
+    {
+      "name": "color: #RRGGBB in upper case",
+      "props": {
+        "v": "#0A84FF"
+      },
+      "read": {
+        "kind": "color",
+        "key": "v"
+      },
+      "expect": "#0A84FFFF",
+      "issues": []
+    },
+    {
+      "name": "color: 5 digits is reported",
+      "props": {
+        "v": "#12345"
+      },
+      "read": {
+        "kind": "color",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "color: a space token is reported",
+      "props": {
+        "v": "@space/m"
+      },
+      "read": {
+        "kind": "color",
+        "key": "v"
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ],
+      "theme": {
+        "colors": {
+          "brand": "#0a84ff"
+        },
+        "spaces": {
+          "m": 16
+        },
+        "radii": {
+          "card": 12
+        }
+      }
+    },
+    {
+      "name": "props: reads inside an object with the same rules",
+      "props": {
+        "v": {
+          "size": 8
+        }
+      },
+      "read": {
+        "kind": "props",
+        "key": "v",
+        "inner": {
+          "kind": "length",
+          "key": "size"
+        }
+      },
+      "expect": 8,
+      "issues": []
+    },
+    {
+      "name": "props: reports at the nested location",
+      "props": {
+        "v": {
+          "size": -1
+        }
+      },
+      "read": {
+        "kind": "props",
+        "key": "v",
+        "inner": {
+          "kind": "length",
+          "key": "size"
+        }
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v.size"
+      ]
+    },
+    {
+      "name": "props: tokens use the same theme",
+      "props": {
+        "v": {
+          "tint": "@color/brand"
+        }
+      },
+      "read": {
+        "kind": "props",
+        "key": "v",
+        "inner": {
+          "kind": "color",
+          "key": "tint"
+        }
+      },
+      "expect": "#0A84FFFF",
+      "issues": [],
+      "theme": {
+        "colors": {
+          "brand": "#0a84ff"
+        },
+        "spaces": {
+          "m": 16
+        },
+        "radii": {
+          "card": 12
+        }
+      }
+    },
+    {
+      "name": "props: nested keys are compared by code points",
+      "props": {
+        "v": {
+          "が": 1
+        }
+      },
+      "read": {
+        "kind": "props",
+        "key": "v",
+        "inner": {
+          "kind": "value",
+          "key": "が"
+        }
+      },
+      "expect": null,
+      "issues": []
+    },
+    {
+      "name": "props: not an object is reported",
+      "props": {
+        "v": [
+          1
+        ]
+      },
+      "read": {
+        "kind": "props",
+        "key": "v",
+        "inner": {
+          "kind": "value",
+          "key": "a"
+        }
+      },
+      "expect": null,
+      "issues": [
+        "invalidProp@props.v"
+      ]
+    },
+    {
+      "name": "props: missing is null",
+      "props": {},
+      "read": {
+        "kind": "props",
+        "key": "v",
+        "inner": {
+          "kind": "value",
+          "key": "a"
+        }
+      },
+      "expect": null,
+      "issues": []
+    }
+  ]
+}

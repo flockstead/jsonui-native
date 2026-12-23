@@ -1,0 +1,423 @@
+{
+ "tag": "body",
+ "name": "body",
+ "kind": "element",
+ "x": 0,
+ "y": 0,
+ "width": 390,
+ "height": 249,
+ "style": {
+  "display": "block",
+  "border-top-color": "rgb(0, 0, 0)",
+  "border-right-color": "rgb(0, 0, 0)",
+  "border-bottom-color": "rgb(0, 0, 0)",
+  "border-left-color": "rgb(0, 0, 0)",
+  "color": "rgb(0, 0, 0)",
+  "font-family": "sans-serif",
+  "font-size": "16px",
+  "font-weight": "400",
+  "list-style-type": "disc"
+ },
+ "children": [
+  {
+   "tag": "section",
+   "name": "section.section",
+   "kind": "element",
+   "x": 0,
+   "y": 0,
+   "width": 390,
+   "height": 249,
+   "style": {
+    "display": "block",
+    "padding-right": "24px",
+    "padding-left": "24px",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "sans-serif",
+    "font-size": "16px",
+    "font-weight": "400",
+    "list-style-type": "disc",
+    "overflow-x": "hidden",
+    "overflow-y": "hidden"
+   },
+   "children": [
+    {
+     "tag": "h2",
+     "name": "h2",
+     "kind": "text",
+     "x": 24,
+     "y": 0,
+     "width": 342,
+     "height": 23,
+     "style": {
+      "display": "block",
+      "margin-bottom": "12px",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "20px",
+      "font-weight": "700",
+      "list-style-type": "disc"
+     },
+     "children": [],
+     "text": "What is in the box today",
+     "textWidth": 230.02
+    },
+    {
+     "tag": "div",
+     "name": "div.viewport",
+     "kind": "element",
+     "x": 0,
+     "y": 35,
+     "width": 390,
+     "height": 200,
+     "style": {
+      "display": "block",
+      "position": "relative",
+      "margin-right": "-24px",
+      "margin-left": "-24px",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [
+      {
+       "tag": "div",
+       "name": "div.track",
+       "kind": "element",
+       "x": -515,
+       "y": 35,
+       "width": 390,
+       "height": 200,
+       "style": {
+        "display": "flex",
+        "position": "relative",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "sans-serif",
+        "font-size": "16px",
+        "font-weight": "400",
+        "list-style-type": "disc",
+        "transform": "matrix(1, 0, 0, 1, -515, 0)"
+       },
+       "children": [
+        {
+         "tag": "div",
+         "name": "div.slide",
+         "kind": "element",
+         "x": -515,
+         "y": 35,
+         "width": 271,
+         "height": 200,
+         "style": {
+          "display": "block",
+          "position": "relative",
+          "margin-right": "16px",
+          "border-top-color": "rgb(0, 0, 0)",
+          "border-right-color": "rgb(0, 0, 0)",
+          "border-bottom-color": "rgb(0, 0, 0)",
+          "border-left-color": "rgb(0, 0, 0)",
+          "background-color": "rgb(240, 240, 240)",
+          "color": "rgb(0, 0, 0)",
+          "font-family": "sans-serif",
+          "font-size": "16px",
+          "font-weight": "400",
+          "list-style-type": "disc"
+         },
+         "children": [
+          {
+           "tag": "h3",
+           "name": "h3",
+           "kind": "text",
+           "x": -515,
+           "y": 35,
+           "width": 271,
+           "height": 50,
+           "style": {
+            "display": "block",
+            "padding-top": "16px",
+            "padding-right": "16px",
+            "padding-bottom": "16px",
+            "padding-left": "16px",
+            "border-top-color": "rgb(0, 0, 0)",
+            "border-right-color": "rgb(0, 0, 0)",
+            "border-bottom-color": "rgb(0, 0, 0)",
+            "border-left-color": "rgb(0, 0, 0)",
+            "color": "rgb(0, 0, 0)",
+            "font-family": "sans-serif",
+            "font-size": "16px",
+            "font-weight": "700",
+            "list-style-type": "disc"
+           },
+           "children": [],
+           "text": "Wooden lid",
+           "textWidth": 85.92
+          }
+         ]
+        },
+        {
+         "tag": "div",
+         "name": "div.slide",
+         "kind": "element",
+         "x": -228,
+         "y": 35,
+         "width": 271,
+         "height": 200,
+         "style": {
+          "display": "block",
+          "position": "relative",
+          "margin-right": "16px",
+          "border-top-color": "rgb(0, 0, 0)",
+          "border-right-color": "rgb(0, 0, 0)",
+          "border-bottom-color": "rgb(0, 0, 0)",
+          "border-left-color": "rgb(0, 0, 0)",
+          "background-color": "rgb(240, 240, 240)",
+          "color": "rgb(0, 0, 0)",
+          "font-family": "sans-serif",
+          "font-size": "16px",
+          "font-weight": "400",
+          "list-style-type": "disc"
+         },
+         "children": [
+          {
+           "tag": "h3",
+           "name": "h3",
+           "kind": "text",
+           "x": -228,
+           "y": 35,
+           "width": 271,
+           "height": 50,
+           "style": {
+            "display": "block",
+            "padding-top": "16px",
+            "padding-right": "16px",
+            "padding-bottom": "16px",
+            "padding-left": "16px",
+            "border-top-color": "rgb(0, 0, 0)",
+            "border-right-color": "rgb(0, 0, 0)",
+            "border-bottom-color": "rgb(0, 0, 0)",
+            "border-left-color": "rgb(0, 0, 0)",
+            "color": "rgb(0, 0, 0)",
+            "font-family": "sans-serif",
+            "font-size": "16px",
+            "font-weight": "700",
+            "list-style-type": "disc"
+           },
+           "children": [],
+           "text": "Folding handle",
+           "textWidth": 113.77
+          }
+         ]
+        },
+        {
+         "tag": "div",
+         "name": "div.slide",
+         "kind": "element",
+         "x": 38.67,
+         "y": 20,
+         "width": 311.65,
+         "height": 230,
+         "style": {
+          "display": "block",
+          "position": "relative",
+          "margin-right": "16px",
+          "border-top-color": "rgb(0, 0, 0)",
+          "border-right-color": "rgb(0, 0, 0)",
+          "border-bottom-color": "rgb(0, 0, 0)",
+          "border-left-color": "rgb(0, 0, 0)",
+          "background-color": "rgb(240, 240, 240)",
+          "color": "rgb(0, 0, 0)",
+          "font-family": "sans-serif",
+          "font-size": "16px",
+          "font-weight": "400",
+          "list-style-type": "disc",
+          "transform": "matrix(1.15, 0, 0, 1.15, 0, 0)"
+         },
+         "children": [
+          {
+           "tag": "h3",
+           "name": "h3",
+           "kind": "text",
+           "x": 38.67,
+           "y": 20,
+           "width": 311.65,
+           "height": 57.5,
+           "style": {
+            "display": "block",
+            "padding-top": "16px",
+            "padding-right": "16px",
+            "padding-bottom": "16px",
+            "padding-left": "16px",
+            "border-top-color": "rgb(0, 0, 0)",
+            "border-right-color": "rgb(0, 0, 0)",
+            "border-bottom-color": "rgb(0, 0, 0)",
+            "border-left-color": "rgb(0, 0, 0)",
+            "color": "rgb(0, 0, 0)",
+            "font-family": "sans-serif",
+            "font-size": "16px",
+            "font-weight": "700",
+            "list-style-type": "disc"
+           },
+           "children": [],
+           "text": "Cotton cover",
+           "textWidth": 113.47
+          }
+         ]
+        },
+        {
+         "tag": "div",
+         "name": "div.slide",
+         "kind": "element",
+         "x": 346,
+         "y": 35,
+         "width": 271,
+         "height": 200,
+         "style": {
+          "display": "block",
+          "position": "relative",
+          "margin-right": "16px",
+          "border-top-color": "rgb(0, 0, 0)",
+          "border-right-color": "rgb(0, 0, 0)",
+          "border-bottom-color": "rgb(0, 0, 0)",
+          "border-left-color": "rgb(0, 0, 0)",
+          "background-color": "rgb(240, 240, 240)",
+          "color": "rgb(0, 0, 0)",
+          "font-family": "sans-serif",
+          "font-size": "16px",
+          "font-weight": "400",
+          "list-style-type": "disc"
+         },
+         "children": [
+          {
+           "tag": "h3",
+           "name": "h3",
+           "kind": "text",
+           "x": 346,
+           "y": 35,
+           "width": 271,
+           "height": 50,
+           "style": {
+            "display": "block",
+            "padding-top": "16px",
+            "padding-right": "16px",
+            "padding-bottom": "16px",
+            "padding-left": "16px",
+            "border-top-color": "rgb(0, 0, 0)",
+            "border-right-color": "rgb(0, 0, 0)",
+            "border-bottom-color": "rgb(0, 0, 0)",
+            "border-left-color": "rgb(0, 0, 0)",
+            "color": "rgb(0, 0, 0)",
+            "font-family": "sans-serif",
+            "font-size": "16px",
+            "font-weight": "700",
+            "list-style-type": "disc"
+           },
+           "children": [],
+           "text": "Steel hooks",
+           "textWidth": 89.81
+          }
+         ]
+        },
+        {
+         "tag": "div",
+         "name": "div.slide",
+         "kind": "element",
+         "x": 633,
+         "y": 35,
+         "width": 271,
+         "height": 200,
+         "style": {
+          "display": "block",
+          "position": "relative",
+          "margin-right": "16px",
+          "border-top-color": "rgb(0, 0, 0)",
+          "border-right-color": "rgb(0, 0, 0)",
+          "border-bottom-color": "rgb(0, 0, 0)",
+          "border-left-color": "rgb(0, 0, 0)",
+          "background-color": "rgb(240, 240, 240)",
+          "color": "rgb(0, 0, 0)",
+          "font-family": "sans-serif",
+          "font-size": "16px",
+          "font-weight": "400",
+          "list-style-type": "disc"
+         },
+         "children": [
+          {
+           "tag": "h3",
+           "name": "h3",
+           "kind": "text",
+           "x": 633,
+           "y": 35,
+           "width": 271,
+           "height": 50,
+           "style": {
+            "display": "block",
+            "padding-top": "16px",
+            "padding-right": "16px",
+            "padding-bottom": "16px",
+            "padding-left": "16px",
+            "border-top-color": "rgb(0, 0, 0)",
+            "border-right-color": "rgb(0, 0, 0)",
+            "border-bottom-color": "rgb(0, 0, 0)",
+            "border-left-color": "rgb(0, 0, 0)",
+            "color": "rgb(0, 0, 0)",
+            "font-family": "sans-serif",
+            "font-size": "16px",
+            "font-weight": "700",
+            "list-style-type": "disc"
+           },
+           "children": [],
+           "text": "Paper guide",
+           "textWidth": 91.58
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "div",
+     "name": "div.bar",
+     "kind": "element",
+     "x": 24,
+     "y": 247,
+     "width": 240,
+     "height": 2,
+     "style": {
+      "display": "block",
+      "margin-top": "12px",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "background-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": []
+    }
+   ]
+  }
+ ],
+ "viewportWidth": 390,
+ "viewportHeight": 800
+}

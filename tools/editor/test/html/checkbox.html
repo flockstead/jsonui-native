@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;font:14px sans-serif}
+.optin{display:block;margin:16px;white-space:nowrap}
+.optin input{width:12px;height:12px;margin:0;vertical-align:middle;background:#919191;border:1px solid #ccc}
+.optin label{display:inline-block;margin-left:5px;font-size:13px;color:#919191;white-space:normal;width:300px}
+.custom input{position:absolute;opacity:0}
+.away input{position:absolute;left:-9999px}
+.custom span::before,.away span::before{content:"";display:inline-block;width:16px;height:16px;border:1px solid #333;margin-right:6px}
+.tiny{position:absolute;width:1px;height:1px}
+</style></head>
+<body>
+<form>
+<div class="optin"><input type="checkbox" name="opt-in" checked><label>ニュースレターを受け取ることに<b>同意</b>します 📮</label></div>
+<div class="optin"><input type="checkbox" checked disabled><label>受け取らない</label></div>
+<label><input type="checkbox" name="topics" value="sale">セール</label>
+<label><input type="checkbox" name="topics" value="new">新作</label>
+<p><input type="checkbox" name="terms"> <a href="https://example.com/terms">利用規約</a>に同意する</p>
+<label class="custom"><input type="checkbox" name="hidden"><span>自前の箱</span></label>
+<label class="away"><input type="checkbox" name="away"><span>窓の外の箱</span></label>
+<input class="tiny" type="checkbox" name="tiny">
+</form>
+</body></html>

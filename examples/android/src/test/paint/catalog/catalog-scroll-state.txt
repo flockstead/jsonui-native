@@ -1,0 +1,88 @@
+body stack @0,64 360x656 w=fill h=fill bg=#FAF7F2 tl=#FAF7F2
+body.children.0 scroll @0,64 360x656 w=fill h=fill
+body.children.0.children.0 column @0,64 360x1115 pad=124,16,24,16 w=fill
+body.children.0.children.0.children.0 text @16,188 315x40 pad=4,8,4,8 bg=#F3ECE3 r=6 | font=12 family=monospace color=#3A3A3A fill=#F3ECE3 tl=#FAF7F2
+body.children.0.children.0.children.1 text @16,240 288x36 pad=4,8,4,8 bg=#F3ECE3 r=6 | font=12 family=monospace color=#3A3A3A fill=#F3ECE3 tl=#FAF7F2
+body.children.0.children.0.children.10 row @16,837 328x54 pad=14,14,14,14 w=fill bg=#FFFFFF r=12
+body.children.0.children.0.children.10.children.0 text @30,851 28x26 | font=22 color=#3A3A3A
+body.children.0.children.0.children.10.children.1 text @70,852 111x24 | font=16 color=#3A3A3A
+body.children.0.children.0.children.11 row @16,903 328x54 pad=14,14,14,14 w=fill bg=#FFFFFF r=12
+body.children.0.children.0.children.11.children.0 text @30,917 28x26 | font=22 color=#3A3A3A
+body.children.0.children.0.children.11.children.1 text @70,918 128x24 | font=16 color=#3A3A3A
+body.children.0.children.0.children.12 row @16,969 328x54 pad=14,14,14,14 w=fill bg=#FFFFFF r=12
+body.children.0.children.0.children.12.children.0 text @30,983 10x26 | font=22 color=#3A3A3A
+body.children.0.children.0.children.12.children.1 text @52,984 64x24 | font=16 color=#3A3A3A
+body.children.0.children.0.children.13 row @16,1035 328x54 pad=14,14,14,14 w=fill bg=#FFFFFF r=12
+body.children.0.children.0.children.13.children.0 text @30,1049 28x26 | font=22 color=#3A3A3A
+body.children.0.children.0.children.13.children.1 text @70,1050 81x24 | font=16 color=#3A3A3A
+body.children.0.children.0.children.14 row @16,1101 328x54 pad=14,14,14,14 w=fill bg=#FFFFFF r=12
+body.children.0.children.0.children.14.children.0 text @30,1115 28x26 | font=22 color=#3A3A3A
+body.children.0.children.0.children.14.children.1 text @70,1116 64x24 | font=16 color=#3A3A3A
+body.children.0.children.0.children.2 text @16,288 321x75 | font=13 color=#8A7E72 maxLines=5
+body.children.0.children.0.children.3 row @16,375 328x54 pad=14,14,14,14 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.0.children.3.children.0 text @30,389 28x26 | font=22 color=#3A3A3A
+body.children.0.children.0.children.3.children.1 text @70,390 112x24 | font=16 color=#3A3A3A
+body.children.0.children.0.children.4 row @16,441 328x54 pad=14,14,14,14 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.0.children.4.children.0 text @30,455 28x26 | font=22 color=#3A3A3A
+body.children.0.children.0.children.4.children.1 text @70,456 96x24 | font=16 color=#3A3A3A
+body.children.0.children.0.children.5 row @16,507 328x54 pad=14,14,14,14 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.0.children.5.children.0 text @30,521 28x26 | font=22 color=#3A3A3A
+body.children.0.children.0.children.5.children.1 text @70,522 160x24 | font=16 color=#3A3A3A
+body.children.0.children.0.children.6 row @16,573 328x54 pad=14,14,14,14 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.0.children.6.children.0 text @30,587 28x26 | font=22 color=#3A3A3A
+body.children.0.children.0.children.6.children.1 text @70,588 64x24 | font=16 color=#3A3A3A
+body.children.0.children.0.children.7 row @16,639 328x54 pad=14,14,14,14 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.0.children.7.children.0 text @30,653 28x26 | font=22 color=#3A3A3A
+body.children.0.children.0.children.7.children.1 text @70,654 96x24 | font=16 color=#3A3A3A
+body.children.0.children.0.children.8 row @16,705 328x54 pad=14,14,14,14 w=fill bg=#FFFFFF r=12 fill=#FAF6F1 tl=#FAF7F2
+body.children.0.children.0.children.8.children.0 text @30,719 28x26 | font=22 color=#3A3A3A
+body.children.0.children.0.children.8.children.1 text @70,720 96x24 | font=16 color=#3A3A3A
+body.children.0.children.0.children.9 row @16,771 328x54 pad=14,14,14,14 w=fill bg=#FFFFFF r=12
+body.children.0.children.0.children.9.children.0 text @30,785 28x26 | font=22 color=#3A3A3A
+body.children.0.children.0.children.9.children.1 text @70,786 64x24 | font=16 color=#3A3A3A
+body.children.1 column @0,64 360x91 pad=10,16,10,16 w=fill bg=#00000000 fill=#FAF7F2 tl=#FAF7F2
+body.children.1.children.0 row @16,74 328x30 w=fill
+body.children.1.children.0.children.0 text @16,74 120x30 | font=20 weight=700 color=#6B4A2F
+body.children.1.children.0.children.1 spacer @144,89 31x0
+body.children.1.children.0.children.2 text @183,82 161x14 | font=12 family=monospace color=#8A7E72
+body.children.1.children.1 row @16,114 238x31
+body.children.1.children.1.children.0 text @16,114 65x31 pad=6,14,6,14 r=16 border=1#EDE6DC | font=13 color=#3A3A3A tl=#FAF7F2 edge=#EDE6DC
+body.children.1.children.1.children.1 text @89,114 79x31 pad=6,14,6,14 r=16 border=1#EDE6DC | font=13 color=#3A3A3A tl=#FAF7F2 edge=#EDE6DC
+body.children.1.children.1.children.2 text @175,114 79x31 pad=6,14,6,14 r=16 border=1#EDE6DC | font=13 color=#3A3A3A tl=#FAF7F2 edge=#EDE6DC
+text "たまごサンド" @0,0 0x0 size=16 color=#3A3A3A align=Left lines=1
+text "ほうじ茶" @0,0 0x0 size=16 color=#3A3A3A align=Left lines=1
+text "りんごジュース" @0,0 0x0 size=16 color=#3A3A3A align=Left lines=1
+text "カスタードプリン" @0,0 0x0 size=16 color=#3A3A3A align=Left lines=1
+text "クッキー" @0,0 0x0 size=16 color=#3A3A3A align=Left lines=1
+text "ドーナツ" @0,0 0x0 size=16 color=#3A3A3A align=Left lines=1
+text "パンケーキ" @0,0 0x0 size=16 color=#3A3A3A align=Left lines=1
+text "🍩" @0,0 0x0 size=22 color=#3A3A3A align=Left lines=1
+text "🍪" @0,0 0x0 size=22 color=#3A3A3A align=Left lines=1
+text "🍮" @0,0 0x0 size=22 color=#3A3A3A align=Left lines=1
+text "🥞" @0,0 0x0 size=22 color=#3A3A3A align=Left lines=1
+text "🧃" @0,0 0x0 size=22 color=#3A3A3A align=Left lines=1
+text "🫖" @0,0 0x0 size=22 color=#3A3A3A align=Left lines=1
+text "スクロールの様子" @56,15 176x33 size=22 weight=400 family=FontFamily.SansSerif color=#1D1B20 lh=28 ls=0 lines=1
+text "こもれび珈琲" @16,74 120x30 size=20 weight=700 color=#6B4A2F align=Left lines=1
+text "scrolled: false · none" @183,82 161x14 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=1
+text "すべて" @30,120 37x19 size=13 color=#3A3A3A align=Left lines=1
+text "ドリンク" @103,120 51x19 size=13 color=#3A3A3A align=Left lines=1
+text "焼き菓子" @189,120 51x19 size=13 color=#3A3A3A align=Left lines=1
+text "\"scroll\" の props: \"scrollState\": \"demo\",…" @24,192 307x32 size=12 family=FontFamily.Monospace color=#3A3A3A align=Left lines=2
+text "state.demo = { \"scrolled\": bool, \"direct…" @24,244 280x28 size=12 family=FontFamily.Monospace color=#3A3A3A align=Left lines=2
+text "下へ送ると上の行（カテゴリ）が引っ込み、少し上へ戻すとすぐ出ます。40 を過ぎる…" @16,288 328x75 size=13 color=#8A7E72 align=Left lines=4
+text "☕️" @30,389 28x26 size=22 color=#3A3A3A align=Left lines=1
+text "深煎りブレンド" @70,390 112x24 size=16 color=#3A3A3A align=Left lines=1
+text "🍰" @30,455 28x26 size=22 color=#3A3A3A align=Left lines=1
+text "季節のタルト" @70,456 96x24 size=16 color=#3A3A3A align=Left lines=1
+text "🥐" @30,521 28x26 size=22 color=#3A3A3A align=Left lines=1
+text "焼きたてクロワッサン" @70,522 160x24 size=16 color=#3A3A3A align=Left lines=1
+text "🍵" @30,587 28x26 size=22 color=#3A3A3A align=Left lines=1
+text "抹茶ラテ" @70,588 64x24 size=16 color=#3A3A3A align=Left lines=1
+text "🧁" @30,653 28x26 size=22 color=#3A3A3A align=Left lines=1
+text "カップケーキ" @70,654 96x24 size=16 color=#3A3A3A align=Left lines=1
+text "🥪" @30,719 28x1 size=22 color=#3A3A3A align=Left lines=1
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#C8873A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1

@@ -1,0 +1,566 @@
+{
+  "version": 1,
+  "state": {
+    "liked": false,
+    "taps": 0,
+    "longPresses": 0,
+    "sort": "新しい順"
+  },
+  "navigation": {
+    "title": "ボタン"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "標準のボタン",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "標準（OS の塗りのボタン）"
+                    },
+                    "onTap": {
+                      "type": "toast",
+                      "message": "押しました"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "押せない",
+                      "disabled": true
+                    },
+                    "onTap": {
+                      "type": "toast",
+                      "message": "押しました"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "幅いっぱい",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "toast",
+                      "message": "押しました"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"button\", \"props\": { \"title\": \"標準\" }, \"onTap\": { \"type\": \"toast\", \"message\": \"押しました\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "見た目を書かなければ、各 OS の標準のボタンに似せた組み込みの見た目で描きます（色・角丸は OS で違う）。テーマの defaults.button で置き換えられます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "見た目を上書きする",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "角丸・色を変える",
+                      "background": "#3A3A3C",
+                      "color": "#FFFFFF",
+                      "cornerRadius": 24,
+                      "padding": {
+                        "horizontal": 24,
+                        "vertical": 12
+                      }
+                    },
+                    "onTap": {
+                      "type": "toast",
+                      "message": "押しました"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "枠だけのボタン",
+                      "background": "#00000000",
+                      "color": "@color/brand",
+                      "border": {
+                        "width": 1,
+                        "color": "@color/brand"
+                      },
+                      "cornerRadius": 8
+                    },
+                    "onTap": {
+                      "type": "toast",
+                      "message": "押しました"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "文字だけのボタン",
+                      "background": "#00000000",
+                      "color": "@color/brand",
+                      "padding": 0
+                    },
+                    "onTap": {
+                      "type": "toast",
+                      "message": "押しました"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "削除する",
+                      "background": "#D6454526",
+                      "color": "@color/danger",
+                      "fontWeight": "semibold"
+                    },
+                    "onTap": {
+                      "type": "toast",
+                      "message": "削除しました"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"background\": \"#00000000\", \"color\": \"@color/brand\", \"border\": { \"width\": 1, \"color\": \"@color/brand\" }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "部品を押せるようにする（onTap）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 8,
+                      "alignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "icon",
+                        "props": {
+                          "name": "${state.liked ? 'heart.fill' : 'heart'}",
+                          "size": 26,
+                          "color": "${state.liked ? '@color/danger' : '@color/text'}"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "${state.liked ? 'いいね済み' : 'いいね'}",
+                          "fontSize": 15,
+                          "color": "@color/text"
+                        }
+                      }
+                    ],
+                    "onTap": {
+                      "type": "setState",
+                      "path": "liked",
+                      "value": "${!state.liked}"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"onTap\": { \"type\": \"setState\", \"path\": \"liked\", \"value\": \"$${!state.liked}\" }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "button でなくても、どの部品にも onTap を書けます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "長押し（onLongPress）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 4,
+                      "padding": 14,
+                      "background": "@color/background",
+                      "cornerRadius": 10,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "この枠を長く押してください",
+                          "fontSize": 15,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "短く押したとき: ${state.taps} 回 / 長く押したとき: ${state.longPresses} 回",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary"
+                        }
+                      }
+                    ],
+                    "onTap": {
+                      "type": "setState",
+                      "path": "taps",
+                      "value": "${state.taps + 1}"
+                    },
+                    "onLongPress": [
+                      {
+                        "type": "setState",
+                        "path": "longPresses",
+                        "value": "${state.longPresses + 1}"
+                      },
+                      {
+                        "type": "alert",
+                        "style": "actionSheet",
+                        "title": "この写真",
+                        "buttons": [
+                          {
+                            "label": "コピー",
+                            "onTap": {
+                              "type": "toast",
+                              "message": "コピーしました"
+                            }
+                          },
+                          {
+                            "label": "削除",
+                            "role": "destructive",
+                            "onTap": {
+                              "type": "toast",
+                              "message": "削除しました"
+                            }
+                          },
+                          {
+                            "label": "キャンセル",
+                            "role": "cancel"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"onTap\": { … }, \"onLongPress\": [{ \"type\": \"setState\", … }, { \"type\": \"alert\", \"style\": \"actionSheet\", … }]",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "長押しが決まると軽く振動し、onTap は走りません。button・text・image・icon・column・row・stack に書けます。長押しで出すメニューは alert などで出します。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "押すと開くメニュー（menu）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 12,
+                      "alignment": "center",
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "button",
+                        "props": {
+                          "title": "並べ替え: ${state.sort}"
+                        },
+                        "menu": [
+                          {
+                            "label": "新しい順",
+                            "icon": "clock",
+                            "onTap": {
+                              "type": "setState",
+                              "path": "sort",
+                              "value": "新しい順"
+                            }
+                          },
+                          {
+                            "label": "人気の順",
+                            "icon": "heart",
+                            "onTap": {
+                              "type": "setState",
+                              "path": "sort",
+                              "value": "人気の順"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "spacer"
+                      },
+                      {
+                        "type": "icon",
+                        "props": {
+                          "name": "more",
+                          "size": 24,
+                          "alt": "その他",
+                          "padding": 8
+                        },
+                        "menu": [
+                          {
+                            "label": "共有",
+                            "icon": "share",
+                            "onTap": {
+                              "type": "toast",
+                              "message": "共有しました"
+                            }
+                          },
+                          {
+                            "label": "編集",
+                            "icon": "edit",
+                            "onTap": {
+                              "type": "toast",
+                              "message": "編集します"
+                            }
+                          },
+                          {
+                            "label": "削除",
+                            "icon": "trash",
+                            "role": "destructive",
+                            "onTap": {
+                              "type": "toast",
+                              "message": "削除しました"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"menu\": [{ \"label\": \"共有\", \"icon\": \"share\", \"onTap\": { … } }, { \"label\": \"削除\", \"role\": \"destructive\", … }]",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "button・icon に書けます。押すと部品のそばに項目が開き、選んだ項目の onTap が走ります（ノードの onTap・onLongPress は走りません）。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

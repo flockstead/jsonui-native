@@ -1,0 +1,70 @@
+body column @0,64 360x656 w=fill h=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.0 column @0,64 360x235 pad=12,16,0,16 w=fill
+body.children.0.children.0 text @16,76 152x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.1 text @16,99 281x58 pad=4,8,4,8 bg=#332C25 r=6 | font=12 family=monospace color=#EDE6DC maxLines=3 fill=#332C25 tl=#1C1814
+body.children.0.children.2 text @16,161 328x93 | font=13 color=#A89C8F maxLines=5
+body.children.0.children.3 button @16,258 104x41 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#1C1814
+body.children.1 list @0,307 360x413 pad=0,0,16,0 w=fill h=fill
+body.children.1.template[k:m1] row @0,307 360x85 pad=10,16,10,16 w=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.1.template[k:m2] row @0,392 360x85 pad=10,16,10,16 w=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.1.template[k:m3] row @0,477 360x85 pad=10,16,10,16 w=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.1.template[k:m4] row @0,563 360x85 pad=10,16,10,16 w=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.1.template[k:m5] row @0,648 360x85 pad=10,16,10,16 w=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.1.template.children.0[k:m1] column @16,345 10x10 w=10 h=10
+body.children.1.template.children.0[k:m2] column @16,430 10x10 w=10 h=10
+body.children.1.template.children.0[k:m3] column @16,515 10x10 w=10 h=10
+body.children.1.template.children.0[k:m4] column @16,601 10x10 w=10 h=10
+body.children.1.template.children.0[k:m5] column @16,686 10x10 w=10 h=10
+body.children.1.template.children.0.children.0[k:m1] column @16,345 10x10 w=10 h=10 bg=#D9B08C r=5 tl=#1C1814
+body.children.1.template.children.0.children.0[k:m2] column @16,430 10x10 w=10 h=10 bg=#D9B08C r=5 tl=#1C1814
+body.children.1.template.children.0.children.0[k:m4] column @16,601 10x10 w=10 h=10 bg=#D9B08C r=5 tl=#1C1814
+body.children.1.template.children.0.children.0[k:m5] column @16,686 10x10 w=10 h=10 bg=#D9B08C r=5 tl=#1C1814
+body.children.1.template.children.1[k:m1] column @38,317 306x65 w=fill
+body.children.1.template.children.1[k:m2] column @38,402 306x65 w=fill
+body.children.1.template.children.1[k:m3] column @38,487 306x65 w=fill
+body.children.1.template.children.1[k:m4] column @38,573 306x65 w=fill
+body.children.1.template.children.1[k:m5] column @38,658 306x65 w=fill
+body.children.1.template.children.1.children.0[k:m1] row @38,317 306x22 w=fill
+body.children.1.template.children.1.children.0[k:m2] row @38,402 306x22 w=fill
+body.children.1.template.children.1.children.0[k:m3] row @38,487 306x22 w=fill
+body.children.1.template.children.1.children.0[k:m4] row @38,573 306x22 w=fill
+body.children.1.template.children.1.children.0[k:m5] row @38,658 306x22 w=fill
+body.children.1.template.children.1.children.0.children.0[k:m1] text @38,317 306x22 w=fill | font=15 weight=600 color=#EDE6DC maxLines=1
+body.children.1.template.children.1.children.0.children.0[k:m2] text @38,402 306x22 w=fill | font=15 weight=600 color=#EDE6DC maxLines=1
+body.children.1.template.children.1.children.0.children.0[k:m3] text @38,487 306x22 w=fill | font=15 weight=600 color=#EDE6DC maxLines=1
+body.children.1.template.children.1.children.0.children.0[k:m4] text @38,573 306x22 w=fill | font=15 weight=600 color=#EDE6DC maxLines=1
+body.children.1.template.children.1.children.0.children.0[k:m5] text @38,658 306x22 w=fill | font=15 weight=600 color=#EDE6DC maxLines=1
+body.children.1.template.children.1.children.1[k:m1] text @38,341 161x21 | font=14 color=#EDE6DC maxLines=1
+body.children.1.template.children.1.children.1[k:m2] text @38,426 91x21 | font=14 color=#EDE6DC maxLines=1
+body.children.1.template.children.1.children.1[k:m3] text @38,511 98x21 | font=14 color=#EDE6DC maxLines=1
+body.children.1.template.children.1.children.1[k:m4] text @38,597 189x21 | font=14 color=#EDE6DC maxLines=1
+body.children.1.template.children.1.children.1[k:m5] text @38,682 98x21 | font=14 color=#EDE6DC maxLines=1
+body.children.1.template.children.1.children.2[k:m1] text @38,363 241x19 | font=13 color=#A89C8F maxLines=1
+body.children.1.template.children.1.children.2[k:m2] text @38,449 139x19 | font=13 color=#A89C8F maxLines=1
+body.children.1.template.children.1.children.2[k:m3] text @38,534 203x19 | font=13 color=#A89C8F maxLines=1
+body.children.1.template.children.1.children.2[k:m4] text @38,619 208x19 | font=13 color=#A89C8F maxLines=1
+body.children.1.template.children.1.children.2[k:m5] text @38,705 190x19 | font=13 color=#A89C8F maxLines=1
+text "行を払う操作" @56,15 132x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "受信箱（行を左右に払う）" @16,76 152x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "\"swipeActions\": { \"leading\": [既読], \"trai…" @24,103 273x50 size=12 family=FontFamily.Monospace color=#EDE6DC align=Left lines=3
+text "右へ払うと「既読」、左へ払うと「削除」と「ピン」が出ます。左へ端まで払い切ると、…" @16,161 328x93 size=13 color=#A89C8F align=Left lines=5
+text "元に戻す" @16,258 104x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "こもれび珈琲" @38,317 88x22 size=15 weight=600 color=#EDE6DC align=Left lines=1
+text "新しい豆が入りました ☕️" @38,341 161x21 size=14 color=#EDE6DC align=Left lines=1
+text "エチオピアの浅煎りを、今週から店頭で。" @38,363 241x19 size=13 color=#A89C8F align=Left lines=1
+text "山田 花子" @38,402 62x22 size=15 weight=600 color=#EDE6DC align=Left lines=1
+text "週末の予定 ❤️" @38,426 91x21 size=14 color=#EDE6DC align=Left lines=1
+text "土曜のお昼、あいてる？" @38,449 139x19 size=13 color=#A89C8F align=Left lines=1
+text "ことのは" @38,487 59x22 size=15 weight=600 color=#EDE6DC align=Left lines=1
+text "今日のひとこと" @38,511 98x21 size=14 color=#EDE6DC align=Left lines=1
+text "ゆっくりでいい。止まらなければ。" @38,534 203x19 size=13 color=#A89C8F align=Left lines=1
+text "よぞら" @38,573 44x22 size=15 weight=600 color=#EDE6DC align=Left lines=1
+text "今夜は流れ星が見えるかも 🌠" @38,597 189x21 size=14 color=#EDE6DC align=Left lines=1
+text "22 時ごろ、東の空を見上げてみて。" @38,619 208x19 size=13 color=#A89C8F align=Left lines=1
+text "佐藤 一郎" @38,658 62x22 size=15 weight=600 color=#EDE6DC align=Left lines=1
+text "資料を送ります" @38,682 98x21 size=14 color=#EDE6DC align=Left lines=1
+text "先日の件、まとめておきました。" @38,705 190x15 size=13 color=#A89C8F align=Left lines=1
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1

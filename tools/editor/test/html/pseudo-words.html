@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;font:16px sans-serif}
+.btn{display:block;width:300px;padding:12px;background:#000;color:#fff;text-align:center}
+.pricing{display:inline-flex}
+.pricing::before{content:" - ";white-space:pre}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sale{display:inline}
+.sale::after{content:"OFF";margin-left:4px}
+.block::before{content:"見出しの前";display:block}
+</style></head>
+<body>
+<a class="btn"><span>add to cart<span class="pricing"><span class="price"><span class="sr">current price:</span><span>$24.50</span></span></span></span></a>
+<p class="sale-row" style="margin:8px 0"><span class="sale"><b>20%</b><span class="sr">割引</span></span></p>
+<div class="block" style="margin:0"><p style="margin:0">本文</p></div>
+</body></html>

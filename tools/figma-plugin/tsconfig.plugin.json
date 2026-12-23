@@ -1,0 +1,9 @@
+{
+  // プラグインの本体（Figma の中で動く）。
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["@figma/plugin-typings"],
+    "lib": ["es2022"]
+  },
+  "include": ["src/**/*.ts"]
+}

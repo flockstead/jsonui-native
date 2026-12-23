@@ -1,0 +1,17 @@
+{
+  // 変換とテスト。Figma の API（figma）は見せない（変換を Figma から切り離しておく）。
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["src/convert.ts", "src/figma-tree.ts", "test/**/*.ts"]
+}

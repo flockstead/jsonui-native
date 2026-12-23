@@ -1,0 +1,231 @@
+{
+  "version": 1,
+  "state": {
+    "page": 0,
+    "slides": [
+      {
+        "id": "a",
+        "title": "季節の新作",
+        "body": "あたたかい栗のラテ",
+        "image": "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=800&h=600&fit=crop"
+      },
+      {
+        "id": "b",
+        "title": "朝のセット",
+        "body": "コーヒーと焼き菓子で 600 円",
+        "image": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800&h=600&fit=crop"
+      },
+      {
+        "id": "c",
+        "title": "豆の量り売り",
+        "body": "好きな量だけ挽いてお渡し",
+        "image": "https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=800&h=600&fit=crop"
+      }
+    ]
+  },
+  "navigation": {
+    "title": "めくる"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 12,
+          "padding": {
+            "horizontal": 16,
+            "top": 12
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "横にめくるカルーセルです。今のページを state に書くので、下の文字やボタンと連動します。",
+              "fontSize": 14,
+              "color": "@color/textSecondary"
+            }
+          },
+          {
+            "type": "pager",
+            "props": {
+              "items": "${state.slides}",
+              "key": "id",
+              "bind": "page",
+              "width": "fill",
+              "height": 200,
+              "indicatorColor": "#FFFFFF80",
+              "indicatorActiveColor": "#FFFFFF"
+            },
+            "template": {
+              "type": "stack",
+              "props": {
+                "width": "fill",
+                "height": "fill",
+                "cornerRadius": 16,
+                "alignment": "bottomStart"
+              },
+              "children": [
+                {
+                  "type": "image",
+                  "props": {
+                    "url": "${item.image}",
+                    "contentMode": "fill",
+                    "alt": "${item.title}",
+                    "width": "fill",
+                    "height": "fill"
+                  }
+                },
+                {
+                  "type": "column",
+                  "props": {
+                    "spacing": 2,
+                    "width": "fill",
+                    "padding": {
+                      "horizontal": 16,
+                      "top": 32,
+                      "bottom": 28
+                    },
+                    "background": {
+                      "linear": {
+                        "colors": [
+                          "#00000000",
+                          "#000000AA"
+                        ],
+                        "from": "top",
+                        "to": "bottom"
+                      }
+                    }
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "props": {
+                        "text": "${item.title}",
+                        "fontSize": 20,
+                        "fontWeight": "bold",
+                        "color": "#FFFFFF"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "props": {
+                        "text": "${item.body}",
+                        "fontSize": 14,
+                        "color": "#FFFFFF"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "onChange": {
+              "type": "track",
+              "name": "catalog_pager_page",
+              "params": {
+                "page": "${state.page}"
+              }
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "いま ${state.page + 1} / ${length(state.slides)} ページ",
+              "fontSize": 15,
+              "color": "@color/text"
+            }
+          },
+          {
+            "type": "row",
+            "props": {
+              "spacing": 12,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "button",
+                "props": {
+                  "title": "前へ",
+                  "disabled": "${state.page <= 0}",
+                  "width": "fill"
+                },
+                "onTap": {
+                  "type": "setState",
+                  "path": "page",
+                  "value": "${state.page > 0 ? state.page - 1 : 0}"
+                }
+              },
+              {
+                "type": "button",
+                "props": {
+                  "title": "次へ",
+                  "disabled": "${state.page >= length(state.slides) - 1}",
+                  "width": "fill"
+                },
+                "onTap": {
+                  "type": "setState",
+                  "path": "page",
+                  "value": "${state.page < length(state.slides) - 1 ? state.page + 1 : state.page}"
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "{ \"type\": \"pager\", \"props\": { \"items\": \"$${state.slides}\", \"bind\": \"page\" }, \"template\": { … } }",
+              "fontFamily": "monospace",
+              "fontSize": 12,
+              "color": "@color/textSecondary",
+              "padding": {
+                "horizontal": 10,
+                "vertical": 8
+              },
+              "background": "@color/surfaceVariant",
+              "cornerRadius": 8,
+              "width": "fill",
+              "maxLines": 6
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "高さは幅との比（aspectRatio）でも決められます。端末の幅が変わっても、画像の縦横の比が変わりません。",
+              "fontSize": 14,
+              "color": "@color/textSecondary"
+            }
+          },
+          {
+            "type": "pager",
+            "props": {
+              "items": "${state.slides}",
+              "key": "id",
+              "width": "fill",
+              "aspectRatio": 2.5,
+              "indicatorColor": "#FFFFFF80",
+              "indicatorActiveColor": "#FFFFFF"
+            },
+            "template": {
+              "type": "image",
+              "props": {
+                "url": "${item.image}",
+                "contentMode": "fill",
+                "alt": "${item.title}",
+                "width": "fill",
+                "height": "fill",
+                "cornerRadius": 16
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

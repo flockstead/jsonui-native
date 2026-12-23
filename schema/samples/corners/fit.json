@@ -1,0 +1,277 @@
+{
+  "description": "cornerRadius の角ごとの半径を、幅 width・高さ height の枠に収めた半径（仕様 12 節。JsonUICornerRadii.fitted）。corners と expect は topStart・topEnd・bottomStart・bottomEnd。負の角・大きさは 0 とみなす。小数の比べは 1e-9 まで。数は \"Infinity\" / \"NaN\" とも書く（アプリがコードで作った値）",
+  "cases": [
+    {
+      "name": "fits: unchanged",
+      "width": 100,
+      "height": 50,
+      "corners": {
+        "topStart": 10,
+        "topEnd": 20,
+        "bottomStart": 5,
+        "bottomEnd": 0
+      },
+      "expect": {
+        "topStart": 10.0,
+        "topEnd": 20.0,
+        "bottomStart": 5.0,
+        "bottomEnd": 0.0
+      }
+    },
+    {
+      "name": "start pair: sum equal to the shorter side (cap) is unchanged",
+      "width": 50,
+      "height": 50,
+      "corners": {
+        "topStart": 25,
+        "topEnd": 0,
+        "bottomStart": 25,
+        "bottomEnd": 0
+      },
+      "expect": {
+        "topStart": 25.0,
+        "topEnd": 0.0,
+        "bottomStart": 25.0,
+        "bottomEnd": 0.0
+      }
+    },
+    {
+      "name": "start pair: sum cap-1 is unchanged",
+      "width": 50,
+      "height": 50,
+      "corners": {
+        "topStart": 24,
+        "topEnd": 0,
+        "bottomStart": 25,
+        "bottomEnd": 0
+      },
+      "expect": {
+        "topStart": 24.0,
+        "topEnd": 0.0,
+        "bottomStart": 25.0,
+        "bottomEnd": 0.0
+      }
+    },
+    {
+      "name": "start pair: sum cap+1 is scaled to the shorter side",
+      "width": 50,
+      "height": 50,
+      "corners": {
+        "topStart": 26,
+        "topEnd": 0,
+        "bottomStart": 25,
+        "bottomEnd": 0
+      },
+      "expect": {
+        "topStart": 25.49019607843137,
+        "topEnd": 0.0,
+        "bottomStart": 24.509803921568626,
+        "bottomEnd": 0.0
+      }
+    },
+    {
+      "name": "end pair is scaled on its own",
+      "width": 100,
+      "height": 40,
+      "corners": {
+        "topStart": 10,
+        "topEnd": 40,
+        "bottomStart": 0,
+        "bottomEnd": 40
+      },
+      "expect": {
+        "topStart": 10.0,
+        "topEnd": 20.0,
+        "bottomStart": 0.0,
+        "bottomEnd": 20.0
+      }
+    },
+    {
+      "name": "one side overflows: example from the spec",
+      "width": 100,
+      "height": 40,
+      "corners": {
+        "topStart": 40,
+        "topEnd": 10,
+        "bottomStart": 40,
+        "bottomEnd": 0
+      },
+      "expect": {
+        "topStart": 20.0,
+        "topEnd": 10.0,
+        "bottomStart": 20.0,
+        "bottomEnd": 0.0
+      }
+    },
+    {
+      "name": "uniform: half of the shorter side",
+      "width": 100,
+      "height": 40,
+      "corners": {
+        "topStart": 30,
+        "topEnd": 30,
+        "bottomStart": 30,
+        "bottomEnd": 30
+      },
+      "expect": {
+        "topStart": 20.0,
+        "topEnd": 20.0,
+        "bottomStart": 20.0,
+        "bottomEnd": 20.0
+      }
+    },
+    {
+      "name": "uniform: exactly half is unchanged",
+      "width": 100,
+      "height": 40,
+      "corners": {
+        "topStart": 20,
+        "topEnd": 20,
+        "bottomStart": 20,
+        "bottomEnd": 20
+      },
+      "expect": {
+        "topStart": 20.0,
+        "topEnd": 20.0,
+        "bottomStart": 20.0,
+        "bottomEnd": 20.0
+      }
+    },
+    {
+      "name": "top row still wider than the width: all four scaled",
+      "width": 30,
+      "height": 100,
+      "corners": {
+        "topStart": 30,
+        "topEnd": 30,
+        "bottomStart": 0,
+        "bottomEnd": 0
+      },
+      "expect": {
+        "topStart": 15.0,
+        "topEnd": 15.0,
+        "bottomStart": 0.0,
+        "bottomEnd": 0.0
+      }
+    },
+    {
+      "name": "bottom row wider than the width: all four scaled by the smaller ratio",
+      "width": 40,
+      "height": 100,
+      "corners": {
+        "topStart": 10,
+        "topEnd": 10,
+        "bottomStart": 30,
+        "bottomEnd": 30
+      },
+      "expect": {
+        "topStart": 6.666666666666666,
+        "topEnd": 6.666666666666666,
+        "bottomStart": 20.0,
+        "bottomEnd": 20.0
+      }
+    },
+    {
+      "name": "zero size: all 0",
+      "width": 0,
+      "height": 0,
+      "corners": {
+        "topStart": 8,
+        "topEnd": 8,
+        "bottomStart": 8,
+        "bottomEnd": 8
+      },
+      "expect": {
+        "topStart": 0.0,
+        "topEnd": 0.0,
+        "bottomStart": 0.0,
+        "bottomEnd": 0.0
+      }
+    },
+    {
+      "name": "zero width",
+      "width": 0,
+      "height": 50,
+      "corners": {
+        "topStart": 8,
+        "topEnd": 0,
+        "bottomStart": 0,
+        "bottomEnd": 0
+      },
+      "expect": {
+        "topStart": 0.0,
+        "topEnd": 0.0,
+        "bottomStart": 0.0,
+        "bottomEnd": 0.0
+      }
+    },
+    {
+      "name": "negative size is 0",
+      "width": -10,
+      "height": 50,
+      "corners": {
+        "topStart": 8,
+        "topEnd": 0,
+        "bottomStart": 0,
+        "bottomEnd": 0
+      },
+      "expect": {
+        "topStart": 0.0,
+        "topEnd": 0.0,
+        "bottomStart": 0.0,
+        "bottomEnd": 0.0
+      }
+    },
+    {
+      "name": "negative corner is 0",
+      "width": 100,
+      "height": 100,
+      "corners": {
+        "topStart": -5,
+        "topEnd": 10,
+        "bottomStart": 0,
+        "bottomEnd": 0
+      },
+      "expect": {
+        "topStart": 0.0,
+        "topEnd": 10.0,
+        "bottomStart": 0.0,
+        "bottomEnd": 0.0
+      }
+    },
+    {
+      "name": "NaN and infinite corners are 0",
+      "width": 100,
+      "height": 100,
+      "corners": {
+        "topStart": "NaN",
+        "topEnd": "Infinity",
+        "bottomStart": 10,
+        "bottomEnd": 0
+      },
+      "expect": {
+        "topStart": 0,
+        "topEnd": 0,
+        "bottomStart": 10,
+        "bottomEnd": 0
+      }
+    },
+    {
+      "name": "infinite width: only the height limits",
+      "width": "Infinity",
+      "height": 40,
+      "corners": {
+        "topStart": 40,
+        "topEnd": 0,
+        "bottomStart": 40,
+        "bottomEnd": 0
+      },
+      "expect": {
+        "topStart": 20,
+        "topEnd": 0,
+        "bottomStart": 20,
+        "bottomEnd": 0
+      }
+    }
+  ]
+}

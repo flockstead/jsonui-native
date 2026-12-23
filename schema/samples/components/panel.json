@@ -1,0 +1,202 @@
+{
+  "description": "画面の中に重ねるパネル（panel）の props の解釈。basic.json と同じ形。bind は Store の中のパス（state から書く。読めなければ null で、開かない）。edge は bottom・start・end（既定 bottom）",
+  "cases": [
+    {
+      "name": "panel: defaults (bottom)",
+      "type": "panel",
+      "props": {
+        "bind": "menu.open"
+      },
+      "expect": {
+        "component": "panel",
+        "bind": [
+          "state",
+          "menu",
+          "open"
+        ],
+        "edge": "bottom"
+      },
+      "issues": []
+    },
+    {
+      "name": "panel: a drawer from the start",
+      "type": "panel",
+      "props": {
+        "bind": "drawer",
+        "edge": "start"
+      },
+      "expect": {
+        "component": "panel",
+        "bind": [
+          "state",
+          "drawer"
+        ],
+        "edge": "start"
+      },
+      "issues": []
+    },
+    {
+      "name": "panel: a drawer from the end",
+      "type": "panel",
+      "props": {
+        "bind": "drawer",
+        "edge": "end"
+      },
+      "expect": {
+        "component": "panel",
+        "bind": [
+          "state",
+          "drawer"
+        ],
+        "edge": "end"
+      },
+      "issues": []
+    },
+    {
+      "name": "panel: bind is required",
+      "type": "panel",
+      "props": {},
+      "expect": {
+        "component": "panel",
+        "bind": null,
+        "edge": "bottom"
+      },
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "panel: null bind is reported like a missing one",
+      "type": "panel",
+      "props": {
+        "bind": null
+      },
+      "expect": {
+        "component": "panel",
+        "bind": null,
+        "edge": "bottom"
+      },
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "panel: bad bind",
+      "type": "panel",
+      "props": {
+        "bind": ".x"
+      },
+      "expect": {
+        "component": "panel",
+        "bind": null,
+        "edge": "bottom"
+      },
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "panel: unknown edge falls back to bottom",
+      "type": "panel",
+      "props": {
+        "bind": "x",
+        "edge": "top"
+      },
+      "expect": {
+        "component": "panel",
+        "bind": [
+          "state",
+          "x"
+        ],
+        "edge": "bottom"
+      },
+      "issues": [
+        "invalidProp@props.edge"
+      ]
+    },
+    {
+      "name": "panel: edge is case-sensitive",
+      "type": "panel",
+      "props": {
+        "bind": "x",
+        "edge": "Start"
+      },
+      "expect": {
+        "component": "panel",
+        "bind": [
+          "state",
+          "x"
+        ],
+        "edge": "bottom"
+      },
+      "issues": [
+        "invalidProp@props.edge"
+      ]
+    },
+    {
+      "name": "panel: edge must be a string",
+      "type": "panel",
+      "props": {
+        "bind": "x",
+        "edge": 1
+      },
+      "expect": {
+        "component": "panel",
+        "bind": [
+          "state",
+          "x"
+        ],
+        "edge": "bottom"
+      },
+      "issues": [
+        "invalidProp@props.edge"
+      ]
+    },
+    {
+      "name": "panel: null edge is not specified",
+      "type": "panel",
+      "props": {
+        "bind": "x",
+        "edge": null
+      },
+      "expect": {
+        "component": "panel",
+        "bind": [
+          "state",
+          "x"
+        ],
+        "edge": "bottom"
+      },
+      "issues": []
+    },
+    {
+      "name": "panel: a Japanese bind path",
+      "type": "panel",
+      "props": {
+        "bind": "絞り込み.開く"
+      },
+      "expect": {
+        "component": "panel",
+        "bind": [
+          "state",
+          "絞り込み",
+          "開く"
+        ],
+        "edge": "bottom"
+      },
+      "issues": []
+    },
+    {
+      "name": "panel: type is case-sensitive",
+      "type": "Panel",
+      "props": {
+        "bind": "x"
+      },
+      "expect": {
+        "component": "unknown",
+        "type": "Panel"
+      },
+      "issues": []
+    }
+  ]
+}

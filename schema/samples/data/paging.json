@@ -1,0 +1,306 @@
+{
+  "description": "ページ送り（paging。仕様 11.2 節）の状態の移り変わり。形は state.json と同じで、event に loadMore（続きのページを読む）を足す。page は、その段の fetch の request に渡す page（{index, cursor}）。paging のあるデータソースの published には loadingMore・hasMore・moreError が入る。足した項目が 10000 個に達したら続きを読まない境界は、各実装の単体テストで確かめる（表が大きくなりすぎるため）",
+  "cases": [
+    {
+      "name": "cursor paging: loadMore appends the next page after the first",
+      "source": {
+        "load": "onAppear",
+        "paging": {"items": "edges", "cursor": "pageInfo.endCursor", "hasMore": "pageInfo.hasNextPage"}
+      },
+      "initial": {
+        "status": "idle",
+        "value": null,
+        "error": null,
+        "loadingMore": false,
+        "hasMore": false,
+        "moreError": null
+      },
+      "steps": [
+        {"event": "loadMore", "effects": [], "published": {"status": "idle", "value": null, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}},
+        {"event": "start", "effects": ["fetch 1"], "published": {"status": "loading", "value": null, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}, "page": {"index": 0, "cursor": null}},
+        {"event": "loadMore", "effects": [], "published": {"status": "loading", "value": null, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}},
+        {"event": {"succeeded": 1, "value": {"edges": [{"id": 1, "name": "りんご🍎"}, {"id": 2, "name": "❤️"}], "pageInfo": {"endCursor": "c2", "hasNextPage": true}}}, "effects": [], "published": {"status": "success", "value": {"edges": [{"id": 1, "name": "りんご🍎"}, {"id": 2, "name": "❤️"}], "pageInfo": {"endCursor": "c2", "hasNextPage": true}}, "error": null, "loadingMore": false, "hasMore": true, "moreError": null}},
+        {"event": "loadMore", "effects": ["fetch 2"], "published": {"status": "success", "value": {"edges": [{"id": 1, "name": "りんご🍎"}, {"id": 2, "name": "❤️"}], "pageInfo": {"endCursor": "c2", "hasNextPage": true}}, "error": null, "loadingMore": true, "hasMore": true, "moreError": null}, "page": {"index": 1, "cursor": "c2"}},
+        {"event": "loadMore", "effects": [], "published": {"status": "success", "value": {"edges": [{"id": 1, "name": "りんご🍎"}, {"id": 2, "name": "❤️"}], "pageInfo": {"endCursor": "c2", "hasNextPage": true}}, "error": null, "loadingMore": true, "hasMore": true, "moreError": null}},
+        {"event": {"succeeded": 2, "value": {"edges": [{"id": 3, "name": "か\u3099"}], "pageInfo": {"endCursor": "c3", "hasNextPage": false}}}, "effects": [], "published": {"status": "success", "value": {"edges": [{"id": 1, "name": "りんご🍎"}, {"id": 2, "name": "❤️"}, {"id": 3, "name": "か\u3099"}], "pageInfo": {"endCursor": "c3", "hasNextPage": false}}, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}},
+        {"event": "loadMore", "effects": [], "published": {"status": "success", "value": {"edges": [{"id": 1, "name": "りんご🍎"}, {"id": 2, "name": "❤️"}, {"id": 3, "name": "か\u3099"}], "pageInfo": {"endCursor": "c3", "hasNextPage": false}}, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}},
+        {"event": "reload", "effects": ["fetch 3"], "published": {"status": "loading", "value": {"edges": [{"id": 1, "name": "りんご🍎"}, {"id": 2, "name": "❤️"}, {"id": 3, "name": "か\u3099"}], "pageInfo": {"endCursor": "c3", "hasNextPage": false}}, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}, "page": {"index": 0, "cursor": null}},
+        {"event": {"succeeded": 3, "value": {"edges": [{"id": 1, "name": "りんご🍎"}, {"id": 2, "name": "❤️"}], "pageInfo": {"endCursor": "c2", "hasNextPage": true}}}, "effects": [], "published": {"status": "success", "value": {"edges": [{"id": 1, "name": "りんご🍎"}, {"id": 2, "name": "❤️"}], "pageInfo": {"endCursor": "c2", "hasNextPage": true}}, "error": null, "loadingMore": false, "hasMore": true, "moreError": null}}
+      ]
+    },
+    {
+      "name": "prepend: loadMore puts the older page before the current items (chat history)",
+      "source": {
+        "paging": {"items": "messages", "cursor": "before", "direction": "prepend"}
+      },
+      "initial": {
+        "status": "idle",
+        "value": null,
+        "error": null,
+        "loadingMore": false,
+        "hasMore": false,
+        "moreError": null
+      },
+      "steps": [
+        {"event": "start", "effects": ["fetch 1"], "published": {"status": "loading", "value": null, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}, "page": {"index": 0, "cursor": null}},
+        {"event": {"succeeded": 1, "value": {"messages": [{"id": 3, "text": "こんばんは🌙"}, {"id": 4, "text": "❤️"}], "before": "c3"}}, "effects": [], "published": {"status": "success", "value": {"messages": [{"id": 3, "text": "こんばんは🌙"}, {"id": 4, "text": "❤️"}], "before": "c3"}, "error": null, "loadingMore": false, "hasMore": true, "moreError": null}},
+        {"event": "loadMore", "effects": ["fetch 2"], "published": {"status": "success", "value": {"messages": [{"id": 3, "text": "こんばんは🌙"}, {"id": 4, "text": "❤️"}], "before": "c3"}, "error": null, "loadingMore": true, "hasMore": true, "moreError": null}, "page": {"index": 1, "cursor": "c3"}},
+        {"event": {"succeeded": 2, "value": {"messages": [{"id": 1, "text": "か\u3099"}, {"id": 2, "text": "りんご🍎"}], "before": null}}, "effects": [], "published": {"status": "success", "value": {"messages": [{"id": 1, "text": "か\u3099"}, {"id": 2, "text": "りんご🍎"}, {"id": 3, "text": "こんばんは🌙"}, {"id": 4, "text": "❤️"}], "before": null}, "error": null, "loadingMore": false, "hasMore": true, "moreError": null}},
+        {"event": "loadMore", "effects": ["fetch 3"], "published": {"status": "success", "value": {"messages": [{"id": 1, "text": "か\u3099"}, {"id": 2, "text": "りんご🍎"}, {"id": 3, "text": "こんばんは🌙"}, {"id": 4, "text": "❤️"}], "before": null}, "error": null, "loadingMore": true, "hasMore": true, "moreError": null}, "page": {"index": 2, "cursor": null}},
+        {"event": {"succeeded": 3, "value": {"messages": [], "before": null}}, "effects": [], "published": {"status": "success", "value": {"messages": [{"id": 1, "text": "か\u3099"}, {"id": 2, "text": "りんご🍎"}, {"id": 3, "text": "こんばんは🌙"}, {"id": 4, "text": "❤️"}], "before": null}, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}}
+      ]
+    },
+    {
+      "name": "page numbers: a failed page keeps the value, loadMore retries, an empty page ends",
+      "source": {
+        "paging": {"items": "items"}
+      },
+      "initial": {
+        "status": "idle",
+        "value": null,
+        "error": null,
+        "loadingMore": false,
+        "hasMore": false,
+        "moreError": null
+      },
+      "steps": [
+        {"event": "start", "effects": ["fetch 1"], "published": {"status": "loading", "value": null, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}, "page": {"index": 0, "cursor": null}},
+        {"event": {"succeeded": 1, "value": {"items": [1, 2], "total": 5}}, "effects": [], "published": {"status": "success", "value": {"items": [1, 2], "total": 5}, "error": null, "loadingMore": false, "hasMore": true, "moreError": null}},
+        {"event": "loadMore", "effects": ["fetch 2"], "published": {"status": "success", "value": {"items": [1, 2], "total": 5}, "error": null, "loadingMore": true, "hasMore": true, "moreError": null}, "page": {"index": 1, "cursor": null}},
+        {"event": {"failed": 2, "message": "offline", "data": {"code": "オフライン"}}, "effects": [], "published": {"status": "success", "value": {"items": [1, 2], "total": 5}, "error": null, "loadingMore": false, "hasMore": true, "moreError": {"message": "offline", "data": {"code": "オフライン"}}}},
+        {"event": "loadMore", "effects": ["fetch 3"], "published": {"status": "success", "value": {"items": [1, 2], "total": 5}, "error": null, "loadingMore": true, "hasMore": true, "moreError": null}, "page": {"index": 1, "cursor": null}},
+        {"event": {"succeeded": 3, "value": {"items": [], "total": 5}}, "effects": [], "published": {"status": "success", "value": {"items": [1, 2], "total": 5}, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}},
+        {"event": "loadMore", "effects": [], "published": {"status": "success", "value": {"items": [1, 2], "total": 5}, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}}
+      ]
+    },
+    {
+      "name": "reload and stop cancel the page being loaded",
+      "source": {
+        "paging": {"items": ""}
+      },
+      "initial": {
+        "status": "idle",
+        "value": null,
+        "error": null,
+        "loadingMore": false,
+        "hasMore": false,
+        "moreError": null
+      },
+      "steps": [
+        {"event": "start", "effects": ["fetch 1"], "published": {"status": "loading", "value": null, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}, "page": {"index": 0, "cursor": null}},
+        {"event": {"succeeded": 1, "value": ["a", "b"]}, "effects": [], "published": {"status": "success", "value": ["a", "b"], "error": null, "loadingMore": false, "hasMore": true, "moreError": null}},
+        {"event": "loadMore", "effects": ["fetch 2"], "published": {"status": "success", "value": ["a", "b"], "error": null, "loadingMore": true, "hasMore": true, "moreError": null}, "page": {"index": 1, "cursor": null}},
+        {"event": "reload", "effects": ["cancel 2", "fetch 3"], "published": {"status": "loading", "value": ["a", "b"], "error": null, "loadingMore": false, "hasMore": true, "moreError": null}, "page": {"index": 0, "cursor": null}},
+        {"event": {"succeeded": 2, "value": ["x"]}, "effects": [], "published": {"status": "loading", "value": ["a", "b"], "error": null, "loadingMore": false, "hasMore": true, "moreError": null}},
+        {"event": {"succeeded": 3, "value": ["c"]}, "effects": [], "published": {"status": "success", "value": ["c"], "error": null, "loadingMore": false, "hasMore": true, "moreError": null}},
+        {"event": "loadMore", "effects": ["fetch 4"], "published": {"status": "success", "value": ["c"], "error": null, "loadingMore": true, "hasMore": true, "moreError": null}, "page": {"index": 1, "cursor": null}},
+        {"event": "stop", "effects": ["cancel 4"], "published": {"status": "success", "value": ["c"], "error": null, "loadingMore": false, "hasMore": true, "moreError": null}},
+        {"event": {"succeeded": 4, "value": ["y"]}, "effects": [], "published": {"status": "success", "value": ["c"], "error": null, "loadingMore": false, "hasMore": true, "moreError": null}},
+        {"event": "loadMore", "effects": [], "published": {"status": "success", "value": ["c"], "error": null, "loadingMore": false, "hasMore": true, "moreError": null}},
+        {"event": "start", "effects": [], "published": {"status": "success", "value": ["c"], "error": null, "loadingMore": false, "hasMore": true, "moreError": null}},
+        {"event": "loadMore", "effects": ["fetch 5"], "published": {"status": "success", "value": ["c"], "error": null, "loadingMore": true, "hasMore": true, "moreError": null}, "page": {"index": 1, "cursor": null}},
+        {"event": {"succeeded": 5, "value": ["d"]}, "effects": [], "published": {"status": "success", "value": ["c", "d"], "error": null, "loadingMore": false, "hasMore": true, "moreError": null}},
+        {"event": "loadMore", "effects": ["fetch 6"], "published": {"status": "success", "value": ["c", "d"], "error": null, "loadingMore": true, "hasMore": true, "moreError": null}, "page": {"index": 2, "cursor": null}},
+        {"event": "changed", "effects": ["cancel 6", "fetch 7"], "published": {"status": "loading", "value": ["c", "d"], "error": null, "loadingMore": false, "hasMore": true, "moreError": null}, "page": {"index": 0, "cursor": null}}
+      ]
+    },
+    {
+      "name": "a page whose items are not an array fails with invalid page and keeps the value",
+      "source": {
+        "paging": {"items": "list", "cursor": "next"}
+      },
+      "initial": {
+        "status": "idle",
+        "value": null,
+        "error": null,
+        "loadingMore": false,
+        "hasMore": false,
+        "moreError": null
+      },
+      "steps": [
+        {"event": "start", "effects": ["fetch 1"], "published": {"status": "loading", "value": null, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}, "page": {"index": 0, "cursor": null}},
+        {"event": {"succeeded": 1, "value": {"list": [1], "next": "n1"}}, "effects": [], "published": {"status": "success", "value": {"list": [1], "next": "n1"}, "error": null, "loadingMore": false, "hasMore": true, "moreError": null}},
+        {"event": "loadMore", "effects": ["fetch 2"], "published": {"status": "success", "value": {"list": [1], "next": "n1"}, "error": null, "loadingMore": true, "hasMore": true, "moreError": null}, "page": {"index": 1, "cursor": "n1"}},
+        {"event": {"succeeded": 2, "value": {"list": "oops", "next": "n2"}}, "effects": [], "published": {"status": "success", "value": {"list": [1], "next": "n1"}, "error": null, "loadingMore": false, "hasMore": true, "moreError": {"message": "invalid page", "data": null}}}
+      ]
+    },
+    {
+      "name": "a first page without an items array has no more pages",
+      "source": {
+        "paging": {"items": "list"}
+      },
+      "initial": {
+        "status": "idle",
+        "value": null,
+        "error": null,
+        "loadingMore": false,
+        "hasMore": false,
+        "moreError": null
+      },
+      "steps": [
+        {"event": "start", "effects": ["fetch 1"], "published": {"status": "loading", "value": null, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}, "page": {"index": 0, "cursor": null}},
+        {"event": {"succeeded": 1, "value": {"list": null}}, "effects": [], "published": {"status": "success", "value": {"list": null}, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}},
+        {"event": "loadMore", "effects": [], "published": {"status": "success", "value": {"list": null}, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}}
+      ]
+    },
+    {
+      "name": "a missing cursor is null in page",
+      "source": {
+        "paging": {"items": "list", "cursor": "meta.next"}
+      },
+      "initial": {
+        "status": "idle",
+        "value": null,
+        "error": null,
+        "loadingMore": false,
+        "hasMore": false,
+        "moreError": null
+      },
+      "steps": [
+        {"event": "start", "effects": ["fetch 1"], "published": {"status": "loading", "value": null, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}, "page": {"index": 0, "cursor": null}},
+        {"event": {"succeeded": 1, "value": {"list": [1]}}, "effects": [], "published": {"status": "success", "value": {"list": [1]}, "error": null, "loadingMore": false, "hasMore": true, "moreError": null}},
+        {"event": "loadMore", "effects": ["fetch 2"], "published": {"status": "success", "value": {"list": [1]}, "error": null, "loadingMore": true, "hasMore": true, "moreError": null}, "page": {"index": 1, "cursor": null}}
+      ]
+    },
+    {
+      "name": "without paging, loadMore does nothing and published has no paging keys",
+      "source": {},
+      "initial": {
+        "status": "idle",
+        "value": null,
+        "error": null
+      },
+      "steps": [
+        {"event": "start", "effects": ["fetch 1"], "published": {"status": "loading", "value": null, "error": null}},
+        {"event": {"succeeded": 1, "value": [1]}, "effects": [], "published": {"status": "success", "value": [1], "error": null}},
+        {"event": "loadMore", "effects": [], "published": {"status": "success", "value": [1], "error": null}}
+      ]
+    },
+    {
+      "name": "hasMore must be exactly true",
+      "source": {
+        "paging": {"items": "items", "hasMore": "more"}
+      },
+      "initial": {
+        "status": "idle",
+        "value": null,
+        "error": null,
+        "loadingMore": false,
+        "hasMore": false,
+        "moreError": null
+      },
+      "steps": [
+        {"event": "start", "effects": ["fetch 1"], "published": {"status": "loading", "value": null, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}, "page": {"index": 0, "cursor": null}},
+        {"event": {"succeeded": 1, "value": {"items": [1], "more": "yes"}}, "effects": [], "published": {"status": "success", "value": {"items": [1], "more": "yes"}, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}},
+        {"event": "loadMore", "effects": [], "published": {"status": "success", "value": {"items": [1], "more": "yes"}, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}},
+        {"event": "reload", "effects": ["fetch 2"], "published": {"status": "loading", "value": {"items": [1], "more": "yes"}, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}, "page": {"index": 0, "cursor": null}},
+        {"event": {"succeeded": 2, "value": {"items": [], "more": true}}, "effects": [], "published": {"status": "success", "value": {"items": [], "more": true}, "error": null, "loadingMore": false, "hasMore": true, "moreError": null}},
+        {"event": "loadMore", "effects": ["fetch 3"], "published": {"status": "success", "value": {"items": [], "more": true}, "error": null, "loadingMore": true, "hasMore": true, "moreError": null}, "page": {"index": 1, "cursor": null}}
+      ]
+    },
+    {
+      "name": "no loadMore while a subscription is still streaming",
+      "source": {
+        "paging": {"items": "items"}
+      },
+      "initial": {
+        "status": "idle",
+        "value": null,
+        "error": null,
+        "loadingMore": false,
+        "hasMore": false,
+        "moreError": null
+      },
+      "steps": [
+        {"event": "start", "effects": ["fetch 1"], "published": {"status": "loading", "value": null, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}, "page": {"index": 0, "cursor": null}},
+        {"event": {"received": 1, "value": {"items": [1]}}, "effects": [], "published": {"status": "success", "value": {"items": [1]}, "error": null, "loadingMore": false, "hasMore": true, "moreError": null}},
+        {"event": "loadMore", "effects": [], "published": {"status": "success", "value": {"items": [1]}, "error": null, "loadingMore": false, "hasMore": true, "moreError": null}},
+        {"event": {"finished": 1}, "effects": [], "published": {"status": "success", "value": {"items": [1]}, "error": null, "loadingMore": false, "hasMore": true, "moreError": null}},
+        {"event": "loadMore", "effects": ["fetch 2"], "published": {"status": "success", "value": {"items": [1]}, "error": null, "loadingMore": true, "hasMore": true, "moreError": null}, "page": {"index": 1, "cursor": null}}
+      ]
+    },
+    {
+      "name": "an empty first page without a hasMore path has no more pages",
+      "source": {
+        "paging": {"items": ""}
+      },
+      "initial": {
+        "status": "idle",
+        "value": null,
+        "error": null,
+        "loadingMore": false,
+        "hasMore": false,
+        "moreError": null
+      },
+      "steps": [
+        {"event": "start", "effects": ["fetch 1"], "published": {"status": "loading", "value": null, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}, "page": {"index": 0, "cursor": null}},
+        {"event": {"succeeded": 1, "value": []}, "effects": [], "published": {"status": "success", "value": [], "error": null, "loadingMore": false, "hasMore": false, "moreError": null}},
+        {"event": "loadMore", "effects": [], "published": {"status": "success", "value": [], "error": null, "loadingMore": false, "hasMore": false, "moreError": null}}
+      ]
+    },
+    {
+      "name": "a root items path on an object page has no more pages",
+      "source": {
+        "paging": {"items": ""}
+      },
+      "initial": {
+        "status": "idle",
+        "value": null,
+        "error": null,
+        "loadingMore": false,
+        "hasMore": false,
+        "moreError": null
+      },
+      "steps": [
+        {"event": "start", "effects": ["fetch 1"], "published": {"status": "loading", "value": null, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}, "page": {"index": 0, "cursor": null}},
+        {"event": {"succeeded": 1, "value": {"items": [1]}}, "effects": [], "published": {"status": "success", "value": {"items": [1]}, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}},
+        {"event": "loadMore", "effects": [], "published": {"status": "success", "value": {"items": [1]}, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}}
+      ]
+    },
+    {
+      "name": "hasMore 1 is not true; number and object cursors pass through as they are",
+      "source": {
+        "paging": {"items": "items", "cursor": "c", "hasMore": "more"}
+      },
+      "initial": {
+        "status": "idle",
+        "value": null,
+        "error": null,
+        "loadingMore": false,
+        "hasMore": false,
+        "moreError": null
+      },
+      "steps": [
+        {"event": "start", "effects": ["fetch 1"], "published": {"status": "loading", "value": null, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}, "page": {"index": 0, "cursor": null}},
+        {"event": {"succeeded": 1, "value": {"items": [1], "c": 7, "more": 1}}, "effects": [], "published": {"status": "success", "value": {"items": [1], "c": 7, "more": 1}, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}},
+        {"event": "loadMore", "effects": [], "published": {"status": "success", "value": {"items": [1], "c": 7, "more": 1}, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}},
+        {"event": "reload", "effects": ["fetch 2"], "published": {"status": "loading", "value": {"items": [1], "c": 7, "more": 1}, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}, "page": {"index": 0, "cursor": null}},
+        {"event": {"succeeded": 2, "value": {"items": [1], "c": 7, "more": true}}, "effects": [], "published": {"status": "success", "value": {"items": [1], "c": 7, "more": true}, "error": null, "loadingMore": false, "hasMore": true, "moreError": null}},
+        {"event": "loadMore", "effects": ["fetch 3"], "published": {"status": "success", "value": {"items": [1], "c": 7, "more": true}, "error": null, "loadingMore": true, "hasMore": true, "moreError": null}, "page": {"index": 1, "cursor": 7}},
+        {"event": {"succeeded": 3, "value": {"items": ["絵文字👍"], "c": {"after": "か\u3099"}, "more": true}}, "effects": [], "published": {"status": "success", "value": {"items": [1, "絵文字👍"], "c": {"after": "か\u3099"}, "more": true}, "error": null, "loadingMore": false, "hasMore": true, "moreError": null}},
+        {"event": "loadMore", "effects": ["fetch 4"], "published": {"status": "success", "value": {"items": [1, "絵文字👍"], "c": {"after": "か\u3099"}, "more": true}, "error": null, "loadingMore": true, "hasMore": true, "moreError": null}, "page": {"index": 2, "cursor": {"after": "か\u3099"}}}
+      ]
+    },
+    {
+      "name": "after the first page fails on a reload, loadMore does nothing",
+      "source": {
+        "paging": {"items": "items"}
+      },
+      "initial": {
+        "status": "idle",
+        "value": null,
+        "error": null,
+        "loadingMore": false,
+        "hasMore": false,
+        "moreError": null
+      },
+      "steps": [
+        {"event": "start", "effects": ["fetch 1"], "published": {"status": "loading", "value": null, "error": null, "loadingMore": false, "hasMore": false, "moreError": null}, "page": {"index": 0, "cursor": null}},
+        {"event": {"succeeded": 1, "value": {"items": [1]}}, "effects": [], "published": {"status": "success", "value": {"items": [1]}, "error": null, "loadingMore": false, "hasMore": true, "moreError": null}},
+        {"event": "reload", "effects": ["fetch 2"], "published": {"status": "loading", "value": {"items": [1]}, "error": null, "loadingMore": false, "hasMore": true, "moreError": null}, "page": {"index": 0, "cursor": null}},
+        {"event": {"failed": 2, "message": "offline", "data": null}, "effects": [], "published": {"status": "error", "value": {"items": [1]}, "error": {"message": "offline", "data": null}, "loadingMore": false, "hasMore": true, "moreError": null}},
+        {"event": "loadMore", "effects": [], "published": {"status": "error", "value": {"items": [1]}, "error": {"message": "offline", "data": null}, "loadingMore": false, "hasMore": true, "moreError": null}}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,472 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "流れる帯"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "既定（左へ流れる）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "marquee",
+                    "props": {
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "本日のおすすめ：ぶどうのタルトと季節のブレンド☕️が入荷しました",
+                          "fontSize": 15,
+                          "color": "@color/text"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"marquee\", \"children\": [{ \"type\": \"text\", \"props\": { \"text\": \"本日のおすすめ…\" } }] }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "中の部品を横に並べ、帯の中で流し続けます。既定は毎秒 30 で書き始めの端（左から右の画面なら左）へ進み、出切ったら反対の端から入ります。文字は折り返さず、帯の外にはみ出した分は切ります。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "速さと向き",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "marquee",
+                    "props": {
+                      "speed": 60,
+                      "direction": "end"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "→ 右へ、毎秒 60 で流れる",
+                          "fontSize": 15,
+                          "color": "@color/text"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "marquee",
+                    "props": {
+                      "speed": 12
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "← ゆっくり（毎秒 12）",
+                          "fontSize": 15,
+                          "color": "@color/text"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"marquee\", \"props\": { \"speed\": 60, \"direction\": \"end\" }, … }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "speed は毎秒の速さ（0 より大きく 1000 以下）、direction は start（先頭へ）か end（末尾へ）です。向きは書字方向に従います。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "短い中身",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "marquee",
+                    "props": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "NEW",
+                          "fontSize": 13,
+                          "fontWeight": "bold",
+                          "color": "@color/onBrand",
+                          "background": "@color/brand",
+                          "cornerRadius": 6,
+                          "padding": {
+                            "horizontal": 8,
+                            "vertical": 2
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"marquee\", \"children\": [{ \"type\": \"text\", \"props\": { \"text\": \"NEW\", … } }] }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "中身が帯より短くても、同じように端から端まで流れます（中身は 1 つだけ描きます）。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "行の中・高さを決める",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 8,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "速報",
+                          "fontSize": 13,
+                          "fontWeight": "bold",
+                          "color": "@color/onBrand",
+                          "background": "@color/brand",
+                          "cornerRadius": 6,
+                          "padding": {
+                            "horizontal": 8,
+                            "vertical": 2
+                          }
+                        }
+                      },
+                      {
+                        "type": "marquee",
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "ラテアートの教室を 2 月に開きます。お申し込みは店頭で 🙌",
+                              "fontSize": 14,
+                              "color": "@color/text"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "marquee",
+                    "props": {
+                      "height": 48,
+                      "alignment": "end",
+                      "width": "fill",
+                      "background": "#C8873A33",
+                      "cornerRadius": 8
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "高さ 48 の帯の下に揃える",
+                          "fontSize": 14,
+                          "color": "@color/text"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"row\", \"children\": [{ \"type\": \"text\", … }, { \"type\": \"marquee\", … }] }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "row の中では、ほかの子を測った残りの幅を取ります。height で帯を高くしたときは、中身の縦の位置は alignment に従います（row と同じ）。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "部品を並べる",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "marquee",
+                    "props": {
+                      "spacing": 8,
+                      "alignment": "center",
+                      "padding": {
+                        "vertical": 10,
+                        "horizontal": 0
+                      },
+                      "background": "#C8873A33",
+                      "cornerRadius": 8
+                    },
+                    "children": [
+                      {
+                        "type": "icon",
+                        "props": {
+                          "name": "bell",
+                          "size": 18,
+                          "color": "@color/brand"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "お知らせ",
+                          "fontSize": 14,
+                          "fontWeight": "semibold",
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "年末年始は 12/31〜1/3 をお休みします 🎍",
+                          "fontSize": 14,
+                          "color": "@color/text"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"marquee\", \"props\": { \"spacing\": 8, \"alignment\": \"center\" }, \"children\": [{ \"type\": \"icon\", … }, { \"type\": \"text\", … }, …] }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "spacing・alignment は row と同じです。アイコン・文字など、どの部品でも並べて流せます。「視差効果を減らす」（iOS）・「アニメーションを削除」（Android）の端末では止まり、先頭に置きます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

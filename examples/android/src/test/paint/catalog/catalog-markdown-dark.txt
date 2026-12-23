@@ -1,0 +1,28 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.0 column @0,64 360x532 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x488 w=fill
+body.children.0.children.0.children.0 text @16,76 102x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.0.children.1 column @16,103 328x347 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.0.children.1.children.0 markdown @32,119 296x315 | font=15 color=#EDE6DC
+body.children.0.children.0.children.2 text @16,458 328x62 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.0.children.3 text @16,528 324x36 | font=12 color=#A89C8F
+text "Markdown" @56,18 104x28 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "Markdown の文字" @16,76 102x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "受け取りのご案内" @32,119 160x30 size=20 weight=600 color=#EDE6DC align=Left lines=1
+text "注文番号を店頭で伝えてください。混み合う時間は少しお待ちいただきます。" @32,161 296x45 size=15 color=#EDE6DC align=Left lines=2
+text "受け取り棚で番号を探す" @50,218 169x23 size=15 color=#EDE6DC align=Left lines=1
+text "1." @32,222 12x17 size=15 color=#EDE6DC align=Left lines=1
+text "見当たらなければスタッフへ" @50,245 199x23 size=15 color=#EDE6DC align=Left lines=1
+text "2." @32,249 12x17 size=15 color=#EDE6DC align=Left lines=1
+text "支払いは注文時に済んでいます" @43,279 214x23 size=15 color=#EDE6DC align=Left lines=1
+text "•" @32,283 5x17 size=15 color=#EDE6DC align=Left lines=1
+text "ABC-123 のような番号です" @43,306 192x23 size=15 color=#EDE6DC align=Left lines=1
+text "•" @32,310 5x17 size=15 color=#EDE6DC align=Left lines=1
+text "11 月 30 日まで 12 月も受け取りの時間を延ばします。" @32,354 296x45 size=15 color=#EDE6DC align=Left lines=2
+text "くわしくはよくある質問へ。" @32,411 199x23 size=15 color=#EDE6DC align=Left lines=1
+text "{ \"type\": \"markdown\", \"props\": { \"text\":…" @26,466 308x46 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
+text "サーバから届く説明文・お知らせのように、文の形が決まっていない所に使います。リン…" @16,528 328x36 size=12 color=#A89C8F align=Left lines=2
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1

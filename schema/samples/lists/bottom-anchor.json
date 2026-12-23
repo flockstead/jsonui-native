@@ -1,0 +1,690 @@
+{
+  "description": "下から並べる縦の list（anchor: bottom。仕様 14.1 節）が下端に付いたままにするかの判定（JsonUIBottomAnchor）。atBottom は isAtBottom(offset, content, viewport)（上端からのスクロール量・中身の長さ・見える長さ。下端から 24 以内なら true。数でなければ null。\"NaN\"・\"Infinity\" は数として読む）。cases は steps を順に与え、layout（末尾の項目のキー last・項目の数 count と大きさ）が返す action（stay・jump・follow・followAnimated）と、各段のあとの atBottom を比べる。scrolled はユーザーのスクロールの位置と、プログラムの動き（scrollTo・ステータスバーのタップ）が止まった位置（動いている途中の位置は渡さない）、dragging はユーザーが触り始めた（true）・離した（false）。触っている間の layout は stay",
+  "atBottom": [
+    {
+      "name": "23 from the bottom (cap-1)",
+      "offset": 477,
+      "content": 1000,
+      "viewport": 500,
+      "expected": true
+    },
+    {
+      "name": "24 from the bottom (cap)",
+      "offset": 476,
+      "content": 1000,
+      "viewport": 500,
+      "expected": true
+    },
+    {
+      "name": "25 from the bottom (cap+1)",
+      "offset": 475,
+      "content": 1000,
+      "viewport": 500,
+      "expected": false
+    },
+    {
+      "name": "content shorter than the viewport",
+      "offset": 0,
+      "content": 100,
+      "viewport": 500,
+      "expected": true
+    },
+    {
+      "name": "empty content",
+      "offset": 0,
+      "content": 0,
+      "viewport": 500,
+      "expected": true
+    },
+    {
+      "name": "bounced above the top of long content",
+      "offset": -50,
+      "content": 1000,
+      "viewport": 500,
+      "expected": false
+    },
+    {
+      "name": "overscrolled past the bottom",
+      "offset": 520,
+      "content": 1000,
+      "viewport": 500,
+      "expected": true
+    },
+    {
+      "name": "fractional lengths",
+      "offset": 475.5,
+      "content": 1000,
+      "viewport": 500.5,
+      "expected": true
+    },
+    {
+      "name": "NaN offset is unknown",
+      "offset": "NaN",
+      "content": 1000,
+      "viewport": 500,
+      "expected": null
+    },
+    {
+      "name": "infinite content is unknown",
+      "offset": 0,
+      "content": "Infinity",
+      "viewport": 500,
+      "expected": null
+    },
+    {
+      "name": "negative infinite viewport is unknown",
+      "offset": 0,
+      "content": 1000,
+      "viewport": "-Infinity",
+      "expected": null
+    }
+  ],
+  "cases": [
+    {
+      "name": "the first items jump to the bottom; an empty list waits",
+      "steps": [
+        {
+          "layout": {
+            "last": null,
+            "count": 0,
+            "offset": 0,
+            "content": 0,
+            "viewport": 500
+          },
+          "action": "stay",
+          "atBottom": true
+        },
+        {
+          "layout": {
+            "last": "一",
+            "count": 1,
+            "offset": 0,
+            "content": 80,
+            "viewport": 500
+          },
+          "action": "jump",
+          "atBottom": true
+        },
+        {
+          "layout": {
+            "last": "二",
+            "count": 2,
+            "offset": 0,
+            "content": 160,
+            "viewport": 500
+          },
+          "action": "followAnimated",
+          "atBottom": true
+        }
+      ]
+    },
+    {
+      "name": "at the bottom: appended items animate, growing content and a keyboard keep the bottom without animation",
+      "steps": [
+        {
+          "layout": {
+            "last": "が",
+            "count": 30,
+            "offset": 0,
+            "content": 2400,
+            "viewport": 600
+          },
+          "action": "jump",
+          "atBottom": true
+        },
+        {
+          "scrolled": {
+            "offset": 1800,
+            "content": 2400,
+            "viewport": 600
+          },
+          "atBottom": true
+        },
+        {
+          "layout": {
+            "last": "🍎",
+            "count": 31,
+            "offset": 1800,
+            "content": 2480,
+            "viewport": 600
+          },
+          "action": "followAnimated",
+          "atBottom": true
+        },
+        {
+          "layout": {
+            "last": "🍎",
+            "count": 31,
+            "offset": 1880,
+            "content": 2600,
+            "viewport": 600
+          },
+          "action": "follow",
+          "atBottom": true
+        },
+        {
+          "layout": {
+            "last": "🍎",
+            "count": 31,
+            "offset": 1880,
+            "content": 2600,
+            "viewport": 320
+          },
+          "action": "follow",
+          "atBottom": true
+        }
+      ]
+    },
+    {
+      "name": "reading back up keeps the position; scrolling back to the bottom follows again",
+      "steps": [
+        {
+          "layout": {
+            "last": "a",
+            "count": 30,
+            "offset": 0,
+            "content": 2400,
+            "viewport": 600
+          },
+          "action": "jump",
+          "atBottom": true
+        },
+        {
+          "scrolled": {
+            "offset": 900,
+            "content": 2400,
+            "viewport": 600
+          },
+          "atBottom": false
+        },
+        {
+          "layout": {
+            "last": "b",
+            "count": 31,
+            "offset": 900,
+            "content": 2480,
+            "viewport": 600
+          },
+          "action": "stay",
+          "atBottom": false
+        },
+        {
+          "layout": {
+            "last": "b",
+            "count": 31,
+            "offset": 900,
+            "content": 2600,
+            "viewport": 320
+          },
+          "action": "stay",
+          "atBottom": false
+        },
+        {
+          "scrolled": {
+            "offset": 2256,
+            "content": 2600,
+            "viewport": 320
+          },
+          "atBottom": true
+        },
+        {
+          "layout": {
+            "last": "❤️",
+            "count": 32,
+            "offset": 2256,
+            "content": 2680,
+            "viewport": 320
+          },
+          "action": "followAnimated",
+          "atBottom": true
+        }
+      ]
+    },
+    {
+      "name": "older items added at the top while reading up stay put",
+      "steps": [
+        {
+          "layout": {
+            "last": "最新",
+            "count": 20,
+            "offset": 0,
+            "content": 1600,
+            "viewport": 600
+          },
+          "action": "jump",
+          "atBottom": true
+        },
+        {
+          "scrolled": {
+            "offset": 0,
+            "content": 1600,
+            "viewport": 600
+          },
+          "atBottom": false
+        },
+        {
+          "layout": {
+            "last": "最新",
+            "count": 40,
+            "offset": 0,
+            "content": 3200,
+            "viewport": 600
+          },
+          "action": "stay",
+          "atBottom": false
+        }
+      ]
+    },
+    {
+      "name": "emptied and filled again jumps again",
+      "steps": [
+        {
+          "layout": {
+            "last": "x",
+            "count": 5,
+            "offset": 0,
+            "content": 400,
+            "viewport": 600
+          },
+          "action": "jump",
+          "atBottom": true
+        },
+        {
+          "layout": {
+            "last": null,
+            "count": 0,
+            "offset": 0,
+            "content": 0,
+            "viewport": 600
+          },
+          "action": "stay",
+          "atBottom": true
+        },
+        {
+          "layout": {
+            "last": "y",
+            "count": 1,
+            "offset": 0,
+            "content": 80,
+            "viewport": 600
+          },
+          "action": "jump",
+          "atBottom": true
+        }
+      ]
+    },
+    {
+      "name": "an unknown scroll position keeps what was known",
+      "steps": [
+        {
+          "layout": {
+            "last": "x",
+            "count": 30,
+            "offset": 0,
+            "content": 2400,
+            "viewport": 600
+          },
+          "action": "jump",
+          "atBottom": true
+        },
+        {
+          "scrolled": {
+            "offset": 900,
+            "content": 2400,
+            "viewport": 600
+          },
+          "atBottom": false
+        },
+        {
+          "scrolled": {
+            "offset": "NaN",
+            "content": 2400,
+            "viewport": 600
+          },
+          "atBottom": false
+        },
+        {
+          "layout": {
+            "last": "y",
+            "count": 31,
+            "offset": "NaN",
+            "content": 2480,
+            "viewport": 600
+          },
+          "action": "stay",
+          "atBottom": false
+        }
+      ]
+    },
+    {
+      "name": "pulling up slowly while a reply grows is not pulled back to the bottom",
+      "steps": [
+        {
+          "layout": {
+            "last": "返答",
+            "count": 10,
+            "offset": 0,
+            "content": 1000,
+            "viewport": 600
+          },
+          "action": "jump",
+          "atBottom": true
+        },
+        {
+          "layout": {
+            "last": "返答",
+            "count": 10,
+            "offset": 400,
+            "content": 1040,
+            "viewport": 600
+          },
+          "action": "follow",
+          "atBottom": true
+        },
+        {
+          "dragging": true,
+          "atBottom": true
+        },
+        {
+          "scrolled": {
+            "offset": 430,
+            "content": 1040,
+            "viewport": 600
+          },
+          "atBottom": true
+        },
+        {
+          "layout": {
+            "last": "返答",
+            "count": 10,
+            "offset": 430,
+            "content": 1120,
+            "viewport": 600
+          },
+          "action": "stay",
+          "atBottom": false
+        },
+        {
+          "dragging": false,
+          "atBottom": false
+        },
+        {
+          "layout": {
+            "last": "返答",
+            "count": 10,
+            "offset": 430,
+            "content": 1200,
+            "viewport": 600
+          },
+          "action": "stay",
+          "atBottom": false
+        }
+      ]
+    },
+    {
+      "name": "releasing at the bottom follows again",
+      "steps": [
+        {
+          "layout": {
+            "last": "a",
+            "count": 10,
+            "offset": 0,
+            "content": 1000,
+            "viewport": 600
+          },
+          "action": "jump",
+          "atBottom": true
+        },
+        {
+          "dragging": true,
+          "atBottom": true
+        },
+        {
+          "layout": {
+            "last": "b",
+            "count": 11,
+            "offset": 400,
+            "content": 1080,
+            "viewport": 600
+          },
+          "action": "stay",
+          "atBottom": false
+        },
+        {
+          "scrolled": {
+            "offset": 480,
+            "content": 1080,
+            "viewport": 600
+          },
+          "atBottom": true
+        },
+        {
+          "dragging": false,
+          "atBottom": true
+        },
+        {
+          "layout": {
+            "last": "c",
+            "count": 12,
+            "offset": 480,
+            "content": 1160,
+            "viewport": 600
+          },
+          "action": "followAnimated",
+          "atBottom": true
+        }
+      ]
+    },
+    {
+      "name": "no last key or no items is empty, even while reading up",
+      "steps": [
+        {
+          "layout": {
+            "last": "x",
+            "count": 30,
+            "offset": 0,
+            "content": 2400,
+            "viewport": 600
+          },
+          "action": "jump",
+          "atBottom": true
+        },
+        {
+          "scrolled": {
+            "offset": 0,
+            "content": 2400,
+            "viewport": 600
+          },
+          "atBottom": false
+        },
+        {
+          "layout": {
+            "last": null,
+            "count": 3,
+            "offset": 0,
+            "content": 240,
+            "viewport": 600
+          },
+          "action": "stay",
+          "atBottom": true
+        },
+        {
+          "layout": {
+            "last": "x",
+            "count": 0,
+            "offset": 0,
+            "content": 0,
+            "viewport": 600
+          },
+          "action": "stay",
+          "atBottom": true
+        },
+        {
+          "layout": {
+            "last": "x",
+            "count": 1,
+            "offset": 0,
+            "content": 80,
+            "viewport": 600
+          },
+          "action": "jump",
+          "atBottom": true
+        }
+      ]
+    },
+    {
+      "name": "at the bottom: older items at the top keep following; removing the last item counts as a new last item",
+      "steps": [
+        {
+          "layout": {
+            "last": "最新",
+            "count": 20,
+            "offset": 0,
+            "content": 1600,
+            "viewport": 600
+          },
+          "action": "jump",
+          "atBottom": true
+        },
+        {
+          "layout": {
+            "last": "最新",
+            "count": 40,
+            "offset": 2600,
+            "content": 3200,
+            "viewport": 600
+          },
+          "action": "follow",
+          "atBottom": true
+        },
+        {
+          "layout": {
+            "last": "ひとつ前",
+            "count": 39,
+            "offset": 2600,
+            "content": 3120,
+            "viewport": 600
+          },
+          "action": "followAnimated",
+          "atBottom": true
+        }
+      ]
+    },
+    {
+      "name": "an unknown size on the first layout still jumps",
+      "steps": [
+        {
+          "layout": {
+            "last": "x",
+            "count": 5,
+            "offset": "NaN",
+            "content": 400,
+            "viewport": "Infinity"
+          },
+          "action": "jump",
+          "atBottom": true
+        }
+      ]
+    },
+    {
+      "name": "keys are compared by code points: NFC が and NFD か + U+3099 are different items",
+      "steps": [
+        {
+          "layout": {
+            "last": "が",
+            "count": 1,
+            "offset": 0,
+            "content": 80,
+            "viewport": 600
+          },
+          "action": "jump",
+          "atBottom": true
+        },
+        {
+          "layout": {
+            "last": "が",
+            "count": 2,
+            "offset": 0,
+            "content": 160,
+            "viewport": 600
+          },
+          "action": "followAnimated",
+          "atBottom": true
+        },
+        {
+          "layout": {
+            "last": "が",
+            "count": 2,
+            "offset": 0,
+            "content": 160,
+            "viewport": 600
+          },
+          "action": "follow",
+          "atBottom": true
+        }
+      ]
+    },
+    {
+      "name": "scrollTo stops following at the top and follows again at the bottom",
+      "steps": [
+        {
+          "layout": {
+            "last": "msg-ことば",
+            "count": 30,
+            "offset": 0,
+            "content": 2400,
+            "viewport": 600
+          },
+          "action": "jump",
+          "atBottom": true
+        },
+        {
+          "scrolled": {
+            "offset": 1800,
+            "content": 2400,
+            "viewport": 600
+          },
+          "atBottom": true
+        },
+        {
+          "scrolled": {
+            "offset": 0,
+            "content": 2400,
+            "viewport": 600
+          },
+          "atBottom": false
+        },
+        {
+          "layout": {
+            "last": "msg-👍🏽",
+            "count": 31,
+            "offset": 0,
+            "content": 2480,
+            "viewport": 600
+          },
+          "action": "stay",
+          "atBottom": false
+        },
+        {
+          "scrolled": {
+            "offset": 1880,
+            "content": 2480,
+            "viewport": 600
+          },
+          "atBottom": true
+        },
+        {
+          "layout": {
+            "last": "msg-❤️",
+            "count": 32,
+            "offset": 1880,
+            "content": 2560,
+            "viewport": 600
+          },
+          "action": "followAnimated",
+          "atBottom": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,505 @@
+{
+  "version": 1,
+  "state": {
+    "photos": [
+      "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=1200&h=900&fit=crop",
+      "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=1200&h=900&fit=crop",
+      "https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=1200&h=900&fit=crop"
+    ]
+  },
+  "navigation": {
+    "title": "画像"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "fill（枠いっぱいに切り抜く）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "image",
+                    "props": {
+                      "url": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800&h=600&fit=crop",
+                      "contentMode": "fill",
+                      "alt": "コーヒーカップ",
+                      "width": "fill",
+                      "height": 160,
+                      "cornerRadius": 12
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"image\", \"props\": { \"url\": \"https://…\", \"contentMode\": \"fill\", \"height\": 160 } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "fit（全体を収める）と縦横比",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 12,
+                      "width": "fill",
+                      "alignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "image",
+                        "props": {
+                          "url": "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=800&h=600&fit=crop",
+                          "contentMode": "fit",
+                          "alt": "飲み物",
+                          "width": "fill",
+                          "height": 100,
+                          "background": "@color/background",
+                          "cornerRadius": 8
+                        }
+                      },
+                      {
+                        "type": "image",
+                        "props": {
+                          "url": "https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=800&h=600&fit=crop",
+                          "contentMode": "fill",
+                          "alt": "お菓子",
+                          "width": 100,
+                          "aspectRatio": 1,
+                          "cornerRadius": 50
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"contentMode\": \"fit\" / \"aspectRatio\": 1, \"cornerRadius\": 50",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "alt は読み上げの名前です。alt を書かない画像は飾りとして読みません。画像の取得はアプリが受け持ちます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "SVG の画像",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 12,
+                      "width": "fill",
+                      "alignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "image",
+                        "props": {
+                          "url": "https://jsonui-cdn.jsonui.workers.dev/v1/demo/images/mark.svg",
+                          "contentMode": "fit",
+                          "alt": "こもれび珈琲の印",
+                          "width": 160,
+                          "height": 64
+                        }
+                      },
+                      {
+                        "type": "image",
+                        "props": {
+                          "url": "https://jsonui-cdn.jsonui.workers.dev/v1/demo/images/mark.svg",
+                          "contentMode": "fit",
+                          "width": 80,
+                          "height": 32
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"image\", \"props\": { \"url\": \"https://…/mark.svg\", \"width\": 160, \"height\": 64 } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "SVG もふつうの画像と同じ image で書きます。描くのはアプリの画像ローダーで、見本のアプリは jsonui-compose-svg（Android）・JsonUISVG（iOS）で描きます。大きさを変えても、画面の倍率で描き直すのでにじみません。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "拡大（zoomable）とギャラリー",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "image",
+                    "props": {
+                      "url": "${state.photos[0]}",
+                      "contentMode": "fill",
+                      "alt": "拡大できるコーヒーカップ",
+                      "zoomable": true,
+                      "width": "fill",
+                      "height": 200,
+                      "cornerRadius": 12
+                    }
+                  },
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 8,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "image",
+                        "props": {
+                          "url": "${state.photos[0]}",
+                          "contentMode": "fill",
+                          "alt": "写真 1 を全画面で見る",
+                          "width": "fill",
+                          "aspectRatio": 1,
+                          "cornerRadius": 8
+                        },
+                        "onTap": {
+                          "type": "navigate",
+                          "route": "catalog-image-gallery",
+                          "presentation": "modal",
+                          "params": {
+                            "photos": "${state.photos}",
+                            "index": 0
+                          }
+                        }
+                      },
+                      {
+                        "type": "image",
+                        "props": {
+                          "url": "${state.photos[1]}",
+                          "contentMode": "fill",
+                          "alt": "写真 2 を全画面で見る",
+                          "width": "fill",
+                          "aspectRatio": 1,
+                          "cornerRadius": 8
+                        },
+                        "onTap": {
+                          "type": "navigate",
+                          "route": "catalog-image-gallery",
+                          "presentation": "modal",
+                          "params": {
+                            "photos": "${state.photos}",
+                            "index": 1
+                          }
+                        }
+                      },
+                      {
+                        "type": "image",
+                        "props": {
+                          "url": "${state.photos[2]}",
+                          "contentMode": "fill",
+                          "alt": "写真 3 を全画面で見る",
+                          "width": "fill",
+                          "aspectRatio": 1,
+                          "cornerRadius": 8
+                        },
+                        "onTap": {
+                          "type": "navigate",
+                          "route": "catalog-image-gallery",
+                          "presentation": "modal",
+                          "params": {
+                            "photos": "${state.photos}",
+                            "index": 2
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"zoomable\": true / 押すと navigate の modal で、zoomable の image を並べた pager の画面を開く",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "上の画像はピンチ・ダブルタップで拡大できます（押しても onTap は走りません）。小さい写真を押すと全画面のギャラリーが開き、左右にめくれます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "動く画像を背景に重ねる",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "stack",
+                    "props": {
+                      "alignment": "center",
+                      "width": "fill",
+                      "height": 160,
+                      "background": "@color/surfaceVariant",
+                      "cornerRadius": 12
+                    },
+                    "children": [
+                      {
+                        "type": "image",
+                        "props": {
+                          "url": "https://jsonui-cdn.jsonui.workers.dev/v1/demo/images/confetti.webp",
+                          "contentMode": "fill",
+                          "width": "fill",
+                          "height": "fill"
+                        }
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "spacing": 4,
+                          "alignment": "center"
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "🎉 開催中",
+                              "fontSize": 22,
+                              "fontWeight": "bold"
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "紙吹雪は GIF・アニメーション WebP の画像です",
+                              "fontSize": 13,
+                              "color": "@color/textSecondary"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"stack\", \"children\": [ { \"type\": \"image\", \"props\": { \"url\": \"https://…/confetti.webp\", \"contentMode\": \"fill\", \"width\": \"fill\", \"height\": \"fill\" } }, 文字 ] }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "動く画像（GIF・アニメーション WebP）は、アプリの画像ローダーが繰り返し再生します。「視差効果を減らす」（Android は「アニメーションを削除」）が有効な端末では 1 コマ目で止まります。飾りなので alt は書きません。",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "width": "fill"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

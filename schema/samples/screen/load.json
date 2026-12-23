@@ -1,0 +1,2674 @@
+{
+  "description": "画面のドキュメントの取得の状態の移り変わり（JsonUIScreenLoadState。docs/spec/screen-loading.md）。maxAge・fallback は作るときの設定。steps の event を順に与え、出る指示（readCache・fetch N・cancel N・writeCache。writeCache が書くのは直前の succeeded の document）と、そのあとの状態（published: phase・source・document・refreshing・error）を比べる。event は start・stop・refresh・{cacheLoaded: {document, age} か null}・{succeeded: N, document}・{failed: N, message, data}。取得の番号は 1 から",
+  "cases": [
+    {
+      "name": "no cache: fetch, show the result and write it to the cache",
+      "maxAge": null,
+      "fallback": null,
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": null
+          },
+          "effects": [
+            "fetch 1"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": true,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "succeeded": 1,
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "取得した画面🍎"
+                }
+              }
+            }
+          },
+          "effects": [
+            "writeCache"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "network",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "取得した画面🍎"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": "start",
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "network",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "取得した画面🍎"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a fresh cache is shown without fetching",
+      "maxAge": 60,
+      "fallback": null,
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": {
+              "document": {
+                "version": 1,
+                "body": {
+                  "type": "text",
+                  "props": {
+                    "text": "キャッシュの画面"
+                  }
+                }
+              },
+              "age": 59
+            }
+          },
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": "refresh",
+          "effects": [
+            "fetch 1"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": true,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "succeeded": 1,
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "新しい画面"
+                }
+              }
+            }
+          },
+          "effects": [
+            "writeCache"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "network",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "新しい画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "age equal to maxAge is stale: show the cache and fetch",
+      "maxAge": 60,
+      "fallback": null,
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": {
+              "document": {
+                "version": 1,
+                "body": {
+                  "type": "text",
+                  "props": {
+                    "text": "キャッシュの画面"
+                  }
+                }
+              },
+              "age": 60
+            }
+          },
+          "effects": [
+            "fetch 1"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": true,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "succeeded": 1,
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "取得した画面🍎"
+                }
+              }
+            }
+          },
+          "effects": [
+            "writeCache"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "network",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "取得した画面🍎"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "age over maxAge is stale",
+      "maxAge": 60,
+      "fallback": null,
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": {
+              "document": {
+                "version": 1,
+                "body": {
+                  "type": "text",
+                  "props": {
+                    "text": "キャッシュの画面"
+                  }
+                }
+              },
+              "age": 61
+            }
+          },
+          "effects": [
+            "fetch 1"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": true,
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "no maxAge: the cache is always revalidated (stale-while-revalidate)",
+      "maxAge": null,
+      "fallback": null,
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": {
+              "document": {
+                "version": 1,
+                "body": {
+                  "type": "text",
+                  "props": {
+                    "text": "キャッシュの画面"
+                  }
+                }
+              },
+              "age": 0
+            }
+          },
+          "effects": [
+            "fetch 1"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": true,
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "maxAge 0 never treats the cache as fresh",
+      "maxAge": 0,
+      "fallback": null,
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": {
+              "document": {
+                "version": 1,
+                "body": {
+                  "type": "text",
+                  "props": {
+                    "text": "キャッシュの画面"
+                  }
+                }
+              },
+              "age": 0
+            }
+          },
+          "effects": [
+            "fetch 1"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": true,
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "negative maxAge never treats the cache as fresh",
+      "maxAge": -1,
+      "fallback": null,
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": {
+              "document": {
+                "version": 1,
+                "body": {
+                  "type": "text",
+                  "props": {
+                    "text": "キャッシュの画面"
+                  }
+                }
+              },
+              "age": 0
+            }
+          },
+          "effects": [
+            "fetch 1"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": true,
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a negative age (the clock went back) is stale",
+      "maxAge": 60,
+      "fallback": null,
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": {
+              "document": {
+                "version": 1,
+                "body": {
+                  "type": "text",
+                  "props": {
+                    "text": "キャッシュの画面"
+                  }
+                }
+              },
+              "age": -1
+            }
+          },
+          "effects": [
+            "fetch 1"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": true,
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a failed revalidation keeps the cache and records the error",
+      "maxAge": 60,
+      "fallback": {
+        "version": 1,
+        "body": {
+          "type": "text",
+          "props": {
+            "text": "同梱の画面"
+          }
+        }
+      },
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": {
+              "document": {
+                "version": 1,
+                "body": {
+                  "type": "text",
+                  "props": {
+                    "text": "キャッシュの画面"
+                  }
+                }
+              },
+              "age": 120
+            }
+          },
+          "effects": [
+            "fetch 1"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": true,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "failed": 1,
+            "message": "圏外です",
+            "data": {
+              "code": -1009
+            }
+          },
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": {
+              "message": "圏外です",
+              "data": {
+                "code": -1009
+              }
+            }
+          }
+        },
+        {
+          "event": "refresh",
+          "effects": [
+            "fetch 2"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": true,
+            "error": {
+              "message": "圏外です",
+              "data": {
+                "code": -1009
+              }
+            }
+          }
+        },
+        {
+          "event": {
+            "succeeded": 2,
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "取得した画面🍎"
+                }
+              }
+            }
+          },
+          "effects": [
+            "writeCache"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "network",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "取得した画面🍎"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "no cache and a failure: the bundled fallback is shown",
+      "maxAge": null,
+      "fallback": {
+        "version": 1,
+        "body": {
+          "type": "text",
+          "props": {
+            "text": "同梱の画面"
+          }
+        }
+      },
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": null
+          },
+          "effects": [
+            "fetch 1"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": true,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "failed": 1,
+            "message": "圏外です",
+            "data": {
+              "code": -1009
+            }
+          },
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "fallback",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "同梱の画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": {
+              "message": "圏外です",
+              "data": {
+                "code": -1009
+              }
+            }
+          }
+        },
+        {
+          "event": "refresh",
+          "effects": [
+            "fetch 2"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "fallback",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "同梱の画面"
+                }
+              }
+            },
+            "refreshing": true,
+            "error": {
+              "message": "圏外です",
+              "data": {
+                "code": -1009
+              }
+            }
+          }
+        },
+        {
+          "event": {
+            "succeeded": 2,
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "取得した画面🍎"
+                }
+              }
+            }
+          },
+          "effects": [
+            "writeCache"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "network",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "取得した画面🍎"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "no cache, no fallback and a failure: failed, refresh loads again",
+      "maxAge": null,
+      "fallback": null,
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": null
+          },
+          "effects": [
+            "fetch 1"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": true,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "failed": 1,
+            "message": "サーバの誤り",
+            "data": null
+          },
+          "effects": [],
+          "published": {
+            "phase": "failed",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": {
+              "message": "サーバの誤り",
+              "data": null
+            }
+          }
+        },
+        {
+          "event": "refresh",
+          "effects": [
+            "fetch 2"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": true,
+            "error": {
+              "message": "サーバの誤り",
+              "data": null
+            }
+          }
+        },
+        {
+          "event": {
+            "succeeded": 2,
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "取得した画面🍎"
+                }
+              }
+            }
+          },
+          "effects": [
+            "writeCache"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "network",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "取得した画面🍎"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "refresh while fetching cancels the old fetch; its late result is ignored",
+      "maxAge": null,
+      "fallback": null,
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": null
+          },
+          "effects": [
+            "fetch 1"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": true,
+            "error": null
+          }
+        },
+        {
+          "event": "refresh",
+          "effects": [
+            "cancel 1",
+            "fetch 2"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": true,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "succeeded": 1,
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "取得した画面🍎"
+                }
+              }
+            }
+          },
+          "effects": [],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": true,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "failed": 1,
+            "message": "圏外です",
+            "data": {
+              "code": -1009
+            }
+          },
+          "effects": [],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": true,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "succeeded": 2,
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "新しい画面"
+                }
+              }
+            }
+          },
+          "effects": [
+            "writeCache"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "network",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "新しい画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "refresh before start and while reading the cache does nothing",
+      "maxAge": null,
+      "fallback": null,
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "refresh",
+          "effects": [],
+          "published": {
+            "phase": "idle",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": "refresh",
+          "effects": [],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": null
+          },
+          "effects": [
+            "fetch 1"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": true,
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a second cacheLoaded and results before any fetch are ignored",
+      "maxAge": 60,
+      "fallback": null,
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": {
+            "succeeded": 1,
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "取得した画面🍎"
+                }
+              }
+            }
+          },
+          "effects": [],
+          "published": {
+            "phase": "idle",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": {
+              "document": {
+                "version": 1,
+                "body": {
+                  "type": "text",
+                  "props": {
+                    "text": "キャッシュの画面"
+                  }
+                }
+              },
+              "age": 0
+            }
+          },
+          "effects": [],
+          "published": {
+            "phase": "idle",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": {
+              "document": {
+                "version": 1,
+                "body": {
+                  "type": "text",
+                  "props": {
+                    "text": "キャッシュの画面"
+                  }
+                }
+              },
+              "age": 0
+            }
+          },
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": null
+          },
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "stop cancels the fetch; the next start fetches again",
+      "maxAge": 60,
+      "fallback": null,
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": {
+              "document": {
+                "version": 1,
+                "body": {
+                  "type": "text",
+                  "props": {
+                    "text": "キャッシュの画面"
+                  }
+                }
+              },
+              "age": 120
+            }
+          },
+          "effects": [
+            "fetch 1"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": true,
+            "error": null
+          }
+        },
+        {
+          "event": "stop",
+          "effects": [
+            "cancel 1"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "succeeded": 1,
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "取得した画面🍎"
+                }
+              }
+            }
+          },
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": "start",
+          "effects": [
+            "fetch 2"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": true,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "succeeded": 2,
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "取得した画面🍎"
+                }
+              }
+            }
+          },
+          "effects": [
+            "writeCache"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "network",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "取得した画面🍎"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": "stop",
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "network",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "取得した画面🍎"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": "start",
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "network",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "取得した画面🍎"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "stop while reading the cache goes back to idle; a late cacheLoaded is ignored and start reads again",
+      "maxAge": 60,
+      "fallback": null,
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": "stop",
+          "effects": [],
+          "published": {
+            "phase": "idle",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": {
+              "document": {
+                "version": 1,
+                "body": {
+                  "type": "text",
+                  "props": {
+                    "text": "キャッシュの画面"
+                  }
+                }
+              },
+              "age": 0
+            }
+          },
+          "effects": [],
+          "published": {
+            "phase": "idle",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": "refresh",
+          "effects": [],
+          "published": {
+            "phase": "idle",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": null
+          },
+          "effects": [
+            "fetch 1"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": true,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "succeeded": 1,
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "取得した画面🍎"
+                }
+              }
+            }
+          },
+          "effects": [
+            "writeCache"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "network",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "取得した画面🍎"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "refresh after stop waits for the next start",
+      "maxAge": 60,
+      "fallback": null,
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": {
+              "document": {
+                "version": 1,
+                "body": {
+                  "type": "text",
+                  "props": {
+                    "text": "キャッシュの画面"
+                  }
+                }
+              },
+              "age": 0
+            }
+          },
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": "stop",
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": "refresh",
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": "start",
+          "effects": [
+            "fetch 1"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": true,
+            "error": null
+          }
+        },
+        {
+          "event": "stop",
+          "effects": [
+            "cancel 1"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": "start",
+          "effects": [
+            "fetch 2"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": true,
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "start then stop without a fetch returns no effects",
+      "maxAge": 60,
+      "fallback": null,
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": {
+              "document": {
+                "version": 1,
+                "body": {
+                  "type": "text",
+                  "props": {
+                    "text": "キャッシュの画面"
+                  }
+                }
+              },
+              "age": 0
+            }
+          },
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": "stop",
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": "start",
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": "stop",
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "stop and failed before start do nothing",
+      "maxAge": null,
+      "fallback": null,
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "stop",
+          "effects": [],
+          "published": {
+            "phase": "idle",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "failed": 1,
+            "message": "圏外です",
+            "data": {
+              "code": -1009
+            }
+          },
+          "effects": [],
+          "published": {
+            "phase": "idle",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "failed: showing again fetches again; a new failure replaces the error",
+      "maxAge": null,
+      "fallback": null,
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": null
+          },
+          "effects": [
+            "fetch 1"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": true,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "failed": 1,
+            "message": "圏外です",
+            "data": {
+              "code": -1009
+            }
+          },
+          "effects": [],
+          "published": {
+            "phase": "failed",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": {
+              "message": "圏外です",
+              "data": {
+                "code": -1009
+              }
+            }
+          }
+        },
+        {
+          "event": "stop",
+          "effects": [],
+          "published": {
+            "phase": "failed",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": {
+              "message": "圏外です",
+              "data": {
+                "code": -1009
+              }
+            }
+          }
+        },
+        {
+          "event": "start",
+          "effects": [
+            "fetch 2"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": true,
+            "error": {
+              "message": "圏外です",
+              "data": {
+                "code": -1009
+              }
+            }
+          }
+        },
+        {
+          "event": {
+            "failed": 2,
+            "message": "サーバの誤り",
+            "data": {
+              "code": 500
+            }
+          },
+          "effects": [],
+          "published": {
+            "phase": "failed",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": {
+              "message": "サーバの誤り",
+              "data": {
+                "code": 500
+              }
+            }
+          }
+        },
+        {
+          "event": "refresh",
+          "effects": [
+            "fetch 3"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": true,
+            "error": {
+              "message": "サーバの誤り",
+              "data": {
+                "code": 500
+              }
+            }
+          }
+        },
+        {
+          "event": {
+            "failed": 3,
+            "message": "サーバの誤り",
+            "data": null
+          },
+          "effects": [],
+          "published": {
+            "phase": "failed",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": {
+              "message": "サーバの誤り",
+              "data": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "after a failed revalidation, showing again does not fetch until refresh",
+      "maxAge": 60,
+      "fallback": null,
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": {
+              "document": {
+                "version": 1,
+                "body": {
+                  "type": "text",
+                  "props": {
+                    "text": "キャッシュの画面"
+                  }
+                }
+              },
+              "age": 120
+            }
+          },
+          "effects": [
+            "fetch 1"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": true,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "failed": 1,
+            "message": "圏外です",
+            "data": {
+              "code": -1009
+            }
+          },
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": {
+              "message": "圏外です",
+              "data": {
+                "code": -1009
+              }
+            }
+          }
+        },
+        {
+          "event": "stop",
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": {
+              "message": "圏外です",
+              "data": {
+                "code": -1009
+              }
+            }
+          }
+        },
+        {
+          "event": "start",
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "キャッシュの画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": {
+              "message": "圏外です",
+              "data": {
+                "code": -1009
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "the fallback stays when the next fetch fails too; only the error changes",
+      "maxAge": null,
+      "fallback": {
+        "version": 1,
+        "body": {
+          "type": "text",
+          "props": {
+            "text": "同梱の画面"
+          }
+        }
+      },
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": null
+          },
+          "effects": [
+            "fetch 1"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": true,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "failed": 1,
+            "message": "圏外です",
+            "data": {
+              "code": -1009
+            }
+          },
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "fallback",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "同梱の画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": {
+              "message": "圏外です",
+              "data": {
+                "code": -1009
+              }
+            }
+          }
+        },
+        {
+          "event": "stop",
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "fallback",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "同梱の画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": {
+              "message": "圏外です",
+              "data": {
+                "code": -1009
+              }
+            }
+          }
+        },
+        {
+          "event": "start",
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "fallback",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "同梱の画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": {
+              "message": "圏外です",
+              "data": {
+                "code": -1009
+              }
+            }
+          }
+        },
+        {
+          "event": "refresh",
+          "effects": [
+            "fetch 2"
+          ],
+          "published": {
+            "phase": "ready",
+            "source": "fallback",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "同梱の画面"
+                }
+              }
+            },
+            "refreshing": true,
+            "error": {
+              "message": "圏外です",
+              "data": {
+                "code": -1009
+              }
+            }
+          }
+        },
+        {
+          "event": {
+            "failed": 2,
+            "message": "サーバの誤り",
+            "data": null
+          },
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "fallback",
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "同梱の画面"
+                }
+              }
+            },
+            "refreshing": false,
+            "error": {
+              "message": "サーバの誤り",
+              "data": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a cancelled fetch that succeeds late does not clear the error",
+      "maxAge": null,
+      "fallback": null,
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": null
+          },
+          "effects": [
+            "fetch 1"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": true,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "failed": 1,
+            "message": "圏外です",
+            "data": {
+              "code": -1009
+            }
+          },
+          "effects": [],
+          "published": {
+            "phase": "failed",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": {
+              "message": "圏外です",
+              "data": {
+                "code": -1009
+              }
+            }
+          }
+        },
+        {
+          "event": "refresh",
+          "effects": [
+            "fetch 2"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": true,
+            "error": {
+              "message": "圏外です",
+              "data": {
+                "code": -1009
+              }
+            }
+          }
+        },
+        {
+          "event": "refresh",
+          "effects": [
+            "cancel 2",
+            "fetch 3"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": true,
+            "error": {
+              "message": "圏外です",
+              "data": {
+                "code": -1009
+              }
+            }
+          }
+        },
+        {
+          "event": {
+            "succeeded": 2,
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "取得した画面🍎"
+                }
+              }
+            }
+          },
+          "effects": [],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": true,
+            "error": {
+              "message": "圏外です",
+              "data": {
+                "code": -1009
+              }
+            }
+          }
+        },
+        {
+          "event": {
+            "succeeded": 1,
+            "document": {
+              "version": 1,
+              "body": {
+                "type": "text",
+                "props": {
+                  "text": "取得した画面🍎"
+                }
+              }
+            }
+          },
+          "effects": [],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": true,
+            "error": {
+              "message": "圏外です",
+              "data": {
+                "code": -1009
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "the state carries the document without looking into it",
+      "maxAge": 1,
+      "fallback": null,
+      "initial": {
+        "phase": "idle",
+        "source": null,
+        "document": null,
+        "refreshing": false,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [
+            "readCache"
+          ],
+          "published": {
+            "phase": "loading",
+            "source": null,
+            "document": null,
+            "refreshing": false,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "cacheLoaded": {
+              "document": {
+                "version": 1,
+                "壊れ": "が❤️"
+              },
+              "age": 0
+            }
+          },
+          "effects": [],
+          "published": {
+            "phase": "ready",
+            "source": "cache",
+            "document": {
+              "version": 1,
+              "壊れ": "が❤️"
+            },
+            "refreshing": false,
+            "error": null
+          }
+        }
+      ]
+    }
+  ]
+}

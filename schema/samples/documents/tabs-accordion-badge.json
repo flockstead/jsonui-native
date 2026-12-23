@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "state": { "tab": "details", "faqOpen": false, "unread": 120 },
+  "body": {
+    "type": "column",
+    "props": { "spacing": 16, "padding": 16, "width": "fill" },
+    "children": [
+      {
+        "type": "row",
+        "props": { "spacing": 8 },
+        "children": [
+          {
+            "type": "button",
+            "props": {
+              "title": "詳細",
+              "padding": { "horizontal": 12, "vertical": 8 },
+              "cornerRadius": 8,
+              "background": "${state.tab == 'details' ? '#1A73E8' : '#F1F3F4'}",
+              "color": "${state.tab == 'details' ? '#FFFFFF' : '#202124'}"
+            },
+            "onTap": { "type": "setState", "path": "tab", "value": "details" }
+          },
+          {
+            "type": "button",
+            "props": {
+              "title": "レビュー 👍",
+              "padding": { "horizontal": 12, "vertical": 8 },
+              "cornerRadius": 8,
+              "background": "${state.tab == 'reviews' ? '#1A73E8' : '#F1F3F4'}",
+              "color": "${state.tab == 'reviews' ? '#FFFFFF' : '#202124'}"
+            },
+            "onTap": { "type": "setState", "path": "tab", "value": "reviews" }
+          }
+        ]
+      },
+      { "type": "text", "props": { "text": "商品の詳細です。" }, "visible": "${state.tab == 'details'}" },
+      { "type": "text", "props": { "text": "レビューはまだありません。" }, "visible": "${state.tab == 'reviews'}" },
+      { "type": "divider" },
+      {
+        "type": "column",
+        "props": { "spacing": 8, "width": "fill" },
+        "children": [
+          {
+            "type": "button",
+            "props": { "title": "${state.faqOpen ? '▼ よくある質問' : '▶ よくある質問'}", "background": "#00000000", "color": "#202124", "padding": 0, "fontSize": 17, "fontWeight": "regular", "textAlign": "start" },
+            "onTap": { "type": "setState", "path": "faqOpen", "value": "${!state.faqOpen}" }
+          },
+          { "type": "text", "props": { "text": "送料は全国一律です。" }, "visible": "${state.faqOpen}" }
+        ]
+      },
+      { "type": "divider" },
+      {
+        "type": "stack",
+        "props": { "alignment": "topEnd", "width": 56, "height": 48 },
+        "children": [
+          { "type": "stack", "props": { "width": 48, "height": 48, "background": "#F1F3F4", "cornerRadius": 12 } },
+          {
+            "type": "stack",
+            "props": { "padding": { "horizontal": 6, "vertical": 2 }, "background": "#D93025", "cornerRadius": 9 },
+            "visible": "${state.unread > 0}",
+            "children": [
+              { "type": "text", "props": { "text": "${state.unread > 99 ? '99+' : state.unread}", "fontSize": 12, "color": "#FFFFFF" } }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

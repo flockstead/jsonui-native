@@ -1,0 +1,48 @@
+{
+  "screen": "catalog-state",
+  "tests": [
+    {
+      "name": "数を足し引きすると、偶数・奇数と正負の言葉も変わる",
+      "steps": [
+        { "expect": { "text": { "count": "3", "kind": "奇数・プラス" } } },
+        { "tap": "plus" },
+        { "expect": { "state": { "count": 4 }, "text": { "count": "4", "kind": "偶数・プラス" } } },
+        { "tap": "reset" },
+        { "expect": { "text": { "count": "0", "kind": "偶数・ゼロ" } } },
+        { "tap": "minus" },
+        { "expect": { "text": { "count": "-1", "kind": "奇数・マイナス" } } }
+      ]
+    },
+    {
+      "name": "10 ちょうどまではいまの数、10 を超えたら超えたことを知らせる（前の setState の結果で分ける）",
+      "given": { "state": { "count": 5 } },
+      "steps": [
+        { "tap": "plus-five" },
+        { "expect": { "state": { "count": 10 }, "actions": [{ "type": "toast", "message": "いま 10" }] } },
+        { "tap": "plus" },
+        { "tap": "plus-five" },
+        { "expect": { "state": { "count": 16 }, "actions": [{ "type": "toast", "message": "10 を超えました（16）" }] } }
+      ]
+    },
+    {
+      "name": "くわしく見るを入れている間だけ説明を出す",
+      "steps": [
+        { "expect": { "hidden": ["more-text"] } },
+        { "input": { "id": "more", "value": true } },
+        { "expect": { "visible": ["more-text"] } },
+        { "input": { "id": "more", "value": false } },
+        { "expect": { "hidden": ["more-text"] } }
+      ]
+    },
+    {
+      "name": "札は押すたびに足し引きし、残りの札の順を保つ",
+      "steps": [
+        { "expect": { "text": { "tags": "選んでいるもの: 1 件（紅茶を含む）" } } },
+        { "tap": "tag-coffee" },
+        { "expect": { "state": { "tags": ["紅茶", "コーヒー"] }, "text": { "tags": "選んでいるもの: 2 件（紅茶を含む）" } } },
+        { "tap": "tag-tea" },
+        { "expect": { "state": { "tags": ["コーヒー"] }, "text": { "tags": "選んでいるもの: 1 件" } } }
+      ]
+    }
+  ]
+}

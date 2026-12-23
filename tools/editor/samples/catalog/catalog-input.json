@@ -1,0 +1,522 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "入力"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 16,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "入力した値は bind に書いた state のパスに入り、ほかの部品の式から読めます。",
+              "fontSize": 14,
+              "color": "@color/textSecondary"
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "background": "@color/surface",
+              "cornerRadius": 12,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "check",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "ボタン（button）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "標準の塗り・見た目の上書き・押せない状態",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-button"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "edit",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "文字の入力（textField）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "キーボードの種類・パスワード・入力の確かめ",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-text-field"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "settings",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "スイッチ（toggle）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "オン・オフを state に結び付ける",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-toggle"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "list",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "選択肢（picker）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "選択肢から 1 つを選ぶ",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-picker"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "calendar",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "日付（datePicker）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "選べる範囲と表示の形",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-date-picker"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "calendar",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "カレンダー（calendar）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "その場に出す月の升目・期間・日ごとの文字",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-calendar"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "settings",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "スライダー（slider）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "1 つの値・刻み・範囲",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-slider"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

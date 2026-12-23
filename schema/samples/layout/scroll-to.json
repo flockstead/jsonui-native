@@ -1,0 +1,91 @@
+{
+  "description": "scrollTo の key が指す先（仕様 9 節）。document の body（scroll）のすぐ中の子のうち id が key のもの（child）、entries（list・grid の項目のキー。k:<値> は key で引けた項目、i:<添字> は引けなかった項目）のうち key のもの（entry）の添字。無ければ null。比べるのは Unicode スカラー（Kotlin は文字）の並びで、正規化しない。",
+  "cases": [
+    {
+      "name": "すぐ中の子の id を指す",
+      "document": { "body": { "type": "scroll", "children": [
+        { "type": "text", "id": "a" }, { "type": "text", "id": "b" }, { "type": "text" }, { "type": "text", "id": "c" }
+      ] } },
+      "key": "c",
+      "expect": { "child": 3 }
+    },
+    {
+      "name": "同じ id が 2 つあれば先のもの",
+      "document": { "body": { "type": "scroll", "children": [
+        { "type": "text" }, { "type": "text", "id": "同じ" }, { "type": "text", "id": "同じ" }
+      ] } },
+      "key": "同じ",
+      "expect": { "child": 1 }
+    },
+    {
+      "name": "孫の id は指さない。無ければ null",
+      "document": { "body": { "type": "scroll", "children": [
+        { "type": "column", "id": "outer", "children": [{ "type": "text", "id": "inner" }] }
+      ] } },
+      "key": "inner",
+      "expect": { "child": null }
+    },
+    {
+      "name": "空の scroll",
+      "document": { "body": { "type": "scroll" } },
+      "key": "a",
+      "expect": { "child": null }
+    },
+    {
+      "name": "正規化しない（NFD の id は NFD の key でだけ指せる）。絵文字・異体字セレクタもそのまま",
+      "document": { "body": { "type": "scroll", "children": [
+        { "type": "text", "id": "が" }, { "type": "text", "id": "が" }, { "type": "text", "id": "❤️" }
+      ] } },
+      "key": "が",
+      "expect": { "child": 1 }
+    },
+    {
+      "name": "NFC の key は NFD の id を指さない",
+      "document": { "body": { "type": "scroll", "children": [{ "type": "text", "id": "が" }] } },
+      "key": "が",
+      "expect": { "child": null }
+    },
+    {
+      "name": "異体字セレクタの無い ❤ は ❤️ を指さない",
+      "document": { "body": { "type": "scroll", "children": [{ "type": "text", "id": "❤️" }] } },
+      "key": "❤",
+      "expect": { "child": null }
+    },
+    {
+      "name": "項目のキーを指す",
+      "entries": ["k:1", "k:2", "k:42"],
+      "key": "42",
+      "expect": { "entry": 2 }
+    },
+    {
+      "name": "key で引けなかった項目（i:）は指せない",
+      "entries": ["k:a", "i:1", "k:c"],
+      "key": "1",
+      "expect": { "entry": null }
+    },
+    {
+      "name": "i: をそのまま書いても指せない",
+      "entries": ["k:a", "i:1"],
+      "key": "i:1",
+      "expect": { "entry": null }
+    },
+    {
+      "name": "日本語・結合文字のキー。正規化しない",
+      "entries": ["k:が", "k:が", "k:メール"],
+      "key": "が",
+      "expect": { "entry": 1 }
+    },
+    {
+      "name": "項目が無い",
+      "entries": [],
+      "key": "a",
+      "expect": { "entry": null }
+    },
+    {
+      "name": "空のキー",
+      "entries": ["k:", "k:a"],
+      "key": "",
+      "expect": { "entry": 0 }
+    }
+  ]
+}

@@ -1,0 +1,600 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "グラフの見せ方"
+  },
+  "state": {
+    "months": [
+      {
+        "month": "1月",
+        "sales": 120,
+        "rate": 92
+      },
+      {
+        "month": "2月",
+        "sales": 98,
+        "rate": 85
+      },
+      {
+        "month": "3月",
+        "sales": 143,
+        "rate": 104
+      },
+      {
+        "month": "4月",
+        "sales": 131,
+        "rate": 110
+      },
+      {
+        "month": "5月",
+        "sales": 168,
+        "rate": 121
+      },
+      {
+        "month": "6月",
+        "sales": 152,
+        "rate": 118
+      }
+    ]
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "棒と線を重ねる（複合）",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "chart",
+                    "props": {
+                      "items": "${state.months}",
+                      "label": "month",
+                      "series": [
+                        {
+                          "name": "売上（万）",
+                          "value": "sales"
+                        },
+                        {
+                          "name": "達成率（%）",
+                          "value": "rate",
+                          "variant": "line",
+                          "color": "@color/brand"
+                        }
+                      ],
+                      "alt": "1月から6月の売上と達成率"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"series\": [{ \"name\": \"売上\", \"value\": \"sales\" }, { \"name\": \"達成率\", \"value\": \"rate\", \"variant\": \"line\" }] }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "系列に variant を書くと、その系列だけ線・面で描きます。棒は棒の系列だけで並べ、線は棒の上に重ねます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "グラデーションの棒",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "chart",
+                    "props": {
+                      "items": "${state.months}",
+                      "label": "month",
+                      "gradient": true,
+                      "series": [
+                        {
+                          "name": "売上",
+                          "value": "sales",
+                          "color": "#59A14F"
+                        }
+                      ],
+                      "valueSuffix": "万",
+                      "height": 180
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"gradient\": true }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "棒は値の端で色そのまま、下の端で薄くします。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "なめらかな面（グラデーション）",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "chart",
+                    "props": {
+                      "variant": "area",
+                      "curve": "smooth",
+                      "gradient": true,
+                      "items": [
+                        {
+                          "d": "月",
+                          "v": 320
+                        },
+                        {
+                          "d": "火",
+                          "v": 410
+                        },
+                        {
+                          "d": "水",
+                          "v": 380
+                        },
+                        {
+                          "d": "木",
+                          "v": 520
+                        },
+                        {
+                          "d": "金",
+                          "v": 610
+                        },
+                        {
+                          "d": "土",
+                          "v": 890
+                        },
+                        {
+                          "d": "日",
+                          "v": 760
+                        }
+                      ],
+                      "label": "d",
+                      "series": [
+                        {
+                          "name": "来店",
+                          "value": "v",
+                          "color": "@color/brand"
+                        }
+                      ],
+                      "valueSuffix": "人",
+                      "height": 180
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"variant\": \"area\", \"curve\": \"smooth\", \"gradient\": true }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "curve: smooth は点をなめらかにつなぎます。山の上を飛び越えず、点の値の外へ出ません。面は上から下へ薄くなります。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "押すと値を出す（吹き出し）",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "chart",
+                    "props": {
+                      "items": "${state.months}",
+                      "label": "month",
+                      "tooltip": true,
+                      "gradient": true,
+                      "series": [
+                        {
+                          "name": "売上",
+                          "value": "sales",
+                          "color": "#4E79A7"
+                        },
+                        {
+                          "name": "達成率",
+                          "value": "rate",
+                          "variant": "line",
+                          "color": "@color/brand"
+                        }
+                      ],
+                      "valueSuffix": "",
+                      "height": 200
+                    }
+                  },
+                  {
+                    "type": "chart",
+                    "props": {
+                      "variant": "donut",
+                      "tooltip": true,
+                      "items": [
+                        {
+                          "k": "アプリ",
+                          "v": 46
+                        },
+                        {
+                          "k": "Web",
+                          "v": 31
+                        },
+                        {
+                          "k": "店舗",
+                          "v": 23
+                        }
+                      ],
+                      "label": "k",
+                      "series": [
+                        {
+                          "value": "v"
+                        }
+                      ],
+                      "valueSuffix": "%",
+                      "height": 180
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"tooltip\": true }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "押すとその項目の値を吹き出しで出し、横になぞると追います。同じ項目をもう一度押すと消えます。円は選んだ切れが少し外へ出ます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "出たときに伸ばして描く",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "chart",
+                    "props": {
+                      "items": "${state.months}",
+                      "label": "month",
+                      "animate": true,
+                      "series": [
+                        {
+                          "name": "売上",
+                          "value": "sales"
+                        }
+                      ],
+                      "valueSuffix": "万",
+                      "height": 160
+                    }
+                  },
+                  {
+                    "type": "chart",
+                    "props": {
+                      "variant": "pie",
+                      "animate": true,
+                      "items": [
+                        {
+                          "k": "S",
+                          "v": 12
+                        },
+                        {
+                          "k": "M",
+                          "v": 38
+                        },
+                        {
+                          "k": "L",
+                          "v": 30
+                        },
+                        {
+                          "k": "XL",
+                          "v": 20
+                        }
+                      ],
+                      "label": "k",
+                      "series": [
+                        {
+                          "value": "v"
+                        }
+                      ],
+                      "height": 160
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"animate\": true }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "画面に出たとき、棒は下から伸び、線は左から引かれ、円は真上から回って描かれます（0.7 秒）。視差効果を減らす設定では動きません。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "なめらかな折れ線を重ねる",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "chart",
+                    "props": {
+                      "variant": "line",
+                      "curve": "smooth",
+                      "items": "${state.months}",
+                      "label": "month",
+                      "series": [
+                        {
+                          "name": "売上",
+                          "value": "sales"
+                        },
+                        {
+                          "name": "達成率",
+                          "value": "rate"
+                        }
+                      ],
+                      "height": 180
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"variant\": \"line\", \"curve\": \"smooth\" }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "線だけのグラフでは、縦の軸に 0 を入れず値の幅に合わせます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+# tools/ の TypeScript のパッケージをまとめるワークスペース。ロックファイルは 1 つ（pnpm-lock.yaml）。
+packages:
+  - tools/*
+
+# 依存の install スクリプトは走らせない。esbuild・workerd は環境に合う @esbuild/*・@cloudflare/workerd-* のパッケージで動く。
+# ほかの依存がスクリプトを持ち込むと install が止まるので、そのときに許すかをここで決める。
+allowBuilds:
+  esbuild: false
+  workerd: false
+
+# 公開されてから 72 時間（分で書く）たっていない版は入れない（.claude/rules/dependencies.md）。
+minimumReleaseAge: 4320

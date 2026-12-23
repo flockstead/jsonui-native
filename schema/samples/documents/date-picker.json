@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "state": { "reservation": { "date": null, "guests": 2 } },
+  "body": {
+    "type": "column",
+    "props": { "spacing": 12, "padding": 16, "width": "fill" },
+    "children": [
+      { "type": "text", "props": { "text": "ご来店日📅", "fontWeight": "semibold" } },
+      {
+        "type": "datePicker",
+        "props": {
+          "bind": "reservation.date",
+          "placeholder": "日付を選ぶ",
+          "min": "2026-01-01",
+          "max": "2026-12-31",
+          "padding": { "vertical": 8, "horizontal": 12 },
+          "border": { "color": "#DADCE0" },
+          "cornerRadius": 8
+        },
+        "onChange": { "type": "setState", "path": "reservation.touched", "value": true }
+      },
+      {
+        "type": "text",
+        "props": { "text": "${state.reservation.date} に ${state.reservation.guests} 名" },
+        "visible": "${state.reservation.date != null}"
+      },
+      {
+        "type": "button",
+        "props": { "title": "予約する", "disabled": "${state.reservation.date == null}" },
+        "onTap": { "type": "setState", "path": "reservation.sent", "value": true }
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+body column @0,64 360x656 pad=12,16,16,16 w=fill h=fill bg=#FAF7F2 fill=#FAF7F2 tl=#FAF7F2
+body.children.0 text @16,76 323x103 | font=14 color=#8A7E72
+body.children.1 swipeCards #menuDeck @16,191 328x295 w=fill
+body.children.1.template[k:blend] stack @24,211 328x295 w=fill h=fill bg=#F3ECE3 r=20 border=1#EDE6DC tl=#E3DDD5 edge=#E3DDD5
+body.children.1.template[k:cookie] stack @32,230 328x295 w=fill h=fill bg=#F3ECE3 r=20 border=1#EDE6DC
+body.children.1.template[k:latte] stack @16,191 328x295 w=fill h=fill bg=#F3ECE3 r=20 border=1#EDE6DC tl=#FAF7F2 edge=#EDE6DC
+body.children.1.template.children.0[k:blend] image @24,211 328x295 w=fill h=fill
+body.children.1.template.children.0[k:cookie] image @32,230 328x295 w=fill h=fill
+body.children.1.template.children.0[k:latte] image @16,191 328x295 w=fill h=fill
+body.children.1.template.children.1[k:blend] column @24,364 328x134 pad=48,20,24,20 w=fill bg=linear(#00000000>#000000B3)
+body.children.1.template.children.1[k:cookie] column @32,375 328x134 pad=48,20,24,20 w=fill bg=linear(#00000000>#000000B3)
+body.children.1.template.children.1[k:latte] column @16,353 328x134 pad=48,20,24,20 w=fill bg=linear(#00000000>#000000B3)
+body.children.1.template.children.1.children.0[k:blend] row @43,410 288x36 w=fill
+body.children.1.template.children.1.children.0[k:cookie] row @50,419 288x36 w=fill
+body.children.1.template.children.1.children.0[k:latte] row @36,401 288x36 w=fill
+body.children.1.template.children.1.children.0.children.0[k:blend] text @43,410 243x36 w=fill | font=24 weight=700 color=#FFFFFF maxLines=1
+body.children.1.template.children.1.children.0.children.0[k:cookie] text @50,419 243x36 w=fill | font=24 weight=700 color=#FFFFFF maxLines=1
+body.children.1.template.children.1.children.0.children.0[k:latte] text @36,401 243x36 w=fill | font=24 weight=700 color=#FFFFFF maxLines=1
+body.children.1.template.children.1.children.0.children.1[k:blend] text @282,425 37x20 | font=17 weight=600 color=#FFFFFF
+body.children.1.template.children.1.children.0.children.1[k:cookie] text @277,433 37x20 | font=17 weight=600 color=#FFFFFF
+body.children.1.template.children.1.children.0.children.1[k:latte] text @287,417 37x20 | font=17 weight=600 color=#FFFFFF
+body.children.1.template.children.1.children.1[k:blend] text @43,448 176x22 | font=15 color=#FFFFFFE6 maxLines=2
+body.children.1.template.children.1.children.1[k:cookie] text @50,455 117x22 | font=15 color=#FFFFFFE6 maxLines=2
+body.children.1.template.children.1.children.1[k:latte] text @36,441 191x22 | font=15 color=#FFFFFFE6 maxLines=2
+body.children.2 row @16,499 233x41
+body.children.2.children.0 button @16,499 91x41 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#FAF7F2
+body.children.2.children.1 button @131,499 118x41 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#FAF7F2
+body.children.3 row @16,551 328x41 w=fill
+body.children.3.children.0 text @16,561 215x22 w=fill | font=15 color=#3A3A3A
+body.children.3.children.1 button @243,551 101x41 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#BEB3D2 tl=#FAF7F2
+body.children.4 text @16,604 328x100 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 maxLines=10 fill=#F3EBE2 tl=#FAF7F2
+text "払って選ぶ" @56,15 109x33 size=22 weight=400 family=FontFamily.SansSerif color=#1D1B20 lh=28 ls=0 lines=1
+text "カードを右に払うと「気になる」、左に払うと「パス」。指に付いて傾き、離すと飛んで…" @16,76 328x103 size=14 color=#8A7E72 align=Left lines=5
+text "栗のラテ🌰" @36,401 126x36 size=24 weight=700 color=#FFFFFF align=Left lines=1
+text "こもれびブレンド" @43,410 182x34 size=24 weight=700 color=#FFFFFF align=Left lines=1
+text "¥620" @287,417 37x20 size=17 weight=600 color=#FFFFFF align=Left lines=1
+text "ほうじ茶のクッキー" @50,419 194x32 size=24 weight=700 color=#FFFFFF align=Left lines=1
+text "¥480" @282,425 35x19 size=17 weight=600 color=#FFFFFF align=Left lines=1
+text "¥280" @277,433 33x18 size=17 weight=600 color=#FFFFFF align=Left lines=1
+text "秋だけの、ほっくり甘いラテ" @36,441 191x22 size=15 color=#FFFFFFE6 align=Left lines=1
+text "深煎りの定番。苦みとコク" @43,448 167x21 size=15 color=#FFFFFFE6 align=Left lines=1
+text "香ばしい焼き菓子" @50,455 106x20 size=15 color=#FFFFFFE6 align=Left lines=1
+text "✕ パス" @16,499 91x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "♡ 気になる" @131,499 118x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "1 枚戻す" @243,551 101x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "残り 6 枚・気になる 0 品" @16,561 161x22 size=15 color=#3A3A3A align=Left lines=1
+text "{ \"type\": \"swipeCards\", \"props\": { \"item…" @26,612 308x84 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=6
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#C8873A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1

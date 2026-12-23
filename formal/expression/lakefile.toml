@@ -1,0 +1,10 @@
+name = "jsonui-model"
+version = "0.1.0"
+defaultTargets = ["jsonui-model"]
+
+[[lean_lib]]
+name = "JsonUIModel"
+
+[[lean_exe]]
+name = "jsonui-model"
+root = "Main"

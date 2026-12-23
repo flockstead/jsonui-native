@@ -1,0 +1,475 @@
+{
+  "version": 1,
+  "state": {
+    "rating": 4.5,
+    "count": 0,
+    "size": "M"
+  },
+  "navigation": {
+    "title": "読み上げ"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "VoiceOver（iOS）・TalkBack（Android）を入れて、この画面をなぞると違いが分かります。",
+              "fontSize": 14,
+              "color": "@color/textSecondary"
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "見出し（accessibilityHeading）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "お知らせの設定",
+                      "fontSize": 20,
+                      "fontWeight": "semibold",
+                      "color": "@color/text",
+                      "accessibilityHeading": true
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"accessibilityHeading\": true",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "見出しだけを順にたどれます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "選択中（accessibilitySelected）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 8
+                    },
+                    "children": [
+                      {
+                        "type": "button",
+                        "props": {
+                          "title": "S",
+                          "fontSize": 14,
+                          "fontWeight": "semibold",
+                          "padding": {
+                            "horizontal": 16,
+                            "vertical": 8
+                          },
+                          "cornerRadius": 18,
+                          "background": "${state.size == 'S' ? '@color/text' : '@color/surfaceVariant'}",
+                          "color": "${state.size == 'S' ? '@color/background' : '@color/text'}",
+                          "accessibilitySelected": "${state.size == 'S'}"
+                        },
+                        "onTap": {
+                          "type": "setState",
+                          "path": "size",
+                          "value": "S"
+                        }
+                      },
+                      {
+                        "type": "button",
+                        "props": {
+                          "title": "M",
+                          "fontSize": 14,
+                          "fontWeight": "semibold",
+                          "padding": {
+                            "horizontal": 16,
+                            "vertical": 8
+                          },
+                          "cornerRadius": 18,
+                          "background": "${state.size == 'M' ? '@color/text' : '@color/surfaceVariant'}",
+                          "color": "${state.size == 'M' ? '@color/background' : '@color/text'}",
+                          "accessibilitySelected": "${state.size == 'M'}"
+                        },
+                        "onTap": {
+                          "type": "setState",
+                          "path": "size",
+                          "value": "M"
+                        }
+                      },
+                      {
+                        "type": "button",
+                        "props": {
+                          "title": "L",
+                          "fontSize": 14,
+                          "fontWeight": "semibold",
+                          "padding": {
+                            "horizontal": 16,
+                            "vertical": 8
+                          },
+                          "cornerRadius": 18,
+                          "background": "${state.size == 'L' ? '@color/text' : '@color/surfaceVariant'}",
+                          "color": "${state.size == 'L' ? '@color/background' : '@color/text'}",
+                          "accessibilitySelected": "${state.size == 'L'}"
+                        },
+                        "onTap": {
+                          "type": "setState",
+                          "path": "size",
+                          "value": "L"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"accessibilitySelected\": \"$${state.size == 'M'}\"",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "選んでいるサイズを「選択中」と読みます。名前に「選択中」と書き足す必要はありません。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "まとめて読む名前（accessibilityLabel）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 6,
+                      "accessibilityLabel": "評価 ${state.rating}（5 点中）"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "★★★★☆",
+                          "fontSize": 18,
+                          "color": "#F4B400"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "${state.rating}",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"accessibilityLabel\": \"評価 $${state.rating}（5 点中）\"",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "子の文字（★★★★☆ と 4.5）を読む代わりに、この名前を 1 つの要素として読みます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "読まない飾り（accessibilityHidden）と画像の名前（alt）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "image",
+                    "props": {
+                      "url": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800&h=600&fit=crop",
+                      "contentMode": "fill",
+                      "alt": "白いカップのカフェラテ",
+                      "width": "fill",
+                      "height": 100,
+                      "cornerRadius": 8
+                    }
+                  },
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 6,
+                      "alignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "icon",
+                        "props": {
+                          "name": "sparkles",
+                          "size": 20,
+                          "color": "#F4B400",
+                          "alt": "きらきら",
+                          "accessibilityHidden": true
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "季節の限定",
+                          "fontSize": 15,
+                          "color": "@color/text"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"alt\": \"白いカップのカフェラテ\" / { \"type\": \"icon\", \"props\": { \"alt\": \"きらきら\", \"accessibilityHidden\": true } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "飾りのアイコンは accessibilityHidden で読まず、隣の文字だけを読みます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "押したときの説明（accessibilityHint）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "＋ ${state.count}",
+                      "accessibilityLabel": "数を増やす（いま ${state.count}）",
+                      "accessibilityHint": "1 つ増えます"
+                    },
+                    "onTap": {
+                      "type": "setState",
+                      "path": "count",
+                      "value": "${state.count + 1}"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"accessibilityHint\": \"1 つ増えます\"",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "ヒントは button だけに効きます。入力の部品（スイッチなど）は OS の読み上げのまま使います。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

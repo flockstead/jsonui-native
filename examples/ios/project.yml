@@ -1,0 +1,64 @@
+# iOS のサンプルアプリの Xcode プロジェクト（XcodeGen で作る。生成したプロジェクトはリポジトリに置かない）。
+#   brew install xcodegen && cd examples/ios && xcodegen generate && open JsonUIExample.xcodeproj
+name: JsonUIExample
+options:
+  bundleIdPrefix: io.github.flockstead.jsonui
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  JsonUI:
+    path: ../..
+targets:
+  JsonUIExample:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      # Android のサンプルと同じ JSON を読む（コピーせずに参照する）。
+      - path: ../shared/demo-responses.json
+        buildPhase: resources
+      # 一覧のホストが URL から開く画面の対応（ディープリンク。links.json）。
+      - path: ../shared/links.json
+        buildPhase: resources
+      # 既存の UIKit のアプリに入れる JSON の画面（UIKitEmbedding。Android の Fragment の見本と同じ）。
+      - path: ../shared/embedded-campaign.json
+        buildPhase: resources
+    dependencies:
+      - package: JsonUI
+      # SVG の画像（SampleImage）。
+      - package: JsonUI
+        product: JsonUISVG
+    # 見本の画面のスクショのテスト（scripts/ci-ios-screenshots.sh で回す）。
+    scheme:
+      testTargets:
+        - JsonUIExampleTests
+    info:
+      path: Sources/Info.plist
+      properties:
+        CFBundleDisplayName: JsonUI サンプル
+        UILaunchScreen: {}
+        # ディープリンクの見本の URL スキーム（jsonui-example://…。Android の intent-filter と同じ）。
+        CFBundleURLTypes:
+          - CFBundleURLName: io.github.flockstead.jsonui.example
+            CFBundleURLSchemes:
+              - jsonui-example
+  # 見本の画面のスクショを撮って、examples/ios/screenshots の期待画像と比べるテスト（アプリの中で回す）。
+  JsonUIExampleTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: JsonUIExample
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        # スクショの比べは 1 枚ごとに 140 万画素ほどを何度も画素ごとに比べる。最適化なし（Debug の既定）だと
+        # この繰り返しが CI の iOS のジョブのほとんどを占めるので、テストのコードだけ最適化してビルドする
+        # （アプリとライブラリは Debug のまま。@testable import はアプリの側のテストできるビルドで足りる）
+        SWIFT_OPTIMIZATION_LEVEL: "-O"

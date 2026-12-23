@@ -1,0 +1,164 @@
+{
+  "description": "パスの分け方（JsonPath のパース）。path を `.`（U+002E）で区切った segments。空の区切りを含むものは null。区切りは正規化せず、文字（書記素）単位でもなく、コードポイントの `.` で切る",
+  "cases": [
+    {
+      "name": "plain",
+      "path": "a.b.0",
+      "segments": [
+        "a",
+        "b",
+        "0"
+      ]
+    },
+    {
+      "name": "one segment",
+      "path": "id",
+      "segments": [
+        "id"
+      ]
+    },
+    {
+      "name": "Japanese",
+      "path": "商品.名前",
+      "segments": [
+        "商品",
+        "名前"
+      ]
+    },
+    {
+      "name": "a combining mark right after the dot still splits",
+      "path": "a.́b",
+      "segments": [
+        "a",
+        "́b"
+      ]
+    },
+    {
+      "name": "a segment that is only a combining mark",
+      "path": "a.́",
+      "segments": [
+        "a",
+        "́"
+      ]
+    },
+    {
+      "name": "ZWJ right after the dot still splits",
+      "path": "a.‍b",
+      "segments": [
+        "a",
+        "‍b"
+      ]
+    },
+    {
+      "name": "a combining mark before the dot",
+      "path": "á.b",
+      "segments": [
+        "á",
+        "b"
+      ]
+    },
+    {
+      "name": "NFD is kept as it is",
+      "path": "が.x",
+      "segments": [
+        "が",
+        "x"
+      ]
+    },
+    {
+      "name": "emoji with a variation selector and a ZWJ sequence",
+      "path": "❤️.👨‍👩‍👧",
+      "segments": [
+        "❤️",
+        "👨‍👩‍👧"
+      ]
+    },
+    {
+      "name": "a variation selector right after the dot",
+      "path": "a.️",
+      "segments": [
+        "a",
+        "️"
+      ]
+    },
+    {
+      "name": "a full-width dot is not a separator",
+      "path": "a．b",
+      "segments": [
+        "a．b"
+      ]
+    },
+    {
+      "name": "spaces are part of the segment",
+      "path": " a. b",
+      "segments": [
+        " a",
+        " b"
+      ]
+    },
+    {
+      "name": "leading zeros stay as text",
+      "path": "items.01",
+      "segments": [
+        "items",
+        "01"
+      ]
+    },
+    {
+      "name": "a dot after a prepend character (no grapheme rule joins them)",
+      "path": "؀.b",
+      "segments": [
+        "؀",
+        "b"
+      ]
+    },
+    {
+      "name": "a spacing mark right after the dot",
+      "path": "a.ः",
+      "segments": [
+        "a",
+        "ः"
+      ]
+    },
+    {
+      "name": "empty",
+      "path": "",
+      "segments": null
+    },
+    {
+      "name": "a leading dot followed by a combining mark",
+      "path": ".́",
+      "segments": null
+    },
+    {
+      "name": "an empty segment hidden by a combining mark",
+      "path": "a..́",
+      "segments": null
+    },
+    {
+      "name": "only a dot",
+      "path": ".",
+      "segments": null
+    },
+    {
+      "name": "an empty segment in the middle",
+      "path": "a..b",
+      "segments": null
+    },
+    {
+      "name": "a leading dot",
+      "path": ".a",
+      "segments": null
+    },
+    {
+      "name": "a trailing dot",
+      "path": "a.",
+      "segments": null
+    },
+    {
+      "name": "a trailing dot after a combining mark",
+      "path": "á.",
+      "segments": null
+    }
+  ]
+}

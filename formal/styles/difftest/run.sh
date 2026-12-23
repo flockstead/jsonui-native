@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# でたらめなテーマと props を作り、Lean の模型で重ねた結果を決めて、共有のテスト表の形で書き出す。
+# 使い方: difftest/run.sh <件数> <乱数の種> <出力の表>
+#   （先に `lake build` で模型の実行ファイルを作っておく）
+set -euo pipefail
+cd "$(dirname "$0")/.."
+count=$1 seed=$2 out=$3
+work=$(mktemp -d)
+.lake/build/bin/jsonui-styles-model "$count" "$seed" > "$work/out.jsonl"
+python3 difftest/table.py "$work/out.jsonl" > "$out"
+echo "wrote $out ($(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["cases"]))' "$out") rows)"

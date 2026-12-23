@@ -1,0 +1,28 @@
+// Cloudflare に置く Worker の設定。アカウント ID とデータベースの ID はここに書かない。
+// database_id は仮の値。scripts/deploy.mjs が実際の値を入れた設定を作って置く。このまま deploy しない。
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jsonui-editor",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  // /v1/ は Worker、それ以外はエディタの静的ファイル（先に tools/editor で pnpm run build する）。
+  "assets": {
+    "directory": "../editor/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/v1/*", "/v1"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "jsonui-hosting",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // 元の版（言語を付けずに作った画面）の言語（#1626）。見本の画面は日本語で作っている。
+  "vars": { "BASE_LOCALE": "ja" },
+  "observability": { "enabled": true },
+  // wrangler の利用状況の送信を止める。
+  "send_metrics": false
+}

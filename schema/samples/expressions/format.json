@@ -1,0 +1,383 @@
+{
+  "description": "数値・金額の整形（formatNumber・formatCurrency。仕様 5.4 節）。3 桁ごとに ','、小数点は '.'、負の数は先頭に '-'。丸めは最短の 10 進表記の桁を四捨五入（0 から遠い方へ）し、丸めて 0 なら '-' を付けない。小数の桁数は 0〜20 の整数。通貨のコードは ASCII の大文字 3 文字で、表に無いコードはコードと空白を前に付けて小数 2 桁。生成は schema/tools/gen_number_format.py",
+  "scope": {
+    "state": {
+      "price": 1200,
+      "qty": 3,
+      "big": 1e+21,
+      "tiny": 1.5e-07,
+      "tinyNeg": -1.5e-07,
+      "nineTiny": 9.5e-07,
+      "huge": 12345678901234567890,
+      "max": 1.7976931348623157e+308,
+      "min": 5e-324,
+      "text": "1200"
+    }
+  },
+  "cases": [
+    {
+      "template": "${formatNumber(0)}",
+      "expect": "0"
+    },
+    {
+      "template": "${formatNumber(7)}",
+      "expect": "7"
+    },
+    {
+      "template": "${formatNumber(999)}",
+      "expect": "999"
+    },
+    {
+      "template": "${formatNumber(1000)}",
+      "expect": "1,000"
+    },
+    {
+      "template": "${formatNumber(12345)}",
+      "expect": "12,345"
+    },
+    {
+      "template": "${formatNumber(100000)}",
+      "expect": "100,000"
+    },
+    {
+      "template": "${formatNumber(1000000)}",
+      "expect": "1,000,000"
+    },
+    {
+      "template": "${formatNumber(1234.5)}",
+      "expect": "1,234.5"
+    },
+    {
+      "template": "${formatNumber(-1234.5)}",
+      "expect": "-1,234.5"
+    },
+    {
+      "template": "${formatNumber(1234567.891)}",
+      "expect": "1,234,567.891"
+    },
+    {
+      "template": "${formatNumber(0.5)}",
+      "expect": "0.5"
+    },
+    {
+      "template": "${formatNumber(-0)}",
+      "expect": "0"
+    },
+    {
+      "template": "${formatNumber(0.1 + 0.2)}",
+      "expect": "0.30000000000000004"
+    },
+    {
+      "template": "${formatNumber(state.big)}",
+      "expect": "1,000,000,000,000,000,000,000"
+    },
+    {
+      "template": "${formatNumber(state.tiny)}",
+      "expect": "0.00000015"
+    },
+    {
+      "template": "${formatNumber(state.huge)}",
+      "expect": "12,345,678,901,234,567,000"
+    },
+    {
+      "template": "${formatNumber(state.max)}",
+      "expect": "179,769,313,486,231,570,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000,000"
+    },
+    {
+      "template": "${formatNumber(state.min)}",
+      "expect": "0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005"
+    },
+    {
+      "template": "${formatNumber(1234.5, 0)}",
+      "expect": "1,235"
+    },
+    {
+      "template": "${formatNumber(12, 2)}",
+      "expect": "12.00"
+    },
+    {
+      "template": "${formatNumber(1.005, 2)}",
+      "expect": "1.01"
+    },
+    {
+      "template": "${formatNumber(2.5, 0)}",
+      "expect": "3"
+    },
+    {
+      "template": "${formatNumber(-2.5, 0)}",
+      "expect": "-3"
+    },
+    {
+      "template": "${formatNumber(0.5, 0)}",
+      "expect": "1"
+    },
+    {
+      "template": "${formatNumber(1.4999, 0)}",
+      "expect": "1"
+    },
+    {
+      "template": "${formatNumber(1.25, 1)}",
+      "expect": "1.3"
+    },
+    {
+      "template": "${formatNumber(9.99, 1)}",
+      "expect": "10.0"
+    },
+    {
+      "template": "${formatNumber(999.995, 2)}",
+      "expect": "1,000.00"
+    },
+    {
+      "template": "${formatNumber(-999.995, 2)}",
+      "expect": "-1,000.00"
+    },
+    {
+      "template": "${formatNumber(-0.001, 2)}",
+      "expect": "0.00"
+    },
+    {
+      "template": "${formatNumber(-0.4, 0)}",
+      "expect": "0"
+    },
+    {
+      "template": "${formatNumber(0.1 + 0.2, 2)}",
+      "expect": "0.30"
+    },
+    {
+      "template": "${formatNumber(123.456, 5)}",
+      "expect": "123.45600"
+    },
+    {
+      "template": "${formatNumber(0.1, 19)}",
+      "expect": "0.1000000000000000000"
+    },
+    {
+      "template": "${formatNumber(0.1, 20)}",
+      "expect": "0.10000000000000000000"
+    },
+    {
+      "template": "${formatNumber(state.tiny, 2)}",
+      "expect": "0.00"
+    },
+    {
+      "template": "${formatNumber(state.tiny, 7)}",
+      "expect": "0.0000002"
+    },
+    {
+      "template": "${formatNumber(state.tinyNeg, 7)}",
+      "expect": "-0.0000002"
+    },
+    {
+      "template": "${formatNumber(state.nineTiny, 6)}",
+      "expect": "0.000001"
+    },
+    {
+      "template": "${formatNumber(state.big, 0)}",
+      "expect": "1,000,000,000,000,000,000,000"
+    },
+    {
+      "template": "${formatNumber(999999.5, 0)}",
+      "expect": "1,000,000"
+    },
+    {
+      "template": "${formatNumber(1.5, -0)}",
+      "expect": "2"
+    },
+    {
+      "template": "${formatNumber(state.min, 20)}",
+      "expect": "0.00000000000000000000"
+    },
+    {
+      "template": "${formatNumber(state.max, 2) == formatNumber(state.max) + '.00'}",
+      "expect": true
+    },
+    {
+      "template": "${formatNumber(state.price)}円",
+      "expect": "1,200円"
+    },
+    {
+      "template": "${formatNumber(state.price * state.qty)}",
+      "expect": "3,600"
+    },
+    {
+      "template": "${formatNumber(0.1, 21)}",
+      "expect": null
+    },
+    {
+      "template": "${formatNumber(1, -1)}",
+      "expect": null
+    },
+    {
+      "template": "${formatNumber(1, 1.5)}",
+      "expect": null
+    },
+    {
+      "template": "${formatNumber(state.text)}",
+      "expect": null
+    },
+    {
+      "template": "${formatNumber(null)}",
+      "expect": null
+    },
+    {
+      "template": "${formatNumber()}",
+      "expect": null
+    },
+    {
+      "template": "${formatNumber(1, 2, 3)}",
+      "expect": null
+    },
+    {
+      "template": "${formatNumber(true)}",
+      "expect": null
+    },
+    {
+      "template": "${formatNumber(1, '2')}",
+      "expect": null
+    },
+    {
+      "template": "${formatNumber(1, null)}",
+      "expect": null
+    },
+    {
+      "template": "${formatNumber(state.missing)}",
+      "expect": null
+    },
+    {
+      "template": "${formatNumber(state.text) ?? '-'}",
+      "expect": "-"
+    },
+    {
+      "template": "${formatCurrency(1200, 'JPY')}",
+      "expect": "¥1,200"
+    },
+    {
+      "template": "${formatCurrency(1200.5, 'JPY')}",
+      "expect": "¥1,201"
+    },
+    {
+      "template": "${formatCurrency(-1200, 'JPY')}",
+      "expect": "-¥1,200"
+    },
+    {
+      "template": "${formatCurrency(0, 'JPY')}",
+      "expect": "¥0"
+    },
+    {
+      "template": "${formatCurrency(12, 'USD')}",
+      "expect": "$12.00"
+    },
+    {
+      "template": "${formatCurrency(1234.567, 'USD')}",
+      "expect": "$1,234.57"
+    },
+    {
+      "template": "${formatCurrency(0.005, 'USD')}",
+      "expect": "$0.01"
+    },
+    {
+      "template": "${formatCurrency(-0.004, 'USD')}",
+      "expect": "$0.00"
+    },
+    {
+      "template": "${formatCurrency(-12.5, 'USD')}",
+      "expect": "-$12.50"
+    },
+    {
+      "template": "${formatCurrency(5, 'EUR')}",
+      "expect": "€5.00"
+    },
+    {
+      "template": "${formatCurrency(5, 'GBP')}",
+      "expect": "£5.00"
+    },
+    {
+      "template": "${formatCurrency(50000, 'KRW')}",
+      "expect": "₩50,000"
+    },
+    {
+      "template": "${formatCurrency(5, 'CNY')}",
+      "expect": "CN¥5.00"
+    },
+    {
+      "template": "${formatCurrency(5, 'CHF')}",
+      "expect": "CHF 5.00"
+    },
+    {
+      "template": "${formatCurrency(-1234.5, 'XYZ')}",
+      "expect": "-XYZ 1,234.50"
+    },
+    {
+      "template": "${formatCurrency(state.price * state.qty, 'JPY')}",
+      "expect": "¥3,600"
+    },
+    {
+      "template": "${formatCurrency(state.huge, 'USD')}",
+      "expect": "$12,345,678,901,234,567,000.00"
+    },
+    {
+      "template": "${formatCurrency(5, 'jpy')}",
+      "expect": null
+    },
+    {
+      "template": "${formatCurrency(5, 'JP')}",
+      "expect": null
+    },
+    {
+      "template": "${formatCurrency(5, 'JPYY')}",
+      "expect": null
+    },
+    {
+      "template": "${formatCurrency(5, '')}",
+      "expect": null
+    },
+    {
+      "template": "${formatCurrency(5, 'ＪＰＹ')}",
+      "expect": null
+    },
+    {
+      "template": "${formatCurrency(5, 'J1Y')}",
+      "expect": null
+    },
+    {
+      "template": "${formatCurrency(5, 'JPÝ')}",
+      "expect": null
+    },
+    {
+      "template": "${formatCurrency(5, 'JṔ')}",
+      "expect": null
+    },
+    {
+      "template": "${formatCurrency(5, '❤️A')}",
+      "expect": null
+    },
+    {
+      "template": "${formatCurrency(5, '円')}",
+      "expect": null
+    },
+    {
+      "template": "${formatCurrency(5, '日本円')}",
+      "expect": null
+    },
+    {
+      "template": "${formatCurrency('5', 'JPY')}",
+      "expect": null
+    },
+    {
+      "template": "${formatCurrency(5)}",
+      "expect": null
+    },
+    {
+      "template": "${formatCurrency(5, 'JPY', 0)}",
+      "expect": null
+    },
+    {
+      "template": "${formatCurrency(null, 'JPY')}",
+      "expect": null
+    },
+    {
+      "template": "${formatCurrency(5, null)}",
+      "expect": null
+    }
+  ]
+}

@@ -1,0 +1,2636 @@
+{
+  "description": "table（行と列のある表。仕様 13 節）の props の解釈。表の形は basic.json と同じ。columns は 1〜12 の列（文字・数・bool は見出しだけの列、オブジェクトは {title, align, width, key}。読めない列は見出しの空の列として位置を残す）、rows は 0〜500 の行（配列の行は位置で、オブジェクトの行は列の key のパスでセルを引く。セルは text と同じ読み方で、null・無いセルは空、配列は報告して空、オブジェクトは見た目付きのセル）。rows の数は列の数にそろえる。header（既定 true）・striped（既定 false）・gridLines（rows / all / none。既定 rows）・headerBackground（既定 #7676801F）・stripeColor（既定 #7676800F）・dividerColor（既定 null でプラットフォームの既定）・cellPadding（padding と同じ読み方。既定は横 12・縦 8）・frozenColumns（0〜11 の整数。既定 0。列の数以上は報告して列の数 − 1）・frozenBackground（既定 null でプラットフォームの画面の地）。rowCount の行は、セル \"x\" の 1 列の行をその数だけ props.rows に入れ、読んだ行の数だけを比べる。issues は invalidProp の場所（props の下）",
+  "cases": [
+    {
+      "name": "table: string columns and array rows (defaults)",
+      "type": "table",
+      "props": {
+        "columns": [
+          "サイズ",
+          "着丈",
+          "身幅"
+        ],
+        "rows": [
+          [
+            "S",
+            66,
+            49.5
+          ],
+          [
+            "M",
+            68,
+            52
+          ],
+          [
+            "L",
+            true,
+            "❤️"
+          ]
+        ]
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "サイズ",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "着丈",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "身幅",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [
+          [
+            "S",
+            "66",
+            "49.5"
+          ],
+          [
+            "M",
+            "68",
+            "52"
+          ],
+          [
+            "L",
+            "true",
+            "❤️"
+          ]
+        ],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": [
+          {
+            "item": [
+              "S",
+              66,
+              49.5
+            ],
+            "index": 0,
+            "values": [
+              "S",
+              66,
+              49.5
+            ]
+          },
+          {
+            "item": [
+              "M",
+              68,
+              52
+            ],
+            "index": 1,
+            "values": [
+              "M",
+              68,
+              52
+            ]
+          },
+          {
+            "item": [
+              "L",
+              true,
+              "❤️"
+            ],
+            "index": 2,
+            "values": [
+              "L",
+              true,
+              "❤️"
+            ]
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "table: column objects with align, width and every style prop",
+      "type": "table",
+      "props": {
+        "columns": [
+          {
+            "title": "項目",
+            "width": 96
+          },
+          {
+            "title": "値",
+            "align": "end"
+          },
+          {
+            "title": "備考",
+            "align": "center"
+          }
+        ],
+        "rows": [
+          [
+            "重さ",
+            "1.2kg",
+            "が"
+          ]
+        ],
+        "header": false,
+        "striped": true,
+        "gridLines": "all",
+        "headerBackground": "#eee",
+        "stripeColor": "#fafafa",
+        "dividerColor": "#ddd",
+        "cellPadding": {
+          "horizontal": 16,
+          "vertical": 4
+        }
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "項目",
+            "align": "start",
+            "width": 96
+          },
+          {
+            "title": "値",
+            "align": "end",
+            "width": null
+          },
+          {
+            "title": "備考",
+            "align": "center",
+            "width": null
+          }
+        ],
+        "rows": [
+          [
+            "重さ",
+            "1.2kg",
+            "が"
+          ]
+        ],
+        "header": false,
+        "striped": true,
+        "gridLines": "all",
+        "headerBackground": "#EEEEEEFF",
+        "stripeColor": "#FAFAFAFF",
+        "dividerColor": "#DDDDDDFF",
+        "cellPadding": {
+          "top": 4,
+          "start": 16,
+          "bottom": 4,
+          "end": 16
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": [
+          {
+            "item": [
+              "重さ",
+              "1.2kg",
+              "が"
+            ],
+            "index": 0,
+            "values": [
+              "重さ",
+              "1.2kg",
+              "が"
+            ]
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "table: object rows are read with the column key paths",
+      "type": "table",
+      "props": {
+        "columns": [
+          {
+            "title": "サイズ",
+            "key": "size"
+          },
+          {
+            "title": "在庫",
+            "key": "stock.count",
+            "align": "end"
+          },
+          {
+            "title": "メモ"
+          }
+        ],
+        "rows": [
+          {
+            "size": "S",
+            "stock": {
+              "count": 3
+            }
+          },
+          {
+            "size": "M"
+          },
+          {
+            "stock": {
+              "count": 0
+            },
+            "size": "L"
+          }
+        ]
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "サイズ",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "在庫",
+            "align": "end",
+            "width": null
+          },
+          {
+            "title": "メモ",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [
+          [
+            "S",
+            "3",
+            ""
+          ],
+          [
+            "M",
+            "",
+            ""
+          ],
+          [
+            "L",
+            "0",
+            ""
+          ]
+        ],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": [
+          {
+            "item": {
+              "size": "S",
+              "stock": {
+                "count": 3
+              }
+            },
+            "index": 0,
+            "values": [
+              "S",
+              3,
+              null
+            ]
+          },
+          {
+            "item": {
+              "size": "M"
+            },
+            "index": 1,
+            "values": [
+              "M",
+              null,
+              null
+            ]
+          },
+          {
+            "item": {
+              "stock": {
+                "count": 0
+              },
+              "size": "L"
+            },
+            "index": 2,
+            "values": [
+              "L",
+              0,
+              null
+            ]
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "table: sortable columns and bind (the sort state path)",
+      "type": "table",
+      "props": {
+        "columns": [
+          {
+            "title": "サイズ",
+            "key": "size",
+            "sortable": false
+          },
+          {
+            "title": "在庫",
+            "key": "stock.count",
+            "align": "end",
+            "sortable": true
+          },
+          {
+            "title": "メモ"
+          }
+        ],
+        "rows": [
+          {
+            "size": "S",
+            "stock": {
+              "count": 3
+            }
+          },
+          {
+            "size": "M"
+          },
+          {
+            "stock": {
+              "count": 0
+            },
+            "size": "L"
+          }
+        ],
+        "bind": "sizeSort"
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "サイズ",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "在庫",
+            "align": "end",
+            "width": null,
+            "sortable": true
+          },
+          {
+            "title": "メモ",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [
+          [
+            "S",
+            "3",
+            ""
+          ],
+          [
+            "M",
+            "",
+            ""
+          ],
+          [
+            "L",
+            "0",
+            ""
+          ]
+        ],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": [
+          {
+            "item": {
+              "size": "S",
+              "stock": {
+                "count": 3
+              }
+            },
+            "index": 0,
+            "values": [
+              "S",
+              3,
+              null
+            ]
+          },
+          {
+            "item": {
+              "size": "M"
+            },
+            "index": 1,
+            "values": [
+              "M",
+              null,
+              null
+            ]
+          },
+          {
+            "item": {
+              "stock": {
+                "count": 0
+              },
+              "size": "L"
+            },
+            "index": 2,
+            "values": [
+              "L",
+              0,
+              null
+            ]
+          }
+        ],
+        "bind": "state.sizeSort"
+      },
+      "issues": []
+    },
+    {
+      "name": "table: a bind that is not a state path is reported and the table does not sort",
+      "type": "table",
+      "props": {
+        "columns": [
+          {
+            "title": "サイズ",
+            "key": "size"
+          },
+          {
+            "title": "在庫",
+            "key": "stock.count",
+            "align": "end",
+            "sortable": "yes"
+          },
+          {
+            "title": "メモ"
+          }
+        ],
+        "rows": [
+          {
+            "size": "S",
+            "stock": {
+              "count": 3
+            }
+          },
+          {
+            "size": "M"
+          },
+          {
+            "stock": {
+              "count": 0
+            },
+            "size": "L"
+          }
+        ],
+        "bind": 3
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "サイズ",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "在庫",
+            "align": "end",
+            "width": null
+          },
+          {
+            "title": "メモ",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [
+          [
+            "S",
+            "3",
+            ""
+          ],
+          [
+            "M",
+            "",
+            ""
+          ],
+          [
+            "L",
+            "0",
+            ""
+          ]
+        ],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": [
+          {
+            "item": {
+              "size": "S",
+              "stock": {
+                "count": 3
+              }
+            },
+            "index": 0,
+            "values": [
+              "S",
+              3,
+              null
+            ]
+          },
+          {
+            "item": {
+              "size": "M"
+            },
+            "index": 1,
+            "values": [
+              "M",
+              null,
+              null
+            ]
+          },
+          {
+            "item": {
+              "stock": {
+                "count": 0
+              },
+              "size": "L"
+            },
+            "index": 2,
+            "values": [
+              "L",
+              0,
+              null
+            ]
+          }
+        ]
+      },
+      "issues": [
+        "invalidProp@props.bind",
+        "invalidProp@props.columns.1.sortable"
+      ]
+    },
+    {
+      "name": "table: short array rows are padded and null cells are empty",
+      "type": "table",
+      "props": {
+        "columns": [
+          "A",
+          "B",
+          "C"
+        ],
+        "rows": [
+          [
+            "1"
+          ],
+          [
+            null,
+            "2",
+            null
+          ],
+          []
+        ]
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "A",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "B",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "C",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "",
+            ""
+          ],
+          [
+            "",
+            "2",
+            ""
+          ],
+          [
+            "",
+            "",
+            ""
+          ]
+        ],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": [
+          {
+            "item": [
+              "1"
+            ],
+            "index": 0,
+            "values": [
+              "1",
+              null,
+              null
+            ]
+          },
+          {
+            "item": [
+              null,
+              "2",
+              null
+            ],
+            "index": 1,
+            "values": [
+              null,
+              "2",
+              null
+            ]
+          },
+          {
+            "item": [],
+            "index": 2,
+            "values": [
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "table: long array rows are cut and reported",
+      "type": "table",
+      "props": {
+        "columns": [
+          "A",
+          "B"
+        ],
+        "rows": [
+          [
+            "1",
+            "2",
+            "3"
+          ]
+        ]
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "A",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "B",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "2"
+          ]
+        ],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": [
+          {
+            "item": [
+              "1",
+              "2",
+              "3"
+            ],
+            "index": 0,
+            "values": [
+              "1",
+              "2"
+            ]
+          }
+        ]
+      },
+      "issues": [
+        "invalidProp@props.rows.0"
+      ]
+    },
+    {
+      "name": "table: array cells are reported and empty, object cells are cell objects",
+      "type": "table",
+      "props": {
+        "columns": [
+          {
+            "title": "A",
+            "key": "a"
+          },
+          "B"
+        ],
+        "rows": [
+          [
+            [
+              "x"
+            ],
+            {
+              "y": 1
+            }
+          ],
+          {
+            "a": [
+              1
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "A",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "B",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [
+          [
+            "",
+            ""
+          ],
+          [
+            "",
+            ""
+          ]
+        ],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": [
+          {
+            "item": [
+              [
+                "x"
+              ],
+              {
+                "y": 1
+              }
+            ],
+            "index": 0,
+            "values": [
+              [
+                "x"
+              ],
+              {
+                "y": 1
+              }
+            ]
+          },
+          {
+            "item": {
+              "a": [
+                1
+              ]
+            },
+            "index": 1,
+            "values": [
+              [
+                1
+              ],
+              null
+            ]
+          }
+        ]
+      },
+      "issues": [
+        "invalidProp@props.rows.0.0",
+        "invalidProp@props.rows.0.1.y",
+        "invalidProp@props.rows.1.a"
+      ]
+    },
+    {
+      "name": "table: a row that is not an array or object is reported and skipped",
+      "type": "table",
+      "props": {
+        "columns": [
+          "A"
+        ],
+        "rows": [
+          "x",
+          [
+            "1"
+          ],
+          null,
+          3
+        ]
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "A",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [
+          [
+            "1"
+          ]
+        ],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": [
+          {
+            "item": [
+              "1"
+            ],
+            "index": 1,
+            "values": [
+              "1"
+            ]
+          }
+        ]
+      },
+      "issues": [
+        "invalidProp@props.rows.0",
+        "invalidProp@props.rows.2",
+        "invalidProp@props.rows.3"
+      ]
+    },
+    {
+      "name": "table: onRowTap rows keep the written row and its index (extra cells, a skipped row, object rows)",
+      "type": "table",
+      "props": {
+        "columns": [
+          "サイズ",
+          {
+            "title": "着丈",
+            "key": "length"
+          }
+        ],
+        "rows": [
+          [
+            "S",
+            "66",
+            "余り 🍎"
+          ],
+          "x",
+          {
+            "size": "Ｍ ❤️",
+            "length": 69,
+            "note": "が"
+          }
+        ]
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "サイズ",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "着丈",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [
+          [
+            "S",
+            "66"
+          ],
+          [
+            "",
+            "69"
+          ]
+        ],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": [
+          {
+            "item": [
+              "S",
+              "66",
+              "余り 🍎"
+            ],
+            "index": 0,
+            "values": [
+              "S",
+              "66"
+            ]
+          },
+          {
+            "item": {
+              "size": "Ｍ ❤️",
+              "length": 69,
+              "note": "が"
+            },
+            "index": 2,
+            "values": [
+              null,
+              69
+            ]
+          }
+        ]
+      },
+      "issues": [
+        "invalidProp@props.rows.0",
+        "invalidProp@props.rows.1"
+      ]
+    },
+    {
+      "name": "table: missing columns are reported and nothing is drawn",
+      "type": "table",
+      "props": {
+        "rows": [
+          [
+            "1"
+          ]
+        ]
+      },
+      "expect": {
+        "component": "table",
+        "columns": [],
+        "rows": [],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": []
+      },
+      "issues": [
+        "invalidProp@props.columns"
+      ]
+    },
+    {
+      "name": "table: empty columns are reported",
+      "type": "table",
+      "props": {
+        "columns": [],
+        "rows": [
+          [
+            "1"
+          ]
+        ]
+      },
+      "expect": {
+        "component": "table",
+        "columns": [],
+        "rows": [],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": []
+      },
+      "issues": [
+        "invalidProp@props.columns"
+      ]
+    },
+    {
+      "name": "table: columns that are not an array are reported",
+      "type": "table",
+      "props": {
+        "columns": "A"
+      },
+      "expect": {
+        "component": "table",
+        "columns": [],
+        "rows": [],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": []
+      },
+      "issues": [
+        "invalidProp@props.columns"
+      ]
+    },
+    {
+      "name": "table: 11 columns are allowed",
+      "type": "table",
+      "props": {
+        "columns": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10"
+        ],
+        "rows": []
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "0",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "1",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "2",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "3",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "4",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "5",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "6",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "7",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "8",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "9",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "10",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": []
+      },
+      "issues": []
+    },
+    {
+      "name": "table: 12 columns are allowed",
+      "type": "table",
+      "props": {
+        "columns": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11"
+        ],
+        "rows": []
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "0",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "1",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "2",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "3",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "4",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "5",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "6",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "7",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "8",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "9",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "10",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "11",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": []
+      },
+      "issues": []
+    },
+    {
+      "name": "table: 13 columns keep the first 12 and are reported",
+      "type": "table",
+      "props": {
+        "columns": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12"
+        ],
+        "rows": [
+          [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12"
+          ]
+        ]
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "0",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "1",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "2",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "3",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "4",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "5",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "6",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "7",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "8",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "9",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "10",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "11",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [
+          [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11"
+          ]
+        ],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": [
+          {
+            "item": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12"
+            ],
+            "index": 0,
+            "values": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11"
+            ]
+          }
+        ]
+      },
+      "issues": [
+        "invalidProp@props.columns",
+        "invalidProp@props.rows.0"
+      ]
+    },
+    {
+      "name": "table: a column that cannot be read keeps its place",
+      "type": "table",
+      "props": {
+        "columns": [
+          "A",
+          null,
+          [
+            "x"
+          ],
+          {
+            "title": "D",
+            "align": "middle",
+            "width": -1,
+            "key": "",
+            "colour": "#000"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "2",
+            "3",
+            "4"
+          ]
+        ]
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "A",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "D",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "2",
+            "3",
+            "4"
+          ]
+        ],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": [
+          {
+            "item": [
+              "1",
+              "2",
+              "3",
+              "4"
+            ],
+            "index": 0,
+            "values": [
+              "1",
+              "2",
+              "3",
+              "4"
+            ]
+          }
+        ]
+      },
+      "issues": [
+        "invalidProp@props.columns.1",
+        "invalidProp@props.columns.2",
+        "invalidProp@props.columns.3.colour",
+        "invalidProp@props.columns.3.width",
+        "invalidProp@props.columns.3.key",
+        "invalidProp@props.columns.3.align"
+      ]
+    },
+    {
+      "name": "table: number and bool column titles are text",
+      "type": "table",
+      "props": {
+        "columns": [
+          2026,
+          false
+        ],
+        "rows": []
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "2026",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "false",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": []
+      },
+      "issues": []
+    },
+    {
+      "name": "table: rows that are not an array are reported",
+      "type": "table",
+      "props": {
+        "columns": [
+          "A"
+        ],
+        "rows": {
+          "a": 1
+        }
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "A",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": []
+      },
+      "issues": [
+        "invalidProp@props.rows"
+      ]
+    },
+    {
+      "name": "table: no rows is fine",
+      "type": "table",
+      "props": {
+        "columns": [
+          "A"
+        ]
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "A",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": []
+      },
+      "issues": []
+    },
+    {
+      "name": "table: bad style values fall back to the defaults",
+      "type": "table",
+      "props": {
+        "columns": [
+          "A"
+        ],
+        "header": "yes",
+        "striped": 1,
+        "gridLines": "Rows",
+        "headerBackground": "red",
+        "stripeColor": 5,
+        "dividerColor": "#12345",
+        "cellPadding": -3
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "A",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": []
+      },
+      "issues": [
+        "invalidProp@props.header",
+        "invalidProp@props.striped",
+        "invalidProp@props.gridLines",
+        "invalidProp@props.headerBackground",
+        "invalidProp@props.stripeColor",
+        "invalidProp@props.dividerColor",
+        "invalidProp@props.cellPadding"
+      ]
+    },
+    {
+      "name": "table: gridLines none and a single cellPadding",
+      "type": "table",
+      "props": {
+        "columns": [
+          "A"
+        ],
+        "gridLines": "none",
+        "cellPadding": 0
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "A",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [],
+        "header": true,
+        "striped": false,
+        "gridLines": "none",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 0,
+          "start": 0,
+          "bottom": 0,
+          "end": 0
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": []
+      },
+      "issues": []
+    },
+    {
+      "name": "table: 499 rows are allowed",
+      "type": "table",
+      "props": {
+        "columns": [
+          "A"
+        ]
+      },
+      "rowCount": 499,
+      "expect": {
+        "rowCount": 499
+      },
+      "issues": []
+    },
+    {
+      "name": "table: 500 rows are allowed",
+      "type": "table",
+      "props": {
+        "columns": [
+          "A"
+        ]
+      },
+      "rowCount": 500,
+      "expect": {
+        "rowCount": 500
+      },
+      "issues": []
+    },
+    {
+      "name": "table: 501 rows keep the first 500 and are reported",
+      "type": "table",
+      "props": {
+        "columns": [
+          "A"
+        ]
+      },
+      "rowCount": 501,
+      "expect": {
+        "rowCount": 500
+      },
+      "issues": [
+        "invalidProp@props.rows"
+      ]
+    },
+    {
+      "name": "table: frozenColumns and frozenBackground",
+      "type": "table",
+      "props": {
+        "columns": [
+          "サイズ",
+          "着丈",
+          "身幅",
+          "袖丈"
+        ],
+        "rows": [
+          [
+            "S",
+            66,
+            49,
+            20
+          ]
+        ],
+        "frozenColumns": 1,
+        "frozenBackground": "#fff"
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "サイズ",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "着丈",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "身幅",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "袖丈",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [
+          [
+            "S",
+            "66",
+            "49",
+            "20"
+          ]
+        ],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 1,
+        "frozenBackground": "#FFFFFFFF",
+        "rowSources": [
+          {
+            "item": [
+              "S",
+              66,
+              49,
+              20
+            ],
+            "index": 0,
+            "values": [
+              "S",
+              66,
+              49,
+              20
+            ]
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "table: frozenColumns at or over the column count is held to count - 1",
+      "type": "table",
+      "props": {
+        "columns": [
+          "サイズ",
+          "着丈",
+          "身幅",
+          "袖丈"
+        ],
+        "rows": [
+          [
+            "S",
+            66,
+            49,
+            20
+          ]
+        ],
+        "frozenColumns": 4
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "サイズ",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "着丈",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "身幅",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "袖丈",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [
+          [
+            "S",
+            "66",
+            "49",
+            "20"
+          ]
+        ],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 3,
+        "frozenBackground": null,
+        "rowSources": [
+          {
+            "item": [
+              "S",
+              66,
+              49,
+              20
+            ],
+            "index": 0,
+            "values": [
+              "S",
+              66,
+              49,
+              20
+            ]
+          }
+        ]
+      },
+      "issues": [
+        "invalidProp@props.frozenColumns"
+      ]
+    },
+    {
+      "name": "table: frozenColumns that is not an integer from 0 to 11 is 0",
+      "type": "table",
+      "props": {
+        "columns": [
+          "サイズ",
+          "着丈",
+          "身幅",
+          "袖丈"
+        ],
+        "rows": [
+          [
+            "S",
+            66,
+            49,
+            20
+          ]
+        ],
+        "frozenColumns": 1.5,
+        "frozenBackground": "white"
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "サイズ",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "着丈",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "身幅",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "袖丈",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [
+          [
+            "S",
+            "66",
+            "49",
+            "20"
+          ]
+        ],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": [
+          {
+            "item": [
+              "S",
+              66,
+              49,
+              20
+            ],
+            "index": 0,
+            "values": [
+              "S",
+              66,
+              49,
+              20
+            ]
+          }
+        ]
+      },
+      "issues": [
+        "invalidProp@props.frozenColumns",
+        "invalidProp@props.frozenBackground"
+      ]
+    },
+    {
+      "name": "table: frozenColumns over 11 is reported and 0",
+      "type": "table",
+      "props": {
+        "columns": [
+          "サイズ",
+          "着丈",
+          "身幅",
+          "袖丈"
+        ],
+        "rows": [
+          [
+            "S",
+            66,
+            49,
+            20
+          ]
+        ],
+        "frozenColumns": 12
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "サイズ",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "着丈",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "身幅",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "袖丈",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [
+          [
+            "S",
+            "66",
+            "49",
+            "20"
+          ]
+        ],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": [
+          {
+            "item": [
+              "S",
+              66,
+              49,
+              20
+            ],
+            "index": 0,
+            "values": [
+              "S",
+              66,
+              49,
+              20
+            ]
+          }
+        ]
+      },
+      "issues": [
+        "invalidProp@props.frozenColumns"
+      ]
+    },
+    {
+      "name": "table: frozenColumns of count - 1 is kept without a report",
+      "type": "table",
+      "props": {
+        "columns": [
+          "サイズ",
+          "着丈",
+          "身幅",
+          "袖丈"
+        ],
+        "rows": [
+          [
+            "S",
+            66,
+            49,
+            20
+          ]
+        ],
+        "frozenColumns": 3
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "サイズ",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "着丈",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "身幅",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "袖丈",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [
+          [
+            "S",
+            "66",
+            "49",
+            "20"
+          ]
+        ],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 3,
+        "frozenBackground": null,
+        "rowSources": [
+          {
+            "item": [
+              "S",
+              66,
+              49,
+              20
+            ],
+            "index": 0,
+            "values": [
+              "S",
+              66,
+              49,
+              20
+            ]
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "table: frozenColumns of -1 is reported and 0",
+      "type": "table",
+      "props": {
+        "columns": [
+          "サイズ",
+          "着丈",
+          "身幅",
+          "袖丈"
+        ],
+        "rows": [
+          [
+            "S",
+            66,
+            49,
+            20
+          ]
+        ],
+        "frozenColumns": -1
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "サイズ",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "着丈",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "身幅",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "袖丈",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [
+          [
+            "S",
+            "66",
+            "49",
+            "20"
+          ]
+        ],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": [
+          {
+            "item": [
+              "S",
+              66,
+              49,
+              20
+            ],
+            "index": 0,
+            "values": [
+              "S",
+              66,
+              49,
+              20
+            ]
+          }
+        ]
+      },
+      "issues": [
+        "invalidProp@props.frozenColumns"
+      ]
+    },
+    {
+      "name": "table: frozenColumns of 11 on twelve columns is kept",
+      "type": "table",
+      "props": {
+        "columns": [
+          "列1",
+          "列2",
+          "列3",
+          "列4",
+          "列5",
+          "列6",
+          "列7",
+          "列8",
+          "列9",
+          "列10",
+          "列11",
+          "列12"
+        ],
+        "rows": [
+          [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11"
+          ]
+        ],
+        "frozenColumns": 11
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "列1",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "列2",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "列3",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "列4",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "列5",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "列6",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "列7",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "列8",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "列9",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "列10",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "列11",
+            "align": "start",
+            "width": null
+          },
+          {
+            "title": "列12",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [
+          [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11"
+          ]
+        ],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 11,
+        "frozenBackground": null,
+        "rowSources": [
+          {
+            "item": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11"
+            ],
+            "index": 0,
+            "values": [
+              "0",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11"
+            ]
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "table: frozenColumns on a single column is reported and 0",
+      "type": "table",
+      "props": {
+        "columns": [
+          "サイズ"
+        ],
+        "rows": [
+          [
+            "S"
+          ]
+        ],
+        "frozenColumns": 1
+      },
+      "expect": {
+        "component": "table",
+        "columns": [
+          {
+            "title": "サイズ",
+            "align": "start",
+            "width": null
+          }
+        ],
+        "rows": [
+          [
+            "S"
+          ]
+        ],
+        "header": true,
+        "striped": false,
+        "gridLines": "rows",
+        "headerBackground": "#7676801F",
+        "stripeColor": "#7676800F",
+        "dividerColor": null,
+        "cellPadding": {
+          "top": 8,
+          "start": 12,
+          "bottom": 8,
+          "end": 12
+        },
+        "frozenColumns": 0,
+        "frozenBackground": null,
+        "rowSources": [
+          {
+            "item": [
+              "S"
+            ],
+            "index": 0,
+            "values": [
+              "S"
+            ]
+          }
+        ]
+      },
+      "issues": [
+        "invalidProp@props.frozenColumns"
+      ]
+    }
+  ]
+}

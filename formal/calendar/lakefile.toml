@@ -1,0 +1,10 @@
+name = "jsonui-calendar-model"
+version = "0.1.0"
+defaultTargets = ["jsonui-calendar-model"]
+
+[[lean_lib]]
+name = "JsonUICalendarModel"
+
+[[lean_exe]]
+name = "jsonui-calendar-model"
+root = "Main"

@@ -1,0 +1,332 @@
+{
+  "version": 1,
+  "state": {
+    "pct": 40,
+    "busy": false
+  },
+  "navigation": {
+    "title": "進み具合"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "バー（bar）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "progress",
+                    "props": {
+                      "value": "${state.pct / 100}"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "${state.pct}%",
+                      "fontSize": 14,
+                      "color": "@color/textSecondary"
+                    }
+                  },
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 8
+                    },
+                    "children": [
+                      {
+                        "type": "button",
+                        "props": {
+                          "title": "減らす",
+                          "background": "@color/surfaceVariant",
+                          "color": "@color/brand"
+                        },
+                        "onTap": {
+                          "type": "setState",
+                          "path": "pct",
+                          "value": "${state.pct <= 0 ? 0 : state.pct - 10}"
+                        }
+                      },
+                      {
+                        "type": "button",
+                        "props": {
+                          "title": "増やす",
+                          "background": "@color/surfaceVariant",
+                          "color": "@color/brand"
+                        },
+                        "onTap": {
+                          "type": "setState",
+                          "path": "pct",
+                          "value": "${state.pct >= 100 ? 100 : state.pct + 10}"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"progress\", \"props\": { \"value\": \"$${state.pct / 100}\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "value は 0〜1 の割合です（50% なら 0.5）。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "円（circle）と色",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 20,
+                      "alignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "progress",
+                        "props": {
+                          "shape": "circle",
+                          "value": "${state.pct / 100}"
+                        }
+                      },
+                      {
+                        "type": "progress",
+                        "props": {
+                          "shape": "circle",
+                          "value": 0.75,
+                          "color": "@color/success",
+                          "trackColor": "#3E9B5F33"
+                        }
+                      },
+                      {
+                        "type": "progress",
+                        "props": {
+                          "shape": "circle",
+                          "value": 0.3,
+                          "color": "@color/danger",
+                          "trackColor": "#D6454526"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "progress",
+                    "props": {
+                      "value": 0.6,
+                      "color": "@color/success",
+                      "trackColor": "#3E9B5F33"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"shape\": \"circle\", \"color\": \"@color/success\", \"trackColor\": \"#3E9B5F33\"",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "左の円は上のバーと同じ値（state.pct）を読んでいるので、一緒に動きます。色を書かなければ OS の既定の色（iOS はアクセントの色、Android は Material の primary）で描きます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "終わりの見えない形",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "progress",
+                    "props": {},
+                    "visible": "${state.busy}"
+                  },
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 12,
+                      "alignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "progress",
+                        "props": {
+                          "shape": "circle"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "処理しています…",
+                          "fontSize": 14,
+                          "color": "@color/textSecondary"
+                        }
+                      }
+                    ],
+                    "visible": "${state.busy}"
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "${state.busy ? '止める' : '処理中の形を出す'}",
+                      "background": "@color/surfaceVariant",
+                      "color": "@color/brand",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "setState",
+                      "path": "busy",
+                      "value": "${!state.busy}"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"progress\" } / { \"type\": \"progress\", \"props\": { \"shape\": \"circle\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "value を書かないと、終わりの見えない形で動き続けます。送信中だけ出すなど、visible で出し分けて使います。データの読み込み中は、スケルトンの方が中身の形を先に見せられます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

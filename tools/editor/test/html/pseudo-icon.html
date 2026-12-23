@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+<head>
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  header { display: flex; align-items: center; gap: 12px; padding: 8px; }
+  .mask { display: block; width: 24px; height: 24px; }
+  .mask::before { content: ""; display: block; width: 24px; height: 24px; background-color: rgb(200, 0, 0);
+    -webkit-mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M2 2h20v20H2z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M2 2h20v20H2z'/%3E%3C/svg%3E"); }
+  .bg { display: block; width: 28px; height: 28px; }
+  .bg::after { content: ""; display: block; width: 28px; height: 28px; background-image: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="); }
+  .glyph { display: inline-block; width: 24px; height: 24px; font-family: "not-loaded-icons"; }
+  .glyph::before { content: "\e900"; }
+  .small { display: block; padding: 0; border: 0; background: none; width: 44px; height: 44px; }
+  .small::before { content: ""; display: block; width: 20px; height: 20px; background-color: rgb(0, 0, 200);
+    mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9'/%3E%3C/svg%3E"); }
+  .burger { position: relative; display: block; width: 24px; height: 24px; }
+  .burger-inner { position: absolute; top: 11px; left: 2px; display: block; width: 20px; height: 2px; background-color: rgb(0, 0, 0); }
+  .burger-inner::before, .burger-inner::after { content: ""; position: absolute; left: 0; width: 20px; height: 2px; background-color: rgb(0, 0, 0); border-radius: 1px; }
+  .burger-inner::before { top: -6px; }
+  .burger-inner::after { bottom: -6px; }
+  .blank { display: inline-block; width: 20px; height: 20px; }
+  .acc summary { position: relative; display: block; list-style: none; padding: 16px 0; }
+  .acc summary::before { content: ""; position: absolute; top: 28px; right: 0; width: 12px; height: 2px; background-color: rgb(13, 16, 18); }
+  .acc summary::after { content: ""; position: absolute; top: 28px; right: 5px; width: 2px; height: 12px; background-color: rgb(13, 16, 18); transform: translateY(-5px); }
+  .acc h3 { margin: 0; font-size: 16px; }
+  .cart { display: block; width: 19px; height: 23px; }
+  .cart::after { content: ""; display: inline-block; width: 19px; height: 23px; background-color: #fff;
+    mask-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 19 23'%3E%3Cpath fill='%23000' d='M1 6h17v16H1z'/%3E%3C/svg%3E"); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+  <header>
+    <a class="mask" href="https://example.com/menu" aria-label="メニュー"></a>
+    <i class="bg"></i>
+    <i class="glyph"></i>
+    <button class="small" aria-label="カート"></button>
+    <span class="burger"><span class="burger-inner"></span></span>
+    <span class="blank"></span>
+    <p>見出し</p>
+    <a class="cart" href="https://example.com/cart"><span class="sr">カート</span></a>
+  </header>
+  <details class="acc"><summary><h3>ヘルプ</h3></summary><p>中身</p></details>
+</body>
+</html>

@@ -1,0 +1,694 @@
+{
+  "description": "時刻の差（timestamp・durationParts・formatDuration・relativeTime。仕様 5.4 節）。時刻はエポックからのミリ秒（絶対値は 1e15 まで）か、時差の付いた日時の文字列。差の負は 0、小数の秒は切り捨て。state.now は 2026-11-23T10:00:00Z。生成は schema/tools/gen_time_functions.py",
+  "scope": {
+    "state": {
+      "now": 1795428000000,
+      "endsAt": "2026-11-23T12:15:30Z",
+      "postedAt": "2026-11-23T18:57:00+09:00",
+      "cap": 1000000000000000.0,
+      "overCap": 1000000000000001,
+      "big": 2000000000000000.0,
+      "overBig": 2000000000000002
+    },
+    "env": {
+      "locale": "ja-JP"
+    }
+  },
+  "cases": [
+    {
+      "template": "${timestamp('1970-01-01T00:00:00Z')}",
+      "expect": 0
+    },
+    {
+      "template": "${timestamp('2026-11-23T10:00:00Z')}",
+      "expect": 1795428000000
+    },
+    {
+      "template": "${timestamp('2026-11-23T19:00+09:00')}",
+      "expect": 1795428000000
+    },
+    {
+      "template": "${timestamp('2026-11-23T10:00:00.5Z')}",
+      "expect": 1795428000500
+    },
+    {
+      "template": "${timestamp('2026-11-23T10:00:00.123456Z')}",
+      "expect": 1795428000123
+    },
+    {
+      "template": "${timestamp('2026-11-23T10:00:00.1239Z')}",
+      "expect": 1795428000123
+    },
+    {
+      "template": "${timestamp('1969-12-31T23:59:59.999Z')}",
+      "expect": -1
+    },
+    {
+      "template": "${timestamp('0001-01-01T00:00:00Z')}",
+      "expect": -62135596800000
+    },
+    {
+      "template": "${timestamp('9999-12-31T23:59:59.999Z')}",
+      "expect": 253402300799999
+    },
+    {
+      "template": "${timestamp('2026-11-23T10:00:00-03:30')}",
+      "expect": 1795440600000
+    },
+    {
+      "template": "${timestamp('2026-11-23')}",
+      "expect": null
+    },
+    {
+      "template": "${timestamp('2026-11-23T10:00')}",
+      "expect": null
+    },
+    {
+      "template": "${timestamp('2026-11-23T10:00:00z')}",
+      "expect": null
+    },
+    {
+      "template": "${timestamp('2026-11-23T10:00:00UTC')}",
+      "expect": null
+    },
+    {
+      "template": "${timestamp('２０２６-11-23T10:00Z')}",
+      "expect": null
+    },
+    {
+      "template": "${timestamp('2026-02-30T10:00Z')}",
+      "expect": null
+    },
+    {
+      "template": "${timestamp('now')}",
+      "expect": null
+    },
+    {
+      "template": "${timestamp('')}",
+      "expect": null
+    },
+    {
+      "template": "${timestamp('2026-11-23T10:00:00Z😀')}",
+      "expect": null
+    },
+    {
+      "template": "${timestamp('2026-11-23T10:00:00Ź')}",
+      "expect": null
+    },
+    {
+      "template": "${timestamp('2026-11-23T10:00:01.0005Z')}",
+      "expect": 1795428001000
+    },
+    {
+      "template": "${timestamp(5)}",
+      "expect": 5
+    },
+    {
+      "template": "${timestamp(-5)}",
+      "expect": -5
+    },
+    {
+      "template": "${timestamp(1.0005)}",
+      "expect": 1.0005
+    },
+    {
+      "template": "${timestamp(state.cap)}",
+      "expect": 1000000000000000
+    },
+    {
+      "template": "${timestamp(-state.cap)}",
+      "expect": -1000000000000000
+    },
+    {
+      "template": "${timestamp(state.cap - 1)}",
+      "expect": 999999999999999
+    },
+    {
+      "template": "${timestamp(state.overCap)}",
+      "expect": null
+    },
+    {
+      "template": "${timestamp(-state.overCap)}",
+      "expect": null
+    },
+    {
+      "template": "${timestamp(true)}",
+      "expect": null
+    },
+    {
+      "template": "${timestamp(null)}",
+      "expect": null
+    },
+    {
+      "template": "${timestamp()}",
+      "expect": null
+    },
+    {
+      "template": "${timestamp('2026-11-23T10:00Z', 1)}",
+      "expect": null
+    },
+    {
+      "template": "${timestamp(state.missing)}",
+      "expect": null
+    },
+    {
+      "template": "${timestamp(state.endsAt) - state.now}",
+      "expect": 8130000
+    },
+    {
+      "template": "${durationParts(0)}",
+      "expect": {
+        "days": 0,
+        "hours": 0,
+        "minutes": 0,
+        "seconds": 0
+      }
+    },
+    {
+      "template": "${durationParts(-5000)}",
+      "expect": {
+        "days": 0,
+        "hours": 0,
+        "minutes": 0,
+        "seconds": 0
+      }
+    },
+    {
+      "template": "${durationParts(999)}",
+      "expect": {
+        "days": 0,
+        "hours": 0,
+        "minutes": 0,
+        "seconds": 0
+      }
+    },
+    {
+      "template": "${durationParts(59999)}",
+      "expect": {
+        "days": 0,
+        "hours": 0,
+        "minutes": 0,
+        "seconds": 59
+      }
+    },
+    {
+      "template": "${durationParts(60000)}",
+      "expect": {
+        "days": 0,
+        "hours": 0,
+        "minutes": 1,
+        "seconds": 0
+      }
+    },
+    {
+      "template": "${durationParts(90061000)}",
+      "expect": {
+        "days": 1,
+        "hours": 1,
+        "minutes": 1,
+        "seconds": 1
+      }
+    },
+    {
+      "template": "${durationParts(86399999)}",
+      "expect": {
+        "days": 0,
+        "hours": 23,
+        "minutes": 59,
+        "seconds": 59
+      }
+    },
+    {
+      "template": "${durationParts(1.5)}",
+      "expect": {
+        "days": 0,
+        "hours": 0,
+        "minutes": 0,
+        "seconds": 0
+      }
+    },
+    {
+      "template": "${durationParts(state.big)}",
+      "expect": {
+        "days": 23148148,
+        "hours": 3,
+        "minutes": 33,
+        "seconds": 20
+      }
+    },
+    {
+      "template": "${durationParts(state.big - 1)}",
+      "expect": {
+        "days": 23148148,
+        "hours": 3,
+        "minutes": 33,
+        "seconds": 19
+      }
+    },
+    {
+      "template": "${durationParts(-state.big)}",
+      "expect": {
+        "days": 0,
+        "hours": 0,
+        "minutes": 0,
+        "seconds": 0
+      }
+    },
+    {
+      "template": "${durationParts(state.overBig)}",
+      "expect": null
+    },
+    {
+      "template": "${durationParts(-state.overBig)}",
+      "expect": null
+    },
+    {
+      "template": "${formatDuration(-state.big, 'd')}",
+      "expect": "0"
+    },
+    {
+      "template": "${formatDuration(-state.overBig, 'd')}",
+      "expect": null
+    },
+    {
+      "template": "${durationParts('60000')}",
+      "expect": null
+    },
+    {
+      "template": "${durationParts(null)}",
+      "expect": null
+    },
+    {
+      "template": "${durationParts()}",
+      "expect": null
+    },
+    {
+      "template": "${durationParts(timestamp(state.endsAt) - state.now).hours}",
+      "expect": 2
+    },
+    {
+      "template": "${formatDuration(8130000, 'HH:mm:ss')}",
+      "expect": "02:15:30"
+    },
+    {
+      "template": "${formatDuration(5400000, 'mm:ss')}",
+      "expect": "90:00"
+    },
+    {
+      "template": "${formatDuration(93784000, 'd日H時間m分')}",
+      "expect": "1日2時間3分"
+    },
+    {
+      "template": "${formatDuration(93784000, 'd\\'s\\' s')}",
+      "expect": "1s 7384"
+    },
+    {
+      "template": "${formatDuration(93784000, 'H:mm')}",
+      "expect": "26:03"
+    },
+    {
+      "template": "${formatDuration(93784000, 's')}",
+      "expect": "93784"
+    },
+    {
+      "template": "${formatDuration(-1000, 'mm:ss')}",
+      "expect": "00:00"
+    },
+    {
+      "template": "${formatDuration(999, 's')}",
+      "expect": "0"
+    },
+    {
+      "template": "${formatDuration(0, 'd\\'日\\' HH:mm:ss')}",
+      "expect": "0日 00:00:00"
+    },
+    {
+      "template": "${formatDuration(3599000, 'm\\'分\\'ss\\'秒\\'')}",
+      "expect": "59分59秒"
+    },
+    {
+      "template": "${formatDuration(360000000, 'HH')}",
+      "expect": "100"
+    },
+    {
+      "template": "${formatDuration(2000000000000000, 'd')}",
+      "expect": "23148148"
+    },
+    {
+      "template": "${formatDuration(61000, '\\'残り\\' m:ss ❤️')}",
+      "expect": "残り 1:01 ❤️"
+    },
+    {
+      "template": "${formatDuration(61000, 'm分が')}",
+      "expect": "1分が"
+    },
+    {
+      "template": "${formatDuration(61000, '\\'\\'m\\'\\'')}",
+      "expect": "'1'"
+    },
+    {
+      "template": "${formatDuration(61000, 'm分😀ss')}",
+      "expect": "1分😀01"
+    },
+    {
+      "template": "${formatDuration(61000, 'がm')}",
+      "expect": "が1"
+    },
+    {
+      "template": "${formatDuration(61000, '゙m')}",
+      "expect": "゙1"
+    },
+    {
+      "template": "${formatDuration(1000, 'hh')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDuration(1000, 'dd')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDuration(1000, 'HHH')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDuration(1000, 'mmm')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDuration(1000, 'sss')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDuration(1000, 'x')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDuration(1000, '')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDuration(1000, '\\'abc')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDuration(1000, 'M')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDuration('3600000', 'HH')}",
+      "expect": null
+    },
+    {
+      "template": "${formatDuration(3600000)}",
+      "expect": null
+    },
+    {
+      "template": "${formatDuration(3600000, 5)}",
+      "expect": null
+    },
+    {
+      "template": "あと${formatDuration(timestamp(state.endsAt) - state.now, 'H:mm:ss')}",
+      "expect": "あと2:15:30"
+    },
+    {
+      "template": "${relativeTime(state.now, state.now, 'ja')}",
+      "expect": "たった今"
+    },
+    {
+      "template": "${relativeTime(state.now, state.now, 'en')}",
+      "expect": "just now"
+    },
+    {
+      "template": "${relativeTime(state.now - 1, state.now, 'ja')}",
+      "expect": "たった今"
+    },
+    {
+      "template": "${relativeTime(state.now - 1, state.now, 'en')}",
+      "expect": "just now"
+    },
+    {
+      "template": "${relativeTime(state.now - 30000, state.now, 'ja')}",
+      "expect": "たった今"
+    },
+    {
+      "template": "${relativeTime(state.now - 30000, state.now, 'en')}",
+      "expect": "just now"
+    },
+    {
+      "template": "${relativeTime(state.now - 59999, state.now, 'ja')}",
+      "expect": "たった今"
+    },
+    {
+      "template": "${relativeTime(state.now - 59999, state.now, 'en')}",
+      "expect": "just now"
+    },
+    {
+      "template": "${relativeTime(state.now - 60000, state.now, 'ja')}",
+      "expect": "1分前"
+    },
+    {
+      "template": "${relativeTime(state.now - 60000, state.now, 'en')}",
+      "expect": "1 minute ago"
+    },
+    {
+      "template": "${relativeTime(state.now - 180000, state.now, 'ja')}",
+      "expect": "3分前"
+    },
+    {
+      "template": "${relativeTime(state.now - 180000, state.now, 'en')}",
+      "expect": "3 minutes ago"
+    },
+    {
+      "template": "${relativeTime(state.now - 3599000, state.now, 'ja')}",
+      "expect": "59分前"
+    },
+    {
+      "template": "${relativeTime(state.now - 3599000, state.now, 'en')}",
+      "expect": "59 minutes ago"
+    },
+    {
+      "template": "${relativeTime(state.now - 3600000, state.now, 'ja')}",
+      "expect": "1時間前"
+    },
+    {
+      "template": "${relativeTime(state.now - 3600000, state.now, 'en')}",
+      "expect": "1 hour ago"
+    },
+    {
+      "template": "${relativeTime(state.now - 86340000, state.now, 'ja')}",
+      "expect": "23時間前"
+    },
+    {
+      "template": "${relativeTime(state.now - 86340000, state.now, 'en')}",
+      "expect": "23 hours ago"
+    },
+    {
+      "template": "${relativeTime(state.now - 86400000, state.now, 'ja')}",
+      "expect": "1日前"
+    },
+    {
+      "template": "${relativeTime(state.now - 86400000, state.now, 'en')}",
+      "expect": "1 day ago"
+    },
+    {
+      "template": "${relativeTime(state.now - 2505600000, state.now, 'ja')}",
+      "expect": "29日前"
+    },
+    {
+      "template": "${relativeTime(state.now - 2505600000, state.now, 'en')}",
+      "expect": "29 days ago"
+    },
+    {
+      "template": "${relativeTime(state.now - 2592000000, state.now, 'ja')}",
+      "expect": "1か月前"
+    },
+    {
+      "template": "${relativeTime(state.now - 2592000000, state.now, 'en')}",
+      "expect": "1 month ago"
+    },
+    {
+      "template": "${relativeTime(state.now - 31449600000, state.now, 'ja')}",
+      "expect": "12か月前"
+    },
+    {
+      "template": "${relativeTime(state.now - 31449600000, state.now, 'en')}",
+      "expect": "12 months ago"
+    },
+    {
+      "template": "${relativeTime(state.now - 31536000000, state.now, 'ja')}",
+      "expect": "1年前"
+    },
+    {
+      "template": "${relativeTime(state.now - 31536000000, state.now, 'en')}",
+      "expect": "1 year ago"
+    },
+    {
+      "template": "${relativeTime(state.now - 69120000000, state.now, 'ja')}",
+      "expect": "2年前"
+    },
+    {
+      "template": "${relativeTime(state.now - 69120000000, state.now, 'en')}",
+      "expect": "2 years ago"
+    },
+    {
+      "template": "${relativeTime(state.now + 1, state.now, 'ja')}",
+      "expect": "まもなく"
+    },
+    {
+      "template": "${relativeTime(state.now + 1, state.now, 'en')}",
+      "expect": "in a moment"
+    },
+    {
+      "template": "${relativeTime(state.now + 30000, state.now, 'ja')}",
+      "expect": "まもなく"
+    },
+    {
+      "template": "${relativeTime(state.now + 30000, state.now, 'en')}",
+      "expect": "in a moment"
+    },
+    {
+      "template": "${relativeTime(state.now + 59999, state.now, 'ja')}",
+      "expect": "まもなく"
+    },
+    {
+      "template": "${relativeTime(state.now + 59999, state.now, 'en')}",
+      "expect": "in a moment"
+    },
+    {
+      "template": "${relativeTime(state.now + 60000, state.now, 'ja')}",
+      "expect": "1分後"
+    },
+    {
+      "template": "${relativeTime(state.now + 60000, state.now, 'en')}",
+      "expect": "in 1 minute"
+    },
+    {
+      "template": "${relativeTime(state.now + 7200000, state.now, 'ja')}",
+      "expect": "2時間後"
+    },
+    {
+      "template": "${relativeTime(state.now + 7200000, state.now, 'en')}",
+      "expect": "in 2 hours"
+    },
+    {
+      "template": "${relativeTime(state.now + 259200000, state.now, 'ja')}",
+      "expect": "3日後"
+    },
+    {
+      "template": "${relativeTime(state.now + 259200000, state.now, 'en')}",
+      "expect": "in 3 days"
+    },
+    {
+      "template": "${relativeTime(state.now + 2505600000, state.now, 'ja')}",
+      "expect": "29日後"
+    },
+    {
+      "template": "${relativeTime(state.now + 2505600000, state.now, 'en')}",
+      "expect": "in 29 days"
+    },
+    {
+      "template": "${relativeTime(state.now + 2592000000, state.now, 'ja')}",
+      "expect": "1か月後"
+    },
+    {
+      "template": "${relativeTime(state.now + 2592000000, state.now, 'en')}",
+      "expect": "in 1 month"
+    },
+    {
+      "template": "${relativeTime(state.now + 31449600000, state.now, 'ja')}",
+      "expect": "12か月後"
+    },
+    {
+      "template": "${relativeTime(state.now + 31449600000, state.now, 'en')}",
+      "expect": "in 12 months"
+    },
+    {
+      "template": "${relativeTime(state.now + 31536000000, state.now, 'ja')}",
+      "expect": "1年後"
+    },
+    {
+      "template": "${relativeTime(state.now + 31536000000, state.now, 'en')}",
+      "expect": "in 1 year"
+    },
+    {
+      "template": "${relativeTime(state.now + 34560000000, state.now, 'ja')}",
+      "expect": "1年後"
+    },
+    {
+      "template": "${relativeTime(state.now + 34560000000, state.now, 'en')}",
+      "expect": "in 1 year"
+    },
+    {
+      "template": "${relativeTime(state.postedAt, state.now, env.locale)}",
+      "expect": "3分前"
+    },
+    {
+      "template": "${relativeTime(state.postedAt, '2026-11-23T10:00:00Z')}",
+      "expect": "3 minutes ago"
+    },
+    {
+      "template": "${relativeTime(state.now - 120000, state.now, 'fr')}",
+      "expect": "2 minutes ago"
+    },
+    {
+      "template": "${relativeTime(state.now - 120000, state.now, null)}",
+      "expect": "2 minutes ago"
+    },
+    {
+      "template": "${relativeTime(state.now - 120000, state.now, 'JA_jp')}",
+      "expect": "2分前"
+    },
+    {
+      "template": "${relativeTime(-state.cap, state.cap, 'ja')}",
+      "expect": "63419年前"
+    },
+    {
+      "template": "${relativeTime(state.now + 59999.9, state.now)}",
+      "expect": "in a moment"
+    },
+    {
+      "template": "${relativeTime(state.now - 60000.5, state.now)}",
+      "expect": "1 minute ago"
+    },
+    {
+      "template": "${relativeTime(state.now - 120000, state.now, 'já')}",
+      "expect": "2 minutes ago"
+    },
+    {
+      "template": "${relativeTime(state.now, -state.overCap)}",
+      "expect": null
+    },
+    {
+      "template": "${relativeTime('2026-11-23T10:00', state.now)}",
+      "expect": null
+    },
+    {
+      "template": "${relativeTime('2026-11-23', state.now)}",
+      "expect": null
+    },
+    {
+      "template": "${relativeTime(state.now)}",
+      "expect": null
+    },
+    {
+      "template": "${relativeTime(state.now, state.now, 'ja', 1)}",
+      "expect": null
+    },
+    {
+      "template": "${relativeTime(state.now, state.now, 5)}",
+      "expect": null
+    },
+    {
+      "template": "${relativeTime(state.overCap, state.now)}",
+      "expect": null
+    },
+    {
+      "template": "${relativeTime(null, state.now)}",
+      "expect": null
+    },
+    {
+      "template": "${relativeTime(state.now, 'now')}",
+      "expect": null
+    }
+  ]
+}

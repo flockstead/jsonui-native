@@ -1,0 +1,711 @@
+{
+  "version": 1,
+  "state": {
+    "sending": false,
+    "sent": 0
+  },
+  "data": {
+    "product": {
+      "request": {
+        "endpoint": "product",
+        "params": {
+          "id": "grape"
+        }
+      }
+    },
+    "stock": {
+      "request": {
+        "endpoint": "product",
+        "params": {
+          "id": "grape"
+        }
+      },
+      "refreshInterval": 30
+    },
+    "broken": {
+      "request": {
+        "endpoint": "catalog.missing"
+      },
+      "load": "manual"
+    },
+    "history": {
+      "request": {
+        "endpoint": "catalog.history.${page.index + 1}"
+      },
+      "paging": {
+        "items": "items",
+        "hasMore": "hasMore"
+      }
+    }
+  },
+  "actions": {
+    "addToCart": {
+      "do": [
+        {
+          "type": "setState",
+          "path": "sending",
+          "value": true
+        },
+        {
+          "type": "request",
+          "request": {
+            "endpoint": "cart.add",
+            "body": {
+              "id": "grape",
+              "qty": 1
+            }
+          },
+          "onSuccess": [
+            {
+              "type": "setState",
+              "path": "sent",
+              "value": "${state.sent + 1}"
+            },
+            {
+              "type": "toast",
+              "message": "カートに追加しました"
+            }
+          ],
+          "onFailure": {
+            "type": "alert",
+            "title": "送れませんでした",
+            "message": "${result.error.message}"
+          }
+        }
+      ],
+      "finally": {
+        "type": "setState",
+        "path": "sending",
+        "value": false
+      }
+    }
+  },
+  "navigation": {
+    "title": "データの読み込みと送信"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "読み込み（data と async）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "async",
+                    "source": "product",
+                    "loading": {
+                      "type": "column",
+                      "props": {
+                        "spacing": 8,
+                        "accessibilityLabel": "商品を読み込んでいます"
+                      },
+                      "children": [
+                        {
+                          "type": "skeleton",
+                          "props": {
+                            "lines": 1,
+                            "width": 180
+                          }
+                        },
+                        {
+                          "type": "skeleton",
+                          "props": {
+                            "lines": 1,
+                            "width": 100
+                          }
+                        }
+                      ]
+                    },
+                    "error": {
+                      "type": "column",
+                      "props": {
+                        "spacing": 8
+                      },
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "product-error",
+                          "props": {
+                            "text": "読み込めませんでした",
+                            "fontSize": 15,
+                            "color": "@color/danger"
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "id": "product-retry",
+                          "props": {
+                            "title": "再試行"
+                          },
+                          "onTap": {
+                            "type": "reload",
+                            "source": "product"
+                          }
+                        }
+                      ]
+                    },
+                    "content": {
+                      "type": "column",
+                      "props": {
+                        "spacing": 4
+                      },
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "product-name",
+                          "props": {
+                            "text": "${data.product.value.name}",
+                            "fontSize": 17,
+                            "fontWeight": "semibold",
+                            "color": "@color/text"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "product-stock",
+                          "props": {
+                            "text": "残り ${data.product.value.stock} 点",
+                            "fontSize": 14,
+                            "color": "@color/danger"
+                          },
+                          "visible": "${data.product.value.stock < 10}"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "読み直す（reload）",
+                      "background": "@color/surfaceVariant",
+                      "color": "@color/brand"
+                    },
+                    "onTap": {
+                      "type": "reload",
+                      "source": "product"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"data\": { \"product\": { \"request\": { \"endpoint\": \"product\" } } } / { \"type\": \"async\", \"source\": \"product\", \"loading\": …, \"error\": …, \"content\": … }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "取得はアプリが受け持ちます（ライブラリは HTTP を叩きません）。request の中身はアプリが決めます（この見本では endpoint の名前）。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "失敗したとき",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "async",
+                    "source": "broken",
+                    "loading": {
+                      "type": "text",
+                      "id": "broken-loading",
+                      "props": {
+                        "text": "${data.broken.status == 'idle' ? '下のボタンで読み込みます（わざと失敗します）' : '読み込んでいます…'}",
+                        "fontSize": 14,
+                        "color": "@color/textSecondary"
+                      }
+                    },
+                    "error": {
+                      "type": "text",
+                      "id": "broken-error",
+                      "props": {
+                        "text": "失敗しました。error のスロットを描いています。",
+                        "fontSize": 14,
+                        "color": "@color/danger"
+                      }
+                    },
+                    "content": {
+                      "type": "text",
+                      "props": {
+                        "text": "読めました",
+                        "fontSize": 14,
+                        "color": "@color/text"
+                      }
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "id": "broken-load",
+                    "props": {
+                      "title": "読み込む",
+                      "background": "@color/surfaceVariant",
+                      "color": "@color/brand"
+                    },
+                    "onTap": {
+                      "type": "reload",
+                      "source": "broken"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"load\": \"manual\"",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "load: manual のデータは、reload するまで読みません。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "一定の間隔で読み直す（refreshInterval）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill",
+                  "alignment": "center"
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "refresh",
+                      "size": 20,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 4,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "在庫 ${data.stock.value.stock} 点",
+                          "fontSize": 17,
+                          "fontWeight": "semibold",
+                          "color": "@color/text"
+                        },
+                        "visible": "${data.stock.value != null}"
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "30 秒ごとに読み直します",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary"
+                        },
+                        "visible": "${data.stock.status != 'loading'}"
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "読み直しています…",
+                          "fontSize": 13,
+                          "color": "@color/brand"
+                        },
+                        "visible": "${data.stock.status == 'loading'}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"stock\": { \"request\": { \"endpoint\": \"product\" }, \"refreshInterval\": 30 }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "表示している間だけ、前の取得が終わってから決まった秒数ごとに読み直します（5〜86400 秒）。読み直す間も前の値は残ります。続けて失敗すると間隔を 2・4・8 倍に延ばし、画面を離れると止まります。在庫・配送状況・タイムラインなどに。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "続きを読む（paging と loadMore）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "async",
+                    "source": "history",
+                    "loading": {
+                      "type": "text",
+                      "props": {
+                        "text": "読み込んでいます…",
+                        "fontSize": 14,
+                        "color": "@color/textSecondary"
+                      }
+                    },
+                    "error": {
+                      "type": "column",
+                      "props": {
+                        "spacing": 8
+                      },
+                      "children": [
+                        {
+                          "type": "text",
+                          "props": {
+                            "text": "読み込めませんでした",
+                            "fontSize": 15,
+                            "color": "@color/danger"
+                          }
+                        },
+                        {
+                          "type": "button",
+                          "props": {
+                            "title": "再試行"
+                          },
+                          "onTap": {
+                            "type": "reload",
+                            "source": "history"
+                          }
+                        }
+                      ]
+                    },
+                    "content": {
+                      "type": "column",
+                      "props": {
+                        "spacing": 12,
+                        "width": "fill"
+                      },
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "history-count",
+                          "props": {
+                            "text": "${length(data.history.value.items)} 件を表示中",
+                            "fontSize": 14,
+                            "color": "@color/textSecondary"
+                          }
+                        },
+                        {
+                          "type": "list",
+                          "props": {
+                            "items": "${data.history.value.items}",
+                            "key": "id",
+                            "spacing": 8,
+                            "width": "fill"
+                          },
+                          "template": {
+                            "type": "text",
+                            "id": "history-item",
+                            "props": {
+                              "text": "${item.title}",
+                              "fontSize": 15,
+                              "color": "@color/text"
+                            }
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "history-error",
+                          "props": {
+                            "text": "続きを読めませんでした。もう一度押してください",
+                            "fontSize": 14,
+                            "color": "@color/danger"
+                          },
+                          "visible": "${data.history.moreError != null}"
+                        },
+                        {
+                          "type": "button",
+                          "id": "history-more",
+                          "props": {
+                            "title": "${data.history.loadingMore ? '読み込んでいます…' : '続きを読む'}",
+                            "width": "fill",
+                            "disabled": "${data.history.loadingMore}"
+                          },
+                          "visible": "${data.history.hasMore}",
+                          "onTap": {
+                            "type": "loadMore",
+                            "source": "history"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "history-end",
+                          "props": {
+                            "text": "これで全部です",
+                            "fontSize": 14,
+                            "color": "@color/textSecondary"
+                          },
+                          "visible": "${!data.history.hasMore}"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"paging\": { \"items\": \"items\", \"hasMore\": \"hasMore\" } / { \"type\": \"loadMore\", \"source\": \"history\" }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "続きは前の値の後ろに足されます。request の中では page.index（次のページの番号）と page.cursor が読めます。list・grid では、onEndReached に loadMore を書くと、末尾に近づいたときに読みます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "送る（request と call）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "id": "add",
+                    "props": {
+                      "title": "カートに入れる",
+                      "width": "fill",
+                      "disabled": "${state.sending}"
+                    },
+                    "onTap": {
+                      "type": "call",
+                      "name": "addToCart"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "id": "sent",
+                    "props": {
+                      "text": "送った回数: ${state.sent}",
+                      "fontSize": 14,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"actions\": { \"addToCart\": { \"do\": [{ \"type\": \"request\", … }], \"finally\": … } } / { \"type\": \"call\", \"name\": \"addToCart\" }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "よく使う手順は actions に名前を付けて置き、call で呼びます。成功は onSuccess、失敗は onFailure に書きます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "この画面は上から引っ張ると、読み込みをやり直します。",
+              "fontSize": 12,
+              "color": "@color/textSecondary"
+            }
+          }
+        ]
+      }
+    ],
+    "onRefresh": {
+      "type": "reload",
+      "source": "product"
+    }
+  }
+}

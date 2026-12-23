@@ -1,0 +1,535 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "バーコード"
+  },
+  "state": {
+    "member": "PT-2026-0042-1280",
+    "points": 1280
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "標準",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill",
+                  "alignment": "center"
+                },
+                "children": [
+                  {
+                    "type": "column",
+                    "props": {
+                      "background": "#FFFFFF",
+                      "padding": {
+                        "horizontal": 16,
+                        "vertical": 12
+                      },
+                      "cornerRadius": 8,
+                      "alignment": "center",
+                      "spacing": 6
+                    },
+                    "children": [
+                      {
+                        "type": "barcode",
+                        "props": {
+                          "value": "MEMBER-0042"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "MEMBER-0042",
+                          "fontSize": 12,
+                          "fontFamily": "monospace",
+                          "color": "#374151"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"barcode\", \"props\": { \"value\": \"MEMBER-0042\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "value の英数字を Code 128 の線にします。大きさを書かなければ 240×80。隙間と前後の余白は塗らないので、白い地と padding を付けて読ませます。文字は添えないので、下に text を置きます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "数字だけ・混ざった値",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "column",
+                    "props": {
+                      "background": "#FFFFFF",
+                      "padding": {
+                        "horizontal": 16,
+                        "vertical": 12
+                      },
+                      "cornerRadius": 8,
+                      "alignment": "center",
+                      "spacing": 6,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "barcode",
+                        "props": {
+                          "value": "4901234567894",
+                          "width": "fill",
+                          "height": 56
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "4901234567894",
+                          "fontSize": 12,
+                          "fontFamily": "monospace",
+                          "color": "#374151"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "background": "#FFFFFF",
+                      "padding": {
+                        "horizontal": 16,
+                        "vertical": 12
+                      },
+                      "cornerRadius": 8,
+                      "alignment": "center",
+                      "spacing": 6,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "barcode",
+                        "props": {
+                          "value": "A-1234567-B",
+                          "width": "fill",
+                          "height": 56
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "A-1234567-B",
+                          "fontSize": 12,
+                          "fontFamily": "monospace",
+                          "color": "#374151"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"value\": \"4901234567894\", \"width\": \"fill\", \"height\": 56 }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "数字が続く所は 2 けたずつ詰めて書くので、同じ長さでも線が短くなります。width・height は向きごとに書けます（書かない向きは 240・80）。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "色",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill",
+                  "alignment": "center"
+                },
+                "children": [
+                  {
+                    "type": "column",
+                    "props": {
+                      "background": "#FFFFFF",
+                      "padding": {
+                        "horizontal": 16,
+                        "vertical": 12
+                      },
+                      "cornerRadius": 8,
+                      "alignment": "center",
+                      "spacing": 6
+                    },
+                    "children": [
+                      {
+                        "type": "barcode",
+                        "props": {
+                          "value": "COLOR-01",
+                          "color": "#1E3A8A",
+                          "height": 48
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "#1E3A8A",
+                          "fontSize": 12,
+                          "fontFamily": "monospace",
+                          "color": "#374151"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"value\": \"COLOR-01\", \"color\": \"#1E3A8A\", \"height\": 48 }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "color は線の色です（読み取りには濃い色を使います）。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "空のとき・書ける文字",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 12,
+                      "alignment": "center",
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "stack",
+                        "props": {
+                          "background": "#C8873A33",
+                          "cornerRadius": 8
+                        },
+                        "children": [
+                          {
+                            "type": "barcode",
+                            "props": {
+                              "value": "",
+                              "width": 96,
+                              "height": 40
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "value が空なら何も描きません（枠の大きさは保ちます）",
+                          "fontSize": 12,
+                          "color": "@color/textSecondary",
+                          "width": "fill"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"barcode\", \"props\": { \"value\": \"\", \"width\": 96, \"height\": 40 } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "Code 128 で書けるのは ASCII の表示できる文字（空白から ~ まで）を 80 文字までです。日本語・絵文字・81 文字以上は報告して何も描きません。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "実際の使い方",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "fontWeight": "semibold",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 10,
+                      "width": "fill",
+                      "padding": 16,
+                      "background": "#FFFFFF",
+                      "cornerRadius": 16
+                    },
+                    "children": [
+                      {
+                        "type": "row",
+                        "props": {
+                          "width": "fill"
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "ポイントカード",
+                              "fontSize": 15,
+                              "fontWeight": "bold",
+                              "color": "#111827"
+                            }
+                          },
+                          {
+                            "type": "spacer"
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "${state.points} pt",
+                              "fontSize": 15,
+                              "color": "#B45309",
+                              "fontWeight": "semibold"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "barcode",
+                        "props": {
+                          "value": "${state.member}",
+                          "width": "fill",
+                          "height": 64
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "${state.member}",
+                          "fontSize": 13,
+                          "fontFamily": "monospace",
+                          "color": "#374151",
+                          "width": "fill",
+                          "textAlign": "center"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"barcode\", \"props\": { \"value\": \"${state.member}\", \"width\": \"fill\", \"height\": 64 } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "value は式でも書けます。値が変わると描き直します。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

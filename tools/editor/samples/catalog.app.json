@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "tabs": [
+    {
+      "id": "display",
+      "label": "表示",
+      "icon": "photo",
+      "route": "catalog-display"
+    },
+    {
+      "id": "layout",
+      "label": "並べ方",
+      "icon": "grid",
+      "route": "catalog-layout"
+    },
+    {
+      "id": "input",
+      "label": "入力",
+      "icon": "edit",
+      "route": "catalog-input"
+    },
+    {
+      "id": "actions",
+      "label": "動き",
+      "icon": "sparkles",
+      "route": "catalog-actions"
+    }
+  ],
+  "tabBar": {
+    "tint": "@color/accent",
+    "background": "@color/background"
+  },
+  "navigationBar": {
+    "background": "@color/background"
+  }
+}

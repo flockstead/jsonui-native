@@ -1,0 +1,67 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.0 column @0,64 360x1446 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x403 w=fill
+body.children.0.children.0.children.0 text @16,76 152x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.0.children.1 column @16,103 328x188 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.0.children.1.children.1 async @32,119 296x47
+body.children.0.children.0.children.1.children.1.content row @32,119 296x47 w=fill
+body.children.0.children.0.children.1.children.1.content.children.0 column @32,122 40x40 pad=9,9,9,9 w=40 h=40 bg=#D9B08C r=20 fill=#D9B08C tl=#26211C
+body.children.0.children.0.children.1.children.1.content.children.0.children.0 icon @41,131 21x21 | color=#1C1814
+body.children.0.children.0.children.1.children.1.content.children.1 column @84,119 244x47 w=fill
+body.children.0.children.0.children.1.children.1.content.children.1.children.0 text @84,119 184x24 | font=16 weight=600 color=#EDE6DC
+body.children.0.children.0.children.1.children.1.content.children.1.children.1 text @84,147 52x19 | font=13 color=#A89C8F
+body.children.0.children.0.children.1.children.2 column @32,177 296x97 w=fill
+body.children.0.children.0.children.1.children.2.children.0 button @32,177 296x45 pad=10,24,10,24 w=fill bg=#332C25 r=20 | color=#D9B08C align=center fill=#332C25 tl=#26211C
+body.children.0.children.0.children.1.children.2.children.1 button @32,230 296x45 pad=10,24,10,24 w=fill bg=#332C25 r=20 | color=#D9B08C align=center fill=#332C25 tl=#26211C
+body.children.0.children.0.children.2 text @16,299 328x100 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.0.children.3 text @16,407 325x72 | font=12 color=#A89C8F
+body.children.0.children.1 column @16,503 328x545 w=fill
+body.children.0.children.1.children.0 text @16,503 73x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.1.children.1 column @16,529 328x376 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.1.children.1.children.0 text @32,545 191x19 | font=13 color=#A89C8F
+body.children.0.children.1.children.1.children.1 skeleton @32,576 296x52
+body.children.0.children.1.children.1.children.2 text @32,640 173x19 | font=13 color=#A89C8F
+body.children.0.children.1.children.1.children.3 skeleton @32,671 296x120 h=120
+body.children.0.children.1.children.1.children.4 text @32,803 207x19 | font=13 color=#A89C8F
+body.children.0.children.1.children.1.children.5 row @32,833 144x56
+body.children.0.children.1.children.1.children.5.children.0 skeleton @32,841 40x40
+body.children.0.children.1.children.1.children.5.children.1 skeleton @84,833 56x56 w=56
+body.children.0.children.1.children.1.children.5.children.2 skeleton @152,849 24x24 w=24
+body.children.0.children.1.children.2 text @16,913 328x72 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.1.children.3 text @16,993 323x54 | font=12 color=#A89C8F
+body.children.0.children.2 column @16,1071 328x407 w=fill
+body.children.0.children.2.children.0 text @16,1071 101x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.2.children.1 column @16,1098 328x256 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.2.children.1.children.0 column @32,1114 296x224 w=fill
+body.children.0.children.2.children.1.children.0.children.0 row @32,1114 296x64 w=fill
+body.children.0.children.2.children.1.children.0.children.0.children.0 skeleton @32,1114 64x64 w=64 h=64
+body.children.0.children.2.children.1.children.0.children.0.children.1 skeleton @108,1130 220x32
+body.children.0.children.2.children.1.children.0.children.1 row @32,1194 296x64 w=fill
+body.children.0.children.2.children.1.children.0.children.1.children.0 skeleton @32,1194 64x64 w=64 h=64
+body.children.0.children.2.children.1.children.0.children.1.children.1 skeleton @108,1210 220x32
+body.children.0.children.2.children.1.children.0.children.2 row @32,1274 296x64 w=fill
+body.children.0.children.2.children.1.children.0.children.2.children.0 skeleton @32,1274 64x64 w=64 h=64
+body.children.0.children.2.children.1.children.0.children.2.children.1 skeleton @108,1290 220x32
+body.children.0.children.2.children.2 text @16,1362 328x72 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.2.children.3 text @16,1442 324x36 | font=12 color=#A89C8F
+text "circle（アイコン・顔写真の代わり）" @0,0 0x0 size=13 color=#A89C8F align=Left lines=1
+text "{ \"type\": \"row\", \"children\": [{ \"type\": …" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=4
+text "{ \"type\": \"skeleton\", \"props\": { \"shape\"…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=4
+text "一覧の読み込み中" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "全体がゆっくり明滅します。端末で動きを減らす設定にしていれば止まります。読み上げ…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=3
+text "画面の JSON そのものを取ってくる間は、まだ形が分からないので、アプリが決め…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=2
+text "スケルトン" @56,15 110x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "読み込み中の代わりに出す" @16,76 152x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "ぶどうジュース 🍇（1L）" @84,119 184x24 size=16 weight=600 color=#EDE6DC align=Left lines=1
+text "残り 3 点" @84,147 52x19 size=13 color=#A89C8F align=Left lines=1
+text "読み直す（reload）" @32,177 296x45 size=17 color=#D9B08C align=Center lines=1
+text "読み込み中のままにする" @32,230 296x45 size=17 color=#D9B08C align=Center lines=1
+text "{ \"type\": \"async\", \"source\": \"product\", …" @26,307 308x84 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=6
+text "async の loading に、出来上がりの形をなぞったスケルトンを置きます…" @16,407 328x72 size=12 color=#A89C8F align=Left lines=4
+text "形（shape）" @16,503 73x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "text（文字の行。lines で行の数）" @32,545 191x19 size=13 color=#A89C8F align=Left lines=1
+text "rect（画像・カードの代わり）" @32,640 173x19 size=13 color=#A89C8F align=Left lines=1
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1

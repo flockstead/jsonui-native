@@ -1,0 +1,431 @@
+{
+  "description": "入力欄の値を書いたのがその欄の入力の流れか、ほかのアクションかの見分け（JsonUIChainActivity。仕様 13.1 節）。steps を順に行う。record はキーの列（またはその欄の入力）が path に書いた（repeat があればその回数）、mark は今の位置を取る（その case で最後に取ったもの）、outside は最後の mark の後に own 以外のキーが path（の中・path を含む所）に書いたか（expected）。覚えるのは最近の 32 個の書き込みで、それより前の書き込みが mark の後にあれば真（確かめられないので合わせる側に倒す）。",
+  "cases": [
+    {
+      "name": "nothing written is not outside",
+      "steps": [
+        {
+          "mark": true
+        },
+        {
+          "outside": "field",
+          "path": "state.draft",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "name": "another chain writes the bind after the mark",
+      "steps": [
+        {
+          "mark": true
+        },
+        {
+          "record": "button",
+          "path": "state.draft"
+        },
+        {
+          "outside": "field",
+          "path": "state.draft",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "name": "only the field's own input and onChange write after the mark",
+      "steps": [
+        {
+          "mark": true
+        },
+        {
+          "record": "field",
+          "path": "state.draft"
+        },
+        {
+          "record": "field",
+          "path": "state.draft"
+        },
+        {
+          "outside": "field",
+          "path": "state.draft",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "name": "another chain wrote before the mark",
+      "steps": [
+        {
+          "record": "button",
+          "path": "state.draft"
+        },
+        {
+          "mark": true
+        },
+        {
+          "outside": "field",
+          "path": "state.draft",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "name": "another chain before the mark, own write after",
+      "steps": [
+        {
+          "record": "button",
+          "path": "state.draft"
+        },
+        {
+          "mark": true
+        },
+        {
+          "record": "field",
+          "path": "state.draft"
+        },
+        {
+          "outside": "field",
+          "path": "state.draft",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "name": "own write then another chain after the mark",
+      "steps": [
+        {
+          "mark": true
+        },
+        {
+          "record": "field",
+          "path": "state.draft"
+        },
+        {
+          "record": "button",
+          "path": "state.draft"
+        },
+        {
+          "outside": "field",
+          "path": "state.draft",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "name": "another chain then own write after the mark",
+      "steps": [
+        {
+          "mark": true
+        },
+        {
+          "record": "button",
+          "path": "state.draft"
+        },
+        {
+          "record": "field",
+          "path": "state.draft"
+        },
+        {
+          "outside": "field",
+          "path": "state.draft",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "name": "another chain writes a different path",
+      "steps": [
+        {
+          "mark": true
+        },
+        {
+          "record": "button",
+          "path": "state.count"
+        },
+        {
+          "outside": "field",
+          "path": "state.draft",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "name": "another chain writes a parent of the bind",
+      "steps": [
+        {
+          "mark": true
+        },
+        {
+          "record": "button",
+          "path": "state"
+        },
+        {
+          "outside": "field",
+          "path": "state.draft",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "name": "another chain writes inside the bind",
+      "steps": [
+        {
+          "mark": true
+        },
+        {
+          "record": "button",
+          "path": "state.draft.text"
+        },
+        {
+          "outside": "field",
+          "path": "state.draft",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "name": "a path sharing only a prefix of a segment is different",
+      "steps": [
+        {
+          "mark": true
+        },
+        {
+          "record": "button",
+          "path": "state.draftOld"
+        },
+        {
+          "outside": "field",
+          "path": "state.draft",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "name": "a different own key sees the field's write as outside",
+      "steps": [
+        {
+          "mark": true
+        },
+        {
+          "record": "field",
+          "path": "state.draft"
+        },
+        {
+          "outside": "other",
+          "path": "state.draft",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "name": "several keys: the older outside one still counts",
+      "steps": [
+        {
+          "mark": true
+        },
+        {
+          "record": "button",
+          "path": "state.draft"
+        },
+        {
+          "record": "timer",
+          "path": "state.count"
+        },
+        {
+          "record": "field",
+          "path": "state.draft"
+        },
+        {
+          "outside": "field",
+          "path": "state.draft",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "name": "a new mark after everything",
+      "steps": [
+        {
+          "record": "button",
+          "path": "state.draft"
+        },
+        {
+          "record": "field",
+          "path": "state.draft"
+        },
+        {
+          "mark": true
+        },
+        {
+          "outside": "field",
+          "path": "state.draft",
+          "expected": false
+        },
+        {
+          "outside": "button",
+          "path": "state.draft",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "name": "keys and paths are compared as they are (Japanese and emoji)",
+      "steps": [
+        {
+          "mark": true
+        },
+        {
+          "record": "欄#onChange",
+          "path": "state.下書き"
+        },
+        {
+          "outside": "欄#onChange",
+          "path": "state.下書き",
+          "expected": false
+        },
+        {
+          "record": "送信 ❤️#onTap",
+          "path": "state.下書き"
+        },
+        {
+          "outside": "欄#onChange",
+          "path": "state.下書き",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "name": "NFD and NFC keys are different keys",
+      "steps": [
+        {
+          "mark": true
+        },
+        {
+          "record": "が",
+          "path": "state.draft"
+        },
+        {
+          "outside": "が",
+          "path": "state.draft",
+          "expected": true
+        },
+        {
+          "outside": "が",
+          "path": "state.draft",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "name": "NFD and NFC path segments are different paths",
+      "steps": [
+        {
+          "mark": true
+        },
+        {
+          "record": "button",
+          "path": "state.が"
+        },
+        {
+          "outside": "field",
+          "path": "state.が",
+          "expected": false
+        },
+        {
+          "outside": "field",
+          "path": "state.が",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "name": "capacity - 1 own writes after an unrelated write: still known",
+      "steps": [
+        {
+          "mark": true
+        },
+        {
+          "record": "button",
+          "path": "state.count"
+        },
+        {
+          "record": "field",
+          "path": "state.draft",
+          "repeat": 31
+        },
+        {
+          "outside": "field",
+          "path": "state.draft",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "name": "capacity own writes after an unrelated write: the unrelated one is still known",
+      "steps": [
+        {
+          "mark": true
+        },
+        {
+          "record": "button",
+          "path": "state.count"
+        },
+        {
+          "record": "field",
+          "path": "state.draft",
+          "repeat": 31
+        },
+        {
+          "outside": "field",
+          "path": "state.draft",
+          "expected": false
+        },
+        {
+          "record": "field",
+          "path": "state.draft"
+        },
+        {
+          "outside": "field",
+          "path": "state.draft",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "name": "capacity + 1 writes after the mark: the forgotten ones count as outside",
+      "steps": [
+        {
+          "mark": true
+        },
+        {
+          "record": "field",
+          "path": "state.draft",
+          "repeat": 33
+        },
+        {
+          "outside": "field",
+          "path": "state.draft",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "name": "exactly capacity own writes after the mark are all known",
+      "steps": [
+        {
+          "mark": true
+        },
+        {
+          "record": "field",
+          "path": "state.draft",
+          "repeat": 32
+        },
+        {
+          "outside": "field",
+          "path": "state.draft",
+          "expected": false
+        }
+      ]
+    }
+  ]
+}

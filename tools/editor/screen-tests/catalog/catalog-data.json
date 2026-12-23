@@ -1,0 +1,76 @@
+{
+  "screen": "catalog-data",
+  "tests": [
+    {
+      "name": "商品を読めたら名前を出し、残りが 10 点より少ないときだけ残りの数を出す",
+      "given": { "data": { "product": { "status": "success", "value": { "name": "ぶどうゼリー", "stock": 9 } } } },
+      "steps": [
+        { "expect": { "text": { "product-name": "ぶどうゼリー", "product-stock": "残り 9 点" }, "visible": ["product-name", "product-stock"], "hidden": ["product-error"] } },
+        { "data": { "product": { "status": "success", "value": { "name": "ぶどうゼリー", "stock": 10 } } } },
+        { "expect": { "visible": ["product-name"], "hidden": ["product-stock"] } }
+      ]
+    },
+    {
+      "name": "読み込めなかったら再試行を出し、押すとそのデータだけを読み直す",
+      "given": { "data": { "product": { "status": "error", "error": { "message": "つながりません" } } } },
+      "steps": [
+        { "expect": { "visible": ["product-error", "product-retry"], "hidden": ["product-name"] } },
+        { "tap": "product-retry" },
+        { "expect": { "actions": [{ "type": "reload", "source": "product" }] } }
+      ]
+    },
+    {
+      "name": "自分では読まないデータは、ボタンを押したときに読み、失敗したら失敗の表示に替わる",
+      "steps": [
+        { "expect": { "visible": ["broken-loading"], "hidden": ["broken-error"], "text": { "broken-loading": "下のボタンで読み込みます（わざと失敗します）" } } },
+        { "tap": "broken-load" },
+        { "expect": { "actions": [{ "type": "reload", "source": "broken" }] } },
+        { "data": { "broken": { "status": "error", "error": { "message": "unknown endpoint" } } } },
+        { "expect": { "visible": ["broken-error"], "hidden": ["broken-loading"] } }
+      ]
+    },
+    {
+      "name": "カートに入れるを押すと商品と数を送り、できたら回数を足して知らせる",
+      "given": { "fetch": [{ "ok": { "count": 1 } }] },
+      "steps": [
+        { "tap": "add" },
+        {
+          "expect": {
+            "state": { "sent": 1, "sending": false },
+            "text": { "sent": "送った回数: 1" },
+            "actions": [{ "type": "toast", "message": "カートに追加しました" }],
+            "requests": [{ "endpoint": "cart.add", "body": { "id": "grape", "qty": 1 } }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "送れなかったら理由を出し、回数は足さず、送っている印も下ろす",
+      "given": { "fetch": [{ "fail": "在庫がありません" }] },
+      "steps": [
+        { "tap": "add" },
+        {
+          "expect": {
+            "state": { "sent": 0, "sending": false },
+            "actions": [{ "type": "alert", "title": "送れませんでした", "message": "在庫がありません" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "続きがある間は「続きを読む」を出し、押すと続きを読む。読み終えたら終わりを出す",
+      "given": { "data": { "history": { "status": "success", "value": { "items": [{ "id": "h1", "title": "注文しました" }] }, "loadingMore": false, "hasMore": true, "moreError": null } } },
+      "steps": [
+        { "expect": { "text": { "history-count": "1 件を表示中", "history-item[0]": "注文しました" }, "visible": ["history-more"], "hidden": ["history-end", "history-error"], "enabled": ["history-more"] } },
+        { "tap": "history-more" },
+        { "expect": { "actions": [{ "type": "loadMore", "source": "history" }] } },
+        { "data": { "history": { "status": "success", "value": { "items": [{ "id": "h1", "title": "注文しました" }] }, "loadingMore": true, "hasMore": true, "moreError": null } } },
+        { "expect": { "text": { "history-more": "読み込んでいます…" }, "disabled": ["history-more"] } },
+        { "data": { "history": { "status": "success", "value": { "items": [{ "id": "h1", "title": "注文しました" }] }, "loadingMore": false, "hasMore": true, "moreError": { "message": "つながりません" } } } },
+        { "expect": { "visible": ["history-error", "history-more"], "enabled": ["history-more"] } },
+        { "data": { "history": { "status": "success", "value": { "items": [{ "id": "h1", "title": "注文しました" }, { "id": "h2", "title": "登録しました" }] }, "loadingMore": false, "hasMore": false, "moreError": null } } },
+        { "expect": { "text": { "history-count": "2 件を表示中" }, "visible": ["history-end"], "hidden": ["history-more", "history-error"] } }
+      ]
+    }
+  ]
+}

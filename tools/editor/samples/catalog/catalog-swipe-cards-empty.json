@@ -1,0 +1,393 @@
+{
+  "version": 1,
+  "state": {
+    "deck": {
+      "top": 6
+    },
+    "liked": [
+      "latte",
+      "tart"
+    ],
+    "menu": [
+      {
+        "id": "latte",
+        "name": "栗のラテ🌰",
+        "note": "秋だけの、ほっくり甘いラテ",
+        "price": "¥620",
+        "image": "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=800&h=1000&fit=crop"
+      },
+      {
+        "id": "blend",
+        "name": "こもれびブレンド",
+        "note": "深煎りの定番。苦みとコク",
+        "price": "¥480",
+        "image": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800&h=1000&fit=crop"
+      },
+      {
+        "id": "cookie",
+        "name": "ほうじ茶のクッキー",
+        "note": "香ばしい焼き菓子",
+        "price": "¥280",
+        "image": "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=800&h=1000&fit=crop"
+      },
+      {
+        "id": "beans",
+        "name": "今月の豆 エチオピア",
+        "note": "華やかな香りの浅煎り",
+        "price": "¥1,200",
+        "image": "https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=800&h=1000&fit=crop"
+      },
+      {
+        "id": "tart",
+        "name": "いちごのタルト🍓",
+        "note": "週末だけの限定",
+        "price": "¥560",
+        "image": "https://images.unsplash.com/photo-1541167760496-1628856ab772?w=800&h=1000&fit=crop"
+      },
+      {
+        "id": "cafe",
+        "name": "カフェ・オ・レ",
+        "note": "ミルクたっぷり",
+        "price": "¥520",
+        "image": "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?w=800&h=1000&fit=crop"
+      }
+    ]
+  },
+  "navigation": {
+    "title": "払い終えたとき"
+  },
+  "body": {
+    "type": "column",
+    "props": {
+      "spacing": 12,
+      "padding": {
+        "horizontal": 16,
+        "top": 12,
+        "bottom": 16
+      },
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "text",
+        "props": {
+          "text": "残りのカードが無くなると、swipeCards はカードの代わりに empty の部品を出します。カードと同じ場所に同じ大きさで置くので、下のボタンや文字は動きません。この画面は払い終えた後から始まります（「最初から」で戻せます）。",
+          "fontSize": 14,
+          "color": "@color/textSecondary"
+        }
+      },
+      {
+        "type": "swipeCards",
+        "id": "emptyDeck",
+        "props": {
+          "items": "${state.menu}",
+          "key": "id",
+          "bind": "deck.top",
+          "visibleCount": 3,
+          "threshold": 0.3,
+          "leftLabel": "パス",
+          "rightLabel": "気になる",
+          "width": "fill"
+        },
+        "template": {
+          "type": "stack",
+          "props": {
+            "width": "fill",
+            "height": "fill",
+            "alignment": "bottomStart",
+            "cornerRadius": 20,
+            "background": "@color/surfaceVariant",
+            "border": {
+              "width": 1,
+              "color": "@color/separator"
+            }
+          },
+          "children": [
+            {
+              "type": "image",
+              "props": {
+                "url": "${item.image}",
+                "contentMode": "fill",
+                "alt": "${item.name}",
+                "width": "fill",
+                "height": "fill"
+              }
+            },
+            {
+              "type": "column",
+              "props": {
+                "spacing": 4,
+                "width": "fill",
+                "padding": {
+                  "horizontal": 20,
+                  "top": 48,
+                  "bottom": 24
+                },
+                "background": {
+                  "linear": {
+                    "colors": [
+                      "#00000000",
+                      "#000000B3"
+                    ],
+                    "from": "top",
+                    "to": "bottom"
+                  }
+                }
+              },
+              "children": [
+                {
+                  "type": "row",
+                  "props": {
+                    "spacing": 8,
+                    "alignment": "end",
+                    "width": "fill"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "props": {
+                        "text": "${item.name}",
+                        "fontSize": 24,
+                        "fontWeight": "bold",
+                        "color": "#FFFFFF",
+                        "maxLines": 1
+                      }
+                    },
+                    {
+                      "type": "spacer"
+                    },
+                    {
+                      "type": "text",
+                      "props": {
+                        "text": "${item.price}",
+                        "fontSize": 17,
+                        "fontWeight": "semibold",
+                        "color": "#FFFFFF"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "${item.note}",
+                    "fontSize": 15,
+                    "color": "#FFFFFFE6"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "leftOverlay": {
+          "type": "stack",
+          "props": {
+            "width": "fill",
+            "height": "fill",
+            "alignment": "topEnd",
+            "padding": 24
+          },
+          "children": [
+            {
+              "type": "text",
+              "props": {
+                "text": "パス",
+                "fontSize": 28,
+                "fontWeight": "bold",
+                "color": "#E5484D",
+                "padding": {
+                  "horizontal": 12,
+                  "vertical": 4
+                },
+                "border": {
+                  "width": 3,
+                  "color": "#E5484D"
+                },
+                "cornerRadius": 8
+              }
+            }
+          ]
+        },
+        "rightOverlay": {
+          "type": "stack",
+          "props": {
+            "width": "fill",
+            "height": "fill",
+            "alignment": "topStart",
+            "padding": 24
+          },
+          "children": [
+            {
+              "type": "text",
+              "props": {
+                "text": "気になる",
+                "fontSize": 28,
+                "fontWeight": "bold",
+                "color": "#30A46C",
+                "padding": {
+                  "horizontal": 12,
+                  "vertical": 4
+                },
+                "border": {
+                  "width": 3,
+                  "color": "#30A46C"
+                },
+                "cornerRadius": 8
+              }
+            }
+          ]
+        },
+        "empty": {
+          "type": "column",
+          "props": {
+            "spacing": 12,
+            "width": "fill",
+            "height": "fill",
+            "alignment": "center",
+            "padding": 24,
+            "cornerRadius": 20,
+            "background": "@color/surface"
+          },
+          "children": [
+            {
+              "type": "spacer"
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "全部見ました☕️",
+                "fontSize": 20,
+                "fontWeight": "bold",
+                "color": "@color/text"
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "気になるのは ${length(state.liked)} 品",
+                "fontSize": 15,
+                "color": "@color/textSecondary"
+              }
+            },
+            {
+              "type": "button",
+              "props": {
+                "title": "最初から"
+              },
+              "onTap": [
+                {
+                  "type": "setState",
+                  "path": "liked",
+                  "value": []
+                },
+                {
+                  "type": "setState",
+                  "path": "deck.top",
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "type": "spacer"
+            }
+          ]
+        },
+        "onSwipeRight": {
+          "type": "setState",
+          "path": "liked",
+          "value": "${append(state.liked, item.name)}"
+        },
+        "onSwipeLeft": {
+          "type": "track",
+          "name": "catalog_swipe_pass",
+          "params": {
+            "id": "${item.id}"
+          }
+        }
+      },
+      {
+        "type": "row",
+        "props": {
+          "spacing": 24,
+          "alignment": "center"
+        },
+        "children": [
+          {
+            "type": "button",
+            "props": {
+              "title": "✕ パス",
+              "disabled": "${state.deck.top >= length(state.menu)}"
+            },
+            "onTap": {
+              "type": "swipeCard",
+              "target": "emptyDeck",
+              "direction": "left"
+            }
+          },
+          {
+            "type": "button",
+            "props": {
+              "title": "♡ 気になる",
+              "disabled": "${state.deck.top >= length(state.menu)}"
+            },
+            "onTap": {
+              "type": "swipeCard",
+              "target": "emptyDeck",
+              "direction": "right"
+            }
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "props": {
+          "spacing": 12,
+          "width": "fill",
+          "alignment": "center"
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "残り ${length(state.menu) - state.deck.top} 枚・気になる ${length(state.liked)} 品",
+              "fontSize": 15,
+              "color": "@color/text",
+              "width": "fill"
+            }
+          },
+          {
+            "type": "button",
+            "props": {
+              "title": "1 枚戻す",
+              "disabled": "${state.deck.top <= 0}"
+            },
+            "onTap": {
+              "type": "setState",
+              "path": "deck.top",
+              "value": "${state.deck.top > 0 ? state.deck.top - 1 : 0}"
+            }
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "props": {
+          "text": "{ \"type\": \"swipeCards\", \"props\": { \"bind\": \"deck.top\", \"width\": \"fill\" }, \"template\": { … }, \"empty\": { \"type\": \"column\", \"props\": { \"width\": \"fill\", \"height\": \"fill\", \"alignment\": \"center\" }, \"children\": [ … ] } }",
+          "fontFamily": "monospace",
+          "fontSize": 12,
+          "color": "@color/textSecondary",
+          "padding": {
+            "horizontal": 10,
+            "vertical": 8
+          },
+          "background": "@color/surfaceVariant",
+          "cornerRadius": 8,
+          "width": "fill",
+          "maxLines": 10
+        }
+      }
+    ]
+  }
+}

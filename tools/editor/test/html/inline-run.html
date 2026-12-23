@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+body { margin: 0; font-family: sans-serif; font-size: 11px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 300px; margin-bottom: 12px; }
+.perk { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; padding: 6px 2px; border: 1px solid #333; }
+.perk b { color: #c00; }
+.acc { display: flex; width: 300px; margin-bottom: 12px; }
+.acc .label { flex: 1; }
+.split { display: flex; justify-content: space-between; width: 300px; margin-bottom: 12px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+.dup { display: flex; margin-bottom: 12px; }
+.clip { display: flex; width: 30px; overflow: hidden; }
+</style></head>
+<body>
+<div class="grid"><span class="perk">マイル<b>2倍</b></span><span class="perk"><b>下取り</b>サービス</span><span class="perk">特別な<b>ご招待</b></span></div>
+<div class="acc"><span class="label">ヘルプ</span><span>+</span></div>
+<div class="split"><span>左の札</span><span>右の札</span></div>
+<div class="dup"><span class="sr">新着</span><span>新着</span></div>
+<div class="clip"><span>★★★</span><span>★★</span></div>
+</body></html>

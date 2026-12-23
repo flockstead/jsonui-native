@@ -1,0 +1,499 @@
+{
+  "description": "data・request アクションの request を、アプリのリクエストの型（Swift の JsonUIAppRequest の enum・Kotlin の JsonUIAppRequest の sealed）で取得した結果（JsonUIAppRequests.fetch）。request は {\"endpoint\": 名前, \"params\": {…}} の形で、名前と params の読み方は app-types/actions.json と同じ（params が無ければ空のオブジェクト）。両方のテストが同じ型を宣言し、同じ応答を返す: product(id: String) → Item(id, name: \"珈琲\", price: 480（32 ビット）, tags: [\"hot\", \"🍵\"], note: String?（nil）, rating: 4.5, inStock: true)・reviews(id: String, cursor: String?) → Page(items: [Review(stars: 5, text: id, helpful: 0（既定値）)], next: cursor)・featured（値なし）→ [\"が\", \"❤️\"]・count(limit: 32 ビットの整数) → limit（-1 なら NaN を返す）・raw（値なし）→ JsonUI の値 {\"a\": null, \"b\": [1, {\"c\": \"が\"}]} をそのまま・ごはん（値なし。名前は日本語）→ [\"🍚\"]・spellings（値なし）→ 正規等価な 2 つの綴りのキーを、NFC の「が」（U+304C）→ 1、NFD の「か + U+3099」→ 2 の順に書いた辞書（JsonUI の値は正規等価なキーを 2 つ持たないので、パースと同じく最初の綴りのキーで後の値になる。仕様 8 節）。Item には counts: 文字列キーの辞書 {\"hot\": 1, \"珈琲\": 2} もある。expect は response（応答を JSON にした値。nil の Optional はキーを書かない。既定値は書く）・next（型に無い。next の Fetcher に渡す）・mismatch（名前はあるが params の形が合わない。fetch を呼ばずに \"<名前>: params do not match: …\" の失敗）・error（その文言の失敗）。名前は大文字小文字・全角・正規化（NFC と NFD）を区別して比べる。購読（values）は、next の行だけ next の購読に渡し、ほかの行は使わない（nil）。",
+  "cases": [
+    {
+      "name": "product reads id and returns the item (note is nil, so no key)",
+      "request": {
+        "endpoint": "product",
+        "params": {
+          "id": "🍵が❤️"
+        }
+      },
+      "expect": {
+        "response": {
+          "id": "🍵が❤️",
+          "name": "珈琲",
+          "price": 480,
+          "tags": [
+            "hot",
+            "🍵"
+          ],
+          "rating": 4.5,
+          "inStock": true,
+          "counts": {
+            "hot": 1,
+            "珈琲": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "an NFD id is kept as it is",
+      "request": {
+        "endpoint": "product",
+        "params": {
+          "id": "が"
+        }
+      },
+      "expect": {
+        "response": {
+          "id": "が",
+          "name": "珈琲",
+          "price": 480,
+          "tags": [
+            "hot",
+            "🍵"
+          ],
+          "rating": 4.5,
+          "inStock": true,
+          "counts": {
+            "hot": 1,
+            "珈琲": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "extra keys are ignored",
+      "request": {
+        "endpoint": "product",
+        "params": {
+          "id": "x",
+          "extra": 1
+        }
+      },
+      "expect": {
+        "response": {
+          "id": "x",
+          "name": "珈琲",
+          "price": 480,
+          "tags": [
+            "hot",
+            "🍵"
+          ],
+          "rating": 4.5,
+          "inStock": true,
+          "counts": {
+            "hot": 1,
+            "珈琲": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "other keys of the request are ignored",
+      "request": {
+        "endpoint": "product",
+        "params": {
+          "id": "x"
+        },
+        "cache": "none"
+      },
+      "expect": {
+        "response": {
+          "id": "x",
+          "name": "珈琲",
+          "price": 480,
+          "tags": [
+            "hot",
+            "🍵"
+          ],
+          "rating": 4.5,
+          "inStock": true,
+          "counts": {
+            "hot": 1,
+            "珈琲": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "a missing key does not match",
+      "request": {
+        "endpoint": "product",
+        "params": {}
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a number for a string does not match",
+      "request": {
+        "endpoint": "product",
+        "params": {
+          "id": 3
+        }
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "params that are not an object do not match",
+      "request": {
+        "endpoint": "product",
+        "params": "x"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "missing params are empty params, so a required key is missing",
+      "request": {
+        "endpoint": "product"
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "reviews without the optional cursor (nil next is not written, a default is)",
+      "request": {
+        "endpoint": "reviews",
+        "params": {
+          "id": "x"
+        }
+      },
+      "expect": {
+        "response": {
+          "items": [
+            {
+              "stars": 5,
+              "text": "x",
+              "helpful": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reviews with the cursor",
+      "request": {
+        "endpoint": "reviews",
+        "params": {
+          "id": "y",
+          "cursor": "c2"
+        }
+      },
+      "expect": {
+        "response": {
+          "items": [
+            {
+              "stars": 5,
+              "text": "y",
+              "helpful": 0
+            }
+          ],
+          "next": "c2"
+        }
+      }
+    },
+    {
+      "name": "reviews with an explicit null cursor",
+      "request": {
+        "endpoint": "reviews",
+        "params": {
+          "id": "y",
+          "cursor": null
+        }
+      },
+      "expect": {
+        "response": {
+          "items": [
+            {
+              "stars": 5,
+              "text": "y",
+              "helpful": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "featured without params returns an array",
+      "request": {
+        "endpoint": "featured"
+      },
+      "expect": {
+        "response": [
+          "が",
+          "❤️"
+        ]
+      }
+    },
+    {
+      "name": "featured with empty params",
+      "request": {
+        "endpoint": "featured",
+        "params": {}
+      },
+      "expect": {
+        "response": [
+          "が",
+          "❤️"
+        ]
+      }
+    },
+    {
+      "name": "featured with null params does not match",
+      "request": {
+        "endpoint": "featured",
+        "params": null
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "featured ignores extra keys",
+      "request": {
+        "endpoint": "featured",
+        "params": {
+          "x": 1
+        }
+      },
+      "expect": {
+        "response": [
+          "が",
+          "❤️"
+        ]
+      }
+    },
+    {
+      "name": "featured with params that are an array does not match",
+      "request": {
+        "endpoint": "featured",
+        "params": []
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "count returns a number",
+      "request": {
+        "endpoint": "count",
+        "params": {
+          "limit": 3
+        }
+      },
+      "expect": {
+        "response": 3
+      }
+    },
+    {
+      "name": "the largest 32-bit integer",
+      "request": {
+        "endpoint": "count",
+        "params": {
+          "limit": 2147483647
+        }
+      },
+      "expect": {
+        "response": 2147483647
+      }
+    },
+    {
+      "name": "just over the 32-bit range does not match",
+      "request": {
+        "endpoint": "count",
+        "params": {
+          "limit": 2147483648
+        }
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "the smallest 32-bit integer",
+      "request": {
+        "endpoint": "count",
+        "params": {
+          "limit": -2147483648
+        }
+      },
+      "expect": {
+        "response": -2147483648
+      }
+    },
+    {
+      "name": "just under the 32-bit range does not match",
+      "request": {
+        "endpoint": "count",
+        "params": {
+          "limit": -2147483649
+        }
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a quoted number does not match",
+      "request": {
+        "endpoint": "count",
+        "params": {
+          "limit": "3"
+        }
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a fraction for an integer does not match",
+      "request": {
+        "endpoint": "count",
+        "params": {
+          "limit": 1.5
+        }
+      },
+      "expect": "mismatch"
+    },
+    {
+      "name": "a response that cannot be encoded (NaN) fails with a fixed message",
+      "request": {
+        "endpoint": "count",
+        "params": {
+          "limit": -1
+        }
+      },
+      "expect": {
+        "error": "count: the response cannot be encoded"
+      }
+    },
+    {
+      "name": "a JsonUI value is returned as it is (null inside is kept)",
+      "request": {
+        "endpoint": "raw"
+      },
+      "expect": {
+        "response": {
+          "a": null,
+          "b": [
+            1,
+            {
+              "c": "が"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a Japanese endpoint (NFC)",
+      "request": {
+        "endpoint": "ごはん"
+      },
+      "expect": {
+        "response": [
+          "🍚"
+        ]
+      }
+    },
+    {
+      "name": "an NFD endpoint is another name",
+      "request": {
+        "endpoint": "ごはん"
+      },
+      "expect": "next"
+    },
+    {
+      "name": "an unknown endpoint goes to next",
+      "request": {
+        "endpoint": "share",
+        "params": {}
+      },
+      "expect": "next"
+    },
+    {
+      "name": "endpoints are case sensitive",
+      "request": {
+        "endpoint": "Product",
+        "params": {
+          "id": "x"
+        }
+      },
+      "expect": "next"
+    },
+    {
+      "name": "a full-width endpoint is another name",
+      "request": {
+        "endpoint": "ｐｒｏｄｕｃｔ",
+        "params": {
+          "id": "x"
+        }
+      },
+      "expect": "next"
+    },
+    {
+      "name": "an empty endpoint",
+      "request": {
+        "endpoint": "",
+        "params": {}
+      },
+      "expect": "next"
+    },
+    {
+      "name": "an unknown endpoint with params that are not an object still goes to next",
+      "request": {
+        "endpoint": "share",
+        "params": 1
+      },
+      "expect": "next"
+    },
+    {
+      "name": "a request without endpoint goes to next",
+      "request": {
+        "screen": "home"
+      },
+      "expect": "next"
+    },
+    {
+      "name": "an endpoint that is not a string goes to next",
+      "request": {
+        "endpoint": 1,
+        "params": {}
+      },
+      "expect": "next"
+    },
+    {
+      "name": "a request that is not an object goes to next",
+      "request": "product",
+      "expect": "next"
+    },
+    {
+      "name": "a null request goes to next",
+      "request": null,
+      "expect": "next"
+    },
+    {
+      "name": "a null endpoint goes to next",
+      "request": {
+        "endpoint": null
+      },
+      "expect": "next"
+    },
+    {
+      "name": "a bool endpoint goes to next",
+      "request": {
+        "endpoint": true
+      },
+      "expect": "next"
+    },
+    {
+      "name": "an object endpoint goes to next",
+      "request": {
+        "endpoint": {
+          "x": 1
+        }
+      },
+      "expect": "next"
+    },
+    {
+      "name": "an array request goes to next",
+      "request": [],
+      "expect": "next"
+    },
+    {
+      "name": "a number request goes to next",
+      "request": 1,
+      "expect": "next"
+    },
+    {
+      "name": "canonically equivalent keys in a response become one key (the first spelling, the later value)",
+      "request": {
+        "endpoint": "spellings"
+      },
+      "expect": {
+        "response": {
+          "\u304c": 2
+        }
+      }
+    }
+  ]
+}

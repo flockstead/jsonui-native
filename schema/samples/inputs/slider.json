@@ -1,0 +1,1806 @@
+{
+  "description": "slider の値の読み方と、動かしたときに書く値（仕様 13.1 節）。props はノードの props（bind は書かなくてよい。表を読む側が足す）。sliderValue は 1 つの値の位置、sliderBounds は範囲の [下限, 上限]（value は bind の値）。slide は raw の位置まで動かしたとき、slideThumb は範囲の thumb（lower・upper）を動かしたときに書く値（書かないなら null）。nudge は読み上げなどで 1 段動かしたとき（thumb は null・lower・upper、up は増やすか）。release は指を離したときに onChange を実行するか（start は動かし始めの値、end は今の値）。issues は値を読んだとき（props の読み方の報告も含む）の invalidProp の場所",
+  "cases": [
+    {
+      "name": "sliderValue: null is min",
+      "fn": "sliderValue",
+      "props": {},
+      "value": null,
+      "expected": 0,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: null is min, not 0",
+      "fn": "sliderValue",
+      "props": {
+        "min": 10,
+        "max": 20
+      },
+      "value": null,
+      "expected": 10,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: a value inside",
+      "fn": "sliderValue",
+      "props": {},
+      "value": 0.5,
+      "expected": 0.5,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: min itself",
+      "fn": "sliderValue",
+      "props": {},
+      "value": 0,
+      "expected": 0.0,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: max itself",
+      "fn": "sliderValue",
+      "props": {},
+      "value": 1,
+      "expected": 1.0,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: -0 is 0",
+      "fn": "sliderValue",
+      "props": {},
+      "value": -0.0,
+      "expected": 0.0,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: over max is clamped and reported",
+      "fn": "sliderValue",
+      "props": {},
+      "value": 1.5,
+      "expected": 1.0,
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "sliderValue: just over max",
+      "fn": "sliderValue",
+      "props": {},
+      "value": 1.000001,
+      "expected": 1.0,
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "sliderValue: under min is clamped and reported",
+      "fn": "sliderValue",
+      "props": {},
+      "value": -2,
+      "expected": 0.0,
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "sliderValue: a numeric string is reported",
+      "fn": "sliderValue",
+      "props": {},
+      "value": "0.5",
+      "expected": 0,
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "sliderValue: a bool is reported",
+      "fn": "sliderValue",
+      "props": {},
+      "value": true,
+      "expected": 0,
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "sliderValue: an array is reported",
+      "fn": "sliderValue",
+      "props": {},
+      "value": [
+        0.5
+      ],
+      "expected": 0,
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "sliderValue: an object is reported",
+      "fn": "sliderValue",
+      "props": {},
+      "value": {
+        "v": 1
+      },
+      "expected": 0,
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "sliderValue: an off-step value goes to the nearest step without a report",
+      "fn": "sliderValue",
+      "props": {
+        "min": 0,
+        "max": 50000,
+        "step": 500
+      },
+      "value": 1234,
+      "expected": 1000.0,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: halfway goes up",
+      "fn": "sliderValue",
+      "props": {
+        "min": 0,
+        "max": 50000,
+        "step": 500
+      },
+      "value": 1250,
+      "expected": 1500.0,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: just under halfway goes down",
+      "fn": "sliderValue",
+      "props": {
+        "min": 0,
+        "max": 50000,
+        "step": 500
+      },
+      "value": 1249.999,
+      "expected": 1000.0,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: tenths are decimal (0.3)",
+      "fn": "sliderValue",
+      "props": {
+        "min": 0,
+        "max": 1,
+        "step": 0.1
+      },
+      "value": 0.3,
+      "expected": 0.3,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: tenths are decimal (0.7)",
+      "fn": "sliderValue",
+      "props": {
+        "min": 0,
+        "max": 1,
+        "step": 0.1
+      },
+      "value": 0.7,
+      "expected": 0.7,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: halfway between tenths goes up (0.25 is 0.3)",
+      "fn": "sliderValue",
+      "props": {
+        "min": 0,
+        "max": 1,
+        "step": 0.1
+      },
+      "value": 0.25,
+      "expected": 0.3,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: halfway between tenths goes up (0.35 is 0.4)",
+      "fn": "sliderValue",
+      "props": {
+        "min": 0,
+        "max": 1,
+        "step": 0.1
+      },
+      "value": 0.35,
+      "expected": 0.4,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: an uneven last step (9.4 is 9)",
+      "fn": "sliderValue",
+      "props": {
+        "min": 0,
+        "max": 10,
+        "step": 3
+      },
+      "value": 9.4,
+      "expected": 9.0,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: an uneven last step (halfway to max goes to max)",
+      "fn": "sliderValue",
+      "props": {
+        "min": 0,
+        "max": 10,
+        "step": 3
+      },
+      "value": 9.5,
+      "expected": 10.0,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: an uneven last step (9.6 is max)",
+      "fn": "sliderValue",
+      "props": {
+        "min": 0,
+        "max": 10,
+        "step": 3
+      },
+      "value": 9.6,
+      "expected": 10.0,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: an uneven step in the middle (4.5 is 6)",
+      "fn": "sliderValue",
+      "props": {
+        "min": 0,
+        "max": 10,
+        "step": 3
+      },
+      "value": 4.5,
+      "expected": 6.0,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: negative steps (-0.3 is -0.5)",
+      "fn": "sliderValue",
+      "props": {
+        "min": -1,
+        "max": 1,
+        "step": 0.5
+      },
+      "value": -0.3,
+      "expected": -0.5,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: negative steps (-0.25 is 0, not -0)",
+      "fn": "sliderValue",
+      "props": {
+        "min": -1,
+        "max": 1,
+        "step": 0.5
+      },
+      "value": -0.25,
+      "expected": 0.0,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: a fixed slider",
+      "fn": "sliderValue",
+      "props": {
+        "min": 5,
+        "max": 5
+      },
+      "value": 7,
+      "expected": 5.0,
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "sliderValue: a step larger than the span (0.4 is 0)",
+      "fn": "sliderValue",
+      "props": {
+        "step": 5
+      },
+      "value": 0.4,
+      "expected": 0.0,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: a step larger than the span (0.5 is max)",
+      "fn": "sliderValue",
+      "props": {
+        "step": 5
+      },
+      "value": 0.5,
+      "expected": 1.0,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: fractional min and step",
+      "fn": "sliderValue",
+      "props": {
+        "min": 0.15,
+        "max": 1.15,
+        "step": 0.2
+      },
+      "value": 0.56,
+      "expected": 0.55,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: a huge range",
+      "fn": "sliderValue",
+      "props": {
+        "min": 0,
+        "max": 1000000000000.0,
+        "step": 1
+      },
+      "value": 123456789012.4,
+      "expected": 123456789012.0,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: max under min is min",
+      "fn": "sliderValue",
+      "props": {
+        "min": 10,
+        "max": 5
+      },
+      "value": 3,
+      "expected": 10.0,
+      "issues": [
+        "invalidProp@props.max",
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "sliderValue: a step that is not a short decimal still snaps",
+      "fn": "sliderValue",
+      "props": {
+        "step": 0.3333333333333333
+      },
+      "value": 0.5,
+      "expected": 0.6666666666666666,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: a step as wide as the span (0.4 is 0)",
+      "fn": "sliderValue",
+      "props": {
+        "step": 1
+      },
+      "value": 0.4,
+      "expected": 0.0,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: a step as wide as the span (0.5 is max)",
+      "fn": "sliderValue",
+      "props": {
+        "step": 1
+      },
+      "value": 0.5,
+      "expected": 1.0,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: 9 decimals is the last counted in decimal (1.4e-9)",
+      "fn": "sliderValue",
+      "props": {
+        "step": 1e-09
+      },
+      "value": 1.4e-09,
+      "expected": 1e-09,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: 9 decimals is the last counted in decimal (1.6e-9)",
+      "fn": "sliderValue",
+      "props": {
+        "step": 1e-09
+      },
+      "value": 1.6e-09,
+      "expected": 2e-09,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: 8 decimals",
+      "fn": "sliderValue",
+      "props": {
+        "step": 1e-08
+      },
+      "value": 2.6e-08,
+      "expected": 3e-08,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: 10 decimals are counted in binary",
+      "fn": "sliderValue",
+      "props": {
+        "step": 1e-10
+      },
+      "value": 2.4e-10,
+      "expected": 2e-10,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: a min with 9 decimals",
+      "fn": "sliderValue",
+      "props": {
+        "min": 0.123456789,
+        "max": 1,
+        "step": 0.1
+      },
+      "value": 0.2,
+      "expected": 0.223456789,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: a large min with a half",
+      "fn": "sliderValue",
+      "props": {
+        "min": 10000000000000.5,
+        "max": 10000000000010.5,
+        "step": 1
+      },
+      "value": null,
+      "expected": 10000000000000.5,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: a large min with a half (on a step)",
+      "fn": "sliderValue",
+      "props": {
+        "min": 10000000000000.5,
+        "max": 10000000000010.5,
+        "step": 1
+      },
+      "value": 10000000000003.2,
+      "expected": 10000000000003.5,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: a max with 7 decimals can be chosen",
+      "fn": "sliderValue",
+      "props": {
+        "min": 0,
+        "max": 1000000.0000001,
+        "step": 1
+      },
+      "value": 1000000.0000001,
+      "expected": 1000000.0000001,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: large odd integers",
+      "fn": "sliderValue",
+      "props": {
+        "min": 999999999999981,
+        "max": 999999999999991,
+        "step": 2
+      },
+      "value": 999999999999984,
+      "expected": 999999999999985.0,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: 1e15 bounds",
+      "fn": "sliderValue",
+      "props": {
+        "min": -1000000000000000.0,
+        "max": 1000000000000000.0,
+        "step": 100000000000000.0
+      },
+      "value": 150000000000000.0,
+      "expected": 200000000000000.0,
+      "issues": []
+    },
+    {
+      "name": "sliderValue: bounds beyond 1e15 are clamped",
+      "fn": "sliderValue",
+      "props": {
+        "min": -1e+300,
+        "max": 1e+300
+      },
+      "value": 1e+300,
+      "expected": 1000000000000000.0,
+      "issues": [
+        "invalidProp@props.min",
+        "invalidProp@props.max",
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "sliderValue: a value beyond the clamped max is reported too",
+      "fn": "sliderValue",
+      "props": {
+        "min": 0,
+        "max": 1e+300
+      },
+      "value": 2000000000000000.0,
+      "expected": 1000000000000000.0,
+      "issues": [
+        "invalidProp@props.max",
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "sliderValue: a bind value is compared as the double it reads as (0.575 is just under the middle of 0.5 and 0.65)",
+      "fn": "sliderValue",
+      "props": {
+        "min": 0.2,
+        "max": 1.33,
+        "step": 0.15
+      },
+      "value": 0.575,
+      "expected": 0.5,
+      "issues": []
+    },
+    {
+      "name": "sliderBounds: null is min to max",
+      "fn": "sliderBounds",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "value": null,
+      "expected": [
+        0,
+        100
+      ],
+      "issues": []
+    },
+    {
+      "name": "sliderBounds: a range inside",
+      "fn": "sliderBounds",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "value": [
+        20,
+        80
+      ],
+      "expected": [
+        20,
+        80
+      ],
+      "issues": []
+    },
+    {
+      "name": "sliderBounds: the same lower and upper",
+      "fn": "sliderBounds",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "value": [
+        50,
+        50
+      ],
+      "expected": [
+        50,
+        50
+      ],
+      "issues": []
+    },
+    {
+      "name": "sliderBounds: the whole span",
+      "fn": "sliderBounds",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "value": [
+        0,
+        100
+      ],
+      "expected": [
+        0,
+        100
+      ],
+      "issues": []
+    },
+    {
+      "name": "sliderBounds: reversed is swapped and reported",
+      "fn": "sliderBounds",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "value": [
+        80,
+        20
+      ],
+      "expected": [
+        20,
+        80
+      ],
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "sliderBounds: outside is clamped and reported once",
+      "fn": "sliderBounds",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "value": [
+        -10,
+        120
+      ],
+      "expected": [
+        0,
+        100
+      ],
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "sliderBounds: both under min",
+      "fn": "sliderBounds",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "value": [
+        -10,
+        -5
+      ],
+      "expected": [
+        0,
+        0
+      ],
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "sliderBounds: reversed and outside",
+      "fn": "sliderBounds",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "value": [
+        120,
+        -10
+      ],
+      "expected": [
+        0,
+        100
+      ],
+      "issues": [
+        "invalidProp@props.bind",
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "sliderBounds: steps",
+      "fn": "sliderBounds",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "step": 10,
+        "range": true
+      },
+      "value": [
+        12,
+        87
+      ],
+      "expected": [
+        10,
+        90
+      ],
+      "issues": []
+    },
+    {
+      "name": "sliderBounds: steps can meet",
+      "fn": "sliderBounds",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "step": 10,
+        "range": true
+      },
+      "value": [
+        44,
+        46
+      ],
+      "expected": [
+        40,
+        50
+      ],
+      "issues": []
+    },
+    {
+      "name": "sliderBounds: one number is reported",
+      "fn": "sliderBounds",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "value": [
+        10
+      ],
+      "expected": [
+        0,
+        100
+      ],
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "sliderBounds: three numbers are reported",
+      "fn": "sliderBounds",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "value": [
+        1,
+        2,
+        3
+      ],
+      "expected": [
+        0,
+        100
+      ],
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "sliderBounds: an empty array is reported",
+      "fn": "sliderBounds",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "value": [],
+      "expected": [
+        0,
+        100
+      ],
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "sliderBounds: a string element is reported",
+      "fn": "sliderBounds",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "value": [
+        1,
+        "2"
+      ],
+      "expected": [
+        0,
+        100
+      ],
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "sliderBounds: a null element is reported",
+      "fn": "sliderBounds",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "value": [
+        null,
+        50
+      ],
+      "expected": [
+        0,
+        100
+      ],
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "sliderBounds: a single number is reported",
+      "fn": "sliderBounds",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "value": 50,
+      "expected": [
+        0,
+        100
+      ],
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "sliderBounds: a string is reported",
+      "fn": "sliderBounds",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "value": "20-80",
+      "expected": [
+        0,
+        100
+      ],
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "sliderBounds: an object is reported",
+      "fn": "sliderBounds",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "value": {
+        "lower": 20,
+        "upper": 80
+      },
+      "expected": [
+        0,
+        100
+      ],
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "slide: continuous writes the position",
+      "fn": "slide",
+      "props": {},
+      "raw": 0.42,
+      "value": null,
+      "expected": 0.42,
+      "issues": []
+    },
+    {
+      "name": "slide: past min from null does not write",
+      "fn": "slide",
+      "props": {},
+      "raw": -5,
+      "value": null,
+      "expected": null,
+      "issues": []
+    },
+    {
+      "name": "slide: past max is max",
+      "fn": "slide",
+      "props": {},
+      "raw": 5,
+      "value": 0.3,
+      "expected": 1,
+      "issues": []
+    },
+    {
+      "name": "slide: the same position does not write",
+      "fn": "slide",
+      "props": {},
+      "raw": 0.3,
+      "value": 0.3,
+      "expected": null,
+      "issues": []
+    },
+    {
+      "name": "slide: snaps to a step",
+      "fn": "slide",
+      "props": {
+        "min": 0,
+        "max": 50000,
+        "step": 500
+      },
+      "raw": 1490,
+      "value": 1000,
+      "expected": 1500,
+      "issues": []
+    },
+    {
+      "name": "slide: snapping to the current step does not write",
+      "fn": "slide",
+      "props": {
+        "min": 0,
+        "max": 50000,
+        "step": 500
+      },
+      "raw": 1240,
+      "value": 1000,
+      "expected": null,
+      "issues": []
+    },
+    {
+      "name": "slide: tenths are written as decimals",
+      "fn": "slide",
+      "props": {
+        "min": 0,
+        "max": 1,
+        "step": 0.1
+      },
+      "raw": 0.29,
+      "value": 0.2,
+      "expected": 0.3,
+      "issues": []
+    },
+    {
+      "name": "slide: halfway between tenths",
+      "fn": "slide",
+      "props": {
+        "min": 0,
+        "max": 1,
+        "step": 0.1
+      },
+      "raw": 0.25,
+      "value": 0,
+      "expected": 0.3,
+      "issues": []
+    },
+    {
+      "name": "slide: an out-of-range value is compared where it is shown",
+      "fn": "slide",
+      "props": {
+        "min": 0,
+        "max": 100
+      },
+      "raw": 100,
+      "value": 150,
+      "expected": null,
+      "issues": []
+    },
+    {
+      "name": "slide: an out-of-range value moves when the position changes",
+      "fn": "slide",
+      "props": {
+        "min": 0,
+        "max": 100
+      },
+      "raw": 99,
+      "value": 150,
+      "expected": 99,
+      "issues": []
+    },
+    {
+      "name": "slide: an unreadable value is shown at min",
+      "fn": "slide",
+      "props": {},
+      "raw": 0.5,
+      "value": "abc",
+      "expected": 0.5,
+      "issues": []
+    },
+    {
+      "name": "slide: an off-step value moves to the step it is shown at",
+      "fn": "slide",
+      "props": {
+        "min": 0,
+        "max": 50000,
+        "step": 500
+      },
+      "raw": 1000,
+      "value": 1234,
+      "expected": null,
+      "issues": []
+    },
+    {
+      "name": "slide: the uneven last step to max",
+      "fn": "slide",
+      "props": {
+        "min": 0,
+        "max": 10,
+        "step": 3
+      },
+      "raw": 9.8,
+      "value": 9,
+      "expected": 10,
+      "issues": []
+    },
+    {
+      "name": "slide: a fixed slider never writes",
+      "fn": "slide",
+      "props": {
+        "min": 5,
+        "max": 5
+      },
+      "raw": 9,
+      "value": null,
+      "expected": null,
+      "issues": []
+    },
+    {
+      "name": "slideThumb: lower moves",
+      "fn": "slideThumb",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "thumb": "lower",
+      "raw": 30,
+      "value": [
+        20,
+        80
+      ],
+      "expected": [
+        30,
+        80
+      ],
+      "issues": []
+    },
+    {
+      "name": "slideThumb: upper moves",
+      "fn": "slideThumb",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "thumb": "upper",
+      "raw": 95,
+      "value": [
+        20,
+        80
+      ],
+      "expected": [
+        20,
+        95
+      ],
+      "issues": []
+    },
+    {
+      "name": "slideThumb: lower stops at upper",
+      "fn": "slideThumb",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "thumb": "lower",
+      "raw": 90,
+      "value": [
+        20,
+        80
+      ],
+      "expected": [
+        80,
+        80
+      ],
+      "issues": []
+    },
+    {
+      "name": "slideThumb: upper stops at lower",
+      "fn": "slideThumb",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "thumb": "upper",
+      "raw": 10,
+      "value": [
+        20,
+        80
+      ],
+      "expected": [
+        20,
+        20
+      ],
+      "issues": []
+    },
+    {
+      "name": "slideThumb: lower past max stops at upper",
+      "fn": "slideThumb",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "thumb": "lower",
+      "raw": 200,
+      "value": [
+        20,
+        80
+      ],
+      "expected": [
+        80,
+        80
+      ],
+      "issues": []
+    },
+    {
+      "name": "slideThumb: upper past min stops at lower",
+      "fn": "slideThumb",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "thumb": "upper",
+      "raw": -50,
+      "value": [
+        20,
+        80
+      ],
+      "expected": [
+        20,
+        20
+      ],
+      "issues": []
+    },
+    {
+      "name": "slideThumb: from null, lower",
+      "fn": "slideThumb",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "thumb": "lower",
+      "raw": 10,
+      "value": null,
+      "expected": [
+        10,
+        100
+      ],
+      "issues": []
+    },
+    {
+      "name": "slideThumb: from null, upper",
+      "fn": "slideThumb",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "thumb": "upper",
+      "raw": 60,
+      "value": null,
+      "expected": [
+        0,
+        60
+      ],
+      "issues": []
+    },
+    {
+      "name": "slideThumb: snapping to the same step does not write",
+      "fn": "slideThumb",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "range": true
+      },
+      "thumb": "lower",
+      "raw": 20.4,
+      "value": [
+        20,
+        80
+      ],
+      "expected": null,
+      "issues": []
+    },
+    {
+      "name": "slideThumb: steps",
+      "fn": "slideThumb",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "step": 10,
+        "range": true
+      },
+      "thumb": "upper",
+      "raw": 66,
+      "value": [
+        20,
+        80
+      ],
+      "expected": [
+        20,
+        70
+      ],
+      "issues": []
+    },
+    {
+      "name": "slideThumb: a lower at upper can go back down",
+      "fn": "slideThumb",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "thumb": "lower",
+      "raw": 40,
+      "value": [
+        80,
+        80
+      ],
+      "expected": [
+        40,
+        80
+      ],
+      "issues": []
+    },
+    {
+      "name": "slideThumb: a reversed value moves from where it is shown",
+      "fn": "slideThumb",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "thumb": "lower",
+      "raw": 30,
+      "value": [
+        80,
+        20
+      ],
+      "expected": [
+        30,
+        80
+      ],
+      "issues": []
+    },
+    {
+      "name": "slideThumb: an unreadable value moves from min to max",
+      "fn": "slideThumb",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "thumb": "upper",
+      "raw": 50,
+      "value": "x",
+      "expected": [
+        0,
+        50
+      ],
+      "issues": []
+    },
+    {
+      "name": "slideThumb: steps from a reversed value",
+      "fn": "slideThumb",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "step": 10,
+        "range": true
+      },
+      "thumb": "upper",
+      "raw": 66,
+      "value": [
+        80,
+        20
+      ],
+      "expected": [
+        20,
+        70
+      ],
+      "issues": []
+    },
+    {
+      "name": "slideThumb: the same position does not write",
+      "fn": "slideThumb",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "range": true
+      },
+      "thumb": "upper",
+      "raw": 80,
+      "value": [
+        20,
+        80
+      ],
+      "expected": null,
+      "issues": []
+    },
+    {
+      "name": "nudge: up one step",
+      "fn": "nudge",
+      "props": {
+        "min": 0,
+        "max": 50000,
+        "step": 500
+      },
+      "thumb": null,
+      "up": true,
+      "value": 1000,
+      "expected": 1500,
+      "issues": []
+    },
+    {
+      "name": "nudge: down one step",
+      "fn": "nudge",
+      "props": {
+        "min": 0,
+        "max": 50000,
+        "step": 500
+      },
+      "thumb": null,
+      "up": false,
+      "value": 1000,
+      "expected": 500,
+      "issues": []
+    },
+    {
+      "name": "nudge: up at max does not write",
+      "fn": "nudge",
+      "props": {
+        "min": 0,
+        "max": 50000,
+        "step": 500
+      },
+      "thumb": null,
+      "up": true,
+      "value": 50000,
+      "expected": null,
+      "issues": []
+    },
+    {
+      "name": "nudge: down at min does not write",
+      "fn": "nudge",
+      "props": {
+        "min": 0,
+        "max": 50000,
+        "step": 500
+      },
+      "thumb": null,
+      "up": false,
+      "value": 0,
+      "expected": null,
+      "issues": []
+    },
+    {
+      "name": "nudge: down from null (min) does not write",
+      "fn": "nudge",
+      "props": {
+        "min": 0,
+        "max": 50000,
+        "step": 500
+      },
+      "thumb": null,
+      "up": false,
+      "value": null,
+      "expected": null,
+      "issues": []
+    },
+    {
+      "name": "nudge: from an off-step value goes from the step it is shown at",
+      "fn": "nudge",
+      "props": {
+        "min": 0,
+        "max": 50000,
+        "step": 500
+      },
+      "thumb": null,
+      "up": true,
+      "value": 1234,
+      "expected": 1500,
+      "issues": []
+    },
+    {
+      "name": "nudge: continuous moves a tenth of the span",
+      "fn": "nudge",
+      "props": {
+        "min": 0,
+        "max": 10
+      },
+      "thumb": null,
+      "up": true,
+      "value": 5,
+      "expected": 6,
+      "issues": []
+    },
+    {
+      "name": "nudge: continuous stops at max",
+      "fn": "nudge",
+      "props": {
+        "min": 0,
+        "max": 10
+      },
+      "thumb": null,
+      "up": true,
+      "value": 9.5,
+      "expected": 10,
+      "issues": []
+    },
+    {
+      "name": "nudge: tenths stay decimal",
+      "fn": "nudge",
+      "props": {
+        "min": 0,
+        "max": 1,
+        "step": 0.1
+      },
+      "thumb": null,
+      "up": true,
+      "value": 0.2,
+      "expected": 0.3,
+      "issues": []
+    },
+    {
+      "name": "nudge: up to the uneven max",
+      "fn": "nudge",
+      "props": {
+        "min": 0,
+        "max": 10,
+        "step": 3
+      },
+      "thumb": null,
+      "up": true,
+      "value": 9,
+      "expected": 10,
+      "issues": []
+    },
+    {
+      "name": "nudge: down from the uneven max goes to the last step",
+      "fn": "nudge",
+      "props": {
+        "min": 0,
+        "max": 10,
+        "step": 3
+      },
+      "thumb": null,
+      "up": false,
+      "value": 10,
+      "expected": 9,
+      "issues": []
+    },
+    {
+      "name": "nudge: down from an even max",
+      "fn": "nudge",
+      "props": {
+        "min": 0,
+        "max": 9,
+        "step": 3
+      },
+      "thumb": null,
+      "up": false,
+      "value": 9,
+      "expected": 6,
+      "issues": []
+    },
+    {
+      "name": "nudge: a range moves the lower thumb by default",
+      "fn": "nudge",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "step": 10,
+        "range": true
+      },
+      "thumb": null,
+      "up": true,
+      "value": [
+        20,
+        80
+      ],
+      "expected": [
+        30,
+        80
+      ],
+      "issues": []
+    },
+    {
+      "name": "nudge: a range upper thumb",
+      "fn": "nudge",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "step": 10,
+        "range": true
+      },
+      "thumb": "upper",
+      "up": true,
+      "value": [
+        20,
+        80
+      ],
+      "expected": [
+        20,
+        90
+      ],
+      "issues": []
+    },
+    {
+      "name": "nudge: a range lower thumb stops at upper",
+      "fn": "nudge",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "step": 10,
+        "range": true
+      },
+      "thumb": "lower",
+      "up": true,
+      "value": [
+        80,
+        80
+      ],
+      "expected": null,
+      "issues": []
+    },
+    {
+      "name": "nudge: a range upper thumb stops at lower",
+      "fn": "nudge",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "step": 10,
+        "range": true
+      },
+      "thumb": "upper",
+      "up": false,
+      "value": [
+        40,
+        40
+      ],
+      "expected": null,
+      "issues": []
+    },
+    {
+      "name": "nudge: a range from null moves the lower thumb",
+      "fn": "nudge",
+      "props": {
+        "min": 0,
+        "max": 100,
+        "step": 10,
+        "range": true
+      },
+      "thumb": null,
+      "up": true,
+      "value": null,
+      "expected": [
+        10,
+        100
+      ],
+      "issues": []
+    },
+    {
+      "name": "nudge: the thumb is ignored without range",
+      "fn": "nudge",
+      "props": {
+        "min": 0,
+        "max": 50000,
+        "step": 500
+      },
+      "thumb": "upper",
+      "up": true,
+      "value": 1000,
+      "expected": 1500,
+      "issues": []
+    },
+    {
+      "name": "nudge: down from a max off the steps goes to the last step (4.39 × 100 is just under 439)",
+      "fn": "nudge",
+      "props": {
+        "min": 3.5,
+        "max": 4.39,
+        "step": 0.04
+      },
+      "thumb": null,
+      "up": false,
+      "value": 4.39,
+      "expected": 4.38,
+      "issues": []
+    },
+    {
+      "name": "nudge: down from a range upper at a max off the steps goes to the last step",
+      "fn": "nudge",
+      "props": {
+        "min": 3.5,
+        "max": 4.39,
+        "step": 0.04,
+        "range": true
+      },
+      "thumb": "upper",
+      "up": false,
+      "value": [
+        3.5,
+        4.39
+      ],
+      "expected": [
+        3.5,
+        4.38
+      ],
+      "issues": []
+    },
+    {
+      "name": "nudge: up from the last step goes to a max off the steps",
+      "fn": "nudge",
+      "props": {
+        "min": 3.5,
+        "max": 4.39,
+        "step": 0.04
+      },
+      "thumb": null,
+      "up": true,
+      "value": 4.38,
+      "expected": 4.39,
+      "issues": []
+    },
+    {
+      "name": "release: a moved value runs onChange",
+      "fn": "release",
+      "start": 1000,
+      "end": 1500,
+      "expected": true
+    },
+    {
+      "name": "release: back to the start does not run onChange",
+      "fn": "release",
+      "start": 1000,
+      "end": 1000,
+      "expected": false
+    },
+    {
+      "name": "release: 1 and 1.0 are the same",
+      "fn": "release",
+      "start": 1,
+      "end": 1.0,
+      "expected": false
+    },
+    {
+      "name": "release: from null runs onChange",
+      "fn": "release",
+      "start": null,
+      "end": 0,
+      "expected": true
+    },
+    {
+      "name": "release: the same range does not run onChange",
+      "fn": "release",
+      "start": [
+        20,
+        80
+      ],
+      "end": [
+        20,
+        80
+      ],
+      "expected": false
+    },
+    {
+      "name": "release: a moved range runs onChange",
+      "fn": "release",
+      "start": [
+        20,
+        80
+      ],
+      "end": [
+        20,
+        90
+      ],
+      "expected": true
+    },
+    {
+      "name": "release: from null back to min and max still runs onChange (the store changed)",
+      "fn": "release",
+      "start": null,
+      "end": [
+        0,
+        100
+      ],
+      "expected": true
+    },
+    {
+      "name": "nearestThumb: closer to lower",
+      "fn": "nearestThumb",
+      "x": 30,
+      "lower": 20,
+      "upper": 80,
+      "expected": "lower"
+    },
+    {
+      "name": "nearestThumb: closer to upper",
+      "fn": "nearestThumb",
+      "x": 60,
+      "lower": 20,
+      "upper": 80,
+      "expected": "upper"
+    },
+    {
+      "name": "nearestThumb: halfway is not decided",
+      "fn": "nearestThumb",
+      "x": 50,
+      "lower": 20,
+      "upper": 80,
+      "expected": null
+    },
+    {
+      "name": "nearestThumb: just under 1 apart is not decided",
+      "fn": "nearestThumb",
+      "x": 50.49,
+      "lower": 20,
+      "upper": 80,
+      "expected": null
+    },
+    {
+      "name": "nearestThumb: 1 apart is decided",
+      "fn": "nearestThumb",
+      "x": 50.5,
+      "lower": 20,
+      "upper": 80,
+      "expected": "upper"
+    },
+    {
+      "name": "nearestThumb: on top of both is not decided",
+      "fn": "nearestThumb",
+      "x": 50,
+      "lower": 50,
+      "upper": 50,
+      "expected": null
+    },
+    {
+      "name": "nearestThumb: outside, beyond upper",
+      "fn": "nearestThumb",
+      "x": 200,
+      "lower": 20,
+      "upper": 80,
+      "expected": "upper"
+    },
+    {
+      "name": "thumbMovingBy: to the end is upper",
+      "fn": "thumbMovingBy",
+      "dx": 3,
+      "rightToLeft": false,
+      "expected": "upper"
+    },
+    {
+      "name": "thumbMovingBy: to the start is lower",
+      "fn": "thumbMovingBy",
+      "dx": -3,
+      "rightToLeft": false,
+      "expected": "lower"
+    },
+    {
+      "name": "thumbMovingBy: right to left, leftward is upper",
+      "fn": "thumbMovingBy",
+      "dx": -3,
+      "rightToLeft": true,
+      "expected": "upper"
+    },
+    {
+      "name": "thumbMovingBy: right to left, rightward is lower",
+      "fn": "thumbMovingBy",
+      "dx": 3,
+      "rightToLeft": true,
+      "expected": "lower"
+    },
+    {
+      "name": "thumbMovingBy: not moved is not decided",
+      "fn": "thumbMovingBy",
+      "dx": 0,
+      "rightToLeft": false,
+      "expected": null
+    }
+  ]
+}

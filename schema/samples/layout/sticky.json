@@ -1,0 +1,881 @@
+{
+  "description": "縦の scroll の子を、ノードの sticky（仕様 1.1 節）で区切ったもの（JsonUIScrollSection.sections）。document を読み、state をスコープにして body（scroll）の children を区切った結果を expect と比べる。header は貼り付く子の添字（最初の貼り付く子より前のかたまりは null）、rows は続く子の添字。空にはしない（貼り付く子が無ければ header が null のかたまり 1 つ）。どの document も報告なしで読める。shifts は JsonUIScrollSection.stickyShift（stickyInset の所に貼り付けるために、OS の並びが置いた位置 placed からずらす長さ）: natural は貼り付かなかったときの上端（null は分からない）、size は高さ、next は次の貼り付く子の上端（null は無い）、inset は stickyInset、expect はずらす長さ。layouts は JsonUIScrollSection.stickyShifts（レンダラが測った枠から見出しごとにずらす長さを決める）: headers は貼り付く子の添字、frames は置かれている子の枠（添字ごと。貼り付く線から測る）、expect は見出しの添字ごとのずらす長さ（0 は入れない）",
+  "cases": [
+    {
+      "name": "貼り付く子が無ければ、header が null のかたまり 1 つ",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "children": [
+            {
+              "type": "text",
+              "props": {
+                "text": "あ"
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "🌏"
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "header": null,
+          "rows": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "子が無ければ、rows も空のかたまり 1 つ",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "children": []
+        }
+      },
+      "expect": [
+        {
+          "header": null,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "name": "sticky を書いた子があれば、どれも偽でも空にしない（header が null のかたまり 1 つ。null は書かなかったのと同じ）",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "children": [
+            {
+              "type": "text",
+              "props": {
+                "text": "あ"
+              },
+              "sticky": false
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "い"
+              },
+              "sticky": null
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "う"
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "header": null,
+          "rows": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "null だけなら書かなかったのと同じ（header が null のかたまり 1 つ）",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "children": [
+            {
+              "type": "text",
+              "props": {
+                "text": "あ"
+              },
+              "sticky": null
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "い"
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "header": null,
+          "rows": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "最初の子が貼り付く（前のかたまりは置かない）",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "children": [
+            {
+              "type": "text",
+              "props": {
+                "text": "見出し"
+              },
+              "sticky": true
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "が"
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "❤️"
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "header": 0,
+          "rows": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "途中で区切る（前の子は header が null のかたまり）",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "children": [
+            {
+              "type": "text",
+              "props": {
+                "text": "あ"
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "エピソード"
+              },
+              "sticky": true
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "1"
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "2"
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "似ている作品"
+              },
+              "sticky": true
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "3"
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "header": null,
+          "rows": [
+            0
+          ]
+        },
+        {
+          "header": 1,
+          "rows": [
+            2,
+            3
+          ]
+        },
+        {
+          "header": 4,
+          "rows": [
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "name": "続けて貼り付く子・最後の子が貼り付く（rows が空のかたまり）",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "children": [
+            {
+              "type": "text",
+              "props": {
+                "text": "あ"
+              },
+              "sticky": true
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "い"
+              },
+              "sticky": true
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "う"
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "え"
+              },
+              "sticky": true
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "header": 0,
+          "rows": []
+        },
+        {
+          "header": 1,
+          "rows": [
+            2
+          ]
+        },
+        {
+          "header": 3,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "name": "式を評価する（真）",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "children": [
+            {
+              "type": "text",
+              "props": {
+                "text": "あ"
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "い"
+              },
+              "sticky": "${state.pin}"
+            }
+          ]
+        },
+        "state": {
+          "pin": true
+        }
+      },
+      "expect": [
+        {
+          "header": null,
+          "rows": [
+            0
+          ]
+        },
+        {
+          "header": 1,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "name": "式を評価する（偽。書いてあるので、かたまり 1 つ）",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "children": [
+            {
+              "type": "text",
+              "props": {
+                "text": "あ"
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "い"
+              },
+              "sticky": "${state.pin}"
+            }
+          ]
+        },
+        "state": {
+          "pin": false
+        }
+      },
+      "expect": [
+        {
+          "header": null,
+          "rows": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "無い値を指す式は偽",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "children": [
+            {
+              "type": "text",
+              "props": {
+                "text": "あ"
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "い"
+              },
+              "sticky": "${state.missing}"
+            }
+          ]
+        },
+        "state": {}
+      },
+      "expect": [
+        {
+          "header": null,
+          "rows": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "visible と同じ読み方: 0・空文字・文字列も真（null・false だけが偽。仕様 5.3 節）",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "children": [
+            {
+              "type": "text",
+              "props": {
+                "text": "あ"
+              },
+              "sticky": 0
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "い"
+              },
+              "sticky": ""
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "う"
+              },
+              "sticky": "no"
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "header": 0,
+          "rows": []
+        },
+        {
+          "header": 1,
+          "rows": []
+        },
+        {
+          "header": 2,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "name": "visible が偽の子も区切りにする（描くものが無い見出しになる）",
+      "document": {
+        "version": 1,
+        "body": {
+          "type": "scroll",
+          "children": [
+            {
+              "type": "text",
+              "props": {
+                "text": "あ"
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "い"
+              },
+              "visible": false,
+              "sticky": true
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "う"
+              }
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "header": null,
+          "rows": [
+            0
+          ]
+        },
+        {
+          "header": 1,
+          "rows": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "値の型: 配列・オブジェクト・文字列の \"false\"・日本語・埋め込みの式も真（文字列になる）",
+      "document": {
+        "version": 1,
+        "state": {
+          "pin": false
+        },
+        "body": {
+          "type": "scroll",
+          "children": [
+            {
+              "type": "text",
+              "props": {
+                "text": "あ"
+              },
+              "sticky": []
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "い"
+              },
+              "sticky": {}
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "う"
+              },
+              "sticky": "false"
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "え"
+              },
+              "sticky": "いいえ"
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "お"
+              },
+              "sticky": "固定 ${state.pin}"
+            }
+          ]
+        }
+      },
+      "expect": [
+        {
+          "header": 0,
+          "rows": []
+        },
+        {
+          "header": 1,
+          "rows": []
+        },
+        {
+          "header": 2,
+          "rows": []
+        },
+        {
+          "header": 3,
+          "rows": []
+        },
+        {
+          "header": 4,
+          "rows": []
+        }
+      ]
+    }
+  ],
+  "shifts": [
+    {
+      "name": "inset が 0 ならずらさない（OS の並びのまま）",
+      "placed": 0,
+      "natural": -300,
+      "size": 44,
+      "next": null,
+      "inset": 0,
+      "expect": 0
+    },
+    {
+      "name": "inset が負ならずらさない",
+      "placed": 0,
+      "natural": -300,
+      "size": 44,
+      "next": null,
+      "inset": -1,
+      "expect": 0
+    },
+    {
+      "name": "上端に貼り付いた子は inset まで下げる",
+      "placed": 0,
+      "natural": -300,
+      "size": 44,
+      "next": null,
+      "inset": 56,
+      "expect": 56
+    },
+    {
+      "name": "上端と inset の間にある子も inset に貼り付く",
+      "placed": 30,
+      "natural": 30,
+      "size": 44,
+      "next": null,
+      "inset": 56,
+      "expect": 26
+    },
+    {
+      "name": "inset ちょうどならずらさない",
+      "placed": 56,
+      "natural": 56,
+      "size": 44,
+      "next": null,
+      "inset": 56,
+      "expect": 0
+    },
+    {
+      "name": "inset より下の子は並びのまま",
+      "placed": 80,
+      "natural": 80,
+      "size": 44,
+      "next": null,
+      "inset": 56,
+      "expect": 0
+    },
+    {
+      "name": "次の貼り付く子が inset + 高さより上に来たら押し出される",
+      "placed": 0,
+      "natural": -300,
+      "size": 44,
+      "next": 90,
+      "inset": 56,
+      "expect": 46
+    },
+    {
+      "name": "次の貼り付く子が inset + 高さちょうどなら inset のまま",
+      "placed": 0,
+      "natural": -300,
+      "size": 44,
+      "next": 100,
+      "inset": 56,
+      "expect": 56
+    },
+    {
+      "name": "次の貼り付く子が inset より上にあるなら、inset に描く次の子に接して押し出される（OS が押し出している所でも、間を空けない）",
+      "placed": -14,
+      "natural": null,
+      "size": 44,
+      "next": 30,
+      "inset": 56,
+      "expect": 26
+    },
+    {
+      "name": "すぐ後の子が置かれておらず上端にあるなら、通り過ぎたとみなして inset へ",
+      "placed": 0,
+      "natural": null,
+      "size": 44,
+      "next": null,
+      "inset": 56,
+      "expect": 56
+    },
+    {
+      "name": "すぐ後の子が置かれておらず枠の中にあるなら、置かれた位置を貼り付かなかった位置とみなす",
+      "placed": 20,
+      "natural": null,
+      "size": 44,
+      "next": null,
+      "inset": 56,
+      "expect": 36
+    },
+    {
+      "name": "小数の inset・高さ",
+      "placed": 0,
+      "natural": -10.25,
+      "size": 43.5,
+      "next": 99.75,
+      "inset": 56.5,
+      "expect": 56.25
+    },
+    {
+      "name": "次の貼り付く子が上端と inset の間にあるなら、inset に描く次の子の真上まで押し出される",
+      "placed": 0,
+      "natural": -300,
+      "size": 40,
+      "next": 45,
+      "inset": 50,
+      "expect": 10
+    },
+    {
+      "name": "かたまりに子が無く、見出しどうしが接して inset より上にある",
+      "placed": 30,
+      "natural": 30,
+      "size": 44,
+      "next": 74,
+      "inset": 56,
+      "expect": 0
+    }
+  ],
+  "layouts": [
+    {
+      "name": "inset が 0 なら何もずらさない",
+      "headers": [
+        0
+      ],
+      "frames": {
+        "0": {
+          "top": 0,
+          "bottom": 44
+        },
+        "1": {
+          "top": -200,
+          "bottom": 100
+        }
+      },
+      "inset": 0,
+      "expect": {}
+    },
+    {
+      "name": "すぐ後の子が上へ通り過ぎた見出しは inset まで下げる",
+      "headers": [
+        0
+      ],
+      "frames": {
+        "0": {
+          "top": 0,
+          "bottom": 44
+        },
+        "1": {
+          "top": -200,
+          "bottom": 100
+        }
+      },
+      "inset": 56,
+      "expect": {
+        "0": 56
+      }
+    },
+    {
+      "name": "inset より下にある見出しはずらさない",
+      "headers": [
+        0
+      ],
+      "frames": {
+        "0": {
+          "top": 100,
+          "bottom": 144
+        },
+        "1": {
+          "top": 144,
+          "bottom": 300
+        }
+      },
+      "inset": 56,
+      "expect": {}
+    },
+    {
+      "name": "すぐ後の子が置かれておらず上端にある見出しは inset へ",
+      "headers": [
+        0
+      ],
+      "frames": {
+        "0": {
+          "top": 0,
+          "bottom": 44
+        }
+      },
+      "inset": 56,
+      "expect": {
+        "0": 56
+      }
+    },
+    {
+      "name": "次の見出しが置かれていなければ押し出さない",
+      "headers": [
+        0,
+        5
+      ],
+      "frames": {
+        "0": {
+          "top": 0,
+          "bottom": 44
+        },
+        "1": {
+          "top": -50,
+          "bottom": 400
+        }
+      },
+      "inset": 56,
+      "expect": {
+        "0": 56
+      }
+    },
+    {
+      "name": "行の無いかたまりは、すぐ後の子を次の見出しとみなす",
+      "headers": [
+        0,
+        1
+      ],
+      "frames": {
+        "0": {
+          "top": 0,
+          "bottom": 44
+        },
+        "1": {
+          "top": 70,
+          "bottom": 114
+        },
+        "2": {
+          "top": 114,
+          "bottom": 300
+        }
+      },
+      "inset": 56,
+      "expect": {
+        "0": 26
+      }
+    },
+    {
+      "name": "次の見出しが上端と inset の間にあれば、両方ずらして接したまま描く（headers の並び・重複は問わない）",
+      "headers": [
+        4,
+        0,
+        4
+      ],
+      "frames": {
+        "0": {
+          "top": 0,
+          "bottom": 40
+        },
+        "1": {
+          "top": -200,
+          "bottom": 45
+        },
+        "4": {
+          "top": 45,
+          "bottom": 85
+        },
+        "5": {
+          "top": 85,
+          "bottom": 300
+        }
+      },
+      "inset": 50,
+      "expect": {
+        "0": 10,
+        "4": 5
+      }
+    },
+    {
+      "name": "置かれていない見出しは入れない",
+      "headers": [
+        0,
+        4
+      ],
+      "frames": {
+        "4": {
+          "top": 0,
+          "bottom": 40
+        },
+        "5": {
+          "top": -100,
+          "bottom": 300
+        }
+      },
+      "inset": 50,
+      "expect": {
+        "4": 50
+      }
+    },
+    {
+      "name": "小数の枠",
+      "headers": [
+        2
+      ],
+      "frames": {
+        "2": {
+          "top": 0,
+          "bottom": 43.5
+        },
+        "3": {
+          "top": -10.25,
+          "bottom": 200
+        }
+      },
+      "inset": 56.5,
+      "expect": {
+        "2": 56.5
+      }
+    }
+  ]
+}

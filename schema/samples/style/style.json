@@ -1,0 +1,5707 @@
+{
+  "description": "props に書いたスタイル（全コンポーネント共通の JsonUIStyle と、文字の JsonUITextStyle）の解釈。props は評価済みの値。expect は解釈した結果を 1 つのオブジェクトにまとめたもの（指定されたものだけ）。色は #RRGGBBAA（大文字）。issues は invalidProp の場所（props の下）。theme があればそれをテーマとして渡す（JsonUITheme の JSON の形）",
+  "cases": [
+    {
+      "name": "empty props",
+      "props": {},
+      "expect": {},
+      "issues": []
+    },
+    {
+      "name": "keys from a newer version are not reported (section 17)",
+      "props": {
+        "spread": {
+          "radius": 4
+        },
+        "glow": 3,
+        "影": "x",
+        "backgroundIgnoresSafeArea": null
+      },
+      "expect": {},
+      "issues": []
+    },
+    {
+      "name": "null means unset and is not reported",
+      "props": {
+        "padding": null,
+        "width": null,
+        "height": null,
+        "aspectRatio": null,
+        "background": null,
+        "cornerRadius": null,
+        "border": null,
+        "opacity": null,
+        "fontSize": null,
+        "fontWeight": null,
+        "color": null,
+        "textAlign": null,
+        "maxLines": null,
+        "typography": null,
+        "shadow": null,
+        "fontFamily": null,
+        "italic": null,
+        "lineHeight": null,
+        "letterSpacing": null,
+        "textDecoration": null,
+        "blur": null,
+        "material": null,
+        "ignoresSafeArea": null,
+        "offset": null,
+        "minimumScaleFactor": null
+      },
+      "expect": {},
+      "issues": []
+    },
+    {
+      "name": "other keys are left to the component",
+      "props": {
+        "text": "こんにちは",
+        "spacing": 8
+      },
+      "expect": {},
+      "issues": []
+    },
+    {
+      "name": "padding: a number for all sides",
+      "props": {
+        "padding": 16
+      },
+      "expect": {
+        "padding": {
+          "top": 16,
+          "start": 16,
+          "bottom": 16,
+          "end": 16
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "padding: specific sides win over horizontal/vertical",
+      "props": {
+        "padding": {
+          "horizontal": 8,
+          "vertical": 4,
+          "top": 1,
+          "end": 2
+        }
+      },
+      "expect": {
+        "padding": {
+          "top": 1,
+          "start": 8,
+          "bottom": 4,
+          "end": 2
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "padding: missing sides are 0",
+      "props": {
+        "padding": {
+          "bottom": 12
+        }
+      },
+      "expect": {
+        "padding": {
+          "top": 0,
+          "start": 0,
+          "bottom": 12,
+          "end": 0
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "padding: an invalid side is reported and falls back",
+      "props": {
+        "padding": {
+          "vertical": 4,
+          "top": -1,
+          "start": "8",
+          "left": 3
+        }
+      },
+      "expect": {
+        "padding": {
+          "top": 4,
+          "start": 0,
+          "bottom": 4,
+          "end": 0
+        }
+      },
+      "issues": [
+        "invalidProp@props.padding.top",
+        "invalidProp@props.padding.start",
+        "invalidProp@props.padding.left"
+      ]
+    },
+    {
+      "name": "padding: other types are reported",
+      "props": {
+        "padding": [
+          1,
+          2
+        ]
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.padding"
+      ]
+    },
+    {
+      "name": "padding: negative and fill are reported",
+      "props": {
+        "padding": -1,
+        "cornerRadius": "fill"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.padding",
+        "invalidProp@props.cornerRadius"
+      ]
+    },
+    {
+      "name": "padding: all sides invalid still gives a padding of 0",
+      "props": {
+        "padding": {
+          "top": -1,
+          "bottom": "x"
+        }
+      },
+      "expect": {
+        "padding": {
+          "top": 0,
+          "start": 0,
+          "bottom": 0,
+          "end": 0
+        }
+      },
+      "issues": [
+        "invalidProp@props.padding.top",
+        "invalidProp@props.padding.bottom"
+      ]
+    },
+    {
+      "name": "padding: null sides are unset",
+      "props": {
+        "padding": {
+          "top": null,
+          "vertical": 3
+        }
+      },
+      "expect": {
+        "padding": {
+          "top": 3,
+          "start": 0,
+          "bottom": 3,
+          "end": 0
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "padding: empty object is all 0",
+      "props": {
+        "padding": {}
+      },
+      "expect": {
+        "padding": {
+          "top": 0,
+          "start": 0,
+          "bottom": 0,
+          "end": 0
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "length: 0, 9999, 10000 are allowed",
+      "props": {
+        "cornerRadius": 0,
+        "width": 9999,
+        "height": 10000
+      },
+      "expect": {
+        "cornerRadius": 0,
+        "width": 9999,
+        "height": 10000
+      },
+      "issues": []
+    },
+    {
+      "name": "length: negative and over 10000 are reported",
+      "props": {
+        "cornerRadius": -0.5,
+        "width": 10001,
+        "height": 10000.5
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.cornerRadius",
+        "invalidProp@props.width",
+        "invalidProp@props.height"
+      ]
+    },
+    {
+      "name": "length: fractions are kept",
+      "props": {
+        "padding": 0.5,
+        "cornerRadius": 12.25
+      },
+      "expect": {
+        "padding": {
+          "top": 0.5,
+          "start": 0.5,
+          "bottom": 0.5,
+          "end": 0.5
+        },
+        "cornerRadius": 12.25
+      },
+      "issues": []
+    },
+    {
+      "name": "length: strings and bools are reported",
+      "props": {
+        "cornerRadius": "8",
+        "width": true
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.cornerRadius",
+        "invalidProp@props.width"
+      ]
+    },
+    {
+      "name": "cornerRadius: an object gives each corner (start and end follow the writing direction)",
+      "props": {
+        "cornerRadius": {
+          "topStart": 16,
+          "topEnd": 16,
+          "bottomStart": 0,
+          "bottomEnd": 4.5
+        }
+      },
+      "expect": {
+        "cornerRadius": {
+          "topStart": 16,
+          "topEnd": 16,
+          "bottomStart": 0,
+          "bottomEnd": 4.5
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "cornerRadius: corners left out or null are 0",
+      "props": {
+        "cornerRadius": {
+          "topStart": 8,
+          "bottomEnd": null
+        }
+      },
+      "expect": {
+        "cornerRadius": {
+          "topStart": 8,
+          "topEnd": 0,
+          "bottomStart": 0,
+          "bottomEnd": 0
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "cornerRadius: an empty object is all 0 and still clips",
+      "props": {
+        "cornerRadius": {}
+      },
+      "expect": {
+        "cornerRadius": {
+          "topStart": 0,
+          "topEnd": 0,
+          "bottomStart": 0,
+          "bottomEnd": 0
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "cornerRadius: the same value in every corner stays an object",
+      "props": {
+        "cornerRadius": {
+          "topStart": 10,
+          "topEnd": 10,
+          "bottomStart": 10,
+          "bottomEnd": 10
+        }
+      },
+      "expect": {
+        "cornerRadius": {
+          "topStart": 10,
+          "topEnd": 10,
+          "bottomStart": 10,
+          "bottomEnd": 10
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "cornerRadius: boundaries of a corner (0, 10000, -0.001, 10000.001)",
+      "props": {
+        "cornerRadius": {
+          "topStart": 0,
+          "topEnd": 10000,
+          "bottomStart": -0.001,
+          "bottomEnd": 10000.001
+        }
+      },
+      "expect": {
+        "cornerRadius": {
+          "topStart": 0,
+          "topEnd": 10000,
+          "bottomStart": 0,
+          "bottomEnd": 0
+        }
+      },
+      "issues": [
+        "invalidProp@props.cornerRadius.bottomStart",
+        "invalidProp@props.cornerRadius.bottomEnd"
+      ]
+    },
+    {
+      "name": "cornerRadius: unknown keys are reported first in UTF-16 order, invalid corners are 0 (keys are case sensitive, NFD か + U+3099 is unknown)",
+      "props": {
+        "cornerRadius": {
+          "topLeft": 4,
+          "TopStart": 3,
+          "が": 1,
+          "topEnd": "8",
+          "bottomStart": true,
+          "bottomEnd": 6
+        }
+      },
+      "expect": {
+        "cornerRadius": {
+          "topStart": 0,
+          "topEnd": 0,
+          "bottomStart": 0,
+          "bottomEnd": 6
+        }
+      },
+      "issues": [
+        "invalidProp@props.cornerRadius.TopStart",
+        "invalidProp@props.cornerRadius.topLeft",
+        "invalidProp@props.cornerRadius.が",
+        "invalidProp@props.cornerRadius.topEnd",
+        "invalidProp@props.cornerRadius.bottomStart"
+      ]
+    },
+    {
+      "name": "cornerRadius: tokens in corners",
+      "props": {
+        "cornerRadius": {
+          "topStart": "@radius/card",
+          "topEnd": "@space/s",
+          "bottomEnd": "@radius/none"
+        }
+      },
+      "expect": {
+        "cornerRadius": {
+          "topStart": 12,
+          "topEnd": 8,
+          "bottomStart": 0,
+          "bottomEnd": 0
+        }
+      },
+      "issues": [
+        "invalidProp@props.cornerRadius.bottomEnd"
+      ],
+      "theme": {
+        "spaces": {
+          "s": 8
+        },
+        "radii": {
+          "card": 12
+        }
+      }
+    },
+    {
+      "name": "cornerRadius: an array is reported and does not round",
+      "props": {
+        "cornerRadius": [
+          8,
+          8,
+          0,
+          0
+        ]
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.cornerRadius"
+      ]
+    },
+    {
+      "name": "cornerRadius: -0 in a corner is read as 0",
+      "props": {
+        "cornerRadius": {
+          "topStart": -0.0,
+          "bottomEnd": 2
+        }
+      },
+      "expect": {
+        "cornerRadius": {
+          "topStart": 0,
+          "topEnd": 0,
+          "bottomStart": 0,
+          "bottomEnd": 2
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "cornerRadius: an array, an object or an emoji key in a corner is reported",
+      "props": {
+        "cornerRadius": {
+          "topStart": [
+            4
+          ],
+          "topEnd": {
+            "value": 4
+          },
+          "🍎": 1,
+          "bottomEnd": 3
+        }
+      },
+      "expect": {
+        "cornerRadius": {
+          "topStart": 0,
+          "topEnd": 0,
+          "bottomStart": 0,
+          "bottomEnd": 3
+        }
+      },
+      "issues": [
+        "invalidProp@props.cornerRadius.🍎",
+        "invalidProp@props.cornerRadius.topStart",
+        "invalidProp@props.cornerRadius.topEnd"
+      ]
+    },
+    {
+      "name": "width/height: fill",
+      "props": {
+        "width": "fill",
+        "height": "fill"
+      },
+      "expect": {
+        "width": "fill",
+        "height": "fill"
+      },
+      "issues": []
+    },
+    {
+      "name": "width/height: other strings are reported",
+      "props": {
+        "width": "wrap",
+        "height": "Fill"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.width",
+        "invalidProp@props.height"
+      ]
+    },
+    {
+      "name": "aspectRatio: boundaries",
+      "props": {
+        "aspectRatio": 1000
+      },
+      "expect": {
+        "aspectRatio": 1000
+      },
+      "issues": []
+    },
+    {
+      "name": "aspectRatio: 0 and over 1000 are reported",
+      "props": {
+        "aspectRatio": 0
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.aspectRatio"
+      ]
+    },
+    {
+      "name": "aspectRatio: over 1000",
+      "props": {
+        "aspectRatio": 1001
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.aspectRatio"
+      ]
+    },
+    {
+      "name": "aspectRatio: fraction",
+      "props": {
+        "aspectRatio": 1.7777
+      },
+      "expect": {
+        "aspectRatio": 1.7777
+      },
+      "issues": []
+    },
+    {
+      "name": "color: #RGB / #RGBA / #RRGGBB / #RRGGBBAA, case-insensitive",
+      "props": {
+        "background": "#f0a",
+        "color": "#F0A8"
+      },
+      "expect": {
+        "background": "#FF00AAFF",
+        "color": "#FF00AA88"
+      },
+      "issues": []
+    },
+    {
+      "name": "color: 6 and 8 digits",
+      "props": {
+        "background": "#12abEF",
+        "color": "#12ABef00"
+      },
+      "expect": {
+        "background": "#12ABEFFF",
+        "color": "#12ABEF00"
+      },
+      "issues": []
+    },
+    {
+      "name": "color: wrong lengths and non-hex digits are reported",
+      "props": {
+        "background": "#12345",
+        "color": "#GGG",
+        "border": {
+          "color": "#"
+        }
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background",
+        "invalidProp@props.color",
+        "invalidProp@props.border.color"
+      ]
+    },
+    {
+      "name": "color: 9 digits",
+      "props": {
+        "background": "#123456789"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background"
+      ]
+    },
+    {
+      "name": "color: full-width and emoji are reported",
+      "props": {
+        "background": "＃FFF",
+        "color": "#FF❤️"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background",
+        "invalidProp@props.color"
+      ]
+    },
+    {
+      "name": "color: names and hex without # are reported (theme tokens come with #14)",
+      "props": {
+        "background": "red",
+        "color": "FF0000"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background",
+        "invalidProp@props.color"
+      ]
+    },
+    {
+      "name": "color: Japanese, empty and trailing newline",
+      "props": {
+        "background": "赤",
+        "color": "",
+        "border": {
+          "color": "#fff\n"
+        }
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background",
+        "invalidProp@props.color",
+        "invalidProp@props.border.color"
+      ]
+    },
+    {
+      "name": "color: surrogate pair and NFD",
+      "props": {
+        "background": "#😀",
+        "color": "#が"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background",
+        "invalidProp@props.color"
+      ]
+    },
+    {
+      "name": "color: numbers and objects without linear are reported",
+      "props": {
+        "background": 255,
+        "color": {
+          "r": 1
+        }
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background",
+        "invalidProp@props.color",
+        "invalidProp@props.color.r"
+      ]
+    },
+    {
+      "name": "text color gradient: like background, and color is its first color",
+      "props": {
+        "color": {
+          "linear": {
+            "colors": [
+              "#FFD700",
+              "#B8860B"
+            ],
+            "from": "start",
+            "to": "end"
+          }
+        },
+        "fontSize": 32
+      },
+      "expect": {
+        "color": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#FFD700FF",
+                "location": 0.0
+              },
+              {
+                "color": "#B8860BFF",
+                "location": 1.0
+              }
+            ],
+            "from": "start",
+            "to": "end"
+          }
+        },
+        "fontSize": 32
+      },
+      "issues": []
+    },
+    {
+      "name": "text color gradient: theme tokens, stops and one written point",
+      "theme": {
+        "colors": {
+          "gold": "#FFD700"
+        }
+      },
+      "props": {
+        "color": {
+          "linear": {
+            "colors": [
+              "@color/gold",
+              "#fff",
+              "#000"
+            ],
+            "stops": [
+              0,
+              0.25,
+              1
+            ],
+            "from": "bottom"
+          }
+        }
+      },
+      "expect": {
+        "color": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#FFD700FF",
+                "location": 0
+              },
+              {
+                "color": "#FFFFFFFF",
+                "location": 0.25
+              },
+              {
+                "color": "#000000FF",
+                "location": 1
+              }
+            ],
+            "from": "bottom",
+            "to": "top"
+          }
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "text color gradient: an unreadable color draws the default color and is reported where it is",
+      "props": {
+        "color": {
+          "linear": {
+            "colors": [
+              "#FFD700",
+              "金色"
+            ]
+          }
+        }
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.color.linear.colors.1"
+      ]
+    },
+    {
+      "name": "text color gradient: one color and an unknown key are reported where they are",
+      "props": {
+        "color": {
+          "linear": {
+            "colors": [
+              "#000"
+            ]
+          },
+          "radial": {}
+        }
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.color.linear.colors",
+        "invalidProp@props.color.radial"
+      ]
+    },
+    {
+      "name": "border: width defaults to 1",
+      "props": {
+        "border": {
+          "color": "#000"
+        }
+      },
+      "expect": {
+        "border": {
+          "width": 1,
+          "color": "#000000FF"
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "border: width and color",
+      "props": {
+        "border": {
+          "width": 0.5,
+          "color": "#0000001f"
+        }
+      },
+      "expect": {
+        "border": {
+          "width": 0.5,
+          "color": "#0000001F"
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "border: without a color is dropped",
+      "props": {
+        "border": {
+          "width": 2
+        }
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.border"
+      ]
+    },
+    {
+      "name": "border: an invalid width falls back to 1; unknown keys are reported",
+      "props": {
+        "border": {
+          "width": -1,
+          "color": "#fff",
+          "style": "dashed"
+        }
+      },
+      "expect": {
+        "border": {
+          "width": 1,
+          "color": "#FFFFFFFF"
+        }
+      },
+      "issues": [
+        "invalidProp@props.border.width",
+        "invalidProp@props.border.style"
+      ]
+    },
+    {
+      "name": "border: not an object",
+      "props": {
+        "border": "#000"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.border"
+      ]
+    },
+    {
+      "name": "border: a null color is a missing color",
+      "props": {
+        "border": {
+          "color": null
+        }
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.border"
+      ]
+    },
+    {
+      "name": "border: empty object",
+      "props": {
+        "border": {}
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.border"
+      ]
+    },
+    {
+      "name": "border: a color of the wrong type is reported only at .color",
+      "props": {
+        "border": {
+          "color": 5
+        }
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.border.color"
+      ]
+    },
+    {
+      "name": "padding: canonically equal keys are one key (first spelling, last value)",
+      "props": {
+        "padding": {
+          "が": 1,
+          "が": 2
+        }
+      },
+      "expect": {
+        "padding": {
+          "top": 0,
+          "start": 0,
+          "bottom": 0,
+          "end": 0
+        }
+      },
+      "issues": [
+        "invalidProp@props.padding.が"
+      ]
+    },
+    {
+      "name": "border: keys are not normalized (NFD か + U+3099 is unknown)",
+      "props": {
+        "border": {
+          "color": "#000",
+          "が": 1
+        }
+      },
+      "expect": {
+        "border": {
+          "width": 1,
+          "color": "#000000FF"
+        }
+      },
+      "issues": [
+        "invalidProp@props.border.が"
+      ]
+    },
+    {
+      "name": "opacity: 0 and 1",
+      "props": {
+        "opacity": 0
+      },
+      "expect": {
+        "opacity": 0
+      },
+      "issues": []
+    },
+    {
+      "name": "opacity: 0.01 and 0.99",
+      "props": {
+        "opacity": 0.01,
+        "fontSize": 999.5
+      },
+      "expect": {
+        "opacity": 0.01,
+        "fontSize": 999.5
+      },
+      "issues": []
+    },
+    {
+      "name": "opacity: 0.99",
+      "props": {
+        "opacity": 0.99
+      },
+      "expect": {
+        "opacity": 0.99
+      },
+      "issues": []
+    },
+    {
+      "name": "opacity: strings, arrays and objects are reported",
+      "props": {
+        "opacity": "0.5",
+        "aspectRatio": [
+          1
+        ],
+        "fontSize": {
+          "size": 1
+        }
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.opacity",
+        "invalidProp@props.aspectRatio",
+        "invalidProp@props.fontSize"
+      ]
+    },
+    {
+      "name": "-0 is read as 0",
+      "props": {
+        "opacity": -0.0,
+        "padding": -0.0,
+        "cornerRadius": -0.0
+      },
+      "expect": {
+        "opacity": 0,
+        "padding": {
+          "top": 0,
+          "start": 0,
+          "bottom": 0,
+          "end": 0
+        },
+        "cornerRadius": 0
+      },
+      "issues": []
+    },
+    {
+      "name": "opacity: 1",
+      "props": {
+        "opacity": 1
+      },
+      "expect": {
+        "opacity": 1
+      },
+      "issues": []
+    },
+    {
+      "name": "opacity: out of range is reported",
+      "props": {
+        "opacity": 1.01
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.opacity"
+      ]
+    },
+    {
+      "name": "opacity: negative",
+      "props": {
+        "opacity": -0.01
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.opacity"
+      ]
+    },
+    {
+      "name": "fontSize: boundaries",
+      "props": {
+        "fontSize": 1000
+      },
+      "expect": {
+        "fontSize": 1000
+      },
+      "issues": []
+    },
+    {
+      "name": "fontSize: 0 and over 1000 are reported",
+      "props": {
+        "fontSize": 0
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.fontSize"
+      ]
+    },
+    {
+      "name": "fontSize: over 1000",
+      "props": {
+        "fontSize": 1000.5
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.fontSize"
+      ]
+    },
+    {
+      "name": "fontSize: fraction",
+      "props": {
+        "fontSize": 13.5
+      },
+      "expect": {
+        "fontSize": 13.5
+      },
+      "issues": []
+    },
+    {
+      "name": "fontWeight: names",
+      "props": {
+        "fontWeight": "semibold"
+      },
+      "expect": {
+        "fontWeight": 600
+      },
+      "issues": []
+    },
+    {
+      "name": "fontWeight: ultraLight",
+      "props": {
+        "fontWeight": "ultraLight"
+      },
+      "expect": {
+        "fontWeight": 100
+      },
+      "issues": []
+    },
+    {
+      "name": "fontWeight: thin",
+      "props": {
+        "fontWeight": "thin"
+      },
+      "expect": {
+        "fontWeight": 200
+      },
+      "issues": []
+    },
+    {
+      "name": "fontWeight: light",
+      "props": {
+        "fontWeight": "light"
+      },
+      "expect": {
+        "fontWeight": 300
+      },
+      "issues": []
+    },
+    {
+      "name": "fontWeight: regular",
+      "props": {
+        "fontWeight": "regular"
+      },
+      "expect": {
+        "fontWeight": 400
+      },
+      "issues": []
+    },
+    {
+      "name": "fontWeight: medium",
+      "props": {
+        "fontWeight": "medium"
+      },
+      "expect": {
+        "fontWeight": 500
+      },
+      "issues": []
+    },
+    {
+      "name": "fontWeight: bold",
+      "props": {
+        "fontWeight": "bold"
+      },
+      "expect": {
+        "fontWeight": 700
+      },
+      "issues": []
+    },
+    {
+      "name": "fontWeight: heavy",
+      "props": {
+        "fontWeight": "heavy"
+      },
+      "expect": {
+        "fontWeight": 800
+      },
+      "issues": []
+    },
+    {
+      "name": "fontWeight: black",
+      "props": {
+        "fontWeight": "black"
+      },
+      "expect": {
+        "fontWeight": 900
+      },
+      "issues": []
+    },
+    {
+      "name": "fontWeight: numbers 100 to 900 by 100",
+      "props": {
+        "fontWeight": 100
+      },
+      "expect": {
+        "fontWeight": 100
+      },
+      "issues": []
+    },
+    {
+      "name": "fontWeight: 900",
+      "props": {
+        "fontWeight": 900
+      },
+      "expect": {
+        "fontWeight": 900
+      },
+      "issues": []
+    },
+    {
+      "name": "fontWeight: other numbers are reported",
+      "props": {
+        "fontWeight": 450
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.fontWeight"
+      ]
+    },
+    {
+      "name": "fontWeight: 0",
+      "props": {
+        "fontWeight": 0
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.fontWeight"
+      ]
+    },
+    {
+      "name": "fontWeight: 1000",
+      "props": {
+        "fontWeight": 1000
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.fontWeight"
+      ]
+    },
+    {
+      "name": "fontWeight: names are case-sensitive",
+      "props": {
+        "fontWeight": "Bold"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.fontWeight"
+      ]
+    },
+    {
+      "name": "fontWeight: KELVIN SIGN is not k",
+      "props": {
+        "fontWeight": "blacK"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.fontWeight"
+      ]
+    },
+    {
+      "name": "keys are not normalized (KELVIN SIGN in background)",
+      "props": {
+        "bacKground": "#000"
+      },
+      "expect": {},
+      "issues": []
+    },
+    {
+      "name": "fontWeight: Japanese",
+      "props": {
+        "fontWeight": "太字"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.fontWeight"
+      ]
+    },
+    {
+      "name": "textAlign",
+      "props": {
+        "textAlign": "center"
+      },
+      "expect": {
+        "textAlign": "center"
+      },
+      "issues": []
+    },
+    {
+      "name": "textAlign: start and end",
+      "props": {
+        "textAlign": "end"
+      },
+      "expect": {
+        "textAlign": "end"
+      },
+      "issues": []
+    },
+    {
+      "name": "textAlign: left/right are not accepted (use start/end)",
+      "props": {
+        "textAlign": "left"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.textAlign"
+      ]
+    },
+    {
+      "name": "maxLines: boundaries",
+      "props": {
+        "maxLines": 1
+      },
+      "expect": {
+        "maxLines": 1
+      },
+      "issues": []
+    },
+    {
+      "name": "maxLines: 999 and 1000",
+      "props": {
+        "maxLines": 999,
+        "aspectRatio": 999
+      },
+      "expect": {
+        "maxLines": 999,
+        "aspectRatio": 999
+      },
+      "issues": []
+    },
+    {
+      "name": "maxLines: 1000",
+      "props": {
+        "maxLines": 1000
+      },
+      "expect": {
+        "maxLines": 1000
+      },
+      "issues": []
+    },
+    {
+      "name": "bools are reported",
+      "props": {
+        "maxLines": true,
+        "fontWeight": true,
+        "opacity": false
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.maxLines",
+        "invalidProp@props.fontWeight",
+        "invalidProp@props.opacity"
+      ]
+    },
+    {
+      "name": "maxLines: 0 is reported",
+      "props": {
+        "maxLines": 0
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.maxLines"
+      ]
+    },
+    {
+      "name": "maxLines: over 1000",
+      "props": {
+        "maxLines": 1001
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.maxLines"
+      ]
+    },
+    {
+      "name": "maxLines: fractions are reported",
+      "props": {
+        "maxLines": 1.5
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.maxLines"
+      ]
+    },
+    {
+      "name": "minimumScaleFactor: just over 0 is allowed",
+      "props": {
+        "minimumScaleFactor": 0.001,
+        "maxLines": 1
+      },
+      "expect": {
+        "minimumScaleFactor": 0.001,
+        "maxLines": 1
+      },
+      "issues": []
+    },
+    {
+      "name": "minimumScaleFactor: 1 is allowed",
+      "props": {
+        "minimumScaleFactor": 1
+      },
+      "expect": {
+        "minimumScaleFactor": 1
+      },
+      "issues": []
+    },
+    {
+      "name": "minimumScaleFactor: 0.5 without maxLines is still read",
+      "props": {
+        "minimumScaleFactor": 0.5
+      },
+      "expect": {
+        "minimumScaleFactor": 0.5
+      },
+      "issues": []
+    },
+    {
+      "name": "minimumScaleFactor: 0 is reported",
+      "props": {
+        "minimumScaleFactor": 0
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.minimumScaleFactor"
+      ]
+    },
+    {
+      "name": "minimumScaleFactor: -0 is reported (not greater than 0)",
+      "props": {
+        "minimumScaleFactor": -0.0
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.minimumScaleFactor"
+      ]
+    },
+    {
+      "name": "minimumScaleFactor: -0.5 is reported",
+      "props": {
+        "minimumScaleFactor": -0.5
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.minimumScaleFactor"
+      ]
+    },
+    {
+      "name": "minimumScaleFactor: over 1 is reported",
+      "props": {
+        "minimumScaleFactor": 1.001
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.minimumScaleFactor"
+      ]
+    },
+    {
+      "name": "minimumScaleFactor: a string is reported",
+      "props": {
+        "minimumScaleFactor": "0.5",
+        "maxLines": 2
+      },
+      "expect": {
+        "maxLines": 2
+      },
+      "issues": [
+        "invalidProp@props.minimumScaleFactor"
+      ]
+    },
+    {
+      "name": "minimumScaleFactor: a bool is reported",
+      "props": {
+        "minimumScaleFactor": true
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.minimumScaleFactor"
+      ]
+    },
+    {
+      "name": "everything together",
+      "props": {
+        "padding": {
+          "horizontal": 16,
+          "vertical": 8
+        },
+        "width": "fill",
+        "height": 48,
+        "background": "#FFF",
+        "cornerRadius": 8,
+        "border": {
+          "width": 1,
+          "color": "#ddd"
+        },
+        "opacity": 0.5,
+        "fontSize": 17,
+        "fontWeight": "bold",
+        "color": "#333",
+        "textAlign": "start",
+        "maxLines": 2,
+        "text": "カートに追加🛒"
+      },
+      "expect": {
+        "padding": {
+          "top": 8,
+          "start": 16,
+          "bottom": 8,
+          "end": 16
+        },
+        "width": "fill",
+        "height": 48,
+        "background": "#FFFFFFFF",
+        "cornerRadius": 8,
+        "border": {
+          "width": 1,
+          "color": "#DDDDDDFF"
+        },
+        "opacity": 0.5,
+        "fontSize": 17,
+        "fontWeight": 700,
+        "color": "#333333FF",
+        "textAlign": "start",
+        "maxLines": 2
+      },
+      "issues": []
+    },
+    {
+      "name": "theme: color tokens",
+      "props": {
+        "background": "@color/primary",
+        "color": "@color/文字",
+        "border": {
+          "color": "@color/brand/main",
+          "width": "@space/s"
+        }
+      },
+      "expect": {
+        "background": "#0066FFFF",
+        "color": "#333333FF",
+        "border": {
+          "width": 8,
+          "color": "#FF000080"
+        }
+      },
+      "issues": [],
+      "theme": {
+        "colors": {
+          "primary": "#0066ff",
+          "文字": "#333",
+          "brand/main": "#ff000080",
+          "🍎": "#e00",
+          "が": "#010203",
+          "❤️": "#ff0000",
+          "❤": "#00ff00",
+          "/x": "#0000ff"
+        },
+        "spaces": {
+          "m": 16,
+          "s": 8,
+          "zero": 0,
+          "half": 0.5
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontSize": 28,
+            "fontWeight": 700
+          },
+          "sizeOnly": {
+            "fontSize": 13
+          }
+        }
+      }
+    },
+    {
+      "name": "theme: emoji token names",
+      "props": {
+        "background": "@color/🍎"
+      },
+      "expect": {
+        "background": "#EE0000FF"
+      },
+      "issues": [],
+      "theme": {
+        "colors": {
+          "primary": "#0066ff",
+          "文字": "#333",
+          "brand/main": "#ff000080",
+          "🍎": "#e00",
+          "が": "#010203",
+          "❤️": "#ff0000",
+          "❤": "#00ff00",
+          "/x": "#0000ff"
+        },
+        "spaces": {
+          "m": 16,
+          "s": 8,
+          "zero": 0,
+          "half": 0.5
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontSize": 28,
+            "fontWeight": 700
+          },
+          "sizeOnly": {
+            "fontSize": 13
+          }
+        }
+      }
+    },
+    {
+      "name": "theme: length tokens (space and radius both work anywhere a length goes)",
+      "props": {
+        "padding": "@space/m",
+        "cornerRadius": "@radius/card",
+        "width": "@space/half",
+        "height": "@radius/card"
+      },
+      "expect": {
+        "padding": {
+          "top": 16,
+          "start": 16,
+          "bottom": 16,
+          "end": 16
+        },
+        "cornerRadius": 12,
+        "width": 0.5,
+        "height": 12
+      },
+      "issues": [],
+      "theme": {
+        "colors": {
+          "primary": "#0066ff",
+          "文字": "#333",
+          "brand/main": "#ff000080",
+          "🍎": "#e00",
+          "が": "#010203",
+          "❤️": "#ff0000",
+          "❤": "#00ff00",
+          "/x": "#0000ff"
+        },
+        "spaces": {
+          "m": 16,
+          "s": 8,
+          "zero": 0,
+          "half": 0.5
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontSize": 28,
+            "fontWeight": 700
+          },
+          "sizeOnly": {
+            "fontSize": 13
+          }
+        }
+      }
+    },
+    {
+      "name": "theme: padding sides with tokens",
+      "props": {
+        "padding": {
+          "horizontal": "@space/m",
+          "top": "@space/zero",
+          "bottom": 4
+        }
+      },
+      "expect": {
+        "padding": {
+          "top": 0,
+          "start": 16,
+          "bottom": 4,
+          "end": 16
+        }
+      },
+      "issues": [],
+      "theme": {
+        "colors": {
+          "primary": "#0066ff",
+          "文字": "#333",
+          "brand/main": "#ff000080",
+          "🍎": "#e00",
+          "が": "#010203",
+          "❤️": "#ff0000",
+          "❤": "#00ff00",
+          "/x": "#0000ff"
+        },
+        "spaces": {
+          "m": 16,
+          "s": 8,
+          "zero": 0,
+          "half": 0.5
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontSize": 28,
+            "fontWeight": 700
+          },
+          "sizeOnly": {
+            "fontSize": 13
+          }
+        }
+      }
+    },
+    {
+      "name": "theme: width fill still works with a theme",
+      "props": {
+        "width": "fill"
+      },
+      "expect": {
+        "width": "fill"
+      },
+      "issues": [],
+      "theme": {
+        "colors": {
+          "primary": "#0066ff",
+          "文字": "#333",
+          "brand/main": "#ff000080",
+          "🍎": "#e00",
+          "が": "#010203",
+          "❤️": "#ff0000",
+          "❤": "#00ff00",
+          "/x": "#0000ff"
+        },
+        "spaces": {
+          "m": 16,
+          "s": 8,
+          "zero": 0,
+          "half": 0.5
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontSize": 28,
+            "fontWeight": 700
+          },
+          "sizeOnly": {
+            "fontSize": 13
+          }
+        }
+      }
+    },
+    {
+      "name": "theme: unknown names are reported and unset",
+      "props": {
+        "background": "@color/secondary",
+        "padding": "@space/xl",
+        "cornerRadius": "@radius/m"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background",
+        "invalidProp@props.padding",
+        "invalidProp@props.cornerRadius"
+      ],
+      "theme": {
+        "colors": {
+          "primary": "#0066ff",
+          "文字": "#333",
+          "brand/main": "#ff000080",
+          "🍎": "#e00",
+          "が": "#010203",
+          "❤️": "#ff0000",
+          "❤": "#00ff00",
+          "/x": "#0000ff"
+        },
+        "spaces": {
+          "m": 16,
+          "s": 8,
+          "zero": 0,
+          "half": 0.5
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontSize": 28,
+            "fontWeight": 700
+          },
+          "sizeOnly": {
+            "fontSize": 13
+          }
+        }
+      }
+    },
+    {
+      "name": "theme: a token of the wrong kind is reported",
+      "props": {
+        "background": "@space/m",
+        "cornerRadius": "@color/primary",
+        "padding": "@typography/body"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background",
+        "invalidProp@props.cornerRadius",
+        "invalidProp@props.padding"
+      ],
+      "theme": {
+        "colors": {
+          "primary": "#0066ff",
+          "文字": "#333",
+          "brand/main": "#ff000080",
+          "🍎": "#e00",
+          "が": "#010203",
+          "❤️": "#ff0000",
+          "❤": "#00ff00",
+          "/x": "#0000ff"
+        },
+        "spaces": {
+          "m": 16,
+          "s": 8,
+          "zero": 0,
+          "half": 0.5
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontSize": 28,
+            "fontWeight": 700
+          },
+          "sizeOnly": {
+            "fontSize": 13
+          }
+        }
+      }
+    },
+    {
+      "name": "theme: malformed tokens are reported",
+      "props": {
+        "background": "@color/",
+        "color": "@colour/primary",
+        "cornerRadius": "@radius",
+        "width": "space/m",
+        "height": "＠space/m"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background",
+        "invalidProp@props.color",
+        "invalidProp@props.cornerRadius",
+        "invalidProp@props.width",
+        "invalidProp@props.height"
+      ],
+      "theme": {
+        "colors": {
+          "primary": "#0066ff",
+          "文字": "#333",
+          "brand/main": "#ff000080",
+          "🍎": "#e00",
+          "が": "#010203",
+          "❤️": "#ff0000",
+          "❤": "#00ff00",
+          "/x": "#0000ff"
+        },
+        "spaces": {
+          "m": 16,
+          "s": 8,
+          "zero": 0,
+          "half": 0.5
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontSize": 28,
+            "fontWeight": 700
+          },
+          "sizeOnly": {
+            "fontSize": 13
+          }
+        }
+      }
+    },
+    {
+      "name": "theme: names and kinds are case-sensitive",
+      "props": {
+        "background": "@color/Primary",
+        "color": "@COLOR/primary"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background",
+        "invalidProp@props.color"
+      ],
+      "theme": {
+        "colors": {
+          "primary": "#0066ff",
+          "文字": "#333",
+          "brand/main": "#ff000080",
+          "🍎": "#e00",
+          "が": "#010203",
+          "❤️": "#ff0000",
+          "❤": "#00ff00",
+          "/x": "#0000ff"
+        },
+        "spaces": {
+          "m": 16,
+          "s": 8,
+          "zero": 0,
+          "half": 0.5
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontSize": 28,
+            "fontWeight": 700
+          },
+          "sizeOnly": {
+            "fontSize": 13
+          }
+        }
+      }
+    },
+    {
+      "name": "theme: names are not normalized (NFD か + U+3099 is not NFC が)",
+      "props": {
+        "background": "@color/が",
+        "color": "@color/が"
+      },
+      "expect": {
+        "color": "#010203FF"
+      },
+      "issues": [
+        "invalidProp@props.background"
+      ],
+      "theme": {
+        "colors": {
+          "primary": "#0066ff",
+          "文字": "#333",
+          "brand/main": "#ff000080",
+          "🍎": "#e00",
+          "が": "#010203",
+          "❤️": "#ff0000",
+          "❤": "#00ff00",
+          "/x": "#0000ff"
+        },
+        "spaces": {
+          "m": 16,
+          "s": 8,
+          "zero": 0,
+          "half": 0.5
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontSize": 28,
+            "fontWeight": 700
+          },
+          "sizeOnly": {
+            "fontSize": 13
+          }
+        }
+      }
+    },
+    {
+      "name": "theme: without a theme every token is reported",
+      "props": {
+        "background": "@color/primary",
+        "padding": "@space/m",
+        "typography": "@typography/body"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background",
+        "invalidProp@props.padding",
+        "invalidProp@props.typography"
+      ]
+    },
+    {
+      "name": "theme: typography sets fontSize and fontWeight",
+      "props": {
+        "typography": "@typography/body"
+      },
+      "expect": {
+        "fontSize": 17,
+        "fontWeight": 400
+      },
+      "issues": [],
+      "theme": {
+        "colors": {
+          "primary": "#0066ff",
+          "文字": "#333",
+          "brand/main": "#ff000080",
+          "🍎": "#e00",
+          "が": "#010203",
+          "❤️": "#ff0000",
+          "❤": "#00ff00",
+          "/x": "#0000ff"
+        },
+        "spaces": {
+          "m": 16,
+          "s": 8,
+          "zero": 0,
+          "half": 0.5
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontSize": 28,
+            "fontWeight": 700
+          },
+          "sizeOnly": {
+            "fontSize": 13
+          }
+        }
+      }
+    },
+    {
+      "name": "theme: fontSize and fontWeight in props win over typography",
+      "props": {
+        "typography": "@typography/title",
+        "fontSize": 30,
+        "fontWeight": "light"
+      },
+      "expect": {
+        "fontSize": 30,
+        "fontWeight": 300
+      },
+      "issues": [],
+      "theme": {
+        "colors": {
+          "primary": "#0066ff",
+          "文字": "#333",
+          "brand/main": "#ff000080",
+          "🍎": "#e00",
+          "が": "#010203",
+          "❤️": "#ff0000",
+          "❤": "#00ff00",
+          "/x": "#0000ff"
+        },
+        "spaces": {
+          "m": 16,
+          "s": 8,
+          "zero": 0,
+          "half": 0.5
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontSize": 28,
+            "fontWeight": 700
+          },
+          "sizeOnly": {
+            "fontSize": 13
+          }
+        }
+      }
+    },
+    {
+      "name": "theme: typography with only a size",
+      "props": {
+        "typography": "@typography/sizeOnly",
+        "fontWeight": 600
+      },
+      "expect": {
+        "fontSize": 13,
+        "fontWeight": 600
+      },
+      "issues": [],
+      "theme": {
+        "colors": {
+          "primary": "#0066ff",
+          "文字": "#333",
+          "brand/main": "#ff000080",
+          "🍎": "#e00",
+          "が": "#010203",
+          "❤️": "#ff0000",
+          "❤": "#00ff00",
+          "/x": "#0000ff"
+        },
+        "spaces": {
+          "m": 16,
+          "s": 8,
+          "zero": 0,
+          "half": 0.5
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontSize": 28,
+            "fontWeight": 700
+          },
+          "sizeOnly": {
+            "fontSize": 13
+          }
+        }
+      }
+    },
+    {
+      "name": "theme: an invalid fontSize falls back to typography (the bad value is reported)",
+      "props": {
+        "typography": "@typography/body",
+        "fontSize": 0
+      },
+      "expect": {
+        "fontSize": 17,
+        "fontWeight": 400
+      },
+      "issues": [
+        "invalidProp@props.fontSize"
+      ],
+      "theme": {
+        "colors": {
+          "primary": "#0066ff",
+          "文字": "#333",
+          "brand/main": "#ff000080",
+          "🍎": "#e00",
+          "が": "#010203",
+          "❤️": "#ff0000",
+          "❤": "#00ff00",
+          "/x": "#0000ff"
+        },
+        "spaces": {
+          "m": 16,
+          "s": 8,
+          "zero": 0,
+          "half": 0.5
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontSize": 28,
+            "fontWeight": 700
+          },
+          "sizeOnly": {
+            "fontSize": 13
+          }
+        }
+      }
+    },
+    {
+      "name": "theme: bad typography values are reported",
+      "props": {
+        "typography": "@color/primary"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.typography"
+      ],
+      "theme": {
+        "colors": {
+          "primary": "#0066ff",
+          "文字": "#333",
+          "brand/main": "#ff000080",
+          "🍎": "#e00",
+          "が": "#010203",
+          "❤️": "#ff0000",
+          "❤": "#00ff00",
+          "/x": "#0000ff"
+        },
+        "spaces": {
+          "m": 16,
+          "s": 8,
+          "zero": 0,
+          "half": 0.5
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontSize": 28,
+            "fontWeight": 700
+          },
+          "sizeOnly": {
+            "fontSize": 13
+          }
+        }
+      }
+    },
+    {
+      "name": "theme: unknown typography",
+      "props": {
+        "typography": "@typography/caption"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.typography"
+      ],
+      "theme": {
+        "colors": {
+          "primary": "#0066ff",
+          "文字": "#333",
+          "brand/main": "#ff000080",
+          "🍎": "#e00",
+          "が": "#010203",
+          "❤️": "#ff0000",
+          "❤": "#00ff00",
+          "/x": "#0000ff"
+        },
+        "spaces": {
+          "m": 16,
+          "s": 8,
+          "zero": 0,
+          "half": 0.5
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontSize": 28,
+            "fontWeight": 700
+          },
+          "sizeOnly": {
+            "fontSize": 13
+          }
+        }
+      }
+    },
+    {
+      "name": "theme: an invalid fontWeight falls back to typography",
+      "props": {
+        "typography": "@typography/title",
+        "fontWeight": 450
+      },
+      "expect": {
+        "fontSize": 28,
+        "fontWeight": 700
+      },
+      "issues": [
+        "invalidProp@props.fontWeight"
+      ],
+      "theme": {
+        "colors": {
+          "primary": "#0066ff",
+          "文字": "#333",
+          "brand/main": "#ff000080",
+          "🍎": "#e00",
+          "が": "#010203",
+          "❤️": "#ff0000",
+          "❤": "#00ff00",
+          "/x": "#0000ff"
+        },
+        "spaces": {
+          "m": 16,
+          "s": 8,
+          "zero": 0,
+          "half": 0.5
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontSize": 28,
+            "fontWeight": 700
+          },
+          "sizeOnly": {
+            "fontSize": 13
+          }
+        }
+      }
+    },
+    {
+      "name": "theme: a null fontSize lets typography decide",
+      "props": {
+        "typography": "@typography/body",
+        "fontSize": null
+      },
+      "expect": {
+        "fontSize": 17,
+        "fontWeight": 400
+      },
+      "issues": [],
+      "theme": {
+        "colors": {
+          "primary": "#0066ff",
+          "文字": "#333",
+          "brand/main": "#ff000080",
+          "🍎": "#e00",
+          "が": "#010203",
+          "❤️": "#ff0000",
+          "❤": "#00ff00",
+          "/x": "#0000ff"
+        },
+        "spaces": {
+          "m": 16,
+          "s": 8,
+          "zero": 0,
+          "half": 0.5
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontSize": 28,
+            "fontWeight": 700
+          },
+          "sizeOnly": {
+            "fontSize": 13
+          }
+        }
+      }
+    },
+    {
+      "name": "theme: emoji names with and without a variation selector are different",
+      "props": {
+        "background": "@color/❤️",
+        "color": "@color/❤"
+      },
+      "expect": {
+        "background": "#FF0000FF",
+        "color": "#00FF00FF"
+      },
+      "issues": [],
+      "theme": {
+        "colors": {
+          "primary": "#0066ff",
+          "文字": "#333",
+          "brand/main": "#ff000080",
+          "🍎": "#e00",
+          "が": "#010203",
+          "❤️": "#ff0000",
+          "❤": "#00ff00",
+          "/x": "#0000ff"
+        },
+        "spaces": {
+          "m": 16,
+          "s": 8,
+          "zero": 0,
+          "half": 0.5
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontSize": 28,
+            "fontWeight": 700
+          },
+          "sizeOnly": {
+            "fontSize": 13
+          }
+        }
+      }
+    },
+    {
+      "name": "theme: the name is everything after the first slash",
+      "props": {
+        "background": "@color//x"
+      },
+      "expect": {
+        "background": "#0000FFFF"
+      },
+      "issues": [],
+      "theme": {
+        "colors": {
+          "primary": "#0066ff",
+          "文字": "#333",
+          "brand/main": "#ff000080",
+          "🍎": "#e00",
+          "が": "#010203",
+          "❤️": "#ff0000",
+          "❤": "#00ff00",
+          "/x": "#0000ff"
+        },
+        "spaces": {
+          "m": 16,
+          "s": 8,
+          "zero": 0,
+          "half": 0.5
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontSize": 28,
+            "fontWeight": 700
+          },
+          "sizeOnly": {
+            "fontSize": 13
+          }
+        }
+      }
+    },
+    {
+      "name": "theme: empty kind or name",
+      "props": {
+        "background": "@/primary",
+        "typography": "@typography/"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background",
+        "invalidProp@props.typography"
+      ],
+      "theme": {
+        "colors": {
+          "primary": "#0066ff",
+          "文字": "#333",
+          "brand/main": "#ff000080",
+          "🍎": "#e00",
+          "が": "#010203",
+          "❤️": "#ff0000",
+          "❤": "#00ff00",
+          "/x": "#0000ff"
+        },
+        "spaces": {
+          "m": 16,
+          "s": 8,
+          "zero": 0,
+          "half": 0.5
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontSize": 28,
+            "fontWeight": 700
+          },
+          "sizeOnly": {
+            "fontSize": 13
+          }
+        }
+      }
+    },
+    {
+      "name": "theme: typography must be a token",
+      "props": {
+        "typography": {
+          "fontSize": 12
+        }
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.typography"
+      ],
+      "theme": {
+        "colors": {
+          "primary": "#0066ff",
+          "文字": "#333",
+          "brand/main": "#ff000080",
+          "🍎": "#e00",
+          "が": "#010203",
+          "❤️": "#ff0000",
+          "❤": "#00ff00",
+          "/x": "#0000ff"
+        },
+        "spaces": {
+          "m": 16,
+          "s": 8,
+          "zero": 0,
+          "half": 0.5
+        },
+        "radii": {
+          "card": 12
+        },
+        "typography": {
+          "body": {
+            "fontSize": 17,
+            "fontWeight": "regular"
+          },
+          "title": {
+            "fontSize": 28,
+            "fontWeight": 700
+          },
+          "sizeOnly": {
+            "fontSize": 13
+          }
+        }
+      }
+    },
+    {
+      "name": "shadow: an empty object is the Figma default drop shadow",
+      "props": {
+        "shadow": {}
+      },
+      "expect": {
+        "shadow": {
+          "color": "#00000040",
+          "blur": 4,
+          "x": 0,
+          "y": 4
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "shadow: every key",
+      "props": {
+        "shadow": {
+          "color": "#ff000080",
+          "blur": 12,
+          "x": -3,
+          "y": 6
+        }
+      },
+      "expect": {
+        "shadow": {
+          "color": "#FF000080",
+          "blur": 12,
+          "x": -3,
+          "y": 6
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "shadow: null keys use the defaults and are not reported",
+      "props": {
+        "shadow": {
+          "color": null,
+          "blur": null,
+          "x": null,
+          "y": null
+        }
+      },
+      "expect": {
+        "shadow": {
+          "color": "#00000040",
+          "blur": 4,
+          "x": 0,
+          "y": 4
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "shadow: bounds (cap - 1 and cap)",
+      "props": {
+        "shadow": {
+          "blur": 100,
+          "x": -1000,
+          "y": 999
+        }
+      },
+      "expect": {
+        "shadow": {
+          "color": "#00000040",
+          "blur": 100,
+          "x": -1000,
+          "y": 999
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "shadow: bounds (cap - 1 blur, cap offsets)",
+      "props": {
+        "shadow": {
+          "blur": 99,
+          "x": 1000,
+          "y": -1000
+        }
+      },
+      "expect": {
+        "shadow": {
+          "color": "#00000040",
+          "blur": 99,
+          "x": 1000,
+          "y": -1000
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "shadow: over the caps is reported and uses the default for that key",
+      "props": {
+        "shadow": {
+          "blur": 100.5,
+          "x": 1001,
+          "y": -1000.25
+        }
+      },
+      "expect": {
+        "shadow": {
+          "color": "#00000040",
+          "blur": 4,
+          "x": 0,
+          "y": 4
+        }
+      },
+      "issues": [
+        "invalidProp@props.shadow.blur",
+        "invalidProp@props.shadow.x",
+        "invalidProp@props.shadow.y"
+      ]
+    },
+    {
+      "name": "shadow: zero blur and negative zero offsets",
+      "props": {
+        "shadow": {
+          "blur": 0,
+          "x": -0.0,
+          "y": -0.0
+        }
+      },
+      "expect": {
+        "shadow": {
+          "color": "#00000040",
+          "blur": 0,
+          "x": 0,
+          "y": 0
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "shadow: negative blur, strings and booleans are reported",
+      "props": {
+        "shadow": {
+          "blur": -1,
+          "x": "4",
+          "y": true,
+          "color": "黒"
+        }
+      },
+      "expect": {
+        "shadow": {
+          "color": "#00000040",
+          "blur": 4,
+          "x": 0,
+          "y": 4
+        }
+      },
+      "issues": [
+        "invalidProp@props.shadow.color",
+        "invalidProp@props.shadow.blur",
+        "invalidProp@props.shadow.x",
+        "invalidProp@props.shadow.y"
+      ]
+    },
+    {
+      "name": "shadow: unknown keys are reported in UTF-16 order and the rest is read",
+      "props": {
+        "shadow": {
+          "spread": 2,
+          "影": 1,
+          "Blur": 3,
+          "y": 2
+        }
+      },
+      "expect": {
+        "shadow": {
+          "color": "#00000040",
+          "blur": 4,
+          "x": 0,
+          "y": 2
+        }
+      },
+      "issues": [
+        "invalidProp@props.shadow.Blur",
+        "invalidProp@props.shadow.spread",
+        "invalidProp@props.shadow.影"
+      ]
+    },
+    {
+      "name": "shadow: not an object is reported and draws no shadow",
+      "props": {
+        "shadow": "0 4 4 #000"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.shadow"
+      ]
+    },
+    {
+      "name": "shadow: an array is reported and draws no shadow",
+      "props": {
+        "shadow": [
+          {
+            "blur": 4
+          }
+        ]
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.shadow"
+      ]
+    },
+    {
+      "name": "shadow: a number is reported and draws no shadow",
+      "props": {
+        "shadow": 4
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.shadow"
+      ]
+    },
+    {
+      "name": "theme: shadow color token",
+      "props": {
+        "shadow": {
+          "color": "@color/影",
+          "blur": 8
+        },
+        "background": "@color/❤️"
+      },
+      "expect": {
+        "shadow": {
+          "color": "#11223344",
+          "blur": 8,
+          "x": 0,
+          "y": 4
+        },
+        "background": "#FF0000FF"
+      },
+      "issues": [],
+      "theme": {
+        "colors": {
+          "影": "#11223344",
+          "❤️": "#ff0000"
+        }
+      }
+    },
+    {
+      "name": "theme: an undefined shadow color token is reported and uses the default color",
+      "props": {
+        "shadow": {
+          "color": "@color/missing"
+        }
+      },
+      "expect": {
+        "shadow": {
+          "color": "#00000040",
+          "blur": 4,
+          "x": 0,
+          "y": 4
+        }
+      },
+      "issues": [
+        "invalidProp@props.shadow.color"
+      ],
+      "theme": {
+        "colors": {}
+      }
+    },
+    {
+      "name": "shadow: blur 101, an array and an object value, with an unknown key (unknown keys are reported first)",
+      "props": {
+        "shadow": {
+          "z": 1,
+          "blur": 101,
+          "x": [],
+          "color": {}
+        }
+      },
+      "expect": {
+        "shadow": {
+          "color": "#00000040",
+          "blur": 4,
+          "x": 0,
+          "y": 4
+        }
+      },
+      "issues": [
+        "invalidProp@props.shadow.z",
+        "invalidProp@props.shadow.color",
+        "invalidProp@props.shadow.blur",
+        "invalidProp@props.shadow.x"
+      ]
+    },
+    {
+      "name": "offset: x and y",
+      "props": {
+        "offset": {
+          "x": 4.5,
+          "y": -24
+        }
+      },
+      "expect": {
+        "offset": {
+          "x": 4.5,
+          "y": -24
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "offset: missing and null axes are 0",
+      "props": {
+        "offset": {
+          "y": null
+        }
+      },
+      "expect": {
+        "offset": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "offset: -1000 and 1000 are allowed",
+      "props": {
+        "offset": {
+          "x": -1000,
+          "y": 1000
+        }
+      },
+      "expect": {
+        "offset": {
+          "x": -1000,
+          "y": 1000
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "offset: over the range is reported and 0",
+      "props": {
+        "offset": {
+          "x": -1000.001,
+          "y": 1000.001
+        }
+      },
+      "expect": {
+        "offset": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "issues": [
+        "invalidProp@props.offset.x",
+        "invalidProp@props.offset.y"
+      ]
+    },
+    {
+      "name": "offset: -0 is read as 0",
+      "props": {
+        "offset": {
+          "x": -0.0,
+          "y": 2
+        }
+      },
+      "expect": {
+        "offset": {
+          "x": 0,
+          "y": 2
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "offset: strings, bools and unknown keys are reported (unknown keys first, keys are case sensitive)",
+      "props": {
+        "offset": {
+          "X": 3,
+          "🍎": 1,
+          "x": "4",
+          "y": true
+        }
+      },
+      "expect": {
+        "offset": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "issues": [
+        "invalidProp@props.offset.X",
+        "invalidProp@props.offset.🍎",
+        "invalidProp@props.offset.x",
+        "invalidProp@props.offset.y"
+      ]
+    },
+    {
+      "name": "offset: not an object is reported and does not shift",
+      "props": {
+        "offset": [
+          0,
+          8
+        ]
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.offset"
+      ]
+    },
+    {
+      "name": "offset: a number is reported and does not shift",
+      "props": {
+        "offset": 8
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.offset"
+      ]
+    },
+    {
+      "name": "offset: {} is written with no shift",
+      "props": {
+        "offset": {}
+      },
+      "expect": {
+        "offset": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "offset: a string is reported and does not shift",
+      "props": {
+        "offset": "8"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.offset"
+      ]
+    },
+    {
+      "name": "offset: 999.999 and -999.999 are allowed",
+      "props": {
+        "offset": {
+          "x": 999.999,
+          "y": -999.999
+        }
+      },
+      "expect": {
+        "offset": {
+          "x": 999.999,
+          "y": -999.999
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "gradient: two colors, top to bottom by default, evenly spaced",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#000",
+              "#0000"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#000000FF",
+                "location": 0
+              },
+              {
+                "color": "#00000000",
+                "location": 1
+              }
+            ],
+            "from": "top",
+            "to": "bottom"
+          }
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "gradient: stops, corners and tokens (Japanese and emoji names)",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "@color/夜",
+              "#fff",
+              "@color/🍎"
+            ],
+            "stops": [
+              0,
+              0.3,
+              1
+            ],
+            "from": "topStart",
+            "to": "bottomEnd"
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#101020FF",
+                "location": 0
+              },
+              {
+                "color": "#FFFFFFFF",
+                "location": 0.3
+              },
+              {
+                "color": "#EE0000FF",
+                "location": 1
+              }
+            ],
+            "from": "topStart",
+            "to": "bottomEnd"
+          }
+        }
+      },
+      "issues": [],
+      "theme": {
+        "colors": {
+          "夜": "#101020",
+          "🍎": "#e00"
+        }
+      }
+    },
+    {
+      "name": "gradient: 16 colors (the cap)",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#000000",
+              "#100000",
+              "#200000",
+              "#300000",
+              "#400000",
+              "#500000",
+              "#600000",
+              "#700000",
+              "#800000",
+              "#900000",
+              "#a00000",
+              "#b00000",
+              "#c00000",
+              "#d00000",
+              "#e00000",
+              "#f00000"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#000000FF",
+                "location": 0.0
+              },
+              {
+                "color": "#100000FF",
+                "location": 0.06666666666666667
+              },
+              {
+                "color": "#200000FF",
+                "location": 0.13333333333333333
+              },
+              {
+                "color": "#300000FF",
+                "location": 0.2
+              },
+              {
+                "color": "#400000FF",
+                "location": 0.26666666666666666
+              },
+              {
+                "color": "#500000FF",
+                "location": 0.3333333333333333
+              },
+              {
+                "color": "#600000FF",
+                "location": 0.4
+              },
+              {
+                "color": "#700000FF",
+                "location": 0.4666666666666667
+              },
+              {
+                "color": "#800000FF",
+                "location": 0.5333333333333333
+              },
+              {
+                "color": "#900000FF",
+                "location": 0.6
+              },
+              {
+                "color": "#A00000FF",
+                "location": 0.6666666666666666
+              },
+              {
+                "color": "#B00000FF",
+                "location": 0.7333333333333333
+              },
+              {
+                "color": "#C00000FF",
+                "location": 0.8
+              },
+              {
+                "color": "#D00000FF",
+                "location": 0.8666666666666667
+              },
+              {
+                "color": "#E00000FF",
+                "location": 0.9333333333333333
+              },
+              {
+                "color": "#F00000FF",
+                "location": 1.0
+              }
+            ],
+            "from": "top",
+            "to": "bottom"
+          }
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "gradient: 15 colors (cap - 1)",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#000000",
+              "#100000",
+              "#200000",
+              "#300000",
+              "#400000",
+              "#500000",
+              "#600000",
+              "#700000",
+              "#800000",
+              "#900000",
+              "#a00000",
+              "#b00000",
+              "#c00000",
+              "#d00000",
+              "#e00000"
+            ],
+            "from": "start",
+            "to": "end"
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#000000FF",
+                "location": 0.0
+              },
+              {
+                "color": "#100000FF",
+                "location": 0.07142857142857142
+              },
+              {
+                "color": "#200000FF",
+                "location": 0.14285714285714285
+              },
+              {
+                "color": "#300000FF",
+                "location": 0.21428571428571427
+              },
+              {
+                "color": "#400000FF",
+                "location": 0.2857142857142857
+              },
+              {
+                "color": "#500000FF",
+                "location": 0.35714285714285715
+              },
+              {
+                "color": "#600000FF",
+                "location": 0.42857142857142855
+              },
+              {
+                "color": "#700000FF",
+                "location": 0.5
+              },
+              {
+                "color": "#800000FF",
+                "location": 0.5714285714285714
+              },
+              {
+                "color": "#900000FF",
+                "location": 0.6428571428571429
+              },
+              {
+                "color": "#A00000FF",
+                "location": 0.7142857142857143
+              },
+              {
+                "color": "#B00000FF",
+                "location": 0.7857142857142857
+              },
+              {
+                "color": "#C00000FF",
+                "location": 0.8571428571428571
+              },
+              {
+                "color": "#D00000FF",
+                "location": 0.9285714285714286
+              },
+              {
+                "color": "#E00000FF",
+                "location": 1.0
+              }
+            ],
+            "from": "start",
+            "to": "end"
+          }
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "gradient: 17 colors (cap + 1) is reported and draws no background",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#000000",
+              "#100000",
+              "#200000",
+              "#300000",
+              "#400000",
+              "#500000",
+              "#600000",
+              "#700000",
+              "#800000",
+              "#900000",
+              "#a00000",
+              "#b00000",
+              "#c00000",
+              "#d00000",
+              "#e00000",
+              "#f00000",
+              "#fff"
+            ]
+          }
+        }
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background.linear.colors"
+      ]
+    },
+    {
+      "name": "gradient: a single color is reported and draws no background",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#fff"
+            ]
+          }
+        }
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background.linear.colors"
+      ]
+    },
+    {
+      "name": "gradient: missing colors is reported",
+      "props": {
+        "background": {
+          "linear": {
+            "from": "top"
+          }
+        }
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background.linear.colors"
+      ]
+    },
+    {
+      "name": "gradient: an empty colors array is reported",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": []
+          }
+        }
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background.linear.colors"
+      ]
+    },
+    {
+      "name": "gradient: an unreadable or null color is reported at its index and draws no background",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#000",
+              "赤",
+              null
+            ]
+          }
+        }
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background.linear.colors.1",
+        "invalidProp@props.background.linear.colors.2"
+      ]
+    },
+    {
+      "name": "gradient: stops with a different count are reported and evenly spaced",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#000",
+              "#fff",
+              "#000"
+            ],
+            "stops": [
+              0,
+              1
+            ]
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#000000FF",
+                "location": 0
+              },
+              {
+                "color": "#FFFFFFFF",
+                "location": 0.5
+              },
+              {
+                "color": "#000000FF",
+                "location": 1
+              }
+            ],
+            "from": "top",
+            "to": "bottom"
+          }
+        }
+      },
+      "issues": [
+        "invalidProp@props.background.linear.stops"
+      ]
+    },
+    {
+      "name": "gradient: descending stops are reported",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#000",
+              "#fff"
+            ],
+            "stops": [
+              0.8,
+              0.2
+            ]
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#000000FF",
+                "location": 0
+              },
+              {
+                "color": "#FFFFFFFF",
+                "location": 1
+              }
+            ],
+            "from": "top",
+            "to": "bottom"
+          }
+        }
+      },
+      "issues": [
+        "invalidProp@props.background.linear.stops"
+      ]
+    },
+    {
+      "name": "gradient: a stop over 1 is reported",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#000",
+              "#fff"
+            ],
+            "stops": [
+              0,
+              1.5
+            ]
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#000000FF",
+                "location": 0
+              },
+              {
+                "color": "#FFFFFFFF",
+                "location": 1
+              }
+            ],
+            "from": "top",
+            "to": "bottom"
+          }
+        }
+      },
+      "issues": [
+        "invalidProp@props.background.linear.stops"
+      ]
+    },
+    {
+      "name": "gradient: equal stops (a hard edge), -0 and null stops",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#000",
+              "#000",
+              "#fff",
+              "#fff"
+            ],
+            "stops": [
+              -0.0,
+              0.5,
+              0.5,
+              1
+            ]
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#000000FF",
+                "location": 0
+              },
+              {
+                "color": "#000000FF",
+                "location": 0.5
+              },
+              {
+                "color": "#FFFFFFFF",
+                "location": 0.5
+              },
+              {
+                "color": "#FFFFFFFF",
+                "location": 1
+              }
+            ],
+            "from": "top",
+            "to": "bottom"
+          }
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "gradient: null stops, from and to use the defaults and are not reported",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#000",
+              "#fff"
+            ],
+            "stops": null,
+            "from": null,
+            "to": null
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#000000FF",
+                "location": 0
+              },
+              {
+                "color": "#FFFFFFFF",
+                "location": 1
+              }
+            ],
+            "from": "top",
+            "to": "bottom"
+          }
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "gradient: an unknown point is reported and uses the default (names are case sensitive)",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#000",
+              "#fff"
+            ],
+            "from": "left",
+            "to": "Bottom"
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#000000FF",
+                "location": 0
+              },
+              {
+                "color": "#FFFFFFFF",
+                "location": 1
+              }
+            ],
+            "from": "top",
+            "to": "bottom"
+          }
+        }
+      },
+      "issues": [
+        "invalidProp@props.background.linear.from",
+        "invalidProp@props.background.linear.to"
+      ]
+    },
+    {
+      "name": "gradient: the same from and to is reported and goes top to bottom",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#000",
+              "#fff"
+            ],
+            "from": "center",
+            "to": "center"
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#000000FF",
+                "location": 0
+              },
+              {
+                "color": "#FFFFFFFF",
+                "location": 1
+              }
+            ],
+            "from": "top",
+            "to": "bottom"
+          }
+        }
+      },
+      "issues": [
+        "invalidProp@props.background.linear.to"
+      ]
+    },
+    {
+      "name": "gradient: unknown keys are reported and the rest is read",
+      "props": {
+        "background": {
+          "radial": {},
+          "linear": {
+            "colors": [
+              "#000",
+              "#fff"
+            ],
+            "angle": 90
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#000000FF",
+                "location": 0
+              },
+              {
+                "color": "#FFFFFFFF",
+                "location": 1
+              }
+            ],
+            "from": "top",
+            "to": "bottom"
+          }
+        }
+      },
+      "issues": [
+        "invalidProp@props.background.linear.angle",
+        "invalidProp@props.background.radial"
+      ]
+    },
+    {
+      "name": "gradient: an object without linear is reported and draws no background",
+      "props": {
+        "background": {}
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background"
+      ]
+    },
+    {
+      "name": "gradient: linear that is not an object is reported",
+      "props": {
+        "background": {
+          "linear": [
+            "#000",
+            "#fff"
+          ]
+        }
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background.linear"
+      ]
+    },
+    {
+      "name": "gradient: only from goes to the opposite point",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#000",
+              "#fff"
+            ],
+            "from": "bottom"
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#000000FF",
+                "location": 0
+              },
+              {
+                "color": "#FFFFFFFF",
+                "location": 1
+              }
+            ],
+            "from": "bottom",
+            "to": "top"
+          }
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "gradient: only to comes from the opposite point",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#000",
+              "#fff"
+            ],
+            "to": "end"
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#000000FF",
+                "location": 0
+              },
+              {
+                "color": "#FFFFFFFF",
+                "location": 1
+              }
+            ],
+            "from": "start",
+            "to": "end"
+          }
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "gradient: only a corner from goes to the opposite corner",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#000",
+              "#fff"
+            ],
+            "from": "bottomStart"
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#000000FF",
+                "location": 0
+              },
+              {
+                "color": "#FFFFFFFF",
+                "location": 1
+              }
+            ],
+            "from": "bottomStart",
+            "to": "topEnd"
+          }
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "gradient: only center is the same point, reported and top to bottom",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#000",
+              "#fff"
+            ],
+            "from": "center"
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#000000FF",
+                "location": 0
+              },
+              {
+                "color": "#FFFFFFFF",
+                "location": 1
+              }
+            ],
+            "from": "top",
+            "to": "bottom"
+          }
+        }
+      },
+      "issues": [
+        "invalidProp@props.background.linear.to"
+      ]
+    },
+    {
+      "name": "gradient: an unreadable from with only to comes from the opposite of to",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#000",
+              "#fff"
+            ],
+            "from": "left",
+            "to": "top"
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#000000FF",
+                "location": 0
+              },
+              {
+                "color": "#FFFFFFFF",
+                "location": 1
+              }
+            ],
+            "from": "bottom",
+            "to": "top"
+          }
+        }
+      },
+      "issues": [
+        "invalidProp@props.background.linear.from"
+      ]
+    },
+    {
+      "name": "gradient: a string stop is reported",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#000",
+              "#fff"
+            ],
+            "stops": [
+              0,
+              "1"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#000000FF",
+                "location": 0
+              },
+              {
+                "color": "#FFFFFFFF",
+                "location": 1
+              }
+            ],
+            "from": "top",
+            "to": "bottom"
+          }
+        }
+      },
+      "issues": [
+        "invalidProp@props.background.linear.stops"
+      ]
+    },
+    {
+      "name": "gradient: a negative stop is reported",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#000",
+              "#fff"
+            ],
+            "stops": [
+              -0.1,
+              1
+            ]
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#000000FF",
+                "location": 0
+              },
+              {
+                "color": "#FFFFFFFF",
+                "location": 1
+              }
+            ],
+            "from": "top",
+            "to": "bottom"
+          }
+        }
+      },
+      "issues": [
+        "invalidProp@props.background.linear.stops"
+      ]
+    },
+    {
+      "name": "gradient: a boolean stop is reported",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#000",
+              "#fff"
+            ],
+            "stops": [
+              true,
+              1
+            ]
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#000000FF",
+                "location": 0
+              },
+              {
+                "color": "#FFFFFFFF",
+                "location": 1
+              }
+            ],
+            "from": "top",
+            "to": "bottom"
+          }
+        }
+      },
+      "issues": [
+        "invalidProp@props.background.linear.stops"
+      ]
+    },
+    {
+      "name": "gradient: stops that are not an array are reported",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#000",
+              "#fff"
+            ],
+            "stops": 0.5
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#000000FF",
+                "location": 0
+              },
+              {
+                "color": "#FFFFFFFF",
+                "location": 1
+              }
+            ],
+            "from": "top",
+            "to": "bottom"
+          }
+        }
+      },
+      "issues": [
+        "invalidProp@props.background.linear.stops"
+      ]
+    },
+    {
+      "name": "gradient: unreadable colors skip stops but still report from and to",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "赤",
+              "#fff"
+            ],
+            "stops": "x",
+            "from": "x"
+          }
+        }
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background.linear.colors.0",
+        "invalidProp@props.background.linear.from"
+      ]
+    },
+    {
+      "name": "gradient: null linear is reported",
+      "props": {
+        "background": {
+          "linear": null
+        }
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background"
+      ]
+    },
+    {
+      "name": "gradient: colors that are a string are reported",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": "#000,#fff"
+          }
+        }
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background.linear.colors"
+      ]
+    },
+    {
+      "name": "font: every key",
+      "props": {
+        "fontFamily": "serif",
+        "italic": true,
+        "lineHeight": 24,
+        "letterSpacing": -0.5,
+        "textDecoration": "underline"
+      },
+      "expect": {
+        "fontFamily": "serif",
+        "italic": true,
+        "lineHeight": 24,
+        "letterSpacing": -0.5,
+        "textDecoration": "underline"
+      },
+      "issues": []
+    },
+    {
+      "name": "font: monospace, italic false and strikethrough",
+      "props": {
+        "fontFamily": "monospace",
+        "italic": false,
+        "textDecoration": "strikethrough"
+      },
+      "expect": {
+        "fontFamily": "monospace",
+        "italic": false,
+        "textDecoration": "strikethrough"
+      },
+      "issues": []
+    },
+    {
+      "name": "font: rounded and none",
+      "props": {
+        "fontFamily": "rounded",
+        "textDecoration": "none"
+      },
+      "expect": {
+        "fontFamily": "rounded",
+        "textDecoration": "none"
+      },
+      "issues": []
+    },
+    {
+      "name": "font: system",
+      "props": {
+        "fontFamily": "system"
+      },
+      "expect": {
+        "fontFamily": "system"
+      },
+      "issues": []
+    },
+    {
+      "name": "font: an app font with a Japanese name",
+      "props": {
+        "fontFamily": "@font/明朝体"
+      },
+      "expect": {
+        "fontFamily": "@font/明朝体"
+      },
+      "issues": []
+    },
+    {
+      "name": "font: an app font name keeps slashes, emoji and combining characters",
+      "props": {
+        "fontFamily": "@font/brand/❤️が"
+      },
+      "expect": {
+        "fontFamily": "@font/brand/❤️が"
+      },
+      "issues": []
+    },
+    {
+      "name": "font: family names are case sensitive",
+      "props": {
+        "fontFamily": "Serif"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.fontFamily"
+      ]
+    },
+    {
+      "name": "font: an empty app font name is reported",
+      "props": {
+        "fontFamily": "@font/"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.fontFamily"
+      ]
+    },
+    {
+      "name": "font: a platform font name is reported (use @font/ and register it in the app)",
+      "props": {
+        "fontFamily": "Helvetica",
+        "italic": "true",
+        "textDecoration": "Underline"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.fontFamily",
+        "invalidProp@props.italic",
+        "invalidProp@props.textDecoration"
+      ]
+    },
+    {
+      "name": "font: two decorations at once are reported",
+      "props": {
+        "textDecoration": "underline strikethrough",
+        "fontFamily": 1
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.textDecoration",
+        "invalidProp@props.fontFamily"
+      ]
+    },
+    {
+      "name": "font: lineHeight at the cap",
+      "props": {
+        "lineHeight": 1000
+      },
+      "expect": {
+        "lineHeight": 1000
+      },
+      "issues": []
+    },
+    {
+      "name": "font: lineHeight cap - 1",
+      "props": {
+        "lineHeight": 999
+      },
+      "expect": {
+        "lineHeight": 999
+      },
+      "issues": []
+    },
+    {
+      "name": "font: lineHeight over the cap is reported",
+      "props": {
+        "lineHeight": 1001
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.lineHeight"
+      ]
+    },
+    {
+      "name": "font: lineHeight zero is reported",
+      "props": {
+        "lineHeight": 0
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.lineHeight"
+      ]
+    },
+    {
+      "name": "font: letterSpacing at the negative cap",
+      "props": {
+        "letterSpacing": -100
+      },
+      "expect": {
+        "letterSpacing": -100
+      },
+      "issues": []
+    },
+    {
+      "name": "font: letterSpacing cap - 1",
+      "props": {
+        "letterSpacing": 99
+      },
+      "expect": {
+        "letterSpacing": 99
+      },
+      "issues": []
+    },
+    {
+      "name": "font: letterSpacing over the cap is reported",
+      "props": {
+        "letterSpacing": 100.5
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.letterSpacing"
+      ]
+    },
+    {
+      "name": "font: letterSpacing under the negative cap is reported",
+      "props": {
+        "letterSpacing": -101
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.letterSpacing"
+      ]
+    },
+    {
+      "name": "font: letterSpacing -0 is 0",
+      "props": {
+        "letterSpacing": -0.0
+      },
+      "expect": {
+        "letterSpacing": 0
+      },
+      "issues": []
+    },
+    {
+      "name": "font: letterSpacing at the positive cap",
+      "props": {
+        "letterSpacing": 100
+      },
+      "expect": {
+        "letterSpacing": 100
+      },
+      "issues": []
+    },
+    {
+      "name": "font: italic 1 is reported (a number is not a boolean)",
+      "props": {
+        "italic": 1
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.italic"
+      ]
+    },
+    {
+      "name": "font: italic 0 is reported",
+      "props": {
+        "italic": 0
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.italic"
+      ]
+    },
+    {
+      "name": "font: negative lineHeight is reported",
+      "props": {
+        "lineHeight": -1
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.lineHeight"
+      ]
+    },
+    {
+      "name": "font: string and boolean lineHeight are reported",
+      "props": {
+        "lineHeight": "20",
+        "letterSpacing": true
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.lineHeight",
+        "invalidProp@props.letterSpacing"
+      ]
+    },
+    {
+      "name": "blur: zero",
+      "props": {
+        "blur": 0
+      },
+      "expect": {
+        "blur": 0
+      },
+      "issues": []
+    },
+    {
+      "name": "blur: at the cap",
+      "props": {
+        "blur": 100
+      },
+      "expect": {
+        "blur": 100
+      },
+      "issues": []
+    },
+    {
+      "name": "blur: cap - 1",
+      "props": {
+        "blur": 99
+      },
+      "expect": {
+        "blur": 99
+      },
+      "issues": []
+    },
+    {
+      "name": "blur: over the cap is reported",
+      "props": {
+        "blur": 100.5
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.blur"
+      ]
+    },
+    {
+      "name": "blur: negative is reported",
+      "props": {
+        "blur": -1
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.blur"
+      ]
+    },
+    {
+      "name": "blur: -0 becomes 0",
+      "props": {
+        "blur": -0.0
+      },
+      "expect": {
+        "blur": 0
+      },
+      "issues": []
+    },
+    {
+      "name": "blur: a string is reported",
+      "props": {
+        "blur": "10"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.blur"
+      ]
+    },
+    {
+      "name": "material: each value",
+      "props": {
+        "material": "ultraThin"
+      },
+      "expect": {
+        "material": "ultraThin"
+      },
+      "issues": []
+    },
+    {
+      "name": "material: thick",
+      "props": {
+        "material": "thick"
+      },
+      "expect": {
+        "material": "thick"
+      },
+      "issues": []
+    },
+    {
+      "name": "material: names are case-sensitive",
+      "props": {
+        "material": "Regular"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.material"
+      ]
+    },
+    {
+      "name": "material: unknown name is reported",
+      "props": {
+        "material": "frosted"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.material"
+      ]
+    },
+    {
+      "name": "material: a number is reported",
+      "props": {
+        "material": 1
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.material"
+      ]
+    },
+    {
+      "name": "blur and material together",
+      "props": {
+        "material": "regular",
+        "blur": 8,
+        "background": "#FFFFFF80"
+      },
+      "expect": {
+        "background": "#FFFFFF80",
+        "blur": 8,
+        "material": "regular"
+      },
+      "issues": []
+    },
+    {
+      "name": "material: thin",
+      "props": {
+        "material": "thin"
+      },
+      "expect": {
+        "material": "thin"
+      },
+      "issues": []
+    },
+    {
+      "name": "material: regular",
+      "props": {
+        "material": "regular"
+      },
+      "expect": {
+        "material": "regular"
+      },
+      "issues": []
+    },
+    {
+      "name": "material: full-width letters are reported",
+      "props": {
+        "material": "ｔｈｉｎ"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.material"
+      ]
+    },
+    {
+      "name": "material: surrounding spaces are reported",
+      "props": {
+        "material": "thin "
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.material"
+      ]
+    },
+    {
+      "name": "material: a boolean is reported",
+      "props": {
+        "material": true
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.material"
+      ]
+    },
+    {
+      "name": "blur: a boolean is reported",
+      "props": {
+        "blur": true
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.blur"
+      ]
+    },
+    {
+      "name": "material: empty string is reported",
+      "props": {
+        "material": ""
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.material"
+      ]
+    },
+    {
+      "name": "material: a Japanese name is reported",
+      "props": {
+        "material": "薄い"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.material"
+      ]
+    },
+    {
+      "name": "animation: duration and curve",
+      "props": {
+        "animation": {
+          "duration": 250,
+          "curve": "spring"
+        }
+      },
+      "expect": {
+        "animation": {
+          "duration": 250,
+          "curve": "spring"
+        }
+      }
+    },
+    {
+      "name": "animation: an empty object is 300 ms easeInOut",
+      "props": {
+        "animation": {}
+      },
+      "expect": {
+        "animation": {
+          "duration": 300,
+          "curve": "easeInOut"
+        }
+      }
+    },
+    {
+      "name": "animation: 0 and 10000 ms are allowed",
+      "props": {
+        "animation": {
+          "duration": 0,
+          "curve": "linear"
+        }
+      },
+      "expect": {
+        "animation": {
+          "duration": 0,
+          "curve": "linear"
+        }
+      }
+    },
+    {
+      "name": "animation: 10000 ms is the cap",
+      "props": {
+        "animation": {
+          "duration": 10000,
+          "curve": "easeOut"
+        }
+      },
+      "expect": {
+        "animation": {
+          "duration": 10000,
+          "curve": "easeOut"
+        }
+      }
+    },
+    {
+      "name": "animation: over 10000 ms is reported and uses 300",
+      "props": {
+        "animation": {
+          "duration": 10000.5
+        }
+      },
+      "expect": {
+        "animation": {
+          "duration": 300,
+          "curve": "easeInOut"
+        }
+      },
+      "issues": [
+        "invalidProp@props.animation.duration"
+      ]
+    },
+    {
+      "name": "animation: a negative duration is reported",
+      "props": {
+        "animation": {
+          "duration": -1,
+          "curve": "easeIn"
+        }
+      },
+      "expect": {
+        "animation": {
+          "duration": 300,
+          "curve": "easeIn"
+        }
+      },
+      "issues": [
+        "invalidProp@props.animation.duration"
+      ]
+    },
+    {
+      "name": "animation: unknown and case-different curves are reported (names compare by code point)",
+      "props": {
+        "animation": {
+          "duration": "300",
+          "curve": "Spring"
+        }
+      },
+      "expect": {
+        "animation": {
+          "duration": 300,
+          "curve": "easeInOut"
+        }
+      },
+      "issues": [
+        "invalidProp@props.animation.duration",
+        "invalidProp@props.animation.curve"
+      ]
+    },
+    {
+      "name": "animation: a Japanese curve is reported",
+      "props": {
+        "animation": {
+          "curve": "ばね"
+        }
+      },
+      "expect": {
+        "animation": {
+          "duration": 300,
+          "curve": "easeInOut"
+        }
+      },
+      "issues": [
+        "invalidProp@props.animation.curve"
+      ]
+    },
+    {
+      "name": "animation: a full-width curve is reported",
+      "props": {
+        "animation": {
+          "curve": "ｌｉｎｅａｒ"
+        }
+      },
+      "expect": {
+        "animation": {
+          "duration": 300,
+          "curve": "easeInOut"
+        }
+      },
+      "issues": [
+        "invalidProp@props.animation.curve"
+      ]
+    },
+    {
+      "name": "animation: unknown keys are reported first in UTF-16 order",
+      "props": {
+        "animation": {
+          "遅延": 1,
+          "delay": 100,
+          "curve": "❤️"
+        }
+      },
+      "expect": {
+        "animation": {
+          "duration": 300,
+          "curve": "easeInOut"
+        }
+      },
+      "issues": [
+        "invalidProp@props.animation.delay",
+        "invalidProp@props.animation.遅延",
+        "invalidProp@props.animation.curve"
+      ]
+    },
+    {
+      "name": "animation: a string is reported and does not animate",
+      "props": {
+        "animation": "spring"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.animation"
+      ]
+    },
+    {
+      "name": "animation: an array is reported",
+      "props": {
+        "animation": [
+          300
+        ]
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.animation"
+      ]
+    },
+    {
+      "name": "animation: null is unset",
+      "props": {
+        "animation": null
+      },
+      "expect": {}
+    },
+    {
+      "name": "animation: null duration and curve use the defaults without a report",
+      "props": {
+        "animation": {
+          "duration": null,
+          "curve": null
+        }
+      },
+      "expect": {
+        "animation": {
+          "duration": 300,
+          "curve": "easeInOut"
+        }
+      }
+    },
+    {
+      "name": "animation: boolean durations are reported",
+      "props": {
+        "animation": {
+          "duration": true,
+          "curve": "linear"
+        }
+      },
+      "expect": {
+        "animation": {
+          "duration": 300,
+          "curve": "linear"
+        }
+      },
+      "issues": [
+        "invalidProp@props.animation.duration"
+      ]
+    },
+    {
+      "name": "animation: an NFD curve (か + U+3099) and an NFD key are reported",
+      "props": {
+        "animation": {
+          "curve": "が",
+          "が": 1
+        }
+      },
+      "expect": {
+        "animation": {
+          "duration": 300,
+          "curve": "easeInOut"
+        }
+      },
+      "issues": [
+        "invalidProp@props.animation.が",
+        "invalidProp@props.animation.curve"
+      ]
+    },
+    {
+      "name": "animation: an emoji curve is reported",
+      "props": {
+        "animation": {
+          "curve": "😀"
+        }
+      },
+      "expect": {
+        "animation": {
+          "duration": 300,
+          "curve": "easeInOut"
+        }
+      },
+      "issues": [
+        "invalidProp@props.animation.curve"
+      ]
+    },
+    {
+      "name": "animation: an empty curve is reported",
+      "props": {
+        "animation": {
+          "curve": "",
+          "duration": 0.5
+        }
+      },
+      "expect": {
+        "animation": {
+          "duration": 0.5,
+          "curve": "easeInOut"
+        }
+      },
+      "issues": [
+        "invalidProp@props.animation.curve"
+      ]
+    },
+    {
+      "name": "ignoresSafeArea: top",
+      "props": {
+        "ignoresSafeArea": "top"
+      },
+      "expect": {
+        "ignoresSafeArea": "top"
+      },
+      "issues": []
+    },
+    {
+      "name": "ignoresSafeArea: bottom",
+      "props": {
+        "ignoresSafeArea": "bottom"
+      },
+      "expect": {
+        "ignoresSafeArea": "bottom"
+      },
+      "issues": []
+    },
+    {
+      "name": "ignoresSafeArea: all",
+      "props": {
+        "ignoresSafeArea": "all"
+      },
+      "expect": {
+        "ignoresSafeArea": "all"
+      },
+      "issues": []
+    },
+    {
+      "name": "ignoresSafeArea: case matters (Top is reported)",
+      "props": {
+        "ignoresSafeArea": "Top"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.ignoresSafeArea"
+      ]
+    },
+    {
+      "name": "ignoresSafeArea: full-width ｔｏｐ is reported",
+      "props": {
+        "ignoresSafeArea": "ｔｏｐ"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.ignoresSafeArea"
+      ]
+    },
+    {
+      "name": "ignoresSafeArea: empty string is reported",
+      "props": {
+        "ignoresSafeArea": ""
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.ignoresSafeArea"
+      ]
+    },
+    {
+      "name": "ignoresSafeArea: true is reported (write top, bottom or all)",
+      "props": {
+        "ignoresSafeArea": true
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.ignoresSafeArea"
+      ]
+    },
+    {
+      "name": "ignoresSafeArea: an array of edges is reported",
+      "props": {
+        "ignoresSafeArea": [
+          "top",
+          "bottom"
+        ]
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.ignoresSafeArea"
+      ]
+    },
+    {
+      "name": "ignoresSafeArea: a number is reported",
+      "props": {
+        "ignoresSafeArea": 1
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.ignoresSafeArea"
+      ]
+    },
+    {
+      "name": "ignoresSafeArea: an object is reported",
+      "props": {
+        "ignoresSafeArea": {}
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.ignoresSafeArea"
+      ]
+    },
+    {
+      "name": "ignoresSafeArea: null is the same as unset",
+      "props": {
+        "ignoresSafeArea": null
+      },
+      "expect": {},
+      "issues": []
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: top widens only the fill to the top",
+      "props": {
+        "backgroundIgnoresSafeArea": "top"
+      },
+      "expect": {
+        "backgroundIgnoresSafeArea": "top",
+        "extendedBackgroundEdges": "top"
+      },
+      "issues": []
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: bottom",
+      "props": {
+        "backgroundIgnoresSafeArea": "bottom"
+      },
+      "expect": {
+        "backgroundIgnoresSafeArea": "bottom",
+        "extendedBackgroundEdges": "bottom"
+      },
+      "issues": []
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: all",
+      "props": {
+        "backgroundIgnoresSafeArea": "all"
+      },
+      "expect": {
+        "backgroundIgnoresSafeArea": "all",
+        "extendedBackgroundEdges": "all"
+      },
+      "issues": []
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: all with ignoresSafeArea top widens the fill only to the bottom (the top already moved with the node)",
+      "props": {
+        "backgroundIgnoresSafeArea": "all",
+        "ignoresSafeArea": "top"
+      },
+      "expect": {
+        "backgroundIgnoresSafeArea": "all",
+        "ignoresSafeArea": "top",
+        "extendedBackgroundEdges": "bottom"
+      },
+      "issues": []
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: top with ignoresSafeArea bottom still widens the fill to the top",
+      "props": {
+        "backgroundIgnoresSafeArea": "top",
+        "ignoresSafeArea": "bottom"
+      },
+      "expect": {
+        "backgroundIgnoresSafeArea": "top",
+        "ignoresSafeArea": "bottom",
+        "extendedBackgroundEdges": "top"
+      },
+      "issues": []
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: top with ignoresSafeArea all widens nothing more",
+      "props": {
+        "backgroundIgnoresSafeArea": "top",
+        "ignoresSafeArea": "all"
+      },
+      "expect": {
+        "backgroundIgnoresSafeArea": "top",
+        "ignoresSafeArea": "all",
+        "extendedBackgroundEdges": null
+      },
+      "issues": []
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: bottom with ignoresSafeArea bottom widens nothing more",
+      "props": {
+        "backgroundIgnoresSafeArea": "bottom",
+        "ignoresSafeArea": "bottom"
+      },
+      "expect": {
+        "backgroundIgnoresSafeArea": "bottom",
+        "ignoresSafeArea": "bottom",
+        "extendedBackgroundEdges": null
+      },
+      "issues": []
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: cornerRadius keeps the fill in the frame",
+      "props": {
+        "backgroundIgnoresSafeArea": "top",
+        "cornerRadius": 8
+      },
+      "expect": {
+        "backgroundIgnoresSafeArea": "top",
+        "cornerRadius": 8,
+        "extendedBackgroundEdges": null
+      },
+      "issues": []
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: cornerRadius 0 still keeps the fill in the frame (it is written)",
+      "props": {
+        "backgroundIgnoresSafeArea": "top",
+        "cornerRadius": 0
+      },
+      "expect": {
+        "backgroundIgnoresSafeArea": "top",
+        "cornerRadius": 0,
+        "extendedBackgroundEdges": null
+      },
+      "issues": []
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: per-corner cornerRadius keeps the fill in the frame",
+      "props": {
+        "backgroundIgnoresSafeArea": "top",
+        "cornerRadius": {
+          "topStart": 8
+        }
+      },
+      "expect": {
+        "backgroundIgnoresSafeArea": "top",
+        "cornerRadius": {
+          "topStart": 8,
+          "topEnd": 0,
+          "bottomStart": 0,
+          "bottomEnd": 0
+        },
+        "extendedBackgroundEdges": null
+      },
+      "issues": []
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: an empty cornerRadius object still keeps the fill in the frame",
+      "props": {
+        "backgroundIgnoresSafeArea": "top",
+        "cornerRadius": {}
+      },
+      "expect": {
+        "backgroundIgnoresSafeArea": "top",
+        "cornerRadius": {
+          "topStart": 0,
+          "topEnd": 0,
+          "bottomStart": 0,
+          "bottomEnd": 0
+        },
+        "extendedBackgroundEdges": null
+      },
+      "issues": []
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: blur keeps the fill in the frame",
+      "props": {
+        "backgroundIgnoresSafeArea": "top",
+        "blur": 10
+      },
+      "expect": {
+        "backgroundIgnoresSafeArea": "top",
+        "blur": 10,
+        "extendedBackgroundEdges": null
+      },
+      "issues": []
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: opacity keeps the fill in the frame",
+      "props": {
+        "backgroundIgnoresSafeArea": "top",
+        "opacity": 0.5
+      },
+      "expect": {
+        "backgroundIgnoresSafeArea": "top",
+        "opacity": 0.5,
+        "extendedBackgroundEdges": null
+      },
+      "issues": []
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: opacity 1 still keeps the fill in the frame (it is written)",
+      "props": {
+        "backgroundIgnoresSafeArea": "top",
+        "opacity": 1
+      },
+      "expect": {
+        "backgroundIgnoresSafeArea": "top",
+        "opacity": 1,
+        "extendedBackgroundEdges": null
+      },
+      "issues": []
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: case matters (Top is reported)",
+      "props": {
+        "backgroundIgnoresSafeArea": "Top"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.backgroundIgnoresSafeArea"
+      ]
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: full-width ｔｏｐ is reported",
+      "props": {
+        "backgroundIgnoresSafeArea": "ｔｏｐ"
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.backgroundIgnoresSafeArea"
+      ]
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: empty string is reported",
+      "props": {
+        "backgroundIgnoresSafeArea": ""
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.backgroundIgnoresSafeArea"
+      ]
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: true is reported (write top, bottom or all)",
+      "props": {
+        "backgroundIgnoresSafeArea": true
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.backgroundIgnoresSafeArea"
+      ]
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: a number is reported",
+      "props": {
+        "backgroundIgnoresSafeArea": 1
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.backgroundIgnoresSafeArea"
+      ]
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: an array of edges is reported",
+      "props": {
+        "backgroundIgnoresSafeArea": [
+          "top",
+          "bottom"
+        ]
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.backgroundIgnoresSafeArea"
+      ]
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: an object is reported",
+      "props": {
+        "backgroundIgnoresSafeArea": {}
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.backgroundIgnoresSafeArea"
+      ]
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: null is the same as unset",
+      "props": {
+        "backgroundIgnoresSafeArea": null
+      },
+      "expect": {},
+      "issues": []
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: all with ignoresSafeArea bottom widens the fill only to the top",
+      "props": {
+        "backgroundIgnoresSafeArea": "all",
+        "ignoresSafeArea": "bottom"
+      },
+      "expect": {
+        "backgroundIgnoresSafeArea": "all",
+        "ignoresSafeArea": "bottom",
+        "extendedBackgroundEdges": "top"
+      },
+      "issues": []
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: all with ignoresSafeArea all widens nothing more",
+      "props": {
+        "backgroundIgnoresSafeArea": "all",
+        "ignoresSafeArea": "all"
+      },
+      "expect": {
+        "backgroundIgnoresSafeArea": "all",
+        "ignoresSafeArea": "all",
+        "extendedBackgroundEdges": null
+      },
+      "issues": []
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: blur 0 still keeps the fill in the frame (it is written)",
+      "props": {
+        "backgroundIgnoresSafeArea": "top",
+        "blur": 0
+      },
+      "expect": {
+        "backgroundIgnoresSafeArea": "top",
+        "blur": 0,
+        "extendedBackgroundEdges": null
+      },
+      "issues": []
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: an unreadable ignoresSafeArea is reported and counts as unset",
+      "props": {
+        "backgroundIgnoresSafeArea": "top",
+        "ignoresSafeArea": "Top"
+      },
+      "expect": {
+        "backgroundIgnoresSafeArea": "top",
+        "extendedBackgroundEdges": "top"
+      },
+      "issues": [
+        "invalidProp@props.ignoresSafeArea"
+      ]
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: material does not change the edges",
+      "props": {
+        "backgroundIgnoresSafeArea": "top",
+        "material": "thin"
+      },
+      "expect": {
+        "backgroundIgnoresSafeArea": "top",
+        "material": "thin",
+        "extendedBackgroundEdges": "top"
+      },
+      "issues": []
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: an unreadable cornerRadius is reported and counts as unset (the fill widens)",
+      "props": {
+        "backgroundIgnoresSafeArea": "top",
+        "cornerRadius": "8"
+      },
+      "expect": {
+        "backgroundIgnoresSafeArea": "top",
+        "extendedBackgroundEdges": "top"
+      },
+      "issues": [
+        "invalidProp@props.cornerRadius"
+      ]
+    },
+    {
+      "name": "backgroundIgnoresSafeArea: an out-of-range opacity is reported and counts as unset (the fill widens)",
+      "props": {
+        "backgroundIgnoresSafeArea": "top",
+        "opacity": 1.01
+      },
+      "expect": {
+        "backgroundIgnoresSafeArea": "top",
+        "extendedBackgroundEdges": "top"
+      },
+      "issues": [
+        "invalidProp@props.opacity"
+      ]
+    },
+    {
+      "name": "radial background: defaults are the center and radius 0.5",
+      "props": {
+        "background": {
+          "radial": {
+            "colors": [
+              "#FFD700",
+              "#000"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "radial": {
+            "stops": [
+              {
+                "color": "#FFD700FF",
+                "location": 0
+              },
+              {
+                "color": "#000000FF",
+                "location": 1
+              }
+            ],
+            "center": [
+              0.5,
+              0.5
+            ],
+            "radius": 0.5
+          }
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "radial background: a named center, stops, theme tokens and a large radius",
+      "theme": {
+        "colors": {
+          "gold": "#FFD700"
+        }
+      },
+      "props": {
+        "background": {
+          "radial": {
+            "colors": [
+              "@color/gold",
+              "#B8860B",
+              "#000"
+            ],
+            "stops": [
+              0,
+              0.3,
+              1
+            ],
+            "center": "top",
+            "radius": 1.2
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "radial": {
+            "stops": [
+              {
+                "color": "#FFD700FF",
+                "location": 0
+              },
+              {
+                "color": "#B8860BFF",
+                "location": 0.3
+              },
+              {
+                "color": "#000000FF",
+                "location": 1
+              }
+            ],
+            "center": [
+              0.5,
+              0
+            ],
+            "radius": 1.2
+          }
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "radial background: start/end centers keep the start-based x (the renderer mirrors it in right-to-left)",
+      "props": {
+        "background": {
+          "radial": {
+            "colors": [
+              "#FFD700",
+              "#000"
+            ],
+            "center": "topEnd"
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "radial": {
+            "stops": [
+              {
+                "color": "#FFD700FF",
+                "location": 0
+              },
+              {
+                "color": "#000000FF",
+                "location": 1
+              }
+            ],
+            "center": [
+              1,
+              0
+            ],
+            "radius": 0.5
+          }
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "radial background: a {x, y} center and the largest radius 10; a missing coordinate is 0.5",
+      "props": {
+        "background": {
+          "radial": {
+            "colors": [
+              "#FFD700",
+              "#000"
+            ],
+            "center": {
+              "x": 0.25
+            },
+            "radius": 10
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "radial": {
+            "stops": [
+              {
+                "color": "#FFD700FF",
+                "location": 0
+              },
+              {
+                "color": "#000000FF",
+                "location": 1
+              }
+            ],
+            "center": [
+              0.25,
+              0.5
+            ],
+            "radius": 10
+          }
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "radial background: center and radius at the edges (0 and 1, null is the default)",
+      "props": {
+        "background": {
+          "radial": {
+            "colors": [
+              "#FFD700",
+              "#000"
+            ],
+            "center": {
+              "x": 0,
+              "y": 1
+            },
+            "radius": null
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "radial": {
+            "stops": [
+              {
+                "color": "#FFD700FF",
+                "location": 0
+              },
+              {
+                "color": "#000000FF",
+                "location": 1
+              }
+            ],
+            "center": [
+              0,
+              1
+            ],
+            "radius": 0.5
+          }
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "radial background: radius 0, over 10 and unreadable centers are reported and use the defaults",
+      "props": {
+        "background": {
+          "radial": {
+            "colors": [
+              "#FFD700",
+              "#000"
+            ],
+            "center": "上 ⬆️",
+            "radius": 10.000001
+          }
+        },
+        "color": {
+          "radial": {
+            "colors": [
+              "#FFD700",
+              "#000"
+            ],
+            "center": {
+              "x": 2,
+              "y": -0.5,
+              "z": 1
+            },
+            "radius": 0
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "radial": {
+            "stops": [
+              {
+                "color": "#FFD700FF",
+                "location": 0
+              },
+              {
+                "color": "#000000FF",
+                "location": 1
+              }
+            ],
+            "center": [
+              0.5,
+              0.5
+            ],
+            "radius": 0.5
+          }
+        },
+        "color": {
+          "radial": {
+            "stops": [
+              {
+                "color": "#FFD700FF",
+                "location": 0
+              },
+              {
+                "color": "#000000FF",
+                "location": 1
+              }
+            ],
+            "center": [
+              0.5,
+              0.5
+            ],
+            "radius": 0.5
+          }
+        }
+      },
+      "issues": [
+        "invalidProp@props.background.radial.center",
+        "invalidProp@props.background.radial.radius",
+        "invalidProp@props.color.radial.center.z",
+        "invalidProp@props.color.radial.center.x",
+        "invalidProp@props.color.radial.center.y",
+        "invalidProp@props.color.radial.radius"
+      ]
+    },
+    {
+      "name": "radial background: an unreadable color draws no background; unknown keys and the shape of radial are reported",
+      "props": {
+        "background": {
+          "radial": {
+            "colors": [
+              "#FFD700",
+              "金色"
+            ],
+            "shape": "circle"
+          }
+        },
+        "color": {
+          "radial": 3
+        }
+      },
+      "expect": {},
+      "issues": [
+        "invalidProp@props.background.radial.shape",
+        "invalidProp@props.background.radial.colors.1",
+        "invalidProp@props.color.radial"
+      ]
+    },
+    {
+      "name": "radial background: linear and radial together use linear and report radial",
+      "props": {
+        "background": {
+          "linear": {
+            "colors": [
+              "#FFD700",
+              "#000"
+            ]
+          },
+          "radial": {
+            "colors": [
+              "#FFF",
+              "#000"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "background": {
+          "linear": {
+            "stops": [
+              {
+                "color": "#FFD700FF",
+                "location": 0
+              },
+              {
+                "color": "#000000FF",
+                "location": 1
+              }
+            ],
+            "from": "top",
+            "to": "bottom"
+          }
+        }
+      },
+      "issues": [
+        "invalidProp@props.background.radial"
+      ]
+    },
+    {
+      "name": "radial text color: the color is its first color",
+      "props": {
+        "color": {
+          "radial": {
+            "colors": [
+              "#FFD700",
+              "#B8860B"
+            ],
+            "center": "bottomStart",
+            "radius": 0.8
+          }
+        },
+        "fontSize": 32
+      },
+      "expect": {
+        "color": {
+          "radial": {
+            "stops": [
+              {
+                "color": "#FFD700FF",
+                "location": 0
+              },
+              {
+                "color": "#B8860BFF",
+                "location": 1
+              }
+            ],
+            "center": [
+              0,
+              1
+            ],
+            "radius": 0.8
+          }
+        },
+        "fontSize": 32
+      },
+      "issues": []
+    }
+  ]
+}

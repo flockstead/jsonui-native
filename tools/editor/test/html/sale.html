@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>秋のまとめ買いセール</title>
+<style>
+  body { margin: 0; font-family: sans-serif; color: #222222; background: #ffffff; }
+  .hero { background-color: #3a2a1e; color: #ffffff; padding: 32px 20px; text-align: center; }
+  .hero h1 { margin: 0 0 8px; font-size: 28px; }
+  .hero p { margin: 0; font-size: 15px; opacity: 0.9; }
+  .badge { display: inline-block; background: #e8a33c; color: #3a2a1e; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; margin-bottom: 12px; }
+  .section { padding: 24px 20px; }
+  .section h2 { font-size: 20px; margin: 0 0 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { border: 1px solid #dddddd; border-radius: 12px; padding: 12px; position: relative; }
+  .new { position: absolute; top: 8px; right: 8px; background: #c0392b; color: #ffffff; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+  .card img { width: 100%; height: 100px; object-fit: cover; border-radius: 8px; display: block; }
+  .card h3 { font-size: 15px; margin: 8px 0 4px; }
+  .price { color: #c0392b; font-weight: 700; margin: 0; }
+  .cta { display: block; text-align: center; background: #c0392b; color: #ffffff; text-decoration: none; padding: 14px; border-radius: 10px; font-weight: 700; margin-top: 16px; }
+  .note { font-size: 12px; color: #777777; }
+  .shadow { box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  footer { background: radial-gradient(circle at top left, #f4f1ec, #e8dccb 80%); padding: 16px 20px; font-size: 12px; color: #666666; }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <span class="badge">11 月 30 日まで</span>
+    <h1>秋のまとめ買いセール</h1>
+    <p>焼き菓子 3 つで 15% オフ</p>
+  </header>
+  <section class="section">
+    <h2>おすすめ</h2>
+    <div class="grid">
+      <div class="card"><span class="new">NEW</span><img src="https://example.com/images/cookie.jpg" alt="クッキー"><h3>くるみのクッキー</h3><p class="price">¥320</p></div>
+      <div class="card"><img src="https://example.com/images/madeleine.jpg" alt="マドレーヌ"><h3>はちみつマドレーヌ</h3><p class="price">¥280</p></div>
+      <div class="card shadow"><img src="images/scone.jpg" alt="スコーン"><h3>紅茶のスコーン</h3><p class="price">¥300</p></div>
+      <div class="card"><img src="https://example.com/images/pie.jpg" alt="パイ"><h3>りんごのパイ</h3><p class="price">¥450</p></div>
+    </div>
+    <a class="cta" href="https://example.com/sale">セールの商品をすべて見る</a>
+    <p class="note">価格は税込みです。<strong>数に限り</strong>があります。詳しくは<a href="https://example.com/terms">ご利用条件</a>をご覧ください。</p>
+  </section>
+  <footer>© 架空の焼き菓子店</footer>
+</body>
+</html>

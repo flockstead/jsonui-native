@@ -1,0 +1,464 @@
+{
+  "version": 1,
+  "state": {
+    "count": 3,
+    "showMore": false,
+    "tags": [
+      "紅茶"
+    ]
+  },
+  "navigation": {
+    "title": "状態と条件"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "数を数える（setState）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 8,
+                      "width": "fill",
+                      "alignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "id": "count",
+                        "props": {
+                          "text": "${state.count}",
+                          "fontSize": 32,
+                          "fontWeight": "bold",
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "spacer"
+                      },
+                      {
+                        "type": "button",
+                        "id": "minus",
+                        "props": {
+                          "title": "−1"
+                        },
+                        "onTap": {
+                          "type": "setState",
+                          "path": "count",
+                          "value": "${state.count - 1}"
+                        }
+                      },
+                      {
+                        "type": "button",
+                        "id": "plus",
+                        "props": {
+                          "title": "+1"
+                        },
+                        "onTap": {
+                          "type": "setState",
+                          "path": "count",
+                          "value": "${state.count + 1}"
+                        }
+                      },
+                      {
+                        "type": "button",
+                        "id": "reset",
+                        "props": {
+                          "title": "0 に",
+                          "background": "@color/surfaceVariant",
+                          "color": "@color/brand"
+                        },
+                        "onTap": {
+                          "type": "setState",
+                          "path": "count",
+                          "value": 0
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "id": "kind",
+                    "props": {
+                      "text": "${state.count % 2 == 0 ? '偶数' : '奇数'}・${state.count < 0 ? 'マイナス' : state.count == 0 ? 'ゼロ' : 'プラス'}",
+                      "fontSize": 14,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"setState\", \"path\": \"count\", \"value\": \"$${state.count + 1}\" }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "条件で分ける（if）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "id": "plus-five",
+                    "props": {
+                      "title": "10 を超えたら知らせる +5",
+                      "width": "fill"
+                    },
+                    "onTap": [
+                      {
+                        "type": "setState",
+                        "path": "count",
+                        "value": "${state.count + 5}"
+                      },
+                      {
+                        "type": "if",
+                        "condition": "${state.count > 10}",
+                        "then": {
+                          "type": "toast",
+                          "message": "10 を超えました（${state.count}）"
+                        },
+                        "else": {
+                          "type": "toast",
+                          "message": "いま ${state.count}"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"if\", \"condition\": \"$${state.count > 10}\", \"then\": …, \"else\": … }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "アクションは配列の順に動き、前の setState の結果を次の式が読めます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "出し分ける（visible）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "toggle",
+                    "id": "more",
+                    "props": {
+                      "bind": "showMore",
+                      "label": "くわしく見る",
+                      "width": "fill"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "id": "more-text",
+                    "props": {
+                      "text": "visible が偽のあいだは描かず、場所も取りません。",
+                      "fontSize": 14,
+                      "color": "@color/text"
+                    },
+                    "visible": "${state.showMore}"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"visible\": \"$${state.showMore}\"",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "複数選択（配列の関数）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "scroll",
+                    "props": {
+                      "axis": "horizontal",
+                      "showsIndicators": false,
+                      "width": "fill",
+                      "height": 44
+                    },
+                    "children": [
+                      {
+                        "type": "row",
+                        "props": {
+                          "spacing": 8,
+                          "alignment": "center"
+                        },
+                        "children": [
+                          {
+                            "type": "button",
+                            "id": "tag-coffee",
+                            "props": {
+                              "title": "コーヒー",
+                              "fontSize": 14,
+                              "cornerRadius": 16,
+                              "padding": {
+                                "horizontal": 14,
+                                "vertical": 6
+                              },
+                              "background": "${contains(state.tags, 'コーヒー') ? '@color/brand' : '@color/background'}",
+                              "color": "${contains(state.tags, 'コーヒー') ? '@color/onBrand' : '@color/text'}"
+                            },
+                            "onTap": {
+                              "type": "setState",
+                              "path": "tags",
+                              "value": "${toggle(state.tags, 'コーヒー')}"
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "id": "tag-tea",
+                            "props": {
+                              "title": "紅茶",
+                              "fontSize": 14,
+                              "cornerRadius": 16,
+                              "padding": {
+                                "horizontal": 14,
+                                "vertical": 6
+                              },
+                              "background": "${contains(state.tags, '紅茶') ? '@color/brand' : '@color/background'}",
+                              "color": "${contains(state.tags, '紅茶') ? '@color/onBrand' : '@color/text'}"
+                            },
+                            "onTap": {
+                              "type": "setState",
+                              "path": "tags",
+                              "value": "${toggle(state.tags, '紅茶')}"
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "props": {
+                              "title": "焼き菓子",
+                              "fontSize": 14,
+                              "cornerRadius": 16,
+                              "padding": {
+                                "horizontal": 14,
+                                "vertical": 6
+                              },
+                              "background": "${contains(state.tags, '焼き菓子') ? '@color/brand' : '@color/background'}",
+                              "color": "${contains(state.tags, '焼き菓子') ? '@color/onBrand' : '@color/text'}"
+                            },
+                            "onTap": {
+                              "type": "setState",
+                              "path": "tags",
+                              "value": "${toggle(state.tags, '焼き菓子')}"
+                            }
+                          },
+                          {
+                            "type": "button",
+                            "props": {
+                              "title": "季節の限定",
+                              "fontSize": 14,
+                              "cornerRadius": 16,
+                              "padding": {
+                                "horizontal": 14,
+                                "vertical": 6
+                              },
+                              "background": "${contains(state.tags, '季節の限定') ? '@color/brand' : '@color/background'}",
+                              "color": "${contains(state.tags, '季節の限定') ? '@color/onBrand' : '@color/text'}"
+                            },
+                            "onTap": {
+                              "type": "setState",
+                              "path": "tags",
+                              "value": "${toggle(state.tags, '季節の限定')}"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "id": "tags",
+                    "props": {
+                      "text": "選んでいるもの: ${length(state.tags)} 件${contains(state.tags, '紅茶') ? '（紅茶を含む）' : ''}",
+                      "fontSize": 14,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"value\": \"$${toggle(state.tags, '紅茶')}\"",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "toggle は含んでいれば抜き、なければ足した配列を返します。append・remove・move もあります。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

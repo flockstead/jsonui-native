@@ -1,0 +1,3046 @@
+{
+  "description": "chart の並べ方（仕様 13 節の「グラフ」）。kind が chart の行は variant・values（系列ごとの項目の値。null は値なし）・stacked・min・max・valuePrefix・valueSuffix のグラフの、縦の軸（lower・upper・ticks・目盛りの文字）と、系列ごと・項目ごとの下端と上端（segments。値なしは null）。slices は円の割合（真上から時計回り、1 周を 1）。bar は描く幅を 1 とした棒の書き始め側からの位置と幅。stride は横の軸の名前を何項目おきに出すか。summary は読み上げの説明（spokenSummary。labels と series の name・values から）。数は 1e-9 の差まで同じとみなす。tickShown は縦の軸の目盛り index の文字を出すか（stride おき、0 の目盛りがあれば 0 から数える）。seriesVariants は系列ごとの描き方（null はグラフの variant）で、bars は系列ごと・項目ごとの棒（[位置, 幅]。棒の系列でなければ null。棒の系列だけで並べる）。積み上げは同じ描き方の系列どうしで積む。smooth はなめらかな線の、点の間ごとの 2 つの制御点の値（単調な 3 次エルミート、Steffen の方法）。hit は押した所（描く幅を 1 とした位置）の項目、slice は円を押した所（真ん中からのずれ。右・下が正）の項目、tooltipStart は吹き出しの書き始め側の端、tooltip は項目の吹き出しの中身（見出しと、系列ごとの名前・値・色。円は「値 (割合%)」）。null は無し。reveal は出たときの動きの進み（elapsed ミリ秒・長さ duration。1 − (1 − t)³。長さが 0 以下なら 1）",
+  "cases": [
+    {
+      "name": "bar from zero with nice steps",
+      "kind": "chart",
+      "variant": "bar",
+      "values": [
+        [
+          120,
+          98.5,
+          30
+        ]
+      ],
+      "stacked": false,
+      "min": null,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 0.0,
+        "upper": 150.0,
+        "ticks": [
+          0.0,
+          50.0,
+          100.0,
+          150.0
+        ],
+        "tickLabels": [
+          "0",
+          "50",
+          "100",
+          "150"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              120
+            ],
+            [
+              0.0,
+              98.5
+            ],
+            [
+              0.0,
+              30
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "line does not include zero",
+      "kind": "chart",
+      "variant": "line",
+      "values": [
+        [
+          61.2,
+          63.4,
+          62.0,
+          64.9
+        ]
+      ],
+      "stacked": false,
+      "min": null,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 61.0,
+        "upper": 65.0,
+        "ticks": [
+          61.0,
+          62.0,
+          63.0,
+          64.0,
+          65.0
+        ],
+        "tickLabels": [
+          "61",
+          "62",
+          "63",
+          "64",
+          "65"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              61.2
+            ],
+            [
+              0.0,
+              63.4
+            ],
+            [
+              0.0,
+              62.0
+            ],
+            [
+              0.0,
+              64.9
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "negative bars reach below zero",
+      "kind": "chart",
+      "variant": "bar",
+      "values": [
+        [
+          -35,
+          12,
+          48
+        ]
+      ],
+      "stacked": false,
+      "min": null,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": -50.0,
+        "upper": 50.0,
+        "ticks": [
+          -50.0,
+          0.0,
+          50.0
+        ],
+        "tickLabels": [
+          "-50",
+          "0",
+          "50"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              -35
+            ],
+            [
+              0.0,
+              12
+            ],
+            [
+              0.0,
+              48
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "stacked bars add positive and negative values apart",
+      "kind": "chart",
+      "variant": "bar",
+      "values": [
+        [
+          10,
+          -5,
+          null
+        ],
+        [
+          20,
+          -10,
+          7
+        ]
+      ],
+      "stacked": true,
+      "min": null,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": -20.0,
+        "upper": 40.0,
+        "ticks": [
+          -20.0,
+          0.0,
+          20.0,
+          40.0
+        ],
+        "tickLabels": [
+          "-20",
+          "0",
+          "20",
+          "40"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              10.0
+            ],
+            [
+              0.0,
+              -5.0
+            ],
+            null
+          ],
+          [
+            [
+              10.0,
+              30.0
+            ],
+            [
+              -5.0,
+              -15.0
+            ],
+            [
+              0.0,
+              7.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "stacked area tops",
+      "kind": "chart",
+      "variant": "area",
+      "values": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          4,
+          5,
+          6
+        ],
+        [
+          0.5,
+          0.5,
+          0.5
+        ]
+      ],
+      "stacked": true,
+      "min": null,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 0.0,
+        "upper": 10.0,
+        "ticks": [
+          0.0,
+          5.0,
+          10.0
+        ],
+        "tickLabels": [
+          "0",
+          "5",
+          "10"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              1.0
+            ],
+            [
+              0.0,
+              2.0
+            ],
+            [
+              0.0,
+              3.0
+            ]
+          ],
+          [
+            [
+              1.0,
+              5.0
+            ],
+            [
+              2.0,
+              7.0
+            ],
+            [
+              3.0,
+              9.0
+            ]
+          ],
+          [
+            [
+              5.0,
+              5.5
+            ],
+            [
+              7.0,
+              7.5
+            ],
+            [
+              9.0,
+              9.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "no values gives 0 to 1",
+      "kind": "chart",
+      "variant": "bar",
+      "values": [
+        [
+          null,
+          null
+        ]
+      ],
+      "stacked": false,
+      "min": null,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 0.0,
+        "upper": 1.0,
+        "ticks": [
+          0.0,
+          0.5,
+          1.0
+        ],
+        "tickLabels": [
+          "0.0",
+          "0.5",
+          "1.0"
+        ],
+        "segments": [
+          [
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "name": "all zero gives 0 to 1",
+      "kind": "chart",
+      "variant": "line",
+      "values": [
+        [
+          0,
+          0
+        ]
+      ],
+      "stacked": false,
+      "min": null,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 0.0,
+        "upper": 1.0,
+        "ticks": [
+          0.0,
+          0.5,
+          1.0
+        ],
+        "tickLabels": [
+          "0.0",
+          "0.5",
+          "1.0"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              0
+            ],
+            [
+              0.0,
+              0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "one positive line value goes down to 0",
+      "kind": "chart",
+      "variant": "line",
+      "values": [
+        [
+          7,
+          7
+        ]
+      ],
+      "stacked": false,
+      "min": null,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 0.0,
+        "upper": 8.0,
+        "ticks": [
+          0.0,
+          2.0,
+          4.0,
+          6.0,
+          8.0
+        ],
+        "tickLabels": [
+          "0",
+          "2",
+          "4",
+          "6",
+          "8"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              7
+            ],
+            [
+              0.0,
+              7
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "one negative line value goes up to 0",
+      "kind": "chart",
+      "variant": "line",
+      "values": [
+        [
+          -7,
+          -7
+        ]
+      ],
+      "stacked": false,
+      "min": null,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": -8.0,
+        "upper": 0.0,
+        "ticks": [
+          -8.0,
+          -6.0,
+          -4.0,
+          -2.0,
+          0.0
+        ],
+        "tickLabels": [
+          "-8",
+          "-6",
+          "-4",
+          "-2",
+          "0"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              -7
+            ],
+            [
+              0.0,
+              -7
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "small decimals",
+      "kind": "chart",
+      "variant": "line",
+      "values": [
+        [
+          0.12,
+          0.31,
+          0.27
+        ]
+      ],
+      "stacked": false,
+      "min": null,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 0.1,
+        "upper": 0.35,
+        "ticks": [
+          0.1,
+          0.15,
+          0.2,
+          0.25,
+          0.3,
+          0.35
+        ],
+        "tickLabels": [
+          "0.10",
+          "0.15",
+          "0.20",
+          "0.25",
+          "0.30",
+          "0.35"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              0.12
+            ],
+            [
+              0.0,
+              0.31
+            ],
+            [
+              0.0,
+              0.27
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "tick labels with prefix, suffix and negatives",
+      "kind": "chart",
+      "variant": "bar",
+      "values": [
+        [
+          -1200,
+          3400
+        ]
+      ],
+      "stacked": false,
+      "min": null,
+      "max": null,
+      "valuePrefix": "¥",
+      "valueSuffix": "円",
+      "expect": {
+        "lower": -2000.0,
+        "upper": 4000.0,
+        "ticks": [
+          -2000.0,
+          0.0,
+          2000.0,
+          4000.0
+        ],
+        "tickLabels": [
+          "-¥2,000円",
+          "¥0円",
+          "¥2,000円",
+          "¥4,000円"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              -1200
+            ],
+            [
+              0.0,
+              3400
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "thousands get separators",
+      "kind": "chart",
+      "variant": "bar",
+      "values": [
+        [
+          12000,
+          250000
+        ]
+      ],
+      "stacked": false,
+      "min": null,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 0.0,
+        "upper": 300000.0,
+        "ticks": [
+          0.0,
+          100000.0,
+          200000.0,
+          300000.0
+        ],
+        "tickLabels": [
+          "0",
+          "100,000",
+          "200,000",
+          "300,000"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              12000
+            ],
+            [
+              0.0,
+              250000
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "fixed min and max keep the ends",
+      "kind": "chart",
+      "variant": "line",
+      "values": [
+        [
+          3,
+          9
+        ]
+      ],
+      "stacked": false,
+      "min": 0,
+      "max": 10,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 0,
+        "upper": 10,
+        "ticks": [
+          0.0,
+          5.0,
+          10.0
+        ],
+        "tickLabels": [
+          "0",
+          "5",
+          "10"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              3
+            ],
+            [
+              0.0,
+              9
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "fixed min only",
+      "kind": "chart",
+      "variant": "bar",
+      "values": [
+        [
+          30,
+          80
+        ]
+      ],
+      "stacked": false,
+      "min": 20,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 20,
+        "upper": 80.0,
+        "ticks": [
+          20.0,
+          40.0,
+          60.0,
+          80.0
+        ],
+        "tickLabels": [
+          "20",
+          "40",
+          "60",
+          "80"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              30
+            ],
+            [
+              0.0,
+              80
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "fixed max only",
+      "kind": "chart",
+      "variant": "bar",
+      "values": [
+        [
+          30,
+          80
+        ]
+      ],
+      "stacked": false,
+      "min": null,
+      "max": 50,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 0.0,
+        "upper": 50,
+        "ticks": [
+          0.0,
+          20.0,
+          40.0
+        ],
+        "tickLabels": [
+          "0",
+          "20",
+          "40"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              30
+            ],
+            [
+              0.0,
+              80
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "fixed min above every value",
+      "kind": "chart",
+      "variant": "line",
+      "values": [
+        [
+          3,
+          4
+        ]
+      ],
+      "stacked": false,
+      "min": 5,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 5,
+        "upper": 10.0,
+        "ticks": [
+          6.0,
+          8.0,
+          10.0
+        ],
+        "tickLabels": [
+          "6",
+          "8",
+          "10"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              3
+            ],
+            [
+              0.0,
+              4
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "fixed max below every value",
+      "kind": "chart",
+      "variant": "line",
+      "values": [
+        [
+          3,
+          4
+        ]
+      ],
+      "stacked": false,
+      "min": null,
+      "max": -2,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": -4.0,
+        "upper": -2,
+        "ticks": [
+          -4.0,
+          -3.5,
+          -3.0,
+          -2.5,
+          -2.0
+        ],
+        "tickLabels": [
+          "-4.0",
+          "-3.5",
+          "-3.0",
+          "-2.5",
+          "-2.0"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              3
+            ],
+            [
+              0.0,
+              4
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "fixed max of 0 below the values",
+      "kind": "chart",
+      "variant": "line",
+      "values": [
+        [
+          3,
+          4
+        ]
+      ],
+      "stacked": false,
+      "min": null,
+      "max": 0,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": -1.0,
+        "upper": 0,
+        "ticks": [
+          -1.0,
+          -0.5,
+          0.0
+        ],
+        "tickLabels": [
+          "-1.0",
+          "-0.5",
+          "0.0"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              3
+            ],
+            [
+              0.0,
+              4
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "step of 0.25 rounds to 0.5",
+      "kind": "chart",
+      "variant": "line",
+      "values": [
+        [
+          0,
+          1
+        ]
+      ],
+      "stacked": false,
+      "min": null,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 0.0,
+        "upper": 1.0,
+        "ticks": [
+          0.0,
+          0.5,
+          1.0
+        ],
+        "tickLabels": [
+          "0.0",
+          "0.5",
+          "1.0"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              0
+            ],
+            [
+              0.0,
+              1
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "tiny range",
+      "kind": "chart",
+      "variant": "line",
+      "values": [
+        [
+          1.0001,
+          1.0002
+        ]
+      ],
+      "stacked": false,
+      "min": null,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 1.0001,
+        "upper": 1.0002,
+        "ticks": [
+          1.0001,
+          1.00015,
+          1.0002
+        ],
+        "tickLabels": [
+          "1.00010",
+          "1.00015",
+          "1.00020"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              1.0001
+            ],
+            [
+              0.0,
+              1.0002
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "large values",
+      "kind": "chart",
+      "variant": "bar",
+      "values": [
+        [
+          1200000000000000.0,
+          3400000000000000.0
+        ]
+      ],
+      "stacked": false,
+      "min": null,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 0.0,
+        "upper": 4000000000000000.0,
+        "ticks": [
+          0.0,
+          1000000000000000.0,
+          2000000000000000.0,
+          3000000000000000.0,
+          4000000000000000.0
+        ],
+        "tickLabels": [
+          "0",
+          "1,000,000,000,000,000",
+          "2,000,000,000,000,000",
+          "3,000,000,000,000,000",
+          "4,000,000,000,000,000"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              1200000000000000.0
+            ],
+            [
+              0.0,
+              3400000000000000.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "a range past the largest number falls back to 0 to 1",
+      "kind": "chart",
+      "variant": "line",
+      "values": [
+        [
+          1,
+          2
+        ]
+      ],
+      "stacked": false,
+      "min": -1e+308,
+      "max": 1e+308,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 0.0,
+        "upper": 1.0,
+        "ticks": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "tickLabels": [
+          "0.00",
+          "0.25",
+          "0.50",
+          "0.75",
+          "1.00"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              1
+            ],
+            [
+              0.0,
+              2
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "a narrow range at a large number",
+      "kind": "chart",
+      "variant": "line",
+      "values": [
+        [
+          1e+18,
+          1.0000000000000003e+18
+        ]
+      ],
+      "stacked": false,
+      "min": 1e+18,
+      "max": 1.0000000000000005e+18,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 1e+18,
+        "upper": 1.0000000000000005e+18,
+        "ticks": [
+          1e+18,
+          1.0000000000000003e+18,
+          1.0000000000000004e+18,
+          1.0000000000000006e+18
+        ],
+        "tickLabels": [
+          "1,000,000,000,000,000,000",
+          "1,000,000,000,000,000,300",
+          "1,000,000,000,000,000,400",
+          "1,000,000,000,000,000,600"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              1e+18
+            ],
+            [
+              0.0,
+              1.0000000000000003e+18
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "tiny steps keep at most 20 decimals",
+      "kind": "chart",
+      "variant": "line",
+      "values": [
+        [
+          0,
+          1e-30
+        ]
+      ],
+      "stacked": false,
+      "min": null,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 0.0,
+        "upper": 1e-30,
+        "ticks": [
+          0.0,
+          5e-31,
+          1e-30
+        ],
+        "tickLabels": [
+          "0.00000000000000000000",
+          "0.00000000000000000000",
+          "0.00000000000000000000"
+        ],
+        "segments": [
+          [
+            [
+              0.0,
+              0
+            ],
+            [
+              0.0,
+              1e-30
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "pie shares",
+      "kind": "slices",
+      "values": [
+        3,
+        1,
+        null,
+        0,
+        4
+      ],
+      "expect": [
+        [
+          0.0,
+          0.375
+        ],
+        [
+          0.375,
+          0.5
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          1.0
+        ]
+      ]
+    },
+    {
+      "name": "pie with nothing to draw",
+      "kind": "slices",
+      "values": [
+        null,
+        0
+      ],
+      "expect": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "name": "pie thirds",
+      "kind": "slices",
+      "values": [
+        1,
+        1,
+        1
+      ],
+      "expect": [
+        [
+          0.0,
+          0.3333333333333333
+        ],
+        [
+          0.3333333333333333,
+          0.6666666666666666
+        ],
+        [
+          0.6666666666666666,
+          1.0
+        ]
+      ]
+    },
+    {
+      "name": "bar: one series bar",
+      "kind": "bar",
+      "item": 0,
+      "series": 0,
+      "itemCount": 4,
+      "seriesCount": 1,
+      "stacked": false,
+      "expect": {
+        "start": 0.05,
+        "width": 0.15
+      }
+    },
+    {
+      "name": "bar: third item",
+      "kind": "bar",
+      "item": 2,
+      "series": 0,
+      "itemCount": 4,
+      "seriesCount": 1,
+      "stacked": false,
+      "expect": {
+        "start": 0.55,
+        "width": 0.15
+      }
+    },
+    {
+      "name": "bar: grouped second of three",
+      "kind": "bar",
+      "item": 1,
+      "series": 1,
+      "itemCount": 3,
+      "seriesCount": 3,
+      "stacked": false,
+      "expect": {
+        "start": 0.4666666666666666,
+        "width": 0.06666666666666667
+      }
+    },
+    {
+      "name": "bar: stacked ignores the series",
+      "kind": "bar",
+      "item": 1,
+      "series": 2,
+      "itemCount": 3,
+      "seriesCount": 3,
+      "stacked": true,
+      "expect": {
+        "start": 0.39999999999999997,
+        "width": 0.19999999999999998
+      }
+    },
+    {
+      "name": "bar: no items",
+      "kind": "bar",
+      "item": 0,
+      "series": 0,
+      "itemCount": 0,
+      "seriesCount": 2,
+      "stacked": false,
+      "expect": {
+        "start": 0.0,
+        "width": 0.0
+      }
+    },
+    {
+      "name": "stride: labels fit",
+      "kind": "stride",
+      "itemCount": 5,
+      "band": 60,
+      "labelWidth": 40,
+      "expect": 1
+    },
+    {
+      "name": "stride: every other label",
+      "kind": "stride",
+      "itemCount": 12,
+      "band": 25,
+      "labelWidth": 40,
+      "expect": 2
+    },
+    {
+      "name": "stride: one label only",
+      "kind": "stride",
+      "itemCount": 3,
+      "band": 10,
+      "labelWidth": 100,
+      "expect": 3
+    },
+    {
+      "name": "stride: one item",
+      "kind": "stride",
+      "itemCount": 1,
+      "band": 10,
+      "labelWidth": 100,
+      "expect": 1
+    },
+    {
+      "name": "stride: needs exactly the width",
+      "kind": "stride",
+      "itemCount": 6,
+      "band": 22,
+      "labelWidth": 40,
+      "expect": 2
+    },
+    {
+      "name": "summary: one series",
+      "kind": "summary",
+      "variant": "bar",
+      "labels": [
+        "1月",
+        "2月",
+        "❤️"
+      ],
+      "series": [
+        {
+          "name": "売上",
+          "values": [
+            1200,
+            null,
+            0.5
+          ]
+        }
+      ],
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "alt": null,
+      "expect": "1月: 1,200; 2月: -; ❤️: 0.5"
+    },
+    {
+      "name": "summary: two series with a prefix and a negative value",
+      "kind": "summary",
+      "variant": "line",
+      "labels": [
+        "1月",
+        "2月"
+      ],
+      "series": [
+        {
+          "name": "売上",
+          "values": [
+            1200,
+            null
+          ]
+        },
+        {
+          "name": "利益",
+          "values": [
+            -3.5,
+            4
+          ]
+        }
+      ],
+      "valuePrefix": "¥",
+      "valueSuffix": "円",
+      "alt": null,
+      "expect": "1月: 売上 ¥1,200円, 利益 -¥3.5円; 2月: 売上 -, 利益 ¥4円"
+    },
+    {
+      "name": "summary: pie shares are rounded half up",
+      "kind": "summary",
+      "variant": "pie",
+      "labels": [
+        "A",
+        "が",
+        "C"
+      ],
+      "series": [
+        {
+          "name": "",
+          "values": [
+            1,
+            7,
+            null
+          ]
+        }
+      ],
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "alt": null,
+      "expect": "A: 1 (13%); が: 7 (88%); C: - (0%)"
+    },
+    {
+      "name": "summary: donut with one value",
+      "kind": "summary",
+      "variant": "donut",
+      "labels": [
+        "👍🏽"
+      ],
+      "series": [
+        {
+          "name": "",
+          "values": [
+            5
+          ]
+        }
+      ],
+      "valuePrefix": "",
+      "valueSuffix": "%",
+      "alt": null,
+      "expect": "👍🏽: 5% (100%)"
+    },
+    {
+      "name": "summary: alt wins",
+      "kind": "summary",
+      "variant": "bar",
+      "labels": [
+        "A"
+      ],
+      "series": [
+        {
+          "name": "",
+          "values": [
+            1
+          ]
+        }
+      ],
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "alt": "月ごとの売上",
+      "expect": "月ごとの売上"
+    },
+    {
+      "name": "summary: no series",
+      "kind": "summary",
+      "variant": "bar",
+      "labels": [
+        "A",
+        "B"
+      ],
+      "series": [],
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "alt": null,
+      "expect": "A: ; B: "
+    },
+    {
+      "name": "summary: donut whose values are the shares does not repeat them",
+      "kind": "summary",
+      "variant": "donut",
+      "labels": [
+        "アプリ",
+        "Web",
+        "店舗"
+      ],
+      "series": [
+        {
+          "name": "",
+          "values": [
+            46,
+            31,
+            23
+          ]
+        }
+      ],
+      "valuePrefix": "",
+      "valueSuffix": "%",
+      "alt": null,
+      "expect": "アプリ: 46%; Web: 31%; 店舗: 23%"
+    },
+    {
+      "name": "summary: a share rounded away from the value keeps both",
+      "kind": "summary",
+      "variant": "pie",
+      "labels": [
+        "A",
+        "B"
+      ],
+      "series": [
+        {
+          "name": "",
+          "values": [
+            46.4,
+            53.6
+          ]
+        }
+      ],
+      "valuePrefix": "",
+      "valueSuffix": "%",
+      "alt": null,
+      "expect": "A: 46.4% (46%); B: 53.6% (54%)"
+    },
+    {
+      "name": "summary: a zero slice whose value is the share shows it once",
+      "kind": "summary",
+      "variant": "donut",
+      "labels": [
+        "なし",
+        "あり"
+      ],
+      "series": [
+        {
+          "name": "",
+          "values": [
+            0,
+            100
+          ]
+        }
+      ],
+      "valuePrefix": "",
+      "valueSuffix": "%",
+      "alt": null,
+      "expect": "なし: 0%; あり: 100%"
+    },
+    {
+      "name": "summary: a prefix keeps the share",
+      "kind": "summary",
+      "variant": "pie",
+      "labels": [
+        "A",
+        "B"
+      ],
+      "series": [
+        {
+          "name": "",
+          "values": [
+            50,
+            50
+          ]
+        }
+      ],
+      "valuePrefix": "約",
+      "valueSuffix": "%",
+      "alt": null,
+      "expect": "A: 約50% (50%); B: 約50% (50%)"
+    },
+    {
+      "name": "tickShown: no thinning",
+      "kind": "tickShown",
+      "ticks": [
+        0,
+        50,
+        100,
+        150,
+        200
+      ],
+      "stride": 1,
+      "expect": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "tickShown: every other from the bottom",
+      "kind": "tickShown",
+      "ticks": [
+        0,
+        50,
+        100,
+        150,
+        200
+      ],
+      "stride": 2,
+      "expect": [
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "name": "tickShown: every other keeps zero",
+      "kind": "tickShown",
+      "ticks": [
+        -50,
+        0,
+        50,
+        100,
+        150,
+        200
+      ],
+      "stride": 2,
+      "expect": [
+        false,
+        true,
+        false,
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "name": "tickShown: every third keeps zero",
+      "kind": "tickShown",
+      "ticks": [
+        -100,
+        -50,
+        0,
+        50,
+        100
+      ],
+      "stride": 3,
+      "expect": [
+        false,
+        false,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "tickShown: no zero counts from the bottom",
+      "kind": "tickShown",
+      "ticks": [
+        10,
+        20,
+        30,
+        40
+      ],
+      "stride": 2,
+      "expect": [
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "name": "tickShown: stride larger than ticks",
+      "kind": "tickShown",
+      "ticks": [
+        0,
+        1
+      ],
+      "stride": 5,
+      "expect": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "tickShown: negative zero is zero",
+      "kind": "tickShown",
+      "ticks": [
+        -2,
+        -1,
+        -0.0,
+        1
+      ],
+      "stride": 2,
+      "expect": [
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "name": "combo: bars with a line series",
+      "kind": "chart",
+      "variant": "bar",
+      "values": [
+        [
+          100,
+          140,
+          120
+        ],
+        [
+          0.8,
+          1.2,
+          1.0
+        ]
+      ],
+      "seriesVariants": [
+        null,
+        "line"
+      ],
+      "stacked": false,
+      "min": null,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 0.0,
+        "upper": 150.0,
+        "ticks": [
+          0.0,
+          50.0,
+          100.0,
+          150.0
+        ],
+        "tickLabels": [
+          "0",
+          "50",
+          "100",
+          "150"
+        ],
+        "segments": [
+          [
+            [
+              0,
+              100
+            ],
+            [
+              0,
+              140
+            ],
+            [
+              0,
+              120
+            ]
+          ],
+          [
+            [
+              0,
+              0.8
+            ],
+            [
+              0,
+              1.2
+            ],
+            [
+              0,
+              1.0
+            ]
+          ]
+        ],
+        "bars": [
+          [
+            [
+              0.06666666666666667,
+              0.19999999999999998
+            ],
+            [
+              0.39999999999999997,
+              0.19999999999999998
+            ],
+            [
+              0.7333333333333333,
+              0.19999999999999998
+            ]
+          ],
+          null
+        ]
+      }
+    },
+    {
+      "name": "combo: two bar series share the group, the line takes no room",
+      "kind": "chart",
+      "variant": "bar",
+      "values": [
+        [
+          10,
+          20
+        ],
+        [
+          5,
+          15
+        ],
+        [
+          12,
+          18
+        ]
+      ],
+      "seriesVariants": [
+        null,
+        null,
+        "line"
+      ],
+      "stacked": false,
+      "min": null,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 0.0,
+        "upper": 20.0,
+        "ticks": [
+          0.0,
+          5.0,
+          10.0,
+          15.0,
+          20.0
+        ],
+        "tickLabels": [
+          "0",
+          "5",
+          "10",
+          "15",
+          "20"
+        ],
+        "segments": [
+          [
+            [
+              0,
+              10
+            ],
+            [
+              0,
+              20
+            ]
+          ],
+          [
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              15
+            ]
+          ],
+          [
+            [
+              0,
+              12
+            ],
+            [
+              0,
+              18
+            ]
+          ]
+        ],
+        "bars": [
+          [
+            [
+              0.1,
+              0.15
+            ],
+            [
+              0.6,
+              0.15
+            ]
+          ],
+          [
+            [
+              0.25,
+              0.15
+            ],
+            [
+              0.75,
+              0.15
+            ]
+          ],
+          null
+        ]
+      }
+    },
+    {
+      "name": "combo: stacking stays within series of the same kind",
+      "kind": "chart",
+      "variant": "bar",
+      "values": [
+        [
+          10,
+          20
+        ],
+        [
+          5,
+          -5
+        ],
+        [
+          12,
+          18
+        ]
+      ],
+      "seriesVariants": [
+        "bar",
+        "bar",
+        "line"
+      ],
+      "stacked": true,
+      "min": null,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": -10.0,
+        "upper": 20.0,
+        "ticks": [
+          -10.0,
+          0.0,
+          10.0,
+          20.0
+        ],
+        "tickLabels": [
+          "-10",
+          "0",
+          "10",
+          "20"
+        ],
+        "segments": [
+          [
+            [
+              0,
+              10
+            ],
+            [
+              0,
+              20
+            ]
+          ],
+          [
+            [
+              10,
+              15
+            ],
+            [
+              0,
+              -5
+            ]
+          ],
+          [
+            [
+              0,
+              12
+            ],
+            [
+              0,
+              18
+            ]
+          ]
+        ],
+        "bars": [
+          [
+            [
+              0.1,
+              0.3
+            ],
+            [
+              0.6,
+              0.3
+            ]
+          ],
+          [
+            [
+              0.1,
+              0.3
+            ],
+            [
+              0.6,
+              0.3
+            ]
+          ],
+          null
+        ]
+      }
+    },
+    {
+      "name": "combo: an area series on a line chart includes zero",
+      "kind": "chart",
+      "variant": "line",
+      "values": [
+        [
+          61,
+          63
+        ],
+        [
+          62,
+          64
+        ]
+      ],
+      "seriesVariants": [
+        null,
+        "area"
+      ],
+      "stacked": false,
+      "min": null,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 0.0,
+        "upper": 80.0,
+        "ticks": [
+          0.0,
+          20.0,
+          40.0,
+          60.0,
+          80.0
+        ],
+        "tickLabels": [
+          "0",
+          "20",
+          "40",
+          "60",
+          "80"
+        ],
+        "segments": [
+          [
+            [
+              0,
+              61
+            ],
+            [
+              0,
+              63
+            ]
+          ],
+          [
+            [
+              0,
+              62
+            ],
+            [
+              0,
+              64
+            ]
+          ]
+        ],
+        "bars": [
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "name": "combo: stacked areas stack, the bar series stays on zero",
+      "kind": "chart",
+      "variant": "area",
+      "values": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          1
+        ]
+      ],
+      "seriesVariants": [
+        null,
+        null,
+        "bar"
+      ],
+      "stacked": true,
+      "min": null,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 0.0,
+        "upper": 6.0,
+        "ticks": [
+          0.0,
+          2.0,
+          4.0,
+          6.0
+        ],
+        "tickLabels": [
+          "0",
+          "2",
+          "4",
+          "6"
+        ],
+        "segments": [
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          [
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              6
+            ]
+          ],
+          [
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "bars": [
+          null,
+          null,
+          [
+            [
+              0.1,
+              0.3
+            ],
+            [
+              0.6,
+              0.3
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "combo: a bar chart whose series are all lines does not include zero",
+      "kind": "chart",
+      "variant": "bar",
+      "values": [
+        [
+          61,
+          63
+        ],
+        [
+          62,
+          64
+        ]
+      ],
+      "seriesVariants": [
+        "line",
+        "line"
+      ],
+      "stacked": false,
+      "min": null,
+      "max": null,
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "expect": {
+        "lower": 61.0,
+        "upper": 64.0,
+        "ticks": [
+          61.0,
+          62.0,
+          63.0,
+          64.0
+        ],
+        "tickLabels": [
+          "61",
+          "62",
+          "63",
+          "64"
+        ],
+        "segments": [
+          [
+            [
+              0,
+              61
+            ],
+            [
+              0,
+              63
+            ]
+          ],
+          [
+            [
+              0,
+              62
+            ],
+            [
+              0,
+              64
+            ]
+          ]
+        ],
+        "bars": [
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "name": "smooth: two points are a straight line",
+      "kind": "smooth",
+      "values": [
+        0,
+        10
+      ],
+      "expect": [
+        [
+          3.3333333333333335,
+          6.666666666666666
+        ]
+      ]
+    },
+    {
+      "name": "smooth: a peak has a flat tangent",
+      "kind": "smooth",
+      "values": [
+        0,
+        10,
+        0
+      ],
+      "expect": [
+        [
+          3.3333333333333335,
+          10.0
+        ],
+        [
+          10.0,
+          3.3333333333333335
+        ]
+      ]
+    },
+    {
+      "name": "smooth: steep middle does not overshoot",
+      "kind": "smooth",
+      "values": [
+        0,
+        1,
+        10,
+        11
+      ],
+      "expect": [
+        [
+          0.3333333333333333,
+          0.33333333333333337
+        ],
+        [
+          1.6666666666666665,
+          9.333333333333334
+        ],
+        [
+          10.666666666666666,
+          10.666666666666666
+        ]
+      ]
+    },
+    {
+      "name": "smooth: one point has no curve",
+      "kind": "smooth",
+      "values": [
+        5
+      ],
+      "expect": []
+    },
+    {
+      "name": "smooth: no points",
+      "kind": "smooth",
+      "values": [],
+      "expect": []
+    },
+    {
+      "name": "smooth: a flat step stays flat",
+      "kind": "smooth",
+      "values": [
+        3,
+        3,
+        5
+      ],
+      "expect": [
+        [
+          3.0,
+          3.0
+        ],
+        [
+          3.0,
+          4.333333333333333
+        ]
+      ]
+    },
+    {
+      "name": "smooth: falling negative values",
+      "kind": "smooth",
+      "values": [
+        -1,
+        -4,
+        -9
+      ],
+      "expect": [
+        [
+          -2.0,
+          -2.666666666666667
+        ],
+        [
+          -5.333333333333333,
+          -7.333333333333333
+        ]
+      ]
+    },
+    {
+      "name": "smooth: zigzag sales",
+      "kind": "smooth",
+      "values": [
+        1200,
+        980,
+        1430,
+        1310,
+        1680
+      ],
+      "expect": [
+        [
+          1126.6666666666667,
+          980.0
+        ],
+        [
+          980.0,
+          1430.0
+        ],
+        [
+          1430.0,
+          1310.0
+        ],
+        [
+          1310.0,
+          1556.6666666666667
+        ]
+      ]
+    },
+    {
+      "name": "smooth: differences beyond the number range keep finite controls",
+      "kind": "smooth",
+      "values": [
+        -1e+308,
+        1e+308,
+        0
+      ],
+      "expect": [
+        [
+          -1e+308,
+          1e+308
+        ],
+        [
+          1e+308,
+          3.333333333333333e+307
+        ]
+      ]
+    },
+    {
+      "name": "hit: first item",
+      "kind": "hit",
+      "position": 0.0,
+      "itemCount": 4,
+      "expect": 0
+    },
+    {
+      "name": "hit: inside the second item",
+      "kind": "hit",
+      "position": 0.3,
+      "itemCount": 4,
+      "expect": 1
+    },
+    {
+      "name": "hit: on a boundary goes to the later item",
+      "kind": "hit",
+      "position": 0.5,
+      "itemCount": 4,
+      "expect": 2
+    },
+    {
+      "name": "hit: the end edge is the last item",
+      "kind": "hit",
+      "position": 1.0,
+      "itemCount": 4,
+      "expect": 3
+    },
+    {
+      "name": "hit: outside",
+      "kind": "hit",
+      "position": 1.2,
+      "itemCount": 4,
+      "expect": null
+    },
+    {
+      "name": "hit: before the start",
+      "kind": "hit",
+      "position": -0.01,
+      "itemCount": 4,
+      "expect": null
+    },
+    {
+      "name": "hit: no items",
+      "kind": "hit",
+      "position": 0.5,
+      "itemCount": 0,
+      "expect": null
+    },
+    {
+      "name": "hit: one item",
+      "kind": "hit",
+      "position": 0.99,
+      "itemCount": 1,
+      "expect": 0
+    },
+    {
+      "name": "slice: straight up is the first",
+      "kind": "slice",
+      "dx": 0,
+      "dy": -50,
+      "radius": 100,
+      "hole": 0,
+      "slices": [
+        [
+          0,
+          0.5
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.75
+        ],
+        [
+          0.75,
+          1.0
+        ]
+      ],
+      "expect": 0
+    },
+    {
+      "name": "slice: right is a quarter turn",
+      "kind": "slice",
+      "dx": 80,
+      "dy": 0,
+      "radius": 100,
+      "hole": 0,
+      "slices": [
+        [
+          0,
+          0.5
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.75
+        ],
+        [
+          0.75,
+          1.0
+        ]
+      ],
+      "expect": 0
+    },
+    {
+      "name": "slice: bottom starts the third (empty second is skipped)",
+      "kind": "slice",
+      "dx": 0,
+      "dy": 60,
+      "radius": 100,
+      "hole": 0,
+      "slices": [
+        [
+          0,
+          0.5
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.75
+        ],
+        [
+          0.75,
+          1.0
+        ]
+      ],
+      "expect": 2
+    },
+    {
+      "name": "slice: left is the last",
+      "kind": "slice",
+      "dx": -70,
+      "dy": 0,
+      "radius": 100,
+      "hole": 0,
+      "slices": [
+        [
+          0,
+          0.5
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.75
+        ],
+        [
+          0.75,
+          1.0
+        ]
+      ],
+      "expect": 3
+    },
+    {
+      "name": "slice: up-left near the end",
+      "kind": "slice",
+      "dx": -10,
+      "dy": -90,
+      "radius": 100,
+      "hole": 0,
+      "slices": [
+        [
+          0,
+          0.5
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.75
+        ],
+        [
+          0.75,
+          1.0
+        ]
+      ],
+      "expect": 3
+    },
+    {
+      "name": "slice: outside the radius",
+      "kind": "slice",
+      "dx": 0,
+      "dy": -101,
+      "radius": 100,
+      "hole": 0,
+      "slices": [
+        [
+          0,
+          0.5
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.75
+        ],
+        [
+          0.75,
+          1.0
+        ]
+      ],
+      "expect": null
+    },
+    {
+      "name": "slice: inside the donut hole",
+      "kind": "slice",
+      "dx": 10,
+      "dy": 10,
+      "radius": 100,
+      "hole": 60,
+      "slices": [
+        [
+          0,
+          0.5
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.75
+        ],
+        [
+          0.75,
+          1.0
+        ]
+      ],
+      "expect": null
+    },
+    {
+      "name": "slice: on the donut ring",
+      "kind": "slice",
+      "dx": 0,
+      "dy": -80,
+      "radius": 100,
+      "hole": 60,
+      "slices": [
+        [
+          0,
+          0.5
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.75
+        ],
+        [
+          0.75,
+          1.0
+        ]
+      ],
+      "expect": 0
+    },
+    {
+      "name": "slice: center of a pie",
+      "kind": "slice",
+      "dx": 0,
+      "dy": 0,
+      "radius": 100,
+      "hole": 0,
+      "slices": [
+        [
+          0,
+          0.5
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.75
+        ],
+        [
+          0.75,
+          1.0
+        ]
+      ],
+      "expect": 0
+    },
+    {
+      "name": "tooltipStart: centered",
+      "kind": "tooltipStart",
+      "center": 150,
+      "width": 100,
+      "available": 300,
+      "expect": 100
+    },
+    {
+      "name": "tooltipStart: clamped to the start",
+      "kind": "tooltipStart",
+      "center": 20,
+      "width": 100,
+      "available": 300,
+      "expect": 0
+    },
+    {
+      "name": "tooltipStart: clamped to the end",
+      "kind": "tooltipStart",
+      "center": 290,
+      "width": 100,
+      "available": 300,
+      "expect": 200
+    },
+    {
+      "name": "tooltipStart: wider than the chart",
+      "kind": "tooltipStart",
+      "center": 150,
+      "width": 400,
+      "available": 300,
+      "expect": 0
+    },
+    {
+      "name": "tooltip: series rows with missing values",
+      "kind": "tooltip",
+      "variant": "bar",
+      "labels": [
+        "1月",
+        "2月"
+      ],
+      "series": [
+        {
+          "name": "売上",
+          "values": [
+            1200,
+            null
+          ]
+        },
+        {
+          "name": "前年比 👍🏽",
+          "values": [
+            0.5,
+            -3
+          ]
+        }
+      ],
+      "valuePrefix": "¥",
+      "valueSuffix": "",
+      "item": 1,
+      "expect": {
+        "title": "2月",
+        "rows": [
+          {
+            "name": "売上",
+            "text": "-",
+            "color": "#4E79A7FF"
+          },
+          {
+            "name": "前年比 👍🏽",
+            "text": "-¥3",
+            "color": "#F28E2BFF"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tooltip: pie shows value and share",
+      "kind": "tooltip",
+      "variant": "donut",
+      "labels": [
+        "満足",
+        "不満"
+      ],
+      "series": [
+        {
+          "name": "",
+          "values": [
+            3,
+            1
+          ]
+        }
+      ],
+      "valuePrefix": "",
+      "valueSuffix": "人",
+      "item": 0,
+      "expect": {
+        "title": "満足",
+        "rows": [
+          {
+            "name": "",
+            "text": "3人 (75%)",
+            "color": "#4E79A7FF"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tooltip: out of range",
+      "kind": "tooltip",
+      "variant": "line",
+      "labels": [
+        "1月"
+      ],
+      "series": [
+        {
+          "name": "",
+          "values": [
+            1
+          ]
+        }
+      ],
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "item": 1,
+      "expect": null
+    },
+    {
+      "name": "slice: exactly on the outer edge",
+      "kind": "slice",
+      "dx": 0,
+      "dy": -100,
+      "radius": 100,
+      "hole": 0,
+      "slices": [
+        [
+          0,
+          0.5
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.75
+        ],
+        [
+          0.75,
+          1.0
+        ]
+      ],
+      "expect": 0
+    },
+    {
+      "name": "slice: exactly on the donut hole edge",
+      "kind": "slice",
+      "dx": 0,
+      "dy": -80,
+      "radius": 100,
+      "hole": 80,
+      "slices": [
+        [
+          0,
+          0.5
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.75
+        ],
+        [
+          0.75,
+          1.0
+        ]
+      ],
+      "expect": 0
+    },
+    {
+      "name": "slice: just left of straight up is the last",
+      "kind": "slice",
+      "dx": -0.0001,
+      "dy": -50,
+      "radius": 100,
+      "hole": 0,
+      "slices": [
+        [
+          0,
+          0.5
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.75
+        ],
+        [
+          0.75,
+          1.0
+        ]
+      ],
+      "expect": 3
+    },
+    {
+      "name": "slice: zero radius",
+      "kind": "slice",
+      "dx": 0,
+      "dy": 0,
+      "radius": 0,
+      "hole": 0,
+      "slices": [
+        [
+          0,
+          0.5
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.75
+        ],
+        [
+          0.75,
+          1.0
+        ]
+      ],
+      "expect": null
+    },
+    {
+      "name": "tooltip: negative item",
+      "kind": "tooltip",
+      "variant": "bar",
+      "labels": [
+        "1月"
+      ],
+      "series": [
+        {
+          "name": "",
+          "values": [
+            1
+          ]
+        }
+      ],
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "item": -1,
+      "expect": null
+    },
+    {
+      "name": "tooltip: a series shorter than the labels shows -",
+      "kind": "tooltip",
+      "variant": "line",
+      "labels": [
+        "1月",
+        "2月"
+      ],
+      "series": [
+        {
+          "name": "A",
+          "values": [
+            1
+          ]
+        }
+      ],
+      "valuePrefix": "",
+      "valueSuffix": "",
+      "item": 1,
+      "expect": {
+        "title": "2月",
+        "rows": [
+          {
+            "name": "A",
+            "text": "-",
+            "color": "#4E79A7FF"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tooltip: donut whose value is the share shows it once",
+      "kind": "tooltip",
+      "variant": "donut",
+      "labels": [
+        "アプリ",
+        "Web",
+        "店舗"
+      ],
+      "series": [
+        {
+          "name": "",
+          "values": [
+            46,
+            31,
+            23
+          ]
+        }
+      ],
+      "valuePrefix": "",
+      "valueSuffix": "%",
+      "item": 0,
+      "expect": {
+        "title": "アプリ",
+        "rows": [
+          {
+            "name": "",
+            "text": "46%",
+            "color": "#4E79A7FF"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tooltip: pie value with a percent suffix that differs from the share keeps both",
+      "kind": "tooltip",
+      "variant": "pie",
+      "labels": [
+        "A",
+        "B"
+      ],
+      "series": [
+        {
+          "name": "",
+          "values": [
+            30,
+            10
+          ]
+        }
+      ],
+      "valuePrefix": "",
+      "valueSuffix": "%",
+      "item": 1,
+      "expect": {
+        "title": "B",
+        "rows": [
+          {
+            "name": "",
+            "text": "10% (25%)",
+            "color": "#F28E2BFF"
+          }
+        ]
+      }
+    },
+    {
+      "name": "reveal: start",
+      "kind": "reveal",
+      "elapsed": 0,
+      "duration": 700,
+      "expect": 0.0
+    },
+    {
+      "name": "reveal: halfway is past the middle",
+      "kind": "reveal",
+      "elapsed": 350,
+      "duration": 700,
+      "expect": 0.875
+    },
+    {
+      "name": "reveal: end",
+      "kind": "reveal",
+      "elapsed": 700,
+      "duration": 700,
+      "expect": 1.0
+    },
+    {
+      "name": "reveal: after the end",
+      "kind": "reveal",
+      "elapsed": 2000,
+      "duration": 700,
+      "expect": 1
+    },
+    {
+      "name": "reveal: before the start",
+      "kind": "reveal",
+      "elapsed": -10,
+      "duration": 700,
+      "expect": 0
+    },
+    {
+      "name": "reveal: zero duration does not move",
+      "kind": "reveal",
+      "elapsed": 0,
+      "duration": 0,
+      "expect": 1
+    },
+    {
+      "name": "reveal: just before the end",
+      "kind": "reveal",
+      "elapsed": 699,
+      "duration": 700,
+      "expect": 0.9999999970845481
+    },
+    {
+      "name": "reveal: just after the end",
+      "kind": "reveal",
+      "elapsed": 701,
+      "duration": 700,
+      "expect": 1
+    },
+    {
+      "name": "reveal: negative duration does not move",
+      "kind": "reveal",
+      "elapsed": 100,
+      "duration": -1,
+      "expect": 1
+    }
+  ]
+}

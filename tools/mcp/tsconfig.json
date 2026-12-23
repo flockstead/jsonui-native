@@ -1,0 +1,19 @@
+{
+  // MCP サーバと、そのテスト。読み込むエディタの取り込み（../editor/src/html-*.ts）も一緒に検査する。
+  // prepare.ts とエディタの html-snapshot.ts はページの中で動く関数を持つので、DOM の型も入れる。
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts"]
+}

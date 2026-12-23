@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "ダークに固定した画面",
+    "appearance": "dark"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 12,
+          "width": "fill",
+          "padding": 16
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "この画面だけダーク",
+              "fontSize": 22,
+              "color": "@color/text",
+              "fontWeight": "bold"
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "端末やアプリが明るい見た目でも、この画面を出している間は暗い見た目で描きます。テーマの色（@color/…）は暗い方の色を引き、色を書いていない文字・スイッチも暗い見た目の既定の色になります。バー・タブのバー・状態バーの文字も明るい色になり、戻ると元の見た目に戻ります。",
+              "fontSize": 14,
+              "color": "@color/textSecondary"
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "\"navigation\": {\n  \"title\": \"…\",\n  \"appearance\": \"dark\"\n}",
+              "fontSize": 13,
+              "fontFamily": "monospace",
+              "color": "@color/text",
+              "padding": 12,
+              "background": "@color/surfaceVariant",
+              "cornerRadius": 8,
+              "width": "fill"
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 10,
+              "width": "fill",
+              "padding": 16,
+              "background": "@color/surface",
+              "cornerRadius": 12
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "色を書いていない文字（既定の色）🌙",
+                  "fontSize": 16
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "テーマの文字の色（@color/text）",
+                  "fontSize": 16,
+                  "color": "@color/text"
+                }
+              },
+              {
+                "type": "toggle",
+                "props": {
+                  "label": "既定の色のスイッチ",
+                  "bind": "on"
+                }
+              },
+              {
+                "type": "button",
+                "props": {
+                  "title": "既定のボタン"
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "light を書けば、暗いアプリの中で 1 画面だけ明るくできます。system（既定）は固定せず、テーマ・骨格・端末に従います。",
+              "fontSize": 14,
+              "color": "@color/textSecondary"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "state": {
+    "on": true
+  }
+}

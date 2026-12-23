@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+body { margin: 0; font-family: sans-serif; font-size: 12px; }
+.bar { display: flex; width: 240px; gap: 12px; }
+.likes { display: inline-flex; justify-content: center; align-items: center; }
+.likes .heart { width: 20px; height: 20px; background: #e44; }
+.likes .count { margin-left: 8px; }
+.author { display: flex; min-width: 0; }
+.likes .in { display: flex; justify-content: center; align-items: center; }
+.author a { display: block; min-width: 0; }
+.author .line { display: flex; align-items: center; }
+.author .avatar { width: 20px; height: 20px; background: #ccc; flex-shrink: 0; }
+.author .meta { display: flex; margin-left: 8px; overflow: hidden; min-width: 0; }
+.author .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.author .date { white-space: nowrap; margin-left: 12px; }
+.cols { display: flex; gap: 24px; width: 310px; }
+.cols > div { flex: 1; }
+</style></head>
+<body>
+<div class="bar"><div class="likes"><div class="in"><div><div class="heart"></div></div><span class="count">36</span></div></div><div class="author"><a href="https://example.com/u"><span class="line"><span class="avatar"></span><span class="meta"><span class="name">とても長い著者の名前 | 読書のきろく</span><span class="date">3日前</span></span></span></a></div></div>
+<div class="cols"><div><p>左の列の見出し</p><p>短い</p></div><div><p>右の列の見出しは少し長い</p><p>短い</p></div></div>
+</body></html>

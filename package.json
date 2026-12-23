@@ -1,0 +1,15 @@
+{
+  "name": "jsonui-tools",
+  "private": true,
+  "description": "tools/ の TypeScript のパッケージ（Figma プラグイン・Web エディタ・配信の Worker）を pnpm のワークスペースでまとめる",
+  "packageManager": "pnpm@11.28.11",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "web-guidance": "DISABLE_TELEMETRY=1 modern-web-guidance"
+  },
+  "devDependencies": {
+    "modern-web-guidance": "1.0.1"
+  }
+}

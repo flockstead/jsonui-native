@@ -1,0 +1,34 @@
+# macOS
+.DS_Store
+
+# Swift / Xcode
+.build/
+.swiftpm/
+*.xcodeproj/
+xcuserdata/
+DerivedData/
+Package.resolved
+
+# Node（pnpm のワークスペース）
+node_modules/
+
+# Gradle / Android
+.gradle/
+**/build/
+!**/src/**/build/
+local.properties
+.kotlin/
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Python
+__pycache__/
+
+# Claude Code（手元だけの設定。共有の設定は .claude/settings.json）
+.claude/settings.local.json
+
+# Lean（formal/）
+.lake/

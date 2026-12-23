@@ -1,0 +1,6 @@
+{
+  "type": "column",
+  "children": [
+    { "type": "text", "props": { "text": "Hello, JsonUI!" } }
+  ]
+}

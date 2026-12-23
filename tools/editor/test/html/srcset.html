@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<base href="https://example.com/lp/">
+<style>
+  body { margin: 0; }
+  img { display: block; width: 390px; height: 200px; }
+</style>
+</head>
+<body>
+  <img class="sized" srcset="hero-400.jpg 400w, hero-800.jpg 800w, hero-1600.jpg 1600w" alt="">
+  <img class="small" srcset="tiny-200.jpg 200w, tiny-300.jpg 300w" alt="">
+  <img class="dense" srcset="logo.png, logo@2x.png 2x" alt="">
+  <picture>
+    <source media="(min-width: 1000px)" srcset="wide.jpg">
+    <source srcset="narrow-400.jpg 400w, narrow-800.jpg 800w">
+    <img alt="">
+  </picture>
+  <img class="lazy" data-srcset="lazy-800.jpg 800w" alt="">
+  <img class="both" src="plain.jpg" srcset="other.jpg 800w" alt="">
+  <picture>
+    <source srcset="pic-800.jpg 800w">
+    <img class="placeholder" src="asset://photo/1" alt="">
+  </picture>
+  <img class="pixel" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" data-src="late.jpg" alt="">
+  <img class="plain" src="only.jpg" alt="">
+</body>
+</html>

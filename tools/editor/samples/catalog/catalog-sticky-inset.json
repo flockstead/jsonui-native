@@ -1,0 +1,516 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "重ねたヘッダーの下に貼り付ける"
+  },
+  "body": {
+    "type": "stack",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "alignment": "topStart"
+    },
+    "children": [
+      {
+        "type": "scroll",
+        "id": "insetScroll",
+        "props": {
+          "width": "fill",
+          "height": "fill",
+          "background": "@color/background",
+          "scrollState": "inset",
+          "stickyInset": 52
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 12,
+              "width": "fill",
+              "padding": {
+                "top": 68,
+                "horizontal": 16,
+                "bottom": 8
+              }
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"scroll\" の props: \"stickyInset\": 52",
+                  "fontSize": 12,
+                  "fontFamily": "monospace",
+                  "color": "@color/text",
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 6,
+                  "padding": {
+                    "horizontal": 8,
+                    "vertical": 4
+                  }
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "上に重ねた固定のヘッダーの高さ（stack で scroll の上に重ねる）",
+                  "fontSize": 12,
+                  "fontFamily": "monospace",
+                  "color": "@color/text",
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 6,
+                  "padding": {
+                    "horizontal": 8,
+                    "vertical": 4
+                  }
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "送ると、タブはヘッダーの裏ではなく、その下に貼り付きます。タブを押すと、節の頭がタブの下に来るまで動き、選んだタブも見ている節に合います。",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary",
+                  "maxLines": 5
+                }
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "sticky": true,
+            "props": {
+              "width": "fill",
+              "padding": {
+                "horizontal": 8
+              },
+              "background": "@color/background"
+            },
+            "children": [
+              {
+                "type": "column",
+                "props": {
+                  "width": "fill",
+                  "alignment": "center"
+                },
+                "onTap": {
+                  "type": "scrollTo",
+                  "target": "insetScroll",
+                  "key": "coffee"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "コーヒー",
+                      "fontSize": 14,
+                      "fontWeight": "${state.inset.section == 'coffee' || state.inset.section == null ? 'bold' : 'regular'}",
+                      "color": "${state.inset.section == 'coffee' || state.inset.section == null ? '@color/brand' : '@color/textSecondary'}",
+                      "padding": {
+                        "horizontal": 14,
+                        "top": 10,
+                        "bottom": 8
+                      }
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "width": "fill",
+                      "height": 2,
+                      "background": "${state.inset.section == 'coffee' || state.inset.section == null ? '@color/brand' : '#00000000'}"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "column",
+                "props": {
+                  "width": "fill",
+                  "alignment": "center"
+                },
+                "onTap": {
+                  "type": "scrollTo",
+                  "target": "insetScroll",
+                  "key": "tea"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "お茶",
+                      "fontSize": 14,
+                      "fontWeight": "${state.inset.section == 'tea' ? 'bold' : 'regular'}",
+                      "color": "${state.inset.section == 'tea' ? '@color/brand' : '@color/textSecondary'}",
+                      "padding": {
+                        "horizontal": 14,
+                        "top": 10,
+                        "bottom": 8
+                      }
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "width": "fill",
+                      "height": 2,
+                      "background": "${state.inset.section == 'tea' ? '@color/brand' : '#00000000'}"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "column",
+                "props": {
+                  "width": "fill",
+                  "alignment": "center"
+                },
+                "onTap": {
+                  "type": "scrollTo",
+                  "target": "insetScroll",
+                  "key": "bake"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "焼き菓子",
+                      "fontSize": 14,
+                      "fontWeight": "${state.inset.section == 'bake' ? 'bold' : 'regular'}",
+                      "color": "${state.inset.section == 'bake' ? '@color/brand' : '@color/textSecondary'}",
+                      "padding": {
+                        "horizontal": 14,
+                        "top": 10,
+                        "bottom": 8
+                      }
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "width": "fill",
+                      "height": 2,
+                      "background": "${state.inset.section == 'bake' ? '@color/brand' : '#00000000'}"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "id": "coffee",
+            "props": {
+              "spacing": 10,
+              "width": "fill",
+              "padding": {
+                "horizontal": 16,
+                "top": 20,
+                "bottom": 8
+              }
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "コーヒー",
+                  "fontSize": 18,
+                  "fontWeight": "bold",
+                  "color": "@color/text"
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 12,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": 14,
+                  "background": "@color/surface",
+                  "cornerRadius": 12
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "☕️ ブレンド",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 12,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": 14,
+                  "background": "@color/surface",
+                  "cornerRadius": 12
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "🫘 シングルオリジン",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 12,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": 14,
+                  "background": "@color/surface",
+                  "cornerRadius": 12
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "🥛 カフェラテ",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "id": "tea",
+            "props": {
+              "spacing": 10,
+              "width": "fill",
+              "padding": {
+                "horizontal": 16,
+                "top": 20,
+                "bottom": 8
+              }
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "お茶",
+                  "fontSize": 18,
+                  "fontWeight": "bold",
+                  "color": "@color/text"
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 12,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": 14,
+                  "background": "@color/surface",
+                  "cornerRadius": 12
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "🍵 ほうじ茶",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 12,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": 14,
+                  "background": "@color/surface",
+                  "cornerRadius": 12
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "🫖 ダージリン",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 12,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": 14,
+                  "background": "@color/surface",
+                  "cornerRadius": 12
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "🧋 タピオカ ミルクティー",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "id": "bake",
+            "props": {
+              "spacing": 10,
+              "width": "fill",
+              "padding": {
+                "horizontal": 16,
+                "top": 20,
+                "bottom": 8
+              }
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "焼き菓子",
+                  "fontSize": 18,
+                  "fontWeight": "bold",
+                  "color": "@color/text"
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 12,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": 14,
+                  "background": "@color/surface",
+                  "cornerRadius": 12
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "🥐 クロワッサン",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 12,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": 14,
+                  "background": "@color/surface",
+                  "cornerRadius": 12
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "🍪 クッキー",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 12,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": 14,
+                  "background": "@color/surface",
+                  "cornerRadius": 12
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "🧁 カップケーキ",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 12,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": 14,
+                  "background": "@color/surface",
+                  "cornerRadius": 12
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "🍰 ショートケーキ",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "width": "fill",
+              "height": 240
+            }
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "props": {
+          "width": "fill",
+          "height": 52,
+          "alignment": "center",
+          "padding": {
+            "horizontal": 16
+          },
+          "background": "@color/brand"
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "固定のヘッダー ⏰ 残り 2 日",
+              "fontSize": 15,
+              "fontWeight": "bold",
+              "color": "@color/onBrand",
+              "maxLines": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

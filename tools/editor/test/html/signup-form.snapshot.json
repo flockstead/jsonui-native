@@ -1,0 +1,224 @@
+{
+ "tag": "body",
+ "name": "body",
+ "kind": "element",
+ "x": 0,
+ "y": 0,
+ "width": 390,
+ "height": 107,
+ "style": {
+  "display": "block",
+  "border-top-color": "rgb(0, 0, 0)",
+  "border-right-color": "rgb(0, 0, 0)",
+  "border-bottom-color": "rgb(0, 0, 0)",
+  "border-left-color": "rgb(0, 0, 0)",
+  "color": "rgb(0, 0, 0)",
+  "font-family": "sans-serif",
+  "font-size": "14px",
+  "font-weight": "400",
+  "list-style-type": "disc"
+ },
+ "children": [
+  {
+   "tag": "form",
+   "name": "form.signup",
+   "kind": "element",
+   "x": 0,
+   "y": 0,
+   "width": 390,
+   "height": 107,
+   "style": {
+    "display": "flex",
+    "flex-direction": "column",
+    "padding-top": "16px",
+    "padding-right": "16px",
+    "padding-bottom": "16px",
+    "padding-left": "16px",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "background-color": "rgb(244, 239, 230)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "sans-serif",
+    "font-size": "14px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [
+    {
+     "tag": "h2",
+     "name": "h2",
+     "kind": "text",
+     "x": 16,
+     "y": 16,
+     "width": 358,
+     "height": 27,
+     "style": {
+      "display": "block",
+      "margin-bottom": "12px",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "18px",
+      "font-weight": "700",
+      "list-style-type": "disc"
+     },
+     "children": [],
+     "text": "めぶき書房のおたより",
+     "textWidth": 180
+    },
+    {
+     "tag": "div",
+     "name": "div.fields",
+     "kind": "element",
+     "x": 16,
+     "y": 55,
+     "width": 358,
+     "height": 36,
+     "style": {
+      "display": "flex",
+      "flex-direction": "column",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "14px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [
+      {
+       "tag": "div",
+       "name": "div.line",
+       "kind": "element",
+       "x": 16,
+       "y": 55,
+       "width": 358,
+       "height": 36,
+       "style": {
+        "display": "flex",
+        "position": "relative",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "sans-serif",
+        "font-size": "14px",
+        "font-weight": "400",
+        "list-style-type": "disc"
+       },
+       "children": [
+        {
+         "tag": "input",
+         "name": "input",
+         "kind": "element",
+         "x": 16,
+         "y": 55,
+         "width": 358,
+         "height": 36,
+         "style": {
+          "display": "block",
+          "padding-right": "84px",
+          "padding-left": "12px",
+          "border-top-width": "1px",
+          "border-right-width": "1px",
+          "border-bottom-width": "1px",
+          "border-left-width": "1px",
+          "border-top-style": "solid",
+          "border-right-style": "solid",
+          "border-bottom-style": "solid",
+          "border-left-style": "solid",
+          "border-top-color": "rgb(51, 51, 51)",
+          "border-right-color": "rgb(51, 51, 51)",
+          "border-bottom-color": "rgb(51, 51, 51)",
+          "border-left-color": "rgb(51, 51, 51)",
+          "background-color": "rgb(255, 255, 255)",
+          "color": "rgb(0, 0, 0)",
+          "font-family": "sans-serif",
+          "font-size": "14px",
+          "font-weight": "400",
+          "list-style-type": "disc",
+          "overflow-x": "clip",
+          "overflow-y": "clip",
+          "flex-grow": "1"
+         },
+         "children": [],
+         "field": {
+          "type": "email",
+          "name": "email",
+          "placeholder": "メールアドレス"
+         }
+        },
+        {
+         "tag": "div",
+         "name": "div.slot",
+         "kind": "element",
+         "x": 374,
+         "y": 55,
+         "width": 0,
+         "height": 36,
+         "style": {
+          "display": "flex",
+          "position": "relative",
+          "border-top-color": "rgb(0, 0, 0)",
+          "border-right-color": "rgb(0, 0, 0)",
+          "border-bottom-color": "rgb(0, 0, 0)",
+          "border-left-color": "rgb(0, 0, 0)",
+          "color": "rgb(0, 0, 0)",
+          "font-family": "sans-serif",
+          "font-size": "14px",
+          "font-weight": "400",
+          "list-style-type": "disc"
+         },
+         "children": [
+          {
+           "tag": "button",
+           "name": "button",
+           "kind": "text",
+           "x": 298,
+           "y": 59,
+           "width": 72,
+           "height": 28,
+           "style": {
+            "display": "block",
+            "position": "absolute",
+            "padding-right": "8px",
+            "padding-left": "8px",
+            "border-top-color": "rgb(255, 255, 255)",
+            "border-right-color": "rgb(255, 255, 255)",
+            "border-bottom-color": "rgb(255, 255, 255)",
+            "border-left-color": "rgb(255, 255, 255)",
+            "background-color": "rgb(45, 74, 62)",
+            "color": "rgb(255, 255, 255)",
+            "font-family": "sans-serif",
+            "font-size": "12px",
+            "font-weight": "700",
+            "text-align": "center",
+            "letter-spacing": "1px",
+            "list-style-type": "disc",
+            "white-space": "nowrap",
+            "min-width": "72px"
+           },
+           "children": [],
+           "text": "登録する",
+           "textWidth": 52
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "viewportWidth": 390,
+ "viewportHeight": 800
+}

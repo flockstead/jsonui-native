@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "state": { "count": 0, "notify": true, "rating": 4.5 },
+  "body": {
+    "type": "column",
+    "props": { "spacing": 12, "padding": 16, "width": "fill" },
+    "children": [
+      { "type": "text", "props": { "text": "お知らせの設定", "fontSize": 22, "accessibilityHeading": true } },
+      {
+        "type": "row",
+        "props": { "spacing": 4, "accessibilityLabel": "評価 ${state.rating}（5 点中）" },
+        "children": [
+          { "type": "text", "props": { "text": "★★★★☆" } },
+          { "type": "text", "props": { "text": "${state.rating}" } }
+        ]
+      },
+      { "type": "image", "props": { "url": "https://example.com/map.png", "width": "fill", "height": 120, "accessibilityLabel": "店舗の地図" } },
+      { "type": "image", "props": { "url": "https://example.com/line.png", "width": "fill", "height": 2, "alt": "区切り", "accessibilityHidden": true } },
+      { "type": "toggle", "props": { "bind": "notify", "label": "通知を受け取る", "accessibilityLabel": "入力では使わない" } },
+      {
+        "type": "button",
+        "props": { "title": "＋ ${state.count}", "accessibilityLabel": "数を増やす（いま ${state.count}）", "accessibilityHint": "1 つ増えます" },
+        "onTap": { "type": "setState", "path": "count", "value": "${state.count + 1}" }
+      }
+    ]
+  }
+}

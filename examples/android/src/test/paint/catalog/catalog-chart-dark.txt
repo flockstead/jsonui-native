@@ -1,0 +1,54 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#1C1814 fill=#26211C tl=#1C1814
+body.children.0 column @0,64 360x1977 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x391 w=fill
+body.children.0.children.0.children.0 text @16,76 101x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.0.children.1 column @16,103 328x232 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.0.children.1.children.0 chart @32,119 296x200
+body.children.0.children.0.children.2 text @16,343 328x62 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.0.children.3 text @16,413 324x54 | font=12 color=#A89C8F
+body.children.0.children.1 column @16,491 328x399 w=fill
+body.children.0.children.1.children.0 text @16,491 127x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.1.children.1 column @16,517 328x232 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.1.children.1.children.0 chart @32,533 296x200
+body.children.0.children.1.children.2 text @16,757 328x70 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.1.children.3 text @16,835 324x54 | font=12 color=#A89C8F
+body.children.0.children.2 column @16,913 328x335 w=fill
+body.children.0.children.2.children.0 text @16,913 114x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.2.children.1 column @16,940 328x212 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.2.children.1.children.0 chart @32,956 296x180 h=180
+body.children.0.children.2.children.2 text @16,1160 328x44 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.2.children.3 text @16,1212 320x36 | font=12 color=#A89C8F
+body.children.0.children.3 column @16,1272 328x359 w=fill
+body.children.0.children.3.children.0 text @16,1272 76x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.3.children.1 column @16,1299 328x232 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.3.children.1.children.0 chart @32,1315 296x200
+body.children.0.children.3.children.2 text @16,1539 328x48 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.3.children.3 text @16,1595 314x36 | font=12 color=#A89C8F
+body.children.0.children.4 column @16,1655 328x355 w=fill
+body.children.0.children.4.children.0 text @16,1655 76x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.4.children.1 column @16,1681 328x232 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.4.children.1.children.0 row @32,1697 296x200 w=fill
+body.children.0.children.4.children.1.children.0.children.0 chart @32,1697 142x200 w=fill h=200
+body.children.0.children.4.children.1.children.0.children.1 chart @186,1697 142x200 w=fill h=200
+body.children.0.children.4.children.2 text @16,1921 328x44 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.4.children.3 text @16,1973 326x36 | font=12 color=#A89C8F
+text "line は 0 を含めず、値の範囲に合わせます。値の無い日は線を切ります。色は…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=2
+text "pie・donut は 1 つ目の系列の値の割合で、真上から時計回りに描きます。…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=2
+text "stacked で系列を順に積み上げます。棒（bar）でも積めます。" @0,0 0x0 size=12 color=#A89C8F align=Left lines=2
+text "{ \"series\": [{ \"name\": \"売上\", \"value\": \"s…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
+text "{ \"variant\": \"area\", \"stacked\": true, \"s…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=2
+text "{ \"variant\": \"line\", \"series\": [{ \"value…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=2
+text "{ \"variant\": \"pie\", \"series\": [{ \"value\"…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=2
+text "円・ドーナツ" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "折れ線（値の抜け）" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "積み上げた面" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "系列が 2 つ以上なら項目の中に並べ、凡例を下に出します。負の値は 0 の線より…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=3
+text "グラフ" @56,15 66x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "棒（データから）" @16,76 101x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "{ \"type\": \"chart\", \"props\": { \"items\": \"…" @26,351 308x46 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
+text "items に項目の配列、label に名前のパス、series に値のパスを書…" @16,413 328x54 size=12 color=#A89C8F align=Left lines=3
+text "系列を並べる・負の値" @16,491 127x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1

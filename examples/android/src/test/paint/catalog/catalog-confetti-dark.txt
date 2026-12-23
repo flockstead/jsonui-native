@@ -1,0 +1,51 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#1C1814 fill=#1A140B tl=#1C1814
+body.children.0 column @0,64 360x1294 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x413 w=fill
+body.children.0.children.0.children.0 text @16,76 152x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.0.children.1 stack @16,103 328x240 w=fill h=240 bg=#C8873A22 r=12 tl=#1C1814
+body.children.0.children.0.children.1.children.0 column @16,103 328x240 pad=16,16,16,16 w=fill h=fill
+body.children.0.children.0.children.1.children.0.children.0 spacer @180,119 0x53
+body.children.0.children.0.children.1.children.0.children.1 text @50,182 260x30 | font=20 weight=700 color=#EDE6DC align=center
+body.children.0.children.0.children.1.children.0.children.2 button @118,222 125x41 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#332719
+body.children.0.children.0.children.1.children.0.children.3 spacer @180,273 0x54
+body.children.0.children.0.children.1.children.1 confetti @16,103 328x240 w=fill h=fill
+body.children.0.children.0.children.2 text @16,351 328x58 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.0.children.3 text @16,417 325x72 | font=12 color=#A89C8F
+body.children.0.children.1 column @16,513 328x395 w=fill
+body.children.0.children.1.children.0 text @16,513 139x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.1.children.1 stack @16,539 328x240 w=fill h=240 bg=#1A140B r=12 tl=#1C1814
+body.children.0.children.1.children.1.children.0 column @16,539 328x240 pad=16,16,16,16 w=fill h=fill
+body.children.0.children.1.children.1.children.0.children.0 spacer @180,555 0x79
+body.children.0.children.1.children.1.children.0.children.1 text @111,644 137x30 | font=20 weight=700 color=#F3DC94 align=center
+body.children.0.children.1.children.1.children.0.children.2 spacer @180,684 0x79
+body.children.0.children.1.children.1.children.1 confetti @16,539 328x240 w=fill h=fill
+body.children.0.children.1.children.2 text @16,787 328x58 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.1.children.3 text @16,853 323x54 | font=12 color=#A89C8F
+body.children.0.children.2 column @16,931 328x395 w=fill
+body.children.0.children.2.children.0 text @16,931 89x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.2.children.1 stack @16,958 328x240 w=fill h=240 bg=#C8873A22 r=12
+body.children.0.children.2.children.1.children.0 column @16,958 328x240 pad=16,16,16,16 w=fill h=fill
+body.children.0.children.2.children.1.children.0.children.0 spacer @181,974 0x79
+body.children.0.children.2.children.1.children.0.children.1 text @57,1063 247x30 | font=20 weight=700 color=#EDE6DC align=center
+body.children.0.children.2.children.1.children.0.children.2 spacer @181,1103 0x79
+body.children.0.children.2.children.1.children.1 confetti @16,958 328x240 w=fill h=fill
+body.children.0.children.2.children.2 text @16,1206 328x58 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.2.children.3 text @16,1272 326x54 | font=12 color=#A89C8F
+text "0.5 秒待って、2 秒で消える" @0,0 0x0 size=20 weight=700 color=#EDE6DC align=Center lines=1
+text "colors の中から片ごとに色を選び、裏返るたびに明るさが変わります。seed…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=3
+text "duration は舞い始めてから消え終わるまで（1000〜10000 ミリ秒）…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=3
+text "{ \"type\": \"confetti\", \"props\": { \"durati…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
+text "{ \"type\": \"confetti\", \"props\": { \"origin…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
+text "長さと待ち時間" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "紙吹雪" @56,15 66x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "既定（下から打ち上げる）" @16,76 152x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "ご注文ありがとうございます" @50,182 260x30 size=20 weight=700 color=#EDE6DC align=Center lines=1
+text "もう一度 🎉" @118,222 125x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "{ \"type\": \"confetti\", \"props\": { \"width\"…" @26,359 308x42 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
+text "stack の中で幅・高さを fill にし、重ねた物の上に置きます。最初に出た…" @16,417 328x72 size=12 color=#A89C8F align=Left lines=4
+text "色・数・上から降らせる" @16,513 139x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "SALE 開催中✨" @111,644 137x30 size=20 weight=700 color=#F3DC94 align=Center lines=1
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1

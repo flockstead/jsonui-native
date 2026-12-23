@@ -1,0 +1,63 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.0 column @0,64 360x2558 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x377 w=fill
+body.children.0.children.0.children.0 text @16,76 139x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.0.children.1 column @16,103 328x232 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.0.children.1.children.0 chart @32,119 296x200
+body.children.0.children.0.children.2 text @16,343 328x66 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.0.children.3 text @16,417 317x36 | font=12 color=#A89C8F
+body.children.0.children.1 column @16,477 328x303 w=fill
+body.children.0.children.1.children.0 text @16,477 114x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.1.children.1 column @16,503 328x212 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.1.children.1.children.0 chart @32,519 296x180 h=180
+body.children.0.children.1.children.2 text @16,723 328x30 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#1C1814 tl=#1C1814
+body.children.0.children.1.children.3 text @16,761 263x18 | font=12 color=#A89C8F
+body.children.0.children.2 column @16,803 328x353 w=fill
+body.children.0.children.2.children.0 text @16,803 190x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.2.children.1 column @16,830 328x212 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.2.children.1.children.0 chart @32,846 296x180 h=180
+body.children.0.children.2.children.2 text @16,1050 328x44 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.2.children.3 text @16,1102 324x54 | font=12 color=#A89C8F
+body.children.0.children.3 column @16,1180 328x551 w=fill
+body.children.0.children.3.children.0 text @16,1180 165x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.3.children.1 column @16,1207 328x424 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.3.children.1.children.0 chart @32,1223 296x200 h=200
+body.children.0.children.3.children.1.children.1 chart @32,1435 296x180 h=180
+body.children.0.children.3.children.2 text @16,1639 328x30 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.3.children.3 text @16,1677 324x54 | font=12 color=#A89C8F
+body.children.0.children.4 column @16,1755 328x491 w=fill
+body.children.0.children.4.children.0 text @16,1755 139x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.4.children.1 column @16,1781 328x364 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.4.children.1.children.0 chart @32,1797 296x160 h=160
+body.children.0.children.4.children.1.children.1 chart @32,1969 296x160 h=160
+body.children.0.children.4.children.2 text @16,2153 328x30 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.4.children.3 text @16,2191 324x54 | font=12 color=#A89C8F
+body.children.0.children.5 column @16,2269 328x321 w=fill
+body.children.0.children.5.children.0 text @16,2269 152x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.5.children.1 column @16,2296 328x212 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.5.children.1.children.0 chart @32,2312 296x180 h=180
+body.children.0.children.5.children.2 text @16,2516 328x30 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F
+body.children.0.children.5.children.3 text @16,2554 325x36 | font=12 color=#A89C8F
+text "curve: smooth は点をなめらかにつなぎます。山の上を飛び越えず、点の…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=3
+text "{ \"animate\": true }" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=1
+text "{ \"gradient\": true }" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=1
+text "{ \"tooltip\": true }" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=1
+text "{ \"variant\": \"area\", \"curve\": \"smooth\", …" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=2
+text "{ \"variant\": \"line\", \"curve\": \"smooth\" }" @0,0 0x0 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=1
+text "なめらかな折れ線を重ねる" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "なめらかな面（グラデーション）" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "出たときに伸ばして描く" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "押すとその項目の値を吹き出しで出し、横になぞると追います。同じ項目をもう一度押す…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=3
+text "押すと値を出す（吹き出し）" @0,0 0x0 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "棒は値の端で色そのまま、下の端で薄くします。" @0,0 0x0 size=12 color=#A89C8F align=Left lines=1
+text "画面に出たとき、棒は下から伸び、線は左から引かれ、円は真上から回って描かれます（…" @0,0 0x0 size=12 color=#A89C8F align=Left lines=3
+text "線だけのグラフでは、縦の軸に 0 を入れず値の幅に合わせます。" @0,0 0x0 size=12 color=#A89C8F align=Left lines=2
+text "グラフの見せ方" @56,15 154x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "棒と線を重ねる（複合）" @16,76 139x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "{ \"series\": [{ \"name\": \"売上\", \"value\": \"s…" @26,351 308x50 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
+text "系列に variant を書くと、その系列だけ線・面で描きます。棒は棒の系列だけ…" @16,417 328x36 size=12 color=#A89C8F align=Left lines=2
+text "グラデーションの棒" @16,477 114x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1

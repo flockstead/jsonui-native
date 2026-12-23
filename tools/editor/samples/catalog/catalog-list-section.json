@@ -1,0 +1,248 @@
+{
+  "version": 1,
+  "state": {
+    "orders": [
+      {
+        "id": "o1",
+        "day": "11月26日（木）",
+        "emoji": "☕️",
+        "name": "カフェラテ",
+        "time": "08:12",
+        "price": 520
+      },
+      {
+        "id": "o2",
+        "day": "11月26日（木）",
+        "emoji": "🥐",
+        "name": "クロワッサン",
+        "time": "08:12",
+        "price": 320
+      },
+      {
+        "id": "o3",
+        "day": "11月26日（木）",
+        "emoji": "🍵",
+        "name": "抹茶ラテ",
+        "time": "15:40",
+        "price": 560
+      },
+      {
+        "id": "o4",
+        "day": "11月25日（水）",
+        "emoji": "☕️",
+        "name": "ブレンド",
+        "time": "09:03",
+        "price": 450
+      },
+      {
+        "id": "o5",
+        "day": "11月25日（水）",
+        "emoji": "🍰",
+        "name": "チーズケーキ",
+        "time": "13:20",
+        "price": 480
+      },
+      {
+        "id": "o6",
+        "day": "11月24日（火）",
+        "emoji": "☕️",
+        "name": "チャイ",
+        "time": "10:30",
+        "price": 540
+      },
+      {
+        "id": "o7",
+        "day": "11月24日（火）",
+        "emoji": "🥪",
+        "name": "サンドイッチ",
+        "time": "12:05",
+        "price": 620
+      },
+      {
+        "id": "o8",
+        "day": "11月24日（火）",
+        "emoji": "❤️",
+        "name": "ギフトカード",
+        "time": "18:44",
+        "price": 3000
+      },
+      {
+        "id": "o9",
+        "day": "11月23日（月）",
+        "emoji": "🍋",
+        "name": "レモネード",
+        "time": "11:11",
+        "price": 450
+      },
+      {
+        "id": "o10",
+        "day": "11月23日（月）",
+        "emoji": "🍫",
+        "name": "ココア",
+        "time": "16:02",
+        "price": 500
+      },
+      {
+        "id": "o11",
+        "day": "11月22日（日）",
+        "emoji": "🍨",
+        "name": "クリームソーダ",
+        "time": "14:30",
+        "price": 600
+      },
+      {
+        "id": "o12",
+        "day": "11月22日（日）",
+        "emoji": "☕️",
+        "name": "カフェモカ",
+        "time": "17:15",
+        "price": 580
+      }
+    ]
+  },
+  "navigation": {
+    "title": "見出しで区切る一覧"
+  },
+  "body": {
+    "type": "column",
+    "props": {
+      "spacing": 8,
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 4,
+          "width": "fill",
+          "padding": {
+            "horizontal": 16,
+            "top": 12
+          }
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "注文の履歴（日付で区切る）",
+              "fontSize": 13,
+              "color": "@color/textSecondary",
+              "fontWeight": "semibold"
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "\"section\": \"day\" ＋ スロット sectionHeader",
+              "fontSize": 12,
+              "fontFamily": "monospace",
+              "color": "@color/text",
+              "background": "@color/surfaceVariant",
+              "cornerRadius": 6,
+              "padding": {
+                "horizontal": 8,
+                "vertical": 4
+              }
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "続く項目で day が同じ間を 1 つにまとめ、先頭の項目で見出しを描きます。スクロールすると見出しが上に貼り付き、次の見出しに押し出されます。",
+              "fontSize": 13,
+              "color": "@color/textSecondary",
+              "maxLines": 3
+            }
+          }
+        ]
+      },
+      {
+        "type": "list",
+        "props": {
+          "items": "${state.orders}",
+          "key": "id",
+          "section": "day",
+          "width": "fill",
+          "height": "fill",
+          "padding": {
+            "bottom": 16
+          }
+        },
+        "sectionHeader": {
+          "type": "text",
+          "props": {
+            "text": "${item.day}",
+            "fontSize": 13,
+            "fontWeight": "semibold",
+            "color": "@color/textSecondary",
+            "width": "fill",
+            "background": "@color/background",
+            "padding": {
+              "horizontal": 16,
+              "top": 12,
+              "bottom": 6
+            }
+          }
+        },
+        "template": {
+          "type": "row",
+          "props": {
+            "spacing": 12,
+            "width": "fill",
+            "alignment": "center",
+            "padding": {
+              "horizontal": 16,
+              "vertical": 10
+            }
+          },
+          "children": [
+            {
+              "type": "text",
+              "props": {
+                "text": "${item.emoji}",
+                "fontSize": 22,
+                "color": "@color/text"
+              }
+            },
+            {
+              "type": "column",
+              "props": {
+                "spacing": 2,
+                "width": "fill"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "${item.name}",
+                    "fontSize": 16,
+                    "color": "@color/text"
+                  }
+                },
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "${item.time}",
+                    "fontSize": 13,
+                    "color": "@color/textSecondary"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "¥${item.price}",
+                "fontSize": 15,
+                "color": "@color/text",
+                "fontWeight": "semibold"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

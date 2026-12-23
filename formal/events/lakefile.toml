@@ -1,0 +1,10 @@
+name = "jsonui-events-model"
+version = "0.1.0"
+defaultTargets = ["jsonui-events-model"]
+
+[[lean_lib]]
+name = "JsonUIEventsModel"
+
+[[lean_exe]]
+name = "jsonui-events-model"
+root = "Main"

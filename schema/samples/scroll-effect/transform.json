@@ -1,0 +1,468 @@
+{
+  "description": "scrollEffect の見た目の変化（仕様 13.9 節。JsonUIScrollEffect.transform）。s = scrolled を 0〜height に収めたもの、d = stretch のときの pulled（負・有限でなければ 0）として、scale = (height + d) ÷ height、translateY = s × parallax、opacity = fade なら 1 − s ÷ height（でなければ 1）。reduceMotion・height が 0 以下・有限でないときは scale 1・translateY 0・opacity 1。scrolled が NaN なら 0。effect に書かないキーは既定値（stretch・fade は false、parallax は 0）。数は小数 9 桁で比べ、\"Infinity\"・\"-Infinity\"・\"NaN\" と書いた数も読む",
+  "rows": [
+    {
+      "effect": {
+        "parallax": 0.5
+      },
+      "scrolled": 0,
+      "pulled": 0,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "parallax": 0.5
+      },
+      "scrolled": 100,
+      "pulled": 0,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 50,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "parallax": 0.5
+      },
+      "scrolled": 199,
+      "pulled": 0,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 99.5,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "parallax": 0.5
+      },
+      "scrolled": 200,
+      "pulled": 0,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 100,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "parallax": 0.5
+      },
+      "scrolled": 201,
+      "pulled": 0,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 100,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "parallax": 0.5
+      },
+      "scrolled": -30,
+      "pulled": 0,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "parallax": 0.5
+      },
+      "scrolled": 0,
+      "pulled": 80,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "parallax": 1
+      },
+      "scrolled": 150,
+      "pulled": 0,
+      "height": 300,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 150,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "parallax": 0.25
+      },
+      "scrolled": 40,
+      "pulled": 0,
+      "height": 100,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 10,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "fade": true
+      },
+      "scrolled": 0,
+      "pulled": 0,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "fade": true
+      },
+      "scrolled": 50,
+      "pulled": 0,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 0.75
+    },
+    {
+      "effect": {
+        "fade": true
+      },
+      "scrolled": 199,
+      "pulled": 0,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 0.005
+    },
+    {
+      "effect": {
+        "fade": true
+      },
+      "scrolled": 200,
+      "pulled": 0,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 0
+    },
+    {
+      "effect": {
+        "fade": true
+      },
+      "scrolled": 201,
+      "pulled": 0,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 0
+    },
+    {
+      "effect": {
+        "fade": true
+      },
+      "scrolled": -40,
+      "pulled": 0,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "stretch": true
+      },
+      "scrolled": 0,
+      "pulled": 0,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "stretch": true
+      },
+      "scrolled": 0,
+      "pulled": 100,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1.5,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "stretch": true
+      },
+      "scrolled": 0,
+      "pulled": 1,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1.005,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "stretch": true
+      },
+      "scrolled": 0,
+      "pulled": -5,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "stretch": true
+      },
+      "scrolled": 0,
+      "pulled": 400,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 3,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "parallax": 0.5,
+        "fade": true
+      },
+      "scrolled": 0,
+      "pulled": 100,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "stretch": true,
+        "parallax": 0.5,
+        "fade": true
+      },
+      "scrolled": 100,
+      "pulled": 0,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 50,
+      "opacity": 0.5
+    },
+    {
+      "effect": {
+        "stretch": true,
+        "parallax": 0.5,
+        "fade": true
+      },
+      "scrolled": 0,
+      "pulled": 50,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1.25,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "stretch": true,
+        "parallax": 0.5,
+        "fade": true
+      },
+      "scrolled": 100,
+      "pulled": 0,
+      "height": 200,
+      "reduceMotion": true,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "stretch": true,
+        "parallax": 0.5,
+        "fade": true
+      },
+      "scrolled": 0,
+      "pulled": 50,
+      "height": 200,
+      "reduceMotion": true,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "stretch": true,
+        "parallax": 0.5,
+        "fade": true
+      },
+      "scrolled": 100,
+      "pulled": 50,
+      "height": 0,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "stretch": true,
+        "parallax": 0.5,
+        "fade": true
+      },
+      "scrolled": 100,
+      "pulled": 50,
+      "height": -10,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "stretch": true,
+        "parallax": 0.5,
+        "fade": true
+      },
+      "scrolled": 100,
+      "pulled": 50,
+      "height": "Infinity",
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "stretch": true,
+        "parallax": 0.5,
+        "fade": true
+      },
+      "scrolled": 100,
+      "pulled": 50,
+      "height": "NaN",
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "stretch": true,
+        "parallax": 0.5,
+        "fade": true
+      },
+      "scrolled": "NaN",
+      "pulled": 0,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "stretch": true,
+        "parallax": 0.5,
+        "fade": true
+      },
+      "scrolled": "Infinity",
+      "pulled": 0,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 100,
+      "opacity": 0
+    },
+    {
+      "effect": {
+        "stretch": true,
+        "parallax": 0.5,
+        "fade": true
+      },
+      "scrolled": "-Infinity",
+      "pulled": 0,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "stretch": true,
+        "parallax": 0.5,
+        "fade": true
+      },
+      "scrolled": 0,
+      "pulled": "NaN",
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "stretch": true,
+        "parallax": 0.5,
+        "fade": true
+      },
+      "scrolled": 0,
+      "pulled": "Infinity",
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "stretch": true,
+        "parallax": 0.5,
+        "fade": true
+      },
+      "scrolled": 0,
+      "pulled": "-Infinity",
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 1
+    },
+    {
+      "effect": {
+        "stretch": true,
+        "parallax": 0.5,
+        "fade": true
+      },
+      "scrolled": -0.0,
+      "pulled": 0,
+      "height": 200,
+      "reduceMotion": false,
+      "scale": 1,
+      "translateY": 0,
+      "opacity": 1
+    }
+  ]
+}

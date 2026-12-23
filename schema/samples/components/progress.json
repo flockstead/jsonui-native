@@ -1,0 +1,518 @@
+{
+  "description": "progress（進み具合のバー・円。仕様 13 節）の props の解釈。表の形は basic.json と同じ。expect.value は 0〜1 の数か null（終わりの見えない形）。色は #RRGGBBAA（大文字）、無ければ null。issues は invalidProp の場所（props の下）。形のキーは shape（style は名前付きのスタイル（15.1 節）なので、ここでは読まない）",
+  "cases": [
+    {
+      "name": "progress: defaults are an indeterminate bar",
+      "type": "progress",
+      "props": {},
+      "expect": {
+        "component": "progress",
+        "value": null,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": []
+    },
+    {
+      "name": "progress: null value is indeterminate and not reported",
+      "type": "progress",
+      "props": {
+        "value": null
+      },
+      "expect": {
+        "component": "progress",
+        "value": null,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": []
+    },
+    {
+      "name": "progress: a value in the middle",
+      "type": "progress",
+      "props": {
+        "value": 0.25
+      },
+      "expect": {
+        "component": "progress",
+        "value": 0.25,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": []
+    },
+    {
+      "name": "progress: 0 is kept",
+      "type": "progress",
+      "props": {
+        "value": 0
+      },
+      "expect": {
+        "component": "progress",
+        "value": 0,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": []
+    },
+    {
+      "name": "progress: 1 is done",
+      "type": "progress",
+      "props": {
+        "value": 1
+      },
+      "expect": {
+        "component": "progress",
+        "value": 1,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": []
+    },
+    {
+      "name": "progress: -0 is 0",
+      "type": "progress",
+      "props": {
+        "value": -0.0
+      },
+      "expect": {
+        "component": "progress",
+        "value": 0,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": []
+    },
+    {
+      "name": "progress: just under 1",
+      "type": "progress",
+      "props": {
+        "value": 0.9999
+      },
+      "expect": {
+        "component": "progress",
+        "value": 0.9999,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": []
+    },
+    {
+      "name": "progress: over 1 is clamped and reported",
+      "type": "progress",
+      "props": {
+        "value": 1.0001
+      },
+      "expect": {
+        "component": "progress",
+        "value": 1,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": [
+        "invalidProp@props.value"
+      ]
+    },
+    {
+      "name": "progress: a percent number is clamped and reported",
+      "type": "progress",
+      "props": {
+        "value": 50
+      },
+      "expect": {
+        "component": "progress",
+        "value": 1,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": [
+        "invalidProp@props.value"
+      ]
+    },
+    {
+      "name": "progress: under 0 is clamped and reported",
+      "type": "progress",
+      "props": {
+        "value": -0.5
+      },
+      "expect": {
+        "component": "progress",
+        "value": 0,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": [
+        "invalidProp@props.value"
+      ]
+    },
+    {
+      "name": "progress: a numeric string is not read",
+      "type": "progress",
+      "props": {
+        "value": "0.5"
+      },
+      "expect": {
+        "component": "progress",
+        "value": null,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": [
+        "invalidProp@props.value"
+      ]
+    },
+    {
+      "name": "progress: a full-width numeric string is not read",
+      "type": "progress",
+      "props": {
+        "value": "０．５"
+      },
+      "expect": {
+        "component": "progress",
+        "value": null,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": [
+        "invalidProp@props.value"
+      ]
+    },
+    {
+      "name": "progress: a percent string is not read",
+      "type": "progress",
+      "props": {
+        "value": "50%"
+      },
+      "expect": {
+        "component": "progress",
+        "value": null,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": [
+        "invalidProp@props.value"
+      ]
+    },
+    {
+      "name": "progress: a bool is not read",
+      "type": "progress",
+      "props": {
+        "value": true
+      },
+      "expect": {
+        "component": "progress",
+        "value": null,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": [
+        "invalidProp@props.value"
+      ]
+    },
+    {
+      "name": "progress: an array is not read",
+      "type": "progress",
+      "props": {
+        "value": [
+          0.5
+        ]
+      },
+      "expect": {
+        "component": "progress",
+        "value": null,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": [
+        "invalidProp@props.value"
+      ]
+    },
+    {
+      "name": "progress: an object is not read",
+      "type": "progress",
+      "props": {
+        "value": {
+          "done": 1,
+          "total": 2
+        }
+      },
+      "expect": {
+        "component": "progress",
+        "value": null,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": [
+        "invalidProp@props.value"
+      ]
+    },
+    {
+      "name": "progress: just over 0",
+      "type": "progress",
+      "props": {
+        "value": 0.0001
+      },
+      "expect": {
+        "component": "progress",
+        "value": 0.0001,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": []
+    },
+    {
+      "name": "progress: just under 0 is clamped and reported",
+      "type": "progress",
+      "props": {
+        "value": -0.0001
+      },
+      "expect": {
+        "component": "progress",
+        "value": 0,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": [
+        "invalidProp@props.value"
+      ]
+    },
+    {
+      "name": "progress: a huge number is clamped and reported",
+      "type": "progress",
+      "props": {
+        "value": 1e+308
+      },
+      "expect": {
+        "component": "progress",
+        "value": 1,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": [
+        "invalidProp@props.value"
+      ]
+    },
+    {
+      "name": "progress: a circle with colors",
+      "type": "progress",
+      "props": {
+        "value": 0.5,
+        "shape": "circle",
+        "color": "#0a84ff",
+        "trackColor": "#0001"
+      },
+      "expect": {
+        "component": "progress",
+        "value": 0.5,
+        "shape": "circle",
+        "color": "#0A84FFFF",
+        "trackColor": "#00000011"
+      },
+      "issues": []
+    },
+    {
+      "name": "progress: a gradient color is reported and the default color is used",
+      "type": "progress",
+      "props": {
+        "value": 0.5,
+        "color": {
+          "linear": {
+            "colors": [
+              "#000",
+              "#fff"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "component": "progress",
+        "value": 0.5,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": [
+        "invalidProp@props.color"
+      ]
+    },
+    {
+      "name": "progress: a bar written out",
+      "type": "progress",
+      "props": {
+        "value": 1,
+        "shape": "bar"
+      },
+      "expect": {
+        "component": "progress",
+        "value": 1,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": []
+    },
+    {
+      "name": "progress: null shape is the default",
+      "type": "progress",
+      "props": {
+        "shape": null
+      },
+      "expect": {
+        "component": "progress",
+        "value": null,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": []
+    },
+    {
+      "name": "progress: shape names are case-sensitive",
+      "type": "progress",
+      "props": {
+        "shape": "Circle"
+      },
+      "expect": {
+        "component": "progress",
+        "value": null,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": [
+        "invalidProp@props.shape"
+      ]
+    },
+    {
+      "name": "progress: a full-width shape name is not read",
+      "type": "progress",
+      "props": {
+        "shape": "ｃｉｒｃｌｅ"
+      },
+      "expect": {
+        "component": "progress",
+        "value": null,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": [
+        "invalidProp@props.shape"
+      ]
+    },
+    {
+      "name": "progress: a shape name with spaces is not read",
+      "type": "progress",
+      "props": {
+        "shape": " circle"
+      },
+      "expect": {
+        "component": "progress",
+        "value": null,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": [
+        "invalidProp@props.shape"
+      ]
+    },
+    {
+      "name": "progress: the Material names are not shapes",
+      "type": "progress",
+      "props": {
+        "shape": "circular"
+      },
+      "expect": {
+        "component": "progress",
+        "value": null,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": [
+        "invalidProp@props.shape"
+      ]
+    },
+    {
+      "name": "progress: a number and a bool shape are not read",
+      "type": "progress",
+      "props": {
+        "shape": 1,
+        "trackColor": true
+      },
+      "expect": {
+        "component": "progress",
+        "value": null,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": [
+        "invalidProp@props.shape",
+        "invalidProp@props.trackColor"
+      ]
+    },
+    {
+      "name": "progress: bad colors are reported",
+      "type": "progress",
+      "props": {
+        "value": 0.5,
+        "color": "blue",
+        "trackColor": 1
+      },
+      "expect": {
+        "component": "progress",
+        "value": 0.5,
+        "shape": "bar",
+        "color": null,
+        "trackColor": null
+      },
+      "issues": [
+        "invalidProp@props.color",
+        "invalidProp@props.trackColor"
+      ]
+    },
+    {
+      "name": "progress: color tokens",
+      "type": "progress",
+      "props": {
+        "color": "@color/accent",
+        "trackColor": "@color/line"
+      },
+      "expect": {
+        "component": "progress",
+        "value": null,
+        "shape": "bar",
+        "color": "#FF9500FF",
+        "trackColor": "#DDDDDDFF"
+      },
+      "issues": [],
+      "theme": {
+        "colors": {
+          "accent": "#ff9500",
+          "line": "#ddd"
+        }
+      }
+    }
+  ]
+}

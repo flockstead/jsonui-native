@@ -1,0 +1,388 @@
+{
+  "version": 1,
+  "state": {
+    "query": "",
+    "submitted": "",
+    "cancelled": 0
+  },
+  "navigation": {
+    "title": "メニューを探す",
+    "search": {
+      "bind": "query",
+      "placeholder": "名前・説明で探す",
+      "onSubmit": {
+        "type": "setState",
+        "path": "submitted",
+        "value": "${state.query}"
+      },
+      "onCancel": {
+        "type": "setState",
+        "path": "cancelled",
+        "value": "${state.cancelled + 1}"
+      }
+    }
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "width": "fill",
+          "padding": {
+            "bottom": 24
+          }
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 6,
+              "width": "fill",
+              "padding": {
+                "horizontal": 16,
+                "top": 8,
+                "bottom": 8
+              }
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"navigation\": { \"search\": { \"bind\": \"query\", \"placeholder\": \"名前・説明で探す\", \"onSubmit\": …, \"onCancel\": … } }",
+                  "fontSize": 12,
+                  "fontFamily": "monospace",
+                  "color": "@color/text",
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 6,
+                  "padding": {
+                    "horizontal": 8,
+                    "vertical": 4
+                  }
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "search を書くと、バーのタイトルの下に OS の標準の検索欄をいつも出します（iOS は searchable、Android は Material 3 の検索欄）。打った文字は bind の state に入り、onChange が走ります。確定キーで onSubmit、iOS のキャンセル・Android の ← で欄を空にして onCancel です。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "検索した語: ${state.submitted == '' ? '（まだ無し）' : state.submitted} ・ キャンセルした回数: ${state.cancelled}",
+                  "fontSize": 12,
+                  "color": "@color/text"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "row",
+                "visible": "${contains('ブレンド 深煎り・苦味しっかり', state.query)}",
+                "props": {
+                  "spacing": 12,
+                  "width": "fill",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "☕️",
+                      "fontSize": 28
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "ブレンド",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "深煎り・苦味しっかり",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "visible": "${contains('カフェラテ ミルク多め', state.query)}",
+                "props": {
+                  "spacing": 12,
+                  "width": "fill",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "🥛",
+                      "fontSize": 28
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "カフェラテ",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "ミルク多め",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "visible": "${contains('抹茶ラテ 京都の抹茶', state.query)}",
+                "props": {
+                  "spacing": 12,
+                  "width": "fill",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "🍵",
+                      "fontSize": 28
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "抹茶ラテ",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "京都の抹茶",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "visible": "${contains('チーズケーキ しっとり濃厚', state.query)}",
+                "props": {
+                  "spacing": 12,
+                  "width": "fill",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "🍰",
+                      "fontSize": 28
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "チーズケーキ",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "しっとり濃厚",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "visible": "${contains('クロワッサン バター香る', state.query)}",
+                "props": {
+                  "spacing": 12,
+                  "width": "fill",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "🥐",
+                      "fontSize": 28
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "クロワッサン",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "バター香る",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "visible": "${contains('ガトーショコラ ほろ苦い', state.query)}",
+                "props": {
+                  "spacing": 12,
+                  "width": "fill",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "🍫",
+                      "fontSize": 28
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "ガトーショコラ",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "ほろ苦い",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "visible": "${!(contains('ブレンド 深煎り・苦味しっかり', state.query) || contains('カフェラテ ミルク多め', state.query) || contains('抹茶ラテ 京都の抹茶', state.query) || contains('チーズケーキ しっとり濃厚', state.query) || contains('クロワッサン バター香る', state.query) || contains('ガトーショコラ ほろ苦い', state.query))}",
+            "props": {
+              "text": "「${state.query}」に合うメニューはありません",
+              "fontSize": 14,
+              "color": "@color/textSecondary",
+              "padding": {
+                "horizontal": 16,
+                "vertical": 24
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,314 @@
+{
+  "description": "読んだ指定のうち、type のノードに実際に掛けるもの（JsonUIAccessibility.applied。仕様 12.1 節）。props を resolve してから applied を呼ぶ（表の props に報告は無い）。expect は指定のあるものだけ",
+  "cases": [
+    {
+      "name": "button keeps label, hint, heading and selected",
+      "type": "button",
+      "props": {
+        "accessibilityLabel": "閉じる",
+        "accessibilityHint": "画面を閉じます",
+        "accessibilityHeading": true,
+        "accessibilitySelected": true
+      },
+      "expect": {
+        "label": "閉じる",
+        "hint": "画面を閉じます",
+        "heading": true,
+        "selected": true
+      }
+    },
+    {
+      "name": "text drops the hint",
+      "type": "text",
+      "props": {
+        "accessibilityLabel": "閉じる",
+        "accessibilityHint": "画面を閉じます",
+        "accessibilityHeading": true,
+        "accessibilitySelected": true
+      },
+      "expect": {
+        "label": "閉じる",
+        "heading": true,
+        "selected": true
+      }
+    },
+    {
+      "name": "selected alone on a pressable frame",
+      "type": "row",
+      "props": {
+        "accessibilitySelected": true
+      },
+      "expect": {
+        "selected": true
+      }
+    },
+    {
+      "name": "selected false is the same as unset",
+      "type": "button",
+      "props": {
+        "accessibilitySelected": false,
+        "accessibilityLabel": "すべて"
+      },
+      "expect": {
+        "label": "すべて"
+      }
+    },
+    {
+      "name": "progress drops the hint",
+      "type": "progress",
+      "props": {
+        "accessibilityLabel": "読み込み",
+        "accessibilityHint": "しばらく待つ"
+      },
+      "expect": {
+        "label": "読み込み"
+      }
+    },
+    {
+      "name": "image: a label is used even without alt",
+      "type": "image",
+      "props": {
+        "accessibilityLabel": "写真",
+        "alt": ""
+      },
+      "expect": {
+        "label": "写真"
+      }
+    },
+    {
+      "name": "containers and unknown types are like text",
+      "type": "column",
+      "props": {
+        "accessibilityLabel": "閉じる",
+        "accessibilityHint": "画面を閉じます",
+        "accessibilityHeading": true,
+        "accessibilitySelected": true
+      },
+      "expect": {
+        "label": "閉じる",
+        "heading": true,
+        "selected": true
+      }
+    },
+    {
+      "name": "an app component type is like text",
+      "type": "badge",
+      "props": {
+        "accessibilityLabel": "閉じる",
+        "accessibilityHint": "画面を閉じます",
+        "accessibilityHeading": true,
+        "accessibilitySelected": true
+      },
+      "expect": {
+        "label": "閉じる",
+        "heading": true,
+        "selected": true
+      }
+    },
+    {
+      "name": "textField ignores label, hint, heading and selected",
+      "type": "textField",
+      "props": {
+        "accessibilityLabel": "閉じる",
+        "accessibilityHint": "画面を閉じます",
+        "accessibilityHeading": true,
+        "accessibilitySelected": true
+      },
+      "expect": {}
+    },
+    {
+      "name": "textField can be hidden",
+      "type": "textField",
+      "props": {
+        "accessibilityHidden": true
+      },
+      "expect": {
+        "hidden": true
+      }
+    },
+    {
+      "name": "toggle ignores label, hint, heading and selected",
+      "type": "toggle",
+      "props": {
+        "accessibilityLabel": "閉じる",
+        "accessibilityHint": "画面を閉じます",
+        "accessibilityHeading": true,
+        "accessibilitySelected": true
+      },
+      "expect": {}
+    },
+    {
+      "name": "toggle can be hidden",
+      "type": "toggle",
+      "props": {
+        "accessibilityHidden": true
+      },
+      "expect": {
+        "hidden": true
+      }
+    },
+    {
+      "name": "picker ignores label, hint, heading and selected",
+      "type": "picker",
+      "props": {
+        "accessibilityLabel": "閉じる",
+        "accessibilityHint": "画面を閉じます",
+        "accessibilityHeading": true,
+        "accessibilitySelected": true
+      },
+      "expect": {}
+    },
+    {
+      "name": "picker can be hidden",
+      "type": "picker",
+      "props": {
+        "accessibilityHidden": true
+      },
+      "expect": {
+        "hidden": true
+      }
+    },
+    {
+      "name": "datePicker ignores label, hint, heading and selected",
+      "type": "datePicker",
+      "props": {
+        "accessibilityLabel": "閉じる",
+        "accessibilityHint": "画面を閉じます",
+        "accessibilityHeading": true,
+        "accessibilitySelected": true
+      },
+      "expect": {}
+    },
+    {
+      "name": "datePicker can be hidden",
+      "type": "datePicker",
+      "props": {
+        "accessibilityHidden": true
+      },
+      "expect": {
+        "hidden": true
+      }
+    },
+    {
+      "name": "calendar ignores label, hint, heading and selected",
+      "type": "calendar",
+      "props": {
+        "accessibilityLabel": "閉じる",
+        "accessibilityHint": "画面を閉じます",
+        "accessibilityHeading": true,
+        "accessibilitySelected": true
+      },
+      "expect": {}
+    },
+    {
+      "name": "calendar can be hidden",
+      "type": "calendar",
+      "props": {
+        "accessibilityHidden": true
+      },
+      "expect": {
+        "hidden": true
+      }
+    },
+    {
+      "name": "slider ignores label, hint, heading and selected",
+      "type": "slider",
+      "props": {
+        "accessibilityLabel": "閉じる",
+        "accessibilityHint": "画面を閉じます",
+        "accessibilityHeading": true,
+        "accessibilitySelected": true
+      },
+      "expect": {}
+    },
+    {
+      "name": "slider can be hidden",
+      "type": "slider",
+      "props": {
+        "accessibilityHidden": true
+      },
+      "expect": {
+        "hidden": true
+      }
+    },
+    {
+      "name": "map ignores label, hint, heading and selected",
+      "type": "map",
+      "props": {
+        "accessibilityLabel": "閉じる",
+        "accessibilityHint": "画面を閉じます",
+        "accessibilityHeading": true,
+        "accessibilitySelected": true
+      },
+      "expect": {}
+    },
+    {
+      "name": "map can be hidden",
+      "type": "map",
+      "props": {
+        "accessibilityHidden": true
+      },
+      "expect": {
+        "hidden": true
+      }
+    },
+    {
+      "name": "hidden wins over everything",
+      "type": "button",
+      "props": {
+        "accessibilityLabel": "閉じる",
+        "accessibilityHint": "画面を閉じます",
+        "accessibilityHeading": true,
+        "accessibilitySelected": true,
+        "accessibilityHidden": true
+      },
+      "expect": {
+        "hidden": true
+      }
+    },
+    {
+      "name": "false is the same as unset",
+      "type": "text",
+      "props": {
+        "accessibilityHidden": false,
+        "accessibilityHeading": false
+      },
+      "expect": {}
+    },
+    {
+      "name": "false hidden keeps the others",
+      "type": "text",
+      "props": {
+        "accessibilityHidden": false,
+        "accessibilityLabel": "あ"
+      },
+      "expect": {
+        "label": "あ"
+      }
+    },
+    {
+      "name": "type names are case-sensitive",
+      "type": "Button",
+      "props": {
+        "accessibilityHint": "x"
+      },
+      "expect": {}
+    },
+    {
+      "name": "type names are case-sensitive for inputs",
+      "type": "TextField",
+      "props": {
+        "accessibilityLabel": "x"
+      },
+      "expect": {
+        "label": "x"
+      }
+    },
+    {
+      "name": "empty props",
+      "type": "text",
+      "props": {},
+      "expect": {}
+    }
+  ]
+}

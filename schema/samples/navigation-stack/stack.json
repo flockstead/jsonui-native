@@ -1,0 +1,1838 @@
+{
+  "description": "ライブラリ標準の画面の履歴（JsonUINavigationStack。仕様 1.5 節）。root（と params）で作り、steps の event を順に当てる。event は [push, route, params?]・[present, route, params?]・[reset, route, params?]・[navigate, route, params, presentation, detents?]（detents は sheet の高さの配列。無ければ既定）・[back]・[dismiss]・[popTo, id]。changed は履歴が変わったか。repeat があれば同じ event をその回数当て、どれも同じ changed になる。stack は \"id route\"（モーダルの始まりは route の前に +、params があれば後ろに正規化した JSON、シートの始まりはさらに後ろに sheet:高さ,高さ）、leading は画面ごとの左上のボタン（none・back・close）、sheetLayers はシートごとの並び（JsonUINavigationStack.sheetLayers）の id。画面が多いときは count（画面の数）と top（いちばん上の項目）だけを比べる",
+  "cases": [
+    {
+      "name": "only the root: back and dismiss do nothing",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "leading": [
+          "none"
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "back"
+          ],
+          "changed": false,
+          "stack": [
+            "0 home"
+          ],
+          "leading": [
+            "none"
+          ]
+        },
+        {
+          "event": [
+            "dismiss"
+          ],
+          "changed": false,
+          "stack": [
+            "0 home"
+          ],
+          "leading": [
+            "none"
+          ]
+        },
+        {
+          "event": [
+            "popTo",
+            0
+          ],
+          "changed": false,
+          "stack": [
+            "0 home"
+          ],
+          "leading": [
+            "none"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "push twice, then back",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "leading": [
+          "none"
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "push",
+            "a"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a"
+          ],
+          "leading": [
+            "none",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "push",
+            "b"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a",
+            "2 b"
+          ],
+          "leading": [
+            "none",
+            "back",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "back"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a"
+          ],
+          "leading": [
+            "none",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "back"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "leading": [
+            "none"
+          ]
+        },
+        {
+          "event": [
+            "back"
+          ],
+          "changed": false,
+          "stack": [
+            "0 home"
+          ],
+          "leading": [
+            "none"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the same route twice gets different ids",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "leading": [
+          "none"
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "push",
+            "a"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a"
+          ],
+          "leading": [
+            "none",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "push",
+            "a"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a",
+            "2 a"
+          ],
+          "leading": [
+            "none",
+            "back",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "back"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a"
+          ],
+          "leading": [
+            "none",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "push",
+            "a"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a",
+            "3 a"
+          ],
+          "leading": [
+            "none",
+            "back",
+            "back"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a modal starts with close and pushes inside it",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "leading": [
+          "none"
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "present",
+            "m"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 +m"
+          ],
+          "leading": [
+            "none",
+            "close"
+          ]
+        },
+        {
+          "event": [
+            "push",
+            "n"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 +m",
+            "2 n"
+          ],
+          "leading": [
+            "none",
+            "close",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "back"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 +m"
+          ],
+          "leading": [
+            "none",
+            "close"
+          ]
+        },
+        {
+          "event": [
+            "back"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "leading": [
+            "none"
+          ]
+        },
+        {
+          "event": [
+            "back"
+          ],
+          "changed": false,
+          "stack": [
+            "0 home"
+          ],
+          "leading": [
+            "none"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dismiss closes the modal with the screens pushed in it",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "leading": [
+          "none"
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "push",
+            "a"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a"
+          ],
+          "leading": [
+            "none",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "present",
+            "m"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a",
+            "2 +m"
+          ],
+          "leading": [
+            "none",
+            "back",
+            "close"
+          ]
+        },
+        {
+          "event": [
+            "push",
+            "n"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a",
+            "2 +m",
+            "3 n"
+          ],
+          "leading": [
+            "none",
+            "back",
+            "close",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "push",
+            "o"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a",
+            "2 +m",
+            "3 n",
+            "4 o"
+          ],
+          "leading": [
+            "none",
+            "back",
+            "close",
+            "back",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "dismiss"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a"
+          ],
+          "leading": [
+            "none",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "dismiss"
+          ],
+          "changed": false,
+          "stack": [
+            "0 home",
+            "1 a"
+          ],
+          "leading": [
+            "none",
+            "back"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a modal over a modal",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "leading": [
+          "none"
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "present",
+            "m1"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 +m1"
+          ],
+          "leading": [
+            "none",
+            "close"
+          ]
+        },
+        {
+          "event": [
+            "push",
+            "x"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 +m1",
+            "2 x"
+          ],
+          "leading": [
+            "none",
+            "close",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "present",
+            "m2"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 +m1",
+            "2 x",
+            "3 +m2"
+          ],
+          "leading": [
+            "none",
+            "close",
+            "back",
+            "close"
+          ]
+        },
+        {
+          "event": [
+            "push",
+            "y"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 +m1",
+            "2 x",
+            "3 +m2",
+            "4 y"
+          ],
+          "leading": [
+            "none",
+            "close",
+            "back",
+            "close",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "dismiss"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 +m1",
+            "2 x"
+          ],
+          "leading": [
+            "none",
+            "close",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "back"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 +m1"
+          ],
+          "leading": [
+            "none",
+            "close"
+          ]
+        },
+        {
+          "event": [
+            "dismiss"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "leading": [
+            "none"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reset closes modals and keeps counting ids",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "leading": [
+          "none"
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "push",
+            "a"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a"
+          ],
+          "leading": [
+            "none",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "present",
+            "m"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a",
+            "2 +m"
+          ],
+          "leading": [
+            "none",
+            "back",
+            "close"
+          ]
+        },
+        {
+          "event": [
+            "push",
+            "n"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a",
+            "2 +m",
+            "3 n"
+          ],
+          "leading": [
+            "none",
+            "back",
+            "close",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "reset",
+            "login"
+          ],
+          "changed": true,
+          "stack": [
+            "4 login"
+          ],
+          "leading": [
+            "none"
+          ]
+        },
+        {
+          "event": [
+            "back"
+          ],
+          "changed": false,
+          "stack": [
+            "4 login"
+          ],
+          "leading": [
+            "none"
+          ]
+        },
+        {
+          "event": [
+            "push",
+            "b"
+          ],
+          "changed": true,
+          "stack": [
+            "4 login",
+            "5 b"
+          ],
+          "leading": [
+            "none",
+            "back"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "popTo goes back to an entry",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "leading": [
+          "none"
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "push",
+            "a"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a"
+          ],
+          "leading": [
+            "none",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "push",
+            "b"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a",
+            "2 b"
+          ],
+          "leading": [
+            "none",
+            "back",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "present",
+            "m"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a",
+            "2 b",
+            "3 +m"
+          ],
+          "leading": [
+            "none",
+            "back",
+            "back",
+            "close"
+          ]
+        },
+        {
+          "event": [
+            "popTo",
+            3
+          ],
+          "changed": false,
+          "stack": [
+            "0 home",
+            "1 a",
+            "2 b",
+            "3 +m"
+          ],
+          "leading": [
+            "none",
+            "back",
+            "back",
+            "close"
+          ]
+        },
+        {
+          "event": [
+            "popTo",
+            1
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a"
+          ],
+          "leading": [
+            "none",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "popTo",
+            9
+          ],
+          "changed": false,
+          "stack": [
+            "0 home",
+            "1 a"
+          ],
+          "leading": [
+            "none",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "popTo",
+            1
+          ],
+          "changed": false,
+          "stack": [
+            "0 home",
+            "1 a"
+          ],
+          "leading": [
+            "none",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "popTo",
+            0
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "leading": [
+            "none"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "navigate maps presentation",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "leading": [
+          "none"
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "navigate",
+            "a",
+            null,
+            "push"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a"
+          ],
+          "leading": [
+            "none",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "m",
+            null,
+            "modal"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a",
+            "2 +m"
+          ],
+          "leading": [
+            "none",
+            "back",
+            "close"
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "x",
+            null,
+            "unknown"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 a",
+            "2 +m",
+            "3 x"
+          ],
+          "leading": [
+            "none",
+            "back",
+            "close",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "r",
+            null,
+            "root"
+          ],
+          "changed": true,
+          "stack": [
+            "4 r"
+          ],
+          "leading": [
+            "none"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "params are kept with the entry",
+      "root": "ホーム",
+      "params": {
+        "tab": "全角１"
+      },
+      "initial": {
+        "stack": [
+          "0 ホーム {\"tab\":\"全角１\"}"
+        ],
+        "leading": [
+          "none"
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "push",
+            "商品",
+            {
+              "id": "☕️",
+              "n": 1
+            }
+          ],
+          "changed": true,
+          "stack": [
+            "0 ホーム {\"tab\":\"全角１\"}",
+            "1 商品 {\"id\":\"☕️\",\"n\":1}"
+          ],
+          "leading": [
+            "none",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "present",
+            "が",
+            [
+              1,
+              "❤️"
+            ]
+          ],
+          "changed": true,
+          "stack": [
+            "0 ホーム {\"tab\":\"全角１\"}",
+            "1 商品 {\"id\":\"☕️\",\"n\":1}",
+            "2 +が [1,\"❤️\"]"
+          ],
+          "leading": [
+            "none",
+            "back",
+            "close"
+          ]
+        },
+        {
+          "event": [
+            "push",
+            "n",
+            1.0
+          ],
+          "changed": true,
+          "stack": [
+            "0 ホーム {\"tab\":\"全角１\"}",
+            "1 商品 {\"id\":\"☕️\",\"n\":1}",
+            "2 +が [1,\"❤️\"]",
+            "3 n 1"
+          ],
+          "leading": [
+            "none",
+            "back",
+            "close",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "push",
+            "z",
+            -0.0
+          ],
+          "changed": true,
+          "stack": [
+            "0 ホーム {\"tab\":\"全角１\"}",
+            "1 商品 {\"id\":\"☕️\",\"n\":1}",
+            "2 +が [1,\"❤️\"]",
+            "3 n 1",
+            "4 z 0"
+          ],
+          "leading": [
+            "none",
+            "back",
+            "close",
+            "back",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "push",
+            "d",
+            1.5
+          ],
+          "changed": true,
+          "stack": [
+            "0 ホーム {\"tab\":\"全角１\"}",
+            "1 商品 {\"id\":\"☕️\",\"n\":1}",
+            "2 +が [1,\"❤️\"]",
+            "3 n 1",
+            "4 z 0",
+            "5 d 1.5"
+          ],
+          "leading": [
+            "none",
+            "back",
+            "close",
+            "back",
+            "back",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "push",
+            "t",
+            true
+          ],
+          "changed": true,
+          "stack": [
+            "0 ホーム {\"tab\":\"全角１\"}",
+            "1 商品 {\"id\":\"☕️\",\"n\":1}",
+            "2 +が [1,\"❤️\"]",
+            "3 n 1",
+            "4 z 0",
+            "5 d 1.5",
+            "6 t true"
+          ],
+          "leading": [
+            "none",
+            "back",
+            "close",
+            "back",
+            "back",
+            "back",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "push",
+            "s",
+            "文字"
+          ],
+          "changed": true,
+          "stack": [
+            "0 ホーム {\"tab\":\"全角１\"}",
+            "1 商品 {\"id\":\"☕️\",\"n\":1}",
+            "2 +が [1,\"❤️\"]",
+            "3 n 1",
+            "4 z 0",
+            "5 d 1.5",
+            "6 t true",
+            "7 s \"文字\""
+          ],
+          "leading": [
+            "none",
+            "back",
+            "close",
+            "back",
+            "back",
+            "back",
+            "back",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "push",
+            "e",
+            []
+          ],
+          "changed": true,
+          "stack": [
+            "0 ホーム {\"tab\":\"全角１\"}",
+            "1 商品 {\"id\":\"☕️\",\"n\":1}",
+            "2 +が [1,\"❤️\"]",
+            "3 n 1",
+            "4 z 0",
+            "5 d 1.5",
+            "6 t true",
+            "7 s \"文字\"",
+            "8 e []"
+          ],
+          "leading": [
+            "none",
+            "back",
+            "close",
+            "back",
+            "back",
+            "back",
+            "back",
+            "back",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "reset",
+            "",
+            {
+              "empty": ""
+            }
+          ],
+          "changed": true,
+          "stack": [
+            "9  {\"empty\":\"\"}"
+          ],
+          "leading": [
+            "none"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "routes are kept as they are (NFD, emoji, spaces)",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "leading": [
+          "none"
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "push",
+            "が"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 が"
+          ],
+          "leading": [
+            "none",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "push",
+            "が"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 が",
+            "2 が"
+          ],
+          "leading": [
+            "none",
+            "back",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "push",
+            "❤️ x"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 が",
+            "2 が",
+            "3 ❤️ x"
+          ],
+          "leading": [
+            "none",
+            "back",
+            "back",
+            "back"
+          ]
+        },
+        {
+          "event": [
+            "back"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 が",
+            "2 が"
+          ],
+          "leading": [
+            "none",
+            "back",
+            "back"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the cap is 100 entries including the root",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "leading": [
+          "none"
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "push",
+            "a"
+          ],
+          "changed": true,
+          "repeat": 98,
+          "count": 99,
+          "top": "98 a"
+        },
+        {
+          "event": [
+            "push",
+            "b"
+          ],
+          "changed": true,
+          "count": 100,
+          "top": "99 b"
+        },
+        {
+          "event": [
+            "push",
+            "c"
+          ],
+          "changed": false,
+          "count": 100,
+          "top": "99 b"
+        },
+        {
+          "event": [
+            "present",
+            "m"
+          ],
+          "changed": false,
+          "count": 100,
+          "top": "99 b"
+        },
+        {
+          "event": [
+            "navigate",
+            "x",
+            null,
+            "push"
+          ],
+          "changed": false,
+          "count": 100,
+          "top": "99 b"
+        },
+        {
+          "event": [
+            "navigate",
+            "x",
+            null,
+            "modal"
+          ],
+          "changed": false,
+          "count": 100,
+          "top": "99 b"
+        },
+        {
+          "event": [
+            "navigate",
+            "x",
+            null,
+            "unknown"
+          ],
+          "changed": false,
+          "count": 100,
+          "top": "99 b"
+        },
+        {
+          "event": [
+            "back"
+          ],
+          "changed": true,
+          "count": 99,
+          "top": "98 a"
+        },
+        {
+          "event": [
+            "present",
+            "m"
+          ],
+          "changed": true,
+          "count": 100,
+          "top": "100 +m"
+        },
+        {
+          "event": [
+            "dismiss"
+          ],
+          "changed": true,
+          "count": 99,
+          "top": "98 a"
+        },
+        {
+          "event": [
+            "navigate",
+            "r",
+            null,
+            "root"
+          ],
+          "changed": true,
+          "stack": [
+            "101 r"
+          ],
+          "leading": [
+            "none"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the cap counts screens inside modals",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "leading": [
+          "none"
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "present",
+            "m"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 +m"
+          ],
+          "leading": [
+            "none",
+            "close"
+          ]
+        },
+        {
+          "event": [
+            "push",
+            "a"
+          ],
+          "changed": true,
+          "repeat": 97,
+          "count": 99,
+          "top": "98 a"
+        },
+        {
+          "event": [
+            "push",
+            "b"
+          ],
+          "changed": true,
+          "count": 100,
+          "top": "99 b"
+        },
+        {
+          "event": [
+            "push",
+            "c"
+          ],
+          "changed": false,
+          "count": 100,
+          "top": "99 b"
+        },
+        {
+          "event": [
+            "dismiss"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home"
+          ],
+          "leading": [
+            "none"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sheet: opens as a modal with detents, pushes inside it, and closes like a modal (spec 1.5)",
+      "root": "ホーム",
+      "initial": {
+        "stack": [
+          "0 ホーム"
+        ],
+        "leading": [
+          "none"
+        ],
+        "sheetLayers": [
+          [
+            0
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "navigate",
+            "絞り込み",
+            null,
+            "sheet"
+          ],
+          "changed": true,
+          "stack": [
+            "0 ホーム",
+            "1 +絞り込み sheet:medium,large"
+          ],
+          "leading": [
+            "none",
+            "close"
+          ],
+          "sheetLayers": [
+            [
+              0
+            ],
+            [
+              1
+            ]
+          ]
+        },
+        {
+          "event": [
+            "push",
+            "詳細"
+          ],
+          "changed": true,
+          "stack": [
+            "0 ホーム",
+            "1 +絞り込み sheet:medium,large",
+            "2 詳細"
+          ],
+          "leading": [
+            "none",
+            "close",
+            "back"
+          ],
+          "sheetLayers": [
+            [
+              0
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "event": [
+            "dismiss"
+          ],
+          "changed": true,
+          "stack": [
+            "0 ホーム"
+          ],
+          "leading": [
+            "none"
+          ],
+          "sheetLayers": [
+            [
+              0
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "😀❤️",
+            {
+              "id": "が"
+            },
+            "sheet",
+            [
+              "large",
+              "medium",
+              "large"
+            ]
+          ],
+          "changed": true,
+          "stack": [
+            "0 ホーム",
+            "3 +😀❤️ {\"id\":\"が\"} sheet:medium,large"
+          ],
+          "leading": [
+            "none",
+            "close"
+          ],
+          "sheetLayers": [
+            [
+              0
+            ],
+            [
+              3
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "選ぶ",
+            null,
+            "sheet",
+            [
+              "large"
+            ]
+          ],
+          "changed": true,
+          "stack": [
+            "0 ホーム",
+            "3 +😀❤️ {\"id\":\"が\"} sheet:medium,large",
+            "4 +選ぶ sheet:large"
+          ],
+          "leading": [
+            "none",
+            "close",
+            "close"
+          ],
+          "sheetLayers": [
+            [
+              0
+            ],
+            [
+              3
+            ],
+            [
+              4
+            ]
+          ]
+        },
+        {
+          "event": [
+            "back"
+          ],
+          "changed": true,
+          "stack": [
+            "0 ホーム",
+            "3 +😀❤️ {\"id\":\"が\"} sheet:medium,large"
+          ],
+          "leading": [
+            "none",
+            "close"
+          ],
+          "sheetLayers": [
+            [
+              0
+            ],
+            [
+              3
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "m",
+            null,
+            "modal",
+            [
+              "medium"
+            ]
+          ],
+          "changed": true,
+          "stack": [
+            "0 ホーム",
+            "3 +😀❤️ {\"id\":\"が\"} sheet:medium,large",
+            "5 +m"
+          ],
+          "leading": [
+            "none",
+            "close",
+            "close"
+          ],
+          "sheetLayers": [
+            [
+              0
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "小さい",
+            null,
+            "sheet",
+            [
+              "medium"
+            ]
+          ],
+          "changed": true,
+          "stack": [
+            "0 ホーム",
+            "3 +😀❤️ {\"id\":\"が\"} sheet:medium,large",
+            "5 +m",
+            "6 +小さい sheet:medium"
+          ],
+          "leading": [
+            "none",
+            "close",
+            "close",
+            "close"
+          ],
+          "sheetLayers": [
+            [
+              0
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              6
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "空",
+            null,
+            "sheet",
+            []
+          ],
+          "changed": true,
+          "stack": [
+            "0 ホーム",
+            "3 +😀❤️ {\"id\":\"が\"} sheet:medium,large",
+            "5 +m",
+            "6 +小さい sheet:medium",
+            "7 +空 sheet:medium,large"
+          ],
+          "leading": [
+            "none",
+            "close",
+            "close",
+            "close",
+            "close"
+          ],
+          "sheetLayers": [
+            [
+              0
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              6
+            ],
+            [
+              7
+            ]
+          ]
+        },
+        {
+          "event": [
+            "popTo",
+            3
+          ],
+          "changed": true,
+          "stack": [
+            "0 ホーム",
+            "3 +😀❤️ {\"id\":\"が\"} sheet:medium,large"
+          ],
+          "leading": [
+            "none",
+            "close"
+          ],
+          "sheetLayers": [
+            [
+              0
+            ],
+            [
+              3
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "ホーム",
+            null,
+            "root"
+          ],
+          "changed": true,
+          "stack": [
+            "8 ホーム"
+          ],
+          "leading": [
+            "none"
+          ],
+          "sheetLayers": [
+            [
+              8
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sheet: the 100-screen cap counts sheets too",
+      "root": "home",
+      "initial": {
+        "count": 1
+      },
+      "steps": [
+        {
+          "event": [
+            "push",
+            "a"
+          ],
+          "changed": true,
+          "repeat": 98,
+          "count": 99,
+          "top": "98 a"
+        },
+        {
+          "event": [
+            "navigate",
+            "s",
+            null,
+            "sheet",
+            [
+              "medium"
+            ]
+          ],
+          "changed": true,
+          "count": 100,
+          "top": "99 +s sheet:medium"
+        },
+        {
+          "event": [
+            "navigate",
+            "t",
+            null,
+            "sheet"
+          ],
+          "changed": false,
+          "count": 100,
+          "top": "99 +s sheet:medium"
+        },
+        {
+          "event": [
+            "dismiss"
+          ],
+          "changed": true,
+          "count": 99,
+          "top": "98 a"
+        }
+      ]
+    },
+    {
+      "name": "sheet: a sheet opened over a modal starts a new sheet layer; the modal stays in the layer below",
+      "root": "home",
+      "initial": {
+        "stack": [
+          "0 home"
+        ],
+        "leading": [
+          "none"
+        ],
+        "sheetLayers": [
+          [
+            0
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "event": [
+            "navigate",
+            "m",
+            null,
+            "modal"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 +m"
+          ],
+          "leading": [
+            "none",
+            "close"
+          ],
+          "sheetLayers": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "event": [
+            "navigate",
+            "s",
+            null,
+            "sheet"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 +m",
+            "2 +s sheet:medium,large"
+          ],
+          "leading": [
+            "none",
+            "close",
+            "close"
+          ],
+          "sheetLayers": [
+            [
+              0,
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        },
+        {
+          "event": [
+            "dismiss"
+          ],
+          "changed": true,
+          "stack": [
+            "0 home",
+            "1 +m"
+          ],
+          "leading": [
+            "none",
+            "close"
+          ],
+          "sheetLayers": [
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

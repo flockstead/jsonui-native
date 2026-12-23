@@ -1,0 +1,243 @@
+{
+  "description": "mode が append のデータソース（#238）の状態の移り変わり。形は state.json と同じ。購読の値は今の値に足し（規則は stream/append.json）、新しい取得（reload など）の最初の値は initial から足し直す。1 回きりの取得（succeeded）は差し替える",
+  "cases": [
+    {
+      "name": "append: received values accumulate up to the limit; a new subscription starts again from initial",
+      "source": {
+        "load": "onAppear",
+        "mode": "append",
+        "limit": 3,
+        "initial": []
+      },
+      "initial": {
+        "status": "idle",
+        "value": [],
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [
+            "fetch 1"
+          ],
+          "published": {
+            "status": "loading",
+            "value": [],
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "received": 1,
+            "value": [
+              "a"
+            ]
+          },
+          "effects": [],
+          "published": {
+            "status": "success",
+            "value": [
+              "a"
+            ],
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "received": 1,
+            "value": [
+              "b",
+              "c"
+            ]
+          },
+          "effects": [],
+          "published": {
+            "status": "success",
+            "value": [
+              "a",
+              "b",
+              "c"
+            ],
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "received": 1,
+            "value": "d"
+          },
+          "effects": [],
+          "published": {
+            "status": "success",
+            "value": [
+              "b",
+              "c",
+              "d"
+            ],
+            "error": null
+          }
+        },
+        {
+          "event": "reload",
+          "effects": [
+            "cancel 1",
+            "fetch 2"
+          ],
+          "published": {
+            "status": "loading",
+            "value": [
+              "b",
+              "c",
+              "d"
+            ],
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "received": 1,
+            "value": [
+              "late"
+            ]
+          },
+          "effects": [],
+          "published": {
+            "status": "loading",
+            "value": [
+              "b",
+              "c",
+              "d"
+            ],
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "received": 2,
+            "value": [
+              "x"
+            ]
+          },
+          "effects": [],
+          "published": {
+            "status": "success",
+            "value": [
+              "x"
+            ],
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "received": 2,
+            "value": [
+              "y"
+            ]
+          },
+          "effects": [],
+          "published": {
+            "status": "success",
+            "value": [
+              "x",
+              "y"
+            ],
+            "error": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "append: text streams concatenate; a one-shot fetch replaces the value",
+      "source": {
+        "load": "manual",
+        "mode": "append",
+        "limit": 5
+      },
+      "initial": {
+        "status": "idle",
+        "value": null,
+        "error": null
+      },
+      "steps": [
+        {
+          "event": "start",
+          "effects": [],
+          "published": {
+            "status": "idle",
+            "value": null,
+            "error": null
+          }
+        },
+        {
+          "event": "reload",
+          "effects": [
+            "fetch 1"
+          ],
+          "published": {
+            "status": "loading",
+            "value": null,
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "received": 1,
+            "value": "こんに"
+          },
+          "effects": [],
+          "published": {
+            "status": "success",
+            "value": "こんに",
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "received": 1,
+            "value": "ちは👋"
+          },
+          "effects": [],
+          "published": {
+            "status": "success",
+            "value": "んにちは👋",
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "finished": 1
+          },
+          "effects": [],
+          "published": {
+            "status": "success",
+            "value": "んにちは👋",
+            "error": null
+          }
+        },
+        {
+          "event": "reload",
+          "effects": [
+            "fetch 2"
+          ],
+          "published": {
+            "status": "loading",
+            "value": "んにちは👋",
+            "error": null
+          }
+        },
+        {
+          "event": {
+            "succeeded": 2,
+            "value": "まとめて"
+          },
+          "effects": [],
+          "published": {
+            "status": "success",
+            "value": "まとめて",
+            "error": null
+          }
+        }
+      ]
+    }
+  ]
+}

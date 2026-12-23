@@ -1,0 +1,410 @@
+{
+ "tag": "body",
+ "name": "body",
+ "kind": "element",
+ "x": 0,
+ "y": 0,
+ "width": 390,
+ "height": 116,
+ "style": {
+  "display": "block",
+  "border-top-color": "rgb(0, 0, 0)",
+  "border-right-color": "rgb(0, 0, 0)",
+  "border-bottom-color": "rgb(0, 0, 0)",
+  "border-left-color": "rgb(0, 0, 0)",
+  "color": "rgb(0, 0, 0)",
+  "font-family": "sans-serif",
+  "font-size": "16px",
+  "font-weight": "400",
+  "list-style-type": "disc"
+ },
+ "children": [
+  {
+   "tag": "div",
+   "name": "div.links",
+   "kind": "element",
+   "x": 0,
+   "y": 0,
+   "width": 300,
+   "height": 44,
+   "style": {
+    "display": "flex",
+    "flex-direction": "column",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "sans-serif",
+    "font-size": "16px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [
+    {
+     "tag": "button",
+     "name": "button",
+     "kind": "element",
+     "x": 0,
+     "y": 0,
+     "width": 82.05,
+     "height": 22,
+     "style": {
+      "display": "flex",
+      "align-items": "center",
+      "padding-top": "4px",
+      "padding-bottom": "4px",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "Arial",
+      "font-size": "12px",
+      "font-weight": "400",
+      "text-align": "center",
+      "list-style-type": "disc"
+     },
+     "children": [
+      {
+       "tag": "span",
+       "name": "span",
+       "kind": "text",
+       "x": 0,
+       "y": 4,
+       "width": 82.05,
+       "height": 14,
+       "style": {
+        "display": "block",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "Arial",
+        "font-size": "12px",
+        "font-weight": "400",
+        "text-align": "center",
+        "list-style-type": "disc"
+       },
+       "children": [],
+       "text": "Cookie settings",
+       "textWidth": 82.05
+      }
+     ]
+    },
+    {
+     "tag": "button",
+     "name": "button.wide",
+     "kind": "element",
+     "x": 0,
+     "y": 22,
+     "width": 200,
+     "height": 22,
+     "style": {
+      "display": "flex",
+      "align-items": "center",
+      "padding-top": "4px",
+      "padding-bottom": "4px",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "Arial",
+      "font-size": "12px",
+      "font-weight": "400",
+      "text-align": "center",
+      "list-style-type": "disc"
+     },
+     "children": [
+      {
+       "tag": "span",
+       "name": "span",
+       "kind": "text",
+       "x": 0,
+       "y": 26,
+       "width": 64.05,
+       "height": 14,
+       "style": {
+        "display": "block",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "Arial",
+        "font-size": "12px",
+        "font-weight": "400",
+        "text-align": "center",
+        "list-style-type": "disc"
+       },
+       "children": [],
+       "text": "Wide button",
+       "textWidth": 64.05
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "ul",
+   "name": "ul",
+   "kind": "element",
+   "x": 0,
+   "y": 44,
+   "width": 300,
+   "height": 38,
+   "style": {
+    "display": "flex",
+    "flex-wrap": "wrap",
+    "column-gap": "12px",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "sans-serif",
+    "font-size": "16px",
+    "font-weight": "400"
+   },
+   "children": [
+    {
+     "tag": "li",
+     "name": "li",
+     "kind": "text",
+     "x": 0,
+     "y": 44,
+     "width": 94.25,
+     "height": 20,
+     "style": {
+      "display": "list-item",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400"
+     },
+     "children": [],
+     "text": "Terms of Use",
+     "textWidth": 94.25,
+     "mixed": true,
+     "inlineLinks": 1,
+     "runs": [
+      {
+       "text": "Terms of Use",
+       "fontWeight": "400",
+       "color": "rgb(0, 0, 238)",
+       "fontStyle": "normal",
+       "fontSize": "16px",
+       "decoration": "underline",
+       "href": "#"
+      }
+     ]
+    },
+    {
+     "tag": "li",
+     "name": "li",
+     "kind": "element",
+     "x": 106.25,
+     "y": 44,
+     "width": 122.95,
+     "height": 20,
+     "style": {
+      "display": "list-item",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400"
+     },
+     "children": [
+      {
+       "tag": "button",
+       "name": "button",
+       "kind": "element",
+       "x": 106.25,
+       "y": 44,
+       "width": 122.95,
+       "height": 20,
+       "style": {
+        "display": "flex",
+        "align-items": "center",
+        "padding-top": "2px",
+        "padding-bottom": "2px",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "Arial",
+        "font-size": "14px",
+        "font-weight": "400",
+        "text-align": "center"
+       },
+       "children": [
+        {
+         "tag": "span",
+         "name": "span",
+         "kind": "text",
+         "x": 106.25,
+         "y": 46,
+         "width": 122.95,
+         "height": 16,
+         "style": {
+          "display": "block",
+          "border-top-color": "rgb(0, 0, 0)",
+          "border-right-color": "rgb(0, 0, 0)",
+          "border-bottom-color": "rgb(0, 0, 0)",
+          "border-left-color": "rgb(0, 0, 0)",
+          "color": "rgb(0, 0, 0)",
+          "font-family": "Arial",
+          "font-size": "14px",
+          "font-weight": "400",
+          "text-align": "center"
+         },
+         "children": [],
+         "text": "Cookie Preferences",
+         "textWidth": 122.95
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "li",
+     "name": "li",
+     "kind": "text",
+     "x": 0,
+     "y": 64,
+     "width": 99.58,
+     "height": 18,
+     "style": {
+      "display": "list-item",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400"
+     },
+     "children": [],
+     "text": "Privacy Policy",
+     "textWidth": 99.58,
+     "mixed": true,
+     "inlineLinks": 1,
+     "runs": [
+      {
+       "text": "Privacy Policy",
+       "fontWeight": "400",
+       "color": "rgb(0, 0, 238)",
+       "fontStyle": "normal",
+       "fontSize": "16px",
+       "decoration": "underline",
+       "href": "#"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "div",
+   "name": "div",
+   "kind": "element",
+   "x": 0,
+   "y": 82,
+   "width": 300,
+   "height": 34,
+   "style": {
+    "display": "flex",
+    "flex-direction": "column",
+    "align-items": "flow-start",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "sans-serif",
+    "font-size": "16px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [
+    {
+     "tag": "span",
+     "name": "span",
+     "kind": "element",
+     "x": 0,
+     "y": 82,
+     "width": 123.63,
+     "height": 34,
+     "style": {
+      "display": "flex",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [
+      {
+       "tag": "button",
+       "name": "button",
+       "kind": "text",
+       "x": 0,
+       "y": 82,
+       "width": 123.63,
+       "height": 34,
+       "style": {
+        "display": "block",
+        "padding-top": "8px",
+        "padding-right": "18px",
+        "padding-bottom": "8px",
+        "padding-left": "18px",
+        "border-top-width": "1px",
+        "border-right-width": "1px",
+        "border-bottom-width": "1px",
+        "border-left-width": "1px",
+        "border-top-style": "solid",
+        "border-right-style": "solid",
+        "border-bottom-style": "solid",
+        "border-left-style": "solid",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "border-top-left-radius": "20px",
+        "border-top-right-radius": "20px",
+        "border-bottom-right-radius": "20px",
+        "border-bottom-left-radius": "20px",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "Arial",
+        "font-size": "14px",
+        "font-weight": "400",
+        "text-align": "center",
+        "list-style-type": "disc"
+       },
+       "children": [],
+       "text": "Shop the look",
+       "textWidth": 85.63
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "viewportWidth": 390,
+ "viewportHeight": 800
+}

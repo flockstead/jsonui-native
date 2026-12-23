@@ -1,0 +1,101 @@
+{
+ "tag": "body",
+ "name": "body",
+ "kind": "element",
+ "x": 0,
+ "y": 16,
+ "width": 390,
+ "height": 50,
+ "style": {
+  "display": "block",
+  "border-top-color": "rgb(0, 0, 0)",
+  "border-right-color": "rgb(0, 0, 0)",
+  "border-bottom-color": "rgb(0, 0, 0)",
+  "border-left-color": "rgb(0, 0, 0)",
+  "color": "rgb(0, 0, 0)",
+  "font-family": "sans-serif",
+  "font-size": "16px",
+  "font-weight": "400",
+  "list-style-type": "disc"
+ },
+ "children": [
+  {
+   "tag": "ul",
+   "name": "ul",
+   "kind": "element",
+   "x": 0,
+   "y": 16,
+   "width": 390,
+   "height": 50,
+   "style": {
+    "display": "block",
+    "padding-left": "40px",
+    "margin-top": "16px",
+    "margin-bottom": "16px",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "sans-serif",
+    "font-size": "16px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [
+    {
+     "tag": "li",
+     "name": "li",
+     "kind": "text",
+     "x": 40,
+     "y": 16,
+     "width": 350,
+     "height": 25,
+     "style": {
+      "display": "list-item",
+      "border-top-color": "rgb(17, 17, 17)",
+      "border-right-color": "rgb(17, 17, 17)",
+      "border-bottom-color": "rgb(17, 17, 17)",
+      "border-left-color": "rgb(17, 17, 17)",
+      "color": "rgb(17, 17, 17)",
+      "font-family": "sans-serif",
+      "font-size": "12px",
+      "font-weight": "400",
+      "line-height": "24px"
+     },
+     "children": [],
+     "text": "Washing The Fabric",
+     "textWidth": 106.72,
+     "href": "https://example.com/support/care"
+    },
+    {
+     "tag": "li",
+     "name": "li",
+     "kind": "text",
+     "x": 40,
+     "y": 41,
+     "width": 350,
+     "height": 25,
+     "style": {
+      "display": "list-item",
+      "border-top-color": "rgb(17, 17, 17)",
+      "border-right-color": "rgb(17, 17, 17)",
+      "border-bottom-color": "rgb(17, 17, 17)",
+      "border-left-color": "rgb(17, 17, 17)",
+      "color": "rgb(17, 17, 17)",
+      "font-family": "sans-serif",
+      "font-size": "12px",
+      "font-weight": "400",
+      "line-height": "24px"
+     },
+     "children": [],
+     "text": "Size Guides",
+     "textWidth": 64.7,
+     "href": "https://example.com/support/size"
+    }
+   ]
+  }
+ ],
+ "viewportWidth": 390,
+ "viewportHeight": 800
+}

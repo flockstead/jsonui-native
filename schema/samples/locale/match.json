@@ -1,0 +1,281 @@
+{
+  "description": "配信が画面の言語の版を選ぶ規則の表（仕様 16 節）。available は画面にある言語の版（元の版の言語を書いたならそれも入れる）、query は ?locale= の値、acceptLanguage は Accept-Language の見出しの値。expect は選ぶ版で、null は元の版。tools/hosting のテストが読む。",
+  "cases": [
+    {
+      "name": "exact",
+      "available": [
+        "ja",
+        "en"
+      ],
+      "query": null,
+      "acceptLanguage": "en",
+      "expect": "en"
+    },
+    {
+      "name": "region falls back to the language",
+      "available": [
+        "ja",
+        "en"
+      ],
+      "query": null,
+      "acceptLanguage": "ja-JP",
+      "expect": "ja"
+    },
+    {
+      "name": "script and region fall back step by step",
+      "available": [
+        "zh-Hant",
+        "zh-Hans"
+      ],
+      "query": null,
+      "acceptLanguage": "zh-Hant-TW",
+      "expect": "zh-Hant"
+    },
+    {
+      "name": "same language with another region",
+      "available": [
+        "en-GB"
+      ],
+      "query": null,
+      "acceptLanguage": "en-US",
+      "expect": "en-GB"
+    },
+    {
+      "name": "first of the same language in the listed order",
+      "available": [
+        "pt-PT",
+        "pt-BR"
+      ],
+      "query": null,
+      "acceptLanguage": "pt",
+      "expect": "pt-PT"
+    },
+    {
+      "name": "q orders the list",
+      "available": [
+        "ja",
+        "en"
+      ],
+      "query": null,
+      "acceptLanguage": "en;q=0.5, ja",
+      "expect": "ja"
+    },
+    {
+      "name": "equal q keeps the written order",
+      "available": [
+        "ja",
+        "en"
+      ],
+      "query": null,
+      "acceptLanguage": "en, ja",
+      "expect": "en"
+    },
+    {
+      "name": "exact match of a later entry beats a same-language match of an earlier one",
+      "available": [
+        "fr",
+        "en-GB"
+      ],
+      "query": null,
+      "acceptLanguage": "en-US, fr",
+      "expect": "fr"
+    },
+    {
+      "name": "nothing matches: the base",
+      "available": [
+        "ja",
+        "en"
+      ],
+      "query": null,
+      "acceptLanguage": "fr-FR, de",
+      "expect": null
+    },
+    {
+      "name": "q=0 is excluded",
+      "available": [
+        "ja",
+        "en"
+      ],
+      "query": null,
+      "acceptLanguage": "en;q=0, fr",
+      "expect": null
+    },
+    {
+      "name": "star is ignored",
+      "available": [
+        "ja",
+        "en"
+      ],
+      "query": null,
+      "acceptLanguage": "*",
+      "expect": null
+    },
+    {
+      "name": "invalid q skips the entry",
+      "available": [
+        "ja",
+        "en"
+      ],
+      "query": null,
+      "acceptLanguage": "en;q=2, ja;q=0.1",
+      "expect": "ja"
+    },
+    {
+      "name": "q with four decimals is invalid",
+      "available": [
+        "ja",
+        "en"
+      ],
+      "query": null,
+      "acceptLanguage": "en;q=0.5555",
+      "expect": null
+    },
+    {
+      "name": "q=1.000 is fine",
+      "available": [
+        "ja",
+        "en"
+      ],
+      "query": null,
+      "acceptLanguage": "fr, en;q=1.000",
+      "expect": "en"
+    },
+    {
+      "name": "other parameters are ignored",
+      "available": [
+        "en"
+      ],
+      "query": null,
+      "acceptLanguage": "en;level=1",
+      "expect": "en"
+    },
+    {
+      "name": "spaces and tabs around entries",
+      "available": [
+        "en"
+      ],
+      "query": null,
+      "acceptLanguage": " \tfr ;q=0.9 , en ; q=0.8",
+      "expect": "en"
+    },
+    {
+      "name": "lower case and underscore are normalized",
+      "available": [
+        "en-US"
+      ],
+      "query": null,
+      "acceptLanguage": "EN_us",
+      "expect": "en-US"
+    },
+    {
+      "name": "empty header: the base",
+      "available": [
+        "ja"
+      ],
+      "query": null,
+      "acceptLanguage": "",
+      "expect": null
+    },
+    {
+      "name": "no header: the base",
+      "available": [
+        "ja"
+      ],
+      "query": null,
+      "acceptLanguage": null,
+      "expect": null
+    },
+    {
+      "name": "no versions",
+      "available": [],
+      "query": null,
+      "acceptLanguage": "ja",
+      "expect": null
+    },
+    {
+      "name": "query beats the header",
+      "available": [
+        "ja",
+        "en"
+      ],
+      "query": "en",
+      "acceptLanguage": "ja",
+      "expect": "en"
+    },
+    {
+      "name": "query falls back like the header",
+      "available": [
+        "ja",
+        "en"
+      ],
+      "query": "en-AU",
+      "acceptLanguage": "ja",
+      "expect": "en"
+    },
+    {
+      "name": "an invalid query is ignored and the header is used",
+      "available": [
+        "ja",
+        "en"
+      ],
+      "query": "日本語",
+      "acceptLanguage": "ja",
+      "expect": "ja"
+    },
+    {
+      "name": "query with no match: the base, the header is not used",
+      "available": [
+        "ja",
+        "en"
+      ],
+      "query": "fr",
+      "acceptLanguage": "ja",
+      "expect": null
+    },
+    {
+      "name": "private use singleton is dropped while falling back",
+      "available": [
+        "en-US"
+      ],
+      "query": null,
+      "acceptLanguage": "en-US-x-twain",
+      "expect": "en-US"
+    },
+    {
+      "name": "extension singleton is dropped while falling back",
+      "available": [
+        "ja"
+      ],
+      "query": null,
+      "acceptLanguage": "ja-u-ca-japanese",
+      "expect": "ja"
+    },
+    {
+      "name": "only the first 16 entries are read",
+      "available": [
+        "ja"
+      ],
+      "query": null,
+      "acceptLanguage": "fr, fr, fr, fr, fr, fr, fr, fr, fr, fr, fr, fr, fr, fr, fr, fr, ja",
+      "expect": null
+    },
+    {
+      "name": "invalid entries do not count toward 16",
+      "available": [
+        "ja"
+      ],
+      "query": null,
+      "acceptLanguage": "*, *, *, *, *, *, *, *, *, *, *, *, *, *, *, *, *, *, *, *, ja",
+      "expect": "ja"
+    },
+    {
+      "name": "Japanese text in the header is skipped",
+      "available": [
+        "en"
+      ],
+      "query": null,
+      "acceptLanguage": "日本語, en",
+      "expect": "en"
+    }
+  ]
+}

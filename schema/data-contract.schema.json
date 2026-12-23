@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/flockstead/jsonui-native/schema/data-contract.schema.json",
+  "title": "JsonUI のデータの契約",
+  "description": "データソースの request に見本の応答を結び付ける（#1070）。公開前の検査（tools/editor の check-screens --data）が読み、画面の式が見本の応答に無いパス（data.<名前>.value.…・list の項目の item.…・部品に渡した args.…）を読む所を知らせる。見本のオブジェクトのキーは返しうるキー、null は「返さないことがある・形を決めない」、配列は項目のどれかにあればよい。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["responses"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "responses": {
+      "type": "array",
+      "description": "先に書いたものが勝つ。",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["match", "sample"],
+        "properties": {
+          "description": { "type": "string" },
+          "match": {
+            "type": "object",
+            "minProperties": 1,
+            "description": "データソースの request と比べるキーと値。全部が同じ値なら当てる（request の中身はライブラリが解釈しないので、どのキーで引くかはアプリが決める。endpoint など）。"
+          },
+          "sample": { "description": "見本の応答（データソースの value に入る値）。" },
+          "errors": {
+            "type": "array",
+            "description": "失敗の見本（Fetcher が投げる JsonUIError の message と data）。状態をたどる検査（explore）が、当たる request アクションの onFailure の result.error と、データソースの error の候補にする（書かなければ data が null の決まった失敗 1 つ）。サーバが返す欄ごとの誤り（{\"fields\": {…}}）などを書く。",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["message"],
+              "properties": {
+                "message": { "type": "string" },
+                "data": { "description": "失敗の data（result.error.data・data.<名前>.error.data に入る値）。省けば null。" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

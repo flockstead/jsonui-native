@@ -1,0 +1,277 @@
+{
+  "version": 1,
+  "state": {
+    "notify": true,
+    "sound": false,
+    "green": true,
+    "agree": false,
+    "news": true,
+    "kids": false
+  },
+  "navigation": {
+    "title": "スイッチ"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "スイッチ",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "toggle",
+                    "props": {
+                      "bind": "notify",
+                      "label": "通知を受け取る",
+                      "width": "fill"
+                    },
+                    "onChange": {
+                      "type": "track",
+                      "name": "catalog_toggle",
+                      "params": {
+                        "on": "${state.notify}"
+                      }
+                    }
+                  },
+                  {
+                    "type": "toggle",
+                    "props": {
+                      "bind": "sound",
+                      "label": "音を鳴らす",
+                      "width": "fill",
+                      "disabled": "${!state.notify}"
+                    }
+                  },
+                  {
+                    "type": "toggle",
+                    "props": {
+                      "bind": "green",
+                      "label": "色を変えたスイッチ",
+                      "tint": "@color/success",
+                      "width": "fill"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"toggle\", \"props\": { \"bind\": \"notify\", \"label\": \"通知を受け取る\" }, \"onChange\": … }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "下のスイッチは、通知がオフのあいだ押せません（disabled に式を書く）。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "チェックボックス",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "toggle",
+                    "props": {
+                      "bind": "agree",
+                      "label": "利用規約とプライバシーの決まりに同意する",
+                      "variant": "checkbox",
+                      "width": "fill"
+                    }
+                  },
+                  {
+                    "type": "toggle",
+                    "props": {
+                      "bind": "news",
+                      "label": "セールのお知らせをメールで受け取る",
+                      "variant": "checkbox",
+                      "tint": "@color/brand",
+                      "width": "fill"
+                    }
+                  },
+                  {
+                    "type": "toggle",
+                    "props": {
+                      "bind": "kids",
+                      "label": "子ども連れ（同意するまで選べません）",
+                      "variant": "checkbox",
+                      "width": "fill",
+                      "disabled": "${!state.agree}"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "${state.agree ? '登録する' : '同意すると押せます'}",
+                      "width": "fill",
+                      "disabled": "${!state.agree}"
+                    },
+                    "onTap": {
+                      "type": "toast",
+                      "message": "登録しました"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"toggle\", \"props\": { \"bind\": \"agree\", \"label\": \"…\", \"variant\": \"checkbox\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "variant を checkbox にすると、箱を先頭に置くチェックボックスになります（値の読み書きはスイッチと同じ）。tint はオンの箱の色です。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "値を読む",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "通知: ${state.notify ? 'オン' : 'オフ'} / 音: ${state.notify && state.sound ? 'オン' : 'オフ'}",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"text\": \"通知: $${state.notify ? 'オン' : 'オフ'}\"",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

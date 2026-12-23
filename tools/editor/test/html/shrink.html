@@ -1,0 +1,24 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+body { margin: 0; font-family: sans-serif; font-size: 12px; }
+.card { width: 144px; }
+.by { display: flex; align-items: center; }
+.avatar { width: 20px; height: 20px; flex-shrink: 0; background: #ccc; border-radius: 10px; }
+.meta { display: flex; margin-left: 8px; overflow: hidden; }
+.name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.date { white-space: nowrap; margin-left: 12px; }
+.slack { display: flex; width: 300px; }
+.between { display: flex; width: 200px; justify-content: space-between; }
+.two { display: flex; width: 160px; }
+.two .name { flex: 1; }
+.acc { display: flex; width: 300px; justify-content: space-between; align-items: center; }
+.acc .label { display: block; width: 100%; }
+</style></head>
+<body>
+<div class="card"><div class="by"><div class="avatar"></div><div class="meta"><span class="name">とても長い著者の名前 | 読書のきろく</span><span class="date">2日前</span></div></div></div>
+<div class="slack"><span class="name">短い名前</span><span class="date">3日前</span></div>
+<div class="between"><span class="name">左の名前がとても長くて入りきらない</span><span class="date">右</span></div>
+<div class="two"><span class="name">一つ目のとても長い名前</span><span class="name">二つ目のとても長い名前</span></div>
+<div class="acc"><span class="label">ヘルプ</span><span class="mark">+</span></div>
+</body></html>

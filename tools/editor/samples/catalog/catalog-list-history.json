@@ -1,0 +1,334 @@
+{
+  "version": 1,
+  "state": {
+    "messages": [
+      {
+        "id": 0,
+        "me": false,
+        "text": "おはよう ☀️"
+      },
+      {
+        "id": 1,
+        "me": true,
+        "text": "今日は雨みたい ☔️"
+      },
+      {
+        "id": 2,
+        "me": false,
+        "text": "傘を持っていこう"
+      },
+      {
+        "id": 3,
+        "me": true,
+        "text": "駅で待ってるね"
+      },
+      {
+        "id": 4,
+        "me": false,
+        "text": "了解、10 分後に着くよ"
+      },
+      {
+        "id": 5,
+        "me": true,
+        "text": "カフェに寄っていく？ ☕️"
+      },
+      {
+        "id": 6,
+        "me": false,
+        "text": "いいね、ラテにする"
+      },
+      {
+        "id": 7,
+        "me": true,
+        "text": "あの本、読み終わった？ 📚"
+      },
+      {
+        "id": 8,
+        "me": false,
+        "text": "まだ。週末に読むつもり"
+      },
+      {
+        "id": 9,
+        "me": true,
+        "text": "感想を聞かせてね"
+      },
+      {
+        "id": 10,
+        "me": false,
+        "text": "もちろん！"
+      },
+      {
+        "id": 11,
+        "me": true,
+        "text": "じゃあ、またあとで 👋"
+      },
+      {
+        "id": 12,
+        "me": false,
+        "text": "新しいメッセージ ❤️"
+      },
+      {
+        "id": 13,
+        "me": true,
+        "text": "届いた？"
+      },
+      {
+        "id": 14,
+        "me": false,
+        "text": "届いてるよ 🙂"
+      },
+      {
+        "id": 15,
+        "me": true,
+        "text": "よかった"
+      },
+      {
+        "id": 16,
+        "me": false,
+        "text": "写真を送るね 📷"
+      },
+      {
+        "id": 17,
+        "me": true,
+        "text": "きれいな空"
+      },
+      {
+        "id": 18,
+        "me": false,
+        "text": "ほんとだ！"
+      },
+      {
+        "id": 19,
+        "me": true,
+        "text": "また行こう"
+      }
+    ],
+    "oldest": 0,
+    "pages": 0,
+    "older": null
+  },
+  "actions": {
+    "loadOlder": [
+      {
+        "type": "if",
+        "condition": "${state.pages < 3}",
+        "then": [
+          {
+            "type": "setState",
+            "path": "older",
+            "value": [
+              {
+                "id": "${state.oldest - 10}",
+                "me": false,
+                "text": "${'古いメッセージ ' + formatNumber(state.oldest - 10) + ' 📜'}"
+              },
+              {
+                "id": "${state.oldest - 9}",
+                "me": true,
+                "text": "${'古いメッセージ ' + formatNumber(state.oldest - 9) + ' 📜'}"
+              },
+              {
+                "id": "${state.oldest - 8}",
+                "me": false,
+                "text": "${'古いメッセージ ' + formatNumber(state.oldest - 8) + ' 📜'}"
+              },
+              {
+                "id": "${state.oldest - 7}",
+                "me": true,
+                "text": "${'古いメッセージ ' + formatNumber(state.oldest - 7) + ' 📜'}"
+              },
+              {
+                "id": "${state.oldest - 6}",
+                "me": false,
+                "text": "${'古いメッセージ ' + formatNumber(state.oldest - 6) + ' 📜'}"
+              },
+              {
+                "id": "${state.oldest - 5}",
+                "me": true,
+                "text": "${'古いメッセージ ' + formatNumber(state.oldest - 5) + ' 📜'}"
+              },
+              {
+                "id": "${state.oldest - 4}",
+                "me": false,
+                "text": "${'古いメッセージ ' + formatNumber(state.oldest - 4) + ' 📜'}"
+              },
+              {
+                "id": "${state.oldest - 3}",
+                "me": true,
+                "text": "${'古いメッセージ ' + formatNumber(state.oldest - 3) + ' 📜'}"
+              },
+              {
+                "id": "${state.oldest - 2}",
+                "me": false,
+                "text": "${'古いメッセージ ' + formatNumber(state.oldest - 2) + ' 📜'}"
+              },
+              {
+                "id": "${state.oldest - 1}",
+                "me": true,
+                "text": "${'古いメッセージ ' + formatNumber(state.oldest - 1) + ' 📜'}"
+              }
+            ]
+          },
+          {
+            "type": "setState",
+            "path": "messages",
+            "value": "${concat(state.older, state.messages)}"
+          },
+          {
+            "type": "setState",
+            "path": "oldest",
+            "value": "${state.oldest - 10}"
+          },
+          {
+            "type": "setState",
+            "path": "pages",
+            "value": "${state.pages + 1}"
+          }
+        ]
+      }
+    ]
+  },
+  "navigation": {
+    "title": "上へ読み足す list"
+  },
+  "body": {
+    "type": "column",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 4,
+          "width": "fill",
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 8
+          }
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "チャットの履歴（先頭に近づいたら前に足す）",
+              "fontSize": 13,
+              "color": "@color/textSecondary",
+              "fontWeight": "semibold"
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "\"onStartReached\": { \"type\": \"call\", \"name\": \"loadOlder\" }",
+              "fontSize": 12,
+              "color": "@color/text",
+              "fontFamily": "monospace",
+              "background": "@color/surfaceVariant",
+              "cornerRadius": 6,
+              "padding": {
+                "horizontal": 8,
+                "vertical": 4
+              }
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "上へスクロールして先頭から 5 個以内の項目が見えると、古いメッセージを 10 個ずつ前に足します（3 回まで）。足しても、見ていたメッセージの位置はずれません。データソースで読むときは paging の direction を prepend にし、onStartReached に loadMore を書きます。",
+              "fontSize": 13,
+              "color": "@color/textSecondary",
+              "maxLines": 6
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "${'読み足した回数: ' + formatNumber(state.pages) + ' / 3'}",
+              "fontSize": 12,
+              "color": "@color/textSecondary"
+            }
+          }
+        ]
+      },
+      {
+        "type": "list",
+        "id": "history",
+        "props": {
+          "items": "${state.messages}",
+          "key": "id",
+          "anchor": "bottom",
+          "spacing": 6,
+          "width": "fill",
+          "height": "fill",
+          "padding": {
+            "horizontal": 12,
+            "vertical": 8
+          }
+        },
+        "onStartReached": {
+          "type": "call",
+          "name": "loadOlder"
+        },
+        "template": {
+          "type": "row",
+          "props": {
+            "width": "fill",
+            "spacing": 0
+          },
+          "children": [
+            {
+              "type": "spacer",
+              "visible": "${item.me}",
+              "props": {
+                "minLength": 48
+              }
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "${item.text}",
+                "fontSize": 15,
+                "color": "@color/onBrand",
+                "background": "@color/brand",
+                "cornerRadius": 16,
+                "maxLines": 10,
+                "padding": {
+                  "horizontal": 12,
+                  "vertical": 8
+                }
+              },
+              "visible": "${item.me}"
+            },
+            {
+              "type": "text",
+              "props": {
+                "text": "${item.text}",
+                "fontSize": 15,
+                "color": "@color/text",
+                "background": "@color/surface",
+                "cornerRadius": 16,
+                "maxLines": 10,
+                "padding": {
+                  "horizontal": 12,
+                  "vertical": 8
+                }
+              },
+              "visible": "${!item.me}"
+            },
+            {
+              "type": "spacer",
+              "visible": "${!item.me}",
+              "props": {
+                "minLength": 48
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "screen": "catalog-list",
+  "tests": [
+    {
+      "name": "一覧の行は項目の値を出し、全部消すと空の案内に替わり、戻すと元に戻る",
+      "steps": [
+        { "expect": { "text": { "title": "縦の一覧（8 件）", "note[3]": "宇治の抹茶", "price[3]": "¥560" }, "visible": ["note[7]"], "hidden": ["empty"] } },
+        { "tap": "clear" },
+        { "expect": { "state": { "drinks": [] }, "text": { "title": "縦の一覧（0 件）" }, "visible": ["empty"] } },
+        { "tap": "restore" },
+        { "expect": { "text": { "title": "縦の一覧（8 件）", "note[0]": "エスプレッソとミルク" }, "hidden": ["empty"] } }
+      ]
+    }
+  ]
+}

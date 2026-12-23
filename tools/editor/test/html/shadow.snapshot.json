@@ -1,0 +1,468 @@
+{
+ "tag": "body",
+ "name": "body",
+ "kind": "element",
+ "x": 0,
+ "y": 0,
+ "width": 390,
+ "height": 401.88,
+ "style": {
+  "display": "block",
+  "border-top-color": "rgb(0, 0, 0)",
+  "border-right-color": "rgb(0, 0, 0)",
+  "border-bottom-color": "rgb(0, 0, 0)",
+  "border-left-color": "rgb(0, 0, 0)",
+  "color": "rgb(0, 0, 0)",
+  "font-family": "sans-serif",
+  "font-size": "16px",
+  "font-weight": "400",
+  "list-style-type": "disc"
+ },
+ "children": [
+  {
+   "tag": "div",
+   "name": "div.page",
+   "kind": "element",
+   "x": 0,
+   "y": 0,
+   "width": 390,
+   "height": 401.88,
+   "style": {
+    "display": "block",
+    "padding-top": "16px",
+    "padding-right": "16px",
+    "padding-bottom": "16px",
+    "padding-left": "16px",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "sans-serif",
+    "font-size": "16px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [
+    {
+     "tag": "h1",
+     "name": "h1",
+     "kind": "text",
+     "x": 16,
+     "y": 37.44,
+     "width": 358,
+     "height": 88,
+     "style": {
+      "display": "block",
+      "margin-top": "21.44px",
+      "margin-bottom": "21.44px",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "32px",
+      "font-weight": "700",
+      "list-style-type": "disc"
+     },
+     "children": [],
+     "text": "Web Components の見本",
+     "textWidth": 345.05
+    },
+    {
+     "tag": "site-search",
+     "name": "site-search",
+     "kind": "element",
+     "x": 16,
+     "y": 162.88,
+     "width": 80,
+     "height": 17,
+     "style": {
+      "display": "inline",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [
+      {
+       "tag": "button",
+       "name": "button",
+       "kind": "element",
+       "x": 16,
+       "y": 146.88,
+       "width": 80,
+       "height": 48,
+       "style": {
+        "display": "inline-flex",
+        "row-gap": "6px",
+        "column-gap": "6px",
+        "padding-top": "10px",
+        "padding-right": "20px",
+        "padding-bottom": "10px",
+        "padding-left": "20px",
+        "border-top-width": "2px",
+        "border-right-width": "2px",
+        "border-bottom-width": "2px",
+        "border-left-width": "2px",
+        "border-top-style": "solid",
+        "border-right-style": "solid",
+        "border-bottom-style": "solid",
+        "border-left-style": "solid",
+        "border-top-color": "rgb(51, 51, 51)",
+        "border-right-color": "rgb(51, 51, 51)",
+        "border-bottom-color": "rgb(51, 51, 51)",
+        "border-left-color": "rgb(51, 51, 51)",
+        "border-top-left-radius": "999px",
+        "border-top-right-radius": "999px",
+        "border-bottom-right-radius": "999px",
+        "border-bottom-left-radius": "999px",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "Arial",
+        "font-size": "18px",
+        "font-weight": "400",
+        "text-align": "center",
+        "list-style-type": "disc"
+       },
+       "children": [
+        {
+         "tag": "span",
+         "name": "span",
+         "kind": "text",
+         "x": 38,
+         "y": 158.88,
+         "width": 36,
+         "height": 24,
+         "style": {
+          "display": "block",
+          "border-top-color": "rgb(0, 0, 0)",
+          "border-right-color": "rgb(0, 0, 0)",
+          "border-bottom-color": "rgb(0, 0, 0)",
+          "border-left-color": "rgb(0, 0, 0)",
+          "color": "rgb(0, 0, 0)",
+          "font-family": "Arial",
+          "font-size": "18px",
+          "font-weight": "400",
+          "text-align": "center",
+          "list-style-type": "disc"
+         },
+         "children": [],
+         "text": "検索",
+         "textWidth": 36
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "article-card",
+     "name": "article-card",
+     "kind": "element",
+     "x": 16,
+     "y": 210.88,
+     "width": 358,
+     "height": 94,
+     "style": {
+      "display": "inline",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [
+      {
+       "tag": "div",
+       "name": "div.card",
+       "kind": "element",
+       "x": 16,
+       "y": 210.88,
+       "width": 358,
+       "height": 94,
+       "style": {
+        "display": "block",
+        "padding-top": "12px",
+        "padding-right": "12px",
+        "padding-bottom": "12px",
+        "padding-left": "12px",
+        "margin-top": "16px",
+        "border-top-width": "1px",
+        "border-right-width": "1px",
+        "border-bottom-width": "1px",
+        "border-left-width": "1px",
+        "border-top-style": "solid",
+        "border-right-style": "solid",
+        "border-bottom-style": "solid",
+        "border-left-style": "solid",
+        "border-top-color": "rgb(204, 204, 204)",
+        "border-right-color": "rgb(204, 204, 204)",
+        "border-bottom-color": "rgb(204, 204, 204)",
+        "border-left-color": "rgb(204, 204, 204)",
+        "border-top-left-radius": "8px",
+        "border-top-right-radius": "8px",
+        "border-bottom-right-radius": "8px",
+        "border-bottom-left-radius": "8px",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "sans-serif",
+        "font-size": "16px",
+        "font-weight": "400",
+        "list-style-type": "disc"
+       },
+       "children": [
+        {
+         "tag": "h3",
+         "name": "h3",
+         "kind": "element",
+         "x": 29,
+         "y": 223.88,
+         "width": 332,
+         "height": 24,
+         "style": {
+          "display": "block",
+          "margin-bottom": "8px",
+          "border-top-color": "rgb(0, 0, 0)",
+          "border-right-color": "rgb(0, 0, 0)",
+          "border-bottom-color": "rgb(0, 0, 0)",
+          "border-left-color": "rgb(0, 0, 0)",
+          "color": "rgb(0, 0, 0)",
+          "font-family": "sans-serif",
+          "font-size": "18px",
+          "font-weight": "700",
+          "list-style-type": "disc"
+         },
+         "children": [
+          {
+           "tag": "span",
+           "name": "span",
+           "kind": "text",
+           "x": 29,
+           "y": 225.88,
+           "width": 108.84,
+           "height": 20,
+           "style": {
+            "display": "inline",
+            "border-top-color": "rgb(0, 0, 0)",
+            "border-right-color": "rgb(0, 0, 0)",
+            "border-bottom-color": "rgb(0, 0, 0)",
+            "border-left-color": "rgb(0, 0, 0)",
+            "color": "rgb(0, 0, 0)",
+            "font-family": "sans-serif",
+            "font-size": "18px",
+            "font-weight": "700",
+            "list-style-type": "disc"
+           },
+           "children": [],
+           "text": "記事の見出し",
+           "textWidth": 108.84
+          }
+         ]
+        },
+        {
+         "tag": "p",
+         "name": "p",
+         "kind": "element",
+         "x": 29,
+         "y": 255.88,
+         "width": 332,
+         "height": 18,
+         "style": {
+          "display": "block",
+          "border-top-color": "rgb(0, 0, 0)",
+          "border-right-color": "rgb(0, 0, 0)",
+          "border-bottom-color": "rgb(0, 0, 0)",
+          "border-left-color": "rgb(0, 0, 0)",
+          "color": "rgb(0, 0, 0)",
+          "font-family": "sans-serif",
+          "font-size": "14px",
+          "font-weight": "400",
+          "list-style-type": "disc"
+         },
+         "children": [
+          {
+           "tag": "#text",
+           "name": "文字",
+           "kind": "#text",
+           "x": 29,
+           "y": 255.88,
+           "width": 112.66,
+           "height": 16,
+           "textWidth": 112.66,
+           "style": {
+            "color": "rgb(0, 0, 0)",
+            "font-family": "sans-serif",
+            "font-size": "14px",
+            "font-weight": "400"
+           },
+           "text": "記事の本文の文字",
+           "children": []
+          }
+         ]
+        },
+        {
+         "tag": "p",
+         "name": "p.note",
+         "kind": "element",
+         "x": 29,
+         "y": 273.88,
+         "width": 332,
+         "height": 18,
+         "style": {
+          "display": "block",
+          "border-top-color": "rgb(0, 0, 0)",
+          "border-right-color": "rgb(0, 0, 0)",
+          "border-bottom-color": "rgb(0, 0, 0)",
+          "border-left-color": "rgb(0, 0, 0)",
+          "color": "rgb(0, 0, 0)",
+          "font-family": "sans-serif",
+          "font-size": "14px",
+          "font-weight": "400",
+          "list-style-type": "disc"
+         },
+         "children": [
+          {
+           "tag": "#text",
+           "name": "文字",
+           "kind": "#text",
+           "x": 29,
+           "y": 273.88,
+           "width": 113.31,
+           "height": 16,
+           "textWidth": 113.31,
+           "style": {
+            "color": "rgb(0, 0, 0)",
+            "font-family": "sans-serif",
+            "font-size": "14px",
+            "font-weight": "400"
+           },
+           "text": "注の代わりの文字",
+           "children": []
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "shop-chip",
+     "name": "shop-chip",
+     "kind": "element",
+     "x": 16,
+     "y": 309.88,
+     "width": 163.59,
+     "height": 17,
+     "style": {
+      "display": "inline",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [
+      {
+       "tag": "a",
+       "name": "a",
+       "kind": "element",
+       "x": 16,
+       "y": 304.88,
+       "width": 163.59,
+       "height": 28,
+       "style": {
+        "display": "inline-flex",
+        "padding-top": "4px",
+        "padding-right": "12px",
+        "padding-bottom": "4px",
+        "padding-left": "12px",
+        "border-top-width": "1px",
+        "border-right-width": "1px",
+        "border-bottom-width": "1px",
+        "border-left-width": "1px",
+        "border-top-style": "solid",
+        "border-right-style": "solid",
+        "border-bottom-style": "solid",
+        "border-left-style": "solid",
+        "border-top-color": "rgb(51, 51, 51)",
+        "border-right-color": "rgb(51, 51, 51)",
+        "border-bottom-color": "rgb(51, 51, 51)",
+        "border-left-color": "rgb(51, 51, 51)",
+        "color": "rgb(0, 0, 238)",
+        "font-family": "sans-serif",
+        "font-size": "16px",
+        "font-weight": "400",
+        "text-decoration-line": "underline",
+        "letter-spacing": "2px",
+        "list-style-type": "disc"
+       },
+       "children": [
+        {
+         "tag": "#text",
+         "name": "文字",
+         "kind": "#text",
+         "x": 29,
+         "y": 309.88,
+         "width": 137.59,
+         "height": 17,
+         "textWidth": 137.59,
+         "style": {
+          "color": "rgb(0, 0, 238)",
+          "font-family": "sans-serif",
+          "font-size": "16px",
+          "font-weight": "400",
+          "text-decoration-line": "underline",
+          "letter-spacing": "2px"
+         },
+         "text": "ACCESSORIES",
+         "children": []
+        }
+       ],
+       "href": "#accessories"
+      }
+     ]
+    },
+    {
+     "tag": "p",
+     "name": "p",
+     "kind": "text",
+     "x": 16,
+     "y": 348.88,
+     "width": 358,
+     "height": 21,
+     "style": {
+      "display": "block",
+      "margin-top": "16px",
+      "margin-bottom": "16px",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [],
+     "text": "下の本文",
+     "textWidth": 64.38
+    }
+   ]
+  }
+ ],
+ "viewportWidth": 390,
+ "viewportHeight": 800
+}

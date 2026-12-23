@@ -1,0 +1,178 @@
+{
+  "description": "止める表（frozenColumns）を横にスクロールさせるか、させるなら何列を止めるか（仕様 13 節の「止める列」、JsonUITableLayout.frozenColumns）。widths は上限なしの幅で決めた列の幅、available は使える幅（null は上限なし）、frozen は書いた frozenColumns。expect は止める列の数で、null はスクロールしない",
+  "cases": [
+    {
+      "name": "fits exactly: no scroll",
+      "widths": [
+        80,
+        60,
+        60
+      ],
+      "available": 200,
+      "frozen": 1,
+      "expect": null
+    },
+    {
+      "name": "one point short: scrolls with one frozen",
+      "widths": [
+        80,
+        60,
+        60
+      ],
+      "available": 199.5,
+      "frozen": 1,
+      "expect": 1
+    },
+    {
+      "name": "fits with room: no scroll",
+      "widths": [
+        80,
+        60,
+        60
+      ],
+      "available": 300,
+      "frozen": 2,
+      "expect": null
+    },
+    {
+      "name": "unbounded width: no scroll",
+      "widths": [
+        80,
+        60,
+        60
+      ],
+      "available": null,
+      "frozen": 1,
+      "expect": null
+    },
+    {
+      "name": "frozen 0: no scroll even when wide",
+      "widths": [
+        200,
+        200,
+        200
+      ],
+      "available": 100,
+      "frozen": 0,
+      "expect": null
+    },
+    {
+      "name": "negative frozen: no scroll",
+      "widths": [
+        200,
+        200,
+        200
+      ],
+      "available": 100,
+      "frozen": -1,
+      "expect": null
+    },
+    {
+      "name": "single column: nothing can be frozen",
+      "widths": [
+        400
+      ],
+      "available": 100,
+      "frozen": 1,
+      "expect": null
+    },
+    {
+      "name": "frozen at the column count is held to count - 1",
+      "widths": [
+        20,
+        20,
+        20,
+        200
+      ],
+      "available": 200,
+      "frozen": 4,
+      "expect": 3
+    },
+    {
+      "name": "frozen count - 1 stays",
+      "widths": [
+        40,
+        40,
+        40,
+        200
+      ],
+      "available": 300,
+      "frozen": 3,
+      "expect": 3
+    },
+    {
+      "name": "twelve columns, eleven frozen, all fit in half",
+      "widths": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        400
+      ],
+      "available": 300,
+      "frozen": 11,
+      "expect": 11
+    },
+    {
+      "name": "frozen width exactly half stays",
+      "widths": [
+        100,
+        200,
+        200
+      ],
+      "available": 200,
+      "frozen": 1,
+      "expect": 1
+    },
+    {
+      "name": "frozen width over half drops to fewer",
+      "widths": [
+        80,
+        80,
+        200
+      ],
+      "available": 200,
+      "frozen": 2,
+      "expect": 1
+    },
+    {
+      "name": "frozen wider than half for every count: scroll without freezing",
+      "widths": [
+        160,
+        100,
+        100
+      ],
+      "available": 200,
+      "frozen": 1,
+      "expect": 0
+    },
+    {
+      "name": "frozen wider than the whole width: scroll without freezing",
+      "widths": [
+        400,
+        100,
+        100
+      ],
+      "available": 300,
+      "frozen": 2,
+      "expect": 0
+    },
+    {
+      "name": "zero available: scroll without freezing",
+      "widths": [
+        40,
+        40
+      ],
+      "available": 0,
+      "frozen": 1,
+      "expect": 0
+    }
+  ]
+}

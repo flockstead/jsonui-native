@@ -1,0 +1,484 @@
+{
+  "description": "slider（数値・範囲を選ぶ。仕様 13.1 節）の props の解釈。表の形は basic.json と同じ。expect.bind は Store のパスの区切り、min・max・step は数（step は無ければ null）、range は props.range。色は #RRGGBBAA（大文字）。issues は invalidProp の場所",
+  "cases": [
+    {
+      "name": "slider: defaults are 0 to 1 without steps",
+      "type": "slider",
+      "props": {
+        "bind": "v"
+      },
+      "expect": {
+        "component": "slider",
+        "bind": [
+          "state",
+          "v"
+        ],
+        "min": 0,
+        "max": 1,
+        "step": null,
+        "range": false,
+        "disabled": false,
+        "tint": null
+      },
+      "issues": []
+    },
+    {
+      "name": "slider: bind is required",
+      "type": "slider",
+      "props": {},
+      "expect": {
+        "component": "slider",
+        "bind": null,
+        "min": 0,
+        "max": 1,
+        "step": null,
+        "range": false,
+        "disabled": false,
+        "tint": null
+      },
+      "issues": [
+        "invalidProp@props.bind"
+      ]
+    },
+    {
+      "name": "slider: all props",
+      "type": "slider",
+      "props": {
+        "bind": "filter.price",
+        "min": 0,
+        "max": 50000,
+        "step": 500,
+        "range": true,
+        "disabled": true,
+        "tint": "#ff9500"
+      },
+      "expect": {
+        "component": "slider",
+        "bind": [
+          "state",
+          "filter",
+          "price"
+        ],
+        "min": 0,
+        "max": 50000,
+        "step": 500,
+        "range": true,
+        "disabled": true,
+        "tint": "#FF9500FF"
+      },
+      "issues": []
+    },
+    {
+      "name": "slider: negative and fractional bounds",
+      "type": "slider",
+      "props": {
+        "bind": "v",
+        "min": -1.5,
+        "max": 2.25,
+        "step": 0.25
+      },
+      "expect": {
+        "component": "slider",
+        "bind": [
+          "state",
+          "v"
+        ],
+        "min": -1.5,
+        "max": 2.25,
+        "step": 0.25,
+        "range": false,
+        "disabled": false,
+        "tint": null
+      },
+      "issues": []
+    },
+    {
+      "name": "slider: -0 bounds are 0",
+      "type": "slider",
+      "props": {
+        "bind": "v",
+        "min": -0.0,
+        "max": 3
+      },
+      "expect": {
+        "component": "slider",
+        "bind": [
+          "state",
+          "v"
+        ],
+        "min": 0,
+        "max": 3,
+        "step": null,
+        "range": false,
+        "disabled": false,
+        "tint": null
+      },
+      "issues": []
+    },
+    {
+      "name": "slider: max equal to min is a fixed slider",
+      "type": "slider",
+      "props": {
+        "bind": "v",
+        "min": 5,
+        "max": 5
+      },
+      "expect": {
+        "component": "slider",
+        "bind": [
+          "state",
+          "v"
+        ],
+        "min": 5,
+        "max": 5,
+        "step": null,
+        "range": false,
+        "disabled": false,
+        "tint": null
+      },
+      "issues": []
+    },
+    {
+      "name": "slider: max under min is reported and becomes min",
+      "type": "slider",
+      "props": {
+        "bind": "v",
+        "min": 10,
+        "max": 5
+      },
+      "expect": {
+        "component": "slider",
+        "bind": [
+          "state",
+          "v"
+        ],
+        "min": 10,
+        "max": 10,
+        "step": null,
+        "range": false,
+        "disabled": false,
+        "tint": null
+      },
+      "issues": [
+        "invalidProp@props.max"
+      ]
+    },
+    {
+      "name": "slider: min over the default max needs max",
+      "type": "slider",
+      "props": {
+        "bind": "v",
+        "min": 2
+      },
+      "expect": {
+        "component": "slider",
+        "bind": [
+          "state",
+          "v"
+        ],
+        "min": 2,
+        "max": 2,
+        "step": null,
+        "range": false,
+        "disabled": false,
+        "tint": null
+      },
+      "issues": [
+        "invalidProp@props.max"
+      ]
+    },
+    {
+      "name": "slider: null props are the defaults",
+      "type": "slider",
+      "props": {
+        "bind": "v",
+        "min": null,
+        "max": null,
+        "step": null,
+        "range": null
+      },
+      "expect": {
+        "component": "slider",
+        "bind": [
+          "state",
+          "v"
+        ],
+        "min": 0,
+        "max": 1,
+        "step": null,
+        "range": false,
+        "disabled": false,
+        "tint": null
+      },
+      "issues": []
+    },
+    {
+      "name": "slider: numeric strings are not read",
+      "type": "slider",
+      "props": {
+        "bind": "v",
+        "min": "0",
+        "max": "１００",
+        "step": "1"
+      },
+      "expect": {
+        "component": "slider",
+        "bind": [
+          "state",
+          "v"
+        ],
+        "min": 0,
+        "max": 1,
+        "step": null,
+        "range": false,
+        "disabled": false,
+        "tint": null
+      },
+      "issues": [
+        "invalidProp@props.min",
+        "invalidProp@props.max",
+        "invalidProp@props.step"
+      ]
+    },
+    {
+      "name": "slider: step 0 is reported and not used",
+      "type": "slider",
+      "props": {
+        "bind": "v",
+        "step": 0
+      },
+      "expect": {
+        "component": "slider",
+        "bind": [
+          "state",
+          "v"
+        ],
+        "min": 0,
+        "max": 1,
+        "step": null,
+        "range": false,
+        "disabled": false,
+        "tint": null
+      },
+      "issues": [
+        "invalidProp@props.step"
+      ]
+    },
+    {
+      "name": "slider: a negative step is reported",
+      "type": "slider",
+      "props": {
+        "bind": "v",
+        "step": -1
+      },
+      "expect": {
+        "component": "slider",
+        "bind": [
+          "state",
+          "v"
+        ],
+        "min": 0,
+        "max": 1,
+        "step": null,
+        "range": false,
+        "disabled": false,
+        "tint": null
+      },
+      "issues": [
+        "invalidProp@props.step"
+      ]
+    },
+    {
+      "name": "slider: a step larger than the span is kept",
+      "type": "slider",
+      "props": {
+        "bind": "v",
+        "step": 5
+      },
+      "expect": {
+        "component": "slider",
+        "bind": [
+          "state",
+          "v"
+        ],
+        "min": 0,
+        "max": 1,
+        "step": 5,
+        "range": false,
+        "disabled": false,
+        "tint": null
+      },
+      "issues": []
+    },
+    {
+      "name": "slider: a tiny step is kept",
+      "type": "slider",
+      "props": {
+        "bind": "v",
+        "step": 1e-09
+      },
+      "expect": {
+        "component": "slider",
+        "bind": [
+          "state",
+          "v"
+        ],
+        "min": 0,
+        "max": 1,
+        "step": 1e-09,
+        "range": false,
+        "disabled": false,
+        "tint": null
+      },
+      "issues": []
+    },
+    {
+      "name": "slider: range must be a bool",
+      "type": "slider",
+      "props": {
+        "bind": "v",
+        "range": "true"
+      },
+      "expect": {
+        "component": "slider",
+        "bind": [
+          "state",
+          "v"
+        ],
+        "min": 0,
+        "max": 1,
+        "step": null,
+        "range": false,
+        "disabled": false,
+        "tint": null
+      },
+      "issues": [
+        "invalidProp@props.range"
+      ]
+    },
+    {
+      "name": "slider: disabled must be a bool",
+      "type": "slider",
+      "props": {
+        "bind": "v",
+        "disabled": 1
+      },
+      "expect": {
+        "component": "slider",
+        "bind": [
+          "state",
+          "v"
+        ],
+        "min": 0,
+        "max": 1,
+        "step": null,
+        "range": false,
+        "disabled": false,
+        "tint": null
+      },
+      "issues": [
+        "invalidProp@props.disabled"
+      ]
+    },
+    {
+      "name": "slider: a bad tint is reported",
+      "type": "slider",
+      "props": {
+        "bind": "v",
+        "tint": "orange"
+      },
+      "expect": {
+        "component": "slider",
+        "bind": [
+          "state",
+          "v"
+        ],
+        "min": 0,
+        "max": 1,
+        "step": null,
+        "range": false,
+        "disabled": false,
+        "tint": null
+      },
+      "issues": [
+        "invalidProp@props.tint"
+      ]
+    },
+    {
+      "name": "slider: bounds beyond 1e15 are clamped and reported",
+      "type": "slider",
+      "props": {
+        "bind": "v",
+        "min": -1e+16,
+        "max": 2000000000000000.0
+      },
+      "expect": {
+        "component": "slider",
+        "bind": [
+          "state",
+          "v"
+        ],
+        "min": -1000000000000000.0,
+        "max": 1000000000000000.0,
+        "step": null,
+        "range": false,
+        "disabled": false,
+        "tint": null
+      },
+      "issues": [
+        "invalidProp@props.min",
+        "invalidProp@props.max"
+      ]
+    },
+    {
+      "name": "slider: 1e15 itself is kept",
+      "type": "slider",
+      "props": {
+        "bind": "v",
+        "min": -1000000000000000.0,
+        "max": 1000000000000000.0
+      },
+      "expect": {
+        "component": "slider",
+        "bind": [
+          "state",
+          "v"
+        ],
+        "min": -1000000000000000.0,
+        "max": 1000000000000000.0,
+        "step": null,
+        "range": false,
+        "disabled": false,
+        "tint": null
+      },
+      "issues": []
+    },
+    {
+      "name": "slider: a tint token",
+      "type": "slider",
+      "props": {
+        "bind": "v",
+        "tint": "@color/accent"
+      },
+      "expect": {
+        "component": "slider",
+        "bind": [
+          "state",
+          "v"
+        ],
+        "min": 0,
+        "max": 1,
+        "step": null,
+        "range": false,
+        "disabled": false,
+        "tint": "#FF9500FF"
+      },
+      "issues": [],
+      "theme": {
+        "colors": {
+          "accent": "#ff9500"
+        }
+      }
+    }
+  ]
+}

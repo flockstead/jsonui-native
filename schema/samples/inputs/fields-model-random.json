@@ -1,0 +1,9623 @@
+{
+ "description": "textField の edit・accept・syncsDisplay と datePicker の date・pickDate・opening（仕様 13.1 節。形は values.json と同じ）の、Lean の模型（formal/inputs）が期待値を決めた表。作り直しは formal/inputs/difftest/run.sh。手で直さない。",
+ "cases": [
+  {
+   "composing": false,
+   "current": "aがa❤❤か",
+   "expected": {
+    "revert": "aがa❤❤か",
+    "write": null
+   },
+   "fn": "accept",
+   "input": "aがa❤❤かＡ❤",
+   "maxLength": 2,
+   "name": "accept: random 0"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 1",
+   "value": "0000-02-00"
+  },
+  {
+   "composing": true,
+   "current": "b",
+   "expected": {
+    "revert": null,
+    "write": ""
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": 7,
+   "name": "accept: random 2"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "0122-05-11",
+   "name": "opening: random 3",
+   "today": "2000-08-03",
+   "value": "1340-02-07"
+  },
+  {
+   "current": "️❤️ 😀Ａ",
+   "expected": null,
+   "fn": "edit",
+   "input": "️❤️ 😀Ａ",
+   "maxLength": 4,
+   "name": "edit: random 4"
+  },
+  {
+   "expected": {
+    "day": "1600-06-17",
+    "lower": "1600-06-17",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "1600-06-17",
+   "name": "opening: random 5",
+   "today": null,
+   "value": null
+  },
+  {
+   "composing": true,
+   "current": "ＡbＡ",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "ＡbＡ",
+   "maxLength": null,
+   "name": "accept: random 6"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 7",
+   "value": "9999-00-32"
+  },
+  {
+   "current": "️Ａか️❤",
+   "expected": " かabあ ",
+   "fn": "edit",
+   "input": " かabあ ",
+   "maxLength": null,
+   "name": "edit: random 8"
+  },
+  {
+   "expected": "4526-08-22",
+   "fn": "date",
+   "name": "date: random 9",
+   "value": "4526-08-22"
+  },
+  {
+   "composing": true,
+   "current": " ゙゙a ",
+   "expected": {
+    "revert": null,
+    "write": "   bか"
+   },
+   "fn": "accept",
+   "input": "   bか",
+   "maxLength": null,
+   "name": "accept: random 10"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 11",
+   "value": true
+  },
+  {
+   "current": "",
+   "expected": null,
+   "fn": "edit",
+   "input": "",
+   "maxLength": null,
+   "name": "edit: random 12"
+  },
+  {
+   "expected": {
+    "day": "1582-10-16",
+    "lower": "1582-10-16",
+    "upper": "1582-10-16"
+   },
+   "fn": "opening",
+   "max": "1582-10-16",
+   "min": "1900-12-12",
+   "name": "opening: random 13",
+   "today": null,
+   "value": null
+  },
+  {
+   "current": "😀",
+   "expected": null,
+   "fn": "edit",
+   "input": "😀",
+   "maxLength": 2,
+   "name": "edit: random 14"
+  },
+  {
+   "expected": "1582-01-01",
+   "fn": "date",
+   "name": "date: random 15",
+   "value": "1582-01-01"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 16",
+   "outside": false,
+   "shown": "かああ😀Ａaか",
+   "value": "かああ😀Ａaか❤"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "9999-05-16"
+   },
+   "fn": "opening",
+   "max": "9999-05-16",
+   "min": null,
+   "name": "opening: random 17",
+   "today": null,
+   "value": null
+  },
+  {
+   "composing": false,
+   "current": "❤",
+   "expected": {
+    "revert": null,
+    "write": "❤️"
+   },
+   "fn": "accept",
+   "input": "❤️",
+   "maxLength": null,
+   "name": "accept: random 18"
+  },
+  {
+   "expected": {
+    "day": "6864-07-17",
+    "lower": "6864-07-17",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "6864-07-17",
+   "name": "opening: random 19",
+   "today": null,
+   "value": "1581-10-17"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 20",
+   "outside": true,
+   "shown": "",
+   "value": "Ａb"
+  },
+  {
+   "expected": "0179-07-21",
+   "fn": "date",
+   "name": "date: random 21",
+   "value": "0179-07-21"
+  },
+  {
+   "current": "️😀b゙゙❤",
+   "expected": "️😀b゙゙❤a",
+   "fn": "edit",
+   "input": "️😀b゙゙❤a",
+   "maxLength": null,
+   "name": "edit: random 22"
+  },
+  {
+   "expected": "9999-12-31",
+   "fn": "pickDate",
+   "max": "1582-08-15",
+   "min": "9999-12-31",
+   "name": "pickDate: random 23",
+   "picked": "0001-08-11",
+   "value": 20261121
+  },
+  {
+   "composing": false,
+   "current": "Ａ😀Ａbか",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "Ａ😀Ａbか",
+   "maxLength": null,
+   "name": "accept: random 24"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 25",
+   "value": "1583/12-27"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 26",
+   "outside": true,
+   "shown": "゙❤aあb゙",
+   "value": "゙❤aあb"
+  },
+  {
+   "expected": {
+    "day": "2025-06-28",
+    "lower": "2025-06-28",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "2025-06-28",
+   "name": "opening: random 27",
+   "today": null,
+   "value": null
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 28",
+   "outside": false,
+   "shown": "️あＡ aあか",
+   "value": "Ａb"
+  },
+  {
+   "expected": {
+    "day": "0001-01-01",
+    "lower": "0001-01-01",
+    "upper": "0001-01-01"
+   },
+   "fn": "opening",
+   "max": "0001-01-01",
+   "min": null,
+   "name": "opening: random 29",
+   "today": "9998-05-26",
+   "value": "2024-08-26"
+  },
+  {
+   "composing": true,
+   "current": "❤Ａa️",
+   "expected": {
+    "revert": null,
+    "write": "❤Ａa️か️"
+   },
+   "fn": "accept",
+   "input": "❤Ａa️か️",
+   "maxLength": 7,
+   "name": "accept: random 30"
+  },
+  {
+   "expected": "3694-03-19",
+   "fn": "date",
+   "name": "date: random 31",
+   "value": "3694-03-19"
+  },
+  {
+   "composing": false,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 32",
+   "outside": true,
+   "shown": "️ ",
+   "value": "️ "
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "name": "date: random 33",
+   "value": null
+  },
+  {
+   "current": "",
+   "expected": " ️️❤❤゙",
+   "fn": "edit",
+   "input": " ️️❤❤゙",
+   "maxLength": 7,
+   "name": "edit: random 34"
+  },
+  {
+   "expected": {
+    "day": "1582-10-14",
+    "lower": "1582-10-14",
+    "upper": "1582-10-14"
+   },
+   "fn": "opening",
+   "max": "1582-10-14",
+   "min": null,
+   "name": "opening: random 35",
+   "today": "6495-02-07",
+   "value": null
+  },
+  {
+   "current": "",
+   "expected": null,
+   "fn": "edit",
+   "input": "",
+   "maxLength": 7,
+   "name": "edit: random 36"
+  },
+  {
+   "expected": "9998-12-08",
+   "fn": "pickDate",
+   "max": "2025-11-06",
+   "min": "9998-12-08",
+   "name": "pickDate: random 37",
+   "picked": "1583-08-30",
+   "value": "9998-06-01"
+  },
+  {
+   "composing": false,
+   "current": "か",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "か",
+   "maxLength": 6,
+   "name": "accept: random 38"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": null,
+   "min": null,
+   "name": "pickDate: random 39",
+   "picked": "1798-02-17",
+   "value": "1798-02-17"
+  },
+  {
+   "composing": true,
+   "current": "b❤ b",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": " か❤か😀あ",
+   "maxLength": 0,
+   "name": "accept: random 40"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": null,
+   "min": "1581-01-14",
+   "name": "pickDate: random 41",
+   "picked": "1808-05-19",
+   "value": "1808-05-19"
+  },
+  {
+   "current": "あか b゙",
+   "expected": "あか",
+   "fn": "edit",
+   "input": "あか",
+   "maxLength": 6,
+   "name": "edit: random 42"
+  },
+  {
+   "expected": {
+    "day": "2026-02-15",
+    "lower": "2026-02-15",
+    "upper": "2026-02-15"
+   },
+   "fn": "opening",
+   "max": "2026-02-15",
+   "min": "9999-12-30",
+   "name": "opening: random 43",
+   "today": "0001-06-21",
+   "value": "1582-04-24"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 44",
+   "outside": false,
+   "shown": "Ａ  bb😀あ",
+   "value": "Ａ  bb😀"
+  },
+  {
+   "expected": {
+    "day": "6202-12-22",
+    "lower": "1582-10-15",
+    "upper": "6202-12-22"
+   },
+   "fn": "opening",
+   "max": "6202-12-22",
+   "min": null,
+   "name": "opening: random 45",
+   "today": "1582-03-01",
+   "value": "7946-01-12"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 46",
+   "outside": true,
+   "shown": "bかb゙aあ",
+   "value": " 😀かあbか"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 47",
+   "value": "２０２６-１１-２１"
+  },
+  {
+   "current": "゙",
+   "expected": null,
+   "fn": "edit",
+   "input": "️️かbＡかあＡ",
+   "maxLength": 4,
+   "name": "edit: random 48"
+  },
+  {
+   "expected": "2024-05-28",
+   "fn": "date",
+   "name": "date: random 49",
+   "value": "2024-05-28"
+  },
+  {
+   "composing": true,
+   "current": "b゙❤",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "゙abか️b😀",
+   "maxLength": 6,
+   "name": "accept: random 50"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 51",
+   "value": "2000/01-12"
+  },
+  {
+   "current": "❤Ａあb️",
+   "expected": "❤Ａあ",
+   "fn": "edit",
+   "input": "❤Ａあ",
+   "maxLength": 3,
+   "name": "edit: random 52"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "name": "date: random 53",
+   "value": null
+  },
+  {
+   "current": "❤aＡＡ",
+   "expected": "❤aＡ",
+   "fn": "edit",
+   "input": "❤aＡ",
+   "maxLength": 5,
+   "name": "edit: random 54"
+  },
+  {
+   "expected": "6816-04-20",
+   "fn": "pickDate",
+   "max": null,
+   "min": "1583-06-09",
+   "name": "pickDate: random 55",
+   "picked": "6816-04-20",
+   "value": "2100-04-32"
+  },
+  {
+   "composing": true,
+   "current": "️",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "️Ａa",
+   "maxLength": 2,
+   "name": "accept: random 56"
+  },
+  {
+   "expected": "8764-12-14",
+   "fn": "pickDate",
+   "max": "3851-10-04",
+   "min": "8764-12-14",
+   "name": "pickDate: random 57",
+   "picked": "2026-06-04",
+   "value": "0001-00-31"
+  },
+  {
+   "current": "Ａ️️ＡＡb",
+   "expected": null,
+   "fn": "edit",
+   "input": "Ａ️️ＡＡbが",
+   "maxLength": 7,
+   "name": "edit: random 58"
+  },
+  {
+   "expected": {
+    "day": "5844-08-27",
+    "lower": "5844-08-27",
+    "upper": "8217-03-19"
+   },
+   "fn": "opening",
+   "max": "8217-03-19",
+   "min": "5844-08-27",
+   "name": "opening: random 59",
+   "today": "9999-12-30",
+   "value": "2100-06-04"
+  },
+  {
+   "composing": true,
+   "current": "😀かba",
+   "expected": {
+    "revert": null,
+    "write": "a😀❤"
+   },
+   "fn": "accept",
+   "input": "a😀❤",
+   "maxLength": null,
+   "name": "accept: random 60"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 61",
+   "value": "0001-07-2１"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 62",
+   "outside": false,
+   "shown": "😀",
+   "value": "😀😀あ"
+  },
+  {
+   "expected": {
+    "day": "7929-05-25",
+    "lower": "7929-05-25",
+    "upper": "9998-08-07"
+   },
+   "fn": "opening",
+   "max": "9998-08-07",
+   "min": "7929-05-25",
+   "name": "opening: random 63",
+   "today": null,
+   "value": null
+  },
+  {
+   "current": "",
+   "expected": "゙Ａ❤かＡ゙",
+   "fn": "edit",
+   "input": "゙Ａ❤かＡ゙",
+   "maxLength": null,
+   "name": "edit: random 64"
+  },
+  {
+   "expected": {
+    "day": "8205-12-04",
+    "lower": "1582-10-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": null,
+   "name": "opening: random 65",
+   "today": null,
+   "value": "8205-12-04"
+  },
+  {
+   "composing": true,
+   "current": " ゙Ａ゙あ",
+   "expected": {
+    "revert": null,
+    "write": " ゙Ａ゙"
+   },
+   "fn": "accept",
+   "input": " ゙Ａ゙",
+   "maxLength": 7,
+   "name": "accept: random 66"
+  },
+  {
+   "expected": {
+    "day": "7823-03-30",
+    "lower": "4537-11-16",
+    "upper": "7823-03-30"
+   },
+   "fn": "opening",
+   "max": "7823-03-30",
+   "min": "4537-11-16",
+   "name": "opening: random 67",
+   "today": null,
+   "value": "9999-08-25"
+  },
+  {
+   "composing": false,
+   "current": "❤かaＡ ",
+   "expected": {
+    "revert": null,
+    "write": "あaＡ️b"
+   },
+   "fn": "accept",
+   "input": "あaＡ️b",
+   "maxLength": null,
+   "name": "accept: random 68"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "4202-10-04",
+   "min": "7455-12-06",
+   "name": "pickDate: random 69",
+   "picked": "1600-09-15",
+   "value": "7455-12-06"
+  },
+  {
+   "current": "か😀Ａa",
+   "expected": null,
+   "fn": "edit",
+   "input": "か😀Ａa",
+   "maxLength": 5,
+   "name": "edit: random 70"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "1582-01-01",
+   "min": null,
+   "name": "pickDate: random 71",
+   "picked": "1582-10-14",
+   "value": "1582-01-01"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 72",
+   "outside": true,
+   "shown": "Ａa",
+   "value": "Ａa゙"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": null,
+   "name": "opening: random 73",
+   "today": null,
+   "value": null
+  },
+  {
+   "current": "❤゙😀か😀Ａ",
+   "expected": null,
+   "fn": "edit",
+   "input": " か❤か❤b",
+   "maxLength": 5,
+   "name": "edit: random 74"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 75",
+   "value": []
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 76",
+   "outside": false,
+   "shown": "😀ああ゙",
+   "value": "😀あ"
+  },
+  {
+   "expected": "8557-12-16",
+   "fn": "pickDate",
+   "max": null,
+   "min": "1581-12-16",
+   "name": "pickDate: random 77",
+   "picked": "8557-12-16",
+   "value": "2000-13-31"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 78",
+   "outside": true,
+   "shown": "❤",
+   "value": ""
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 79",
+   "value": "2026-11-21T00:00"
+  },
+  {
+   "current": "あ️b",
+   "expected": "あ️bあ",
+   "fn": "edit",
+   "input": "あ️bあ",
+   "maxLength": 7,
+   "name": "edit: random 80"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 81",
+   "value": "+2026-11-21"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 82",
+   "outside": false,
+   "shown": "あか b",
+   "value": "あか "
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 83",
+   "value": "9618/10-10"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 84",
+   "outside": true,
+   "shown": "か😀あ",
+   "value": "か😀あか😀"
+  },
+  {
+   "expected": {
+    "day": "1582-10-16",
+    "lower": "1582-10-16",
+    "upper": "1582-10-16"
+   },
+   "fn": "opening",
+   "max": "1582-10-16",
+   "min": "2026-08-25",
+   "name": "opening: random 85",
+   "today": "9999-12-30",
+   "value": null
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 86",
+   "outside": false,
+   "shown": "️❤ああ ❤",
+   "value": ""
+  },
+  {
+   "expected": "9186-07-10",
+   "fn": "date",
+   "name": "date: random 87",
+   "value": "9186-07-10"
+  },
+  {
+   "current": "Ａか❤か",
+   "expected": null,
+   "fn": "edit",
+   "input": "Ａか❤か",
+   "maxLength": null,
+   "name": "edit: random 88"
+  },
+  {
+   "expected": "8009-05-22",
+   "fn": "pickDate",
+   "max": null,
+   "min": "1864-11-18",
+   "name": "pickDate: random 89",
+   "picked": "8009-05-22",
+   "value": []
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 90",
+   "outside": true,
+   "shown": "😀゙😀",
+   "value": "😀゙"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": null,
+   "min": "5719-08-07",
+   "name": "pickDate: random 91",
+   "picked": "9999-08-24",
+   "value": "9999-08-24"
+  },
+  {
+   "current": "ba゙😀️️か",
+   "expected": null,
+   "fn": "edit",
+   "input": "ba゙😀️️か😀あ",
+   "maxLength": 1,
+   "name": "edit: random 92"
+  },
+  {
+   "expected": "2100-04-28",
+   "fn": "date",
+   "name": "date: random 93",
+   "value": "2100-04-28"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 94",
+   "outside": false,
+   "shown": "a",
+   "value": "a゙゙"
+  },
+  {
+   "expected": "0707-06-22",
+   "fn": "pickDate",
+   "max": "4415-06-28",
+   "min": "0707-06-22",
+   "name": "pickDate: random 95",
+   "picked": "0104-08-03",
+   "value": "2026-11-21T00:00"
+  },
+  {
+   "composing": false,
+   "current": "❤",
+   "expected": {
+    "revert": null,
+    "write": ""
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": 1,
+   "name": "accept: random 96"
+  },
+  {
+   "expected": {
+    "day": "2000-08-27",
+    "lower": "1582-10-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": null,
+   "name": "opening: random 97",
+   "today": "9749-04-06",
+   "value": "2000-08-27"
+  },
+  {
+   "composing": false,
+   "current": "❤😀b゙❤️😀",
+   "expected": {
+    "revert": "❤😀b゙❤️😀",
+    "write": null
+   },
+   "fn": "accept",
+   "input": "❤😀b゙❤️😀❤",
+   "maxLength": 6,
+   "name": "accept: random 98"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 99",
+   "value": "2024-04-32"
+  },
+  {
+   "composing": true,
+   "current": "❤",
+   "expected": {
+    "revert": null,
+    "write": ""
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": 3,
+   "name": "accept: random 100"
+  },
+  {
+   "expected": "6970-08-08",
+   "fn": "date",
+   "name": "date: random 101",
+   "value": "6970-08-08"
+  },
+  {
+   "composing": true,
+   "current": "゙aかＡ❤b",
+   "expected": {
+    "revert": null,
+    "write": "゙a"
+   },
+   "fn": "accept",
+   "input": "゙a",
+   "maxLength": 7,
+   "name": "accept: random 102"
+  },
+  {
+   "expected": {
+    "day": "2025-06-08",
+    "lower": "1582-10-15",
+    "upper": "5419-08-16"
+   },
+   "fn": "opening",
+   "max": "5419-08-16",
+   "min": null,
+   "name": "opening: random 103",
+   "today": "2025-06-08",
+   "value": null
+  },
+  {
+   "current": "あかa゙",
+   "expected": "",
+   "fn": "edit",
+   "input": "",
+   "maxLength": 1,
+   "name": "edit: random 104"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "1900-11-21",
+   "min": "0001-11-26",
+   "name": "pickDate: random 105",
+   "picked": "1582-01-01",
+   "value": "1582-01-01"
+  },
+  {
+   "current": "❤ 😀❤゙a",
+   "expected": "゙a",
+   "fn": "edit",
+   "input": "゙a",
+   "maxLength": 1,
+   "name": "edit: random 106"
+  },
+  {
+   "expected": "4742-07-12",
+   "fn": "pickDate",
+   "max": null,
+   "min": "2000-11-18",
+   "name": "pickDate: random 107",
+   "picked": "4742-07-12",
+   "value": "２０２６-１１-２１"
+  },
+  {
+   "current": "❤😀️",
+   "expected": "❤😀️aＡ",
+   "fn": "edit",
+   "input": "❤😀️aＡ",
+   "maxLength": 7,
+   "name": "edit: random 108"
+  },
+  {
+   "expected": {
+    "day": "2024-01-27",
+    "lower": "1583-10-04",
+    "upper": "2024-01-27"
+   },
+   "fn": "opening",
+   "max": "2024-01-27",
+   "min": "1583-10-04",
+   "name": "opening: random 109",
+   "today": "2100-05-31",
+   "value": "2907-09-16"
+  },
+  {
+   "composing": false,
+   "current": "❤あ",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "❤あ",
+   "maxLength": 0,
+   "name": "accept: random 110"
+  },
+  {
+   "expected": "4723-05-24",
+   "fn": "pickDate",
+   "max": null,
+   "min": null,
+   "name": "pickDate: random 111",
+   "picked": "4723-05-24",
+   "value": "2026-11-21T00:00"
+  },
+  {
+   "composing": true,
+   "current": "Ａ",
+   "expected": {
+    "revert": null,
+    "write": ""
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": 0,
+   "name": "accept: random 112"
+  },
+  {
+   "expected": "0078-10-14",
+   "fn": "date",
+   "name": "date: random 113",
+   "value": "0078-10-14"
+  },
+  {
+   "current": "bか",
+   "expected": null,
+   "fn": "edit",
+   "input": "bか",
+   "maxLength": 6,
+   "name": "edit: random 114"
+  },
+  {
+   "expected": "0002-09-24",
+   "fn": "pickDate",
+   "max": "3632-04-15",
+   "min": null,
+   "name": "pickDate: random 115",
+   "picked": "0002-09-24",
+   "value": "1581-04-24"
+  },
+  {
+   "current": "Ａ",
+   "expected": "Ａ😀",
+   "fn": "edit",
+   "input": "Ａ😀",
+   "maxLength": 6,
+   "name": "edit: random 116"
+  },
+  {
+   "expected": "2000-05-18",
+   "fn": "pickDate",
+   "max": null,
+   "min": null,
+   "name": "pickDate: random 117",
+   "picked": "2000-05-18",
+   "value": ""
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 118",
+   "outside": true,
+   "shown": " b",
+   "value": " b "
+  },
+  {
+   "expected": {
+    "day": "1680-01-08",
+    "lower": "1680-01-08",
+    "upper": "1680-01-08"
+   },
+   "fn": "opening",
+   "max": "1680-01-08",
+   "min": "8321-11-04",
+   "name": "opening: random 119",
+   "today": "8021-11-27",
+   "value": "3259-09-15"
+  },
+  {
+   "current": "😀️Ａあ a",
+   "expected": "😀️Ａあ ",
+   "fn": "edit",
+   "input": "😀️Ａあ ",
+   "maxLength": null,
+   "name": "edit: random 120"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "4651-08-02"
+   },
+   "fn": "opening",
+   "max": "4651-08-02",
+   "min": null,
+   "name": "opening: random 121",
+   "today": "2025-01-19",
+   "value": "0466-02-12"
+  },
+  {
+   "composing": true,
+   "current": "aＡかbあ",
+   "expected": {
+    "revert": null,
+    "write": "❤゙bＡ"
+   },
+   "fn": "accept",
+   "input": "❤゙bＡ",
+   "maxLength": 4,
+   "name": "accept: random 122"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 123",
+   "value": "0001-01-0１"
+  },
+  {
+   "current": " かあ️️か",
+   "expected": " ",
+   "fn": "edit",
+   "input": " ",
+   "maxLength": 5,
+   "name": "edit: random 124"
+  },
+  {
+   "expected": {
+    "day": "0048-05-15",
+    "lower": "0048-05-15",
+    "upper": "0048-05-15"
+   },
+   "fn": "opening",
+   "max": "0048-05-15",
+   "min": "0001-05-18",
+   "name": "opening: random 125",
+   "today": null,
+   "value": "1582-01-01"
+  },
+  {
+   "composing": true,
+   "current": "ＡbＡ️a",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "ＡbＡ️a",
+   "maxLength": 0,
+   "name": "accept: random 126"
+  },
+  {
+   "expected": "2024-12-01",
+   "fn": "date",
+   "name": "date: random 127",
+   "value": "2024-12-01"
+  },
+  {
+   "composing": false,
+   "current": "",
+   "expected": {
+    "revert": null,
+    "write": "️️"
+   },
+   "fn": "accept",
+   "input": "️️",
+   "maxLength": 3,
+   "name": "accept: random 128"
+  },
+  {
+   "expected": "4152-03-23",
+   "fn": "date",
+   "name": "date: random 129",
+   "value": "4152-03-23"
+  },
+  {
+   "current": "か❤❤かb゙Ａ",
+   "expected": "か",
+   "fn": "edit",
+   "input": "か",
+   "maxLength": 5,
+   "name": "edit: random 130"
+  },
+  {
+   "expected": {
+    "day": "2024-05-09",
+    "lower": "2024-05-09",
+    "upper": "2024-05-09"
+   },
+   "fn": "opening",
+   "max": "2024-05-09",
+   "min": "4469-09-18",
+   "name": "opening: random 131",
+   "today": null,
+   "value": "2026-10-29"
+  },
+  {
+   "composing": false,
+   "current": " ️Ａ ❤",
+   "expected": {
+    "revert": " ️Ａ ❤",
+    "write": null
+   },
+   "fn": "accept",
+   "input": " ️Ａ ❤aＡ",
+   "maxLength": 3,
+   "name": "accept: random 132"
+  },
+  {
+   "expected": {
+    "day": "2026-05-20",
+    "lower": "1582-10-15",
+    "upper": "2026-05-20"
+   },
+   "fn": "opening",
+   "max": "2026-05-20",
+   "min": null,
+   "name": "opening: random 133",
+   "today": "9999-08-05",
+   "value": "4045-02-11"
+  },
+  {
+   "composing": true,
+   "current": "️😀あ️",
+   "expected": {
+    "revert": null,
+    "write": "️😀あ️ "
+   },
+   "fn": "accept",
+   "input": "️😀あ️ ",
+   "maxLength": null,
+   "name": "accept: random 134"
+  },
+  {
+   "expected": "1582-10-14",
+   "fn": "pickDate",
+   "max": "0001-01-01",
+   "min": "1582-10-14",
+   "name": "pickDate: random 135",
+   "picked": "0001-05-10",
+   "value": "7978-04-01"
+  },
+  {
+   "composing": false,
+   "current": "",
+   "expected": {
+    "revert": "",
+    "write": null
+   },
+   "fn": "accept",
+   "input": "aa",
+   "maxLength": 0,
+   "name": "accept: random 136"
+  },
+  {
+   "expected": {
+    "day": "9998-10-03",
+    "lower": "1582-10-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": null,
+   "name": "opening: random 137",
+   "today": "2024-01-18",
+   "value": "9998-10-03"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 138",
+   "outside": true,
+   "shown": "bb️あ a",
+   "value": "❤😀b"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 139",
+   "value": "2000-10-20゙"
+  },
+  {
+   "current": "😀😀Ａあ",
+   "expected": null,
+   "fn": "edit",
+   "input": "😀😀Ａあ",
+   "maxLength": 1,
+   "name": "edit: random 140"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": null,
+   "min": null,
+   "name": "pickDate: random 141",
+   "picked": "9999-12-30",
+   "value": "9999-12-30"
+  },
+  {
+   "composing": false,
+   "current": "❤️  ️あa",
+   "expected": {
+    "revert": null,
+    "write": "❤️  ️あ"
+   },
+   "fn": "accept",
+   "input": "❤️  ️あ",
+   "maxLength": 3,
+   "name": "accept: random 142"
+  },
+  {
+   "expected": "2100-05-02",
+   "fn": "date",
+   "name": "date: random 143",
+   "value": "2100-05-02"
+  },
+  {
+   "composing": false,
+   "current": "😀❤゙️゙か",
+   "expected": {
+    "revert": "😀❤゙️゙か",
+    "write": null
+   },
+   "fn": "accept",
+   "input": "😀❤゙️゙かＡ ",
+   "maxLength": 0,
+   "name": "accept: random 144"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 145",
+   "value": "20261121"
+  },
+  {
+   "current": "️あ゙Ａ",
+   "expected": null,
+   "fn": "edit",
+   "input": "️あ゙Ａ",
+   "maxLength": 6,
+   "name": "edit: random 146"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "4066-11-10",
+   "min": "5779-10-01",
+   "name": "pickDate: random 147",
+   "picked": "0541-03-10",
+   "value": "5779-10-01"
+  },
+  {
+   "current": "❤あか bＡ",
+   "expected": "❤あ",
+   "fn": "edit",
+   "input": "❤あ",
+   "maxLength": 4,
+   "name": "edit: random 148"
+  },
+  {
+   "expected": "6187-06-03",
+   "fn": "pickDate",
+   "max": null,
+   "min": "2000-02-29",
+   "name": "pickDate: random 149",
+   "picked": "6187-06-03",
+   "value": "0536-08-05"
+  },
+  {
+   "current": "bあ",
+   "expected": "bあ😀",
+   "fn": "edit",
+   "input": "bあ😀",
+   "maxLength": null,
+   "name": "edit: random 150"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 151",
+   "value": "1582-09-23 "
+  },
+  {
+   "current": "a  ",
+   "expected": null,
+   "fn": "edit",
+   "input": "a  ",
+   "maxLength": null,
+   "name": "edit: random 152"
+  },
+  {
+   "expected": "9410-02-22",
+   "fn": "pickDate",
+   "max": "9410-02-22",
+   "min": null,
+   "name": "pickDate: random 153",
+   "picked": "9999-12-31",
+   "value": ""
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 154",
+   "outside": false,
+   "shown": "😀😀 Ａ️",
+   "value": "❤かあ️Ａb"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": null,
+   "min": "0001-09-22",
+   "name": "pickDate: random 155",
+   "picked": "9999-12-31",
+   "value": "9999-12-31"
+  },
+  {
+   "composing": true,
+   "current": "あ",
+   "expected": {
+    "revert": null,
+    "write": ""
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": 5,
+   "name": "accept: random 156"
+  },
+  {
+   "expected": "9999-12-30",
+   "fn": "date",
+   "name": "date: random 157",
+   "value": "9999-12-30"
+  },
+  {
+   "composing": false,
+   "current": "b❤😀😀️😀か",
+   "expected": {
+    "revert": null,
+    "write": "b️  Ａかb️"
+   },
+   "fn": "accept",
+   "input": "b️  Ａかb️",
+   "maxLength": null,
+   "name": "accept: random 158"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "name": "date: random 159",
+   "value": null
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 160",
+   "outside": false,
+   "shown": "❤a😀",
+   "value": "❤a"
+  },
+  {
+   "expected": "2100-03-06",
+   "fn": "date",
+   "name": "date: random 161",
+   "value": "2100-03-06"
+  },
+  {
+   "composing": false,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 162",
+   "outside": true,
+   "shown": " ",
+   "value": " "
+  },
+  {
+   "expected": "7110-01-05",
+   "fn": "pickDate",
+   "max": "3421-12-29",
+   "min": "7110-01-05",
+   "name": "pickDate: random 163",
+   "picked": "0002-01-06",
+   "value": "1582-10-15"
+  },
+  {
+   "current": " ❤Ａかa😀",
+   "expected": null,
+   "fn": "edit",
+   "input": " ❤Ａかa😀️️",
+   "maxLength": 5,
+   "name": "edit: random 164"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "9998-01-05",
+   "min": "5222-08-21",
+   "name": "pickDate: random 165",
+   "picked": "2328-10-16",
+   "value": "5222-08-21"
+  },
+  {
+   "composing": false,
+   "current": "か️あbＡ゙",
+   "expected": {
+    "revert": null,
+    "write": "か️"
+   },
+   "fn": "accept",
+   "input": "か️",
+   "maxLength": null,
+   "name": "accept: random 166"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "1583-11-02"
+   },
+   "fn": "opening",
+   "max": "1583-11-02",
+   "min": "0001-01-01",
+   "name": "opening: random 167",
+   "today": null,
+   "value": null
+  },
+  {
+   "composing": false,
+   "current": "️ ",
+   "expected": {
+    "revert": "️ ",
+    "write": null
+   },
+   "fn": "accept",
+   "input": "️ Ａ",
+   "maxLength": 2,
+   "name": "accept: random 168"
+  },
+  {
+   "expected": {
+    "day": "2716-12-03",
+    "lower": "1582-10-15",
+    "upper": "6015-08-18"
+   },
+   "fn": "opening",
+   "max": "6015-08-18",
+   "min": null,
+   "name": "opening: random 169",
+   "today": "0408-03-05",
+   "value": "2716-12-03"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 170",
+   "outside": false,
+   "shown": "か️",
+   "value": "  ️"
+  },
+  {
+   "expected": "2100-04-28",
+   "fn": "date",
+   "name": "date: random 171",
+   "value": "2100-04-28"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 172",
+   "outside": false,
+   "shown": " ❤か❤Ａ😀 ",
+   "value": " ❤か❤Ａ😀"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "1582-11-23",
+   "min": "2100-08-22",
+   "name": "pickDate: random 173",
+   "picked": "3028-06-27",
+   "value": "1582-11-23"
+  },
+  {
+   "current": "",
+   "expected": null,
+   "fn": "edit",
+   "input": "",
+   "maxLength": 0,
+   "name": "edit: random 174"
+  },
+  {
+   "expected": "3697-08-04",
+   "fn": "date",
+   "name": "date: random 175",
+   "value": "3697-08-04"
+  },
+  {
+   "composing": false,
+   "current": " ❤かが",
+   "expected": {
+    "revert": " ❤かが",
+    "write": null
+   },
+   "fn": "accept",
+   "input": " ❤かがa",
+   "maxLength": 1,
+   "name": "accept: random 176"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 177",
+   "value": "9999-13-32"
+  },
+  {
+   "current": "b😀か",
+   "expected": null,
+   "fn": "edit",
+   "input": "b😀か",
+   "maxLength": null,
+   "name": "edit: random 178"
+  },
+  {
+   "expected": "8340-08-28",
+   "fn": "date",
+   "name": "date: random 179",
+   "value": "8340-08-28"
+  },
+  {
+   "current": "bかb️ か",
+   "expected": "bかb️ ",
+   "fn": "edit",
+   "input": "bかb️ ",
+   "maxLength": null,
+   "name": "edit: random 180"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": null,
+   "min": "9515-03-07",
+   "name": "pickDate: random 181",
+   "picked": "0002-10-15",
+   "value": "9515-03-07"
+  },
+  {
+   "composing": false,
+   "current": "a😀❤️b",
+   "expected": {
+    "revert": null,
+    "write": "a😀❤️"
+   },
+   "fn": "accept",
+   "input": "a😀❤️",
+   "maxLength": 2,
+   "name": "accept: random 182"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 183",
+   "value": "9999-01-00"
+  },
+  {
+   "current": "",
+   "expected": "😀",
+   "fn": "edit",
+   "input": "😀",
+   "maxLength": 4,
+   "name": "edit: random 184"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 185",
+   "value": "0000-12-28"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 186",
+   "outside": true,
+   "shown": "❤Ａb",
+   "value": "❤Ａb か"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 187",
+   "value": []
+  },
+  {
+   "composing": false,
+   "current": "か",
+   "expected": {
+    "revert": null,
+    "write": ""
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": 6,
+   "name": "accept: random 188"
+  },
+  {
+   "expected": "1581-10-01",
+   "fn": "date",
+   "name": "date: random 189",
+   "value": "1581-10-01"
+  },
+  {
+   "composing": false,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 190",
+   "outside": false,
+   "shown": "",
+   "value": ""
+  },
+  {
+   "expected": "2000-06-04",
+   "fn": "date",
+   "name": "date: random 191",
+   "value": "2000-06-04"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 192",
+   "outside": true,
+   "shown": "babb",
+   "value": "bab"
+  },
+  {
+   "expected": "4816-03-17",
+   "fn": "pickDate",
+   "max": null,
+   "min": "4816-03-17",
+   "name": "pickDate: random 193",
+   "picked": "4428-01-31",
+   "value": null
+  },
+  {
+   "current": "゙ ",
+   "expected": "゙",
+   "fn": "edit",
+   "input": "゙",
+   "maxLength": 6,
+   "name": "edit: random 194"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 195",
+   "value": "2100-02-32"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 196",
+   "outside": false,
+   "shown": "❤ が 😀Ａ",
+   "value": "❤Ａ"
+  },
+  {
+   "expected": "9999-12-30",
+   "fn": "pickDate",
+   "max": "2024-07-24",
+   "min": "9999-12-30",
+   "name": "pickDate: random 197",
+   "picked": "1581-11-16",
+   "value": "2100-01-00"
+  },
+  {
+   "composing": false,
+   "current": "aa",
+   "expected": {
+    "revert": null,
+    "write": "aab "
+   },
+   "fn": "accept",
+   "input": "aab ",
+   "maxLength": 4,
+   "name": "accept: random 198"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 199",
+   "value": "２０２６-１１-２１"
+  },
+  {
+   "composing": false,
+   "current": "️b️",
+   "expected": {
+    "revert": null,
+    "write": "️b️️😀"
+   },
+   "fn": "accept",
+   "input": "️b️️😀",
+   "maxLength": null,
+   "name": "accept: random 200"
+  },
+  {
+   "expected": {
+    "day": "2000-06-27",
+    "lower": "2000-05-16",
+    "upper": "3090-07-08"
+   },
+   "fn": "opening",
+   "max": "3090-07-08",
+   "min": "2000-05-16",
+   "name": "opening: random 201",
+   "today": "2025-11-11",
+   "value": "2000-06-27"
+  },
+  {
+   "composing": false,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 202",
+   "outside": true,
+   "shown": "",
+   "value": ""
+  },
+  {
+   "expected": "1627-07-08",
+   "fn": "pickDate",
+   "max": "1627-07-08",
+   "min": "2000-03-07",
+   "name": "pickDate: random 203",
+   "picked": "6951-08-11",
+   "value": "6913-12-25"
+  },
+  {
+   "current": "❤ あがあa",
+   "expected": null,
+   "fn": "edit",
+   "input": "❤ あがあa",
+   "maxLength": null,
+   "name": "edit: random 204"
+  },
+  {
+   "expected": "8273-03-11",
+   "fn": "date",
+   "name": "date: random 205",
+   "value": "8273-03-11"
+  },
+  {
+   "current": "a️ ️゙ ❤",
+   "expected": "a️ ️゙ ❤a",
+   "fn": "edit",
+   "input": "a️ ️゙ ❤a",
+   "maxLength": null,
+   "name": "edit: random 206"
+  },
+  {
+   "expected": "6485-05-24",
+   "fn": "pickDate",
+   "max": "9999-12-31",
+   "min": "6485-05-24",
+   "name": "pickDate: random 207",
+   "picked": "2000-11-27",
+   "value": "0002-07-12"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 208",
+   "outside": false,
+   "shown": "",
+   "value": "Ａ😀"
+  },
+  {
+   "expected": "8046-01-17",
+   "fn": "pickDate",
+   "max": null,
+   "min": "8046-01-17",
+   "name": "pickDate: random 209",
+   "picked": "1900-12-22",
+   "value": "0001-01-29"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 210",
+   "outside": false,
+   "shown": "😀 かa ",
+   "value": "😀 かa"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": null,
+   "min": "3751-06-12",
+   "name": "pickDate: random 211",
+   "picked": "0001-08-18",
+   "value": "3751-06-12"
+  },
+  {
+   "composing": true,
+   "current": "Ａ😀aa️",
+   "expected": {
+    "revert": null,
+    "write": ""
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": null,
+   "name": "accept: random 212"
+  },
+  {
+   "expected": "9999-12-31",
+   "fn": "date",
+   "name": "date: random 213",
+   "value": "9999-12-31"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 214",
+   "outside": true,
+   "shown": "あ❤Ａ️あ",
+   "value": "あ❤Ａ️あ"
+  },
+  {
+   "expected": "9998-03-27",
+   "fn": "pickDate",
+   "max": "9998-03-27",
+   "min": null,
+   "name": "pickDate: random 215",
+   "picked": "9998-05-15",
+   "value": "1582-10-15"
+  },
+  {
+   "current": "❤゙",
+   "expected": null,
+   "fn": "edit",
+   "input": "❤゙❤",
+   "maxLength": 1,
+   "name": "edit: random 216"
+  },
+  {
+   "expected": "9999-11-06",
+   "fn": "pickDate",
+   "max": null,
+   "min": null,
+   "name": "pickDate: random 217",
+   "picked": "9999-11-06",
+   "value": "6470-12-06"
+  },
+  {
+   "current": " 😀゙かa️ ",
+   "expected": null,
+   "fn": "edit",
+   "input": "bか️゙  ゙",
+   "maxLength": 5,
+   "name": "edit: random 218"
+  },
+  {
+   "expected": "0002-08-09",
+   "fn": "pickDate",
+   "max": "0002-08-09",
+   "min": null,
+   "name": "pickDate: random 219",
+   "picked": "8344-02-14",
+   "value": "2100-04-01"
+  },
+  {
+   "current": "",
+   "expected": null,
+   "fn": "edit",
+   "input": "",
+   "maxLength": 4,
+   "name": "edit: random 220"
+  },
+  {
+   "expected": {
+    "day": "2024-01-18",
+    "lower": "1582-10-15",
+    "upper": "2024-01-18"
+   },
+   "fn": "opening",
+   "max": "2024-01-18",
+   "min": "1582-10-14",
+   "name": "opening: random 221",
+   "today": "0001-04-02",
+   "value": "9999-12-31"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 222",
+   "outside": true,
+   "shown": "😀かaＡ❤",
+   "value": "😀"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "9999-02-15"
+   },
+   "fn": "opening",
+   "max": "9999-02-15",
+   "min": null,
+   "name": "opening: random 223",
+   "today": null,
+   "value": "1581-11-20"
+  },
+  {
+   "current": "❤が",
+   "expected": null,
+   "fn": "edit",
+   "input": "❤が",
+   "maxLength": null,
+   "name": "edit: random 224"
+  },
+  {
+   "expected": {
+    "day": "2000-02-29",
+    "lower": "2000-02-29",
+    "upper": "2000-02-29"
+   },
+   "fn": "opening",
+   "max": "2000-02-29",
+   "min": "5639-04-24",
+   "name": "opening: random 225",
+   "today": "7344-10-11",
+   "value": "2000-05-05"
+  },
+  {
+   "composing": true,
+   "current": "か",
+   "expected": {
+    "revert": null,
+    "write": ""
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": 3,
+   "name": "accept: random 226"
+  },
+  {
+   "expected": "2000-12-30",
+   "fn": "date",
+   "name": "date: random 227",
+   "value": "2000-12-30"
+  },
+  {
+   "composing": false,
+   "current": "ＡあＡa",
+   "expected": {
+    "revert": "ＡあＡa",
+    "write": null
+   },
+   "fn": "accept",
+   "input": "ＡあＡa️ ",
+   "maxLength": 3,
+   "name": "accept: random 228"
+  },
+  {
+   "expected": {
+    "day": "2026-12-12",
+    "lower": "1582-10-15",
+    "upper": "7945-12-10"
+   },
+   "fn": "opening",
+   "max": "7945-12-10",
+   "min": "0002-02-06",
+   "name": "opening: random 229",
+   "today": "5286-02-24",
+   "value": "2026-12-12"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 230",
+   "outside": true,
+   "shown": "か",
+   "value": ""
+  },
+  {
+   "expected": "2481-07-10",
+   "fn": "pickDate",
+   "max": "8593-05-07",
+   "min": "0008-06-30",
+   "name": "pickDate: random 231",
+   "picked": "2481-07-10",
+   "value": "4700-06-16"
+  },
+  {
+   "composing": false,
+   "current": "😀",
+   "expected": {
+    "revert": null,
+    "write": "😀😀"
+   },
+   "fn": "accept",
+   "input": "😀😀",
+   "maxLength": 4,
+   "name": "accept: random 232"
+  },
+  {
+   "expected": "4738-04-21",
+   "fn": "date",
+   "name": "date: random 233",
+   "value": "4738-04-21"
+  },
+  {
+   "current": "゙b",
+   "expected": "゙b ゙",
+   "fn": "edit",
+   "input": "゙b ゙",
+   "maxLength": null,
+   "name": "edit: random 234"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "1582-10-14",
+   "name": "opening: random 235",
+   "today": "3407-12-10",
+   "value": "1119-11-25"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 236",
+   "outside": true,
+   "shown": "",
+   "value": " 😀bＡbか❤"
+  },
+  {
+   "expected": {
+    "day": "2446-02-23",
+    "lower": "1582-10-15",
+    "upper": "8465-12-06"
+   },
+   "fn": "opening",
+   "max": "8465-12-06",
+   "min": "1582-01-01",
+   "name": "opening: random 237",
+   "today": null,
+   "value": "2446-02-23"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 238",
+   "outside": false,
+   "shown": "",
+   "value": ""
+  },
+  {
+   "expected": {
+    "day": "3723-08-14",
+    "lower": "1582-10-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "1582-01-01",
+   "name": "opening: random 239",
+   "today": "1581-01-21",
+   "value": "3723-08-14"
+  },
+  {
+   "composing": false,
+   "current": "",
+   "expected": {
+    "revert": null,
+    "write": "aＡ"
+   },
+   "fn": "accept",
+   "input": "aＡ",
+   "maxLength": null,
+   "name": "accept: random 240"
+  },
+  {
+   "expected": {
+    "day": "1583-12-18",
+    "lower": "1583-12-18",
+    "upper": "1583-12-18"
+   },
+   "fn": "opening",
+   "max": "1583-12-18",
+   "min": "9998-12-06",
+   "name": "opening: random 241",
+   "today": "2026-07-03",
+   "value": "0002-03-27"
+  },
+  {
+   "composing": true,
+   "current": "b😀😀あa️",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "b😀😀あa️",
+   "maxLength": 2,
+   "name": "accept: random 242"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "3273-11-25",
+   "min": "1900-08-23",
+   "name": "pickDate: random 243",
+   "picked": "1600-11-17",
+   "value": "1900-08-23"
+  },
+  {
+   "composing": true,
+   "current": "❤aＡか",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "❤aＡかか",
+   "maxLength": 4,
+   "name": "accept: random 244"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 245",
+   "value": "0001-09-2😀"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 246",
+   "outside": true,
+   "shown": "❤Ａ😀Ａ❤❤あ",
+   "value": "❤Ａ😀Ａ❤❤"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 247",
+   "value": "２０２６-１１-２１"
+  },
+  {
+   "current": "abか",
+   "expected": "a",
+   "fn": "edit",
+   "input": "a",
+   "maxLength": 1,
+   "name": "edit: random 248"
+  },
+  {
+   "expected": "2000-01-13",
+   "fn": "date",
+   "name": "date: random 249",
+   "value": "2000-01-13"
+  },
+  {
+   "current": "aＡa😀b",
+   "expected": "😀か",
+   "fn": "edit",
+   "input": "😀か",
+   "maxLength": 7,
+   "name": "edit: random 250"
+  },
+  {
+   "expected": {
+    "day": "2024-03-08",
+    "lower": "1582-10-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": null,
+   "name": "opening: random 251",
+   "today": "2025-09-15",
+   "value": "2024-03-08"
+  },
+  {
+   "composing": false,
+   "current": "aあ",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "aあ",
+   "maxLength": 4,
+   "name": "accept: random 252"
+  },
+  {
+   "expected": {
+    "day": "1900-04-05",
+    "lower": "1900-04-05",
+    "upper": "1900-04-05"
+   },
+   "fn": "opening",
+   "max": "1900-04-05",
+   "min": "6971-11-03",
+   "name": "opening: random 253",
+   "today": "1583-03-10",
+   "value": "9998-01-24"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 254",
+   "outside": true,
+   "shown": "かＡ😀️ ",
+   "value": "かＡ😀️  a"
+  },
+  {
+   "expected": {
+    "day": "3915-07-26",
+    "lower": "2025-06-03",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": "9999-12-31",
+   "min": "2025-06-03",
+   "name": "opening: random 255",
+   "today": "1582-10-14",
+   "value": "3915-07-26"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 256",
+   "outside": true,
+   "shown": "️か",
+   "value": "️かa"
+  },
+  {
+   "expected": "1582-10-14",
+   "fn": "pickDate",
+   "max": "1582-10-14",
+   "min": null,
+   "name": "pickDate: random 257",
+   "picked": "5997-07-19",
+   "value": "2023-12-31"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 258",
+   "outside": true,
+   "shown": " 😀",
+   "value": " 😀b"
+  },
+  {
+   "expected": "2025-07-07",
+   "fn": "date",
+   "name": "date: random 259",
+   "value": "2025-07-07"
+  },
+  {
+   "composing": false,
+   "current": "゙baか️😀",
+   "expected": {
+    "revert": "゙baか️😀",
+    "write": null
+   },
+   "fn": "accept",
+   "input": "゙baか️😀😀",
+   "maxLength": 0,
+   "name": "accept: random 260"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "2972-06-18",
+   "min": "2024-10-15",
+   "name": "pickDate: random 261",
+   "picked": "0001-09-11",
+   "value": "2024-10-15"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 262",
+   "outside": false,
+   "shown": "ＡＡ゙😀か ️",
+   "value": "ＡＡ゙😀か ️ か"
+  },
+  {
+   "expected": "0002-09-17",
+   "fn": "date",
+   "name": "date: random 263",
+   "value": "0002-09-17"
+  },
+  {
+   "composing": false,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 264",
+   "outside": true,
+   "shown": "️゙゙",
+   "value": "️゙゙"
+  },
+  {
+   "expected": "2025-09-13",
+   "fn": "pickDate",
+   "max": null,
+   "min": null,
+   "name": "pickDate: random 265",
+   "picked": "2025-09-13",
+   "value": "1600-12-13"
+  },
+  {
+   "current": "ああ️あ😀",
+   "expected": "ああ",
+   "fn": "edit",
+   "input": "ああ",
+   "maxLength": 3,
+   "name": "edit: random 266"
+  },
+  {
+   "expected": {
+    "day": "8272-02-08",
+    "lower": "8272-02-08",
+    "upper": "8272-02-08"
+   },
+   "fn": "opening",
+   "max": "8272-02-08",
+   "min": "9998-02-04",
+   "name": "opening: random 267",
+   "today": null,
+   "value": "0002-05-21"
+  },
+  {
+   "composing": true,
+   "current": "゙",
+   "expected": {
+    "revert": null,
+    "write": ""
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": 3,
+   "name": "accept: random 268"
+  },
+  {
+   "expected": "9999-12-31",
+   "fn": "date",
+   "name": "date: random 269",
+   "value": "9999-12-31"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 270",
+   "outside": false,
+   "shown": "aあ️゙",
+   "value": "aあ️゙️ "
+  },
+  {
+   "expected": "4164-04-17",
+   "fn": "date",
+   "name": "date: random 271",
+   "value": "4164-04-17"
+  },
+  {
+   "composing": true,
+   "current": "a a",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "a aＡ",
+   "maxLength": 1,
+   "name": "accept: random 272"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "name": "date: random 273",
+   "value": null
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 274",
+   "outside": true,
+   "shown": "a゙あ😀Ａ❤",
+   "value": "b️"
+  },
+  {
+   "expected": {
+    "day": "2000-03-19",
+    "lower": "1582-10-15",
+    "upper": "2000-03-19"
+   },
+   "fn": "opening",
+   "max": "2000-03-19",
+   "min": null,
+   "name": "opening: random 275",
+   "today": "9999-12-31",
+   "value": "5449-03-11"
+  },
+  {
+   "current": "😀a かかかか",
+   "expected": null,
+   "fn": "edit",
+   "input": "😀a かかかか",
+   "maxLength": 7,
+   "name": "edit: random 276"
+  },
+  {
+   "expected": {
+    "day": "1582-11-11",
+    "lower": "1582-10-15",
+    "upper": "9691-08-16"
+   },
+   "fn": "opening",
+   "max": "9691-08-16",
+   "min": null,
+   "name": "opening: random 277",
+   "today": null,
+   "value": "1582-11-11"
+  },
+  {
+   "current": "️️Ａ😀ＡＡa",
+   "expected": null,
+   "fn": "edit",
+   "input": "️️Ａ😀ＡＡa️❤",
+   "maxLength": 4,
+   "name": "edit: random 278"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": null,
+   "min": "1583-03-04",
+   "name": "pickDate: random 279",
+   "picked": "1582-01-01",
+   "value": "1583-03-04"
+  },
+  {
+   "composing": false,
+   "current": "",
+   "expected": {
+    "revert": null,
+    "write": "Ａ"
+   },
+   "fn": "accept",
+   "input": "Ａ",
+   "maxLength": 4,
+   "name": "accept: random 280"
+  },
+  {
+   "expected": {
+    "day": "1582-10-16",
+    "lower": "1582-10-16",
+    "upper": "1582-10-16"
+   },
+   "fn": "opening",
+   "max": "1582-10-16",
+   "min": "9999-10-02",
+   "name": "opening: random 281",
+   "today": "2563-09-26",
+   "value": "9998-12-13"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 282",
+   "outside": true,
+   "shown": "aＡba️ あ",
+   "value": "aＡba️ あ😀"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": null,
+   "min": null,
+   "name": "pickDate: random 283",
+   "picked": "1582-01-01",
+   "value": "1582-01-01"
+  },
+  {
+   "current": "",
+   "expected": null,
+   "fn": "edit",
+   "input": "",
+   "maxLength": 3,
+   "name": "edit: random 284"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "2024-07-14"
+   },
+   "fn": "opening",
+   "max": "2024-07-14",
+   "min": null,
+   "name": "opening: random 285",
+   "today": "1581-06-08",
+   "value": null
+  },
+  {
+   "composing": true,
+   "current": "️❤ b😀a😀",
+   "expected": {
+    "revert": null,
+    "write": "️❤ b😀a"
+   },
+   "fn": "accept",
+   "input": "️❤ b😀a",
+   "maxLength": 4,
+   "name": "accept: random 286"
+  },
+  {
+   "expected": "2026-07-19",
+   "fn": "pickDate",
+   "max": "4296-04-07",
+   "min": null,
+   "name": "pickDate: random 287",
+   "picked": "2026-07-19",
+   "value": "6477-04-16"
+  },
+  {
+   "composing": true,
+   "current": "️😀bb",
+   "expected": {
+    "revert": null,
+    "write": "️😀bbあ゙"
+   },
+   "fn": "accept",
+   "input": "️😀bbあ゙",
+   "maxLength": null,
+   "name": "accept: random 288"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "3039-04-09",
+   "min": null,
+   "name": "pickDate: random 289",
+   "picked": "1581-09-21",
+   "value": "1581-09-21"
+  },
+  {
+   "current": "b😀Ａ😀Ａb️",
+   "expected": "b",
+   "fn": "edit",
+   "input": "b",
+   "maxLength": 4,
+   "name": "edit: random 290"
+  },
+  {
+   "expected": {
+    "day": "9998-05-18",
+    "lower": "1583-04-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "1583-04-15",
+   "name": "opening: random 291",
+   "today": "1600-05-10",
+   "value": "9998-05-18"
+  },
+  {
+   "composing": true,
+   "current": "️Ａ️b❤゙",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "️Ａ️b❤゙あ️",
+   "maxLength": 5,
+   "name": "accept: random 292"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": null,
+   "name": "opening: random 293",
+   "today": "2000-03-12",
+   "value": "1582-10-01"
+  },
+  {
+   "current": "ＡＡ😀❤あ゙ ",
+   "expected": null,
+   "fn": "edit",
+   "input": "ＡＡ😀❤あ゙ ゙",
+   "maxLength": 6,
+   "name": "edit: random 294"
+  },
+  {
+   "expected": "4028-06-01",
+   "fn": "pickDate",
+   "max": null,
+   "min": "1582-02-04",
+   "name": "pickDate: random 295",
+   "picked": "4028-06-01",
+   "value": "2023-12-32"
+  },
+  {
+   "current": "Ａ❤か️ab",
+   "expected": null,
+   "fn": "edit",
+   "input": "Ａ❤か️ab",
+   "maxLength": 7,
+   "name": "edit: random 296"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "1581-10-07",
+   "min": "9999-11-30",
+   "name": "pickDate: random 297",
+   "picked": "1582-10-16",
+   "value": "9999-11-30"
+  },
+  {
+   "composing": false,
+   "current": " かa゙😀Ａ",
+   "expected": {
+    "revert": null,
+    "write": " かa゙"
+   },
+   "fn": "accept",
+   "input": " かa゙",
+   "maxLength": 0,
+   "name": "accept: random 298"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "name": "date: random 299",
+   "value": null
+  },
+  {
+   "composing": true,
+   "current": "a️a",
+   "expected": {
+    "revert": null,
+    "write": "a️a゙"
+   },
+   "fn": "accept",
+   "input": "a️a゙",
+   "maxLength": null,
+   "name": "accept: random 300"
+  },
+  {
+   "expected": {
+    "day": "1581-08-12",
+    "lower": "1581-08-12",
+    "upper": "1581-08-12"
+   },
+   "fn": "opening",
+   "max": "1581-08-12",
+   "min": "2637-05-24",
+   "name": "opening: random 301",
+   "today": null,
+   "value": "5873-04-16"
+  },
+  {
+   "composing": false,
+   "current": " ❤Ａ 😀❤",
+   "expected": {
+    "revert": null,
+    "write": " ❤Ａ 😀"
+   },
+   "fn": "accept",
+   "input": " ❤Ａ 😀",
+   "maxLength": 3,
+   "name": "accept: random 302"
+  },
+  {
+   "expected": "1583-07-21",
+   "fn": "date",
+   "name": "date: random 303",
+   "value": "1583-07-21"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 304",
+   "outside": false,
+   "shown": " 😀",
+   "value": " "
+  },
+  {
+   "expected": "8034-08-26",
+   "fn": "pickDate",
+   "max": "8034-08-26",
+   "min": "7694-03-11",
+   "name": "pickDate: random 305",
+   "picked": "9998-08-06",
+   "value": "2026-11-21T00:00"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 306",
+   "outside": true,
+   "shown": "😀",
+   "value": "😀あ"
+  },
+  {
+   "expected": {
+    "day": "1582-10-16",
+    "lower": "1582-10-16",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "1582-10-16",
+   "name": "opening: random 307",
+   "today": "2100-08-06",
+   "value": "1582-10-16"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 308",
+   "outside": false,
+   "shown": "Ａ",
+   "value": "Ａ️"
+  },
+  {
+   "expected": {
+    "day": "2026-12-30",
+    "lower": "2026-12-30",
+    "upper": "4369-02-19"
+   },
+   "fn": "opening",
+   "max": "4369-02-19",
+   "min": "2026-12-30",
+   "name": "opening: random 309",
+   "today": null,
+   "value": null
+  },
+  {
+   "current": "かあかb か",
+   "expected": null,
+   "fn": "edit",
+   "input": "かあかb かa",
+   "maxLength": 4,
+   "name": "edit: random 310"
+  },
+  {
+   "expected": {
+    "day": "1582-02-14",
+    "lower": "1582-02-14",
+    "upper": "1582-02-14"
+   },
+   "fn": "opening",
+   "max": "1582-02-14",
+   "min": "4762-03-28",
+   "name": "opening: random 311",
+   "today": "2025-04-10",
+   "value": null
+  },
+  {
+   "current": "かa゙",
+   "expected": "かa゙😀",
+   "fn": "edit",
+   "input": "かa゙😀",
+   "maxLength": null,
+   "name": "edit: random 312"
+  },
+  {
+   "expected": "1900-01-01",
+   "fn": "date",
+   "name": "date: random 313",
+   "value": "1900-01-01"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 314",
+   "outside": false,
+   "shown": "゙あＡ",
+   "value": ""
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 315",
+   "value": "9999-00-01"
+  },
+  {
+   "composing": true,
+   "current": "ああ️Ａ",
+   "expected": {
+    "revert": null,
+    "write": "ああ"
+   },
+   "fn": "accept",
+   "input": "ああ",
+   "maxLength": null,
+   "name": "accept: random 316"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 317",
+   "value": "1228-12-3"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 318",
+   "outside": false,
+   "shown": "゙",
+   "value": "😀❤️Ａbb️b"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "2383-09-28",
+   "min": null,
+   "name": "pickDate: random 319",
+   "picked": "3441-11-10",
+   "value": "2383-09-28"
+  },
+  {
+   "current": " ❤Ａ😀️かb",
+   "expected": "",
+   "fn": "edit",
+   "input": "",
+   "maxLength": 5,
+   "name": "edit: random 320"
+  },
+  {
+   "expected": {
+    "day": "0002-07-05",
+    "lower": "0002-07-05",
+    "upper": "0002-07-05"
+   },
+   "fn": "opening",
+   "max": "0002-07-05",
+   "min": null,
+   "name": "opening: random 321",
+   "today": "0002-07-03",
+   "value": "5880-04-20"
+  },
+  {
+   "current": "a😀 Ａ❤",
+   "expected": null,
+   "fn": "edit",
+   "input": "a😀 Ａ❤",
+   "maxLength": 2,
+   "name": "edit: random 322"
+  },
+  {
+   "expected": {
+    "day": "2025-03-19",
+    "lower": "2025-03-19",
+    "upper": "9606-11-25"
+   },
+   "fn": "opening",
+   "max": "9606-11-25",
+   "min": "2025-03-19",
+   "name": "opening: random 323",
+   "today": "1583-01-17",
+   "value": null
+  },
+  {
+   "composing": true,
+   "current": "",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": null,
+   "name": "accept: random 324"
+  },
+  {
+   "expected": {
+    "day": "3447-11-09",
+    "lower": "3447-11-09",
+    "upper": "3447-11-09"
+   },
+   "fn": "opening",
+   "max": "3447-11-09",
+   "min": "5217-11-29",
+   "name": "opening: random 325",
+   "today": null,
+   "value": "1582-04-09"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 326",
+   "outside": false,
+   "shown": "a゙❤゙Ａ゙",
+   "value": "か️  ゙"
+  },
+  {
+   "expected": {
+    "day": "0310-07-17",
+    "lower": "0310-07-17",
+    "upper": "0310-07-17"
+   },
+   "fn": "opening",
+   "max": "0310-07-17",
+   "min": "8855-05-21",
+   "name": "opening: random 327",
+   "today": "2012-09-24",
+   "value": "9998-12-25"
+  },
+  {
+   "composing": false,
+   "current": "あ゙️Ａ😀️か",
+   "expected": {
+    "revert": null,
+    "write": "あ゙️Ａ😀️"
+   },
+   "fn": "accept",
+   "input": "あ゙️Ａ😀️",
+   "maxLength": 7,
+   "name": "accept: random 328"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 329",
+   "value": "+2026-11-21"
+  },
+  {
+   "composing": true,
+   "current": "️あＡ",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "️あＡかＡ",
+   "maxLength": 1,
+   "name": "accept: random 330"
+  },
+  {
+   "expected": "2000-02-29",
+   "fn": "date",
+   "name": "date: random 331",
+   "value": "2000-02-29"
+  },
+  {
+   "composing": false,
+   "current": "a😀❤b❤️",
+   "expected": {
+    "revert": null,
+    "write": "a😀❤b❤️゙b"
+   },
+   "fn": "accept",
+   "input": "a😀❤b❤️゙b",
+   "maxLength": null,
+   "name": "accept: random 332"
+  },
+  {
+   "expected": "6312-10-04",
+   "fn": "pickDate",
+   "max": "9999-10-11",
+   "min": "3070-05-06",
+   "name": "pickDate: random 333",
+   "picked": "6312-10-04",
+   "value": "9998-05-01"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 334",
+   "outside": false,
+   "shown": "️あaＡ😀あ",
+   "value": "️あaＡ😀"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": null,
+   "min": "9999-12-30",
+   "name": "pickDate: random 335",
+   "picked": "1583-07-29",
+   "value": "9999-12-30"
+  },
+  {
+   "composing": true,
+   "current": " ️❤かか",
+   "expected": {
+    "revert": null,
+    "write": " ️❤か"
+   },
+   "fn": "accept",
+   "input": " ️❤か",
+   "maxLength": null,
+   "name": "accept: random 336"
+  },
+  {
+   "expected": {
+    "day": "1582-01-01",
+    "lower": "1582-01-01",
+    "upper": "1582-01-01"
+   },
+   "fn": "opening",
+   "max": "1582-01-01",
+   "min": "9999-11-07",
+   "name": "opening: random 337",
+   "today": "7140-01-10",
+   "value": "0001-01-01"
+  },
+  {
+   "composing": false,
+   "current": "あ❤😀 ",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "あ❤😀 ",
+   "maxLength": null,
+   "name": "accept: random 338"
+  },
+  {
+   "expected": "2000-02-29",
+   "fn": "pickDate",
+   "max": "2000-02-29",
+   "min": null,
+   "name": "pickDate: random 339",
+   "picked": "2000-12-04",
+   "value": "2024-04-30"
+  },
+  {
+   "composing": false,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 340",
+   "outside": false,
+   "shown": "a が゙",
+   "value": "a が゙"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "0001-10-22",
+   "min": null,
+   "name": "pickDate: random 341",
+   "picked": "0430-05-08",
+   "value": "0001-10-22"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 342",
+   "outside": true,
+   "shown": "❤ああＡ ",
+   "value": "❤ああＡ Ａ"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "1790-01-26",
+   "min": null,
+   "name": "pickDate: random 343",
+   "picked": "6904-08-24",
+   "value": "1790-01-26"
+  },
+  {
+   "current": "❤゙❤️",
+   "expected": "❤゙❤️😀",
+   "fn": "edit",
+   "input": "❤゙❤️😀",
+   "maxLength": null,
+   "name": "edit: random 344"
+  },
+  {
+   "expected": {
+    "day": "5970-07-11",
+    "lower": "5970-07-11",
+    "upper": "7552-11-12"
+   },
+   "fn": "opening",
+   "max": "7552-11-12",
+   "min": "5970-07-11",
+   "name": "opening: random 345",
+   "today": "1582-01-01",
+   "value": null
+  },
+  {
+   "composing": false,
+   "current": "Ａ❤ＡbＡ❤あ",
+   "expected": {
+    "revert": "Ａ❤ＡbＡ❤あ",
+    "write": null
+   },
+   "fn": "accept",
+   "input": "Ａ❤ＡbＡ❤ああ️",
+   "maxLength": 1,
+   "name": "accept: random 346"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": null,
+   "min": "0001-01-01",
+   "name": "pickDate: random 347",
+   "picked": "1581-06-28",
+   "value": "1581-06-28"
+  },
+  {
+   "composing": false,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 348",
+   "outside": true,
+   "shown": "❤あ゙",
+   "value": "❤あ゙"
+  },
+  {
+   "expected": "9522-06-22",
+   "fn": "date",
+   "name": "date: random 349",
+   "value": "9522-06-22"
+  },
+  {
+   "composing": false,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 350",
+   "outside": true,
+   "shown": "ab😀",
+   "value": "ab😀"
+  },
+  {
+   "expected": "3357-02-25",
+   "fn": "date",
+   "name": "date: random 351",
+   "value": "3357-02-25"
+  },
+  {
+   "current": "️️bＡ゙Ａ",
+   "expected": "️️bＡ゙",
+   "fn": "edit",
+   "input": "️️bＡ゙",
+   "maxLength": 2,
+   "name": "edit: random 352"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 353",
+   "value": true
+  },
+  {
+   "composing": true,
+   "current": "かあb か",
+   "expected": {
+    "revert": null,
+    "write": "b"
+   },
+   "fn": "accept",
+   "input": "b",
+   "maxLength": 7,
+   "name": "accept: random 354"
+  },
+  {
+   "expected": {
+    "day": "0001-04-16",
+    "lower": "0001-04-16",
+    "upper": "0001-04-16"
+   },
+   "fn": "opening",
+   "max": "0001-04-16",
+   "min": "2024-10-13",
+   "name": "opening: random 355",
+   "today": null,
+   "value": "1582-10-14"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 356",
+   "outside": true,
+   "shown": "😀あ😀ＡaＡ",
+   "value": "😀あ😀ＡaＡ️か"
+  },
+  {
+   "expected": "2378-07-10",
+   "fn": "date",
+   "name": "date: random 357",
+   "value": "2378-07-10"
+  },
+  {
+   "current": "❤️あＡ゙",
+   "expected": null,
+   "fn": "edit",
+   "input": "❤️あＡ゙゙😀",
+   "maxLength": 5,
+   "name": "edit: random 358"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "1582-10-15"
+   },
+   "fn": "opening",
+   "max": "1582-10-15",
+   "min": "1582-10-15",
+   "name": "opening: random 359",
+   "today": "4915-06-12",
+   "value": "5397-09-20"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 360",
+   "outside": true,
+   "shown": "a",
+   "value": "a"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 361",
+   "value": "2026-11-21T00:00"
+  },
+  {
+   "current": " Ａ",
+   "expected": " ",
+   "fn": "edit",
+   "input": " ",
+   "maxLength": null,
+   "name": "edit: random 362"
+  },
+  {
+   "expected": {
+    "day": "2387-10-27",
+    "lower": "1582-10-15",
+    "upper": "2387-10-27"
+   },
+   "fn": "opening",
+   "max": "2387-10-27",
+   "min": "0001-11-07",
+   "name": "opening: random 363",
+   "today": "5814-12-08",
+   "value": "9998-09-12"
+  },
+  {
+   "current": "゙baか",
+   "expected": null,
+   "fn": "edit",
+   "input": "゙baか",
+   "maxLength": null,
+   "name": "edit: random 364"
+  },
+  {
+   "expected": "7331-11-23",
+   "fn": "pickDate",
+   "max": "7710-02-13",
+   "min": "7331-11-23",
+   "name": "pickDate: random 365",
+   "picked": "2026-09-01",
+   "value": "2714-12-0"
+  },
+  {
+   "current": "か  かb",
+   "expected": "か",
+   "fn": "edit",
+   "input": "か",
+   "maxLength": 2,
+   "name": "edit: random 366"
+  },
+  {
+   "expected": "2026-07-18",
+   "fn": "pickDate",
+   "max": "1581-05-11",
+   "min": "2026-07-18",
+   "name": "pickDate: random 367",
+   "picked": "2025-04-13",
+   "value": "9999-12-31"
+  },
+  {
+   "current": "aＡ",
+   "expected": null,
+   "fn": "edit",
+   "input": "😀❤ かa",
+   "maxLength": 2,
+   "name": "edit: random 368"
+  },
+  {
+   "expected": "9999-12-31",
+   "fn": "pickDate",
+   "max": "9999-12-31",
+   "min": null,
+   "name": "pickDate: random 369",
+   "picked": "9999-12-31",
+   "value": "9999-00-28"
+  },
+  {
+   "composing": true,
+   "current": "",
+   "expected": {
+    "revert": null,
+    "write": " 😀"
+   },
+   "fn": "accept",
+   "input": " 😀",
+   "maxLength": 2,
+   "name": "accept: random 370"
+  },
+  {
+   "expected": {
+    "day": "8338-11-02",
+    "lower": "1582-10-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": null,
+   "name": "opening: random 371",
+   "today": "1655-11-08",
+   "value": "8338-11-02"
+  },
+  {
+   "composing": false,
+   "current": "😀",
+   "expected": {
+    "revert": "😀",
+    "write": null
+   },
+   "fn": "accept",
+   "input": "あa❤あ❤あa❤",
+   "maxLength": 3,
+   "name": "accept: random 372"
+  },
+  {
+   "expected": "9999-03-01",
+   "fn": "pickDate",
+   "max": "1581-10-01",
+   "min": "9999-03-01",
+   "name": "pickDate: random 373",
+   "picked": "7558-11-28",
+   "value": "0000-02-32"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 374",
+   "outside": false,
+   "shown": "か",
+   "value": "かあ"
+  },
+  {
+   "expected": {
+    "day": "9999-12-30",
+    "lower": "7796-12-25",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "7796-12-25",
+   "name": "opening: random 375",
+   "today": "9999-12-30",
+   "value": null
+  },
+  {
+   "current": "️",
+   "expected": "️か",
+   "fn": "edit",
+   "input": "️か",
+   "maxLength": null,
+   "name": "edit: random 376"
+  },
+  {
+   "expected": "1900-06-13",
+   "fn": "date",
+   "name": "date: random 377",
+   "value": "1900-06-13"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 378",
+   "outside": false,
+   "shown": "ＡＡ",
+   "value": "ＡＡ "
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": null,
+   "min": "5464-07-18",
+   "name": "pickDate: random 379",
+   "picked": "6110-12-08",
+   "value": "6110-12-08"
+  },
+  {
+   "current": "がＡあ゙",
+   "expected": null,
+   "fn": "edit",
+   "input": "がＡあ゙",
+   "maxLength": 3,
+   "name": "edit: random 380"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 381",
+   "value": "2000-02-32"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 382",
+   "outside": false,
+   "shown": "",
+   "value": "゙"
+  },
+  {
+   "expected": "9999-12-31",
+   "fn": "date",
+   "name": "date: random 383",
+   "value": "9999-12-31"
+  },
+  {
+   "composing": false,
+   "current": "😀😀あ",
+   "expected": {
+    "revert": null,
+    "write": "😀😀"
+   },
+   "fn": "accept",
+   "input": "😀😀",
+   "maxLength": 4,
+   "name": "accept: random 384"
+  },
+  {
+   "expected": "1020-03-17",
+   "fn": "date",
+   "name": "date: random 385",
+   "value": "1020-03-17"
+  },
+  {
+   "current": "゙😀゙",
+   "expected": "゙😀゙あ",
+   "fn": "edit",
+   "input": "゙😀゙あ",
+   "maxLength": 4,
+   "name": "edit: random 386"
+  },
+  {
+   "expected": {
+    "day": "7556-12-07",
+    "lower": "2025-07-19",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "2025-07-19",
+   "name": "opening: random 387",
+   "today": "7556-12-07",
+   "value": null
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 388",
+   "outside": false,
+   "shown": "❤aa️a ",
+   "value": "❤a"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "5346-08-18",
+   "min": "2000-02-10",
+   "name": "pickDate: random 389",
+   "picked": "1334-07-11",
+   "value": "2000-02-10"
+  },
+  {
+   "current": "aa❤❤️゙",
+   "expected": "aa❤❤️゙b",
+   "fn": "edit",
+   "input": "aa❤❤️゙b",
+   "maxLength": null,
+   "name": "edit: random 390"
+  },
+  {
+   "expected": "1583-05-01",
+   "fn": "pickDate",
+   "max": "9999-12-31",
+   "min": "1583-05-01",
+   "name": "pickDate: random 391",
+   "picked": "1582-10-14",
+   "value": "1900-13-28"
+  },
+  {
+   "current": "❤Ａ゙❤️かあ",
+   "expected": "❤Ａ゙❤",
+   "fn": "edit",
+   "input": "❤Ａ゙❤",
+   "maxLength": 1,
+   "name": "edit: random 392"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 393",
+   "value": 20261121
+  },
+  {
+   "composing": false,
+   "current": "❤b",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "❤b",
+   "maxLength": 6,
+   "name": "accept: random 394"
+  },
+  {
+   "expected": {
+    "day": "1600-06-22",
+    "lower": "1582-10-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": null,
+   "name": "opening: random 395",
+   "today": "1600-06-22",
+   "value": null
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 396",
+   "outside": true,
+   "shown": " ❤゙゙Ａ",
+   "value": " ❤゙゙Ａか😀"
+  },
+  {
+   "expected": "2025-05-07",
+   "fn": "date",
+   "name": "date: random 397",
+   "value": "2025-05-07"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 398",
+   "outside": true,
+   "shown": "゙",
+   "value": "゙"
+  },
+  {
+   "expected": "1415-03-31",
+   "fn": "pickDate",
+   "max": "6175-11-16",
+   "min": null,
+   "name": "pickDate: random 399",
+   "picked": "1415-03-31",
+   "value": "1582-10-16"
+  },
+  {
+   "composing": false,
+   "current": "あ❤️😀️a😀",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "あ❤️😀️a😀",
+   "maxLength": 4,
+   "name": "accept: random 400"
+  },
+  {
+   "expected": "9999-05-11",
+   "fn": "pickDate",
+   "max": "9999-05-11",
+   "min": "2024-08-18",
+   "name": "pickDate: random 401",
+   "picked": "9999-12-30",
+   "value": "2024-01-00"
+  },
+  {
+   "composing": false,
+   "current": "b゙️❤",
+   "expected": {
+    "revert": null,
+    "write": "b"
+   },
+   "fn": "accept",
+   "input": "b",
+   "maxLength": 4,
+   "name": "accept: random 402"
+  },
+  {
+   "expected": "1582-02-18",
+   "fn": "pickDate",
+   "max": "7732-08-23",
+   "min": "1582-02-18",
+   "name": "pickDate: random 403",
+   "picked": "1508-11-18",
+   "value": "2100-13-29"
+  },
+  {
+   "composing": false,
+   "current": "❤ ️a ",
+   "expected": {
+    "revert": null,
+    "write": "❤ ️a"
+   },
+   "fn": "accept",
+   "input": "❤ ️a",
+   "maxLength": 1,
+   "name": "accept: random 404"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 405",
+   "value": "1712-09-10゙"
+  },
+  {
+   "composing": true,
+   "current": "❤️❤ aか",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "❤️❤ aか",
+   "maxLength": 5,
+   "name": "accept: random 406"
+  },
+  {
+   "expected": {
+    "day": "3427-08-18",
+    "lower": "3427-08-18",
+    "upper": "3427-08-18"
+   },
+   "fn": "opening",
+   "max": "3427-08-18",
+   "min": "6812-12-25",
+   "name": "opening: random 407",
+   "today": "2100-03-18",
+   "value": "4979-11-08"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 408",
+   "outside": false,
+   "shown": "か  ",
+   "value": "か "
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 409",
+   "value": "2100-01-32"
+  },
+  {
+   "composing": false,
+   "current": "Ａ゙か️❤ab",
+   "expected": {
+    "revert": null,
+    "write": "Ａ"
+   },
+   "fn": "accept",
+   "input": "Ａ",
+   "maxLength": null,
+   "name": "accept: random 410"
+  },
+  {
+   "expected": {
+    "day": "2100-01-13",
+    "lower": "2025-11-22",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "2025-11-22",
+   "name": "opening: random 411",
+   "today": "2100-01-13",
+   "value": null
+  },
+  {
+   "composing": false,
+   "current": "",
+   "expected": {
+    "revert": null,
+    "write": " "
+   },
+   "fn": "accept",
+   "input": " ",
+   "maxLength": 1,
+   "name": "accept: random 412"
+  },
+  {
+   "expected": {
+    "day": "0044-01-21",
+    "lower": "0044-01-21",
+    "upper": "0044-01-21"
+   },
+   "fn": "opening",
+   "max": "0044-01-21",
+   "min": "1582-01-01",
+   "name": "opening: random 413",
+   "today": "2026-08-21",
+   "value": "1799-03-20"
+  },
+  {
+   "current": "b",
+   "expected": "",
+   "fn": "edit",
+   "input": "",
+   "maxLength": 0,
+   "name": "edit: random 414"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "2110-06-28",
+   "min": null,
+   "name": "pickDate: random 415",
+   "picked": "0002-03-03",
+   "value": "0002-03-03"
+  },
+  {
+   "composing": false,
+   "current": "️Ａ😀",
+   "expected": {
+    "revert": null,
+    "write": " "
+   },
+   "fn": "accept",
+   "input": " ",
+   "maxLength": 0,
+   "name": "accept: random 416"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 417",
+   "value": "1582-10-1😀"
+  },
+  {
+   "current": "a️️゙かか",
+   "expected": "a️️゙か",
+   "fn": "edit",
+   "input": "a️️゙か",
+   "maxLength": 6,
+   "name": "edit: random 418"
+  },
+  {
+   "expected": "1600-02-24",
+   "fn": "date",
+   "name": "date: random 419",
+   "value": "1600-02-24"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 420",
+   "outside": true,
+   "shown": "゙あ゙",
+   "value": "゙あ゙あ"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 421",
+   "value": ""
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 422",
+   "outside": false,
+   "shown": " ️",
+   "value": " ️b"
+  },
+  {
+   "expected": "1856-03-02",
+   "fn": "date",
+   "name": "date: random 423",
+   "value": "1856-03-02"
+  },
+  {
+   "composing": true,
+   "current": "",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": 1,
+   "name": "accept: random 424"
+  },
+  {
+   "expected": {
+    "day": "1581-05-24",
+    "lower": "1581-05-24",
+    "upper": "1581-05-24"
+   },
+   "fn": "opening",
+   "max": "1581-05-24",
+   "min": null,
+   "name": "opening: random 425",
+   "today": "1582-01-01",
+   "value": "2208-11-01"
+  },
+  {
+   "current": "️️😀️aかあ",
+   "expected": null,
+   "fn": "edit",
+   "input": "️️😀️aかあ",
+   "maxLength": null,
+   "name": "edit: random 426"
+  },
+  {
+   "expected": "9998-02-24",
+   "fn": "date",
+   "name": "date: random 427",
+   "value": "9998-02-24"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 428",
+   "outside": false,
+   "shown": "😀Ａ゙a",
+   "value": "😀Ａ゙a゙b"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 429",
+   "value": "2023-00-32"
+  },
+  {
+   "current": "",
+   "expected": "あ",
+   "fn": "edit",
+   "input": "あ",
+   "maxLength": 1,
+   "name": "edit: random 430"
+  },
+  {
+   "expected": "4588-02-17",
+   "fn": "pickDate",
+   "max": "5080-12-28",
+   "min": "4588-02-17",
+   "name": "pickDate: random 431",
+   "picked": "2731-05-15",
+   "value": "9999-12-31"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 432",
+   "outside": true,
+   "shown": "❤️Ａ",
+   "value": "゙Ａ😀"
+  },
+  {
+   "expected": "1900-06-16",
+   "fn": "pickDate",
+   "max": null,
+   "min": "1900-06-16",
+   "name": "pickDate: random 433",
+   "picked": "0001-09-12",
+   "value": true
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 434",
+   "outside": false,
+   "shown": "Ａあ❤か❤😀",
+   "value": "Ａあ❤か❤😀あ"
+  },
+  {
+   "expected": "5535-08-19",
+   "fn": "pickDate",
+   "max": null,
+   "min": null,
+   "name": "pickDate: random 435",
+   "picked": "5535-08-19",
+   "value": "2025-04-2１"
+  },
+  {
+   "composing": true,
+   "current": "がＡ ",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "あaあ  ️゙",
+   "maxLength": 5,
+   "name": "accept: random 436"
+  },
+  {
+   "expected": {
+    "day": "2000-05-23",
+    "lower": "2000-05-23",
+    "upper": "9821-02-26"
+   },
+   "fn": "opening",
+   "max": "9821-02-26",
+   "min": "2000-05-23",
+   "name": "opening: random 437",
+   "today": null,
+   "value": null
+  },
+  {
+   "current": " ️ あ😀😀a",
+   "expected": " ",
+   "fn": "edit",
+   "input": " ",
+   "maxLength": 2,
+   "name": "edit: random 438"
+  },
+  {
+   "expected": "1900-10-27",
+   "fn": "pickDate",
+   "max": "1582-10-15",
+   "min": "1900-10-27",
+   "name": "pickDate: random 439",
+   "picked": "1600-08-30",
+   "value": "1583-11-1"
+  },
+  {
+   "composing": false,
+   "current": "Ａ",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "Ａ",
+   "maxLength": 2,
+   "name": "accept: random 440"
+  },
+  {
+   "expected": "8836-08-24",
+   "fn": "pickDate",
+   "max": "9999-12-31",
+   "min": "1582-08-14",
+   "name": "pickDate: random 441",
+   "picked": "8836-08-24",
+   "value": "0516-11-17"
+  },
+  {
+   "current": "😀",
+   "expected": "",
+   "fn": "edit",
+   "input": "",
+   "maxLength": 5,
+   "name": "edit: random 442"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": null,
+   "min": "0001-01-01",
+   "name": "pickDate: random 443",
+   "picked": "1900-05-13",
+   "value": "1900-05-13"
+  },
+  {
+   "current": "゙あb😀",
+   "expected": "",
+   "fn": "edit",
+   "input": "",
+   "maxLength": 0,
+   "name": "edit: random 444"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 445",
+   "value": "0001-00-32"
+  },
+  {
+   "current": "あ",
+   "expected": "",
+   "fn": "edit",
+   "input": "",
+   "maxLength": 0,
+   "name": "edit: random 446"
+  },
+  {
+   "expected": {
+    "day": "2000-09-23",
+    "lower": "1582-10-16",
+    "upper": "2000-09-23"
+   },
+   "fn": "opening",
+   "max": "2000-09-23",
+   "min": "1582-10-16",
+   "name": "opening: random 447",
+   "today": "4956-01-25",
+   "value": "2920-02-05"
+  },
+  {
+   "current": "あ゙❤️",
+   "expected": "あb ️",
+   "fn": "edit",
+   "input": "あb ️",
+   "maxLength": 5,
+   "name": "edit: random 448"
+  },
+  {
+   "expected": {
+    "day": "0385-07-18",
+    "lower": "0385-07-18",
+    "upper": "0385-07-18"
+   },
+   "fn": "opening",
+   "max": "0385-07-18",
+   "min": null,
+   "name": "opening: random 449",
+   "today": "0282-03-07",
+   "value": "2024-02-29"
+  },
+  {
+   "composing": false,
+   "current": "Ａか ",
+   "expected": {
+    "revert": null,
+    "write": "Ａか ️"
+   },
+   "fn": "accept",
+   "input": "Ａか ️",
+   "maxLength": 5,
+   "name": "accept: random 450"
+  },
+  {
+   "expected": {
+    "day": "2000-02-29",
+    "lower": "2000-02-29",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "2000-02-29",
+   "name": "opening: random 451",
+   "today": null,
+   "value": null
+  },
+  {
+   "current": "",
+   "expected": "a❤Ａ゙゙゙😀😀",
+   "fn": "edit",
+   "input": "a❤Ａ゙゙゙😀😀",
+   "maxLength": null,
+   "name": "edit: random 452"
+  },
+  {
+   "expected": {
+    "day": "2100-10-05",
+    "lower": "2100-10-05",
+    "upper": "2100-10-05"
+   },
+   "fn": "opening",
+   "max": "2100-10-05",
+   "min": "3193-08-11",
+   "name": "opening: random 453",
+   "today": null,
+   "value": "1600-12-28"
+  },
+  {
+   "composing": false,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 454",
+   "outside": false,
+   "shown": "か",
+   "value": "か"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "name": "date: random 455",
+   "value": null
+  },
+  {
+   "composing": false,
+   "current": "😀😀゙かか",
+   "expected": {
+    "revert": "😀😀゙かか",
+    "write": null
+   },
+   "fn": "accept",
+   "input": "😀😀゙かか  ",
+   "maxLength": 1,
+   "name": "accept: random 456"
+  },
+  {
+   "expected": "9505-11-30",
+   "fn": "pickDate",
+   "max": "9505-11-30",
+   "min": null,
+   "name": "pickDate: random 457",
+   "picked": "9998-02-08",
+   "value": null
+  },
+  {
+   "current": "かb",
+   "expected": "か",
+   "fn": "edit",
+   "input": "か",
+   "maxLength": null,
+   "name": "edit: random 458"
+  },
+  {
+   "expected": "9568-10-18",
+   "fn": "pickDate",
+   "max": "2000-07-17",
+   "min": "9568-10-18",
+   "name": "pickDate: random 459",
+   "picked": "2842-03-20",
+   "value": "1582-10-16"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 460",
+   "outside": false,
+   "shown": "b😀a aかＡ",
+   "value": "b😀a aかＡaあ"
+  },
+  {
+   "expected": {
+    "day": "2026-07-08",
+    "lower": "2026-07-08",
+    "upper": "2026-07-08"
+   },
+   "fn": "opening",
+   "max": "2026-07-08",
+   "min": "6728-06-24",
+   "name": "opening: random 461",
+   "today": "0711-04-26",
+   "value": "2298-10-06"
+  },
+  {
+   "composing": true,
+   "current": "あ😀ああああ゙",
+   "expected": {
+    "revert": null,
+    "write": ""
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": 6,
+   "name": "accept: random 462"
+  },
+  {
+   "expected": "7194-10-18",
+   "fn": "pickDate",
+   "max": null,
+   "min": "1582-04-16",
+   "name": "pickDate: random 463",
+   "picked": "7194-10-18",
+   "value": "8212-08-17"
+  },
+  {
+   "current": "Ａ️a❤ か",
+   "expected": "Ａ️a❤ ",
+   "fn": "edit",
+   "input": "Ａ️a❤ ",
+   "maxLength": null,
+   "name": "edit: random 464"
+  },
+  {
+   "expected": "1900-08-27",
+   "fn": "date",
+   "name": "date: random 465",
+   "value": "1900-08-27"
+  },
+  {
+   "composing": true,
+   "current": "゙aＡ😀あＡ",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "゙aＡ😀あＡ",
+   "maxLength": 0,
+   "name": "accept: random 466"
+  },
+  {
+   "expected": {
+    "day": "2000-02-29",
+    "lower": "1582-10-15",
+    "upper": "2000-02-29"
+   },
+   "fn": "opening",
+   "max": "2000-02-29",
+   "min": "1581-07-23",
+   "name": "opening: random 467",
+   "today": "2000-05-17",
+   "value": "9577-01-20"
+  },
+  {
+   "composing": false,
+   "current": "Ａaがあbか",
+   "expected": {
+    "revert": null,
+    "write": "Ａaがあb"
+   },
+   "fn": "accept",
+   "input": "Ａaがあb",
+   "maxLength": 0,
+   "name": "accept: random 468"
+  },
+  {
+   "expected": "6005-05-17",
+   "fn": "date",
+   "name": "date: random 469",
+   "value": "6005-05-17"
+  },
+  {
+   "current": "❤Ａ",
+   "expected": "❤Ａa️",
+   "fn": "edit",
+   "input": "❤Ａa️",
+   "maxLength": 6,
+   "name": "edit: random 470"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "2024-01-22",
+   "min": null,
+   "name": "pickDate: random 471",
+   "picked": "1582-10-16",
+   "value": "1582-10-16"
+  },
+  {
+   "current": " ❤️Ａab❤",
+   "expected": "",
+   "fn": "edit",
+   "input": "",
+   "maxLength": 3,
+   "name": "edit: random 472"
+  },
+  {
+   "expected": "6176-09-28",
+   "fn": "pickDate",
+   "max": null,
+   "min": "2100-10-11",
+   "name": "pickDate: random 473",
+   "picked": "6176-09-28",
+   "value": true
+  },
+  {
+   "composing": false,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 474",
+   "outside": true,
+   "shown": "Ａあaかあ❤😀",
+   "value": "Ａあaかあ❤😀"
+  },
+  {
+   "expected": "9998-11-25",
+   "fn": "pickDate",
+   "max": "7200-02-25",
+   "min": "9998-11-25",
+   "name": "pickDate: random 475",
+   "picked": "0463-10-26",
+   "value": "2024/06-23"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 476",
+   "outside": false,
+   "shown": "😀あか❤😀a",
+   "value": "😀あか❤😀aあ"
+  },
+  {
+   "expected": {
+    "day": "1683-09-14",
+    "lower": "1683-09-14",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "1683-09-14",
+   "name": "opening: random 477",
+   "today": "0001-01-01",
+   "value": "1600-02-05"
+  },
+  {
+   "composing": true,
+   "current": " ❤ ❤Ａb",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": " ❤ ❤Ａb",
+   "maxLength": null,
+   "name": "accept: random 478"
+  },
+  {
+   "expected": {
+    "day": "0001-05-30",
+    "lower": "0001-05-30",
+    "upper": "0001-05-30"
+   },
+   "fn": "opening",
+   "max": "0001-05-30",
+   "min": "9999-12-31",
+   "name": "opening: random 479",
+   "today": null,
+   "value": "7166-12-09"
+  },
+  {
+   "current": "",
+   "expected": null,
+   "fn": "edit",
+   "input": "",
+   "maxLength": 6,
+   "name": "edit: random 480"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "1582-03-05",
+   "name": "opening: random 481",
+   "today": "3993-11-17",
+   "value": "1582-10-15"
+  },
+  {
+   "current": "ああ かあ️❤",
+   "expected": null,
+   "fn": "edit",
+   "input": "ああ かあ️❤️",
+   "maxLength": 2,
+   "name": "edit: random 482"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 483",
+   "value": "２０２６-１１-２１"
+  },
+  {
+   "current": " あ❤Ａ️😀か",
+   "expected": null,
+   "fn": "edit",
+   "input": "あがか😀 😀",
+   "maxLength": 4,
+   "name": "edit: random 484"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "1581-05-11",
+   "min": null,
+   "name": "pickDate: random 485",
+   "picked": "1600-05-18",
+   "value": "1581-05-11"
+  },
+  {
+   "composing": false,
+   "current": "か 😀Ａ❤️",
+   "expected": {
+    "revert": "か 😀Ａ❤️",
+    "write": null
+   },
+   "fn": "accept",
+   "input": "か 😀Ａ❤️Ａb",
+   "maxLength": 4,
+   "name": "accept: random 486"
+  },
+  {
+   "expected": {
+    "day": "1583-12-02",
+    "lower": "1583-12-02",
+    "upper": "1583-12-02"
+   },
+   "fn": "opening",
+   "max": "1583-12-02",
+   "min": "8622-11-16",
+   "name": "opening: random 487",
+   "today": "2996-03-12",
+   "value": "0001-01-09"
+  },
+  {
+   "current": "あ❤b",
+   "expected": "あ❤",
+   "fn": "edit",
+   "input": "あ❤",
+   "maxLength": 0,
+   "name": "edit: random 488"
+  },
+  {
+   "expected": "2024-12-12",
+   "fn": "pickDate",
+   "max": "9782-07-25",
+   "min": null,
+   "name": "pickDate: random 489",
+   "picked": "2024-12-12",
+   "value": "2000-01-01"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 490",
+   "outside": true,
+   "shown": " Ａかか",
+   "value": " Ａかか"
+  },
+  {
+   "expected": "0001-01-01",
+   "fn": "date",
+   "name": "date: random 491",
+   "value": "0001-01-01"
+  },
+  {
+   "composing": false,
+   "current": "❤あ",
+   "expected": {
+    "revert": null,
+    "write": "❤あ️"
+   },
+   "fn": "accept",
+   "input": "❤あ️",
+   "maxLength": 4,
+   "name": "accept: random 492"
+  },
+  {
+   "expected": {
+    "day": "5535-05-21",
+    "lower": "2024-05-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "2024-05-15",
+   "name": "opening: random 493",
+   "today": "2492-11-27",
+   "value": "5535-05-21"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 494",
+   "outside": true,
+   "shown": "Ａ か❤かＡ",
+   "value": "Ａ か❤かＡ  "
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 495",
+   "value": "1900-02-31"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 496",
+   "outside": true,
+   "shown": "゙",
+   "value": "゙😀Ａ"
+  },
+  {
+   "expected": "2024-06-28",
+   "fn": "pickDate",
+   "max": null,
+   "min": null,
+   "name": "pickDate: random 497",
+   "picked": "2024-06-28",
+   "value": "2364-01-07"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 498",
+   "outside": true,
+   "shown": "Ａb😀❤ ",
+   "value": ""
+  },
+  {
+   "expected": {
+    "day": "7995-04-16",
+    "lower": "2026-06-20",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "2026-06-20",
+   "name": "opening: random 499",
+   "today": "7995-04-16",
+   "value": null
+  },
+  {
+   "current": "あa aあ゙b",
+   "expected": null,
+   "fn": "edit",
+   "input": "あa aあ゙b",
+   "maxLength": 1,
+   "name": "edit: random 500"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": null,
+   "min": "1600-08-26",
+   "name": "pickDate: random 501",
+   "picked": "4095-11-09",
+   "value": "4095-11-09"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 502",
+   "outside": false,
+   "shown": "❤ ＡＡあ 😀",
+   "value": "❤ ＡＡあ "
+  },
+  {
+   "expected": "2005-03-04",
+   "fn": "pickDate",
+   "max": "2100-04-16",
+   "min": "0001-08-15",
+   "name": "pickDate: random 503",
+   "picked": "2005-03-04",
+   "value": "9999-04-28"
+  },
+  {
+   "current": "Ａか❤ aＡ",
+   "expected": null,
+   "fn": "edit",
+   "input": "b😀❤ あbかあ",
+   "maxLength": 4,
+   "name": "edit: random 504"
+  },
+  {
+   "expected": "4064-01-13",
+   "fn": "date",
+   "name": "date: random 505",
+   "value": "4064-01-13"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 506",
+   "outside": false,
+   "shown": "がＡあ aあ",
+   "value": "がＡあ aあ️❤"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 507",
+   "value": true
+  },
+  {
+   "composing": true,
+   "current": "aＡか❤️",
+   "expected": {
+    "revert": null,
+    "write": "aＡか❤"
+   },
+   "fn": "accept",
+   "input": "aＡか❤",
+   "maxLength": 0,
+   "name": "accept: random 508"
+  },
+  {
+   "expected": "1582-01-01",
+   "fn": "date",
+   "name": "date: random 509",
+   "value": "1582-01-01"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 510",
+   "outside": false,
+   "shown": "",
+   "value": "が"
+  },
+  {
+   "expected": "0966-08-04",
+   "fn": "pickDate",
+   "max": "0001-05-26",
+   "min": "0966-08-04",
+   "name": "pickDate: random 511",
+   "picked": "0002-05-17",
+   "value": "8527-01-08"
+  },
+  {
+   "composing": false,
+   "current": "b️️゙😀Ａ",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "b️️゙😀Ａ",
+   "maxLength": 4,
+   "name": "accept: random 512"
+  },
+  {
+   "expected": "5231-01-03",
+   "fn": "pickDate",
+   "max": "5231-01-03",
+   "min": null,
+   "name": "pickDate: random 513",
+   "picked": "7342-07-04",
+   "value": "0000-13-28"
+  },
+  {
+   "current": "aああ️あaa",
+   "expected": null,
+   "fn": "edit",
+   "input": "aああ️あaa❤",
+   "maxLength": 5,
+   "name": "edit: random 514"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 515",
+   "value": "0000-01-30"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 516",
+   "outside": true,
+   "shown": "Ａ️゙",
+   "value": "aＡあ 😀あa"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "9998-05-17"
+   },
+   "fn": "opening",
+   "max": "9998-05-17",
+   "min": null,
+   "name": "opening: random 517",
+   "today": null,
+   "value": null
+  },
+  {
+   "composing": false,
+   "current": "❤",
+   "expected": {
+    "revert": null,
+    "write": "❤ "
+   },
+   "fn": "accept",
+   "input": "❤ ",
+   "maxLength": null,
+   "name": "accept: random 518"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "name": "date: random 519",
+   "value": null
+  },
+  {
+   "current": "か",
+   "expected": null,
+   "fn": "edit",
+   "input": "か",
+   "maxLength": null,
+   "name": "edit: random 520"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 521",
+   "value": "1900-00-01"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 522",
+   "outside": true,
+   "shown": "あ ❤゙❤😀️",
+   "value": "あ ❤゙❤😀"
+  },
+  {
+   "expected": {
+    "day": "5636-03-10",
+    "lower": "5636-03-10",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "5636-03-10",
+   "name": "opening: random 523",
+   "today": "9544-08-21",
+   "value": "2026-01-23"
+  },
+  {
+   "composing": false,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 524",
+   "outside": false,
+   "shown": " Ａ",
+   "value": " Ａ"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 525",
+   "value": "1900-02-30"
+  },
+  {
+   "current": "か a️ ",
+   "expected": "か a️ ❤",
+   "fn": "edit",
+   "input": "か a️ ❤",
+   "maxLength": null,
+   "name": "edit: random 526"
+  },
+  {
+   "expected": "8798-02-01",
+   "fn": "pickDate",
+   "max": null,
+   "min": "8513-10-07",
+   "name": "pickDate: random 527",
+   "picked": "8798-02-01",
+   "value": true
+  },
+  {
+   "current": "",
+   "expected": null,
+   "fn": "edit",
+   "input": "",
+   "maxLength": 0,
+   "name": "edit: random 528"
+  },
+  {
+   "expected": "1900-04-02",
+   "fn": "pickDate",
+   "max": "2508-04-26",
+   "min": null,
+   "name": "pickDate: random 529",
+   "picked": "1900-04-02",
+   "value": "8229-04-10"
+  },
+  {
+   "current": "か😀かか",
+   "expected": "か😀か",
+   "fn": "edit",
+   "input": "か😀か",
+   "maxLength": 6,
+   "name": "edit: random 530"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 531",
+   "value": ""
+  },
+  {
+   "current": "😀",
+   "expected": "😀か",
+   "fn": "edit",
+   "input": "😀か",
+   "maxLength": 5,
+   "name": "edit: random 532"
+  },
+  {
+   "expected": {
+    "day": "1582-11-15",
+    "lower": "1582-10-15",
+    "upper": "2100-02-15"
+   },
+   "fn": "opening",
+   "max": "2100-02-15",
+   "min": null,
+   "name": "opening: random 533",
+   "today": null,
+   "value": "1582-11-15"
+  },
+  {
+   "current": "Ａ 😀",
+   "expected": "Ａ ",
+   "fn": "edit",
+   "input": "Ａ ",
+   "maxLength": 3,
+   "name": "edit: random 534"
+  },
+  {
+   "expected": "2000-11-12",
+   "fn": "pickDate",
+   "max": "2024-07-18",
+   "min": "2000-11-12",
+   "name": "pickDate: random 535",
+   "picked": "1582-03-18",
+   "value": "1600-01-20"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 536",
+   "outside": false,
+   "shown": "aa゙❤",
+   "value": "️ 😀"
+  },
+  {
+   "expected": {
+    "day": "2100-11-24",
+    "lower": "1582-10-15",
+    "upper": "2100-11-24"
+   },
+   "fn": "opening",
+   "max": "2100-11-24",
+   "min": null,
+   "name": "opening: random 537",
+   "today": "1263-06-05",
+   "value": "4525-04-24"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 538",
+   "outside": true,
+   "shown": "aＡ゙❤ba",
+   "value": "aＡ゙❤ba❤か"
+  },
+  {
+   "expected": "1900-04-29",
+   "fn": "date",
+   "name": "date: random 539",
+   "value": "1900-04-29"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 540",
+   "outside": true,
+   "shown": "Ａ",
+   "value": "  "
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "7505-05-26",
+   "min": "7124-07-19",
+   "name": "pickDate: random 541",
+   "picked": "1480-10-02",
+   "value": "7124-07-19"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 542",
+   "outside": false,
+   "shown": "a❤か",
+   "value": ""
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 543",
+   "value": "2000-00-01"
+  },
+  {
+   "current": "bか️゙️ ",
+   "expected": null,
+   "fn": "edit",
+   "input": "bか️゙️ ",
+   "maxLength": 7,
+   "name": "edit: random 544"
+  },
+  {
+   "expected": {
+    "day": "0002-03-27",
+    "lower": "0002-03-27",
+    "upper": "0002-03-27"
+   },
+   "fn": "opening",
+   "max": "0002-03-27",
+   "min": null,
+   "name": "opening: random 545",
+   "today": "2100-01-06",
+   "value": "7008-06-20"
+  },
+  {
+   "composing": false,
+   "current": "か Ａ",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "か Ａ",
+   "maxLength": 6,
+   "name": "accept: random 546"
+  },
+  {
+   "expected": "5940-05-18",
+   "fn": "date",
+   "name": "date: random 547",
+   "value": "5940-05-18"
+  },
+  {
+   "current": "b゙",
+   "expected": "b゙あ",
+   "fn": "edit",
+   "input": "b゙あ",
+   "maxLength": 6,
+   "name": "edit: random 548"
+  },
+  {
+   "expected": {
+    "day": "2643-12-30",
+    "lower": "2643-12-30",
+    "upper": "7600-08-27"
+   },
+   "fn": "opening",
+   "max": "7600-08-27",
+   "min": "2643-12-30",
+   "name": "opening: random 549",
+   "today": "2024-06-29",
+   "value": null
+  },
+  {
+   "composing": false,
+   "current": "Ａ❤゙️",
+   "expected": {
+    "revert": null,
+    "write": "Ａ❤゙"
+   },
+   "fn": "accept",
+   "input": "Ａ❤゙",
+   "maxLength": 4,
+   "name": "accept: random 550"
+  },
+  {
+   "expected": "4150-10-17",
+   "fn": "pickDate",
+   "max": "2026-04-30",
+   "min": "4150-10-17",
+   "name": "pickDate: random 551",
+   "picked": "1581-02-02",
+   "value": "0879-12-31"
+  },
+  {
+   "composing": false,
+   "current": "",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": 6,
+   "name": "accept: random 552"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 553",
+   "value": "7947-06-1😀"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 554",
+   "outside": false,
+   "shown": "゙b❤❤ bか",
+   "value": "bb"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "2026-06-01",
+   "min": "0002-08-30",
+   "name": "pickDate: random 555",
+   "picked": "9999-12-30",
+   "value": "2026-06-01"
+  },
+  {
+   "current": "😀あ😀",
+   "expected": null,
+   "fn": "edit",
+   "input": "😀あ😀",
+   "maxLength": 0,
+   "name": "edit: random 556"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "2100-04-11"
+   },
+   "fn": "opening",
+   "max": "2100-04-11",
+   "min": null,
+   "name": "opening: random 557",
+   "today": null,
+   "value": null
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 558",
+   "outside": true,
+   "shown": "😀 ❤ b",
+   "value": "😀 ❤ b"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "1600-11-12"
+   },
+   "fn": "opening",
+   "max": "1600-11-12",
+   "min": null,
+   "name": "opening: random 559",
+   "today": null,
+   "value": null
+  },
+  {
+   "current": "あ",
+   "expected": "",
+   "fn": "edit",
+   "input": "",
+   "maxLength": null,
+   "name": "edit: random 560"
+  },
+  {
+   "expected": {
+    "day": "0001-12-10",
+    "lower": "0001-12-10",
+    "upper": "0001-12-10"
+   },
+   "fn": "opening",
+   "max": "0001-12-10",
+   "min": "1581-07-14",
+   "name": "opening: random 561",
+   "today": "1582-09-09",
+   "value": "1600-06-04"
+  },
+  {
+   "current": "😀😀a゙゙❤",
+   "expected": "😀😀a゙゙",
+   "fn": "edit",
+   "input": "😀😀a゙゙",
+   "maxLength": null,
+   "name": "edit: random 562"
+  },
+  {
+   "expected": {
+    "day": "1900-12-04",
+    "lower": "1900-12-04",
+    "upper": "1900-12-04"
+   },
+   "fn": "opening",
+   "max": "1900-12-04",
+   "min": "9999-05-19",
+   "name": "opening: random 563",
+   "today": "9999-06-04",
+   "value": "1562-06-24"
+  },
+  {
+   "current": "゙aＡＡかa",
+   "expected": null,
+   "fn": "edit",
+   "input": "゙aＡＡかa❤Ａ",
+   "maxLength": 6,
+   "name": "edit: random 564"
+  },
+  {
+   "expected": "5096-11-14",
+   "fn": "pickDate",
+   "max": "6889-01-25",
+   "min": "5096-11-14",
+   "name": "pickDate: random 565",
+   "picked": "1900-07-21",
+   "value": "0002-01-2１"
+  },
+  {
+   "composing": false,
+   "current": "あ❤b❤😀 ️",
+   "expected": {
+    "revert": null,
+    "write": "あ❤b❤😀 ️゙"
+   },
+   "fn": "accept",
+   "input": "あ❤b❤😀 ️゙",
+   "maxLength": null,
+   "name": "accept: random 566"
+  },
+  {
+   "expected": {
+    "day": "1900-09-14",
+    "lower": "1582-10-15",
+    "upper": "9999-12-30"
+   },
+   "fn": "opening",
+   "max": "9999-12-30",
+   "min": null,
+   "name": "opening: random 567",
+   "today": "0479-04-26",
+   "value": "1900-09-14"
+  },
+  {
+   "current": "あＡ あＡあ",
+   "expected": "あＡ あ",
+   "fn": "edit",
+   "input": "あＡ あ",
+   "maxLength": 7,
+   "name": "edit: random 568"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 569",
+   "value": "2026-11-21T00:00"
+  },
+  {
+   "composing": true,
+   "current": "️b❤  aa",
+   "expected": {
+    "revert": null,
+    "write": "️b❤  aaba"
+   },
+   "fn": "accept",
+   "input": "️b❤  aaba",
+   "maxLength": null,
+   "name": "accept: random 570"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 571",
+   "value": []
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 572",
+   "outside": true,
+   "shown": "bあ あＡ️",
+   "value": "bあ あＡ️ああ"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 573",
+   "value": "9999/12-30"
+  },
+  {
+   "composing": true,
+   "current": "❤かb゙❤😀゙",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "❤かb゙❤😀゙",
+   "maxLength": 3,
+   "name": "accept: random 574"
+  },
+  {
+   "expected": "2023-01-01",
+   "fn": "date",
+   "name": "date: random 575",
+   "value": "2023-01-01"
+  },
+  {
+   "composing": false,
+   "current": "a",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "a",
+   "maxLength": 7,
+   "name": "accept: random 576"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 577",
+   "value": "1582-10-10゙"
+  },
+  {
+   "composing": false,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 578",
+   "outside": false,
+   "shown": "かＡ",
+   "value": "かＡ"
+  },
+  {
+   "expected": "7544-09-09",
+   "fn": "date",
+   "name": "date: random 579",
+   "value": "7544-09-09"
+  },
+  {
+   "current": "a️️aかaa",
+   "expected": "a️️aかa",
+   "fn": "edit",
+   "input": "a️️aかa",
+   "maxLength": null,
+   "name": "edit: random 580"
+  },
+  {
+   "expected": "0033-09-05",
+   "fn": "pickDate",
+   "max": "0033-09-05",
+   "min": "2024-02-29",
+   "name": "pickDate: random 581",
+   "picked": "2516-01-09",
+   "value": "2023-00-30"
+  },
+  {
+   "composing": true,
+   "current": "",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": null,
+   "name": "accept: random 582"
+  },
+  {
+   "expected": "5362-09-28",
+   "fn": "pickDate",
+   "max": null,
+   "min": "4974-02-26",
+   "name": "pickDate: random 583",
+   "picked": "5362-09-28",
+   "value": "1582-01-29"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 584",
+   "outside": false,
+   "shown": "a️️あaかか",
+   "value": "a️️あaかか  "
+  },
+  {
+   "expected": "2026-01-24",
+   "fn": "pickDate",
+   "max": null,
+   "min": null,
+   "name": "pickDate: random 585",
+   "picked": "2026-01-24",
+   "value": "1582-11-28"
+  },
+  {
+   "current": "あ",
+   "expected": "",
+   "fn": "edit",
+   "input": "",
+   "maxLength": 5,
+   "name": "edit: random 586"
+  },
+  {
+   "expected": "2023-01-31",
+   "fn": "date",
+   "name": "date: random 587",
+   "value": "2023-01-31"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 588",
+   "outside": true,
+   "shown": "❤ ",
+   "value": "あa"
+  },
+  {
+   "expected": {
+    "day": "2000-11-21",
+    "lower": "1582-10-15",
+    "upper": "2000-11-21"
+   },
+   "fn": "opening",
+   "max": "2000-11-21",
+   "min": null,
+   "name": "opening: random 589",
+   "today": null,
+   "value": "2025-02-26"
+  },
+  {
+   "composing": true,
+   "current": "Ａabb😀Ａb",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "Ａabb😀Ａb Ａ",
+   "maxLength": 0,
+   "name": "accept: random 590"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 591",
+   "value": "1581-04-00゙"
+  },
+  {
+   "composing": true,
+   "current": "ab",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "b😀Ａ❤ ❤゙Ａ",
+   "maxLength": 4,
+   "name": "accept: random 592"
+  },
+  {
+   "expected": "9999-12-31",
+   "fn": "pickDate",
+   "max": null,
+   "min": null,
+   "name": "pickDate: random 593",
+   "picked": "9999-12-31",
+   "value": "4028-10-25"
+  },
+  {
+   "composing": true,
+   "current": "かかb ",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "かかb ",
+   "maxLength": 5,
+   "name": "accept: random 594"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": null,
+   "name": "opening: random 595",
+   "today": null,
+   "value": null
+  },
+  {
+   "composing": false,
+   "current": "😀あ ️Ａ",
+   "expected": {
+    "revert": "😀あ ️Ａ",
+    "write": null
+   },
+   "fn": "accept",
+   "input": "😀あ ️ＡＡ",
+   "maxLength": 2,
+   "name": "accept: random 596"
+  },
+  {
+   "expected": "0002-03-14",
+   "fn": "date",
+   "name": "date: random 597",
+   "value": "0002-03-14"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 598",
+   "outside": false,
+   "shown": "Ａ😀❤😀 あ",
+   "value": "Ａ😀❤😀 "
+  },
+  {
+   "expected": "1047-03-27",
+   "fn": "pickDate",
+   "max": "2306-09-04",
+   "min": "0232-07-01",
+   "name": "pickDate: random 599",
+   "picked": "1047-03-27",
+   "value": "2024-00-32"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 600",
+   "outside": true,
+   "shown": "❤Ａ️あ️",
+   "value": "❤"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 601",
+   "value": "1900-02-29"
+  },
+  {
+   "current": "あ",
+   "expected": "",
+   "fn": "edit",
+   "input": "",
+   "maxLength": null,
+   "name": "edit: random 602"
+  },
+  {
+   "expected": "2026-12-24",
+   "fn": "pickDate",
+   "max": null,
+   "min": "2026-12-24",
+   "name": "pickDate: random 603",
+   "picked": "1582-10-15",
+   "value": "1803-09-27"
+  },
+  {
+   "composing": false,
+   "current": "",
+   "expected": {
+    "revert": null,
+    "write": "❤"
+   },
+   "fn": "accept",
+   "input": "❤",
+   "maxLength": 2,
+   "name": "accept: random 604"
+  },
+  {
+   "expected": {
+    "day": "9998-02-08",
+    "lower": "2000-02-29",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "2000-02-29",
+   "name": "opening: random 605",
+   "today": "9998-02-08",
+   "value": null
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 606",
+   "outside": false,
+   "shown": "a😀",
+   "value": "Ａか"
+  },
+  {
+   "expected": "9998-06-03",
+   "fn": "date",
+   "name": "date: random 607",
+   "value": "9998-06-03"
+  },
+  {
+   "composing": false,
+   "current": "😀かあ😀️Ａ❤",
+   "expected": {
+    "revert": "😀かあ😀️Ａ❤",
+    "write": null
+   },
+   "fn": "accept",
+   "input": "️ あaＡか😀",
+   "maxLength": 1,
+   "name": "accept: random 608"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "2025-10-05",
+   "min": "1582-04-02",
+   "name": "pickDate: random 609",
+   "picked": "1600-04-28",
+   "value": "1600-04-28"
+  },
+  {
+   "current": "かか😀Ａ❤゙",
+   "expected": "かか😀Ａ❤",
+   "fn": "edit",
+   "input": "かか😀Ａ❤",
+   "maxLength": 0,
+   "name": "edit: random 610"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 611",
+   "value": "1582/10-09"
+  },
+  {
+   "composing": false,
+   "current": "️゙ ❤",
+   "expected": {
+    "revert": null,
+    "write": "️"
+   },
+   "fn": "accept",
+   "input": "️",
+   "maxLength": 2,
+   "name": "accept: random 612"
+  },
+  {
+   "expected": {
+    "day": "6607-01-15",
+    "lower": "6607-01-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "6607-01-15",
+   "name": "opening: random 613",
+   "today": "2630-08-19",
+   "value": null
+  },
+  {
+   "composing": true,
+   "current": "b ",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "b ",
+   "maxLength": null,
+   "name": "accept: random 614"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "1600-02-21"
+   },
+   "fn": "opening",
+   "max": "1600-02-21",
+   "min": "0001-01-01",
+   "name": "opening: random 615",
+   "today": null,
+   "value": null
+  },
+  {
+   "current": "",
+   "expected": null,
+   "fn": "edit",
+   "input": "",
+   "maxLength": 3,
+   "name": "edit: random 616"
+  },
+  {
+   "expected": "1581-06-12",
+   "fn": "pickDate",
+   "max": "0448-03-03",
+   "min": "1581-06-12",
+   "name": "pickDate: random 617",
+   "picked": "0001-08-17",
+   "value": "5837-03-00゙"
+  },
+  {
+   "current": "️かああ❤か",
+   "expected": null,
+   "fn": "edit",
+   "input": "️かああ❤かbか",
+   "maxLength": 6,
+   "name": "edit: random 618"
+  },
+  {
+   "expected": "2000-04-30",
+   "fn": "date",
+   "name": "date: random 619",
+   "value": "2000-04-30"
+  },
+  {
+   "composing": false,
+   "current": "かa",
+   "expected": {
+    "revert": "かa",
+    "write": null
+   },
+   "fn": "accept",
+   "input": " 😀😀️あ゙か",
+   "maxLength": 1,
+   "name": "accept: random 620"
+  },
+  {
+   "expected": "8882-12-20",
+   "fn": "date",
+   "name": "date: random 621",
+   "value": "8882-12-20"
+  },
+  {
+   "current": "❤゙",
+   "expected": null,
+   "fn": "edit",
+   "input": "❤かあ❤が",
+   "maxLength": 3,
+   "name": "edit: random 622"
+  },
+  {
+   "expected": {
+    "day": "9998-02-06",
+    "lower": "4973-09-21",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "4973-09-21",
+   "name": "opening: random 623",
+   "today": "0041-09-09",
+   "value": "9998-02-06"
+  },
+  {
+   "current": "aか😀️bあa",
+   "expected": null,
+   "fn": "edit",
+   "input": "aか😀️bあa゙a",
+   "maxLength": 5,
+   "name": "edit: random 624"
+  },
+  {
+   "expected": {
+    "day": "1900-06-30",
+    "lower": "1900-06-30",
+    "upper": "9013-12-21"
+   },
+   "fn": "opening",
+   "max": "9013-12-21",
+   "min": "1900-06-30",
+   "name": "opening: random 625",
+   "today": "1582-10-14",
+   "value": null
+  },
+  {
+   "composing": true,
+   "current": "あb゙かa😀b",
+   "expected": {
+    "revert": null,
+    "write": "あb゙かa😀"
+   },
+   "fn": "accept",
+   "input": "あb゙かa😀",
+   "maxLength": 0,
+   "name": "accept: random 626"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 627",
+   "value": 20261121
+  },
+  {
+   "current": " ",
+   "expected": " a 😀Ａ ",
+   "fn": "edit",
+   "input": " a 😀Ａ ",
+   "maxLength": 7,
+   "name": "edit: random 628"
+  },
+  {
+   "expected": "1581-03-28",
+   "fn": "date",
+   "name": "date: random 629",
+   "value": "1581-03-28"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 630",
+   "outside": false,
+   "shown": "Ａ あb",
+   "value": "Ａ あ"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "2026-10-20",
+   "min": "1582-03-08",
+   "name": "pickDate: random 631",
+   "picked": "9998-02-28",
+   "value": "2026-10-20"
+  },
+  {
+   "composing": true,
+   "current": "゙️゙😀bＡb",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "゙️゙😀bＡbＡ",
+   "maxLength": 3,
+   "name": "accept: random 632"
+  },
+  {
+   "expected": "9999-12-30",
+   "fn": "date",
+   "name": "date: random 633",
+   "value": "9999-12-30"
+  },
+  {
+   "current": " ️ があ",
+   "expected": null,
+   "fn": "edit",
+   "input": " ️ があＡＡ",
+   "maxLength": 0,
+   "name": "edit: random 634"
+  },
+  {
+   "expected": "3404-07-08",
+   "fn": "date",
+   "name": "date: random 635",
+   "value": "3404-07-08"
+  },
+  {
+   "current": "",
+   "expected": null,
+   "fn": "edit",
+   "input": "",
+   "maxLength": 7,
+   "name": "edit: random 636"
+  },
+  {
+   "expected": "1582-10-14",
+   "fn": "pickDate",
+   "max": "1582-10-14",
+   "min": "1800-11-14",
+   "name": "pickDate: random 637",
+   "picked": "2026-09-01",
+   "value": 20261121
+  },
+  {
+   "current": "",
+   "expected": "゙",
+   "fn": "edit",
+   "input": "゙",
+   "maxLength": 5,
+   "name": "edit: random 638"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "name": "date: random 639",
+   "value": null
+  },
+  {
+   "composing": true,
+   "current": "",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": 2,
+   "name": "accept: random 640"
+  },
+  {
+   "expected": {
+    "day": "9603-08-03",
+    "lower": "1583-12-29",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "1583-12-29",
+   "name": "opening: random 641",
+   "today": "9999-10-03",
+   "value": "9603-08-03"
+  },
+  {
+   "current": "",
+   "expected": "️",
+   "fn": "edit",
+   "input": "️",
+   "maxLength": 5,
+   "name": "edit: random 642"
+  },
+  {
+   "expected": "1582-01-01",
+   "fn": "pickDate",
+   "max": "1582-01-01",
+   "min": null,
+   "name": "pickDate: random 643",
+   "picked": "6351-05-08",
+   "value": "0001-11-26"
+  },
+  {
+   "composing": false,
+   "current": "😀゙",
+   "expected": {
+    "revert": null,
+    "write": "😀゙ あ"
+   },
+   "fn": "accept",
+   "input": "😀゙ あ",
+   "maxLength": null,
+   "name": "accept: random 644"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 645",
+   "value": "0000-13-01"
+  },
+  {
+   "composing": false,
+   "current": "aa️Ａ️😀あ",
+   "expected": {
+    "revert": null,
+    "write": "aa️Ａ️😀"
+   },
+   "fn": "accept",
+   "input": "aa️Ａ️😀",
+   "maxLength": null,
+   "name": "accept: random 646"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "name": "date: random 647",
+   "value": null
+  },
+  {
+   "current": " aＡＡか",
+   "expected": null,
+   "fn": "edit",
+   "input": " aＡＡか",
+   "maxLength": 4,
+   "name": "edit: random 648"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "1582-10-15",
+   "min": null,
+   "name": "pickDate: random 649",
+   "picked": "9606-04-14",
+   "value": "1582-10-15"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 650",
+   "outside": true,
+   "shown": "️❤😀",
+   "value": "️"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "1359-02-06",
+   "name": "opening: random 651",
+   "today": null,
+   "value": null
+  },
+  {
+   "current": "あ❤aあ",
+   "expected": null,
+   "fn": "edit",
+   "input": "あ❤aあ",
+   "maxLength": null,
+   "name": "edit: random 652"
+  },
+  {
+   "expected": "9999-02-12",
+   "fn": "pickDate",
+   "max": null,
+   "min": "2026-10-31",
+   "name": "pickDate: random 653",
+   "picked": "9999-02-12",
+   "value": 20261121
+  },
+  {
+   "current": "゙ baa",
+   "expected": null,
+   "fn": "edit",
+   "input": "゙ baa",
+   "maxLength": 0,
+   "name": "edit: random 654"
+  },
+  {
+   "expected": {
+    "day": "2025-04-24",
+    "lower": "1582-10-15",
+    "upper": "2025-04-24"
+   },
+   "fn": "opening",
+   "max": "2025-04-24",
+   "min": null,
+   "name": "opening: random 655",
+   "today": "7854-10-30",
+   "value": null
+  },
+  {
+   "composing": false,
+   "current": "",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": 7,
+   "name": "accept: random 656"
+  },
+  {
+   "expected": {
+    "day": "2000-10-28",
+    "lower": "2000-10-28",
+    "upper": "2131-01-05"
+   },
+   "fn": "opening",
+   "max": "2131-01-05",
+   "min": "2000-10-28",
+   "name": "opening: random 657",
+   "today": "0002-06-29",
+   "value": null
+  },
+  {
+   "current": "",
+   "expected": " ",
+   "fn": "edit",
+   "input": " ",
+   "maxLength": 4,
+   "name": "edit: random 658"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 659",
+   "value": true
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 660",
+   "outside": false,
+   "shown": "bかＡあ ゙",
+   "value": "Ａabbか"
+  },
+  {
+   "expected": {
+    "day": "0002-02-27",
+    "lower": "0002-02-27",
+    "upper": "0002-02-27"
+   },
+   "fn": "opening",
+   "max": "0002-02-27",
+   "min": "9999-06-26",
+   "name": "opening: random 661",
+   "today": "2024-02-29",
+   "value": "9999-12-31"
+  },
+  {
+   "composing": false,
+   "current": "あ❤",
+   "expected": {
+    "revert": null,
+    "write": "あ"
+   },
+   "fn": "accept",
+   "input": "あ",
+   "maxLength": 5,
+   "name": "accept: random 662"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "2942-12-15",
+   "min": "1581-03-01",
+   "name": "pickDate: random 663",
+   "picked": "0643-12-30",
+   "value": "1581-03-01"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 664",
+   "outside": true,
+   "shown": "b😀",
+   "value": "b😀か"
+  },
+  {
+   "expected": "9999-01-31",
+   "fn": "date",
+   "name": "date: random 665",
+   "value": "9999-01-31"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 666",
+   "outside": true,
+   "shown": "゙️Ａ゙か",
+   "value": "゙️Ａ゙"
+  },
+  {
+   "expected": {
+    "day": "1559-05-18",
+    "lower": "1559-05-18",
+    "upper": "1559-05-18"
+   },
+   "fn": "opening",
+   "max": "1559-05-18",
+   "min": "0001-07-23",
+   "name": "opening: random 667",
+   "today": "2025-06-17",
+   "value": null
+  },
+  {
+   "composing": false,
+   "current": "❤",
+   "expected": {
+    "revert": null,
+    "write": ""
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": null,
+   "name": "accept: random 668"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 669",
+   "value": "0000-04-32"
+  },
+  {
+   "current": "",
+   "expected": null,
+   "fn": "edit",
+   "input": "゙bあ゙❤゙",
+   "maxLength": 4,
+   "name": "edit: random 670"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "9390-08-18",
+   "min": "2000-02-29",
+   "name": "pickDate: random 671",
+   "picked": "1656-10-03",
+   "value": "2000-02-29"
+  },
+  {
+   "composing": false,
+   "current": "゙",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "゙",
+   "maxLength": 6,
+   "name": "accept: random 672"
+  },
+  {
+   "expected": "4453-08-28",
+   "fn": "pickDate",
+   "max": null,
+   "min": "4453-08-28",
+   "name": "pickDate: random 673",
+   "picked": "0806-07-13",
+   "value": "0350-08-2😀"
+  },
+  {
+   "current": "゙あ ゙",
+   "expected": "゙あ ",
+   "fn": "edit",
+   "input": "゙あ ",
+   "maxLength": 0,
+   "name": "edit: random 674"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "1900-07-10",
+   "min": null,
+   "name": "pickDate: random 675",
+   "picked": "9999-12-31",
+   "value": "1900-07-10"
+  },
+  {
+   "composing": true,
+   "current": "a️b❤ ",
+   "expected": {
+    "revert": null,
+    "write": "a️b❤"
+   },
+   "fn": "accept",
+   "input": "a️b❤",
+   "maxLength": 2,
+   "name": "accept: random 676"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "1900-09-27",
+   "min": null,
+   "name": "pickDate: random 677",
+   "picked": "9999-12-31",
+   "value": "1900-09-27"
+  },
+  {
+   "composing": true,
+   "current": "a゙bあか😀️",
+   "expected": {
+    "revert": null,
+    "write": "a゙bあ"
+   },
+   "fn": "accept",
+   "input": "a゙bあ",
+   "maxLength": 6,
+   "name": "accept: random 678"
+  },
+  {
+   "expected": {
+    "day": "0963-06-01",
+    "lower": "0963-06-01",
+    "upper": "0963-06-01"
+   },
+   "fn": "opening",
+   "max": "0963-06-01",
+   "min": "9999-02-05",
+   "name": "opening: random 679",
+   "today": "2024-11-06",
+   "value": "2000-02-29"
+  },
+  {
+   "composing": false,
+   "current": "😀😀b",
+   "expected": {
+    "revert": "😀😀b",
+    "write": null
+   },
+   "fn": "accept",
+   "input": "😀 あbＡ",
+   "maxLength": 4,
+   "name": "accept: random 680"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "8666-04-08",
+   "min": "2100-11-16",
+   "name": "pickDate: random 681",
+   "picked": "5857-09-20",
+   "value": "5857-09-20"
+  },
+  {
+   "current": "b😀😀️",
+   "expected": null,
+   "fn": "edit",
+   "input": "b😀😀️ba",
+   "maxLength": 3,
+   "name": "edit: random 682"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "1583-09-18",
+   "min": null,
+   "name": "pickDate: random 683",
+   "picked": "2353-12-16",
+   "value": "1583-09-18"
+  },
+  {
+   "composing": true,
+   "current": "",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": 0,
+   "name": "accept: random 684"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": null,
+   "min": "8453-11-26",
+   "name": "pickDate: random 685",
+   "picked": "2024-02-29",
+   "value": "8453-11-26"
+  },
+  {
+   "composing": false,
+   "current": "゙b",
+   "expected": {
+    "revert": "゙b",
+    "write": null
+   },
+   "fn": "accept",
+   "input": "゙b ️",
+   "maxLength": 3,
+   "name": "accept: random 686"
+  },
+  {
+   "expected": "9999-12-30",
+   "fn": "pickDate",
+   "max": "6992-06-24",
+   "min": "9999-12-30",
+   "name": "pickDate: random 687",
+   "picked": "2026-04-27",
+   "value": "0001-01-00゙"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 688",
+   "outside": false,
+   "shown": "️😀",
+   "value": "Ａ"
+  },
+  {
+   "expected": "2000-02-28",
+   "fn": "date",
+   "name": "date: random 689",
+   "value": "2000-02-28"
+  },
+  {
+   "current": "😀Ａ❤Ａ゙Ａ",
+   "expected": null,
+   "fn": "edit",
+   "input": "😀Ａ❤Ａ゙Ａ",
+   "maxLength": null,
+   "name": "edit: random 690"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "9998-05-04",
+   "min": "1582-02-14",
+   "name": "pickDate: random 691",
+   "picked": "1583-06-28",
+   "value": "1583-06-28"
+  },
+  {
+   "current": "゙かがか b",
+   "expected": null,
+   "fn": "edit",
+   "input": "゙かがか b️゙",
+   "maxLength": 5,
+   "name": "edit: random 692"
+  },
+  {
+   "expected": "2026-01-19",
+   "fn": "pickDate",
+   "max": "9999-12-08",
+   "min": null,
+   "name": "pickDate: random 693",
+   "picked": "2026-01-19",
+   "value": "1582-10-16"
+  },
+  {
+   "current": "❤あ️ba ゙",
+   "expected": null,
+   "fn": "edit",
+   "input": "😀Ａああb😀が",
+   "maxLength": 7,
+   "name": "edit: random 694"
+  },
+  {
+   "expected": "7556-10-22",
+   "fn": "pickDate",
+   "max": "1582-05-19",
+   "min": "7556-10-22",
+   "name": "pickDate: random 695",
+   "picked": "0001-01-01",
+   "value": "1900-00-01"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 696",
+   "outside": false,
+   "shown": "あ",
+   "value": ""
+  },
+  {
+   "expected": {
+    "day": "2026-03-20",
+    "lower": "2000-01-31",
+    "upper": "2026-03-20"
+   },
+   "fn": "opening",
+   "max": "2026-03-20",
+   "min": "2000-01-31",
+   "name": "opening: random 697",
+   "today": "8696-11-20",
+   "value": null
+  },
+  {
+   "current": "abＡ ＡＡ",
+   "expected": null,
+   "fn": "edit",
+   "input": "abＡ ＡＡ❤",
+   "maxLength": 4,
+   "name": "edit: random 698"
+  },
+  {
+   "expected": "6435-07-21",
+   "fn": "date",
+   "name": "date: random 699",
+   "value": "6435-07-21"
+  },
+  {
+   "composing": false,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 700",
+   "outside": false,
+   "shown": "",
+   "value": ""
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "2100-11-13",
+   "min": "1582-01-01",
+   "name": "pickDate: random 701",
+   "picked": "9948-02-23",
+   "value": "2100-11-13"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 702",
+   "outside": false,
+   "shown": "bかb",
+   "value": ""
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 703",
+   "value": "20261121"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 704",
+   "outside": true,
+   "shown": "b😀かb",
+   "value": "かbあ゙😀 かＡ"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 705",
+   "value": "1582-10-10゙"
+  },
+  {
+   "composing": false,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 706",
+   "outside": true,
+   "shown": "",
+   "value": ""
+  },
+  {
+   "expected": {
+    "day": "9993-03-26",
+    "lower": "9993-03-26",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "9993-03-26",
+   "name": "opening: random 707",
+   "today": null,
+   "value": null
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 708",
+   "outside": true,
+   "shown": "❤Ａか",
+   "value": "bbかb😀"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "0446-01-05",
+   "min": "4277-01-24",
+   "name": "pickDate: random 709",
+   "picked": "2024-02-29",
+   "value": "4277-01-24"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 710",
+   "outside": false,
+   "shown": "ab️あ",
+   "value": "ab️あba"
+  },
+  {
+   "expected": "1583-05-13",
+   "fn": "date",
+   "name": "date: random 711",
+   "value": "1583-05-13"
+  },
+  {
+   "current": "aあか❤❤",
+   "expected": "aあか❤",
+   "fn": "edit",
+   "input": "aあか❤",
+   "maxLength": 7,
+   "name": "edit: random 712"
+  },
+  {
+   "expected": {
+    "day": "8430-06-27",
+    "lower": "1582-10-15",
+    "upper": "8430-06-27"
+   },
+   "fn": "opening",
+   "max": "8430-06-27",
+   "min": "1582-10-14",
+   "name": "opening: random 713",
+   "today": null,
+   "value": "9998-05-09"
+  },
+  {
+   "composing": false,
+   "current": "a あa",
+   "expected": {
+    "revert": null,
+    "write": "あ❤かＡか️"
+   },
+   "fn": "accept",
+   "input": "あ❤かＡか️",
+   "maxLength": null,
+   "name": "accept: random 714"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "8645-12-04",
+   "min": "2024-06-20",
+   "name": "pickDate: random 715",
+   "picked": "2000-12-02",
+   "value": "2024-06-20"
+  },
+  {
+   "current": "ba😀あ゙",
+   "expected": null,
+   "fn": "edit",
+   "input": "ba😀あ゙かか",
+   "maxLength": 4,
+   "name": "edit: random 716"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "6569-08-10",
+   "min": "2100-03-03",
+   "name": "pickDate: random 717",
+   "picked": "7747-11-24",
+   "value": "6569-08-10"
+  },
+  {
+   "composing": false,
+   "current": "❤あ b゙ ",
+   "expected": {
+    "revert": "❤あ b゙ ",
+    "write": null
+   },
+   "fn": "accept",
+   "input": "❤あ b゙ ️️",
+   "maxLength": 0,
+   "name": "accept: random 718"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 719",
+   "value": "2000/02-29"
+  },
+  {
+   "current": "゙",
+   "expected": "゙️️",
+   "fn": "edit",
+   "input": "゙️️",
+   "maxLength": 7,
+   "name": "edit: random 720"
+  },
+  {
+   "expected": "9999-03-03",
+   "fn": "date",
+   "name": "date: random 721",
+   "value": "9999-03-03"
+  },
+  {
+   "current": "️a️゙😀 ",
+   "expected": "️a️゙😀",
+   "fn": "edit",
+   "input": "️a️゙😀",
+   "maxLength": 3,
+   "name": "edit: random 722"
+  },
+  {
+   "expected": "8653-02-04",
+   "fn": "pickDate",
+   "max": "8653-02-04",
+   "min": "7845-12-21",
+   "name": "pickDate: random 723",
+   "picked": "9998-04-01",
+   "value": "２０２６-１１-２１"
+  },
+  {
+   "composing": false,
+   "current": "️❤あ",
+   "expected": {
+    "revert": "️❤あ",
+    "write": null
+   },
+   "fn": "accept",
+   "input": "️❤あが",
+   "maxLength": 3,
+   "name": "accept: random 724"
+  },
+  {
+   "expected": "2100-03-15",
+   "fn": "pickDate",
+   "max": "8914-04-21",
+   "min": "2100-03-15",
+   "name": "pickDate: random 725",
+   "picked": "1582-10-14",
+   "value": null
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 726",
+   "outside": true,
+   "shown": "😀️aＡa️",
+   "value": "😀️aＡa️a゙"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 727",
+   "value": "0000-00-31"
+  },
+  {
+   "current": "b️😀❤😀あか",
+   "expected": null,
+   "fn": "edit",
+   "input": "b️😀❤😀あか a",
+   "maxLength": 7,
+   "name": "edit: random 728"
+  },
+  {
+   "expected": "1600-12-31",
+   "fn": "date",
+   "name": "date: random 729",
+   "value": "1600-12-31"
+  },
+  {
+   "composing": true,
+   "current": "😀か",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "😀か",
+   "maxLength": null,
+   "name": "accept: random 730"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "3909-11-16"
+   },
+   "fn": "opening",
+   "max": "3909-11-16",
+   "min": null,
+   "name": "opening: random 731",
+   "today": "1582-10-15",
+   "value": "0002-10-17"
+  },
+  {
+   "current": "❤❤ ",
+   "expected": "❤❤ か️",
+   "fn": "edit",
+   "input": "❤❤ か️",
+   "maxLength": 5,
+   "name": "edit: random 732"
+  },
+  {
+   "expected": "9999-12-31",
+   "fn": "pickDate",
+   "max": "0001-04-03",
+   "min": "9999-12-31",
+   "name": "pickDate: random 733",
+   "picked": "9999-02-13",
+   "value": "2100-06-09"
+  },
+  {
+   "composing": true,
+   "current": "あ",
+   "expected": {
+    "revert": null,
+    "write": ""
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": 4,
+   "name": "accept: random 734"
+  },
+  {
+   "expected": {
+    "day": "1139-06-25",
+    "lower": "1139-06-25",
+    "upper": "1139-06-25"
+   },
+   "fn": "opening",
+   "max": "1139-06-25",
+   "min": "5359-02-09",
+   "name": "opening: random 735",
+   "today": "0967-11-02",
+   "value": null
+  },
+  {
+   "current": "️゙Ａ",
+   "expected": "️゙Ａ️",
+   "fn": "edit",
+   "input": "️゙Ａ️",
+   "maxLength": null,
+   "name": "edit: random 736"
+  },
+  {
+   "expected": "7895-12-28",
+   "fn": "pickDate",
+   "max": "1583-06-23",
+   "min": "7895-12-28",
+   "name": "pickDate: random 737",
+   "picked": "1900-01-02",
+   "value": "0000-04-29"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 738",
+   "outside": true,
+   "shown": "ＡＡ️あ️b️",
+   "value": "゙"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": null,
+   "min": "4375-02-16",
+   "name": "pickDate: random 739",
+   "picked": "2100-04-20",
+   "value": "4375-02-16"
+  },
+  {
+   "current": " bＡ😀",
+   "expected": null,
+   "fn": "edit",
+   "input": " bＡ😀️",
+   "maxLength": 1,
+   "name": "edit: random 740"
+  },
+  {
+   "expected": "9999-12-30",
+   "fn": "pickDate",
+   "max": null,
+   "min": "2000-02-29",
+   "name": "pickDate: random 741",
+   "picked": "9999-12-30",
+   "value": true
+  },
+  {
+   "composing": true,
+   "current": "ab゙",
+   "expected": {
+    "revert": null,
+    "write": "a"
+   },
+   "fn": "accept",
+   "input": "a",
+   "maxLength": 0,
+   "name": "accept: random 742"
+  },
+  {
+   "expected": "1900-01-29",
+   "fn": "date",
+   "name": "date: random 743",
+   "value": "1900-01-29"
+  },
+  {
+   "composing": true,
+   "current": "aab゙あ",
+   "expected": {
+    "revert": null,
+    "write": " Ａかあ"
+   },
+   "fn": "accept",
+   "input": " Ａかあ",
+   "maxLength": 7,
+   "name": "accept: random 744"
+  },
+  {
+   "expected": {
+    "day": "9999-02-07",
+    "lower": "2000-04-07",
+    "upper": "9999-05-22"
+   },
+   "fn": "opening",
+   "max": "9999-05-22",
+   "min": "2000-04-07",
+   "name": "opening: random 745",
+   "today": "9999-02-07",
+   "value": null
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 746",
+   "outside": false,
+   "shown": "b",
+   "value": "bあ"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": null,
+   "min": "1582-06-21",
+   "name": "pickDate: random 747",
+   "picked": "1582-10-15",
+   "value": "1582-10-15"
+  },
+  {
+   "current": "❤かab",
+   "expected": null,
+   "fn": "edit",
+   "input": "❤かab",
+   "maxLength": 2,
+   "name": "edit: random 748"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": null,
+   "min": null,
+   "name": "pickDate: random 749",
+   "picked": "9762-09-03",
+   "value": "9762-09-03"
+  },
+  {
+   "composing": true,
+   "current": "かbＡ️️あ゙",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "かbＡ️️あ゙",
+   "maxLength": 6,
+   "name": "accept: random 750"
+  },
+  {
+   "expected": {
+    "day": "1600-08-20",
+    "lower": "1582-10-15",
+    "upper": "2025-06-21"
+   },
+   "fn": "opening",
+   "max": "2025-06-21",
+   "min": "0001-01-01",
+   "name": "opening: random 751",
+   "today": "1582-10-14",
+   "value": "1600-08-20"
+  },
+  {
+   "composing": true,
+   "current": "😀❤あ",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "😀❤あ",
+   "maxLength": null,
+   "name": "accept: random 752"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "9999-06-30",
+   "min": "0002-02-25",
+   "name": "pickDate: random 753",
+   "picked": "1582-10-15",
+   "value": "1582-10-15"
+  },
+  {
+   "current": "゙ Ａ",
+   "expected": null,
+   "fn": "edit",
+   "input": "゙ Ａ️a",
+   "maxLength": 4,
+   "name": "edit: random 754"
+  },
+  {
+   "expected": "1600-03-19",
+   "fn": "pickDate",
+   "max": "9999-05-18",
+   "min": null,
+   "name": "pickDate: random 755",
+   "picked": "1600-03-19",
+   "value": "1582-01-0"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 756",
+   "outside": true,
+   "shown": "Ａ",
+   "value": "Ａ"
+  },
+  {
+   "expected": "0001-12-28",
+   "fn": "date",
+   "name": "date: random 757",
+   "value": "0001-12-28"
+  },
+  {
+   "composing": false,
+   "current": "b❤",
+   "expected": {
+    "revert": null,
+    "write": ""
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": 1,
+   "name": "accept: random 758"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 759",
+   "value": "2026-11-21T00:00"
+  },
+  {
+   "composing": false,
+   "current": "b😀❤ ゙",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "b😀❤ ゙",
+   "maxLength": 2,
+   "name": "accept: random 760"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "2024-04-02",
+   "min": "3325-04-29",
+   "name": "pickDate: random 761",
+   "picked": "2100-09-04",
+   "value": "3325-04-29"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 762",
+   "outside": false,
+   "shown": "️",
+   "value": "️"
+  },
+  {
+   "expected": "2188-07-29",
+   "fn": "date",
+   "name": "date: random 763",
+   "value": "2188-07-29"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 764",
+   "outside": false,
+   "shown": "ああ️❤Ａ️",
+   "value": "ああ️❤Ａ️a😀"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "9999-02-12",
+   "min": null,
+   "name": "pickDate: random 765",
+   "picked": "1582-10-14",
+   "value": "1582-10-14"
+  },
+  {
+   "composing": false,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 766",
+   "outside": false,
+   "shown": "aＡＡＡ😀",
+   "value": "aＡＡＡ😀"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "4951-12-02"
+   },
+   "fn": "opening",
+   "max": "4951-12-02",
+   "min": null,
+   "name": "opening: random 767",
+   "today": "1582-01-01",
+   "value": null
+  },
+  {
+   "composing": true,
+   "current": "❤かかb😀゙️",
+   "expected": {
+    "revert": null,
+    "write": ""
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": 2,
+   "name": "accept: random 768"
+  },
+  {
+   "expected": "4164-09-11",
+   "fn": "date",
+   "name": "date: random 769",
+   "value": "4164-09-11"
+  },
+  {
+   "composing": true,
+   "current": "゙ba",
+   "expected": {
+    "revert": null,
+    "write": "゙"
+   },
+   "fn": "accept",
+   "input": "゙",
+   "maxLength": null,
+   "name": "accept: random 770"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 771",
+   "value": "20261121"
+  },
+  {
+   "composing": true,
+   "current": "",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": 4,
+   "name": "accept: random 772"
+  },
+  {
+   "expected": "5716-11-23",
+   "fn": "date",
+   "name": "date: random 773",
+   "value": "5716-11-23"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 774",
+   "outside": true,
+   "shown": "️aaa😀️",
+   "value": "️aaa😀️"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 775",
+   "value": true
+  },
+  {
+   "current": "かか️️️",
+   "expected": "ab゙",
+   "fn": "edit",
+   "input": "ab゙",
+   "maxLength": null,
+   "name": "edit: random 776"
+  },
+  {
+   "expected": {
+    "day": "4948-07-27",
+    "lower": "2025-04-22",
+    "upper": "7334-08-24"
+   },
+   "fn": "opening",
+   "max": "7334-08-24",
+   "min": "2025-04-22",
+   "name": "opening: random 777",
+   "today": "2026-12-15",
+   "value": "4948-07-27"
+  },
+  {
+   "current": "",
+   "expected": null,
+   "fn": "edit",
+   "input": "",
+   "maxLength": 6,
+   "name": "edit: random 778"
+  },
+  {
+   "expected": {
+    "day": "1895-03-15",
+    "lower": "1895-03-15",
+    "upper": "1895-03-15"
+   },
+   "fn": "opening",
+   "max": "1895-03-15",
+   "min": "7633-03-27",
+   "name": "opening: random 779",
+   "today": null,
+   "value": "2000-03-20"
+  },
+  {
+   "composing": true,
+   "current": "かab゙",
+   "expected": {
+    "revert": null,
+    "write": "かa"
+   },
+   "fn": "accept",
+   "input": "かa",
+   "maxLength": null,
+   "name": "accept: random 780"
+  },
+  {
+   "expected": {
+    "day": "5855-07-15",
+    "lower": "5855-07-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "5855-07-15",
+   "name": "opening: random 781",
+   "today": "2100-03-18",
+   "value": null
+  },
+  {
+   "composing": true,
+   "current": "Ａ❤かあ",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "Ａ❤かあ️",
+   "maxLength": 0,
+   "name": "accept: random 782"
+  },
+  {
+   "expected": "9998-11-12",
+   "fn": "date",
+   "name": "date: random 783",
+   "value": "9998-11-12"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 784",
+   "outside": true,
+   "shown": "❤",
+   "value": ""
+  },
+  {
+   "expected": "2025-10-25",
+   "fn": "date",
+   "name": "date: random 785",
+   "value": "2025-10-25"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 786",
+   "outside": false,
+   "shown": "あ😀",
+   "value": "あ😀😀"
+  },
+  {
+   "expected": "1582-01-01",
+   "fn": "date",
+   "name": "date: random 787",
+   "value": "1582-01-01"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 788",
+   "outside": false,
+   "shown": "か",
+   "value": "かあ"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "9998-10-14",
+   "min": "7542-12-19",
+   "name": "pickDate: random 789",
+   "picked": "4767-01-03",
+   "value": "7542-12-19"
+  },
+  {
+   "current": "゙",
+   "expected": null,
+   "fn": "edit",
+   "input": "゙b",
+   "maxLength": 1,
+   "name": "edit: random 790"
+  },
+  {
+   "expected": {
+    "day": "4794-02-10",
+    "lower": "4794-02-10",
+    "upper": "5200-12-20"
+   },
+   "fn": "opening",
+   "max": "5200-12-20",
+   "min": "4794-02-10",
+   "name": "opening: random 791",
+   "today": "3439-02-19",
+   "value": null
+  },
+  {
+   "composing": false,
+   "current": "",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": 5,
+   "name": "accept: random 792"
+  },
+  {
+   "expected": "2000-03-03",
+   "fn": "pickDate",
+   "max": null,
+   "min": "1600-09-17",
+   "name": "pickDate: random 793",
+   "picked": "2000-03-03",
+   "value": "1583-01-09"
+  },
+  {
+   "current": "️Ａ😀 bあ",
+   "expected": null,
+   "fn": "edit",
+   "input": "️Ａ😀 bあ",
+   "maxLength": 4,
+   "name": "edit: random 794"
+  },
+  {
+   "expected": "0002-02-02",
+   "fn": "pickDate",
+   "max": "0002-02-02",
+   "min": null,
+   "name": "pickDate: random 795",
+   "picked": "8210-04-11",
+   "value": null
+  },
+  {
+   "composing": false,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 796",
+   "outside": true,
+   "shown": "b゙Ａb゙❤",
+   "value": "b゙Ａb゙❤"
+  },
+  {
+   "expected": "1582-01-01",
+   "fn": "pickDate",
+   "max": "9999-12-30",
+   "min": null,
+   "name": "pickDate: random 797",
+   "picked": "1582-01-01",
+   "value": "5897-04-17"
+  },
+  {
+   "composing": false,
+   "current": "゙a 😀❤あ",
+   "expected": {
+    "revert": null,
+    "write": "゙a 😀❤"
+   },
+   "fn": "accept",
+   "input": "゙a 😀❤",
+   "maxLength": 6,
+   "name": "accept: random 798"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 799",
+   "value": "+2026-11-21"
+  },
+  {
+   "current": "️b",
+   "expected": null,
+   "fn": "edit",
+   "input": "️b",
+   "maxLength": 7,
+   "name": "edit: random 800"
+  },
+  {
+   "expected": "9999-12-30",
+   "fn": "date",
+   "name": "date: random 801",
+   "value": "9999-12-30"
+  },
+  {
+   "current": "❤😀あ️か",
+   "expected": "ＡＡ😀  😀️❤",
+   "fn": "edit",
+   "input": "ＡＡ😀  😀️❤",
+   "maxLength": null,
+   "name": "edit: random 802"
+  },
+  {
+   "expected": {
+    "day": "9998-06-07",
+    "lower": "5844-08-25",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "5844-08-25",
+   "name": "opening: random 803",
+   "today": "8415-06-21",
+   "value": "9998-06-07"
+  },
+  {
+   "current": "",
+   "expected": null,
+   "fn": "edit",
+   "input": "",
+   "maxLength": 3,
+   "name": "edit: random 804"
+  },
+  {
+   "expected": {
+    "day": "1581-01-13",
+    "lower": "1581-01-13",
+    "upper": "1581-01-13"
+   },
+   "fn": "opening",
+   "max": "1581-01-13",
+   "min": "9996-05-21",
+   "name": "opening: random 805",
+   "today": "0001-10-05",
+   "value": null
+  },
+  {
+   "current": "Ａ❤",
+   "expected": "Ａ",
+   "fn": "edit",
+   "input": "Ａ",
+   "maxLength": 6,
+   "name": "edit: random 806"
+  },
+  {
+   "expected": "2100-06-12",
+   "fn": "date",
+   "name": "date: random 807",
+   "value": "2100-06-12"
+  },
+  {
+   "composing": false,
+   "current": "あ ",
+   "expected": {
+    "revert": null,
+    "write": "あ   "
+   },
+   "fn": "accept",
+   "input": "あ   ",
+   "maxLength": 7,
+   "name": "accept: random 808"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 809",
+   "value": "7638-05-1１"
+  },
+  {
+   "composing": false,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 810",
+   "outside": true,
+   "shown": "か ❤aa",
+   "value": "か ❤aa"
+  },
+  {
+   "expected": {
+    "day": "2026-10-16",
+    "lower": "1582-10-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "1582-03-13",
+   "name": "opening: random 811",
+   "today": "2024-09-18",
+   "value": "2026-10-16"
+  },
+  {
+   "current": "❤か",
+   "expected": null,
+   "fn": "edit",
+   "input": "❤か",
+   "maxLength": null,
+   "name": "edit: random 812"
+  },
+  {
+   "expected": "1582-10-16",
+   "fn": "date",
+   "name": "date: random 813",
+   "value": "1582-10-16"
+  },
+  {
+   "composing": false,
+   "current": "❤bああＡか",
+   "expected": {
+    "revert": "❤bああＡか",
+    "write": null
+   },
+   "fn": "accept",
+   "input": "❤bああＡか😀",
+   "maxLength": 2,
+   "name": "accept: random 814"
+  },
+  {
+   "expected": "1900-12-30",
+   "fn": "date",
+   "name": "date: random 815",
+   "value": "1900-12-30"
+  },
+  {
+   "composing": true,
+   "current": "❤ ゙",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "❤a゙😀゙",
+   "maxLength": 4,
+   "name": "accept: random 816"
+  },
+  {
+   "expected": {
+    "day": "0001-04-18",
+    "lower": "0001-04-18",
+    "upper": "0001-04-18"
+   },
+   "fn": "opening",
+   "max": "0001-04-18",
+   "min": "2100-04-04",
+   "name": "opening: random 817",
+   "today": "2100-01-05",
+   "value": null
+  },
+  {
+   "composing": true,
+   "current": "b️b aＡ",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "b️b aＡあ",
+   "maxLength": 4,
+   "name": "accept: random 818"
+  },
+  {
+   "expected": {
+    "day": "9999-12-30",
+    "lower": "1582-10-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": null,
+   "name": "opening: random 819",
+   "today": "9999-12-30",
+   "value": "9999-12-30"
+  },
+  {
+   "current": "かＡa ",
+   "expected": null,
+   "fn": "edit",
+   "input": "かＡa 😀❤",
+   "maxLength": 5,
+   "name": "edit: random 820"
+  },
+  {
+   "expected": "1581-02-15",
+   "fn": "pickDate",
+   "max": "9999-12-09",
+   "min": "1581-02-15",
+   "name": "pickDate: random 821",
+   "picked": "0001-01-13",
+   "value": null
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 822",
+   "outside": true,
+   "shown": "️️かab ",
+   "value": "️️かab"
+  },
+  {
+   "expected": {
+    "day": "4744-01-20",
+    "lower": "2000-02-29",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "2000-02-29",
+   "name": "opening: random 823",
+   "today": "2474-05-16",
+   "value": "4744-01-20"
+  },
+  {
+   "current": "b😀️あか",
+   "expected": "b😀️あが゙",
+   "fn": "edit",
+   "input": "b😀️あが゙",
+   "maxLength": null,
+   "name": "edit: random 824"
+  },
+  {
+   "expected": {
+    "day": "9998-09-03",
+    "lower": "3193-11-28",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "3193-11-28",
+   "name": "opening: random 825",
+   "today": "4944-09-30",
+   "value": "9998-09-03"
+  },
+  {
+   "current": " 😀 b゙️️",
+   "expected": null,
+   "fn": "edit",
+   "input": " 😀 b゙️️゙",
+   "maxLength": 5,
+   "name": "edit: random 826"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 827",
+   "value": "1581-04-20゙"
+  },
+  {
+   "composing": false,
+   "current": "❤😀か❤a",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "❤😀か❤a",
+   "maxLength": 1,
+   "name": "accept: random 828"
+  },
+  {
+   "expected": {
+    "day": "9774-05-22",
+    "lower": "9774-05-22",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "9774-05-22",
+   "name": "opening: random 829",
+   "today": "3825-04-17",
+   "value": "2026-04-22"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 830",
+   "outside": false,
+   "shown": "😀かあ゙bあ",
+   "value": "😀かあ゙bあa"
+  },
+  {
+   "expected": {
+    "day": "1581-01-21",
+    "lower": "1581-01-21",
+    "upper": "1581-01-21"
+   },
+   "fn": "opening",
+   "max": "1581-01-21",
+   "min": "1582-10-24",
+   "name": "opening: random 831",
+   "today": "9387-09-23",
+   "value": null
+  },
+  {
+   "composing": true,
+   "current": "aＡ😀😀か ",
+   "expected": {
+    "revert": null,
+    "write": "aＡ😀😀か"
+   },
+   "fn": "accept",
+   "input": "aＡ😀😀か",
+   "maxLength": 5,
+   "name": "accept: random 832"
+  },
+  {
+   "expected": "2000-04-30",
+   "fn": "date",
+   "name": "date: random 833",
+   "value": "2000-04-30"
+  },
+  {
+   "composing": true,
+   "current": "ab ❤😀️Ａ",
+   "expected": {
+    "revert": null,
+    "write": "ab ❤😀️"
+   },
+   "fn": "accept",
+   "input": "ab ❤😀️",
+   "maxLength": 3,
+   "name": "accept: random 834"
+  },
+  {
+   "expected": "0001-01-01",
+   "fn": "date",
+   "name": "date: random 835",
+   "value": "0001-01-01"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 836",
+   "outside": false,
+   "shown": "abかＡＡ️❤",
+   "value": "abかＡＡ️❤😀❤"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 837",
+   "value": "2023-00-01"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 838",
+   "outside": false,
+   "shown": "😀b",
+   "value": "😀bあか"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 839",
+   "value": "1582-04-1１"
+  },
+  {
+   "current": "a゙",
+   "expected": null,
+   "fn": "edit",
+   "input": "a゙",
+   "maxLength": null,
+   "name": "edit: random 840"
+  },
+  {
+   "expected": "0343-06-16",
+   "fn": "pickDate",
+   "max": "0343-06-16",
+   "min": null,
+   "name": "pickDate: random 841",
+   "picked": "1900-12-01",
+   "value": "7642-04-08"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 842",
+   "outside": true,
+   "shown": "Ａa ",
+   "value": "Ａa"
+  },
+  {
+   "expected": {
+    "day": "9547-10-02",
+    "lower": "1699-01-25",
+    "upper": "9999-11-09"
+   },
+   "fn": "opening",
+   "max": "9999-11-09",
+   "min": "1699-01-25",
+   "name": "opening: random 843",
+   "today": "4235-08-03",
+   "value": "9547-10-02"
+  },
+  {
+   "current": "ab゙️゙",
+   "expected": "",
+   "fn": "edit",
+   "input": "",
+   "maxLength": 1,
+   "name": "edit: random 844"
+  },
+  {
+   "expected": {
+    "day": "1581-03-24",
+    "lower": "1581-03-24",
+    "upper": "1581-03-24"
+   },
+   "fn": "opening",
+   "max": "1581-03-24",
+   "min": null,
+   "name": "opening: random 845",
+   "today": null,
+   "value": "9998-08-07"
+  },
+  {
+   "current": " か️あ❤️",
+   "expected": " か️あ❤️Ａ",
+   "fn": "edit",
+   "input": " か️あ❤️Ａ",
+   "maxLength": 7,
+   "name": "edit: random 846"
+  },
+  {
+   "expected": {
+    "day": "2319-03-22",
+    "lower": "2319-03-22",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "2319-03-22",
+   "name": "opening: random 847",
+   "today": "0001-04-15",
+   "value": "1583-03-12"
+  },
+  {
+   "current": "❤😀",
+   "expected": null,
+   "fn": "edit",
+   "input": "b️か",
+   "maxLength": 2,
+   "name": "edit: random 848"
+  },
+  {
+   "expected": {
+    "day": "1581-10-12",
+    "lower": "1581-10-12",
+    "upper": "1581-10-12"
+   },
+   "fn": "opening",
+   "max": "1581-10-12",
+   "min": "9450-06-09",
+   "name": "opening: random 849",
+   "today": "1583-08-07",
+   "value": "0001-01-01"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 850",
+   "outside": true,
+   "shown": "a",
+   "value": ""
+  },
+  {
+   "expected": "6768-08-08",
+   "fn": "date",
+   "name": "date: random 851",
+   "value": "6768-08-08"
+  },
+  {
+   "current": "あa゙️",
+   "expected": "あa゙",
+   "fn": "edit",
+   "input": "あa゙",
+   "maxLength": null,
+   "name": "edit: random 852"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 853",
+   "value": "0001-04-0"
+  },
+  {
+   "current": "a❤a",
+   "expected": null,
+   "fn": "edit",
+   "input": "a️😀あ゙",
+   "maxLength": 2,
+   "name": "edit: random 854"
+  },
+  {
+   "expected": "8754-12-02",
+   "fn": "pickDate",
+   "max": null,
+   "min": "1581-10-04",
+   "name": "pickDate: random 855",
+   "picked": "8754-12-02",
+   "value": "1900-08-22"
+  },
+  {
+   "current": "😀️😀゙ ️ ",
+   "expected": null,
+   "fn": "edit",
+   "input": "😀️😀゙ ️ ",
+   "maxLength": 4,
+   "name": "edit: random 856"
+  },
+  {
+   "expected": "8464-12-30",
+   "fn": "pickDate",
+   "max": "2024-01-20",
+   "min": "8464-12-30",
+   "name": "pickDate: random 857",
+   "picked": "1151-06-24",
+   "value": "1900-13-01"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 858",
+   "outside": true,
+   "shown": "",
+   "value": " ❤😀"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 859",
+   "value": 20261121
+  },
+  {
+   "composing": false,
+   "current": "゙a😀 a",
+   "expected": {
+    "revert": "゙a😀 a",
+    "write": null
+   },
+   "fn": "accept",
+   "input": "゙a😀 a゙",
+   "maxLength": 4,
+   "name": "accept: random 860"
+  },
+  {
+   "expected": "9998-11-11",
+   "fn": "pickDate",
+   "max": null,
+   "min": "7804-05-17",
+   "name": "pickDate: random 861",
+   "picked": "9998-11-11",
+   "value": "2000-06-0"
+  },
+  {
+   "current": "❤️",
+   "expected": "❤️❤あ",
+   "fn": "edit",
+   "input": "❤️❤あ",
+   "maxLength": 4,
+   "name": "edit: random 862"
+  },
+  {
+   "expected": {
+    "day": "0001-01-01",
+    "lower": "0001-01-01",
+    "upper": "0001-01-01"
+   },
+   "fn": "opening",
+   "max": "0001-01-01",
+   "min": "2024-07-21",
+   "name": "opening: random 863",
+   "today": null,
+   "value": "9378-09-04"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 864",
+   "outside": true,
+   "shown": "゙😀",
+   "value": "゙😀️"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "4050-07-15",
+   "min": "0152-07-12",
+   "name": "pickDate: random 865",
+   "picked": "3208-02-02",
+   "value": "3208-02-02"
+  },
+  {
+   "composing": true,
+   "current": "aが❤",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "aが❤あ😀",
+   "maxLength": 3,
+   "name": "accept: random 866"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 867",
+   "value": "2100-13-28"
+  },
+  {
+   "composing": true,
+   "current": "️❤あＡ゙",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "️❤あＡ゙a️",
+   "maxLength": 0,
+   "name": "accept: random 868"
+  },
+  {
+   "expected": {
+    "day": "9998-04-17",
+    "lower": "9998-04-17",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "9998-04-17",
+   "name": "opening: random 869",
+   "today": "1582-10-16",
+   "value": "1723-11-04"
+  },
+  {
+   "current": "",
+   "expected": "❤か",
+   "fn": "edit",
+   "input": "❤か",
+   "maxLength": 6,
+   "name": "edit: random 870"
+  },
+  {
+   "expected": "2024-11-14",
+   "fn": "date",
+   "name": "date: random 871",
+   "value": "2024-11-14"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 872",
+   "outside": false,
+   "shown": " a️゙a",
+   "value": " a️゙"
+  },
+  {
+   "expected": "8451-06-04",
+   "fn": "pickDate",
+   "max": "2026-09-11",
+   "min": "8451-06-04",
+   "name": "pickDate: random 873",
+   "picked": "2024-02-29",
+   "value": "2100-08-18"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 874",
+   "outside": false,
+   "shown": "😀️ab️",
+   "value": "😀️ab️"
+  },
+  {
+   "expected": "6425-02-24",
+   "fn": "pickDate",
+   "max": "8578-12-10",
+   "min": null,
+   "name": "pickDate: random 875",
+   "picked": "6425-02-24",
+   "value": "5301-04-20 "
+  },
+  {
+   "composing": true,
+   "current": "️aあＡaあb",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "️aあＡaあbあ",
+   "maxLength": 6,
+   "name": "accept: random 876"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 877",
+   "value": "2024-00-31"
+  },
+  {
+   "composing": false,
+   "current": "Ａ❤か ️",
+   "expected": {
+    "revert": null,
+    "write": "Ａ❤か "
+   },
+   "fn": "accept",
+   "input": "Ａ❤か ",
+   "maxLength": 4,
+   "name": "accept: random 878"
+  },
+  {
+   "expected": "2024-07-09",
+   "fn": "date",
+   "name": "date: random 879",
+   "value": "2024-07-09"
+  },
+  {
+   "current": "かＡbかa",
+   "expected": null,
+   "fn": "edit",
+   "input": "かＡbかaか",
+   "maxLength": 1,
+   "name": "edit: random 880"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 881",
+   "value": ""
+  },
+  {
+   "composing": true,
+   "current": "️Ａ゙",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "️Ａ゙",
+   "maxLength": 4,
+   "name": "accept: random 882"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 883",
+   "value": "2023-13-30"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 884",
+   "outside": false,
+   "shown": "か❤ ",
+   "value": "か❤ ❤か"
+  },
+  {
+   "expected": "2026-03-26",
+   "fn": "date",
+   "name": "date: random 885",
+   "value": "2026-03-26"
+  },
+  {
+   "current": "abあ️😀",
+   "expected": null,
+   "fn": "edit",
+   "input": "abあ️😀",
+   "maxLength": null,
+   "name": "edit: random 886"
+  },
+  {
+   "expected": {
+    "day": "2100-09-19",
+    "lower": "2100-09-19",
+    "upper": "2100-09-19"
+   },
+   "fn": "opening",
+   "max": "2100-09-19",
+   "min": "7029-05-26",
+   "name": "opening: random 887",
+   "today": "5072-12-18",
+   "value": "0001-01-01"
+  },
+  {
+   "composing": false,
+   "current": "a❤か️😀",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "a❤か️😀",
+   "maxLength": 0,
+   "name": "accept: random 888"
+  },
+  {
+   "expected": {
+    "day": "0326-03-07",
+    "lower": "0326-03-07",
+    "upper": "0326-03-07"
+   },
+   "fn": "opening",
+   "max": "0326-03-07",
+   "min": "3746-03-08",
+   "name": "opening: random 889",
+   "today": "1582-10-16",
+   "value": "4969-07-09"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 890",
+   "outside": true,
+   "shown": "か😀゙ba",
+   "value": "か😀゙ba️"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "9999-01-17",
+   "min": null,
+   "name": "pickDate: random 891",
+   "picked": "1582-02-06",
+   "value": "1582-02-06"
+  },
+  {
+   "composing": true,
+   "current": "b゙aかか",
+   "expected": {
+    "revert": null,
+    "write": "か️❤😀️"
+   },
+   "fn": "accept",
+   "input": "か️❤😀️",
+   "maxLength": null,
+   "name": "accept: random 892"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 893",
+   "value": true
+  },
+  {
+   "composing": false,
+   "current": "゙゙",
+   "expected": {
+    "revert": null,
+    "write": "゙゙Ａb"
+   },
+   "fn": "accept",
+   "input": "゙゙Ａb",
+   "maxLength": null,
+   "name": "accept: random 894"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 895",
+   "value": "2023-01-32"
+  },
+  {
+   "composing": true,
+   "current": "a",
+   "expected": {
+    "revert": null,
+    "write": "ab"
+   },
+   "fn": "accept",
+   "input": "ab",
+   "maxLength": null,
+   "name": "accept: random 896"
+  },
+  {
+   "expected": {
+    "day": "1600-05-22",
+    "lower": "1600-05-22",
+    "upper": "1600-05-22"
+   },
+   "fn": "opening",
+   "max": "1600-05-22",
+   "min": "6917-05-22",
+   "name": "opening: random 897",
+   "today": null,
+   "value": "9999-06-03"
+  },
+  {
+   "composing": false,
+   "current": "",
+   "expected": {
+    "revert": "",
+    "write": null
+   },
+   "fn": "accept",
+   "input": " b aＡ❤゙ ",
+   "maxLength": 6,
+   "name": "accept: random 898"
+  },
+  {
+   "expected": "0001-01-02",
+   "fn": "pickDate",
+   "max": null,
+   "min": null,
+   "name": "pickDate: random 899",
+   "picked": "0001-01-02",
+   "value": "0002-06-25"
+  },
+  {
+   "current": "あbbＡか ゙",
+   "expected": "あbbＡか ゙ ",
+   "fn": "edit",
+   "input": "あbbＡか ゙ ",
+   "maxLength": null,
+   "name": "edit: random 900"
+  },
+  {
+   "expected": {
+    "day": "0002-12-29",
+    "lower": "0002-12-29",
+    "upper": "0002-12-29"
+   },
+   "fn": "opening",
+   "max": "0002-12-29",
+   "min": "0001-01-01",
+   "name": "opening: random 901",
+   "today": "9650-02-08",
+   "value": "4205-12-25"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 902",
+   "outside": false,
+   "shown": "か ❤Ａあ😀",
+   "value": "か ❤Ａあ😀"
+  },
+  {
+   "expected": "8675-06-19",
+   "fn": "pickDate",
+   "max": "1600-08-21",
+   "min": "8675-06-19",
+   "name": "pickDate: random 903",
+   "picked": "1581-01-18",
+   "value": "5074-04-27 "
+  },
+  {
+   "composing": false,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 904",
+   "outside": true,
+   "shown": "ＡＡが",
+   "value": "ＡＡが"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "2024-05-30"
+   },
+   "fn": "opening",
+   "max": "2024-05-30",
+   "min": "0001-02-28",
+   "name": "opening: random 905",
+   "today": "9998-11-18",
+   "value": "1581-04-04"
+  },
+  {
+   "current": "a️bbb",
+   "expected": "a️bb",
+   "fn": "edit",
+   "input": "a️bb",
+   "maxLength": 3,
+   "name": "edit: random 906"
+  },
+  {
+   "expected": {
+    "day": "9999-12-30",
+    "lower": "6719-09-08",
+    "upper": "9999-12-30"
+   },
+   "fn": "opening",
+   "max": "9999-12-30",
+   "min": "6719-09-08",
+   "name": "opening: random 907",
+   "today": "4491-10-24",
+   "value": "9999-12-30"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 908",
+   "outside": true,
+   "shown": "b゙aＡ",
+   "value": "b"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": null,
+   "min": "9019-01-10",
+   "name": "pickDate: random 909",
+   "picked": "9998-08-16",
+   "value": "9998-08-16"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 910",
+   "outside": true,
+   "shown": "❤ＡＡ",
+   "value": "❤ＡＡＡか"
+  },
+  {
+   "expected": "1900-01-29",
+   "fn": "date",
+   "name": "date: random 911",
+   "value": "1900-01-29"
+  },
+  {
+   "composing": true,
+   "current": "️❤❤😀゙",
+   "expected": {
+    "revert": null,
+    "write": "bあ😀"
+   },
+   "fn": "accept",
+   "input": "bあ😀",
+   "maxLength": 6,
+   "name": "accept: random 912"
+  },
+  {
+   "expected": "1582-09-19",
+   "fn": "pickDate",
+   "max": "1582-09-19",
+   "min": "1600-10-11",
+   "name": "pickDate: random 913",
+   "picked": "9999-12-30",
+   "value": true
+  },
+  {
+   "current": "あ",
+   "expected": "",
+   "fn": "edit",
+   "input": "",
+   "maxLength": 5,
+   "name": "edit: random 914"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 915",
+   "value": "+2026-11-21"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 916",
+   "outside": false,
+   "shown": "Ａ❤ ゙❤",
+   "value": "Ａ❤ ゙❤️❤"
+  },
+  {
+   "expected": "2024-02-29",
+   "fn": "pickDate",
+   "max": null,
+   "min": "2024-02-29",
+   "name": "pickDate: random 917",
+   "picked": "1900-08-12",
+   "value": []
+  },
+  {
+   "composing": false,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 918",
+   "outside": true,
+   "shown": "",
+   "value": ""
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "1582-10-06",
+   "min": "2000-03-30",
+   "name": "pickDate: random 919",
+   "picked": "5091-06-03",
+   "value": "1582-10-06"
+  },
+  {
+   "current": "",
+   "expected": null,
+   "fn": "edit",
+   "input": "",
+   "maxLength": 6,
+   "name": "edit: random 920"
+  },
+  {
+   "expected": "0002-07-21",
+   "fn": "date",
+   "name": "date: random 921",
+   "value": "0002-07-21"
+  },
+  {
+   "composing": false,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 922",
+   "outside": false,
+   "shown": "️あb ️",
+   "value": "️あb ️"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "name": "date: random 923",
+   "value": null
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 924",
+   "outside": false,
+   "shown": "b Ａか",
+   "value": "b Ａか️"
+  },
+  {
+   "expected": "2024-02-29",
+   "fn": "pickDate",
+   "max": "2024-02-29",
+   "min": null,
+   "name": "pickDate: random 925",
+   "picked": "9434-04-05",
+   "value": "2025-04-26"
+  },
+  {
+   "composing": true,
+   "current": "bか️ か",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "bか️ か",
+   "maxLength": null,
+   "name": "accept: random 926"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 927",
+   "value": "2023-13-29"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 928",
+   "outside": false,
+   "shown": "❤bb bああ",
+   "value": "❤bb bああ😀゙"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 929",
+   "value": "9998-08-0"
+  },
+  {
+   "composing": true,
+   "current": "",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": null,
+   "name": "accept: random 930"
+  },
+  {
+   "expected": {
+    "day": "7560-11-13",
+    "lower": "1582-10-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": null,
+   "name": "opening: random 931",
+   "today": "7560-11-13",
+   "value": null
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 932",
+   "outside": false,
+   "shown": "a",
+   "value": "a ゙"
+  },
+  {
+   "expected": {
+    "day": "5764-08-20",
+    "lower": "1582-10-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": null,
+   "name": "opening: random 933",
+   "today": "8190-04-18",
+   "value": "5764-08-20"
+  },
+  {
+   "current": "Ａ",
+   "expected": "",
+   "fn": "edit",
+   "input": "",
+   "maxLength": null,
+   "name": "edit: random 934"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "0002-09-10",
+   "min": "2024-07-29",
+   "name": "pickDate: random 935",
+   "picked": "9999-12-31",
+   "value": "0002-09-10"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 936",
+   "outside": false,
+   "shown": "❤が a",
+   "value": "️️aあ゙b"
+  },
+  {
+   "expected": {
+    "day": "7860-11-30",
+    "lower": "1582-10-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "1582-10-14",
+   "name": "opening: random 937",
+   "today": "2024-02-29",
+   "value": "7860-11-30"
+  },
+  {
+   "current": "❤😀😀゙ＡＡ",
+   "expected": null,
+   "fn": "edit",
+   "input": "❤😀😀゙ＡＡ あ",
+   "maxLength": 2,
+   "name": "edit: random 938"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "4453-05-03",
+   "min": "2025-04-04",
+   "name": "pickDate: random 939",
+   "picked": "0002-06-03",
+   "value": "2025-04-04"
+  },
+  {
+   "composing": true,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 940",
+   "outside": true,
+   "shown": "️ab❤゙",
+   "value": "️ab❤゙か️"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": null,
+   "name": "opening: random 941",
+   "today": "6127-03-12",
+   "value": "1511-03-02"
+  },
+  {
+   "current": "あ️Ａ Ａあ",
+   "expected": null,
+   "fn": "edit",
+   "input": "あ️Ａ Ａあ😀b",
+   "maxLength": 5,
+   "name": "edit: random 942"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 943",
+   "value": ""
+  },
+  {
+   "current": "゙",
+   "expected": null,
+   "fn": "edit",
+   "input": "゙",
+   "maxLength": 4,
+   "name": "edit: random 944"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": "0002-08-28",
+   "name": "opening: random 945",
+   "today": "1582-10-14",
+   "value": "1582-01-01"
+  },
+  {
+   "current": "゙あ❤Ａ",
+   "expected": "゙あ❤",
+   "fn": "edit",
+   "input": "゙あ❤",
+   "maxLength": null,
+   "name": "edit: random 946"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "2025-04-16",
+   "min": null,
+   "name": "pickDate: random 947",
+   "picked": "8262-07-27",
+   "value": "2025-04-16"
+  },
+  {
+   "current": "",
+   "expected": "❤",
+   "fn": "edit",
+   "input": "❤",
+   "maxLength": null,
+   "name": "edit: random 948"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 949",
+   "value": "1582-10-14 "
+  },
+  {
+   "current": "b゙゙",
+   "expected": "b゙゙゙️",
+   "fn": "edit",
+   "input": "b゙゙゙️",
+   "maxLength": null,
+   "name": "edit: random 950"
+  },
+  {
+   "expected": "2026-03-26",
+   "fn": "date",
+   "name": "date: random 951",
+   "value": "2026-03-26"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 952",
+   "outside": true,
+   "shown": "❤あ",
+   "value": "❤あ❤"
+  },
+  {
+   "expected": {
+    "day": "8264-11-15",
+    "lower": "1582-10-15",
+    "upper": "9613-05-02"
+   },
+   "fn": "opening",
+   "max": "9613-05-02",
+   "min": "1582-01-01",
+   "name": "opening: random 953",
+   "today": "3537-04-29",
+   "value": "8264-11-15"
+  },
+  {
+   "composing": false,
+   "current": "あ",
+   "expected": {
+    "revert": null,
+    "write": "あ゙"
+   },
+   "fn": "accept",
+   "input": "あ゙",
+   "maxLength": 2,
+   "name": "accept: random 954"
+  },
+  {
+   "expected": "1600-12-21",
+   "fn": "pickDate",
+   "max": "1632-11-01",
+   "min": "1030-08-06",
+   "name": "pickDate: random 955",
+   "picked": "1600-12-21",
+   "value": true
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 956",
+   "outside": true,
+   "shown": "❤ 😀゙ a゙",
+   "value": "❤ 😀゙ a゙"
+  },
+  {
+   "expected": "3968-05-17",
+   "fn": "pickDate",
+   "max": null,
+   "min": "2545-09-01",
+   "name": "pickDate: random 957",
+   "picked": "3968-05-17",
+   "value": "1600-12-29"
+  },
+  {
+   "composing": false,
+   "current": "Ａ",
+   "expected": {
+    "revert": "Ａ",
+    "write": null
+   },
+   "fn": "accept",
+   "input": "️あかＡか ",
+   "maxLength": 5,
+   "name": "accept: random 958"
+  },
+  {
+   "expected": "5811-04-30",
+   "fn": "pickDate",
+   "max": "5811-04-30",
+   "min": null,
+   "name": "pickDate: random 959",
+   "picked": "7886-07-08",
+   "value": "8979-06-09"
+  },
+  {
+   "composing": false,
+   "current": "a あ❤あ❤",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "a あ❤あ❤",
+   "maxLength": null,
+   "name": "accept: random 960"
+  },
+  {
+   "expected": {
+    "day": "1582-08-19",
+    "lower": "1582-08-19",
+    "upper": "1582-08-19"
+   },
+   "fn": "opening",
+   "max": "1582-08-19",
+   "min": "1582-10-14",
+   "name": "opening: random 961",
+   "today": "2024-02-29",
+   "value": null
+  },
+  {
+   "current": "゙😀Ａあ",
+   "expected": "゙😀Ａ",
+   "fn": "edit",
+   "input": "゙😀Ａ",
+   "maxLength": null,
+   "name": "edit: random 962"
+  },
+  {
+   "expected": "2024-01-29",
+   "fn": "date",
+   "name": "date: random 963",
+   "value": "2024-01-29"
+  },
+  {
+   "composing": false,
+   "current": "❤ あ",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "❤ あ",
+   "maxLength": 6,
+   "name": "accept: random 964"
+  },
+  {
+   "expected": "9328-10-29",
+   "fn": "date",
+   "name": "date: random 965",
+   "value": "9328-10-29"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 966",
+   "outside": true,
+   "shown": "゙❤❤️a 😀",
+   "value": "゙❤❤️a 😀"
+  },
+  {
+   "expected": "4524-01-06",
+   "fn": "pickDate",
+   "max": null,
+   "min": null,
+   "name": "pickDate: random 967",
+   "picked": "4524-01-06",
+   "value": 20261121
+  },
+  {
+   "composing": true,
+   "current": "かか",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "かかか😀",
+   "maxLength": 2,
+   "name": "accept: random 968"
+  },
+  {
+   "expected": "2024-01-24",
+   "fn": "date",
+   "name": "date: random 969",
+   "value": "2024-01-24"
+  },
+  {
+   "composing": true,
+   "current": "😀か",
+   "expected": {
+    "revert": null,
+    "write": "😀かaあ"
+   },
+   "fn": "accept",
+   "input": "😀かaあ",
+   "maxLength": 7,
+   "name": "accept: random 970"
+  },
+  {
+   "expected": {
+    "day": "2025-05-25",
+    "lower": "1582-10-15",
+    "upper": "2025-05-25"
+   },
+   "fn": "opening",
+   "max": "2025-05-25",
+   "min": null,
+   "name": "opening: random 971",
+   "today": "0002-01-22",
+   "value": "9998-05-15"
+  },
+  {
+   "current": "゙😀ＡＡb",
+   "expected": null,
+   "fn": "edit",
+   "input": "゙😀ＡＡb゙ ",
+   "maxLength": 3,
+   "name": "edit: random 972"
+  },
+  {
+   "expected": {
+    "day": "1582-10-15",
+    "lower": "1582-10-15",
+    "upper": "9999-12-31"
+   },
+   "fn": "opening",
+   "max": null,
+   "min": null,
+   "name": "opening: random 973",
+   "today": null,
+   "value": "0001-01-01"
+  },
+  {
+   "current": "",
+   "expected": "😀",
+   "fn": "edit",
+   "input": "😀",
+   "maxLength": 3,
+   "name": "edit: random 974"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 975",
+   "value": "2023-01-00"
+  },
+  {
+   "composing": false,
+   "current": "あ❤a❤❤Ａか",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "あ❤a❤❤Ａか",
+   "maxLength": 0,
+   "name": "accept: random 976"
+  },
+  {
+   "expected": "9999-12-30",
+   "fn": "date",
+   "name": "date: random 977",
+   "value": "9999-12-30"
+  },
+  {
+   "composing": true,
+   "current": " ❤",
+   "expected": {
+    "revert": null,
+    "write": " ❤b"
+   },
+   "fn": "accept",
+   "input": " ❤b",
+   "maxLength": 7,
+   "name": "accept: random 978"
+  },
+  {
+   "expected": null,
+   "fn": "pickDate",
+   "max": "9999-05-29",
+   "min": "6087-02-17",
+   "name": "pickDate: random 979",
+   "picked": "7629-11-01",
+   "value": "7629-11-01"
+  },
+  {
+   "current": "",
+   "expected": "😀",
+   "fn": "edit",
+   "input": "😀",
+   "maxLength": 6,
+   "name": "edit: random 980"
+  },
+  {
+   "expected": "0002-07-10",
+   "fn": "date",
+   "name": "date: random 981",
+   "value": "0002-07-10"
+  },
+  {
+   "current": " ゙",
+   "expected": "",
+   "fn": "edit",
+   "input": "",
+   "maxLength": 5,
+   "name": "edit: random 982"
+  },
+  {
+   "expected": {
+    "day": "2256-09-08",
+    "lower": "1582-10-15",
+    "upper": "9998-07-25"
+   },
+   "fn": "opening",
+   "max": "9998-07-25",
+   "min": null,
+   "name": "opening: random 983",
+   "today": null,
+   "value": "2256-09-08"
+  },
+  {
+   "composing": true,
+   "current": "️️",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "️️❤゙",
+   "maxLength": 3,
+   "name": "accept: random 984"
+  },
+  {
+   "expected": "2100-12-01",
+   "fn": "date",
+   "name": "date: random 985",
+   "value": "2100-12-01"
+  },
+  {
+   "composing": false,
+   "expected": true,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 986",
+   "outside": false,
+   "shown": "aＡ",
+   "value": "゙b"
+  },
+  {
+   "expected": "2377-01-28",
+   "fn": "pickDate",
+   "max": "2377-01-28",
+   "min": "1581-01-12",
+   "name": "pickDate: random 987",
+   "picked": "3048-07-15",
+   "value": 20261121
+  },
+  {
+   "current": "か️かb❤Ａ",
+   "expected": "か️かb❤",
+   "fn": "edit",
+   "input": "か️かb❤",
+   "maxLength": 5,
+   "name": "edit: random 988"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 989",
+   "value": "8040-05-0１"
+  },
+  {
+   "current": "ＡあＡあ",
+   "expected": "ＡあＡあa",
+   "fn": "edit",
+   "input": "ＡあＡあa",
+   "maxLength": 7,
+   "name": "edit: random 990"
+  },
+  {
+   "expected": "0001-12-30",
+   "fn": "date",
+   "name": "date: random 991",
+   "value": "0001-12-30"
+  },
+  {
+   "current": "あ゙か️ ",
+   "expected": "あ",
+   "fn": "edit",
+   "input": "あ",
+   "maxLength": 3,
+   "name": "edit: random 992"
+  },
+  {
+   "expected": "9484-11-08",
+   "fn": "pickDate",
+   "max": "9484-11-08",
+   "min": null,
+   "name": "pickDate: random 993",
+   "picked": "9998-11-20",
+   "value": "20261121"
+  },
+  {
+   "composing": true,
+   "expected": false,
+   "fn": "syncsDisplay",
+   "name": "syncsDisplay: random 994",
+   "outside": false,
+   "shown": "️あa ",
+   "value": "️あa Ａ"
+  },
+  {
+   "expected": {
+    "day": "2024-05-15",
+    "lower": "1582-10-15",
+    "upper": "2024-05-15"
+   },
+   "fn": "opening",
+   "max": "2024-05-15",
+   "min": null,
+   "name": "opening: random 995",
+   "today": "0001-12-27",
+   "value": "9999-12-30"
+  },
+  {
+   "composing": false,
+   "current": "",
+   "expected": {
+    "revert": null,
+    "write": null
+   },
+   "fn": "accept",
+   "input": "",
+   "maxLength": 1,
+   "name": "accept: random 996"
+  },
+  {
+   "expected": null,
+   "fn": "date",
+   "issues": [
+    "invalidProp@props.bind"
+   ],
+   "name": "date: random 997",
+   "value": "2023-04-32"
+  },
+  {
+   "composing": false,
+   "current": "❤ aＡ ",
+   "expected": {
+    "revert": null,
+    "write": "❤ aＡ"
+   },
+   "fn": "accept",
+   "input": "❤ aＡ",
+   "maxLength": 3,
+   "name": "accept: random 998"
+  },
+  {
+   "expected": "6515-04-16",
+   "fn": "date",
+   "name": "date: random 999",
+   "value": "6515-04-16"
+  }
+ ]
+}

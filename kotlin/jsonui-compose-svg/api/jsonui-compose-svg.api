@@ -1,0 +1,7 @@
+public final class io/github/flockstead/jsonui/compose/svg/JsonUISvg {
+	public static final field INSTANCE Lio/github/flockstead/jsonui/compose/svg/JsonUISvg;
+	public final fun decode ([BFI)Landroid/graphics/Bitmap;
+	public static synthetic fun decode$default (Lio/github/flockstead/jsonui/compose/svg/JsonUISvg;[BFIILjava/lang/Object;)Landroid/graphics/Bitmap;
+	public final fun isSvg ([B)Z
+}
+

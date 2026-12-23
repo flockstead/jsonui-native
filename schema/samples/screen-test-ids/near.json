@@ -1,0 +1,113 @@
+{
+  "description": "画面のテストで id が無いときに添える近い id（docs/spec/screen-tests.md、#1405）。3 つの実行器（Kotlin・Swift・エディタ）の screenTestNearIds / nearIds が同じ答えを返す。手で書いた表。",
+  "cases": [
+    {
+      "name": "部品を使う側の id に中の id をつないでも、中身のルートが 1 つの部品なら使う側の id だけ（頭が同じ）",
+      "target": "push-sale/toggle",
+      "ids": [
+        "push-sale",
+        "push-mail",
+        "title"
+      ],
+      "near": [
+        "push-sale"
+      ]
+    },
+    {
+      "name": "綴りが 2 文字以内で違う id（3 文字違えば出さない）",
+      "target": "sav",
+      "ids": [
+        "save",
+        "send",
+        "cancel"
+      ],
+      "near": [
+        "save"
+      ]
+    },
+    {
+      "name": "最後の区切りが同じ id と、綴りの近い id を辞書の順に",
+      "target": "toggle",
+      "ids": [
+        "push-sale/toggle",
+        "mail/toggle",
+        "toggle-x",
+        "other"
+      ],
+      "near": [
+        "mail/toggle",
+        "push-sale/toggle",
+        "toggle-x"
+      ]
+    },
+    {
+      "name": "大文字小文字は問わない",
+      "target": "Save",
+      "ids": [
+        "save",
+        "Load"
+      ],
+      "near": [
+        "save"
+      ]
+    },
+    {
+      "name": "日本語の id もコードポイントで数える",
+      "target": "カートボタン",
+      "ids": [
+        "カートのボタン",
+        "お気に入り"
+      ],
+      "near": [
+        "カートのボタン"
+      ]
+    },
+    {
+      "name": "結合文字（NFD の か + U+3099）は 2 つのコードポイント",
+      "target": "がート",
+      "ids": [
+        "がート",
+        "カード"
+      ],
+      "near": [
+        "がート"
+      ]
+    },
+    {
+      "name": "絵文字は 1 つのコードポイント",
+      "target": "❤️保存",
+      "ids": [
+        "❤保存",
+        "保存"
+      ],
+      "near": [
+        "❤保存",
+        "保存"
+      ]
+    },
+    {
+      "name": "近いものが無ければ空",
+      "target": "zzz",
+      "ids": [
+        "a",
+        "bb"
+      ],
+      "near": []
+    },
+    {
+      "name": "多くても 3 つ",
+      "target": "a",
+      "ids": [
+        "d",
+        "c",
+        "b",
+        "e"
+      ],
+      "near": [
+        "b",
+        "c",
+        "d"
+      ]
+    }
+  ]
+}

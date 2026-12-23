@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>切り取って隠した文字の見本</title>
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  .box { display: block; width: 200px; height: 20px; font-size: 14px; }
+  .abs { position: absolute; left: 0; }
+</style>
+</head>
+<body>
+  <p>本文</p>
+  <span class="box abs" style="top: 40px; clip: rect(0 0 0 0)">隠す-rect0</span>
+  <span class="box abs" style="top: 60px; clip: rect(1px, 1px, 1px, 1px)">隠す-rect1</span>
+  <span class="box abs" style="top: 80px; clip: rect(0, 1px, 1px, 0)">見せる-rect1px</span>
+  <span class="box abs" style="top: 100px; clip: rect(auto, auto, auto, auto)">見せる-rectauto</span>
+  <span class="box" style="clip: rect(0 0 0 0)">見せる-static</span>
+  <span class="box" style="clip-path: inset(50%)">隠す-inset50</span>
+  <span class="box" style="clip-path: inset(49%)">見せる-inset49</span>
+  <span class="box" style="clip-path: inset(10px)">隠す-inset10px</span>
+  <span class="box" style="clip-path: inset(9px)">見せる-inset9px</span>
+  <span class="box" style="clip-path: inset(0 50% 0 50% round 4px)">隠す-insetlr</span>
+  <span class="box" style="clip-path: circle(0)">隠す-circle0</span>
+  <span class="box" style="clip-path: circle(1px)">見せる-circle1</span>
+  <div style="position: absolute; top: 300px; clip: rect(0 0 0 0); width: 100px; height: 40px"><p>隠す-子ごと</p></div>
+</body>
+</html>

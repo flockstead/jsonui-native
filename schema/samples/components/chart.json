@@ -1,0 +1,1689 @@
+{
+  "description": "chart（数の並びのグラフ。仕様 13 節）の props の解釈。表の形は basic.json と同じ。variant は bar / line / area / pie / donut（既定 bar）。items はオブジェクトの配列（0〜200。オブジェクトでない項目は報告して飛ばす）、label は項目の名前のパス（text と同じ読み方。null・無いものは空、配列・オブジェクトは報告して空）、series は 1〜8 の {name, value（値のパス）, color, variant（bar / line / area。無ければ null でグラフの variant。ほかは報告して null）}（読めない系列は値の無い系列として位置を残す。円は 1 つ目だけを使い、2 つ目からは報告する）。値は数だけ（null・無いものは値なし、ほかは報告して値なし。円の負の値は報告して値なし）。stacked（既定 false）・min・max（min ≥ max なら props.max に報告して両方捨てる）・showLegend（既定は円か系列が 2 つ以上なら true）・showGrid（既定 true）・valuePrefix・valueSuffix（既定 \"\"）・alt（空なら null）・gradient（既定 false）・curve（linear / smooth、既定 linear。ほかは報告して linear）・tooltip・animate（既定 false）。pointCount の行は、items を {\"v\": 1} の pointCount 個の並びにして、読んだ項目の数だけを比べる。issues は invalidProp の場所（props の下）",
+  "cases": [
+    {
+      "name": "chart: bar with one series (defaults)",
+      "type": "chart",
+      "props": {
+        "items": [
+          {
+            "m": "1月",
+            "s": 120,
+            "p": 80
+          },
+          {
+            "m": "2月",
+            "s": 98.5,
+            "p": null
+          },
+          {
+            "m": "3月",
+            "s": -20,
+            "p": 40
+          }
+        ],
+        "label": "m",
+        "series": [
+          {
+            "value": "s"
+          }
+        ]
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "bar",
+        "labels": [
+          "1月",
+          "2月",
+          "3月"
+        ],
+        "series": [
+          {
+            "name": "",
+            "values": [
+              120,
+              98.5,
+              -20
+            ],
+            "color": null,
+            "variant": null
+          }
+        ],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": false,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": false,
+        "animate": false
+      },
+      "issues": []
+    },
+    {
+      "name": "chart: every prop",
+      "type": "chart",
+      "props": {
+        "variant": "area",
+        "items": [
+          {
+            "m": "1月",
+            "s": 120,
+            "p": 80
+          },
+          {
+            "m": "2月",
+            "s": 98.5,
+            "p": null
+          },
+          {
+            "m": "3月",
+            "s": -20,
+            "p": 40
+          }
+        ],
+        "label": "m",
+        "series": [
+          {
+            "name": "売上",
+            "value": "s",
+            "color": "#FF0000"
+          },
+          {
+            "name": "利益",
+            "value": "p"
+          }
+        ],
+        "stacked": true,
+        "min": -50,
+        "max": 300,
+        "showLegend": false,
+        "showGrid": false,
+        "valuePrefix": "¥",
+        "valueSuffix": "円",
+        "alt": "月ごとの売上"
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "area",
+        "labels": [
+          "1月",
+          "2月",
+          "3月"
+        ],
+        "series": [
+          {
+            "name": "売上",
+            "values": [
+              120,
+              98.5,
+              -20
+            ],
+            "color": "#FF0000FF",
+            "variant": null
+          },
+          {
+            "name": "利益",
+            "values": [
+              80,
+              null,
+              40
+            ],
+            "color": null,
+            "variant": null
+          }
+        ],
+        "stacked": true,
+        "min": -50,
+        "max": 300,
+        "showLegend": false,
+        "showGrid": false,
+        "valuePrefix": "¥",
+        "valueSuffix": "円",
+        "alt": "月ごとの売上",
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": false,
+        "animate": false
+      },
+      "issues": []
+    },
+    {
+      "name": "chart: nested paths, number and bool labels, missing values",
+      "type": "chart",
+      "props": {
+        "variant": "line",
+        "items": [
+          {
+            "d": {
+              "day": 1
+            },
+            "v": {
+              "n": 3
+            }
+          },
+          {
+            "d": {
+              "day": true
+            },
+            "v": {}
+          },
+          {
+            "d": {},
+            "v": {
+              "n": 0
+            }
+          }
+        ],
+        "label": "d.day",
+        "series": [
+          {
+            "name": "👍🏽",
+            "value": "v.n"
+          }
+        ]
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "line",
+        "labels": [
+          "1",
+          "true",
+          ""
+        ],
+        "series": [
+          {
+            "name": "👍🏽",
+            "values": [
+              3,
+              null,
+              0
+            ],
+            "color": null,
+            "variant": null
+          }
+        ],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": false,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": false,
+        "animate": false
+      },
+      "issues": []
+    },
+    {
+      "name": "chart: bad values are reported and missing",
+      "type": "chart",
+      "props": {
+        "items": [
+          {
+            "l": [
+              "x"
+            ],
+            "v": "12"
+          },
+          {
+            "l": {
+              "a": 1
+            },
+            "v": true
+          },
+          {
+            "l": "が",
+            "v": [
+              1
+            ]
+          }
+        ],
+        "label": "l",
+        "series": [
+          {
+            "value": "v"
+          }
+        ]
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "bar",
+        "labels": [
+          "",
+          "",
+          "が"
+        ],
+        "series": [
+          {
+            "name": "",
+            "values": [
+              null,
+              null,
+              null
+            ],
+            "color": null,
+            "variant": null
+          }
+        ],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": false,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": false,
+        "animate": false
+      },
+      "issues": [
+        "invalidProp@props.items.0.l",
+        "invalidProp@props.items.0.v",
+        "invalidProp@props.items.1.l",
+        "invalidProp@props.items.1.v",
+        "invalidProp@props.items.2.v"
+      ]
+    },
+    {
+      "name": "chart: items that are not objects are reported and skipped",
+      "type": "chart",
+      "props": {
+        "items": [
+          {
+            "v": 1
+          },
+          5,
+          null,
+          "x",
+          {
+            "v": 2
+          }
+        ],
+        "series": [
+          {
+            "value": "v"
+          }
+        ]
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "bar",
+        "labels": [
+          "",
+          ""
+        ],
+        "series": [
+          {
+            "name": "",
+            "values": [
+              1,
+              2
+            ],
+            "color": null,
+            "variant": null
+          }
+        ],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": false,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": false,
+        "animate": false
+      },
+      "issues": [
+        "invalidProp@props.items.1",
+        "invalidProp@props.items.2",
+        "invalidProp@props.items.3"
+      ]
+    },
+    {
+      "name": "chart: no label path gives empty names",
+      "type": "chart",
+      "props": {
+        "items": [
+          {
+            "v": 1
+          },
+          {
+            "v": 2
+          }
+        ],
+        "series": [
+          {
+            "value": "v"
+          }
+        ]
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "bar",
+        "labels": [
+          "",
+          ""
+        ],
+        "series": [
+          {
+            "name": "",
+            "values": [
+              1,
+              2
+            ],
+            "color": null,
+            "variant": null
+          }
+        ],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": false,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": false,
+        "animate": false
+      },
+      "issues": []
+    },
+    {
+      "name": "chart: missing series is reported",
+      "type": "chart",
+      "props": {
+        "items": [
+          {
+            "v": 1
+          }
+        ]
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "bar",
+        "labels": [
+          ""
+        ],
+        "series": [],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": false,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": false,
+        "animate": false
+      },
+      "issues": [
+        "invalidProp@props.series"
+      ]
+    },
+    {
+      "name": "chart: empty series is reported",
+      "type": "chart",
+      "props": {
+        "items": [
+          {
+            "v": 1
+          }
+        ],
+        "series": []
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "bar",
+        "labels": [
+          ""
+        ],
+        "series": [],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": false,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": false,
+        "animate": false
+      },
+      "issues": [
+        "invalidProp@props.series"
+      ]
+    },
+    {
+      "name": "chart: series that cannot be read keep their place",
+      "type": "chart",
+      "props": {
+        "items": [
+          {
+            "v": 1
+          }
+        ],
+        "series": [
+          null,
+          "v",
+          {
+            "name": "A",
+            "color": "red",
+            "size": 2
+          },
+          {
+            "value": 5
+          }
+        ]
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "bar",
+        "labels": [
+          ""
+        ],
+        "series": [
+          {
+            "name": "",
+            "values": [
+              null
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              null
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "A",
+            "values": [
+              null
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              null
+            ],
+            "color": null,
+            "variant": null
+          }
+        ],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": true,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": false,
+        "animate": false
+      },
+      "issues": [
+        "invalidProp@props.series.0",
+        "invalidProp@props.series.1",
+        "invalidProp@props.series.2.size",
+        "invalidProp@props.series.2.value",
+        "invalidProp@props.series.2.color",
+        "invalidProp@props.series.3.value"
+      ]
+    },
+    {
+      "name": "chart: 8 series are allowed",
+      "type": "chart",
+      "props": {
+        "items": [
+          {
+            "v": 1
+          }
+        ],
+        "series": [
+          {
+            "value": "v"
+          },
+          {
+            "value": "v"
+          },
+          {
+            "value": "v"
+          },
+          {
+            "value": "v"
+          },
+          {
+            "value": "v"
+          },
+          {
+            "value": "v"
+          },
+          {
+            "value": "v"
+          },
+          {
+            "value": "v"
+          }
+        ]
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "bar",
+        "labels": [
+          ""
+        ],
+        "series": [
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          }
+        ],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": true,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": false,
+        "animate": false
+      },
+      "issues": []
+    },
+    {
+      "name": "chart: 7 series are allowed",
+      "type": "chart",
+      "props": {
+        "items": [
+          {
+            "v": 1
+          }
+        ],
+        "series": [
+          {
+            "value": "v"
+          },
+          {
+            "value": "v"
+          },
+          {
+            "value": "v"
+          },
+          {
+            "value": "v"
+          },
+          {
+            "value": "v"
+          },
+          {
+            "value": "v"
+          },
+          {
+            "value": "v"
+          }
+        ]
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "bar",
+        "labels": [
+          ""
+        ],
+        "series": [
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          }
+        ],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": true,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": false,
+        "animate": false
+      },
+      "issues": []
+    },
+    {
+      "name": "chart: 9 series keep the first 8 and are reported",
+      "type": "chart",
+      "props": {
+        "items": [
+          {
+            "v": 1
+          }
+        ],
+        "series": [
+          {
+            "value": "v"
+          },
+          {
+            "value": "v"
+          },
+          {
+            "value": "v"
+          },
+          {
+            "value": "v"
+          },
+          {
+            "value": "v"
+          },
+          {
+            "value": "v"
+          },
+          {
+            "value": "v"
+          },
+          {
+            "value": "v"
+          },
+          {
+            "value": "v"
+          }
+        ]
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "bar",
+        "labels": [
+          ""
+        ],
+        "series": [
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          }
+        ],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": true,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": false,
+        "animate": false
+      },
+      "issues": [
+        "invalidProp@props.series"
+      ]
+    },
+    {
+      "name": "chart: pie uses the first series and reports the rest and negative values",
+      "type": "chart",
+      "props": {
+        "variant": "pie",
+        "items": [
+          {
+            "k": "A",
+            "v": 3,
+            "w": 1
+          },
+          {
+            "k": "B",
+            "v": -1,
+            "w": 2
+          }
+        ],
+        "label": "k",
+        "series": [
+          {
+            "value": "v"
+          },
+          {
+            "value": "w"
+          }
+        ]
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "pie",
+        "labels": [
+          "A",
+          "B"
+        ],
+        "series": [
+          {
+            "name": "",
+            "values": [
+              3,
+              null
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              1,
+              2
+            ],
+            "color": null,
+            "variant": null
+          }
+        ],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": true,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": false,
+        "animate": false
+      },
+      "issues": [
+        "invalidProp@props.series",
+        "invalidProp@props.items.1.v"
+      ]
+    },
+    {
+      "name": "chart: donut shows the legend by default and can hide it",
+      "type": "chart",
+      "props": {
+        "variant": "donut",
+        "items": [
+          {
+            "v": 1
+          }
+        ],
+        "series": [
+          {
+            "value": "v"
+          }
+        ],
+        "showLegend": false
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "donut",
+        "labels": [
+          ""
+        ],
+        "series": [
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          }
+        ],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": false,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": false,
+        "animate": false
+      },
+      "issues": []
+    },
+    {
+      "name": "chart: min not below max is reported and both are dropped",
+      "type": "chart",
+      "props": {
+        "items": [
+          {
+            "v": 1
+          }
+        ],
+        "series": [
+          {
+            "value": "v"
+          }
+        ],
+        "min": 10,
+        "max": 10
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "bar",
+        "labels": [
+          ""
+        ],
+        "series": [
+          {
+            "name": "",
+            "values": [
+              1
+            ],
+            "color": null,
+            "variant": null
+          }
+        ],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": false,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": false,
+        "animate": false
+      },
+      "issues": [
+        "invalidProp@props.max"
+      ]
+    },
+    {
+      "name": "chart: bad props fall back to the defaults",
+      "type": "chart",
+      "props": {
+        "variant": "Bar",
+        "items": {
+          "v": 1
+        },
+        "label": 5,
+        "series": [
+          {
+            "value": "v"
+          }
+        ],
+        "stacked": "yes",
+        "min": "0",
+        "max": null,
+        "showLegend": 1,
+        "showGrid": "no",
+        "valuePrefix": [],
+        "valueSuffix": {},
+        "alt": ""
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "bar",
+        "labels": [],
+        "series": [
+          {
+            "name": "",
+            "values": [],
+            "color": null,
+            "variant": null
+          }
+        ],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": false,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": false,
+        "animate": false
+      },
+      "issues": [
+        "invalidProp@props.variant",
+        "invalidProp@props.label",
+        "invalidProp@props.items",
+        "invalidProp@props.min",
+        "invalidProp@props.stacked",
+        "invalidProp@props.showLegend",
+        "invalidProp@props.showGrid",
+        "invalidProp@props.valuePrefix",
+        "invalidProp@props.valueSuffix"
+      ]
+    },
+    {
+      "name": "chart: 199 items are allowed",
+      "type": "chart",
+      "props": {
+        "series": [
+          {
+            "value": "v"
+          }
+        ]
+      },
+      "pointCount": 199,
+      "expect": {
+        "pointCount": 199
+      },
+      "issues": []
+    },
+    {
+      "name": "chart: 200 items are allowed",
+      "type": "chart",
+      "props": {
+        "series": [
+          {
+            "value": "v"
+          }
+        ]
+      },
+      "pointCount": 200,
+      "expect": {
+        "pointCount": 200
+      },
+      "issues": []
+    },
+    {
+      "name": "chart: 201 items keep the first 200 and are reported",
+      "type": "chart",
+      "props": {
+        "series": [
+          {
+            "value": "v"
+          }
+        ]
+      },
+      "pointCount": 201,
+      "expect": {
+        "pointCount": 200
+      },
+      "issues": [
+        "invalidProp@props.items"
+      ]
+    },
+    {
+      "name": "chart: combo of bar and line series, gradient and smooth curve",
+      "type": "chart",
+      "props": {
+        "items": [
+          {
+            "m": "1月",
+            "s": 120,
+            "r": 0.8
+          },
+          {
+            "m": "2月",
+            "s": 98,
+            "r": 1.1
+          }
+        ],
+        "label": "m",
+        "series": [
+          {
+            "name": "売上",
+            "value": "s"
+          },
+          {
+            "name": "前年比",
+            "value": "r",
+            "variant": "line",
+            "color": "#E15759"
+          }
+        ],
+        "gradient": true,
+        "curve": "smooth"
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "bar",
+        "labels": [
+          "1月",
+          "2月"
+        ],
+        "series": [
+          {
+            "name": "売上",
+            "values": [
+              120,
+              98
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "前年比",
+            "values": [
+              0.8,
+              1.1
+            ],
+            "color": "#E15759FF",
+            "variant": "line"
+          }
+        ],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": true,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": true,
+        "curve": "smooth",
+        "tooltip": false,
+        "animate": false
+      },
+      "issues": []
+    },
+    {
+      "name": "chart: series variant pie and unknown curve are reported",
+      "type": "chart",
+      "props": {
+        "variant": "area",
+        "items": [
+          {
+            "m": "1月",
+            "s": 120,
+            "r": 0.8
+          },
+          {
+            "m": "2月",
+            "s": 98,
+            "r": 1.1
+          }
+        ],
+        "label": "m",
+        "series": [
+          {
+            "value": "s",
+            "variant": "pie"
+          },
+          {
+            "value": "r",
+            "variant": "area"
+          }
+        ],
+        "curve": "bezier",
+        "gradient": "yes"
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "area",
+        "labels": [
+          "1月",
+          "2月"
+        ],
+        "series": [
+          {
+            "name": "",
+            "values": [
+              120,
+              98
+            ],
+            "color": null,
+            "variant": null
+          },
+          {
+            "name": "",
+            "values": [
+              0.8,
+              1.1
+            ],
+            "color": null,
+            "variant": "area"
+          }
+        ],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": true,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": false,
+        "animate": false
+      },
+      "issues": [
+        "invalidProp@props.series.0.variant",
+        "invalidProp@props.curve",
+        "invalidProp@props.gradient"
+      ]
+    },
+    {
+      "name": "chart: series variant null is the chart variant",
+      "type": "chart",
+      "props": {
+        "items": [
+          {
+            "m": "1月",
+            "s": 120
+          },
+          {
+            "m": "2月",
+            "s": 98
+          }
+        ],
+        "label": "m",
+        "series": [
+          {
+            "value": "s",
+            "variant": null
+          }
+        ]
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "bar",
+        "labels": [
+          "1月",
+          "2月"
+        ],
+        "series": [
+          {
+            "name": "",
+            "values": [
+              120,
+              98
+            ],
+            "color": null,
+            "variant": null
+          }
+        ],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": false,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": false,
+        "animate": false
+      },
+      "issues": []
+    },
+    {
+      "name": "chart: series variant that is not a string is reported",
+      "type": "chart",
+      "props": {
+        "items": [
+          {
+            "m": "1月",
+            "s": 120
+          },
+          {
+            "m": "2月",
+            "s": 98
+          }
+        ],
+        "label": "m",
+        "series": [
+          {
+            "value": "s",
+            "variant": 1
+          }
+        ]
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "bar",
+        "labels": [
+          "1月",
+          "2月"
+        ],
+        "series": [
+          {
+            "name": "",
+            "values": [
+              120,
+              98
+            ],
+            "color": null,
+            "variant": null
+          }
+        ],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": false,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": false,
+        "animate": false
+      },
+      "issues": [
+        "invalidProp@props.series.0.variant"
+      ]
+    },
+    {
+      "name": "chart: series variant on a pie is kept but not used",
+      "type": "chart",
+      "props": {
+        "variant": "pie",
+        "items": [
+          {
+            "m": "1月",
+            "s": 120
+          },
+          {
+            "m": "2月",
+            "s": 98
+          }
+        ],
+        "label": "m",
+        "series": [
+          {
+            "value": "s",
+            "variant": "line"
+          }
+        ]
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "pie",
+        "labels": [
+          "1月",
+          "2月"
+        ],
+        "series": [
+          {
+            "name": "",
+            "values": [
+              120,
+              98
+            ],
+            "color": null,
+            "variant": "line"
+          }
+        ],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": true,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": false,
+        "animate": false
+      },
+      "issues": []
+    },
+    {
+      "name": "chart: tooltip",
+      "type": "chart",
+      "props": {
+        "items": [
+          {
+            "m": "1月",
+            "s": 120
+          },
+          {
+            "m": "2月",
+            "s": 98
+          }
+        ],
+        "label": "m",
+        "series": [
+          {
+            "value": "s"
+          }
+        ],
+        "tooltip": true
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "bar",
+        "labels": [
+          "1月",
+          "2月"
+        ],
+        "series": [
+          {
+            "name": "",
+            "values": [
+              120,
+              98
+            ],
+            "color": null,
+            "variant": null
+          }
+        ],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": false,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": true,
+        "animate": false
+      },
+      "issues": []
+    },
+    {
+      "name": "chart: tooltip that is not a bool is reported",
+      "type": "chart",
+      "props": {
+        "items": [
+          {
+            "m": "1月",
+            "s": 120
+          },
+          {
+            "m": "2月",
+            "s": 98
+          }
+        ],
+        "label": "m",
+        "series": [
+          {
+            "value": "s"
+          }
+        ],
+        "tooltip": "yes"
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "bar",
+        "labels": [
+          "1月",
+          "2月"
+        ],
+        "series": [
+          {
+            "name": "",
+            "values": [
+              120,
+              98
+            ],
+            "color": null,
+            "variant": null
+          }
+        ],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": false,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": false,
+        "animate": false
+      },
+      "issues": [
+        "invalidProp@props.tooltip"
+      ]
+    },
+    {
+      "name": "chart: animate",
+      "type": "chart",
+      "props": {
+        "items": [
+          {
+            "m": "1月",
+            "s": 120
+          },
+          {
+            "m": "2月",
+            "s": 98
+          }
+        ],
+        "label": "m",
+        "series": [
+          {
+            "value": "s"
+          }
+        ],
+        "animate": true
+      },
+      "expect": {
+        "component": "chart",
+        "variant": "bar",
+        "labels": [
+          "1月",
+          "2月"
+        ],
+        "series": [
+          {
+            "name": "",
+            "values": [
+              120,
+              98
+            ],
+            "color": null,
+            "variant": null
+          }
+        ],
+        "stacked": false,
+        "min": null,
+        "max": null,
+        "showLegend": false,
+        "showGrid": true,
+        "valuePrefix": "",
+        "valueSuffix": "",
+        "alt": null,
+        "gradient": false,
+        "curve": "linear",
+        "tooltip": false,
+        "animate": true
+      },
+      "issues": []
+    }
+  ]
+}

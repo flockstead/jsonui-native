@@ -1,0 +1,10 @@
+name = "jsonui-markdown-model"
+version = "0.1.0"
+defaultTargets = ["jsonui-markdown-model"]
+
+[[lean_lib]]
+name = "JsonUIMarkdownModel"
+
+[[lean_exe]]
+name = "jsonui-markdown-model"
+root = "Main"

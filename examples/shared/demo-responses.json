@@ -1,0 +1,63 @@
+{
+  "product": {
+    "name": "ぶどうジュース 🍇（1L）",
+    "stock": 3
+  },
+  "reviews": {
+    "items": [
+      {
+        "body": "甘くて濃い。リピートします❤️"
+      },
+      {
+        "body": "冷やすとおいしい"
+      }
+    ],
+    "next": null,
+    "hasMore": false
+  },
+  "cart.add": {},
+  "catalog.history.1": {
+    "items": [
+      {
+        "id": "h1",
+        "title": "ぶどうジュースを注文しました"
+      },
+      {
+        "id": "h2",
+        "title": "クーポンが届きました"
+      },
+      {
+        "id": "h3",
+        "title": "会員ランクが上がりました"
+      }
+    ],
+    "hasMore": true
+  },
+  "catalog.history.2": {
+    "items": [
+      {
+        "id": "h4",
+        "title": "りんごジュースを注文しました"
+      },
+      {
+        "id": "h5",
+        "title": "住所を変更しました"
+      },
+      {
+        "id": "h6",
+        "title": "レビューを書きました ✍️"
+      }
+    ],
+    "hasMore": true
+  },
+  "catalog.history.3": {
+    "items": [
+      {
+        "id": "h7",
+        "title": "会員登録をしました"
+      }
+    ],
+    "hasMore": false
+  },
+  "signup": {}
+}

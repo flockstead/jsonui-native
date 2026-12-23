@@ -1,0 +1,156 @@
+"""画面の状態をたどる検査の表（gen_screen_explore.py）の後ろの行。1 ファイル 1,000 行の決まりのために分けた。
+
+gen_screen_explore.py が import して、自分の行の後ろに足す（順は変えない）。期待値の書き方は gen_screen_explore.py の行と同じ
+（truncatedBy・notExplored・returns は gen_screen_explore.py が足す。テストの name はここの test_name で足す）。
+"""
+
+
+# テストの name（何を見つけたかと、テストが何を確かめるか。#1484）。報告は手の実行で出たもの（最後の expect に issues を書いた行）
+# だけ確かめられる。実装の testName と同じ文。
+def test_name(f):
+    kind, code, loc = f["kind"], f["code"], f["location"]
+    last = f["test"]["steps"][-1].get("expect", {})
+    if kind == "issue" and "issues" in last:
+        return f"報告 {code}（{loc}）が出ないこと"
+    if kind == "issue":
+        return f"報告 {code}（{loc}）は描くときの評価で出るので確かめない。直した後の表示を expect に足す"
+    if kind == "undefinedRead":
+        return f"{code} を読む（{loc}）のは確かめない。直した後の表示を expect に足す"
+    if kind == "typeMismatch":
+        return f"型の合わない {code}（{loc}）は確かめない。直した後の表示を expect に足す"
+    if kind == "deadEnd":
+        return "この手順の後に押せるものが無くなる。押せるはずのノードを expect の visible・enabled に足す"
+    if kind == "visibleOverlap":
+        return f"{loc} の子 {code} が同時に出る。出ないはずの子を expect の hidden に足す"
+    return f"{kind} {code}（{loc}）"
+
+
+def col(*children, state=None):
+    doc = {"body": {"type": "column", "children": list(children)}}
+    if state is not None:
+        doc["state"] = state
+    return doc
+
+
+def text(id, t, **kw):
+    return {"type": "text", "id": id, "props": {"text": t}, **kw}
+
+
+def button(id, on_tap, **kw):
+    return {"type": "button", "id": id, "props": {"title": id}, "onTap": on_tap, **kw}
+
+
+def step(node, location, event="onTap", outcomes=(), value=None):
+    return {"node": node, "location": location, "event": event, "outcomes": list(outcomes), "value": value}
+
+
+def nav(route, on_result=None):
+    action = {"type": "navigate", "route": route}
+    if on_result is not None:
+        action["onResult"] = on_result
+    return action
+
+
+def set_state(path, value):
+    return {"type": "setState", "path": path, "value": value}
+
+
+# navigate の onResult（#1483）。results は行き先 → 開いた画面が back で返しうる値（その画面の探索の returns）。
+cases = [
+    {
+        "name": "開いた画面が返しうる値（results）で onResult を走らせ、その中の無いキーの読みを出す。テストは given.actions.navigate に返した値を書く",
+        "screen": col(button("open", [nav("pick", [set_state("picked", "${result.label}"), set_state("note", "${result.lable}")])]),
+                      text("picked", "${state.picked ?? '未選択'}"), state={"picked": None, "note": None}),
+        "results": {"pick": [{"label": "午前"}]},
+        "expect": {"findings": [
+            {"kind": "undefinedRead", "code": "result.lable", "location": "onResult.1.value",
+             "steps": [step("open", "body.children.0", outcomes=["result"])],
+             "test": {"given": {"actions": {"navigate": [{"handled": {"label": "午前"}}]}},
+                      "steps": [{"tap": "open"}, {"expect": {"state": {"picked": "午前", "note": None}}}]}},
+        ], "states": 2, "truncated": False},
+    },
+    {
+        "name": "results に無い行き先の onResult は走らせない（手順に選び方も出さない）",
+        "screen": col(button("open", [nav("other", [set_state("note", "${result.lable}")])]), state={"note": None}),
+        "results": {"pick": [{"label": "午前"}]},
+        "expect": {"findings": [], "states": 1, "truncated": False},
+    },
+    {
+        "name": "値が 2 つ以上なら result:番号。前に押した navigate の返事（結果なし）もテストの列に呼ばれた順で書く",
+        "screen": col(button("go", [nav("info"), set_state("ready", True)]),
+                      button("open", [nav("pick", [set_state("n", "${result.n}")])], visible="${state.ready}"),
+                      text("two", "${state.n == 2 ? state.nokey : ''}"), state={"ready": False, "n": 0}),
+        "results": {"pick": [{"n": 1}, {"n": 2}]},
+        "expect": {"findings": [
+            {"kind": "undefinedRead", "code": "state.nokey", "location": "body.children.2.props.text",
+             "steps": [step("go", "body.children.0"), step("open", "body.children.1", outcomes=["result:1"])],
+             "test": {"given": {"actions": {"navigate": [{"handled": None}, {"handled": {"n": 2}}]}},
+                      "steps": [{"tap": "go"}, {"tap": "open"}, {"expect": {"state": {"ready": True, "n": 2}}}]}},
+        ], "states": 4, "truncated": False},
+    },
+    {
+        "name": "onResult の実行で出た報告は、テストの expect.issues で確かめる（手順の後に走らせる）",
+        "screen": col(button("open", [nav("pick", [{"type": "call", "name": "nope"}])])),
+        "results": {"pick": [True]},
+        "expect": {"findings": [
+            {"kind": "issue", "code": "unknownAction", "location": "onResult.0",
+             "steps": [step("open", "body.children.0", outcomes=["result"])],
+             "test": {"given": {"actions": {"navigate": [{"handled": True}]}},
+                      "steps": [{"tap": "open"}, {"expect": {"state": {}, "issues": []}}]}},
+        ], "states": 1, "truncated": False},
+    },
+    {
+        "name": "結果なし（戻るだけ）の枝で見つけたものは noResult。テストは navigate の返事を書かない",
+        "screen": col(button("open", [nav("pick", [set_state("picked", "${result}")]), set_state("opened", True)]),
+                      text("hint", "${state.opened && state.picked == null ? state.nokey : ''}"),
+                      state={"opened": False, "picked": None}),
+        "results": {"pick": ["午前"]},
+        "expect": {"findings": [
+            {"kind": "undefinedRead", "code": "state.nokey", "location": "body.children.1.props.text",
+             "steps": [step("open", "body.children.0", outcomes=["noResult"])],
+             "test": {"steps": [{"tap": "open"}, {"expect": {"state": {"opened": True, "picked": None}}}]}},
+        ], "states": 3, "truncated": False},
+    },
+    {
+        "name": "results の列が空の行き先は走らせない。finally だけの onResult も走らせる",
+        "screen": col(button("none", [nav("empty", [set_state("a", "${result.lable}")])]),
+                      button("fin", [nav("pick", {"finally": [set_state("b", "${result.lable}")]})]), state={"a": None, "b": None}),
+        "results": {"empty": [], "pick": [{"label": "午前"}]},
+        "expect": {"findings": [
+            {"kind": "undefinedRead", "code": "result.lable", "location": "onResult.finally.0.value",
+             "steps": [step("fin", "body.children.1", outcomes=["result"])],
+             "test": {"given": {"actions": {"navigate": [{"handled": {"label": "午前"}}]}},
+                      "steps": [{"tap": "fin"}, {"expect": {"state": {"a": None, "b": None}}}]}},
+        ], "states": 1, "truncated": False},
+    },
+    {
+        "name": "onResult の中の navigate も選ぶ。返事の列は呼ばれた順（外 → 中）",
+        "screen": col(button("open", [nav("pick", [set_state("n", "${result}"),
+                                                   nav("pick", [set_state("m", "${result + 'a'}")])])]),
+                      state={"n": 0, "m": None}),
+        "results": {"pick": [1]},
+        "expect": {"findings": [
+            {"kind": "typeMismatch", "code": "+", "location": "onResult.0.value",
+             "steps": [step("open", "body.children.0", outcomes=["result", "result"])],
+             "test": {"given": {"actions": {"navigate": [{"handled": 1}, {"handled": 1}]}},
+                      "steps": [{"tap": "open"}, {"expect": {"state": {"n": 1, "m": None}}}]}},
+        ], "states": 2, "truncated": False},
+    },
+    {
+        "name": "returns は 8 個まで（9・10 個目は捨てる）。同じ値は 1 つ。結合文字の文字もそのまま返す",
+        "screen": col(button("inc", [set_state("n", "${state.n + 1}")], visible="${state.n < 9}"),
+                      button("done", [{"type": "back", "result": {"v": "か\u3099${state.n}"}}]),
+                      button("same", [{"type": "back", "result": {"v": "か\u3099${state.n}"}}]), state={"n": 0}),
+        "limits": {"maxDepth": 10},
+        "expect": {"findings": [], "states": 10, "truncated": False,
+                   "returns": [{"v": f"か\u3099{i}"} for i in range(8)]},
+    },
+    {
+        "name": "back が返した値（null でないもの）を returns に見つけた順で出す。result の無い back・result: null は数えない",
+        "screen": col(button("am", [set_state("slot", "午前")]),
+                      button("done", [{"type": "back", "result": {"label": "${state.slot}"}}]),
+                      button("cancel", [{"type": "back"}]),
+                      button("clear", [{"type": "back", "result": None}]), state={"slot": None}),
+        "expect": {"findings": [], "states": 2, "truncated": False, "returns": [{"label": None}, {"label": "午前"}]},
+    },
+]

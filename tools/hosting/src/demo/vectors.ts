@@ -1,0 +1,7 @@
+// 見本の SVG の画像（#679。アプリの画像ローダーが jsonui-compose-svg / JsonUISVG で描く見本）。手で書いた架空の印。
+// 中身を変えるときは SVG を書き直して base64 にする（python3 -c "import base64,sys;print(base64.b64encode(open(sys.argv[1],'rb').read()).decode())" mark.svg）。
+
+/** 見本の SVG の名前 → 中身（base64）と種類。 */
+export const DEMO_VECTORS: Readonly<Record<string, { readonly type: string; readonly base64: string }>> = {
+  "mark.svg": { type: "image/svg+xml", base64: "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCEtLSDopovmnKzjga4gU1ZH77yIIzY3Oe+8ieOAguaetuepuuOBruOCq+ODleOCp+OAjOOBk+OCguOCjOOBs+ePiOeQsuOAjeOBruWNsOOAgiAtLT4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCAxNjAgNjQiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJsZWFmIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzdGQjA2OSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzRTdDNDciLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIxNjAiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0iI0Y0RURFMSIvPgogIDxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjIwIiBmaWxsPSIjNkI0MjI2Ii8+CiAgPHBhdGggZD0iTTMyIDE0IEMyMiAyNCAyMiA0MCAzMiA1MCBDNDIgNDAgNDIgMjQgMzIgMTQgWiIgZmlsbD0idXJsKCNsZWFmKSIvPgogIDxwYXRoIGQ9Ik0zMiAxOCBMMzIgNDYiIHN0cm9rZT0iI0Y0RURFMSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cmVjdCB4PSI2NCIgeT0iMjAiIHdpZHRoPSI4MCIgaGVpZ2h0PSI4IiByeD0iNCIgZmlsbD0iIzZCNDIyNiIvPgogIDxyZWN0IHg9IjY0IiB5PSIzNiIgd2lkdGg9IjU2IiBoZWlnaHQ9IjgiIHJ4PSI0IiBmaWxsPSIjQjA4OTY4Ii8+Cjwvc3ZnPgo=" },
+};

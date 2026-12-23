@@ -1,0 +1,461 @@
+{
+  "description": "skeleton（読み込み中の形だけの仮の表示。仕様 13 節）の props の解釈。表の形は basic.json と同じ。expect.lines は文字の行の数（1〜20。text 以外では使わない）。色は #RRGGBBAA（大文字）、無ければ null（既定の #78788033）。issues は invalidProp の場所（props の下）",
+  "cases": [
+    {
+      "name": "skeleton: defaults are one text line",
+      "type": "skeleton",
+      "props": {},
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 1,
+        "color": null
+      },
+      "issues": []
+    },
+    {
+      "name": "skeleton: three text lines",
+      "type": "skeleton",
+      "props": {
+        "lines": 3
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 3,
+        "color": null
+      },
+      "issues": []
+    },
+    {
+      "name": "skeleton: 1 line is the lower bound",
+      "type": "skeleton",
+      "props": {
+        "lines": 1
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 1,
+        "color": null
+      },
+      "issues": []
+    },
+    {
+      "name": "skeleton: 0 lines is reported",
+      "type": "skeleton",
+      "props": {
+        "lines": 0
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 1,
+        "color": null
+      },
+      "issues": [
+        "invalidProp@props.lines"
+      ]
+    },
+    {
+      "name": "skeleton: 19 lines (cap-1)",
+      "type": "skeleton",
+      "props": {
+        "lines": 19
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 19,
+        "color": null
+      },
+      "issues": []
+    },
+    {
+      "name": "skeleton: 20 lines (cap)",
+      "type": "skeleton",
+      "props": {
+        "lines": 20
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 20,
+        "color": null
+      },
+      "issues": []
+    },
+    {
+      "name": "skeleton: 21 lines (cap+1) is reported",
+      "type": "skeleton",
+      "props": {
+        "lines": 21
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 1,
+        "color": null
+      },
+      "issues": [
+        "invalidProp@props.lines"
+      ]
+    },
+    {
+      "name": "skeleton: 3.0 is an integer",
+      "type": "skeleton",
+      "props": {
+        "lines": 3.0
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 3,
+        "color": null
+      },
+      "issues": []
+    },
+    {
+      "name": "skeleton: 2.5 lines is reported",
+      "type": "skeleton",
+      "props": {
+        "lines": 2.5
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 1,
+        "color": null
+      },
+      "issues": [
+        "invalidProp@props.lines"
+      ]
+    },
+    {
+      "name": "skeleton: a numeric string is not read",
+      "type": "skeleton",
+      "props": {
+        "lines": "3"
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 1,
+        "color": null
+      },
+      "issues": [
+        "invalidProp@props.lines"
+      ]
+    },
+    {
+      "name": "skeleton: a full-width numeric string is not read",
+      "type": "skeleton",
+      "props": {
+        "lines": "３"
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 1,
+        "color": null
+      },
+      "issues": [
+        "invalidProp@props.lines"
+      ]
+    },
+    {
+      "name": "skeleton: a bool is not read",
+      "type": "skeleton",
+      "props": {
+        "lines": true
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 1,
+        "color": null
+      },
+      "issues": [
+        "invalidProp@props.lines"
+      ]
+    },
+    {
+      "name": "skeleton: null lines is the default",
+      "type": "skeleton",
+      "props": {
+        "lines": null
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 1,
+        "color": null
+      },
+      "issues": []
+    },
+    {
+      "name": "skeleton: -1 lines is reported",
+      "type": "skeleton",
+      "props": {
+        "lines": -1
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 1,
+        "color": null
+      },
+      "issues": [
+        "invalidProp@props.lines"
+      ]
+    },
+    {
+      "name": "skeleton: an array is not read as lines",
+      "type": "skeleton",
+      "props": {
+        "lines": [
+          3
+        ]
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 1,
+        "color": null
+      },
+      "issues": [
+        "invalidProp@props.lines"
+      ]
+    },
+    {
+      "name": "skeleton: an object is not read as lines",
+      "type": "skeleton",
+      "props": {
+        "lines": {
+          "n": 3
+        }
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 1,
+        "color": null
+      },
+      "issues": [
+        "invalidProp@props.lines"
+      ]
+    },
+    {
+      "name": "skeleton: a rect",
+      "type": "skeleton",
+      "props": {
+        "shape": "rect"
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "rect",
+        "lines": 1,
+        "color": null
+      },
+      "issues": []
+    },
+    {
+      "name": "skeleton: a circle",
+      "type": "skeleton",
+      "props": {
+        "shape": "circle"
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "circle",
+        "lines": 1,
+        "color": null
+      },
+      "issues": []
+    },
+    {
+      "name": "skeleton: lines on a rect are read but not used",
+      "type": "skeleton",
+      "props": {
+        "shape": "rect",
+        "lines": 4
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "rect",
+        "lines": 4,
+        "color": null
+      },
+      "issues": []
+    },
+    {
+      "name": "skeleton: bad lines on a circle are still reported",
+      "type": "skeleton",
+      "props": {
+        "shape": "circle",
+        "lines": 0
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "circle",
+        "lines": 1,
+        "color": null
+      },
+      "issues": [
+        "invalidProp@props.lines"
+      ]
+    },
+    {
+      "name": "skeleton: null shape is the default",
+      "type": "skeleton",
+      "props": {
+        "shape": null
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 1,
+        "color": null
+      },
+      "issues": []
+    },
+    {
+      "name": "skeleton: shape names are case-sensitive",
+      "type": "skeleton",
+      "props": {
+        "shape": "Rect"
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 1,
+        "color": null
+      },
+      "issues": [
+        "invalidProp@props.shape"
+      ]
+    },
+    {
+      "name": "skeleton: a full-width shape name is not read",
+      "type": "skeleton",
+      "props": {
+        "shape": "ｒｅｃｔ"
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 1,
+        "color": null
+      },
+      "issues": [
+        "invalidProp@props.shape"
+      ]
+    },
+    {
+      "name": "skeleton: progress shapes are not skeleton shapes",
+      "type": "skeleton",
+      "props": {
+        "shape": "bar"
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 1,
+        "color": null
+      },
+      "issues": [
+        "invalidProp@props.shape"
+      ]
+    },
+    {
+      "name": "skeleton: a color",
+      "type": "skeleton",
+      "props": {
+        "color": "#d1d1d6"
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 1,
+        "color": "#D1D1D6FF"
+      },
+      "issues": []
+    },
+    {
+      "name": "skeleton: a gradient color is reported and the default color is used",
+      "type": "skeleton",
+      "props": {
+        "color": {
+          "linear": {
+            "colors": [
+              "#000",
+              "#fff"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 1,
+        "color": null
+      },
+      "issues": [
+        "invalidProp@props.color"
+      ]
+    },
+    {
+      "name": "skeleton: a color token",
+      "type": "skeleton",
+      "props": {
+        "color": "@color/placeholder"
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 1,
+        "color": "#EEEEEEFF"
+      },
+      "issues": [],
+      "theme": {
+        "colors": {
+          "placeholder": "#eee"
+        }
+      }
+    },
+    {
+      "name": "skeleton: a bad color is reported",
+      "type": "skeleton",
+      "props": {
+        "color": "灰色"
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 1,
+        "color": null
+      },
+      "issues": [
+        "invalidProp@props.color"
+      ]
+    },
+    {
+      "name": "skeleton: a number shape and color are reported",
+      "type": "skeleton",
+      "props": {
+        "shape": 1,
+        "color": 1
+      },
+      "expect": {
+        "component": "skeleton",
+        "shape": "text",
+        "lines": 1,
+        "color": null
+      },
+      "issues": [
+        "invalidProp@props.shape",
+        "invalidProp@props.color"
+      ]
+    }
+  ]
+}

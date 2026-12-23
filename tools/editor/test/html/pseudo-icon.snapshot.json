@@ -1,0 +1,480 @@
+{
+ "tag": "body",
+ "name": "body",
+ "kind": "element",
+ "x": 0,
+ "y": 0,
+ "width": 390,
+ "height": 159,
+ "style": {
+  "display": "block",
+  "border-top-color": "rgb(0, 0, 0)",
+  "border-right-color": "rgb(0, 0, 0)",
+  "border-bottom-color": "rgb(0, 0, 0)",
+  "border-left-color": "rgb(0, 0, 0)",
+  "color": "rgb(0, 0, 0)",
+  "font-family": "sans-serif",
+  "font-size": "16px",
+  "font-weight": "400",
+  "list-style-type": "disc"
+ },
+ "children": [
+  {
+   "tag": "header",
+   "name": "header",
+   "kind": "element",
+   "x": 0,
+   "y": 0,
+   "width": 390,
+   "height": 69,
+   "style": {
+    "display": "flex",
+    "align-items": "center",
+    "row-gap": "12px",
+    "column-gap": "12px",
+    "padding-top": "8px",
+    "padding-right": "8px",
+    "padding-bottom": "8px",
+    "padding-left": "8px",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "sans-serif",
+    "font-size": "16px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [
+    {
+     "tag": "a",
+     "name": "a.mask",
+     "kind": "element",
+     "x": 8,
+     "y": 22.5,
+     "width": 24,
+     "height": 24,
+     "style": {
+      "display": "block",
+      "border-top-color": "rgb(0, 0, 238)",
+      "border-right-color": "rgb(0, 0, 238)",
+      "border-bottom-color": "rgb(0, 0, 238)",
+      "border-left-color": "rgb(0, 0, 238)",
+      "color": "rgb(0, 0, 238)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400",
+      "text-decoration-line": "underline",
+      "list-style-type": "disc"
+     },
+     "children": [],
+     "href": "https://example.com/menu",
+     "label": "メニュー",
+     "icon": {
+      "src": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M2 2h20v20H2z'/%3E%3C/svg%3E",
+      "tint": "rgb(200, 0, 0)"
+     }
+    },
+    {
+     "tag": "i",
+     "name": "i.bg",
+     "kind": "element",
+     "x": 44,
+     "y": 20.5,
+     "width": 28,
+     "height": 28,
+     "style": {
+      "display": "block",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400",
+      "font-style": "italic",
+      "list-style-type": "disc"
+     },
+     "children": [],
+     "icon": {
+      "src": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="
+     }
+    },
+    {
+     "tag": "i",
+     "name": "i.glyph",
+     "kind": "element",
+     "x": 84,
+     "y": 22.5,
+     "width": 24,
+     "height": 24,
+     "style": {
+      "display": "block",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "not-loaded-icons",
+      "font-size": "16px",
+      "font-weight": "400",
+      "font-style": "italic",
+      "list-style-type": "disc"
+     },
+     "children": []
+    },
+    {
+     "tag": "button",
+     "name": "button.small",
+     "kind": "element",
+     "x": 120,
+     "y": 12.5,
+     "width": 44,
+     "height": 44,
+     "style": {
+      "display": "block",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "Arial",
+      "font-size": "13.3333px",
+      "font-weight": "400",
+      "text-align": "center",
+      "list-style-type": "disc"
+     },
+     "children": [],
+     "icon": {
+      "src": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9'/%3E%3C/svg%3E",
+      "tint": "rgb(0, 0, 200)",
+      "width": 20,
+      "height": 20
+     }
+    },
+    {
+     "tag": "span",
+     "name": "span.burger",
+     "kind": "element",
+     "x": 176,
+     "y": 22.5,
+     "width": 24,
+     "height": 24,
+     "style": {
+      "display": "block",
+      "position": "relative",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [
+      {
+       "tag": "span",
+       "name": "span.burger-inner",
+       "kind": "element",
+       "x": 178,
+       "y": 27.5,
+       "width": 20,
+       "height": 14,
+       "style": {
+        "display": "block",
+        "position": "absolute",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "sans-serif",
+        "font-size": "16px",
+        "font-weight": "400",
+        "list-style-type": "disc"
+       },
+       "children": [
+        {
+         "tag": "span",
+         "name": "span.burger-inner::self",
+         "kind": "element",
+         "x": 178,
+         "y": 33.5,
+         "width": 20,
+         "height": 2,
+         "style": {
+          "display": "block",
+          "position": "absolute",
+          "background-color": "rgb(0, 0, 0)"
+         },
+         "children": []
+        },
+        {
+         "tag": "span",
+         "name": "span.burger-inner::before",
+         "kind": "element",
+         "x": 178,
+         "y": 27.5,
+         "width": 20,
+         "height": 2,
+         "style": {
+          "display": "block",
+          "position": "absolute",
+          "background-color": "rgb(0, 0, 0)",
+          "border-top-left-radius": "1px",
+          "border-top-right-radius": "1px",
+          "border-bottom-right-radius": "1px",
+          "border-bottom-left-radius": "1px"
+         },
+         "children": []
+        },
+        {
+         "tag": "span",
+         "name": "span.burger-inner::after",
+         "kind": "element",
+         "x": 178,
+         "y": 39.5,
+         "width": 20,
+         "height": 2,
+         "style": {
+          "display": "block",
+          "position": "absolute",
+          "background-color": "rgb(0, 0, 0)",
+          "border-top-left-radius": "1px",
+          "border-top-right-radius": "1px",
+          "border-bottom-right-radius": "1px",
+          "border-bottom-left-radius": "1px"
+         },
+         "children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "span",
+     "name": "span.blank",
+     "kind": "element",
+     "x": 212,
+     "y": 24.5,
+     "width": 20,
+     "height": 20,
+     "style": {
+      "display": "block",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": []
+    },
+    {
+     "tag": "p",
+     "name": "p",
+     "kind": "text",
+     "x": 244,
+     "y": 24,
+     "width": 48.38,
+     "height": 21,
+     "style": {
+      "display": "block",
+      "margin-top": "16px",
+      "margin-bottom": "16px",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [],
+     "text": "見出し",
+     "textWidth": 48.38
+    },
+    {
+     "tag": "a",
+     "name": "a.cart",
+     "kind": "element",
+     "x": 304.38,
+     "y": 23,
+     "width": 19,
+     "height": 23,
+     "style": {
+      "display": "block",
+      "border-top-color": "rgb(0, 0, 238)",
+      "border-right-color": "rgb(0, 0, 238)",
+      "border-bottom-color": "rgb(0, 0, 238)",
+      "border-left-color": "rgb(0, 0, 238)",
+      "color": "rgb(0, 0, 238)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400",
+      "text-decoration-line": "underline",
+      "list-style-type": "disc"
+     },
+     "children": [],
+     "href": "https://example.com/cart",
+     "label": "カート",
+     "icon": {
+      "src": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 19 23'%3E%3Cpath fill='%23000' d='M1 6h17v16H1z'/%3E%3C/svg%3E",
+      "tint": "rgb(255, 255, 255)"
+     }
+    }
+   ]
+  },
+  {
+   "tag": "details",
+   "name": "details.acc",
+   "kind": "element",
+   "x": 0,
+   "y": 69,
+   "width": 390,
+   "height": 90,
+   "style": {
+    "display": "block",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "sans-serif",
+    "font-size": "16px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [
+    {
+     "tag": "summary",
+     "name": "summary",
+     "kind": "element",
+     "x": 0,
+     "y": 69,
+     "width": 390,
+     "height": 53,
+     "style": {
+      "display": "block",
+      "position": "relative",
+      "padding-top": "16px",
+      "padding-bottom": "16px",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400"
+     },
+     "children": [
+      {
+       "tag": "span",
+       "name": "summary::before",
+       "kind": "element",
+       "x": 378,
+       "y": 97,
+       "width": 12,
+       "height": 2,
+       "style": {
+        "display": "block",
+        "position": "absolute",
+        "background-color": "rgb(13, 16, 18)"
+       },
+       "children": []
+      },
+      {
+       "tag": "h3",
+       "name": "h3",
+       "kind": "text",
+       "x": 0,
+       "y": 85,
+       "width": 390,
+       "height": 21,
+       "style": {
+        "display": "block",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "sans-serif",
+        "font-size": "16px",
+        "font-weight": "700"
+       },
+       "children": [],
+       "text": "ヘルプ",
+       "textWidth": 49.13
+      },
+      {
+       "tag": "span",
+       "name": "summary::after",
+       "kind": "element",
+       "x": 383,
+       "y": 92,
+       "width": 2,
+       "height": 12,
+       "style": {
+        "display": "block",
+        "position": "absolute",
+        "background-color": "rgb(13, 16, 18)"
+       },
+       "children": []
+      }
+     ]
+    },
+    {
+     "tag": "div",
+     "name": "details の中身",
+     "kind": "element",
+     "x": 0,
+     "y": 138,
+     "width": 390,
+     "height": 21,
+     "style": {},
+     "children": [
+      {
+       "tag": "p",
+       "name": "p",
+       "kind": "text",
+       "x": 0,
+       "y": 138,
+       "width": 390,
+       "height": 21,
+       "style": {
+        "display": "block",
+        "margin-top": "16px",
+        "margin-bottom": "16px",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "sans-serif",
+        "font-size": "16px",
+        "font-weight": "400",
+        "list-style-type": "disc"
+       },
+       "children": [],
+       "text": "中身",
+       "textWidth": 32
+      }
+     ]
+    }
+   ],
+   "details": "closed"
+  }
+ ],
+ "viewportWidth": 390,
+ "viewportHeight": 800
+}

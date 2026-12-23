@@ -1,0 +1,328 @@
+{
+ "tag": "body",
+ "name": "body",
+ "kind": "element",
+ "x": 0,
+ "y": 0,
+ "width": 390,
+ "height": 118,
+ "style": {
+  "display": "block",
+  "border-top-color": "rgb(0, 0, 0)",
+  "border-right-color": "rgb(0, 0, 0)",
+  "border-bottom-color": "rgb(0, 0, 0)",
+  "border-left-color": "rgb(0, 0, 0)",
+  "color": "rgb(0, 0, 0)",
+  "font-family": "sans-serif",
+  "font-size": "16px",
+  "font-weight": "400",
+  "list-style-type": "disc"
+ },
+ "children": [
+  {
+   "tag": "a",
+   "name": "a.btn",
+   "kind": "element",
+   "x": 0,
+   "y": 0,
+   "width": 324,
+   "height": 42,
+   "style": {
+    "display": "block",
+    "padding-top": "12px",
+    "padding-right": "12px",
+    "padding-bottom": "12px",
+    "padding-left": "12px",
+    "border-top-color": "rgb(255, 255, 255)",
+    "border-right-color": "rgb(255, 255, 255)",
+    "border-bottom-color": "rgb(255, 255, 255)",
+    "border-left-color": "rgb(255, 255, 255)",
+    "background-color": "rgb(0, 0, 0)",
+    "color": "rgb(255, 255, 255)",
+    "font-family": "sans-serif",
+    "font-size": "16px",
+    "font-weight": "400",
+    "text-align": "center",
+    "list-style-type": "disc"
+   },
+   "children": [
+    {
+     "tag": "span",
+     "name": "span",
+     "kind": "element",
+     "x": 92.61,
+     "y": 12,
+     "width": 138.77,
+     "height": 17,
+     "style": {
+      "display": "inline",
+      "border-top-color": "rgb(255, 255, 255)",
+      "border-right-color": "rgb(255, 255, 255)",
+      "border-bottom-color": "rgb(255, 255, 255)",
+      "border-left-color": "rgb(255, 255, 255)",
+      "color": "rgb(255, 255, 255)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400",
+      "text-align": "center",
+      "list-style-type": "disc"
+     },
+     "children": [
+      {
+       "tag": "#text",
+       "name": "文字",
+       "kind": "#text",
+       "x": 92.61,
+       "y": 12,
+       "width": 75.61,
+       "height": 17,
+       "textWidth": 75.61,
+       "style": {
+        "color": "rgb(255, 255, 255)",
+        "font-family": "sans-serif",
+        "font-size": "16px",
+        "font-weight": "400",
+        "text-align": "center"
+       },
+       "text": "add to cart",
+       "children": []
+      },
+      {
+       "tag": "span",
+       "name": "span.pricing",
+       "kind": "element",
+       "x": 168.22,
+       "y": 12,
+       "width": 63.16,
+       "height": 18,
+       "style": {
+        "display": "inline-flex",
+        "border-top-color": "rgb(255, 255, 255)",
+        "border-right-color": "rgb(255, 255, 255)",
+        "border-bottom-color": "rgb(255, 255, 255)",
+        "border-left-color": "rgb(255, 255, 255)",
+        "color": "rgb(255, 255, 255)",
+        "font-family": "sans-serif",
+        "font-size": "16px",
+        "font-weight": "400",
+        "text-align": "center",
+        "list-style-type": "disc"
+       },
+       "children": [
+        {
+         "tag": "#text",
+         "name": "span.pricing::before",
+         "kind": "#text",
+         "x": 168.22125,
+         "y": 12,
+         "width": 14.21875,
+         "height": 18,
+         "textWidth": 14.21875,
+         "style": {
+          "font-family": "sans-serif",
+          "text-align": "center",
+          "color": "rgb(255, 255, 255)",
+          "font-size": "16px",
+          "font-weight": "400",
+          "font-style": "normal"
+         },
+         "text": "-",
+         "children": []
+        },
+        {
+         "tag": "span",
+         "name": "span.price",
+         "kind": "element",
+         "x": 182.44,
+         "y": 12,
+         "width": 48.94,
+         "height": 18,
+         "style": {
+          "display": "block",
+          "border-top-color": "rgb(255, 255, 255)",
+          "border-right-color": "rgb(255, 255, 255)",
+          "border-bottom-color": "rgb(255, 255, 255)",
+          "border-left-color": "rgb(255, 255, 255)",
+          "color": "rgb(255, 255, 255)",
+          "font-family": "sans-serif",
+          "font-size": "16px",
+          "font-weight": "400",
+          "text-align": "center",
+          "list-style-type": "disc"
+         },
+         "children": [
+          {
+           "tag": "span",
+           "name": "span",
+           "kind": "text",
+           "x": 182.44,
+           "y": 12,
+           "width": 48.94,
+           "height": 17,
+           "style": {
+            "display": "inline",
+            "border-top-color": "rgb(255, 255, 255)",
+            "border-right-color": "rgb(255, 255, 255)",
+            "border-bottom-color": "rgb(255, 255, 255)",
+            "border-left-color": "rgb(255, 255, 255)",
+            "color": "rgb(255, 255, 255)",
+            "font-family": "sans-serif",
+            "font-size": "16px",
+            "font-weight": "400",
+            "text-align": "center",
+            "list-style-type": "disc"
+           },
+           "children": [],
+           "text": "$24.50",
+           "textWidth": 48.94
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "p",
+   "name": "p.sale-row",
+   "kind": "element",
+   "x": 0,
+   "y": 50,
+   "width": 390,
+   "height": 18,
+   "style": {
+    "display": "block",
+    "margin-top": "8px",
+    "margin-bottom": "8px",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "sans-serif",
+    "font-size": "16px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [
+    {
+     "tag": "span",
+     "name": "span.sale",
+     "kind": "element",
+     "x": 0,
+     "y": 50,
+     "width": 68.03,
+     "height": 17,
+     "style": {
+      "display": "inline",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [
+      {
+       "tag": "b",
+       "name": "b",
+       "kind": "text",
+       "x": 0,
+       "y": 50,
+       "width": 32.03,
+       "height": 17,
+       "style": {
+        "display": "inline",
+        "border-top-color": "rgb(0, 0, 0)",
+        "border-right-color": "rgb(0, 0, 0)",
+        "border-bottom-color": "rgb(0, 0, 0)",
+        "border-left-color": "rgb(0, 0, 0)",
+        "color": "rgb(0, 0, 0)",
+        "font-family": "sans-serif",
+        "font-size": "16px",
+        "font-weight": "700",
+        "list-style-type": "disc"
+       },
+       "children": [],
+       "text": "20%",
+       "textWidth": 32.03
+      },
+      {
+       "tag": "#text",
+       "name": "span.sale::after",
+       "kind": "#text",
+       "x": 36.03,
+       "y": 50,
+       "width": 31.9921875,
+       "height": 17,
+       "textWidth": 31.9921875,
+       "style": {
+        "font-family": "sans-serif",
+        "color": "rgb(0, 0, 0)",
+        "font-size": "16px",
+        "font-weight": "400",
+        "font-style": "normal"
+       },
+       "text": "OFF",
+       "children": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "div",
+   "name": "div.block",
+   "kind": "element",
+   "x": 0,
+   "y": 76,
+   "width": 390,
+   "height": 42,
+   "style": {
+    "display": "block",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "sans-serif",
+    "font-size": "16px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [
+    {
+     "tag": "p",
+     "name": "p",
+     "kind": "text",
+     "x": 0,
+     "y": 97,
+     "width": 390,
+     "height": 21,
+     "style": {
+      "display": "block",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "sans-serif",
+      "font-size": "16px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [],
+     "text": "本文",
+     "textWidth": 32
+    }
+   ]
+  }
+ ],
+ "viewportWidth": 390,
+ "viewportHeight": 800
+}

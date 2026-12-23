@@ -1,0 +1,393 @@
+{
+  "version": 1,
+  "state": {
+    "wide": false,
+    "shown": true
+  },
+  "navigation": {
+    "title": "動き"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "見た目の変化を動かす（animation）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "stack",
+                        "props": {
+                          "width": "${state.wide ? 280 : 80}",
+                          "height": 48,
+                          "cornerRadius": "${state.wide ? 24 : 8}",
+                          "background": "${state.wide ? '@color/brand' : '@color/accent'}",
+                          "animation": {
+                            "duration": 400,
+                            "curve": "easeInOut"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "切り替える"
+                    },
+                    "onTap": {
+                      "type": "setState",
+                      "path": "wide",
+                      "value": "${!state.wide}"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"width\": \"$${state.wide ? 280 : 80}\", \"animation\": { \"duration\": 400, \"curve\": \"easeInOut\" }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "式の値が変わると、前の見た目から新しい見た目へ動かします。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "出入りを動かす（transition）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "toggle",
+                    "props": {
+                      "bind": "shown",
+                      "label": "出す",
+                      "width": "fill"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "padding": {
+                        "horizontal": 12,
+                        "vertical": 10
+                      },
+                      "background": "#C8873A33",
+                      "cornerRadius": 8
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "fade（透明から現れる）",
+                          "fontSize": 13,
+                          "color": "@color/text"
+                        }
+                      }
+                    ],
+                    "visible": "${state.shown}",
+                    "transition": "fade"
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "padding": {
+                        "horizontal": 12,
+                        "vertical": 10
+                      },
+                      "background": "#3E9B5F33",
+                      "cornerRadius": 8
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "slide（横から滑って現れる）",
+                          "fontSize": 13,
+                          "color": "@color/text"
+                        }
+                      }
+                    ],
+                    "visible": "${state.shown}",
+                    "transition": {
+                      "type": "slide",
+                      "edge": "start",
+                      "duration": 300
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "padding": {
+                        "horizontal": 12,
+                        "vertical": 10
+                      },
+                      "background": "#D6454526",
+                      "cornerRadius": 8
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "scale（小さくから大きく）",
+                          "fontSize": 13,
+                          "color": "@color/text"
+                        }
+                      }
+                    ],
+                    "visible": "${state.shown}",
+                    "transition": "scale"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"visible\": \"$${state.shown}\", \"transition\": { \"type\": \"slide\", \"edge\": \"start\" }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "column・row・stack・scroll の子に書いたときだけ動きます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "画面に入ったときに一度だけ動かす（appear）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "column",
+                    "props": {
+                      "padding": {
+                        "horizontal": 12,
+                        "vertical": 10
+                      },
+                      "background": "#3E9B5F33",
+                      "cornerRadius": 8,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "せり上がる（slide・下から）🌱",
+                          "fontSize": 13,
+                          "color": "@color/text"
+                        }
+                      }
+                    ],
+                    "appear": {
+                      "type": "slide",
+                      "edge": "bottom",
+                      "duration": 500,
+                      "curve": "easeOut"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "padding": {
+                        "horizontal": 12,
+                        "vertical": 10
+                      },
+                      "background": "#C8873A33",
+                      "cornerRadius": 8,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "フェードで現れる（fade）",
+                          "fontSize": 13,
+                          "color": "@color/text"
+                        }
+                      }
+                    ],
+                    "appear": {
+                      "type": "fade",
+                      "duration": 600
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "padding": {
+                        "horizontal": 12,
+                        "vertical": 10
+                      },
+                      "background": "#D6454526",
+                      "cornerRadius": 8,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "小さくから大きく（scale）✨",
+                          "fontSize": 13,
+                          "color": "@color/text"
+                        }
+                      }
+                    ],
+                    "appear": {
+                      "type": "scale",
+                      "curve": "spring",
+                      "duration": 500
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"appear\": { \"type\": \"slide\", \"edge\": \"bottom\", \"duration\": 500, \"curve\": \"easeOut\" }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "枠の 2 割が見えたら一度だけ動きます。スクロールで戻っても繰り返さず、画面を開き直すとまた動きます。「視差効果を減らす」設定では動きません。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

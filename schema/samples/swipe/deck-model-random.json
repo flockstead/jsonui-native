@@ -1,0 +1,2326 @@
+{
+ "description": "swipeCards の top・current・decide（仕様 14.4 節。形は deck.json と同じ）の、Lean の模型（formal/pages）が期待値を決めた表。作り直しは formal/pages/difftest/run.sh。手で直さない。",
+ "top": [
+  {
+   "count": 3,
+   "expect": 0,
+   "name": "random 2",
+   "reported": false,
+   "value": null
+  },
+  {
+   "count": 2,
+   "expect": 2,
+   "name": "random 9",
+   "reported": false,
+   "value": 3
+  },
+  {
+   "count": 100,
+   "expect": 0,
+   "name": "random 10",
+   "reported": true,
+   "value": {
+    "page": 1
+   }
+  },
+  {
+   "count": 1,
+   "expect": 1,
+   "name": "random 13",
+   "reported": false,
+   "value": 3
+  },
+  {
+   "count": 0,
+   "expect": 0,
+   "name": "random 17",
+   "reported": true,
+   "value": -4.25
+  },
+  {
+   "count": 3,
+   "expect": 0,
+   "name": "random 19",
+   "reported": true,
+   "value": 6.25
+  },
+  {
+   "count": 100,
+   "expect": 85,
+   "name": "random 22",
+   "reported": false,
+   "value": 85
+  },
+  {
+   "count": 0,
+   "expect": 0,
+   "name": "random 27",
+   "reported": true,
+   "value": []
+  },
+  {
+   "count": 5,
+   "expect": 0,
+   "name": "random 28",
+   "reported": true,
+   "value": false
+  },
+  {
+   "count": 3,
+   "expect": 0,
+   "name": "random 30",
+   "reported": true,
+   "value": "２"
+  },
+  {
+   "count": 5,
+   "expect": 0,
+   "name": "random 34",
+   "reported": true,
+   "value": [
+    1
+   ]
+  },
+  {
+   "count": 100,
+   "expect": 64,
+   "name": "random 38",
+   "reported": false,
+   "value": 64
+  },
+  {
+   "count": 1,
+   "expect": 0,
+   "name": "random 39",
+   "reported": false,
+   "value": 0
+  },
+  {
+   "count": 3,
+   "expect": 3,
+   "name": "random 41",
+   "reported": false,
+   "value": 19
+  },
+  {
+   "count": 5,
+   "expect": 3,
+   "name": "random 42",
+   "reported": false,
+   "value": 3
+  },
+  {
+   "count": 5,
+   "expect": 5,
+   "name": "random 43",
+   "reported": false,
+   "value": 6
+  },
+  {
+   "count": 2,
+   "expect": 0,
+   "name": "random 44",
+   "reported": true,
+   "value": -4.25
+  },
+  {
+   "count": 1,
+   "expect": 0,
+   "name": "random 45",
+   "reported": true,
+   "value": "２"
+  },
+  {
+   "count": 3,
+   "expect": 0,
+   "name": "random 52",
+   "reported": true,
+   "value": [
+    1
+   ]
+  },
+  {
+   "count": 100,
+   "expect": 5,
+   "name": "random 53",
+   "reported": false,
+   "value": 5
+  },
+  {
+   "count": 3,
+   "expect": 0,
+   "name": "random 56",
+   "reported": true,
+   "value": "1"
+  },
+  {
+   "count": 0,
+   "expect": 0,
+   "name": "random 58",
+   "reported": false,
+   "value": -2
+  },
+  {
+   "count": 10,
+   "expect": 0,
+   "name": "random 60",
+   "reported": true,
+   "value": [
+    1
+   ]
+  },
+  {
+   "count": 10,
+   "expect": 4,
+   "name": "random 61",
+   "reported": false,
+   "value": 4
+  },
+  {
+   "count": 10,
+   "expect": 8,
+   "name": "random 66",
+   "reported": false,
+   "value": 8
+  },
+  {
+   "count": 100,
+   "expect": 0,
+   "name": "random 68",
+   "reported": false,
+   "value": null
+  },
+  {
+   "count": 0,
+   "expect": 0,
+   "name": "random 69",
+   "reported": false,
+   "value": 0
+  },
+  {
+   "count": 3,
+   "expect": 0,
+   "name": "random 71",
+   "reported": false,
+   "value": 0
+  },
+  {
+   "count": 3,
+   "expect": 0,
+   "name": "random 73",
+   "reported": false,
+   "value": 0
+  },
+  {
+   "count": 5,
+   "expect": 0,
+   "name": "random 81",
+   "reported": true,
+   "value": -0.5
+  },
+  {
+   "count": 10,
+   "expect": 0,
+   "name": "random 86",
+   "reported": true,
+   "value": {
+    "page": 1
+   }
+  },
+  {
+   "count": 100,
+   "expect": 0,
+   "name": "random 91",
+   "reported": false,
+   "value": null
+  },
+  {
+   "count": 100,
+   "expect": 100,
+   "name": "random 95",
+   "reported": false,
+   "value": 9007199254740992
+  },
+  {
+   "count": 100,
+   "expect": 2,
+   "name": "random 98",
+   "reported": false,
+   "value": 2
+  },
+  {
+   "count": 5,
+   "expect": 0,
+   "name": "random 102",
+   "reported": false,
+   "value": -1000000
+  },
+  {
+   "count": 0,
+   "expect": 0,
+   "name": "random 103",
+   "reported": false,
+   "value": -1000000
+  },
+  {
+   "count": 0,
+   "expect": 0,
+   "name": "random 113",
+   "reported": false,
+   "value": -1
+  },
+  {
+   "count": 2,
+   "expect": 0,
+   "name": "random 116",
+   "reported": false,
+   "value": -1000000
+  },
+  {
+   "count": 1,
+   "expect": 1,
+   "name": "random 118",
+   "reported": false,
+   "value": 1000000000000
+  },
+  {
+   "count": 10,
+   "expect": 5,
+   "name": "random 120",
+   "reported": false,
+   "value": 5
+  },
+  {
+   "count": 1,
+   "expect": 0,
+   "name": "random 121",
+   "reported": false,
+   "value": null
+  },
+  {
+   "count": 3,
+   "expect": 3,
+   "name": "random 124",
+   "reported": false,
+   "value": 23
+  },
+  {
+   "count": 3,
+   "expect": 3,
+   "name": "random 125",
+   "reported": false,
+   "value": 13
+  },
+  {
+   "count": 5,
+   "expect": 2,
+   "name": "random 126",
+   "reported": false,
+   "value": 2
+  },
+  {
+   "count": 0,
+   "expect": 0,
+   "name": "random 129",
+   "reported": true,
+   "value": 3.5
+  },
+  {
+   "count": 2,
+   "expect": 0,
+   "name": "random 132",
+   "reported": false,
+   "value": null
+  },
+  {
+   "count": 5,
+   "expect": 0,
+   "name": "random 134",
+   "reported": true,
+   "value": ""
+  },
+  {
+   "count": 0,
+   "expect": 0,
+   "name": "random 137",
+   "reported": true,
+   "value": "1"
+  },
+  {
+   "count": 2,
+   "expect": 0,
+   "name": "random 138",
+   "reported": false,
+   "value": null
+  },
+  {
+   "count": 3,
+   "expect": 0,
+   "name": "random 139",
+   "reported": true,
+   "value": {
+    "page": 1
+   }
+  },
+  {
+   "count": 2,
+   "expect": 0,
+   "name": "random 140",
+   "reported": true,
+   "value": [
+    1
+   ]
+  },
+  {
+   "count": 3,
+   "expect": 0,
+   "name": "random 146",
+   "reported": true,
+   "value": false
+  },
+  {
+   "count": 3,
+   "expect": 3,
+   "name": "random 152",
+   "reported": false,
+   "value": 4503599627370496
+  },
+  {
+   "count": 100,
+   "expect": 0,
+   "name": "random 157",
+   "reported": true,
+   "value": "２"
+  },
+  {
+   "count": 5,
+   "expect": 2,
+   "name": "random 158",
+   "reported": false,
+   "value": 2
+  },
+  {
+   "count": 1,
+   "expect": 0,
+   "name": "random 160",
+   "reported": false,
+   "value": -9007199254740992
+  },
+  {
+   "count": 1,
+   "expect": 0,
+   "name": "random 161",
+   "reported": false,
+   "value": null
+  },
+  {
+   "count": 1,
+   "expect": 0,
+   "name": "random 165",
+   "reported": false,
+   "value": null
+  },
+  {
+   "count": 10,
+   "expect": 0,
+   "name": "random 166",
+   "reported": false,
+   "value": null
+  },
+  {
+   "count": 0,
+   "expect": 0,
+   "name": "random 168",
+   "reported": false,
+   "value": 0
+  },
+  {
+   "count": 1,
+   "expect": 0,
+   "name": "random 169",
+   "reported": false,
+   "value": 0
+  },
+  {
+   "count": 3,
+   "expect": 0,
+   "name": "random 171",
+   "reported": false,
+   "value": -9
+  },
+  {
+   "count": 2,
+   "expect": 0,
+   "name": "random 173",
+   "reported": false,
+   "value": 0
+  },
+  {
+   "count": 2,
+   "expect": 0,
+   "name": "random 174",
+   "reported": false,
+   "value": -1
+  },
+  {
+   "count": 10,
+   "expect": 0,
+   "name": "random 177",
+   "reported": true,
+   "value": 14.75
+  },
+  {
+   "count": 1,
+   "expect": 0,
+   "name": "random 178",
+   "reported": false,
+   "value": 0
+  },
+  {
+   "count": 2,
+   "expect": 0,
+   "name": "random 179",
+   "reported": true,
+   "value": 3.875
+  },
+  {
+   "count": 10,
+   "expect": 0,
+   "name": "random 180",
+   "reported": true,
+   "value": 19.5
+  },
+  {
+   "count": 100,
+   "expect": 28,
+   "name": "random 183",
+   "reported": false,
+   "value": 28
+  },
+  {
+   "count": 5,
+   "expect": 0,
+   "name": "random 187",
+   "reported": false,
+   "value": -1000000
+  },
+  {
+   "count": 5,
+   "expect": 0,
+   "name": "random 190",
+   "reported": false,
+   "value": -1
+  },
+  {
+   "count": 3,
+   "expect": 0,
+   "name": "random 191",
+   "reported": false,
+   "value": -9007199254740992
+  },
+  {
+   "count": 1,
+   "expect": 1,
+   "name": "random 195",
+   "reported": false,
+   "value": 3
+  },
+  {
+   "count": 5,
+   "expect": 0,
+   "name": "random 198",
+   "reported": false,
+   "value": 0
+  },
+  {
+   "count": 0,
+   "expect": 0,
+   "name": "random 199",
+   "reported": false,
+   "value": 0
+  },
+  {
+   "count": 3,
+   "expect": 0,
+   "name": "random 200",
+   "reported": true,
+   "value": "１"
+  },
+  {
+   "count": 2,
+   "expect": 0,
+   "name": "random 203",
+   "reported": true,
+   "value": 7.25
+  },
+  {
+   "count": 10,
+   "expect": 0,
+   "name": "random 204",
+   "reported": true,
+   "value": 4.75
+  },
+  {
+   "count": 1,
+   "expect": 0,
+   "name": "random 205",
+   "reported": false,
+   "value": 0
+  },
+  {
+   "count": 2,
+   "expect": 0,
+   "name": "random 208",
+   "reported": true,
+   "value": 6.75
+  },
+  {
+   "count": 10,
+   "expect": 10,
+   "name": "random 213",
+   "reported": false,
+   "value": 11
+  },
+  {
+   "count": 0,
+   "expect": 0,
+   "name": "random 230",
+   "reported": false,
+   "value": 2
+  },
+  {
+   "count": 10,
+   "expect": 10,
+   "name": "random 231",
+   "reported": false,
+   "value": 22
+  },
+  {
+   "count": 100,
+   "expect": 0,
+   "name": "random 233",
+   "reported": false,
+   "value": 0
+  },
+  {
+   "count": 5,
+   "expect": 5,
+   "name": "random 236",
+   "reported": false,
+   "value": 6
+  },
+  {
+   "count": 2,
+   "expect": 0,
+   "name": "random 242",
+   "reported": false,
+   "value": null
+  },
+  {
+   "count": 100,
+   "expect": 0,
+   "name": "random 243",
+   "reported": false,
+   "value": null
+  },
+  {
+   "count": 1,
+   "expect": 0,
+   "name": "random 245",
+   "reported": false,
+   "value": 0
+  },
+  {
+   "count": 100,
+   "expect": 0,
+   "name": "random 252",
+   "reported": true,
+   "value": 0.75
+  },
+  {
+   "count": 5,
+   "expect": 0,
+   "name": "random 256",
+   "reported": true,
+   "value": {
+    "page": 1
+   }
+  },
+  {
+   "count": 10,
+   "expect": 10,
+   "name": "random 257",
+   "reported": false,
+   "value": 15
+  },
+  {
+   "count": 100,
+   "expect": 0,
+   "name": "random 260",
+   "reported": true,
+   "value": {
+    "page": 1
+   }
+  },
+  {
+   "count": 2,
+   "expect": 0,
+   "name": "random 270",
+   "reported": false,
+   "value": 0
+  },
+  {
+   "count": 0,
+   "expect": 0,
+   "name": "random 271",
+   "reported": false,
+   "value": -2
+  },
+  {
+   "count": 5,
+   "expect": 5,
+   "name": "random 277",
+   "reported": false,
+   "value": 9007199254740992
+  },
+  {
+   "count": 0,
+   "expect": 0,
+   "name": "random 278",
+   "reported": false,
+   "value": -2
+  },
+  {
+   "count": 10,
+   "expect": 0,
+   "name": "random 287",
+   "reported": true,
+   "value": "0"
+  },
+  {
+   "count": 0,
+   "expect": 0,
+   "name": "random 289",
+   "reported": true,
+   "value": "1"
+  },
+  {
+   "count": 5,
+   "expect": 0,
+   "name": "random 290",
+   "reported": false,
+   "value": -9007199254740992
+  },
+  {
+   "count": 1,
+   "expect": 0,
+   "name": "random 292",
+   "reported": true,
+   "value": ""
+  },
+  {
+   "count": 1,
+   "expect": 1,
+   "name": "random 294",
+   "reported": false,
+   "value": 3
+  }
+ ],
+ "current": [
+  {
+   "bound": 4,
+   "count": 5,
+   "expect": 5,
+   "local": 3,
+   "name": "random 4",
+   "pending": 7
+  },
+  {
+   "bound": -1,
+   "count": 3,
+   "expect": 0,
+   "local": 4,
+   "name": "random 6",
+   "pending": null
+  },
+  {
+   "bound": 1,
+   "count": 10,
+   "expect": 10,
+   "local": 7,
+   "name": "random 7",
+   "pending": 12
+  },
+  {
+   "bound": 10,
+   "count": 10,
+   "expect": 0,
+   "local": 11,
+   "name": "random 14",
+   "pending": -1
+  },
+  {
+   "bound": 1,
+   "count": 0,
+   "expect": 0,
+   "local": 2,
+   "name": "random 15",
+   "pending": null
+  },
+  {
+   "bound": 1,
+   "count": 5,
+   "expect": 1,
+   "local": 0,
+   "name": "random 24",
+   "pending": null
+  },
+  {
+   "bound": 1,
+   "count": 3,
+   "expect": 0,
+   "local": 2,
+   "name": "random 25",
+   "pending": -2
+  },
+  {
+   "bound": 2,
+   "count": 3,
+   "expect": 2,
+   "local": 2,
+   "name": "random 26",
+   "pending": null
+  },
+  {
+   "bound": 4,
+   "count": 3,
+   "expect": 3,
+   "local": 2,
+   "name": "random 33",
+   "pending": 3
+  },
+  {
+   "bound": 1,
+   "count": 1,
+   "expect": 1,
+   "local": 2,
+   "name": "random 36",
+   "pending": 2
+  },
+  {
+   "bound": 3,
+   "count": 1,
+   "expect": 1,
+   "local": 1,
+   "name": "random 37",
+   "pending": null
+  },
+  {
+   "bound": null,
+   "count": 5,
+   "expect": 5,
+   "local": 5,
+   "name": "random 46",
+   "pending": null
+  },
+  {
+   "bound": 2,
+   "count": 5,
+   "expect": 5,
+   "local": 7,
+   "name": "random 47",
+   "pending": 6
+  },
+  {
+   "bound": null,
+   "count": 5,
+   "expect": 4,
+   "local": 5,
+   "name": "random 49",
+   "pending": 4
+  },
+  {
+   "bound": 6,
+   "count": 10,
+   "expect": 10,
+   "local": 10,
+   "name": "random 50",
+   "pending": 10
+  },
+  {
+   "bound": 8,
+   "count": 10,
+   "expect": 9,
+   "local": 2,
+   "name": "random 51",
+   "pending": 9
+  },
+  {
+   "bound": 7,
+   "count": 5,
+   "expect": 5,
+   "local": 6,
+   "name": "random 55",
+   "pending": 7
+  },
+  {
+   "bound": null,
+   "count": 0,
+   "expect": 0,
+   "local": -1,
+   "name": "random 59",
+   "pending": null
+  },
+  {
+   "bound": 4,
+   "count": 5,
+   "expect": 2,
+   "local": 1,
+   "name": "random 63",
+   "pending": 2
+  },
+  {
+   "bound": 10,
+   "count": 10,
+   "expect": 0,
+   "local": 5,
+   "name": "random 64",
+   "pending": -1
+  },
+  {
+   "bound": 8,
+   "count": 10,
+   "expect": 3,
+   "local": 0,
+   "name": "random 67",
+   "pending": 3
+  },
+  {
+   "bound": 2,
+   "count": 10,
+   "expect": 2,
+   "local": 1,
+   "name": "random 72",
+   "pending": null
+  },
+  {
+   "bound": -1,
+   "count": 3,
+   "expect": 3,
+   "local": 5,
+   "name": "random 74",
+   "pending": 3
+  },
+  {
+   "bound": 0,
+   "count": 10,
+   "expect": 0,
+   "local": 3,
+   "name": "random 75",
+   "pending": null
+  },
+  {
+   "bound": null,
+   "count": 1,
+   "expect": 1,
+   "local": -1,
+   "name": "random 76",
+   "pending": 1
+  },
+  {
+   "bound": -2,
+   "count": 0,
+   "expect": 0,
+   "local": -2,
+   "name": "random 77",
+   "pending": -1
+  },
+  {
+   "bound": 2,
+   "count": 1,
+   "expect": 0,
+   "local": -1,
+   "name": "random 78",
+   "pending": 0
+  },
+  {
+   "bound": 0,
+   "count": 5,
+   "expect": 0,
+   "local": -1,
+   "name": "random 79",
+   "pending": 0
+  },
+  {
+   "bound": -1,
+   "count": 1,
+   "expect": 0,
+   "local": 2,
+   "name": "random 84",
+   "pending": null
+  },
+  {
+   "bound": null,
+   "count": 5,
+   "expect": 3,
+   "local": -1,
+   "name": "random 89",
+   "pending": 3
+  },
+  {
+   "bound": null,
+   "count": 3,
+   "expect": 3,
+   "local": -2,
+   "name": "random 92",
+   "pending": 4
+  },
+  {
+   "bound": -1,
+   "count": 0,
+   "expect": 0,
+   "local": -2,
+   "name": "random 94",
+   "pending": 1
+  },
+  {
+   "bound": 2,
+   "count": 5,
+   "expect": 3,
+   "local": 1,
+   "name": "random 96",
+   "pending": 3
+  },
+  {
+   "bound": null,
+   "count": 1,
+   "expect": 0,
+   "local": -2,
+   "name": "random 97",
+   "pending": -2
+  },
+  {
+   "bound": 2,
+   "count": 0,
+   "expect": 0,
+   "local": 2,
+   "name": "random 99",
+   "pending": null
+  },
+  {
+   "bound": 3,
+   "count": 3,
+   "expect": 3,
+   "local": 3,
+   "name": "random 100",
+   "pending": 3
+  },
+  {
+   "bound": 0,
+   "count": 0,
+   "expect": 0,
+   "local": -2,
+   "name": "random 101",
+   "pending": 0
+  },
+  {
+   "bound": null,
+   "count": 0,
+   "expect": 0,
+   "local": 1,
+   "name": "random 104",
+   "pending": -1
+  },
+  {
+   "bound": null,
+   "count": 1,
+   "expect": 1,
+   "local": 2,
+   "name": "random 105",
+   "pending": 2
+  },
+  {
+   "bound": -1,
+   "count": 1,
+   "expect": 1,
+   "local": 3,
+   "name": "random 107",
+   "pending": 3
+  },
+  {
+   "bound": 2,
+   "count": 0,
+   "expect": 0,
+   "local": -2,
+   "name": "random 112",
+   "pending": -2
+  },
+  {
+   "bound": null,
+   "count": 1,
+   "expect": 1,
+   "local": 3,
+   "name": "random 114",
+   "pending": null
+  },
+  {
+   "bound": -2,
+   "count": 0,
+   "expect": 0,
+   "local": 1,
+   "name": "random 130",
+   "pending": 2
+  },
+  {
+   "bound": 2,
+   "count": 0,
+   "expect": 0,
+   "local": 1,
+   "name": "random 133",
+   "pending": null
+  },
+  {
+   "bound": 3,
+   "count": 5,
+   "expect": 0,
+   "local": 6,
+   "name": "random 136",
+   "pending": -2
+  },
+  {
+   "bound": null,
+   "count": 0,
+   "expect": 0,
+   "local": 0,
+   "name": "random 141",
+   "pending": null
+  },
+  {
+   "bound": 2,
+   "count": 1,
+   "expect": 0,
+   "local": 0,
+   "name": "random 144",
+   "pending": 0
+  },
+  {
+   "bound": null,
+   "count": 5,
+   "expect": 5,
+   "local": 7,
+   "name": "random 147",
+   "pending": 6
+  },
+  {
+   "bound": 2,
+   "count": 5,
+   "expect": 2,
+   "local": 1,
+   "name": "random 148",
+   "pending": null
+  },
+  {
+   "bound": null,
+   "count": 10,
+   "expect": 9,
+   "local": 9,
+   "name": "random 149",
+   "pending": null
+  },
+  {
+   "bound": -2,
+   "count": 0,
+   "expect": 0,
+   "local": 0,
+   "name": "random 150",
+   "pending": -2
+  },
+  {
+   "bound": null,
+   "count": 3,
+   "expect": 0,
+   "local": 5,
+   "name": "random 153",
+   "pending": -1
+  },
+  {
+   "bound": 3,
+   "count": 1,
+   "expect": 1,
+   "local": 2,
+   "name": "random 155",
+   "pending": null
+  },
+  {
+   "bound": 3,
+   "count": 5,
+   "expect": 5,
+   "local": 4,
+   "name": "random 156",
+   "pending": 5
+  },
+  {
+   "bound": 6,
+   "count": 5,
+   "expect": 0,
+   "local": 1,
+   "name": "random 159",
+   "pending": -1
+  },
+  {
+   "bound": null,
+   "count": 3,
+   "expect": 3,
+   "local": 3,
+   "name": "random 175",
+   "pending": 3
+  },
+  {
+   "bound": null,
+   "count": 0,
+   "expect": 0,
+   "local": -1,
+   "name": "random 176",
+   "pending": 1
+  },
+  {
+   "bound": 0,
+   "count": 0,
+   "expect": 0,
+   "local": -1,
+   "name": "random 181",
+   "pending": 0
+  },
+  {
+   "bound": 1,
+   "count": 3,
+   "expect": 3,
+   "local": -2,
+   "name": "random 182",
+   "pending": 4
+  },
+  {
+   "bound": -2,
+   "count": 3,
+   "expect": 0,
+   "local": 2,
+   "name": "random 184",
+   "pending": null
+  },
+  {
+   "bound": 0,
+   "count": 3,
+   "expect": 3,
+   "local": -1,
+   "name": "random 188",
+   "pending": 5
+  },
+  {
+   "bound": null,
+   "count": 5,
+   "expect": 4,
+   "local": 4,
+   "name": "random 192",
+   "pending": null
+  },
+  {
+   "bound": 10,
+   "count": 10,
+   "expect": 9,
+   "local": 1,
+   "name": "random 193",
+   "pending": 9
+  },
+  {
+   "bound": null,
+   "count": 10,
+   "expect": 8,
+   "local": 8,
+   "name": "random 194",
+   "pending": null
+  },
+  {
+   "bound": 2,
+   "count": 1,
+   "expect": 1,
+   "local": -2,
+   "name": "random 206",
+   "pending": null
+  },
+  {
+   "bound": null,
+   "count": 3,
+   "expect": 0,
+   "local": -2,
+   "name": "random 207",
+   "pending": -2
+  },
+  {
+   "bound": 4,
+   "count": 10,
+   "expect": 4,
+   "local": 3,
+   "name": "random 211",
+   "pending": null
+  },
+  {
+   "bound": 1,
+   "count": 3,
+   "expect": 3,
+   "local": -2,
+   "name": "random 218",
+   "pending": 5
+  },
+  {
+   "bound": 12,
+   "count": 10,
+   "expect": 10,
+   "local": 11,
+   "name": "random 219",
+   "pending": null
+  },
+  {
+   "bound": null,
+   "count": 0,
+   "expect": 0,
+   "local": 0,
+   "name": "random 223",
+   "pending": 1
+  },
+  {
+   "bound": 1,
+   "count": 1,
+   "expect": 1,
+   "local": 0,
+   "name": "random 225",
+   "pending": null
+  },
+  {
+   "bound": 10,
+   "count": 10,
+   "expect": 0,
+   "local": 8,
+   "name": "random 226",
+   "pending": -2
+  },
+  {
+   "bound": null,
+   "count": 10,
+   "expect": 7,
+   "local": 6,
+   "name": "random 228",
+   "pending": 7
+  },
+  {
+   "bound": null,
+   "count": 3,
+   "expect": 0,
+   "local": 3,
+   "name": "random 232",
+   "pending": -1
+  },
+  {
+   "bound": -1,
+   "count": 1,
+   "expect": 0,
+   "local": 0,
+   "name": "random 234",
+   "pending": -1
+  },
+  {
+   "bound": null,
+   "count": 10,
+   "expect": 9,
+   "local": 9,
+   "name": "random 238",
+   "pending": null
+  },
+  {
+   "bound": 0,
+   "count": 0,
+   "expect": 0,
+   "local": 0,
+   "name": "random 240",
+   "pending": 1
+  },
+  {
+   "bound": 2,
+   "count": 5,
+   "expect": 2,
+   "local": 4,
+   "name": "random 241",
+   "pending": null
+  },
+  {
+   "bound": 1,
+   "count": 1,
+   "expect": 1,
+   "local": 3,
+   "name": "random 244",
+   "pending": null
+  },
+  {
+   "bound": 2,
+   "count": 10,
+   "expect": 1,
+   "local": 4,
+   "name": "random 246",
+   "pending": 1
+  },
+  {
+   "bound": 0,
+   "count": 0,
+   "expect": 0,
+   "local": 1,
+   "name": "random 247",
+   "pending": null
+  },
+  {
+   "bound": 2,
+   "count": 0,
+   "expect": 0,
+   "local": 1,
+   "name": "random 249",
+   "pending": null
+  },
+  {
+   "bound": 2,
+   "count": 3,
+   "expect": 0,
+   "local": 0,
+   "name": "random 251",
+   "pending": 0
+  },
+  {
+   "bound": -2,
+   "count": 10,
+   "expect": 0,
+   "local": 4,
+   "name": "random 261",
+   "pending": null
+  },
+  {
+   "bound": -2,
+   "count": 0,
+   "expect": 0,
+   "local": -1,
+   "name": "random 263",
+   "pending": 1
+  },
+  {
+   "bound": 5,
+   "count": 10,
+   "expect": 3,
+   "local": 0,
+   "name": "random 266",
+   "pending": 3
+  },
+  {
+   "bound": 0,
+   "count": 3,
+   "expect": 1,
+   "local": 5,
+   "name": "random 267",
+   "pending": 1
+  },
+  {
+   "bound": 1,
+   "count": 1,
+   "expect": 1,
+   "local": 3,
+   "name": "random 274",
+   "pending": null
+  },
+  {
+   "bound": -2,
+   "count": 1,
+   "expect": 0,
+   "local": -1,
+   "name": "random 282",
+   "pending": null
+  },
+  {
+   "bound": 6,
+   "count": 10,
+   "expect": 7,
+   "local": 6,
+   "name": "random 284",
+   "pending": 7
+  },
+  {
+   "bound": 1,
+   "count": 1,
+   "expect": 0,
+   "local": 3,
+   "name": "random 285",
+   "pending": -1
+  },
+  {
+   "bound": -1,
+   "count": 3,
+   "expect": 0,
+   "local": 5,
+   "name": "random 286",
+   "pending": -1
+  },
+  {
+   "bound": 3,
+   "count": 3,
+   "expect": 0,
+   "local": 4,
+   "name": "random 291",
+   "pending": 0
+  },
+  {
+   "bound": null,
+   "count": 0,
+   "expect": 0,
+   "local": 2,
+   "name": "random 295",
+   "pending": null
+  },
+  {
+   "bound": null,
+   "count": 10,
+   "expect": 2,
+   "local": 12,
+   "name": "random 296",
+   "pending": 2
+  },
+  {
+   "bound": 8,
+   "count": 10,
+   "expect": 2,
+   "local": 2,
+   "name": "random 297",
+   "pending": 2
+  }
+ ],
+ "decide": [
+  {
+   "expect": null,
+   "name": "random 0",
+   "offset": -491.5,
+   "threshold": 0.25,
+   "velocity": 510,
+   "width": -1
+  },
+  {
+   "expect": "right",
+   "name": "random 1",
+   "offset": 100,
+   "threshold": 1,
+   "velocity": -799,
+   "width": 100
+  },
+  {
+   "expect": "left",
+   "name": "random 3",
+   "offset": -50,
+   "threshold": 0.5,
+   "velocity": 506,
+   "width": 100
+  },
+  {
+   "expect": "left",
+   "name": "random 5",
+   "offset": -112.5,
+   "threshold": 0.375,
+   "velocity": -440,
+   "width": 300
+  },
+  {
+   "expect": null,
+   "name": "random 8",
+   "offset": 125.5,
+   "threshold": 0.5,
+   "velocity": -801,
+   "width": -1
+  },
+  {
+   "expect": null,
+   "name": "random 11",
+   "offset": 0,
+   "threshold": 1,
+   "velocity": -995,
+   "width": 0
+  },
+  {
+   "expect": "left",
+   "name": "random 12",
+   "offset": -451.5,
+   "threshold": 0.5,
+   "velocity": -1630,
+   "width": 1000
+  },
+  {
+   "expect": null,
+   "name": "random 16",
+   "offset": 1,
+   "threshold": 0.5,
+   "velocity": -799,
+   "width": -1
+  },
+  {
+   "expect": null,
+   "name": "random 18",
+   "offset": 430,
+   "threshold": 0.25,
+   "velocity": -180,
+   "width": -1
+  },
+  {
+   "expect": null,
+   "name": "random 20",
+   "offset": 0.5,
+   "threshold": 0.5,
+   "velocity": -1794,
+   "width": -1
+  },
+  {
+   "expect": "left",
+   "name": "random 21",
+   "offset": -1000,
+   "threshold": 1,
+   "velocity": -812,
+   "width": 1000
+  },
+  {
+   "expect": null,
+   "name": "random 23",
+   "offset": 0,
+   "threshold": 0.125,
+   "velocity": -1072,
+   "width": 0
+  },
+  {
+   "expect": null,
+   "name": "random 29",
+   "offset": 1000,
+   "threshold": 1,
+   "velocity": -923,
+   "width": 1000
+  },
+  {
+   "expect": null,
+   "name": "random 31",
+   "offset": 299.5,
+   "threshold": 1,
+   "velocity": -551,
+   "width": 300
+  },
+  {
+   "expect": "right",
+   "name": "random 32",
+   "offset": 430.5,
+   "threshold": 0.375,
+   "velocity": 1302,
+   "width": 100
+  },
+  {
+   "expect": "left",
+   "name": "random 35",
+   "offset": -93.75,
+   "threshold": 0.25,
+   "velocity": -530,
+   "width": 375
+  },
+  {
+   "expect": "left",
+   "name": "random 40",
+   "offset": -125,
+   "threshold": 0.125,
+   "velocity": 504,
+   "width": 1000
+  },
+  {
+   "expect": "left",
+   "name": "random 48",
+   "offset": -12.5,
+   "threshold": 0.125,
+   "velocity": 799,
+   "width": 100
+  },
+  {
+   "expect": "left",
+   "name": "random 54",
+   "offset": -1000,
+   "threshold": 1,
+   "velocity": -624,
+   "width": 1000
+  },
+  {
+   "expect": null,
+   "name": "random 57",
+   "offset": 1,
+   "threshold": 0.5,
+   "velocity": -1161,
+   "width": -1
+  },
+  {
+   "expect": "left",
+   "name": "random 62",
+   "offset": -214.5,
+   "threshold": 0.375,
+   "velocity": -647,
+   "width": 100
+  },
+  {
+   "expect": null,
+   "name": "random 65",
+   "offset": -0.5,
+   "threshold": 0.5,
+   "velocity": 0,
+   "width": -1
+  },
+  {
+   "expect": null,
+   "name": "random 70",
+   "offset": 0.375,
+   "threshold": 0.125,
+   "velocity": 1266,
+   "width": -1
+  },
+  {
+   "expect": null,
+   "name": "random 80",
+   "offset": -0.5,
+   "threshold": 0.5,
+   "velocity": 801,
+   "width": -1
+  },
+  {
+   "expect": "right",
+   "name": "random 82",
+   "offset": 551,
+   "threshold": 0.25,
+   "velocity": 1392,
+   "width": 100
+  },
+  {
+   "expect": null,
+   "name": "random 83",
+   "offset": 0.25,
+   "threshold": 0.25,
+   "velocity": -799,
+   "width": -1
+  },
+  {
+   "expect": "left",
+   "name": "random 85",
+   "offset": -506.5,
+   "threshold": 0.25,
+   "velocity": -44,
+   "width": 300
+  },
+  {
+   "expect": "left",
+   "name": "random 87",
+   "offset": -12.5,
+   "threshold": 0.125,
+   "velocity": -1015,
+   "width": 100
+  },
+  {
+   "expect": null,
+   "name": "random 88",
+   "offset": -589.5,
+   "threshold": 1,
+   "velocity": 382,
+   "width": 1000
+  },
+  {
+   "expect": "right",
+   "name": "random 90",
+   "offset": 1000,
+   "threshold": 1,
+   "velocity": 1097,
+   "width": 1000
+  },
+  {
+   "expect": null,
+   "name": "random 93",
+   "offset": 125,
+   "threshold": 0.125,
+   "velocity": -1037,
+   "width": 1000
+  },
+  {
+   "expect": "left",
+   "name": "random 106",
+   "offset": -375.5,
+   "threshold": 1,
+   "velocity": -799,
+   "width": 375.5
+  },
+  {
+   "expect": null,
+   "name": "random 108",
+   "offset": 140.625,
+   "threshold": 0.375,
+   "velocity": -1908,
+   "width": 375
+  },
+  {
+   "expect": null,
+   "name": "random 109",
+   "offset": 0.5,
+   "threshold": 0.5,
+   "velocity": -800,
+   "width": -1
+  },
+  {
+   "expect": "left",
+   "name": "random 110",
+   "offset": -37.5,
+   "threshold": 0.125,
+   "velocity": -1401,
+   "width": 300
+  },
+  {
+   "expect": null,
+   "name": "random 111",
+   "offset": 375.5,
+   "threshold": 1,
+   "velocity": -801,
+   "width": 375
+  },
+  {
+   "expect": "right",
+   "name": "random 115",
+   "offset": 375,
+   "threshold": 1,
+   "velocity": 1278,
+   "width": 375
+  },
+  {
+   "expect": "left",
+   "name": "random 117",
+   "offset": -50,
+   "threshold": 0.5,
+   "velocity": -635,
+   "width": 100
+  },
+  {
+   "expect": "left",
+   "name": "random 119",
+   "offset": -46.875,
+   "threshold": 0.125,
+   "velocity": 799,
+   "width": 375
+  },
+  {
+   "expect": "left",
+   "name": "random 122",
+   "offset": -375,
+   "threshold": 0.375,
+   "velocity": -148,
+   "width": 1000
+  },
+  {
+   "expect": "left",
+   "name": "random 123",
+   "offset": -1000,
+   "threshold": 1,
+   "velocity": -1299,
+   "width": 1000
+  },
+  {
+   "expect": null,
+   "name": "random 127",
+   "offset": -74.5,
+   "threshold": 0.25,
+   "velocity": 800,
+   "width": 300
+  },
+  {
+   "expect": "left",
+   "name": "random 128",
+   "offset": -140.625,
+   "threshold": 0.375,
+   "velocity": 799,
+   "width": 375
+  },
+  {
+   "expect": null,
+   "name": "random 131",
+   "offset": 0,
+   "threshold": 0.5,
+   "velocity": 0,
+   "width": 0
+  },
+  {
+   "expect": "right",
+   "name": "random 135",
+   "offset": 187.5,
+   "threshold": 0.5,
+   "velocity": 1415,
+   "width": 375
+  },
+  {
+   "expect": null,
+   "name": "random 142",
+   "offset": 567.5,
+   "threshold": 0.375,
+   "velocity": -800,
+   "width": 100
+  },
+  {
+   "expect": "left",
+   "name": "random 143",
+   "offset": -187.75,
+   "threshold": 0.5,
+   "velocity": -865,
+   "width": 375.5
+  },
+  {
+   "expect": "left",
+   "name": "random 145",
+   "offset": -93.875,
+   "threshold": 0.25,
+   "velocity": 0,
+   "width": 375.5
+  },
+  {
+   "expect": "right",
+   "name": "random 151",
+   "offset": 187.75,
+   "threshold": 0.5,
+   "velocity": -799,
+   "width": 375.5
+  },
+  {
+   "expect": null,
+   "name": "random 154",
+   "offset": -587,
+   "threshold": 0.25,
+   "velocity": 1623,
+   "width": -1
+  },
+  {
+   "expect": "left",
+   "name": "random 162",
+   "offset": -37.5,
+   "threshold": 0.125,
+   "velocity": -143,
+   "width": 300
+  },
+  {
+   "expect": null,
+   "name": "random 163",
+   "offset": 558,
+   "threshold": 0.375,
+   "velocity": 1454,
+   "width": 0
+  },
+  {
+   "expect": "right",
+   "name": "random 164",
+   "offset": 150,
+   "threshold": 0.5,
+   "velocity": 801,
+   "width": 300
+  },
+  {
+   "expect": "left",
+   "name": "random 167",
+   "offset": -140.625,
+   "threshold": 0.375,
+   "velocity": 0,
+   "width": 375
+  },
+  {
+   "expect": "right",
+   "name": "random 170",
+   "offset": 300,
+   "threshold": 1,
+   "velocity": 586,
+   "width": 300
+  },
+  {
+   "expect": null,
+   "name": "random 172",
+   "offset": -100,
+   "threshold": 1,
+   "velocity": 800,
+   "width": 100
+  },
+  {
+   "expect": null,
+   "name": "random 185",
+   "offset": 0.375,
+   "threshold": 0.125,
+   "velocity": -1313,
+   "width": -1
+  },
+  {
+   "expect": "right",
+   "name": "random 186",
+   "offset": 267,
+   "threshold": 0.125,
+   "velocity": 1275,
+   "width": 375.5
+  },
+  {
+   "expect": "right",
+   "name": "random 189",
+   "offset": 443.5,
+   "threshold": 0.25,
+   "velocity": 1127,
+   "width": 375.5
+  },
+  {
+   "expect": null,
+   "name": "random 196",
+   "offset": 0,
+   "threshold": 0.5,
+   "velocity": 266,
+   "width": 0
+  },
+  {
+   "expect": "left",
+   "name": "random 197",
+   "offset": -128.5,
+   "threshold": 0.125,
+   "velocity": -799,
+   "width": 1000
+  },
+  {
+   "expect": null,
+   "name": "random 201",
+   "offset": 37.5,
+   "threshold": 0.375,
+   "velocity": -800,
+   "width": 100
+  },
+  {
+   "expect": null,
+   "name": "random 202",
+   "offset": 187.5,
+   "threshold": 0.5,
+   "velocity": -1862,
+   "width": 375
+  },
+  {
+   "expect": "right",
+   "name": "random 209",
+   "offset": 12.5,
+   "threshold": 0.125,
+   "velocity": 801,
+   "width": 100
+  },
+  {
+   "expect": null,
+   "name": "random 210",
+   "offset": -0.125,
+   "threshold": 0.125,
+   "velocity": 629,
+   "width": -1
+  },
+  {
+   "expect": "left",
+   "name": "random 212",
+   "offset": -375,
+   "threshold": 1,
+   "velocity": -372,
+   "width": 375
+  },
+  {
+   "expect": null,
+   "name": "random 214",
+   "offset": -37.5,
+   "threshold": 0.125,
+   "velocity": 1256,
+   "width": 300
+  },
+  {
+   "expect": "left",
+   "name": "random 215",
+   "offset": -132,
+   "threshold": 0.125,
+   "velocity": -1607,
+   "width": 1000
+  },
+  {
+   "expect": null,
+   "name": "random 216",
+   "offset": 0,
+   "threshold": 1,
+   "velocity": 0,
+   "width": 0
+  },
+  {
+   "expect": null,
+   "name": "random 217",
+   "offset": 37,
+   "threshold": 0.375,
+   "velocity": 252,
+   "width": 100
+  },
+  {
+   "expect": "right",
+   "name": "random 220",
+   "offset": 47.375,
+   "threshold": 0.125,
+   "velocity": 0,
+   "width": 375
+  },
+  {
+   "expect": null,
+   "name": "random 221",
+   "offset": -288.5,
+   "threshold": 0.5,
+   "velocity": -1104,
+   "width": -1
+  },
+  {
+   "expect": null,
+   "name": "random 222",
+   "offset": 0,
+   "threshold": 0.375,
+   "velocity": 273,
+   "width": 0
+  },
+  {
+   "expect": null,
+   "name": "random 224",
+   "offset": 0,
+   "threshold": 1,
+   "velocity": 822,
+   "width": 0
+  },
+  {
+   "expect": "right",
+   "name": "random 227",
+   "offset": 46.875,
+   "threshold": 0.125,
+   "velocity": 1890,
+   "width": 375
+  },
+  {
+   "expect": null,
+   "name": "random 229",
+   "offset": 0,
+   "threshold": 1,
+   "velocity": -10,
+   "width": 0
+  },
+  {
+   "expect": "right",
+   "name": "random 235",
+   "offset": 93.875,
+   "threshold": 0.25,
+   "velocity": 1909,
+   "width": 375.5
+  },
+  {
+   "expect": "right",
+   "name": "random 237",
+   "offset": 326,
+   "threshold": 0.375,
+   "velocity": 801,
+   "width": 375.5
+  },
+  {
+   "expect": null,
+   "name": "random 239",
+   "offset": 149.5,
+   "threshold": 0.5,
+   "velocity": 790,
+   "width": 300
+  },
+  {
+   "expect": null,
+   "name": "random 248",
+   "offset": -399.5,
+   "threshold": 0.375,
+   "velocity": 1197,
+   "width": 100
+  },
+  {
+   "expect": null,
+   "name": "random 250",
+   "offset": 187.25,
+   "threshold": 0.5,
+   "velocity": -930,
+   "width": 375.5
+  },
+  {
+   "expect": null,
+   "name": "random 253",
+   "offset": 562,
+   "threshold": 0.375,
+   "velocity": -933,
+   "width": 0
+  },
+  {
+   "expect": null,
+   "name": "random 254",
+   "offset": -112.5,
+   "threshold": 0.375,
+   "velocity": 945,
+   "width": 300
+  },
+  {
+   "expect": "right",
+   "name": "random 255",
+   "offset": 364,
+   "threshold": 0.375,
+   "velocity": 801,
+   "width": 100
+  },
+  {
+   "expect": null,
+   "name": "random 258",
+   "offset": -516.5,
+   "threshold": 1,
+   "velocity": 1862,
+   "width": -1
+  },
+  {
+   "expect": "right",
+   "name": "random 259",
+   "offset": 46.9375,
+   "threshold": 0.125,
+   "velocity": 364,
+   "width": 375.5
+  },
+  {
+   "expect": "left",
+   "name": "random 262",
+   "offset": -46.9375,
+   "threshold": 0.125,
+   "velocity": -557,
+   "width": 375.5
+  },
+  {
+   "expect": null,
+   "name": "random 264",
+   "offset": 375,
+   "threshold": 0.375,
+   "velocity": -1993,
+   "width": 1000
+  },
+  {
+   "expect": null,
+   "name": "random 265",
+   "offset": 0,
+   "threshold": 0.125,
+   "velocity": 849,
+   "width": 0
+  },
+  {
+   "expect": null,
+   "name": "random 268",
+   "offset": -138.5,
+   "threshold": 1,
+   "velocity": 1843,
+   "width": 375
+  },
+  {
+   "expect": null,
+   "name": "random 269",
+   "offset": 0.375,
+   "threshold": 0.125,
+   "velocity": 196,
+   "width": -1
+  },
+  {
+   "expect": null,
+   "name": "random 272",
+   "offset": 0,
+   "threshold": 0.25,
+   "velocity": -1370,
+   "width": 0
+  },
+  {
+   "expect": null,
+   "name": "random 273",
+   "offset": 37.5,
+   "threshold": 0.375,
+   "velocity": -800,
+   "width": 100
+  },
+  {
+   "expect": null,
+   "name": "random 275",
+   "offset": 1000,
+   "threshold": 1,
+   "velocity": -1507,
+   "width": 1000
+  },
+  {
+   "expect": null,
+   "name": "random 276",
+   "offset": 1,
+   "threshold": 1,
+   "velocity": -801,
+   "width": -1
+  },
+  {
+   "expect": null,
+   "name": "random 279",
+   "offset": -0.625,
+   "threshold": 0.125,
+   "velocity": -554,
+   "width": -1
+  },
+  {
+   "expect": "right",
+   "name": "random 280",
+   "offset": 490.5,
+   "threshold": 0.375,
+   "velocity": -464,
+   "width": 375.5
+  },
+  {
+   "expect": null,
+   "name": "random 281",
+   "offset": 0.25,
+   "threshold": 0.25,
+   "velocity": -1815,
+   "width": -1
+  },
+  {
+   "expect": "right",
+   "name": "random 283",
+   "offset": 93.75,
+   "threshold": 0.25,
+   "velocity": -799,
+   "width": 375
+  },
+  {
+   "expect": null,
+   "name": "random 288",
+   "offset": -0.5,
+   "threshold": 0.5,
+   "velocity": -1874,
+   "width": -1
+  },
+  {
+   "expect": "left",
+   "name": "random 293",
+   "offset": -75,
+   "threshold": 0.25,
+   "velocity": -799,
+   "width": 300
+  },
+  {
+   "expect": null,
+   "name": "random 298",
+   "offset": 374.5,
+   "threshold": 0.375,
+   "velocity": -1923,
+   "width": 1000
+  },
+  {
+   "expect": null,
+   "name": "random 299",
+   "offset": 424.5,
+   "threshold": 0.25,
+   "velocity": 35,
+   "width": 0
+  }
+ ]
+}

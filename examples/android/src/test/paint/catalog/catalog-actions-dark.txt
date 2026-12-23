@@ -1,0 +1,126 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.0 column @0,64 360x882 pad=12,16,32,16 w=fill
+body.children.0.children.0 text @16,76 322x41 | font=14 color=#A89C8F
+body.children.0.children.1 column @16,133 328x781 w=fill bg=#26211C r=12
+body.children.0.children.1.children.0 row @16,133 328x87 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.0.children.0 icon @32,166 22x22 | color=#D9B08C
+body.children.0.children.1.children.0.children.1 column @68,145 230x63 w=fill
+body.children.0.children.1.children.0.children.1.children.0 text @68,145 223x24 | font=16 color=#EDE6DC
+body.children.0.children.1.children.0.children.1.children.1 text @68,171 229x37 | font=13 color=#A89C8F maxLines=2
+body.children.0.children.1.children.0.children.2 icon @312,169 16x16 | color=#A89C8F
+body.children.0.children.1.children.1 divider @16,221 328x1 pad=0,0,0,52 | color=#3A332C
+body.children.0.children.1.children.10 row @16,569 328x87 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.10.children.0 icon @32,601 22x22 | color=#D9B08C
+body.children.0.children.1.children.10.children.1 column @68,581 230x63 w=fill
+body.children.0.children.1.children.10.children.1.children.0 text @68,581 219x24 | font=16 color=#EDE6DC
+body.children.0.children.1.children.10.children.1.children.1 text @68,607 215x37 | font=13 color=#A89C8F maxLines=2
+body.children.0.children.1.children.10.children.2 icon @312,605 16x16 | color=#A89C8F
+body.children.0.children.1.children.11 divider @16,656 328x1 pad=0,0,0,52 | color=#3A332C
+body.children.0.children.1.children.12 row @16,657 328x69 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.12.children.0 icon @32,681 22x22 | color=#D9B08C
+body.children.0.children.1.children.12.children.1 column @68,669 230x45 w=fill
+body.children.0.children.1.children.12.children.1.children.0 text @68,669 223x24 | font=16 color=#EDE6DC
+body.children.0.children.1.children.12.children.1.children.1 text @68,695 228x19 | font=13 color=#A89C8F maxLines=2
+body.children.0.children.1.children.12.children.2 icon @312,684 16x16 | color=#A89C8F
+body.children.0.children.1.children.13 divider @16,726 328x1 pad=0,0,0,52 | color=#3A332C
+body.children.0.children.1.children.14 row @16,727 328x93 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.14.children.0 icon @32,763 22x22 | color=#D9B08C
+body.children.0.children.1.children.14.children.1 column @68,739 230x69 w=fill
+body.children.0.children.1.children.14.children.1.children.0 text @68,739 209x48 | font=16 color=#EDE6DC
+body.children.0.children.1.children.14.children.1.children.1 text @68,789 228x19 | font=13 color=#A89C8F maxLines=2
+body.children.0.children.1.children.14.children.2 icon @312,766 16x16 | color=#A89C8F
+body.children.0.children.1.children.15 divider @16,820 328x1 pad=0,0,0,52 | color=#3A332C
+body.children.0.children.1.children.16 row @16,821 328x93 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.16.children.0 icon @32,857 22x22 | color=#D9B08C
+body.children.0.children.1.children.16.children.1 column @68,833 230x69 w=fill
+body.children.0.children.1.children.16.children.1.children.0 text @68,833 202x48 | font=16 color=#EDE6DC
+body.children.0.children.1.children.16.children.1.children.1 text @68,883 152x19 | font=13 color=#A89C8F maxLines=2
+body.children.0.children.1.children.16.children.2 icon @312,860 16x16 | color=#A89C8F
+body.children.0.children.1.children.2 row @16,222 328x69 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.2.children.0 icon @32,245 22x22 | color=#D9B08C
+body.children.0.children.1.children.2.children.1 column @68,234 230x45 w=fill
+body.children.0.children.1.children.2.children.1.children.0 text @68,234 181x24 | font=16 color=#EDE6DC
+body.children.0.children.1.children.2.children.1.children.1 text @68,260 202x19 | font=13 color=#A89C8F maxLines=2
+body.children.0.children.1.children.2.children.2 icon @312,249 16x16 | color=#A89C8F
+body.children.0.children.1.children.3 divider @16,291 328x1 pad=0,0,0,52 | color=#3A332C
+body.children.0.children.1.children.4 row @16,292 328x69 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.4.children.0 icon @32,315 22x22 | color=#D9B08C
+body.children.0.children.1.children.4.children.1 column @68,304 230x45 w=fill
+body.children.0.children.1.children.4.children.1.children.0 text @68,304 229x24 | font=16 color=#EDE6DC
+body.children.0.children.1.children.4.children.1.children.1 text @68,330 190x19 | font=13 color=#A89C8F maxLines=2
+body.children.0.children.1.children.4.children.2 icon @312,319 16x16 | color=#A89C8F
+body.children.0.children.1.children.5 divider @16,361 328x1 pad=0,0,0,52 | color=#3A332C
+body.children.0.children.1.children.6 row @16,362 328x93 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.6.children.0 icon @32,397 22x22 | color=#D9B08C
+body.children.0.children.1.children.6.children.1 column @68,374 230x69 w=fill
+body.children.0.children.1.children.6.children.1.children.0 text @68,374 164x48 | font=16 color=#EDE6DC
+body.children.0.children.1.children.6.children.1.children.1 text @68,424 166x19 | font=13 color=#A89C8F maxLines=2
+body.children.0.children.1.children.6.children.2 icon @312,401 16x16 | color=#A89C8F
+body.children.0.children.1.children.7 divider @16,455 328x1 pad=0,0,0,52 | color=#3A332C
+body.children.0.children.1.children.8 row @16,456 328x111 pad=12,16,12,16 w=fill
+body.children.0.children.1.children.8.children.0 icon @32,501 22x22 | color=#D9B08C
+body.children.0.children.1.children.8.children.1 column @68,468 230x87 w=fill
+body.children.0.children.1.children.8.children.1.children.0 text @68,468 177x48 | font=16 color=#EDE6DC
+body.children.0.children.1.children.8.children.1.children.1 text @68,518 229x37 | font=13 color=#A89C8F maxLines=2
+body.children.0.children.1.children.8.children.2 icon @312,504 16x16 | color=#A89C8F
+body.children.0.children.1.children.9 divider @16,567 328x1 pad=0,0,0,52 | color=#3A332C
+text "QR コード（qrCode）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
+text "アプリに任せる（openURL・track・custom）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=2
+text "グラフの見せ方（chart）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
+text "グラフ（chart）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
+text "スケルトン（skeleton）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
+text "バーと円。割合と、終わりの見えない形" @0,0 0x0 size=13 color=#A89C8F align=Left lines=1
+text "バーコード（barcode）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
+text "中の部品を横に流し続ける帯" @0,0 0x0 size=13 color=#A89C8F align=Left lines=1
+text "共有シート・コピー・触覚" @0,0 0x0 size=13 color=#A89C8F align=Left lines=1
+text "外部のページ・計測・アプリ独自の処理" @0,0 0x0 size=13 color=#A89C8F align=Left lines=1
+text "文字・URL を符号に・誤り訂正・色" @0,0 0x0 size=13 color=#A89C8F align=Left lines=1
+text "棒と線を重ねる・グラデーション・なめらかな線・押すと値を出す・動き" @0,0 0x0 size=13 color=#A89C8F align=Left lines=2
+text "棒・折れ線・面・円・ドーナツ・積み上げ" @0,0 0x0 size=13 color=#A89C8F align=Left lines=2
+text "流れる帯（marquee）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
+text "端末の機能（share・copy・haptic）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=2
+text "紙吹雪（confetti）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
+text "英数字を Code 128 の線に・色・大きさ" @0,0 0x0 size=13 color=#A89C8F align=Left lines=1
+text "行と列・揃え・縞と線・データから・横に長い表" @0,0 0x0 size=13 color=#A89C8F align=Left lines=2
+text "表（table）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
+text "読み込み中に出す、形だけの仮の表示" @0,0 0x0 size=13 color=#A89C8F align=Left lines=1
+text "進み具合（progress）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
+text "重ねた物の上に紙吹雪を一度だけ舞わせる" @0,0 0x0 size=13 color=#A89C8F align=Left lines=2
+text "動き" @16,15 44x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "表示" @16,15 44x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "押したときなどに動くアクションと、データの読み込みです。アクションは配列で順に動…" @16,76 328x41 size=14 color=#A89C8F align=Left lines=2
+text "画面に何かを出す部品です。どの部品にも、共通のスタイル（余白・背景・角丸など）を…" @16,76 328x41 size=14 color=#A89C8F align=Left lines=2
+text "文字（text）" @68,145 91x24 size=16 color=#EDE6DC align=Left lines=1
+text "画面の移動（navigate・back）" @68,145 223x24 size=16 color=#EDE6DC align=Left lines=1
+text "大きさ・太さ・色・行数・書体・部分ごとの装飾とリンク" @68,171 230x37 size=13 color=#A89C8F align=Left lines=2
+text "積む・モーダル・最初に戻す・上のバーのボタン" @68,171 230x37 size=13 color=#A89C8F align=Left lines=2
+text "Markdown（markdown）" @68,234 183x24 size=16 color=#EDE6DC align=Left lines=1
+text "知らせる（alert・toast）" @68,234 181x24 size=16 color=#EDE6DC align=Left lines=1
+text "確認のダイアログと、短いお知らせ" @68,260 202x19 size=13 color=#A89C8F align=Left lines=1
+text "見出し・箇条書き・強調・リンクを 1 つの文字列で" @68,260 230x37 size=13 color=#A89C8F align=Left lines=2
+text "状態と条件（setState・if・式）" @68,304 229x24 size=16 color=#EDE6DC align=Left lines=1
+text "画像（image）" @68,323 108x24 size=16 color=#EDE6DC align=Left lines=1
+text "数を数える・出し分け・複数選択" @68,330 190x19 size=13 color=#A89C8F align=Left lines=1
+text "fit と fill、角丸、縦横比、読み上げの名前" @68,349 230x37 size=13 color=#A89C8F align=Left lines=2
+text "締め切り（expiresAt・onExpire）" @68,374 230x48 size=16 color=#EDE6DC align=Left lines=2
+text "動画（video）" @68,411 103x24 size=16 color=#EDE6DC align=Left lines=1
+text "期限が来たら 1 回だけ動かす" @68,424 166x19 size=13 color=#A89C8F align=Left lines=1
+text "見えたら自動で再生・繰り返し・再生の操作・再生前の画像" @68,437 230x37 size=13 color=#A89C8F align=Left lines=2
+text "データの読み込みと送信（async・request）" @68,468 230x48 size=16 color=#EDE6DC align=Left lines=2
+text "地図（map）" @68,500 95x24 size=16 color=#EDE6DC align=Left lines=1
+text "読み込み中・失敗・再読み込み・定期の読み直し・送信" @68,518 230x37 size=13 color=#A89C8F align=Left lines=2
+text "真ん中と縮尺・ピン・押したときの onPinTap" @68,526 230x34 size=13 color=#A89C8F align=Left lines=2
+text "動き（animation・transition）" @68,581 219x24 size=16 color=#EDE6DC align=Left lines=1
+text "アイコン（icon）" @68,585 126x24 size=16 color=#EDE6DC align=Left lines=1
+text "見た目の変化と、出入り・出現のアニメーション" @68,607 230x37 size=13 color=#A89C8F align=Left lines=2
+text "OS 標準の絵（SF Symbols・Material Symbols）" @68,611 230x37 size=13 color=#A89C8F align=Left lines=2
+text "読み上げ（アクセシビリティ）" @68,669 223x24 size=16 color=#EDE6DC align=Left lines=1
+text "見た目（共通のスタイル）" @68,674 192x24 size=16 color=#EDE6DC align=Left lines=1
+text "読み上げの名前・見出し・読まない飾り" @68,695 228x19 size=13 color=#A89C8F align=Left lines=1
+text "背景・グラデーション・角丸・枠・影・すりガラス・透明度" @68,700 230x37 size=13 color=#A89C8F align=Left lines=2
+text "区切り線（divider）" @68,763 145x24 size=16 color=#EDE6DC align=Left lines=1
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "太さ・色・字下げ" @68,789 101x11 size=13 color=#A89C8F align=Left lines=1

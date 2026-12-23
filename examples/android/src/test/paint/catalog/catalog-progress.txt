@@ -1,0 +1,46 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#FAF7F2 fill=#FAF6F1 tl=#FAF7F2
+body.children.0 column @0,64 360x809 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x225 w=fill
+body.children.0.children.0.children.0 text @16,76 69x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.0.children.1 column @16,103 328x121 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.0.children.1.children.0 progress @32,119 296x4
+body.children.0.children.0.children.1.children.1 text @32,135 26x16 | font=14 color=#8A7E72
+body.children.0.children.0.children.1.children.2 row @32,163 204x45
+body.children.0.children.0.children.1.children.2.children.0 button @32,163 98x45 pad=10,24,10,24 bg=#F3ECE3 r=20 | color=#6B4A2F align=center fill=#F3ECE3 tl=#FFFFFF
+body.children.0.children.0.children.1.children.2.children.1 button @138,163 98x45 pad=10,24,10,24 bg=#F3ECE3 r=20 | color=#6B4A2F align=center fill=#F3ECE3 tl=#FFFFFF
+body.children.0.children.0.children.2 text @16,231 328x44 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#F3EBE2 tl=#FAF7F2
+body.children.0.children.0.children.3 text @16,283 238x18 | font=12 color=#8A7E72
+body.children.0.children.1 column @16,325 328x243 w=fill
+body.children.0.children.1.children.0 text @16,325 95x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.1.children.1 column @16,352 328x88 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.1.children.1.children.0 row @32,368 160x40
+body.children.0.children.1.children.1.children.0.children.0 progress @32,368 40x40
+body.children.0.children.1.children.1.children.0.children.1 progress @92,368 40x40 | color=#3E9B5F
+body.children.0.children.1.children.1.children.0.children.2 progress @152,368 40x40 | color=#D64545
+body.children.0.children.1.children.1.children.1 progress @32,420 296x4 | color=#3E9B5F
+body.children.0.children.1.children.2 text @16,448 328x58 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#F3EBE2 tl=#FAF7F2
+body.children.0.children.1.children.3 text @16,514 328x54 | font=12 color=#8A7E72
+body.children.0.children.2 column @16,592 328x249 w=fill
+body.children.0.children.2.children.0 text @16,592 114x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.2.children.1 column @16,619 328x77 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.2.children.1.children.2 button @32,635 296x45 pad=10,24,10,24 w=fill bg=#F3ECE3 r=20 | color=#6B4A2F align=center fill=#F3ECE3 tl=#FFFFFF
+body.children.0.children.2.children.2 text @16,703 328x58 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#FAF6F1 tl=#FAF7F2
+body.children.0.children.2.children.3 text @16,769 325x72 | font=12 color=#8A7E72
+text "value を書かないと、終わりの見えない形で動き続けます。送信中だけ出すなど、…" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=4
+text "進み具合" @56,15 88x33 size=22 weight=400 family=FontFamily.SansSerif color=#1D1B20 lh=28 ls=0 lines=1
+text "バー（bar）" @16,76 69x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "40%" @32,135 26x16 size=14 color=#8A7E72 align=Left lines=1
+text "減らす" @32,163 98x45 size=17 color=#6B4A2F align=Center lines=1
+text "増やす" @138,163 98x45 size=17 color=#6B4A2F align=Center lines=1
+text "{ \"type\": \"progress\", \"props\": { \"value\"…" @26,239 308x28 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
+text "value は 0〜1 の割合です（50% なら 0.5）。" @16,283 238x18 size=12 color=#8A7E72 align=Left lines=1
+text "円（circle）と色" @16,325 95x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "\"shape\": \"circle\", \"color\": \"@color/succ…" @26,456 308x42 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=3
+text "左の円は上のバーと同じ値（state.pct）を読んでいるので、一緒に動きます。…" @16,514 328x54 size=12 color=#8A7E72 align=Left lines=3
+text "終わりの見えない形" @16,592 114x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "処理中の形を出す" @32,635 296x45 size=17 color=#6B4A2F align=Center lines=1
+text "{ \"type\": \"progress\" } / { \"type\": \"prog…" @26,711 308x9 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=3
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#C8873A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1

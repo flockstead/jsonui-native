@@ -1,0 +1,43 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.0 column @0,64 360x534 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x319 w=fill
+body.children.0.children.0.children.0 text @16,76 114x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.0.children.1 column @16,103 328x192 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.0.children.1.children.0 stack @32,119 296x160 w=fill h=160 r=12
+body.children.0.children.0.children.1.children.0.children.0 image @32,119 296x160 w=fill h=fill
+body.children.0.children.0.children.1.children.0.children.1 column @32,180 296x99 pad=32,16,14,16 w=fill bg=linear(#00000000>#000000AA)
+body.children.0.children.0.children.1.children.0.children.1.children.0 text @48,212 100x30 | font=20 weight=700 color=#FFFFFF
+body.children.0.children.0.children.1.children.0.children.1.children.1 text @48,244 126x21 | font=14 color=#FFFFFF
+body.children.0.children.0.children.1.children.0.children.2 stack @32,119 296x160 pad=12,12,12,12 w=fill h=fill
+body.children.0.children.0.children.1.children.0.children.2.children.0 text @274,131 42x21 pad=3,8,3,8 bg=#F07070 r=6 | font=12 weight=700 color=#FFFFFF fill=#F07070 tl=#34302C
+body.children.0.children.0.children.2 text @16,303 328x48 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#332C25 tl=#1C1814
+body.children.0.children.0.children.3 text @16,359 296x36 | font=12 color=#A89C8F
+body.children.0.children.1 column @16,419 328x147 w=fill
+body.children.0.children.1.children.0 text @16,419 133x19 | font=13 weight=600 color=#A89C8F
+body.children.0.children.1.children.1 column @16,445 328x121 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#26211C tl=#1C1814
+body.children.0.children.1.children.1.children.0 row @32,461 296x64 w=fill
+body.children.0.children.1.children.1.children.0.children.0 stack @32,461 93x64 pad=6,6,6,6 w=fill h=64 bg=#C8873A33 r=8 fill=#463522 tl=#26211C
+body.children.0.children.1.children.1.children.0.children.0.children.0 stack @38,467 18x18 w=18 h=18 bg=#D9B08C r=9 fill=#D9B08C tl=#463522
+body.children.0.children.1.children.1.children.0.children.1 stack @133,461 93x64 pad=6,6,6,6 w=fill h=64 bg=#C8873A33 r=8 fill=#463522 tl=#26211C
+body.children.0.children.1.children.1.children.0.children.1.children.0 stack @171,485 18x18 w=18 h=18 bg=#D9B08C r=9 fill=#D9B08C tl=#463522
+body.children.0.children.1.children.1.children.0.children.2 stack @235,461 93x64 pad=6,6,6,6 w=fill h=64 bg=#C8873A33 r=8 fill=#463522 tl=#26211C
+body.children.0.children.1.children.1.children.0.children.2.children.0 stack @304,501 18x18 w=18 h=18 bg=#D9B08C r=9 fill=#D9B08C tl=#463522
+body.children.0.children.1.children.1.children.1 row @32,537 296x13 w=fill
+body.children.0.children.1.children.1.children.1.children.0 text @32,537 93x13 w=fill | font=11 color=#A89C8F align=center maxLines=1 minScale=0.5
+body.children.0.children.1.children.1.children.1.children.1 text @133,537 93x13 w=fill | font=11 color=#A89C8F align=center maxLines=1 minScale=0.5
+body.children.0.children.1.children.1.children.1.children.2 text @235,537 93x13 w=fill | font=11 color=#A89C8F align=center maxLines=1 minScale=0.5
+text "重ねる" @56,15 66x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "写真に文字を重ねる" @16,76 114x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "NEW" @282,134 26x14 size=12 weight=700 color=#FFFFFF align=Left lines=1
+text "季節の新作" @48,212 100x30 size=20 weight=700 color=#FFFFFF align=Left lines=1
+text "あたたかい栗のラテ" @48,244 126x21 size=14 color=#FFFFFF align=Left lines=1
+text "{ \"type\": \"stack\", \"props\": { \"alignment…" @26,311 308x32 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=2
+text "後に書いた子ほど手前に描きます。alignment は 9 か所（topStar…" @16,359 328x36 size=12 color=#A89C8F align=Left lines=2
+text "置き場所（alignment）" @16,419 133x19 size=13 weight=600 color=#A89C8F align=Left lines=1
+text "topStart" @59,537 39x13 size=11 color=#A89C8F align=Center lines=1
+text "center" @166,537 29x13 size=11 color=#A89C8F align=Center lines=1
+text "bottomEnd" @255,537 52x13 size=11 color=#A89C8F align=Center lines=1
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1

@@ -1,0 +1,19 @@
+root = true
+
+# Kotlin の整形のルール（ktlint。#9）。今のコードの書き方に合わせ、書き換えが大きくなる折り返しのルールは外している。
+# 外したルールを戻すときは、./gradlew ktlintFormat の差分を 1 つの PR にまとめる。
+[*.{kt,kts}]
+indent_style = space
+indent_size = 4
+max_line_length = 140
+ktlint_code_style = intellij_idea
+ktlint_function_naming_ignore_when_annotated_with = Composable, Test
+ktlint_standard_argument-list-wrapping = disabled
+ktlint_standard_parameter-list-wrapping = disabled
+ktlint_standard_function-signature = disabled
+ktlint_standard_class-signature = disabled
+ktlint_standard_function-literal = disabled
+ktlint_standard_binary-expression-wrapping = disabled
+ktlint_standard_blank-line-between-when-conditions = disabled
+ktlint_standard_statement-wrapping = disabled
+ktlint_standard_max-line-length = disabled

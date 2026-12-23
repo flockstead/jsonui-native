@@ -1,0 +1,8 @@
+body scroll @0,132 402x708 w=fill h=fill bg=#1C1814
+body.children.0 column @0,132 402x241 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,144 370x197 w=fill
+body.children.0.children.0.children.0 text @16,144 85x16 | font=13 weight=600 color=#A89C8F
+body.children.0.children.0.children.1 column @16,168 370x120 pad=16,16,16,16 w=fill bg=#26211C r=12
+body.children.0.children.0.children.1.children.0 text @32,184 327x36 | font=15 color=#EDE6DC
+body.children.0.children.0.children.1.children.1 button @32,232 338x40 pad=10,16,10,16 w=fill bg=#007AFF r=10 | weight=600 color=#FFFFFF align=center
+body.children.0.children.0.children.2 text @16,296 370x45 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F

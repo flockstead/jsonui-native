@@ -1,0 +1,341 @@
+{
+ "tag": "body",
+ "name": "body",
+ "kind": "element",
+ "x": 0,
+ "y": 0,
+ "width": 390,
+ "height": 213,
+ "style": {
+  "display": "block",
+  "border-top-color": "rgb(0, 0, 0)",
+  "border-right-color": "rgb(0, 0, 0)",
+  "border-bottom-color": "rgb(0, 0, 0)",
+  "border-left-color": "rgb(0, 0, 0)",
+  "color": "rgb(0, 0, 0)",
+  "font-family": "\"Times New Roman\"",
+  "font-size": "16px",
+  "font-weight": "400",
+  "list-style-type": "disc"
+ },
+ "children": [
+  {
+   "tag": "div",
+   "name": "div",
+   "kind": "element",
+   "x": 0,
+   "y": 0,
+   "width": 390,
+   "height": 60,
+   "style": {
+    "display": "block",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "\"Times New Roman\"",
+    "font-size": "16px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [
+    {
+     "tag": "#text",
+     "name": "文字",
+     "kind": "#text",
+     "x": 0,
+     "y": 0,
+     "width": 93.78,
+     "height": 17,
+     "textWidth": 93.78,
+     "style": {
+      "color": "rgb(0, 0, 0)",
+      "font-family": "\"Times New Roman\"",
+      "font-size": "16px",
+      "font-weight": "400"
+     },
+     "text": "READ MORE",
+     "children": []
+    },
+    {
+     "tag": "p",
+     "name": "p",
+     "kind": "text",
+     "x": 0,
+     "y": 18,
+     "width": 390,
+     "height": 21,
+     "style": {
+      "display": "block",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "\"Times New Roman\"",
+      "font-size": "16px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [],
+     "text": "本文の段落",
+     "textWidth": 80.38
+    },
+    {
+     "tag": "#text",
+     "name": "文字",
+     "kind": "#text",
+     "x": 0,
+     "y": 40,
+     "width": 201.73,
+     "height": 17,
+     "textWidth": 201.73,
+     "style": {
+      "color": "rgb(0, 0, 0)",
+      "font-family": "\"Times New Roman\"",
+      "font-size": "16px",
+      "font-weight": "400"
+     },
+     "text": "MORE HEALTH STORIES が",
+     "children": []
+    }
+   ]
+  },
+  {
+   "tag": "div",
+   "name": "div",
+   "kind": "element",
+   "x": 0,
+   "y": 60,
+   "width": 390,
+   "height": 57,
+   "style": {
+    "display": "block",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "\"Times New Roman\"",
+    "font-size": "16px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [
+    {
+     "tag": "#text",
+     "name": "文字",
+     "kind": "#text",
+     "x": 0,
+     "y": 60,
+     "width": 58.64,
+     "height": 17,
+     "textWidth": 58.64,
+     "style": {
+      "color": "rgb(0, 0, 0)",
+      "font-family": "\"Times New Roman\"",
+      "font-size": "16px",
+      "font-weight": "400"
+     },
+     "text": "facebook",
+     "children": []
+    },
+    {
+     "tag": "p",
+     "name": "p",
+     "kind": "text",
+     "x": 0,
+     "y": 78,
+     "width": 390,
+     "height": 21,
+     "style": {
+      "display": "block",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "\"Times New Roman\"",
+      "font-size": "16px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [],
+     "text": "ａｂｃ全角は残す？",
+     "textWidth": 144.75
+    },
+    {
+     "tag": "#text",
+     "name": "文字",
+     "kind": "#text",
+     "x": 0,
+     "y": 99,
+     "width": 42.66,
+     "height": 17,
+     "textWidth": 42.66,
+     "style": {
+      "color": "rgb(0, 0, 0)",
+      "font-family": "\"Times New Roman\"",
+      "font-size": "16px",
+      "font-weight": "400"
+     },
+     "text": "strasse",
+     "children": []
+    }
+   ]
+  },
+  {
+   "tag": "div",
+   "name": "div",
+   "kind": "element",
+   "x": 0,
+   "y": 117,
+   "width": 390,
+   "height": 57,
+   "style": {
+    "display": "block",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "\"Times New Roman\"",
+    "font-size": "16px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [
+    {
+     "tag": "#text",
+     "name": "文字",
+     "kind": "#text",
+     "x": 0,
+     "y": 117,
+     "width": 58.27,
+     "height": 17,
+     "textWidth": 58.27,
+     "style": {
+      "color": "rgb(0, 0, 0)",
+      "font-family": "\"Times New Roman\"",
+      "font-size": "16px",
+      "font-weight": "400"
+     },
+     "text": "YouTube",
+     "children": []
+    },
+    {
+     "tag": "p",
+     "name": "p",
+     "kind": "text",
+     "x": 0,
+     "y": 135,
+     "width": 390,
+     "height": 21,
+     "style": {
+      "display": "block",
+      "border-top-color": "rgb(0, 0, 0)",
+      "border-right-color": "rgb(0, 0, 0)",
+      "border-bottom-color": "rgb(0, 0, 0)",
+      "border-left-color": "rgb(0, 0, 0)",
+      "color": "rgb(0, 0, 0)",
+      "font-family": "\"Times New Roman\"",
+      "font-size": "16px",
+      "font-weight": "400",
+      "list-style-type": "disc"
+     },
+     "children": [],
+     "text": "そのまま",
+     "textWidth": 65.5
+    },
+    {
+     "tag": "#text",
+     "name": "文字",
+     "kind": "#text",
+     "x": 0,
+     "y": 156,
+     "width": 58.66,
+     "height": 17,
+     "textWidth": 58.66,
+     "style": {
+      "color": "rgb(0, 0, 0)",
+      "font-family": "\"Times New Roman\"",
+      "font-size": "16px",
+      "font-weight": "400"
+     },
+     "text": "LinkedIn",
+     "children": []
+    }
+   ]
+  },
+  {
+   "tag": "p",
+   "name": "p",
+   "kind": "text",
+   "x": 0,
+   "y": 174,
+   "width": 390,
+   "height": 21,
+   "style": {
+    "display": "block",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "\"Times New Roman\"",
+    "font-size": "16px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [],
+   "text": "INLINE STRASSE ❤️ が",
+   "textWidth": 170.13
+  },
+  {
+   "tag": "p",
+   "name": "p.fl",
+   "kind": "text",
+   "x": 0,
+   "y": 195,
+   "width": 390,
+   "height": 18,
+   "style": {
+    "display": "block",
+    "border-top-color": "rgb(0, 0, 0)",
+    "border-right-color": "rgb(0, 0, 0)",
+    "border-bottom-color": "rgb(0, 0, 0)",
+    "border-left-color": "rgb(0, 0, 0)",
+    "color": "rgb(0, 0, 0)",
+    "font-family": "\"Times New Roman\"",
+    "font-size": "16px",
+    "font-weight": "400",
+    "list-style-type": "disc"
+   },
+   "children": [],
+   "text": "All day comfort",
+   "textWidth": 105.75,
+   "mixed": true,
+   "runs": [
+    {
+     "text": "All day ",
+     "fontWeight": "400",
+     "color": "rgb(0, 0, 0)",
+     "fontStyle": "normal",
+     "fontSize": "16px",
+     "decoration": "none"
+    },
+    {
+     "text": "comfort",
+     "fontWeight": "700",
+     "color": "rgb(0, 0, 0)",
+     "fontStyle": "normal",
+     "fontSize": "16px",
+     "decoration": "none"
+    }
+   ]
+  }
+ ],
+ "viewportWidth": 390,
+ "viewportHeight": 800
+}

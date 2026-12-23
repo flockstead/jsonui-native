@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fragment の見本の入れ物（EmbeddedCampaignActivity）。作り直しで Fragment を戻すため、決まった id にする。 -->
+    <item name="embedded_container" type="id" />
+</resources>

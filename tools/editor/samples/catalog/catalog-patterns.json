@@ -1,0 +1,661 @@
+{
+  "version": 1,
+  "state": {
+    "tab": "details",
+    "faqOpen": true,
+    "quantity": 1,
+    "size": "m",
+    "unread": 120
+  },
+  "navigation": {
+    "title": "組み合わせて作る部品"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "どれも組み込みの部品ではなく、state・setState・visible と基本の部品で書いています。",
+              "fontSize": 14,
+              "color": "@color/textSecondary"
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "タブ",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 4,
+                      "width": "fill",
+                      "padding": 4,
+                      "background": "@color/surfaceVariant",
+                      "cornerRadius": 10
+                    },
+                    "children": [
+                      {
+                        "type": "button",
+                        "props": {
+                          "title": "詳細",
+                          "width": "fill",
+                          "cornerRadius": 8,
+                          "padding": {
+                            "vertical": 8
+                          },
+                          "fontSize": 14,
+                          "background": "${state.tab == 'details' ? '@color/surface' : '#00000000'}",
+                          "color": "${state.tab == 'details' ? '@color/text' : '@color/textSecondary'}",
+                          "accessibilitySelected": "${state.tab == 'details'}"
+                        },
+                        "onTap": {
+                          "type": "setState",
+                          "path": "tab",
+                          "value": "details"
+                        }
+                      },
+                      {
+                        "type": "button",
+                        "props": {
+                          "title": "レビュー 👍",
+                          "width": "fill",
+                          "cornerRadius": 8,
+                          "padding": {
+                            "vertical": 8
+                          },
+                          "fontSize": 14,
+                          "background": "${state.tab == 'reviews' ? '@color/surface' : '#00000000'}",
+                          "color": "${state.tab == 'reviews' ? '@color/text' : '@color/textSecondary'}",
+                          "accessibilitySelected": "${state.tab == 'reviews'}"
+                        },
+                        "onTap": {
+                          "type": "setState",
+                          "path": "tab",
+                          "value": "reviews"
+                        }
+                      },
+                      {
+                        "type": "button",
+                        "props": {
+                          "title": "Q&A",
+                          "width": "fill",
+                          "cornerRadius": 8,
+                          "padding": {
+                            "vertical": 8
+                          },
+                          "fontSize": 14,
+                          "background": "${state.tab == 'qa' ? '@color/surface' : '#00000000'}",
+                          "color": "${state.tab == 'qa' ? '@color/text' : '@color/textSecondary'}",
+                          "accessibilitySelected": "${state.tab == 'qa'}"
+                        },
+                        "onTap": {
+                          "type": "setState",
+                          "path": "tab",
+                          "value": "qa"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "香ばしい深煎りの豆を使った、定番のラテです。",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    },
+                    "visible": "${state.tab == 'details'}"
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "「甘くて濃い。リピートします❤️」ほか 2 件",
+                      "fontSize": 15,
+                      "color": "@color/text"
+                    },
+                    "visible": "${state.tab == 'reviews'}"
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "質問はまだありません。",
+                      "fontSize": 15,
+                      "color": "@color/textSecondary"
+                    },
+                    "visible": "${state.tab == 'qa'}"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"visible\": \"$${state.tab == 'details'}\"",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "アコーディオン",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "width": "fill",
+                      "alignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "送料はかかりますか",
+                          "fontSize": 15,
+                          "color": "@color/text",
+                          "width": "fill"
+                        }
+                      },
+                      {
+                        "type": "icon",
+                        "props": {
+                          "name": "${state.faqOpen ? 'chevronUp' : 'chevronDown'}",
+                          "size": 18,
+                          "color": "@color/textSecondary"
+                        }
+                      }
+                    ],
+                    "onTap": {
+                      "type": "setState",
+                      "path": "faqOpen",
+                      "value": "${!state.faqOpen}"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "全国一律で 500 円です。3,000 円以上のご注文は無料です。",
+                      "fontSize": 14,
+                      "color": "@color/textSecondary"
+                    },
+                    "visible": "${state.faqOpen}"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"onTap\": { \"type\": \"setState\", \"path\": \"faqOpen\", \"value\": \"$${!state.faqOpen}\" }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "ステッパー",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 8,
+                      "width": "fill",
+                      "alignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "数量",
+                          "fontSize": 15,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "spacer"
+                      },
+                      {
+                        "type": "button",
+                        "props": {
+                          "title": "−",
+                          "disabled": "${state.quantity <= 1}",
+                          "width": 48,
+                          "padding": {
+                            "horizontal": 0,
+                            "vertical": 8
+                          }
+                        },
+                        "onTap": {
+                          "type": "setState",
+                          "path": "quantity",
+                          "value": "${state.quantity > 1 ? state.quantity - 1 : 1}"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "${state.quantity}",
+                          "fontSize": 18,
+                          "fontWeight": "semibold",
+                          "color": "@color/text",
+                          "width": 40,
+                          "textAlign": "center"
+                        }
+                      },
+                      {
+                        "type": "button",
+                        "props": {
+                          "title": "+",
+                          "disabled": "${state.quantity >= 9}",
+                          "width": 48,
+                          "padding": {
+                            "horizontal": 0,
+                            "vertical": 8
+                          }
+                        },
+                        "onTap": {
+                          "type": "setState",
+                          "path": "quantity",
+                          "value": "${state.quantity < 9 ? state.quantity + 1 : 9}"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"value\": \"$${state.quantity > 1 ? state.quantity - 1 : 1}\", \"disabled\": \"$${state.quantity <= 1}\"",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "端で押せなくするだけでなく、値の式でも 1〜9 に収めます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "セグメント",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "width": "fill",
+                      "cornerRadius": 8,
+                      "border": {
+                        "width": 1,
+                        "color": "@color/brand"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "button",
+                        "props": {
+                          "title": "S",
+                          "width": "fill",
+                          "cornerRadius": 0,
+                          "padding": {
+                            "vertical": 8
+                          },
+                          "fontSize": 14,
+                          "background": "${state.size == 's' ? '@color/brand' : '@color/background'}",
+                          "color": "${state.size == 's' ? '@color/onBrand' : '@color/text'}"
+                        },
+                        "onTap": {
+                          "type": "setState",
+                          "path": "size",
+                          "value": "s"
+                        }
+                      },
+                      {
+                        "type": "button",
+                        "props": {
+                          "title": "M",
+                          "width": "fill",
+                          "cornerRadius": 0,
+                          "padding": {
+                            "vertical": 8
+                          },
+                          "fontSize": 14,
+                          "background": "${state.size == 'm' ? '@color/brand' : '@color/background'}",
+                          "color": "${state.size == 'm' ? '@color/onBrand' : '@color/text'}"
+                        },
+                        "onTap": {
+                          "type": "setState",
+                          "path": "size",
+                          "value": "m"
+                        }
+                      },
+                      {
+                        "type": "button",
+                        "props": {
+                          "title": "L",
+                          "width": "fill",
+                          "cornerRadius": 0,
+                          "padding": {
+                            "vertical": 8
+                          },
+                          "fontSize": 14,
+                          "background": "${state.size == 'l' ? '@color/brand' : '@color/background'}",
+                          "color": "${state.size == 'l' ? '@color/onBrand' : '@color/text'}"
+                        },
+                        "onTap": {
+                          "type": "setState",
+                          "path": "size",
+                          "value": "l"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "サイズ: ${uppercase(state.size)}",
+                      "fontSize": 14,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"background\": \"$${state.size == 'm' ? '@color/brand' : '@color/background'}\"",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "バッジ",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 8,
+                      "width": "fill",
+                      "alignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "stack",
+                        "props": {
+                          "alignment": "topEnd",
+                          "width": 56,
+                          "height": 48
+                        },
+                        "children": [
+                          {
+                            "type": "column",
+                            "props": {
+                              "width": 48,
+                              "height": 48,
+                              "alignment": "center",
+                              "padding": {
+                                "top": 12
+                              },
+                              "background": "@color/background",
+                              "cornerRadius": 12
+                            },
+                            "children": [
+                              {
+                                "type": "icon",
+                                "props": {
+                                  "name": "bell",
+                                  "size": 24,
+                                  "color": "@color/text"
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "stack",
+                            "props": {
+                              "padding": {
+                                "horizontal": 6,
+                                "vertical": 2
+                              },
+                              "background": "@color/danger",
+                              "cornerRadius": 9
+                            },
+                            "visible": "${state.unread > 0}",
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "${state.unread > 99 ? '99+' : state.unread}",
+                                  "fontSize": 12,
+                                  "color": "#FFFFFF"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "spacer"
+                      },
+                      {
+                        "type": "button",
+                        "props": {
+                          "title": "0 件"
+                        },
+                        "onTap": {
+                          "type": "setState",
+                          "path": "unread",
+                          "value": 0
+                        }
+                      },
+                      {
+                        "type": "button",
+                        "props": {
+                          "title": "120 件"
+                        },
+                        "onTap": {
+                          "type": "setState",
+                          "path": "unread",
+                          "value": 120
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"text\": \"$${state.unread > 99 ? '99+' : state.unread}\", \"visible\": \"$${state.unread > 0}\"",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

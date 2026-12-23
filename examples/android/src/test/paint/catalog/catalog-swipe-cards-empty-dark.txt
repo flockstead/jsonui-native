@@ -1,0 +1,30 @@
+body column @0,64 360x656 pad=12,16,16,16 w=fill h=fill bg=#1C1814 fill=#1C1814 tl=#1C1814
+body.children.0 text @16,76 328x103 | font=14 color=#A89C8F
+body.children.1 swipeCards #emptyDeck @16,191 328x295 w=fill
+body.children.1.empty column @16,191 328x295 pad=24,24,24,24 w=fill h=fill bg=#26211C r=20 tl=#1C1814
+body.children.1.empty.children.0 spacer @180,215 0x53
+body.children.1.empty.children.1 text @107,281 145x30 | font=20 weight=700 color=#EDE6DC
+body.children.1.empty.children.2 text @121,323 117x22 | font=15 color=#A89C8F
+body.children.1.empty.children.3 button @128,357 104x41 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#26211C
+body.children.1.empty.children.4 spacer @180,409 0x53
+body.children.2 row @16,499 233x41
+body.children.2.children.0 button @16,499 91x41 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#3A2E4D tl=#1C1814
+body.children.2.children.1 button @131,499 118x41 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#3A2E4D tl=#1C1814
+body.children.3 row @16,551 328x41 w=fill
+body.children.3.children.0 text @16,561 215x22 w=fill | font=15 color=#EDE6DC
+body.children.3.children.1 button @243,551 101x41 pad=10,24,10,24 bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#1C1814
+body.children.4 text @16,604 328x100 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F maxLines=10 fill=#332C25 tl=#1C1814
+text "払い終えたとき" @56,15 154x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
+text "残りのカードが無くなると、swipeCards はカードの代わりに empty …" @16,76 328x103 size=14 color=#A89C8F align=Left lines=5
+text "全部見ました☕️" @107,281 145x30 size=20 weight=700 color=#EDE6DC align=Left lines=1
+text "気になるのは 2 品" @121,323 117x22 size=15 color=#A89C8F align=Left lines=1
+text "最初から" @128,357 104x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "✕ パス" @16,499 91x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "♡ 気になる" @131,499 118x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "1 枚戻す" @243,551 101x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
+text "残り 0 枚・気になる 2 品" @16,561 161x22 size=15 color=#EDE6DC align=Left lines=1
+text "{ \"type\": \"swipeCards\", \"props\": { \"bind…" @26,612 308x84 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=6
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1

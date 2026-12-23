@@ -1,0 +1,10 @@
+name = "jsonui-inputs-model"
+version = "0.1.0"
+defaultTargets = ["jsonui-inputs-model"]
+
+[[lean_lib]]
+name = "JsonUIInputsModel"
+
+[[lean_exe]]
+name = "jsonui-inputs-model"
+root = "Main"

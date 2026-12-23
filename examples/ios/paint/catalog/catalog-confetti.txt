@@ -1,0 +1,33 @@
+body scroll @0,116 402x675 w=fill h=fill bg=#FAF7F2
+body.children.0 column @0,116 402x1223 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,128 370x396 w=fill
+body.children.0.children.0.children.0 text @16,128 138x16 | font=13 weight=600 color=#8A7E72 ink=#7B6D61
+body.children.0.children.0.children.1 stack @16,152 370x240 w=fill h=240 bg=#C8873A22 r=12 tl=#FAF7F2
+body.children.0.children.0.children.1.children.0 column @16,152 370x240 pad=16,16,16,16 w=fill h=fill
+body.children.0.children.0.children.1.children.0.children.0 spacer @201,168 0x57
+body.children.0.children.0.children.1.children.0.children.1 text @79,235 243x24 | font=20 weight=700 color=#3A3A3A align=center ink=#2A2B2D
+body.children.0.children.0.children.1.children.0.children.2 button @140,269 123x40 pad=10,16,10,16 bg=#007AFF r=10 | weight=600 color=#FFFFFF align=center fill=#0079FE tl=#F3E8D9
+body.children.0.children.0.children.1.children.0.children.3 spacer @201,319 0x57
+body.children.0.children.0.children.1.children.1 confetti @16,152 370x240 w=fill h=fill
+body.children.0.children.0.children.2 text @16,400 370x59 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#F3ECE3 ink=#7C6E62
+body.children.0.children.0.children.3 text @16,467 369x57 | font=12 color=#8A7E72 ink=#786B5E
+body.children.0.children.1 column @16,548 370x367 w=fill
+body.children.0.children.1.children.0 text @16,548 134x16 | font=13 weight=600 color=#8A7E72 ink=#7B6F62
+body.children.0.children.1.children.1 stack @16,572 370x240 w=fill h=240 bg=#1A140B r=12 tl=#FAF7F2
+body.children.0.children.1.children.1.children.0 column @16,572 370x240 pad=16,16,16,16 w=fill h=fill
+body.children.0.children.1.children.1.children.0.children.0 spacer @201,588 0x82
+body.children.0.children.1.children.1.children.0.children.1 text @133,680 135x24 | font=20 weight=700 color=#F3DC94 align=center ink=#FFF4CB
+body.children.0.children.1.children.1.children.0.children.2 spacer @201,714 0x82
+body.children.0.children.1.children.1.children.1 confetti @16,572 370x240 w=fill h=fill
+body.children.0.children.1.children.2 text @16,820 370x59 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.1.children.3 text @16,887 359x29 | font=12 color=#8A7E72
+body.children.0.children.2 column @16,939 370x367 w=fill
+body.children.0.children.2.children.0 text @16,939 85x16 | font=13 weight=600 color=#8A7E72
+body.children.0.children.2.children.1 stack @16,963 370x240 w=fill h=240 bg=#C8873A22 r=12
+body.children.0.children.2.children.1.children.0 column @16,963 370x240 pad=16,16,16,16 w=fill h=fill
+body.children.0.children.2.children.1.children.0.children.0 spacer @201,979 0x82
+body.children.0.children.2.children.1.children.0.children.1 text @82,1071 237x24 | font=20 weight=700 color=#3A3A3A align=center
+body.children.0.children.2.children.1.children.0.children.2 spacer @201,1105 0x82
+body.children.0.children.2.children.1.children.1 confetti @16,963 370x240 w=fill h=fill
+body.children.0.children.2.children.2 text @16,1211 370x45 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.2.children.3 text @16,1264 365x43 | font=12 color=#8A7E72

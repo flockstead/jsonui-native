@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "果物を選ぶ"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "選んで戻る",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "りんご🍎",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "back",
+                      "result": {
+                        "name": "りんご🍎",
+                        "id": "apple"
+                      }
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "ぶどう🍇",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "back",
+                      "result": {
+                        "name": "ぶどう🍇",
+                        "id": "grapes"
+                      }
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "がき（柿）",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "back",
+                      "result": {
+                        "name": "がき（柿）",
+                        "id": "persimmon"
+                      }
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "選ばずに閉じる",
+                      "width": "fill"
+                    },
+                    "onTap": {
+                      "type": "back"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"back\", \"result\": { \"name\": \"りんご🍎\", \"id\": \"apple\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "result を付けた back は、この画面を閉じて、開いた画面の onResult に値を返します。「選ばずに閉じる」は result を書かない back なので、何も返しません。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

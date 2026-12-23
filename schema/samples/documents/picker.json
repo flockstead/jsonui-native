@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "state": { "order": { "size": null, "color": 1 } },
+  "body": {
+    "type": "column",
+    "props": { "spacing": 12, "padding": 16, "width": "fill" },
+    "children": [
+      {
+        "type": "picker",
+        "props": {
+          "bind": "order.size",
+          "placeholder": "サイズを選ぶ",
+          "options": [
+            { "value": "s", "label": "S" },
+            { "value": "m", "label": "M" },
+            { "value": "l", "label": "L（大きめ）👕" }
+          ],
+          "padding": { "vertical": 8, "horizontal": 12 },
+          "border": { "color": "#DADCE0" },
+          "cornerRadius": 8
+        },
+        "onChange": { "type": "setState", "path": "order.touched", "value": true }
+      },
+      {
+        "type": "row",
+        "props": { "spacing": 12 },
+        "children": [
+          { "type": "text", "props": { "text": "色" } },
+          {
+            "type": "picker",
+            "props": {
+              "bind": "order.color",
+              "options": [
+                { "value": 1, "label": "ネイビー" },
+                { "value": 2, "label": "生成り" },
+                { "value": 3, "label": "チャコール" }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "type": "button",
+        "props": { "title": "カートに入れる", "disabled": "${state.order.size == null}" },
+        "onTap": { "type": "setState", "path": "order.added", "value": true }
+      }
+    ]
+  }
+}

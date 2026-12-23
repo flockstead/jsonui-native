@@ -1,0 +1,36 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#FAF7F2 fill=#141414 tl=#FAF7F2
+body.children.0 column @0,64 360x1136 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x417 w=fill
+body.children.0.children.0.children.0 text @16,76 304x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.0.children.1 column @16,103 328x233 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.0.children.1.children.0 video @32,119 296x167 w=fill ratio=1.78 r=8
+body.children.0.children.0.children.1.children.1 text @32,297 161x22 | font=15 weight=600 color=#3A3A3A
+body.children.0.children.0.children.2 text @16,343 318x56 | font=13 color=#8A7E72
+body.children.0.children.0.children.3 text @16,407 328x86 pad=8,10,8,10 w=fill bg=#FFFFFF r=8 | font=12 family=monospace color=#8A7E72 fill=#FFFEFE tl=#FAF7F2
+body.children.0.children.1 column @16,517 328x323 w=fill
+body.children.0.children.1.children.0 text @16,517 184x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.1.children.1 column @16,544 328x199 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.1.children.1.children.0 video @32,560 296x167 w=fill ratio=1.78 r=8
+body.children.0.children.1.children.2 text @16,751 319x37 | font=13 color=#8A7E72
+body.children.0.children.1.children.3 text @16,796 328x44 pad=8,10,8,10 w=fill bg=#FFFFFF r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.2 column @16,864 328x304 w=fill
+body.children.0.children.2.children.0 text @16,864 139x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.2.children.1 column @16,891 328x199 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.2.children.1.children.0 video @32,907 296x167 w=fill ratio=1.78 r=8
+body.children.0.children.2.children.2 text @16,1097 291x19 | font=13 color=#8A7E72
+body.children.0.children.2.children.3 text @16,1124 328x44 pad=8,10,8,10 w=fill bg=#FFFFFF r=8 | font=12 family=monospace color=#8A7E72
+text "controls は既定で出します。音は autoplay でなければ出ます（m…" @0,0 0x0 size=13 color=#8A7E72 align=Left lines=2
+text "poster が無ければ、再生できるまで黒で塗ります。" @0,0 0x0 size=13 color=#8A7E72 align=Left lines=1
+text "{ \"type\": \"video\", \"props\": { \"url\": \"…\"…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
+text "{ \"type\": \"video\", \"props\": { \"url\": \"…\"…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
+text "再生前の画像が無いとき" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "動画" @56,15 44x33 size=22 weight=400 family=FontFamily.SansSerif color=#1D1B20 lh=28 ls=0 lines=1
+text "見えたら自動で再生（音なし・繰り返し・操作なし）" @16,76 304x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "こもれび珈琲の朝の一杯" @32,297 161x22 size=15 weight=600 color=#3A3A3A align=Left lines=1
+text "画面に半分以上見えたら音を消して再生し、見えなくなると止めます。画面の中で同時に…" @16,343 328x56 size=13 color=#8A7E72 align=Left lines=3
+text "{ \"type\": \"video\", \"props\": { \"url\": \"…/…" @26,415 308x70 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=5
+text "押して再生（OS の標準の操作）" @16,517 184x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#C8873A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
