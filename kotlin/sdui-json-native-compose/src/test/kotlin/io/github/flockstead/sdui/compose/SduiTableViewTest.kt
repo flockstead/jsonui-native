@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -18,6 +19,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * `table` の `onRowTap`（仕様 13 節「表」）。押した行の `item`（JSON に書いた行）と `index`（`rows` の中の番号）で実行する。
@@ -102,6 +104,30 @@ class SduiTableViewTest {
 
     private fun order(): List<String> =
         listOf("a", "b", "c").sortedBy { rule.onNodeWithText(it).getUnclippedBoundsInRoot().top.value }
+
+    /**
+     * 幅が足りないとき、途中で折り返せない語（「180g」）の列はその幅を守り、長い文の列の方を細くする。固定の列を引いた残りを
+     * 2 列で等分した幅（80）は、大きい文字の「180g」（余白を含む）より狭い。
+     */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) // 文字の幅を本物の書体で測る
+    fun aColumnKeepsTheWidthOfItsUnbreakableWord() {
+        val narrow = SduiDocument.parse(
+            """
+            {"body": {"type": "column", "children": [
+              {"type": "table", "props": {"width": 220, "fontSize": 40, "cellPadding": 4,
+                "columns": [{"title": "項", "key": "a", "width": 60}, {"title": "説明", "key": "b"}, {"title": "重", "key": "c"}],
+                "rows": [{"a": "1", "b": "とても長い説明の文がここに入ります", "c": "180g"}]}},
+              {"type": "text", "props": {"text": "180g", "fontSize": 40}}
+            ]}}
+            """.trimIndent(),
+        )
+        rule.setContent { SduiView(narrow) }
+        val cells = rule.onAllNodesWithText("180g")
+        val alone = cells[1].getUnclippedBoundsInRoot()
+        val inTable = cells[0].getUnclippedBoundsInRoot()
+        assertEquals((alone.right - alone.left).value + 8f, (inTable.right - inTable.left).value, 1f)
+    }
 
     /** 並べ替えられる見出しを押すと bind に {column, descending} を書いて onChange。もう一度押すと向きを裏返す。 */
     @Test

@@ -9,6 +9,10 @@ export type Scheme = "light" | "dark";
 /** テーマの `appearance`（仕様 15.3 節）。 */
 export type Appearance = "system" | "light" | "dark";
 
+/** 見た目の決め方の呼び名。 */
+export const APPEARANCE_LABELS: Readonly<Record<Appearance, string>> = { system: "端末に合わせる", light: "いつもライト", dark: "いつもダーク" };
+
+/** 選べる見た目（選ぶ所に並べる順）。 */
 export const APPEARANCES: readonly Appearance[] = ["system", "light", "dark"];
 
 /** 色の名前（`@color/<名前>` の名前）。空でなく、前後に空白が無く、改行を含まない 64 文字まで。 */
@@ -52,7 +56,7 @@ export function themeColors(theme: Json | null, scheme: Scheme): ReadonlyMap<str
 }
 
 /**
- * キャンバスの色の表に、名前付きのテーマ（骨格の theme が指す。#758）の色を足す。既定のテーマの色が先に勝ち、名前付きのテーマは
+ * キャンバスの色の表に、名前付きのテーマ（骨格の theme が指す）の色を足す。既定のテーマの色が先に勝ち、名前付きのテーマは
  * 名前の順で先のものが勝つ（どの画面がどのアプリのものかは決めないので、全部のテーマの色を 1 つの表にする）。見た目（scheme）は
  * 既定のテーマで決めたものを使う。
  */
@@ -195,4 +199,28 @@ export function nextColorName(theme: Json | null): string {
 /** テーマの色の名前（並びのまま）。 */
 export function colorNames(theme: Json | null): string[] {
   return isObject(theme) && isObject(theme.colors) ? Object.keys(theme.colors) : [];
+}
+
+/** 色を使う側 1 つ: 呼び名と中身（読めていなければ null）。同じ呼び名が並んでもよい。 */
+export type ColorSource = readonly [label: string, document: Json | null];
+
+/**
+ * 色の名前 → その色を使っている所の呼び名（出てくる順）。使っていない色は表に入れない。`theme` を渡すと、テーマの中の名前付きの
+ * スタイル・部品の既定値が使う色も数える。色を指すのは、文字全体が `@color/名前` のときと、式の中の `'@color/名前'`（名前は全部が合うときだけ）。
+ */
+export function colorUses(names: readonly string[], sources: readonly ColorSource[], theme: Json | null = null): Map<string, string[]> {
+  const known = new Set(names);
+  const uses = new Map<string, Set<string>>();
+  const own: ColorSource[] = isObject(theme) ? [["テーマの決まった見た目", [theme.styles ?? null, theme.defaults ?? null]]] : [];
+  for (const [source, document] of [...sources, ...own]) {
+    const visit = (value: Json): void => {
+      if (typeof value === "string") {
+        const found = value.includes("${") ? [...value.matchAll(/'@color\/((?:\\.|[^'\\])*)'/g)].map((match) => match[1] as string) : value.startsWith(TOKEN) ? [value.slice(TOKEN.length)] : [];
+        for (const name of found) if (known.has(name)) uses.set(name, (uses.get(name) ?? new Set<string>()).add(source));
+      } else if (Array.isArray(value)) value.forEach(visit);
+      else if (isObject(value)) for (const key of Object.keys(value)) visit(value[key] as Json);
+    };
+    if (document !== null) visit(document);
+  }
+  return new Map([...uses].map(([name, users]) => [name, [...users]]));
 }

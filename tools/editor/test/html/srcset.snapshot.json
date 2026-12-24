@@ -43,7 +43,10 @@
    },
    "children": [],
    "src": "hero-800.jpg",
-   "alt": ""
+   "alt": "",
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "img",
@@ -69,7 +72,10 @@
    },
    "children": [],
    "src": "tiny-300.jpg",
-   "alt": ""
+   "alt": "",
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "img",
@@ -95,7 +101,10 @@
    },
    "children": [],
    "src": "logo.png",
-   "alt": ""
+   "alt": "",
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "picture",
@@ -142,7 +151,10 @@
      },
      "children": [],
      "src": "narrow-800.jpg",
-     "alt": ""
+     "alt": "",
+     "written": {
+      "width": "fixed"
+     }
     }
    ]
   },
@@ -170,7 +182,10 @@
    },
    "children": [],
    "src": "lazy-800.jpg",
-   "alt": ""
+   "alt": "",
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "img",
@@ -196,7 +211,10 @@
    },
    "children": [],
    "src": "other.jpg",
-   "alt": ""
+   "alt": "",
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "picture",
@@ -243,7 +261,10 @@
      },
      "children": [],
      "src": "pic-800.jpg",
-     "alt": ""
+     "alt": "",
+     "written": {
+      "width": "fixed"
+     }
     }
    ]
   },
@@ -271,7 +292,10 @@
    },
    "children": [],
    "src": "late.jpg",
-   "alt": ""
+   "alt": "",
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "img",
@@ -297,7 +321,10 @@
    },
    "children": [],
    "src": "only.jpg",
-   "alt": ""
+   "alt": "",
+   "written": {
+    "width": "fixed"
+   }
   }
  ],
  "viewportWidth": 390,

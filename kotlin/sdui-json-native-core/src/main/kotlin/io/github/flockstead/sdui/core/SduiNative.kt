@@ -7,5 +7,5 @@ package io.github.flockstead.sdui.core
  */
 public object SduiNative {
     /** ライブラリのバージョン。Swift 側 (`SduiNative.version`) と揃えて管理します。 */
-    public const val VERSION: String = "0.2.0"
+    public const val VERSION: String = "0.3.0"
 }

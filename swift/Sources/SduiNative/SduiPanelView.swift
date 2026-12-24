@@ -16,12 +16,33 @@ struct SduiPanelHost<Content: View>: View {
     let isOpen: Bool
     let dismiss: () -> Void
     @ViewBuilder let content: () -> Content
+    @Environment(\.sduiTabSelected) private var tabSelected
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.sduiSystemTypeSize) private var systemTypeSize
 
     var body: some View {
         Color.clear
             .frame(width: 0, height: 0)
             .accessibilityHidden(true)
-            .modifier(SduiPanelPresenter(edge: edge, ground: ground, isOpen: isOpen, dismiss: dismiss, content: content))
+            // 選んでいないタブの画面のパネルは出さない（新しいタブの上に残さない）。開いたままなら、そのタブに戻ったときに開き直すので、
+            // 引っ込めたことを利用者が閉じたことにはしない（仕様 13 節）。
+            .modifier(SduiPanelPresenter(
+                edge: edge, ground: ground, isOpen: isOpen && tabSelected, dismiss: { if tabSelected { dismiss() } },
+                // 重ねて出す中身にも、開いた所の textScaling を引き継ぐ（仕様 12 節）。
+                content: { content().modifier(SduiKeepTextScaling(typeSize: typeSize, system: systemTypeSize)) }
+            ))
+    }
+}
+
+private struct TabSelectedKey: EnvironmentKey {
+    static let defaultValue = true
+}
+
+extension EnvironmentValues {
+    /// 画面が、選んでいるタブのものか（`SduiTabHost` が渡す。タブの外なら真）。
+    var sduiTabSelected: Bool {
+        get { self[TabSelectedKey.self] }
+        set { self[TabSelectedKey.self] = newValue }
     }
 }
 
@@ -36,19 +57,87 @@ private struct SduiPanelPresenter<Panel: View>: ViewModifier {
     func body(content base: Content) -> some View {
         #if os(iOS)
         if edge == .bottom {
-            base.sheet(isPresented: binding) { SduiPanelSheet(ground: ground, content: content) }
+            base.modifier(SduiSheetPresenter(isOpen: isOpen, dismiss: dismiss) { SduiPanelSheet(ground: ground, content: content) })
         } else {
             base.modifier(SduiDrawerPresenter(edge: edge, ground: ground, isOpen: isOpen, dismiss: dismiss, content: content))
         }
         #else
         // macOS には払う操作が無いので、Esc でも閉じる。
-        base.sheet(isPresented: binding) { SduiPanelSheet(ground: ground, content: content).onExitCommand { dismiss() } }
+        base.modifier(SduiSheetPresenter(isOpen: isOpen, dismiss: dismiss) {
+            SduiPanelSheet(ground: ground, content: content).onExitCommand { dismiss() }
+        })
         #endif
     }
+}
 
-    /// 閉じる操作（払う・戻る）で SwiftUI が `false` を書いたら、利用者が閉じたことにする。
-    private var binding: Binding<Bool> {
-        Binding(get: { isOpen }, set: { open in if !open { dismiss() } })
+/// シートを出し入れし、利用者が閉じたときだけ [dismiss] を呼ぶ。
+///
+/// SwiftUI は、こちらから引っ込めた（`isOpen` が偽になった）シートが閉じ終わったときも `false` を書く。選んでいないタブのパネルを
+/// 引っ込めた後、閉じ終わる前にそのタブへ戻ると、その `false` は利用者が閉じたのと見分けられない。そこで、出しているつもりの間
+/// （`presented`）に来た `false` だけを利用者の操作とし、引っ込めたシートが閉じ終わるまでは開き直さない。
+private struct SduiSheetPresenter<Sheet: View>: ViewModifier {
+    let isOpen: Bool
+    let dismiss: () -> Void
+    @ViewBuilder let sheet: () -> Sheet
+    /// シートを出しているつもりか。
+    @State private var presented = false
+    /// シートの中身が出てから、閉じ終わるまで真。
+    @State private var onScreen = false
+    /// 利用者が閉じてから、`isOpen` が偽になるか閉じ終わるまで真（`bind` の `false` が描き直しに届く前に、古い `isOpen` で開き直さない）。
+    @State private var dismissed = false
+    /// 閉じ終わるのを待つ仕事（開いた・合図が来て待ち直すときは取り消す）。
+    @State private var closing: Task<Void, Never>?
+    /// 閉じ終わった回数（閉じ終わったときに、開いたままのはずなら開き直すきっかけ）。
+    @State private var closings = 0
+
+    func body(content base: Content) -> some View {
+        base
+            .sheet(isPresented: Binding(get: { presented }, set: { if !$0 { systemClosed() } }), onDismiss: signaled) {
+                sheet().onAppear { onScreen = true }
+            }
+            .onAppear { update(isOpen) }
+            .onChange(of: isOpen) { update($0) }
+            .onChange(of: closings) { _ in update(isOpen) }
+    }
+
+    private func update(_ open: Bool) {
+        if !open {
+            dismissed = false
+            guard presented else { return }
+            presented = false
+            // 合図（`false` か `onDismiss`）が来なくても、開けないまま止まらない。
+            finish(after: 1000)
+        } else if !onScreen, !dismissed {
+            closing?.cancel()
+            presented = true
+        }
+    }
+
+    /// SwiftUI が `false` を書いた。出しているつもりなら利用者が閉じた。
+    private func systemClosed() {
+        guard presented else { return signaled() }
+        presented = false
+        dismissed = true
+        finish(after: 1000)
+        dismiss()
+    }
+
+    /// 閉じ終わった合図。`false` と `onDismiss` のどちらが先に来るかは決まっていないので、少し待って両方を受けてから終わりにする。
+    /// 利用者が閉じたときは、`bind` の `false` が描き直しに届くのも待つ。
+    private func signaled() {
+        guard !presented else { return }
+        finish(after: dismissed ? 500 : 100)
+    }
+
+    private func finish(after milliseconds: Int) {
+        closing?.cancel()
+        closing = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(milliseconds))
+            guard !Task.isCancelled else { return }
+            onScreen = false
+            dismissed = false
+            closings += 1
+        }
     }
 }
 
@@ -176,6 +265,12 @@ private struct SduiClearPresentationBackground: View {
     }
 }
 
+/// しまっている途中の引き出しの数。引き出しは自前の動きなので、OS の `isBeingDismissed` では分からない（共有シートが、閉じ終わるのを待つ）。
+@MainActor
+enum SduiDrawerClosing {
+    static var count = 0
+}
+
 /// 幕と、書き始め側・書き終わり側から滑る引き出し。幕を押す・引き出しを出てきた辺へ払う・読み上げの「戻る」で [dismiss]。
 /// [isOpen] が偽になったら滑って出ていき、出きったら [closed]。
 private struct SduiDrawer<Panel: View>: View {
@@ -246,13 +341,17 @@ private struct SduiDrawer<Panel: View>: View {
             if isOpen { openings += 1 }
             slide(to: isOpen)
             guard !isOpen else { return }
+            SduiDrawerClosing.count += 1
             closing = Task { @MainActor in
+                defer { SduiDrawerClosing.count -= 1 }
                 if !SduiMotion.pausedForScreenshots {
                     try? await Task.sleep(nanoseconds: UInt64(Self.duration * 1_000_000_000))
                 }
                 // 待つ間にまた開いた・閉じ直したら、この仕事は外さない。
                 guard !Task.isCancelled else { return }
                 closed()
+                // SwiftUI が重ねを外し終えるまで、閉じている途中とみなす（取り消された仕事も、最後に必ず数を戻す）。
+                try? await Task.sleep(for: .milliseconds(100))
             }
         }
     }

@@ -2,7 +2,7 @@ import XCTest
 import SduiNativeCore
 @testable import SduiNative
 
-/// 背景のある枠を読み上げの入れ物にするかの決め方（#472。``SduiAccessibilityContainer``）。SwiftUI に依存しないので Linux でも回る。
+/// 背景のある枠を読み上げの入れ物にするかの決め方（``SduiAccessibilityContainer``）。SwiftUI に依存しないので Linux でも回る。
 /// 読み上げの木の形そのものは、サンプルアプリのテスト（`AccessibilityFrameTests`）で見る。
 final class SduiAccessibilityContainerTests: XCTestCase {
     private typealias Rule = SduiAccessibilityContainer

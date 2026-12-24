@@ -1,6 +1,8 @@
+import SduiNative
+import SduiNativeCore
 import UIKit
 
-/// 見本の画面で、英数字の語が行の途中で切れて折り返していないかを見る（「high」が「hig / h」になるなど。#751。
+/// 見本の画面で、英数字の語が行の途中で切れて折り返していないかを見る（「high」が「hig / h」になるなど。
 /// Android の `WordBreakCheck` と同じ考え）。
 ///
 /// 幅が足りずに部品が潰れると、まず中の英数字の語が途中で切れる。スクショは撮った絵をそのまま期待画像にするので、
@@ -12,18 +14,61 @@ import UIKit
 /// - 返さないときは、空白を含まない英数字の文字（`bottomEnd`・`15%OFF`・`YKS-2412-0831` など、語の途中でしか折れない文字）だけを、
 ///   要素の大きさで見る。1 行と見なした字の大きさ（高さ ÷ 行の高さの比）で描いた幅が、要素の幅の 1.6 倍を超えたら、
 ///   2 行以上に折れている（1 行なら書体の違いがあっても 1.25 倍ほどに収まり、2 行なら 2 倍を超える）。
+///   表のセルの要素は、隣の長い文で行が高いと、1 行の文字の上端から行の下端まで伸びて返ることがある（幅 390pt の「180g」）。
+///   高さだけでは 2 行と見分けられないので、表の中では、セルの幅に余白と 1 行の文字が入っていれば折れていないとみなす（``TableText``）。
 enum WordBreakCheck {
+    /// 表のセルの文字の大きさ（利用者の文字の大きさの設定を通した後）と、左右の余白の和。
+    struct TableText {
+        /// 表の枠（画面の座標）。
+        let bounds: CGRect
+        let fontSize: CGFloat
+        let padding: CGFloat
+
+        /// 幅 [width] のセルに、[label] が 1 行で入るか（丸めのゆらぎ 0.5pt まで許す）。
+        func fits(_ label: String, width: CGFloat) -> Bool {
+            let text = (label as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: fontSize)]).width
+            return text + padding <= width + 0.5
+        }
+    }
+
+    /// [recorder] に残った表（[window] の文字の大きさの設定で読む）。
+    @MainActor
+    static func tables(in recorder: SduiLayoutRecorder, window: UIWindow) -> [TableText] {
+        recorder.frames.compactMap { frame in
+            guard case let .table(table) = SduiComponent.resolve(type: frame.type, props: frame.props, location: "", report: nil) else { return nil }
+            let size = UIFontMetrics(forTextStyle: .body).scaledValue(
+                for: CGFloat(frame.textStyle?.fontSize ?? 17), compatibleWith: window.traitCollection
+            )
+            return TableText(bounds: frame.bounds, fontSize: size, padding: CGFloat(table.cellPadding.start + table.cellPadding.end))
+        }
+    }
+
     /// [root] の下の文字の要素のうち、英数字の語の途中で折り返したもの（「語の前半 / 後半」か「文字（幅×高さ）」の形）。
     @MainActor
-    static func brokenWords(in root: NSObject) -> [String] {
+    static func brokenWords(in root: NSObject, tables: [TableText]) -> [String] {
         elements(in: root).flatMap { element -> [String] in
             guard let label = element.accessibilityLabel, !label.isEmpty,
                   !element.accessibilityTraits.contains(.button) else { return [] }
             if let lines = lines(of: element), lines.count > 1 {
                 return brokenWords(lines)
             }
-            return isBroken(label: label, frame: element.accessibilityFrame) ? ["\(label)（\(Int(element.accessibilityFrame.width))×\(Int(element.accessibilityFrame.height))）"] : []
+            let frame = element.accessibilityFrame
+            let table = tables.first { $0.bounds.contains(CGPoint(x: frame.midX, y: frame.midY)) }
+            return isBroken(label: label, frame: frame, table: table) ? ["\(label)（\(Int(frame.width))×\(Int(frame.height))）"] : []
         }
+    }
+
+    /// [root] の下に、``brokenWords(in:)`` が見る要素（ボタンでない文字）が 1 つでもあるか。OS のバーのボタンだけなら、画面の中身の
+    /// 読み上げの木はまだできていない。
+    @MainActor
+    static func hasTexts(in root: NSObject) -> Bool {
+        elements(in: root).contains { $0.accessibilityLabel?.isEmpty == false && !$0.accessibilityTraits.contains(.button) }
+    }
+
+    /// [root] の下の要素の読み上げの文字。
+    @MainActor
+    static func labels(in root: NSObject) -> [String] {
+        elements(in: root).compactMap(\.accessibilityLabel)
     }
 
     /// 行ごとの中身（返さない要素は nil）。
@@ -48,8 +93,8 @@ enum WordBreakCheck {
         }
     }
 
-    /// 空白を含まない英数字の文字 [label] が、要素の大きさ [frame] から見て 2 行以上に折れているか。
-    static func isBroken(label: String, frame: CGRect) -> Bool {
+    /// 空白を含まない英数字の文字 [label] が、要素の大きさ [frame] から見て 2 行以上に折れているか。[table] は文字のある表。
+    static func isBroken(label: String, frame: CGRect, table: TableText? = nil) -> Bool {
         guard frame.width > 0, frame.height > 0, isUnbreakable(label) else { return false }
         let size: CGFloat = 100
         let font = UIFont.systemFont(ofSize: size)
@@ -57,7 +102,7 @@ enum WordBreakCheck {
         let lineHeight = font.lineHeight / size
         // 1 行と見なしたときの字の大きさと、その大きさで描いた幅。
         let assumed = frame.height / lineHeight
-        return assumed * width > frame.width * 1.6
+        return assumed * width > frame.width * 1.6 && table?.fits(label, width: frame.width) != true
     }
 
     /// 語の途中でしか折れない文字（空白・日本語を含まず、2 文字以上の英数字の並びを含む）。

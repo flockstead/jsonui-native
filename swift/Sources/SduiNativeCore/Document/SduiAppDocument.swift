@@ -26,6 +26,8 @@ public struct SduiAppDocument: Sendable, Hashable {
         public let icon: String?
         /// 選んでいるときのアイコンの名前。`nil` ならレンダラが決める（`icon` + `.fill` が組み込みにあればそれ、無ければ `icon`）。
         public let selectedIcon: String?
+        /// アイコンの画像（`iconImage`）。`nil` なら名前の絵だけ。
+        public let iconImage: SduiAppIconImage?
         /// タブの最初の画面の `route`。
         public let route: String
         /// 最初の画面の `params`（無ければ `null`）。
@@ -243,7 +245,7 @@ public struct SduiAppDocument: Sendable, Hashable {
     private static let rootKeys: Set<String> = ["version", "tabs", "initialTab", "appearance", "theme", "tabBar", "navigationBar", "tabTransition", "links"]
     private static let tabBarKeys: Set<String> = ["tint", "background"]
     private static let navigationBarKeys: Set<String> = ["background", "tint", "title"]
-    private static let tabKeys: Set<String> = ["id", "label", "icon", "selectedIcon", "route", "params", "badge"]
+    private static let tabKeys: Set<String> = ["id", "label", "icon", "selectedIcon", "iconImage", "route", "params", "badge"]
 
     private static func parseTab(_ item: JsonValue, index: Int, seen: inout [String], issues: inout [SduiIssue]) -> Tab? {
         let at = "tabs.\(index)"
@@ -276,6 +278,7 @@ public struct SduiAppDocument: Sendable, Hashable {
         }
         let icon = parseIcon(f["icon"], at: "\(at).icon", issues: &issues)
         let selectedIcon = parseIcon(f["selectedIcon"], at: "\(at).selectedIcon", issues: &issues)
+        let iconImage = parseIconImage(f["iconImage"], at: "\(at).iconImage", issues: &issues)
         var badge: SduiBinding?
         switch f["badge"] {
         case nil, .null?:
@@ -287,7 +290,7 @@ public struct SduiAppDocument: Sendable, Hashable {
         }
         let label = SduiNode.compileCollecting(l, location: "\(at).label", into: &issues)
         return Tab(
-            id: id, label: label, icon: icon, selectedIcon: selectedIcon, route: route,
+            id: id, label: label, icon: icon, selectedIcon: selectedIcon, iconImage: iconImage, route: route,
             params: f["params"] ?? .null, badge: badge, index: index
         )
     }
@@ -300,6 +303,36 @@ public struct SduiAppDocument: Sendable, Hashable {
             return s
         default:
             issues.append(SduiIssue(.invalidApp, at: location, "icon must be an icon name like 'house' or 'bell.fill'"))
+            return nil
+        }
+    }
+
+    private static let iconImageKeys: Set<String> = ["url", "selectedUrl"]
+
+    /// `iconImage`。無い・`null` なら `nil`。形が違う・`url` が読めないときは報告して `nil`（名前の絵で描く）。
+    private static func parseIconImage(_ value: JsonValue?, at location: String, issues: inout [SduiIssue]) -> SduiAppIconImage? {
+        switch value {
+        case nil, .null?:
+            return nil
+        case let .object(f)?:
+            for key in f.keys.sorted(by: JsonValue.utf16Less) where !iconImageKeys.contains(key) {
+                issues.append(SduiIssue(.invalidApp, at: "\(location).\(key)", "unknown key '\(key)'"))
+            }
+            guard case let .string(url)? = f["url"], !url.isEmpty else {
+                issues.append(SduiIssue(.invalidApp, at: "\(location).url", "iconImage needs a non-empty string 'url'"))
+                return nil
+            }
+            switch f["selectedUrl"] {
+            case nil, .null?:
+                return SduiAppIconImage(url: url)
+            case let .string(selected)? where !selected.isEmpty:
+                return SduiAppIconImage(url: url, selectedUrl: selected)
+            default:
+                issues.append(SduiIssue(.invalidApp, at: "\(location).selectedUrl", "selectedUrl must be a non-empty string"))
+                return SduiAppIconImage(url: url)
+            }
+        default:
+            issues.append(SduiIssue(.invalidApp, at: location, "iconImage must be an object with 'url'"))
             return nil
         }
     }
@@ -324,7 +357,7 @@ public struct SduiAppDocument: Sendable, Hashable {
             let badge = tab.badge.flatMap { Self.badgeText($0.evaluate(in: scope, report: report), at: at, report: report) }
             return SduiAppTab(
                 id: tab.id, label: label, icon: tab.icon, selectedIcon: tab.selectedIcon,
-                route: tab.route, params: tab.params, badge: badge
+                iconImage: tab.iconImage, route: tab.route, params: tab.params, badge: badge, location: at
             )
         }
     }
@@ -358,12 +391,24 @@ public struct SduiAppTab: Sendable, Hashable, Identifiable {
     public let icon: String?
     /// 選んでいるときのアイコンの名前（書いていなければ `nil`）。
     public let selectedIcon: String?
+    /// アイコンの画像（書いていなければ `nil`）。
+    public let iconImage: SduiAppIconImage?
     /// タブの最初の画面の `route`。
     public let route: String
     /// 最初の画面の `params`。
     public let params: JsonValue
     /// バッジ。`nil` は出さない、空文字は印（点）だけ、それ以外はその文字。
     public let badge: String?
+    /// 骨格の中の場所（`tabs.<元の添字>`）。画像を取れなかったときの報告に使う。
+    public let location: String
+
+    /// 描く画像の URL（仕様 18 節）。選んでいるときは `selectedUrl`、無い・まだ読めていないなら `url`。選んでいないときは `url`。
+    /// 読めている画像が無ければ `nil`（``iconName(selected:exists:)`` の絵で描く）。`loaded` は、その URL の画像を読めているか。
+    public func iconImageUrl(selected: Bool, loaded: (String) -> Bool) -> String? {
+        guard let iconImage else { return nil }
+        if selected, let url = iconImage.selectedUrl, loaded(url) { return url }
+        return loaded(iconImage.url) ? iconImage.url : nil
+    }
 
     /// 描くアイコンの名前（仕様 18 節）。選んでいるときは `selectedIcon`、無ければ `icon` + `.fill`（`exists` がその絵を
     /// 持つと言えば）、無ければ `icon`。選んでいないときは `icon`。`nil` なら文字だけ。
@@ -374,6 +419,25 @@ public struct SduiAppTab: Sendable, Hashable, Identifiable {
         guard let icon else { return nil }
         let filled = icon + ".fill"
         return exists(filled) ? filled : icon
+    }
+}
+
+/// 下のタブのアイコンの画像（仕様 18 節の `iconImage`）。絵の形だけを使い、名前のアイコンと同じ色で塗る。Kotlin の `SduiAppIconImage` と同じ。
+public struct SduiAppIconImage: Sendable, Hashable {
+    /// 画像の URL。
+    public let url: String
+    /// 選んでいるときの画像の URL。`nil` なら `url`。
+    public let selectedUrl: String?
+
+    public init(url: String, selectedUrl: String? = nil) {
+        self.url = url
+        self.selectedUrl = selectedUrl
+    }
+
+    /// 取る画像の URL（同じものは 1 つにまとめる）。
+    public var urls: [String] {
+        guard let selectedUrl, !sameText(selectedUrl, url) else { return [url] }
+        return [url, selectedUrl]
     }
 }
 

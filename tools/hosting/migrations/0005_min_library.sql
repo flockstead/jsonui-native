@@ -1,4 +1,4 @@
--- 中身ごとに、読めるライブラリの一番古い版（#1068。tools/editor の release-library.ts が能力表の since から出す）。
+-- 中身ごとに、読めるライブラリの一番古い版（tools/editor の release-library.ts が能力表の since から出す）。
 -- 配信は X-JsonUI-Library-Version を送るアプリに、これより古いライブラリなら読める一番新しい公開済みの版を返す。
 -- この列より前に置いた中身は NULL で、最初の版（0.1.0）として扱う（その頃の能力はどれも since 0.1.0）。
 ALTER TABLE blobs ADD COLUMN min_library TEXT;

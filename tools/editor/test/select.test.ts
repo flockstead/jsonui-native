@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { JsonObject } from "../src/json.ts";
-import { clickTarget, firstChild, sibling } from "../src/select.ts";
+import { clickTarget, dragTarget, firstChild, sibling } from "../src/select.ts";
 import type { Path } from "../src/tree.ts";
 
 const at = (...indices: number[]): Path => indices.map((index) => ({ slot: "children", index }));
@@ -99,4 +99,45 @@ test("包みを飛ばすのは並べる・包む部品だけで、一覧の行�
   const root: JsonObject = { type: "column", children: [{ type: "list", template: { type: "row", children: [{ type: "column", children: [{ type: "text" }, { type: "text" }] }] } }] };
   const text: Path = [{ slot: "children", index: 0 }, { slot: "template" }, { slot: "children", index: 0 }, { slot: "children", index: 0 }];
   assert.deepEqual(clickTarget(text, null, "click", root), text.slice(0, 1));
+});
+
+test("画面いっぱいの一覧の下に置いた欄は、何も選んでいなくても、一覧を選んでいても、押せば選べる", () => {
+  const root: JsonObject = {
+    type: "column",
+    children: [{ type: "list", template: { type: "row", children: [t("商品"), t("値段")] }, footer: { type: "column", children: [t("割引コード"), t("合計")] } }],
+  };
+  const list: Path = [{ slot: "children", index: 0 }];
+  const code: Path = [...list, { slot: "footer" }, { slot: "children", index: 0 }];
+  const row: Path = [...list, { slot: "template" }, { slot: "children", index: 1 }];
+  assert.deepEqual(clickTarget(code, null, "click", root), code);
+  assert.deepEqual(clickTarget(code, list, "click", root), code);
+  // 行を押したら、何も選んでいなければ一覧、一覧の中を選んでいれば行のひな形。
+  assert.deepEqual(clickTarget(row, null, "click", root), list);
+  assert.deepEqual(clickTarget(row, code, "click", root), [...list, { slot: "template" }]);
+  // 下のボタンと並ぶ一覧・縦のスクロールでも同じ。横に送るスクロールは、それごと選ぶ。
+  const two: JsonObject = { type: "column", children: [...(root.children as JsonObject[]), t("下")] };
+  assert.deepEqual(clickTarget(code, null, "click", two), code);
+  const beside = (props: JsonObject): JsonObject => ({ type: "column", children: [{ type: "scroll", props, children: [t("a"), t("b")] }, t("下")] });
+  const second: Path = [{ slot: "children", index: 0 }, { slot: "children", index: 1 }];
+  assert.deepEqual(clickTarget(second, null, "click", beside({})), second);
+  assert.deepEqual(clickTarget(second, null, "click", beside({ axis: "horizontal" })), second.slice(0, 1));
+});
+
+test("一覧の区切りの見出しのひな形を押しても、行と同じく一覧を選ぶ", () => {
+  const root: JsonObject = { type: "column", children: [{ type: "list", template: t("行"), sectionHeader: { type: "row", children: [t("a"), t("b")] } }] };
+  const list: Path = [{ slot: "children", index: 0 }];
+  assert.deepEqual(clickTarget([...list, { slot: "sectionHeader" }, { slot: "children", index: 1 }], null, "click", root), list);
+});
+
+test("選んだ部品の上をつかむと、中の部品でなくそれごと動かす", () => {
+  const root: JsonObject = { type: "column", children: [t("見出し"), { type: "scroll", children: [t("a"), t("b")] }] };
+  const scroll: Path = [{ slot: "children", index: 1 }];
+  const a: Path = [...scroll, { slot: "children", index: 0 }];
+  assert.deepEqual(dragTarget(a, scroll, "click", root), scroll);
+  assert.deepEqual(dragTarget(a, scroll, "deep", root), a);
+  assert.deepEqual(dragTarget(a, [{ slot: "children", index: 9 }], "click", root, [scroll]), scroll, "一緒に選んだものの中をつかんでも、それごと");
+  assert.deepEqual(dragTarget(a, null, "click", root), a);
+  // 画面の根を選んでいても、根はつかまない。
+  assert.deepEqual(dragTarget(a, [], "click", root), a);
+  assert.deepEqual(dragTarget([{ slot: "children", index: 0 }], scroll, "click", root), [{ slot: "children", index: 0 }]);
 });

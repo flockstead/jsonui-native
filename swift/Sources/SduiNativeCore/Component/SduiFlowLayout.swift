@@ -5,9 +5,20 @@
 /// 行の高さは行の中でいちばん高い子、子は行の中で `alignment` で上下に揃える。行と行の間は `lineSpacing`。
 /// 行の幅が決まらない（`nil`・無限）ときは折り返さず 1 行にする。位置は書き始めの側（左から右の画面なら左）からの距離で、
 /// 右から左の画面ではレンダラが左右を入れ替える。表は `schema/samples/layout/flow.json`。
+/// 1 列の最小の幅（`minColumnWidth`）があれば、子を同じ幅の列に並べる（``columns(width:spacing:minColumnWidth:limit:)``。
+/// `grid` の列の数も同じ関数で決める）。
 public enum SduiFlowLayout {
     /// 入るかを決めるときに許す、はみ出し（pt / dp）。
     public static let tolerance = 0.5
+
+    /// 列が入るかを決めるときに、1 列ごとに許す不足（pt / dp。画素への丸めで列が 1 つ減らないように）。
+    public static let columnTolerance = 0.25
+
+    /// `minColumnWidth` の下限（pt / dp）。これより小さい値は読めない値にする。
+    public static let minimumColumnWidth = 1.0
+
+    /// 列の数の上限（`grid` の項目の上限と同じ）。
+    static let maxColumns = 10000
 
     /// 子の大きさ・並び全体の大きさ。
     public struct Size: Sendable, Hashable {
@@ -31,6 +42,19 @@ public enum SduiFlowLayout {
         }
     }
 
+    /// 同じ幅の列（``columns(width:spacing:minColumnWidth:limit:)``）。
+    public struct Columns: Sendable, Hashable {
+        /// 列の数（1 以上）。
+        public var count: Int
+        /// 1 列の幅（pt / dp）。
+        public var width: Double
+
+        public init(count: Int, width: Double) {
+            self.count = count
+            self.width = width
+        }
+    }
+
     /// 置いた結果。`positions` は `sizes` と同じ順、`lines` は行ごとの子の番号。
     public struct Placement: Sendable, Hashable {
         public var positions: [Point]
@@ -39,18 +63,47 @@ public enum SduiFlowLayout {
         public var size: Size
     }
 
-    /// 子の大きさ `sizes` を、行の幅 `width` の中に並べる。負・数でない大きさ・間隔は 0 として扱う。
+    /// 幅 `width` に、`minColumnWidth` 以上の同じ幅の列を、間に `spacing` を空けていくつ並べるか。
+    ///
+    /// 列の数は「列の数 × (`minColumnWidth` − ``columnTolerance``) + 間隔の和 ≤ 幅」を満たす最大で、1 つも入らなければ 1。
+    /// `limit` があればそれまで（`row` は並べる子の数。少ない子が行を分け合う）。1 列の幅は、間隔を引いた残りの等分。
+    /// 幅が決まらない（`nil`・無限）か、`minColumnWidth` が ``minimumColumnWidth`` より小さい・数でないときは `nil`。
+    public static func columns(width: Double?, spacing: Double, minColumnWidth: Double, limit: Int? = nil) -> Columns? {
+        guard let width, width.isFinite, minColumnWidth.isFinite, minColumnWidth >= minimumColumnWidth else { return nil }
+        let available = length(width)
+        let gap = length(spacing)
+        let fitting = ((available + gap) / (minColumnWidth - columnTolerance + gap)).rounded(.down)
+        var count = Int(min(max(fitting, 1), Double(maxColumns)))
+        if let limit { count = min(count, max(limit, 1)) }
+        return Columns(count: count, width: length((available - gap * Double(count - 1)) / Double(count)))
+    }
+
+    /// 子の大きさ `sizes` を、行の幅 `width` の中に並べる。行は書き始めの側に寄せる。
     public static func place(sizes: [Size], width: Double?, spacing: Double, lineSpacing: Double, alignment: SduiAlignment) -> Placement {
+        place(sizes: sizes, width: width, spacing: spacing, lineSpacing: lineSpacing, alignment: alignment, lineAlignment: .start, columns: nil)
+    }
+
+    /// 子の大きさ `sizes` を、行の幅 `width` の中に並べる。負・数でない大きさ・間隔は 0 として扱う。
+    ///
+    /// `columns` があれば、子の幅によらず `columns.count` 個ごとに行を変え、`columns.width` おきに置く（子は列の書き始めの側）。
+    /// `lineAlignment` は、行の幅の中での行の寄せ方（余りの無い行・`columns` があるとき・行の幅が決まらないときは変わらない）。
+    public static func place(
+        sizes: [Size], width: Double?, spacing: Double, lineSpacing: Double, alignment: SduiAlignment,
+        lineAlignment: SduiAlignment, columns: Columns?
+    ) -> Placement {
         let gap = length(spacing)
         let lineGap = length(lineSpacing)
         let limit = width.flatMap { $0.isFinite ? length($0) : nil }
         let items = sizes.map { Size(width: length($0.width), height: length($0.height)) }
+        let perLine = columns.map { max($0.count, 1) }
+        func slotWidth(_ index: Int) -> Double { columns.map { length($0.width) } ?? items[index].width }
 
         var lines: [[Int]] = []
         var current: [Int] = []
         var used = 0.0
         for (index, item) in items.enumerated() {
-            if let limit, !current.isEmpty, used + gap + item.width > limit + tolerance {
+            let full = if let perLine { current.count >= perLine } else if let limit { used + gap + item.width > limit + tolerance } else { false }
+            if !current.isEmpty, full {
                 lines.append(current)
                 current = []
                 used = 0
@@ -66,8 +119,17 @@ public enum SduiFlowLayout {
         for (number, line) in lines.enumerated() {
             if number > 0 { top += lineGap }
             let height = line.map { items[$0].height }.max() ?? 0
-            var x = 0.0
-            for index in line {
+            let used = line.reduce(0) { $0 + slotWidth($1) } + gap * Double(line.count - 1)
+            let rest = columns == nil ? limit.map { max(0, $0 - used) } ?? 0 : 0
+            let start: Double = switch lineAlignment {
+            case .start: 0
+            case .center: rest / 2
+            case .end: rest
+            }
+            var x = start
+            for (slot, index) in line.enumerated() {
+                // 同じ幅の列は足し込まずに番号から決める（測る側の列の端と、小数の丸めまで同じにする）。
+                if let columns { x = Double(slot) * (length(columns.width) + gap) }
                 let item = items[index]
                 let offset: Double = switch alignment {
                 case .start: 0
@@ -75,9 +137,9 @@ public enum SduiFlowLayout {
                 case .end: height - item.height
                 }
                 positions[index] = Point(x: x, y: top + offset)
-                x += item.width + gap
+                x += slotWidth(index) + gap
             }
-            widest = max(widest, x - gap)
+            widest = max(widest, used)
             top += height
         }
         return Placement(positions: positions, lines: lines, size: Size(width: limit ?? widest, height: top))

@@ -1,4 +1,4 @@
-// 公開の前の検査のうち、読み上げで名前の無い押せる部品を見つける純粋な関数（#1258）。React・D1 に触れない。
+// 公開の前の検査のうち、読み上げで名前の無い押せる部品を見つける純粋な関数。React・D1 に触れない。
 //
 // 押せるノード（`button`、`onTap`・`onLongPress`・項目のある `menu` を書いた `text`・`image`・`icon`・`column`・`row`・`stack`）は、
 // 読み上げ（VoiceOver・TalkBack）ではボタンとして 1 つの要素になり、名前は `accessibilityLabel` か、無ければ中の文字・`alt` から
@@ -14,7 +14,7 @@
 // 部品は画面の components と部品の束（library）から展開する（画面のテストの実行器と同じ screen-doc.ts）。部品の中のノードは、
 // 画面の JSON に場所が無いので、いちばん外の部品を使うノードの場所で知らせる。読めない画面は見ない（ほかの検査が知らせる）。
 
-import type { Json, JsonObject } from "./json.ts";
+import { isObject, type Json, type JsonObject } from "./json.ts";
 import { isEmptyList } from "./action-parse.ts";
 import { BUILTIN_COMPONENTS } from "./release-types.ts";
 import { parseScreenDocument, type ScreenNode } from "./screen-doc.ts";
@@ -114,5 +114,10 @@ export function checkAccessibility(document: Json, library: Json | null = null):
     for (const [key, slot] of node.slots) visit(slot, childRaw(`/${pointerKey(key)}`), here, depth + 1);
   };
   visit(parsed.body, bodyPath, bodyPath, 0);
+  // 題の画像は title を読み上げと、画像を出せないときの文字に使う（1.4 節）。
+  const navigation = isObject(document) ? document.navigation : null;
+  if (isObject(navigation) && isObject(navigation.titleImage) && navigation.bar !== "hidden" && !readable(navigation.title)) {
+    issues.push({ path: "/navigation/titleImage", kind: "a11y", message: "題の画像に読み上げの名前が無い（画像を出せないときの文字も無い）。navigation の title を書く" });
+  }
   return issues;
 }

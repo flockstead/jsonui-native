@@ -4,6 +4,7 @@ import io.github.flockstead.sdui.core.JsonNumberFormat
 import io.github.flockstead.sdui.core.JsonValue
 import io.github.flockstead.sdui.core.component.SduiListEntry
 import io.github.flockstead.sdui.core.document.SduiNode
+import io.github.flockstead.sdui.core.document.SduiScrollAlign
 
 /**
  * `scrollTo` アクション（仕様 9 節）を評価したもの。ランナーが画面に渡し、画面が [target] の並びを動かす。
@@ -21,8 +22,8 @@ public data class SduiScrollRequest(val target: String, val position: Position, 
         /** 末尾（横の並びでは書く向きの終わりの側。左から右の言語では右端）。 */
         public data object Bottom : Position
 
-        /** キー。`key` を評価した文字列（数値は [JsonNumberFormat.canonical] の形）。 */
-        public data class Key(val key: String) : Position
+        /** キー。`key` を評価した文字列（数値は [JsonNumberFormat.canonical] の形）と、枠のどこに合わせるか。 */
+        public data class Key(val key: String, val align: SduiScrollAlign = SduiScrollAlign.START) : Position
     }
 
     public companion object {

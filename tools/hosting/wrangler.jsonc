@@ -13,7 +13,7 @@
       "migrations_dir": "migrations"
     }
   ],
-  // 元の版（言語を付けずに作った画面）の言語（#1626）。見本の画面は日本語で作っている。
+  // 元の版（言語を付けずに作った画面）の言語。見本の画面は日本語で作っている。
   "vars": { "BASE_LOCALE": "ja" },
   "observability": { "enabled": true },
   // wrangler の利用状況の送信を止める。

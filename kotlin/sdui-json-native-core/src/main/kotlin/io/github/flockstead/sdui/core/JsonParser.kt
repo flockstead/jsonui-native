@@ -57,7 +57,7 @@ internal class JsonParser private constructor(private val s: String) {
             skipWhitespace()
             if (i >= s.length || s[i] != '"') throw error("expected key")
             val key = parseString()
-            // 結合文字の長い並びのキーは断る（正規等価でキーをまとめる正規化が並びの長さの 2 乗の時間かかる。仕様 7 節、#544）。
+            // 結合文字の長い並びのキーは断る（正規等価でキーをまとめる正規化が並びの長さの 2 乗の時間かかる。仕様 7 節）。
             if (JsonKeys.exceedsCombiningRun(key)) {
                 throw error("an object key has more than ${JsonKeys.MAX_COMBINING_RUN} combining marks in a row")
             }

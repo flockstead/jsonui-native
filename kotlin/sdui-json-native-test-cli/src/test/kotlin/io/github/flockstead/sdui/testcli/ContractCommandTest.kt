@@ -9,7 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** `sdui-test.jar contract`（[ContractCommand]・[ContractShape]、#1246）。 */
+/** `sdui-test.jar contract`（[ContractCommand]・[ContractShape]）。 */
 class ContractCommandTest {
     private val contract = File(System.getProperty("sdui.dataContract"))
 

@@ -1,4 +1,4 @@
-// CSS の text-transform（upper・lower）を、ブロックの間に直に書いた文字にも当てる（#823）。
+// CSS の text-transform（upper・lower）を、ブロックの間に直に書いた文字にも当てる。
 // 部分の文字（runs）と innerText は当てていたが、ブロックの間の文字（#text）は textContent のままで、ブラウザの「READ MORE」が「Read more」になっていた。
 // test/html/case.html を Chromium で描いた結果（case.snapshot.json。描き直しは scripts/html-snapshots.ts）で確かめる。
 import assert from "node:assert/strict";

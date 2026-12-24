@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * 同じコマに届いた見え方は、届いた順でなく仕様 13 節の順で選ぶ（#498）。動画ごとの見え方の届く順は決まらないので、
+ * 同じコマに届いた見え方は、届いた順でなく仕様 13 節の順で選ぶ。動画ごとの見え方の届く順は決まらないので、
  * 予約した番を手で回して、順を固定して確かめる（Swift の `SduiVideoCoordinatorTests` と同じ項目）。
  */
 class SduiVideoCoordinatorTest {

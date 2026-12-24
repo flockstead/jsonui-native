@@ -26,7 +26,9 @@ final class FlowLayoutTests: XCTestCase {
                 width: c["width"]?.numberValue,
                 spacing: c["spacing"]?.numberValue ?? 0,
                 lineSpacing: c["lineSpacing"]?.numberValue ?? 0,
-                alignment: alignment
+                alignment: alignment,
+                lineAlignment: c["lineAlignment"]?.stringValue.flatMap(SduiAlignment.init(rawValue:)) ?? .start,
+                columns: columns(c["columns"])
             )
             let expect = try XCTUnwrap(c["expect"], name)
             let lines = expect["lines"]?.arrayValue?.map { $0.arrayValue?.compactMap(\.numberValue).map { Int($0) } ?? [] }
@@ -38,6 +40,36 @@ final class FlowLayoutTests: XCTestCase {
             }
             XCTAssertEqual([placement.size.width, placement.size.height], expect["size"]?.arrayValue?.compactMap(\.numberValue), name)
         }
+    }
+
+    private func columns(_ value: JsonValue?) -> SduiFlowLayout.Columns? {
+        guard let count = value?["count"]?.numberValue, let width = value?["width"]?.numberValue else { return nil }
+        return .init(count: Int(count), width: width)
+    }
+
+    /// 幅から列の数と幅を決める表（`minColumnWidth`。`row` の折り返しと `grid` で同じ）。
+    func testColumnTable() throws {
+        let table = try Samples.load(Samples.root.appendingPathComponent("layout/flow.json"))
+        XCTAssertEqual(table["columnTolerance"]?.numberValue, SduiFlowLayout.columnTolerance)
+        let cases = try XCTUnwrap(table["columnCases"]?.arrayValue)
+        XCTAssertGreaterThanOrEqual(cases.count, 16)
+        for c in cases {
+            let actual = SduiFlowLayout.columns(
+                width: c["width"]?.numberValue, spacing: c["spacing"]?.numberValue ?? 0, minColumnWidth: c["minColumnWidth"]?.numberValue ?? 0,
+                limit: c["limit"]?.numberValue.map { Int($0) }
+            )
+            XCTAssertEqual(actual, columns(c["expect"]), c["name"]?.stringValue ?? "?")
+        }
+        XCTAssertNil(SduiFlowLayout.columns(width: .infinity, spacing: 0, minColumnWidth: 160))
+        XCTAssertNil(SduiFlowLayout.columns(width: 320, spacing: 0, minColumnWidth: .nan))
+        XCTAssertEqual(SduiFlowLayout.columns(width: 1e9, spacing: .nan, minColumnWidth: 1)?.count, 10000)
+        // 手で作った 0 個の列でも止まらない。
+        XCTAssertEqual(
+            SduiFlowLayout.place(
+                sizes: [.init(width: 10, height: 10), .init(width: 10, height: 10)], width: 100, spacing: 0, lineSpacing: 0, alignment: .start,
+                lineAlignment: .start, columns: .init(count: 0, width: .nan)
+            ).lines, [[0], [1]]
+        )
     }
 
     /// 表に書けない値（無限・NaN）でも落ちず、0 として扱う。無限の幅は決まらない幅（1 行）。

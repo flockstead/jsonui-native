@@ -10,7 +10,7 @@ let package = Package(
     products: [
         .library(name: "SduiNative", targets: ["SduiNative"]),
         .library(name: "SduiNativeCore", targets: ["SduiNativeCore"]),
-        // SVG の画像を描く任意の部品（#679）。入れたいアプリだけが使う。読むのも描くのも同じパッケージの MiniSVG（外部の依存なし）。
+        // SVG の画像を描く任意の部品。入れたいアプリだけが使う。読むのも描くのも同じパッケージの MiniSVG（外部の依存なし）。
         .library(name: "SduiNativeSVG", targets: ["SduiNativeSVG"]),
         // SVG の読み手 MiniSVG（sdui-json-native に依存しない独立した部品。置き場所は svg/）。
         .library(name: "MiniSVG", targets: ["MiniSVG"]),

@@ -44,12 +44,12 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * 見本のアプリ（`tools/editor/samples`）の全画面を、見本のアプリと同じ部品（下のタブ・画面の履歴・上のバー）で描き、
- * 前に撮った画像（`src/test/screenshots`）と比べる（#237）。エミュレータを使わず、Robolectric の上で描く。
+ * 前に撮った画像（`src/test/screenshots`）と比べる。エミュレータを使わず、Robolectric の上で描く。
  *
  * - 下のタブのあるアプリは、骨格の最初のタブから、タブの画面ならタブを切り替え、ほかの画面は積んで開く（見本のアプリで開いたときと同じ）。
  * - データはネットワークを使わずにすぐ返す（[SampleScreens.fetcher]）。画像は取得しない（ライブラリの既定の空の枠）。
  * - 文字の大きさは端末の標準（1.0）と大きめ（1.3）。絵を撮って比べるのは 1.0 だけ。1.3 は絵を撮らず、報告・語の折り返し・配置の検査
- *   （[LayoutCheck]）だけを当てる（#1075。1.3 の絵で見つかった崩れは、どれもこれらの検査で赤にできると確かめてから外した）。
+ *   （[LayoutCheck]）だけを当てる（1.3 の絵で見つかった崩れは、どれもこれらの検査で赤にできると確かめてから外した）。
  *   ダークは [SampleScreenshotNightTest]。
  * - 描くときに報告（式のエラー・読めない props など）が出たら落とす（見本の JSON の崩れの煙テストを兼ねる）。
  * - 英数字の語が行の途中で切れていたら落とす（幅が足りず部品が潰れた崩れ。[WordBreakCheck]）。
@@ -67,8 +67,8 @@ class SampleScreenshotTest(private val case: SampleCase) {
 
     @Test
     fun screen() {
-        // 大きめの文字（1.3）は絵を撮らず、配置の検査と語の折り返しの検査だけを当てる（#1075）。標準の文字の大きさで絵を撮るのは、
-        // 描画の記録が書けない見た目を見せる部品カタログの画面だけ（[SampleScreens.pictured]。#1107）。アプリの見本は記録で比べる。
+        // 大きめの文字（1.3）は絵を撮らず、配置の検査と語の折り返しの検査だけを当てる。標準の文字の大きさで絵を撮るのは、
+        // 描画の記録が書けない見た目を見せる部品カタログの画面だけ（[SampleScreens.pictured]）。アプリの見本は記録で比べる。
         capture(
             rule,
             case,
@@ -104,7 +104,7 @@ class SampleScreenshotNightTest(private val case: SampleCase) {
     @Test
     fun screen() {
         // 絵を撮るのは部品カタログだけ（部品の OS の標準の見た目のダーク）。アプリの見本は絵を撮らず、配置の検査と色の検査
-        // （文字・塗った印が地に溶けていないか。#1107）だけを当てる。ダークの絵だけが見つけていた過去の崩れは無かった。
+        // （文字・塗った印が地に溶けていないか）だけを当てる。ダークの絵だけが見つけていた過去の崩れは無かった。
         capture(rule, case, screenshot = SampleScreens.pictured(case.app, case.screen), paint = case.app == "catalog")
     }
 
@@ -174,7 +174,7 @@ internal fun capture(
     val documents = SampleScreens.screens(case.app).associateWith { screen ->
         if (mutate != null && screen == case.screen) SampleScreens.document(case.app, screen, mutate) else SampleScreens.document(case.app, screen)
     }
-    // 画面ごとの配置の記録（#1075）。最初の画面を描いてから開くので、画面ごとに分けて、撮る画面のものだけを見る。
+    // 画面ごとの配置の記録。最初の画面を描いてから開くので、画面ごとに分けて、撮る画面のものだけを見る。
     val recorders = HashMap<String, SduiLayoutRecorder>()
     rule.setContent {
         val theme = remember { SampleScreens.theme(case.app) { issues += "theme: $it" } }
@@ -250,14 +250,14 @@ internal fun capture(
     // 揃いと高さの不揃い（AlignCheck）は、JSON に書いた揃え・大きさと描いた枠を比べる。
     val layout = (LayoutCheck.check(boxes, LayoutCheck.lines(rule)) + AlignCheck.check(AlignCheck.nodes(recorders[case.screen]?.frames.orEmpty()), heights, rule.density.density))
         .filterNot { finding -> INTENDED_LAYOUT[case.screen].orEmpty().any { it in finding } }
-    // 文字・塗り・アイコンが地に溶けていないか（#1107・#1179）。期待画像と比べず、描いた絵の上で規則として見る。
+    // 文字・塗り・アイコンが地に溶けていないか。期待画像と比べず、描いた絵の上で規則として見る。
     val (texts, pixels) = ContrastCheck.capture(rule)
     val unpainted = ContrastCheck.unpainted(boxes)
     val contrast = ContrastCheck.check(ContrastCheck.owned(texts, boxes), pixels, unpainted) +
         FillCheck.check(FillCheck.fills(recorders[case.screen]?.frames.orEmpty(), unpainted), pixels.firstOrNull()) +
         IconCheck.check(IconCheck.icons(recorders[case.screen]?.frames.orEmpty(), unpainted), pixels.firstOrNull())
     if (mutate != null) return layout + contrast
-    // 部品カタログは、部品が使った大きさ・塗り・角丸・余白・文字の見た目を文字で書き出して比べる（描画の記録。#1107）。
+    // 部品カタログは、部品が使った大きさ・塗り・角丸・余白・文字の見た目を文字で書き出して比べる（描画の記録）。
     val painted = if (paint) {
         PaintRecord.verify(
             "${case.app}/$case",
@@ -281,7 +281,7 @@ internal fun capture(
     }
     assertEquals("報告なしで描けること", emptyList<String>(), issues)
     assertEquals("英数字の語が途中で折り返していないこと（幅が足りず部品が潰れている）", emptyList<String>(), WordBreakCheck.brokenWords(rule))
-    // 配置の検査（#1075）。絵を撮らない、いちばん大きい文字（SampleLargeFontTest）にも当てる。
+    // 配置の検査。絵を撮らない、いちばん大きい文字（SampleLargeFontTest）にも当てる。
     assertEquals("配置の検査（重なり・はみ出し・切れ・真ん中のずれ・高さの不揃い）", emptyList<String>(), layout)
     assertEquals("文字・塗った印が地に溶けていないこと（#1107）", emptyList<String>(), contrast)
     assertEquals("描画の記録（部品の大きさ・塗り・角丸・余白・文字の見た目）が前と同じこと（#1107）", emptyList<String>(), painted)
@@ -290,7 +290,7 @@ internal fun capture(
 
 /**
  * 見本がわざと見せている崩れ（画面の名前 → 検査の報告に含まれるノードの書き方）。部品カタログの「固定の高さに入りきらない文字」の
- * 1 つ目は、maxLines を書かずに固定の高さで切れる様子を両 OS で見せる見本なので、幅によって … が付いても崩れとしない（#1260）。
+ * 1 つ目は、maxLines を書かずに固定の高さで切れる様子を両 OS で見せる見本なので、幅によって … が付いても崩れとしない。
  */
 private val INTENDED_LAYOUT: Map<String, Set<String>> = mapOf(
     "catalog-text" to setOf("text(body.children.0.children.2.children.1.children.0)"),

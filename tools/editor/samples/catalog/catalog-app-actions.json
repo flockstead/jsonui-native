@@ -228,7 +228,7 @@
               {
                 "type": "text",
                 "props": {
-                  "text": "{ \"type\": \"custom\", \"name\": \"showToast\", \"params\": { … }, \"onSuccess\": [ … ${result} … ] }",
+                  "text": "{ \"type\": \"custom\", \"name\": \"showToast\", \"params\": { … }, \"onSuccess\": [ … $${result} … ] }",
                   "fontFamily": "monospace",
                   "fontSize": 12,
                   "color": "@color/textSecondary",

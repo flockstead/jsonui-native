@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
@@ -43,6 +44,16 @@ public typealias SduiVideoProvider = @Composable (state: SduiVideoState) -> Unit
  */
 public typealias SduiAsyncPlaceholder = @Composable (phase: SduiAsyncPhase, retry: () -> Unit) -> Unit
 
+/**
+ * 下のタブのアイコンの画像（仕様 18 節の `iconImage`）を取る、アプリの実装。ライブラリは HTTP を叩かないので、取得・キャッシュは
+ * アプリが持つ（[SduiImageProvider] と別なのは、iOS のタブのバーがビューでなく絵しか受け取らないため。両 OS でそろえる）。
+ *
+ * 返した絵の形（不透明な所）だけを使い、名前のアイコンと同じ色で塗って、24dp の正方形に収める（96px 以上の絵を返すと、
+ * どの端末でもぼけない）。メインスレッドから呼ぶので、読み込みは中で別のスレッドに移す。
+ * 取れないときは `null` を返すか、例外を投げる（報告して、`icon` の名前の絵のまま描く）。
+ */
+public typealias SduiTabIconLoader = suspend (url: String) -> ImageBitmap?
+
 /** [SduiConfiguration] で渡した設定。入れ子にしたときは、渡さなかったものを外側から引き継ぐ。 */
 internal data class SduiSettings(
     val dataFetcher: SduiDataFetcher? = null,
@@ -58,6 +69,7 @@ internal data class SduiSettings(
     val components: SduiComponents = SduiComponents(),
     val fonts: Map<String, FontFamily> = emptyMap(),
     val icons: Map<String, ImageVector> = emptyMap(),
+    val tabIconLoader: SduiTabIconLoader? = null,
 ) {
     /** データソースが使う設定だけ（画面のモデルに持たせる）。 */
     val dataServices: SduiDataServices get() = SduiDataServices(dataFetcher, strings, issueReporter)
@@ -114,6 +126,7 @@ internal fun settingsWithReporter(): SduiSettings {
  *   登録の無い名前は標準の書体で描く。内容で比べるので、描くたびに作り直して渡してもよい。
  * @param icons `icon` の名前で引く絵（名前 → [ImageVector]。仕様 13.5 節）。組み込みの絵を上書きし、新しい名前を足す。
  *   外側で渡したものに足す（同じ名前は内側が優先する）。絵は `color` で塗り替える。内容で比べるので、作り直して渡してもよい。
+ * @param tabIconLoader 下のタブのアイコンの画像（骨格の `iconImage`）を取る関数。渡さなければ `icon` の名前の絵で描く。
  */
 @Composable
 public fun SduiConfiguration(
@@ -130,6 +143,7 @@ public fun SduiConfiguration(
     icons: Map<String, ImageVector>? = null,
     videoProvider: SduiVideoProvider? = null,
     mapProvider: SduiMapProvider? = null,
+    tabIconLoader: SduiTabIconLoader? = null,
     content: @Composable () -> Unit,
 ) {
     val outer = LocalSduiSettings.current
@@ -156,6 +170,7 @@ public fun SduiConfiguration(
         components = mergedComponents,
         fonts = mergedFonts,
         icons = mergedIcons,
+        tabIconLoader = tabIconLoader ?: outer.tabIconLoader,
     )
     CompositionLocalProvider(LocalSduiSettings provides settings, content = content)
 }

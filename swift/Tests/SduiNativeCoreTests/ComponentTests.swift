@@ -175,6 +175,16 @@ final class ComponentTests: XCTestCase {
         return .object(fields)
     }
 
+    /// 上限の長さの壊れた HTML・長い箇条書きでも、長さに比例する時間で読み終える（項目を足すたびに全部を写すと、ここで数十秒かかる）。
+    func testLongHTMLIsReadInLinearTime() {
+        for unit in ["<li>a", "<p>b", "<b><i>", "&", "</", "<a href='", "<svg>", "<table><td>", "</p>"] {
+            let text = "<ul><li>a" + String(repeating: unit, count: SduiHtml.maxLength / unit.unicodeScalars.count)
+            let start = ContinuousClock.now
+            _ = SduiHtml.parse(text, linkColor: nil, codeBackground: nil)
+            XCTAssertLessThan(ContinuousClock.now - start, .seconds(5), unit)
+        }
+    }
+
     /// markdown のかたまりを、表の短い形にする。
     static func describe(_ block: SduiMarkdownBlock, codeBackground: SduiColor) -> JsonValue {
         func spans(_ list: [SduiTextSpan]) -> JsonValue { .array(list.map { compact($0, codeBackground: codeBackground) }) }
@@ -185,6 +195,27 @@ final class ComponentTests: XCTestCase {
             return ["type": "list", "ordered": .bool(ordered), "start": .number(Double(start)), "items": .array(items.map(spans))]
         case let .code(text, language): return ["type": "code", "text": .string(text), "language": language.map(JsonValue.string) ?? .null]
         case .divider: return ["type": "divider"]
+        case let .image(image):
+            return [
+                "type": "image", "url": .string(image.url), "alt": image.alt.map(JsonValue.string) ?? .null,
+                "width": image.width.map { .number(Double($0)) } ?? .null, "height": image.height.map { .number(Double($0)) } ?? .null,
+                "aspectRatio": .number(image.aspectRatio), "link": image.link.map(JsonValue.string) ?? .null
+            ]
+        case let .table(table):
+            return [
+                "type": "table", "columnCount": .number(Double(table.columnCount)), "rowCount": .number(Double(table.rowCount)),
+                "cells": .array(table.cells.map { cell in
+                    [
+                        "row": .number(Double(cell.row)), "column": .number(Double(cell.column)), "rowSpan": .number(Double(cell.rowSpan)),
+                        "columnSpan": .number(Double(cell.columnSpan)), "header": .bool(cell.header),
+                        "align": cell.align.map { .string($0.rawValue) } ?? .null, "spans": spans(cell.spans)
+                    ]
+                })
+            ]
+        case let .indented(level, inner):
+            guard case var .object(fields) = describe(inner, codeBackground: codeBackground) else { return .null }
+            fields["indent"] = .number(Double(level))
+            return .object(fields)
         }
     }
 
@@ -259,13 +290,22 @@ final class ComponentTests: XCTestCase {
             if let g = i.colorGradient { fields["gradient"] = .array(g.stops.map { .string($0.color.description) }) }
             return .object(fields)
         case let .button(b): return ["component": "button", "title": .string(b.title), "disabled": .bool(b.disabled)]
-        case let .column(c): return ["component": "column", "spacing": .number(c.spacing), "alignment": .string(c.alignment.rawValue)]
+        case let .column(c):
+            var fields: [String: JsonValue] = ["component": "column", "spacing": .number(c.spacing), "alignment": .string(c.alignment.rawValue)]
+            if !c.entries.isEmpty { fields["entries"] = entries(c.entries) }
+            return .object(fields)
         case let .row(r):
-            return [
+            var fields: [String: JsonValue] = [
                 "component": "row", "spacing": .number(r.spacing), "alignment": .string(r.alignment.rawValue),
                 "wrap": .bool(r.wrap), "lineSpacing": .number(r.lineSpacing),
             ]
+            // 書いたときだけ足す（前からの行をそのまま読むため）。
+            if let width = r.minColumnWidth { fields["minColumnWidth"] = .number(width) }
+            if r.lineAlignment != .start { fields["lineAlignment"] = .string(r.lineAlignment.rawValue) }
+            if !r.entries.isEmpty { fields["entries"] = entries(r.entries) }
+            return .object(fields)
         case let .stack(s): return ["component": "stack", "alignment": .string(s.alignment.rawValue)]
+        case let .firstFit(f): return ["component": "firstFit", "axis": .string(f.axis.rawValue)]
         case let .spacer(s): return ["component": "spacer", "minLength": .number(s.minLength)]
         case let .scroll(s): return ["component": "scroll", "axis": .string(s.axis.rawValue), "showsIndicators": .bool(s.showsIndicators), "alignment": .string(s.alignment.rawValue), "stickyInset": .number(s.stickyInset)]
         case let .divider(d): return ["component": "divider", "thickness": .number(d.thickness), "color": opt(d.color?.description)]
@@ -338,7 +378,11 @@ final class ComponentTests: XCTestCase {
         case let .list(l):
             return ["component": "list", "axis": .string(l.axis.rawValue), "anchor": .string(l.anchor.rawValue), "spacing": .number(l.spacing), "entries": entries(l.entries)]
         case let .grid(g):
-            return ["component": "grid", "columns": .number(Double(g.columns)), "spacing": .number(g.spacing), "entries": entries(g.entries)]
+            var fields: [String: JsonValue] = [
+                "component": "grid", "columns": .number(Double(g.columns)), "spacing": .number(g.spacing), "entries": entries(g.entries),
+            ]
+            if let width = g.minColumnWidth { fields["minColumnWidth"] = .number(width) }
+            return .object(fields)
         case let .pager(p):
             return [
                 "component": "pager", "entries": entries(p.entries), "bind": path(p.bind), "showsIndicator": .bool(p.showsIndicator),

@@ -38,7 +38,8 @@ export interface ScreenNode {
 
 export interface NavigationButton {
   readonly id: string;
-  readonly index: number;
+  /** 場所（`navigation.actions.0`・`navigation.leadingActions.0`）。 */
+  readonly place: string;
   readonly label: Json;
   readonly onTap: ActionList;
 }
@@ -53,6 +54,7 @@ export interface NavigationSearch {
 
 export interface ScreenNavigation {
   readonly barHidden: boolean;
+  /** バーのボタン。右（actions）の後に左（leadingActions）。 */
   readonly actions: readonly NavigationButton[];
   readonly search: NavigationSearch | null;
 }
@@ -249,9 +251,12 @@ function parseNavigation(value: Json | undefined): ScreenNavigation | null {
   if (!isObject(value)) return null;
   const issues: Issue[] = [];
   const actions: NavigationButton[] = [];
-  if (Array.isArray(value.actions)) {
-    const seen = new Set<string>();
-    value.actions.forEach((item, index) => {
+  // id は左右を合わせて一意。重なったら右（actions）を使う（ライブラリと同じ）。
+  const seen = new Set<string>();
+  for (const key of ["actions", "leadingActions"] as const) {
+    const list = value[key];
+    if (!Array.isArray(list)) continue;
+    list.forEach((item, index) => {
       if (!isObject(item)) return;
       const id = item.id;
       if (typeof id !== "string" || id === "") return;
@@ -259,7 +264,8 @@ function parseNavigation(value: Json | undefined): ScreenNavigation | null {
       if (!(typeof label === "string" || typeof label === "number" || typeof label === "boolean")) return;
       if (seen.has(id)) return;
       seen.add(id);
-      actions.push({ id, index, label, onTap: parseActionList(item.onTap, `navigation.actions.${index}.onTap`, issues) });
+      const place = `navigation.${key}.${index}`;
+      actions.push({ id, place, label, onTap: parseActionList(item.onTap, `${place}.onTap`, issues) });
     });
   }
   let search: NavigationSearch | null = null;

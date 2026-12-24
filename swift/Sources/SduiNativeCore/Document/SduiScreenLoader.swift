@@ -179,7 +179,7 @@ public final class SduiScreenLoader {
         let before = state.document
         let effects = transition(&state)
         // 値の比べの決まり（strictlyEquals。文字列はコードポイント、数は値）で比べる。`!=` は正準等価なので、正準等価な文字だけ違う
-        // 取得の結果を出さなかった（Kotlin と同じ。#545）。
+        // 取得の結果を出さなかった（Kotlin と同じ）。
         if !Self.sameDocument(state.document, before) {
             document = state.source == .fallback ? fallback : parsed
             documentRevision += 1

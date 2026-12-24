@@ -104,7 +104,8 @@ internal fun SduiChartView(chart: SduiComponent.Chart, sizedHeight: Boolean, mod
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val colors = if (isSystemInDarkTheme()) CHART_DARK else CHART_LIGHT
     val summary = remember(chart) { chart.spokenSummary }
-    var selected by remember { mutableStateOf<Int?>(null) }
+    // 別の画面・一覧の外から戻っても、選んだ項目のまま（SwiftUI の @State と同じ）。
+    var selected by rememberSaveable { mutableStateOf<Int?>(null) }
     val hitArea = remember { ChartHitArea() }
     val selection = selected?.takeIf { chart.tooltip && it in chart.labels.indices }
     val density = LocalDensity.current

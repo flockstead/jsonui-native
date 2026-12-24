@@ -3,6 +3,7 @@ package io.github.flockstead.sdui.core.testing
 import io.github.flockstead.sdui.core.JsonPath
 import io.github.flockstead.sdui.core.JsonValue
 import io.github.flockstead.sdui.core.SduiIssue
+import io.github.flockstead.sdui.core.SduiStore
 import io.github.flockstead.sdui.core.action.SduiActionHandler
 import io.github.flockstead.sdui.core.action.SduiActionResult
 import io.github.flockstead.sdui.core.action.SduiDataFetcher
@@ -33,9 +34,23 @@ internal class Operation(
     val side: String? = null,
     /** swipeCards を払う手なら、その報告と `bind` の有無（[bind] に [value] を書いてから [list] を実行する）。 */
     val deck: DeckSwipe? = null,
+    /** `list` の行を並べ替える手（1 行目を 2 行目の後ろへ）か。[bind] に [value] を書いてから [list] を実行する。 */
+    val reorders: Boolean = false,
 ) {
     /** 手の場所（ノード・バーのボタン・検索欄は場所、データの応答は `data.<名前>`）。 */
     val at: String get() = entry?.location ?: place ?: "data.$source"
+
+    companion object {
+        /**
+         * `list` の 1 行目を 2 行目の後ろへ動かす手（画面のユニットテストの `reorder` と同じ。もう一度起こすと並びは元に戻るので、並びの状態は 2 倍までしか
+         * 増えない）。動かせなければ `null`。ほかの並びはたどらないので、書く `state` は `neverOperable` で確かめられない値とみなす。
+         */
+        fun reorder(entry: ExploreNode, props: Map<String, JsonValue>, locals: Map<String, JsonValue>, store: SduiStore): Operation? {
+            val moved = ScreenTestReorder.of(entry.node.type, props, 0, 1, store::value) as? ScreenTestReorder.Write ?: return null
+            val list = entry.node.events["onReorder"]
+            return Operation(entry, "onReorder", list, locals + moved.locals, value = moved.value, bind = moved.bind, free = true, reorders = true)
+        }
+    }
 }
 
 /** swipeCards を払う手の、いちばん上の番号を決めるときの報告と、`bind` で番号を持つか。 */
@@ -117,15 +132,15 @@ internal class Trace(
         op.at,
         op.event,
         choices.filter { it.arity > 1 || it.kind != Choice.Kind.NAVIGATE }.map { it.label },
-        // swipeCards を払う手の value は bind に書く次の番号（探索の中のこと）なので、手順の表には出さない。
-        if (op.deck != null) null else op.value,
+        // swipeCards を払う手・行を並べ替える手の value は bind に書く値（探索の中のこと）なので、手順の表には出さない。
+        if (op.deck != null || op.reorders) null else op.value,
     )
 }
 
 /**
  * `custom` は成功・失敗、`alert` はボタンのどれか・閉じる、ほかは処理した（返事 `null`）。`navigate` は [onNavigate] に渡し、`root` でなく
  * `onResult` を書いたものは、行き先の [results]（開いた画面が `back` で返す値の候補）のどれかを返した・結果なしを選ぶ（選んだ値と
- * `onResult` は [delivered] に積み、手の後に走らせる。画面のユニットテストの実行器と同じ。#1483）。どの `navigate` も選び方を 1 つ残す
+ * `onResult` は [delivered] に積み、手の後に走らせる。画面のユニットテストの実行器と同じ）。どの `navigate` も選び方を 1 つ残す
  * （テストの `given.actions` の `navigate` を呼ばれた順の列で書くため）。`back` が返す値（`null` でないもの）は [onBack] に渡す。
  */
 internal class ExploreHandler(

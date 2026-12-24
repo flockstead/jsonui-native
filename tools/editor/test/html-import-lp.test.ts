@@ -1,4 +1,4 @@
-// 実在の LP を取り込んで端末で崩れた所（#703）を、架空の箱で確かめる。
+// 実在の LP を取り込んで端末で崩れた所を、架空の箱で確かめる。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

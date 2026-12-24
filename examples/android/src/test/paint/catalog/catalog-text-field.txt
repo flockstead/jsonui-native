@@ -63,7 +63,7 @@ text "{ \"type\": \"textField\", \"props\": { \"bind\"…" @26,479 308x42 size=1
 text "contentType を書くと、OS の自動入力（名前・メール・パスワードの提…" @16,537 328x72 size=12 color=#8A7E72 align=Left lines=4
 text "複数行と確定キー" @16,633 101x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
 text "" @44,685 272x35 size=17 color=#000000 align=Left lines=1
-text "メモ（3〜6 行。入力に合わせて伸びます）" @44,685 272x25 size=17 color=#00000066 align=Left lines=1
+text "メモ（3〜6 行。入力に合わせて伸びます）" @44,685 272x35 size=17 color=#00000066 align=Left lines=2
 text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#C8873A lh=16 ls=0.5 lines=1
 text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
 text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1

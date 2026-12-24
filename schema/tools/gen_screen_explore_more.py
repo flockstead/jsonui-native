@@ -5,7 +5,7 @@ gen_screen_explore.py が import して、自分の行の後ろに足す（順�
 """
 
 
-# テストの name（何を見つけたかと、テストが何を確かめるか。#1484）。報告は手の実行で出たもの（最後の expect に issues を書いた行）
+# テストの name（何を見つけたかと、テストが何を確かめるか）。報告は手の実行で出たもの（最後の expect に issues を書いた行）
 # だけ確かめられる。実装の testName と同じ文。
 def test_name(f):
     kind, code, loc = f["kind"], f["code"], f["location"]
@@ -55,7 +55,7 @@ def set_state(path, value):
     return {"type": "setState", "path": path, "value": value}
 
 
-# navigate の onResult（#1483）。results は行き先 → 開いた画面が back で返しうる値（その画面の探索の returns）。
+# navigate の onResult。results は行き先 → 開いた画面が back で返しうる値（その画面の探索の returns）。
 cases = [
     {
         "name": "開いた画面が返しうる値（results）で onResult を走らせ、その中の無いキーの読みを出す。テストは given.actions.navigate に返した値を書く",
@@ -217,5 +217,79 @@ cases = [
             {"kind": "undefinedRead", "code": "data.n.value.b", "location": "body.children.0.children.0.content.props.text",
              "steps": [], "test": {"given": {"data": {"n": {"status": "success", "value": {"a": 1}, "error": None}}}, "steps": [{"expect": {"state": {}}}]}},
         ], "states": 1, "truncated": False},
+    },
+    {
+        "name": "navigate の onResult は画面の data で走る。送ったノードの data は、onResult の列にも call の先にも見えない",
+        "screen": col(
+            {"type": "column", "data": {"n": {"request": {"endpoint": "n"}, "initial": {"a": 1}}}, "children": [
+                button("open", [nav("pick", [set_state("after", "${data.n.value.a}"), {"type": "call", "name": "save"}])])]},
+            state={"after": None, "saved": None},
+            actions={"save": [set_state("saved", "${data.n.value.a}")]}),
+        "results": {"pick": [1]},
+        "expect": {"findings": [
+            {"kind": "undefinedRead", "code": "data.n", "location": "actions.save.0.value",
+             "steps": [step("open", "body.children.0.children.0", outcomes=["result"])],
+             "test": {"given": {"actions": {"navigate": [{"handled": 1}]}},
+                      "steps": [{"tap": "open"}, {"expect": {"state": {"after": None, "saved": None}}}]}},
+            {"kind": "undefinedRead", "code": "data.n", "location": "onResult.0.value",
+             "steps": [step("open", "body.children.0.children.0", outcomes=["result"])],
+             "test": {"given": {"actions": {"navigate": [{"handled": 1}]}},
+                      "steps": [{"tap": "open"}, {"expect": {"state": {"after": None, "saved": None}}}]}},
+        ], "states": 1, "truncated": False},
+    },
+    {
+        "name": "バーの左のボタン（leadingActions）は、右（actions）の後にたどる。同じ誤りに届くのが両方なら、右の手順を出す",
+        "screen": col(text("r", "${state.result.n}", visible="${state.done}"), text("s", "${state.menu.n}", visible="${state.open}"),
+                      navigation={"leadingActions": [{"id": "menu", "label": "メニュー", "onTap": [
+                                      {"type": "setState", "path": "done", "value": True}, {"type": "setState", "path": "open", "value": True}]}],
+                                  "actions": [{"id": "save", "label": "保存", "onTap": [{"type": "setState", "path": "done", "value": True}]}]},
+                      state={"done": False, "open": False}),
+        "expect": {"findings": [
+            {"kind": "undefinedRead", "code": "state.result", "location": "body.children.0.props.text",
+             "steps": [step("save", "navigation.actions.0")], "test": None},
+            {"kind": "undefinedRead", "code": "state.menu", "location": "body.children.1.props.text",
+             "steps": [step("menu", "navigation.leadingActions.0")], "test": None},
+        ], "states": 3, "truncated": False},
+    },
+    {
+        "name": "並べ替えられる list は、1 行目を 2 行目の後ろへ動かす手を起こす（bind に書いてから、動かした項目の item・index で onReorder）。テストでは reorder の手順に書く",
+        "screen": col(
+            {"type": "list", "id": "rows", "props": {"items": "${state.rows}", "reorder": {"bind": "rows"}}, "template": text("row", "${item.n}"),
+             "onReorder": [set_state("moved", "${item}")]},
+            text("who", "${state.moved.name}"),
+            state={"rows": [{"n": "a"}, {"n": "b"}], "moved": None}),
+        "expect": {"findings": [
+            {"kind": "undefinedRead", "code": "state.moved.name", "location": "body.children.1.props.text",
+             "steps": [step("rows", "body.children.0", "onReorder")],
+             "test": {"steps": [{"reorder": {"id": "rows", "from": 0, "to": 1}},
+                                {"expect": {"state": {"rows": [{"n": "b"}, {"n": "a"}], "moved": {"n": "a"}}}}]}},
+        ], "states": 3, "truncated": False},
+    },
+    {
+        "name": "並べ替えの手は onReorder が無くても起こし（並びが変わる）、押せるものに数える。1 行・items が bind と別の並び・横の list では起こさない",
+        "screen": col(
+            {"type": "list", "id": "rows", "props": {"items": "${state.rows}", "reorder": {"bind": "rows"}}, "template": text("row", "${item}")},
+            *[{"type": "list", "id": id, "props": props, "template": text(f"{id}-row", "${item}"), "onReorder": [set_state("bad", True)]} for id, props in (
+                ("one", {"items": "${state.one}", "reorder": {"bind": "one"}}),
+                ("filtered", {"items": "${append(state.rows, 'z')}", "reorder": {"bind": "rows"}}),
+                ("side", {"items": "${state.rows}", "axis": "horizontal", "reorder": {"bind": "rows"}}))],
+            button("go", [set_state("gone", True)], visible="${state.gone != true}"),
+            state={"rows": ["a", "b", "c"], "one": ["x"]}),
+        "expect": {"findings": [], "states": 4, "truncated": False},
+    },
+    {
+        "name": "項目の中の list の並べ替えは、テストで 1 件目の項目の番号を付けて指す。並びを見て押せなくなるボタンは neverOperable にしない（たどるのは 1 通りの並びだけ）",
+        "screen": col(
+            {"type": "list", "id": "outer", "props": {"items": "${state.groups}"}, "template": {
+                "type": "list", "id": "in", "props": {"items": "${state.rows}", "reorder": {"bind": "rows"}}, "template": text("row", "${item}"),
+                "onReorder": [set_state("last", "${state.missing.name}")]}},
+            button("last", [], disabled="${state.rows[0] != 'c'}"),
+            state={"groups": [1, 2], "rows": ["a", "b", "c"], "last": None}),
+        "expect": {"findings": [
+            {"kind": "undefinedRead", "code": "state.missing", "location": "body.children.0.template.onReorder.0.value",
+             "steps": [step("in", "body.children.0.template", "onReorder")],
+             "test": {"steps": [{"reorder": {"id": "in[0]", "from": 0, "to": 1}},
+                                {"expect": {"state": {"groups": [1, 2], "rows": ["b", "a", "c"], "last": None}}}]}},
+        ], "states": 2, "truncated": False},
     },
 ]

@@ -58,6 +58,15 @@ public final class SduiDataSources {
     /// `loadMore` アクションの待ち。続きのページの結果（成功・失敗・取り消し）か、待つ側の取り消しで返す。
     private var moreWaiters: [String: [Int: CheckedContinuation<SduiActionResult, Never>]] = [:]
     private var lastWaiterID = 0
+    /// アプリが前面にいないなどで、`refreshInterval` の取得し直しを止めておくか（仕様 11.3 節）。レンダラが決める。
+    /// 真の間は時が来ても取得せず、偽に戻すと、前の取得が終わった時から測った残りを待つ（もう時が来ていればすぐ取得し直す）。
+    /// 実行中の取得・購読と `reload`・`reloadOn` は止めない。
+    public var refreshPaused = false {
+        didSet {
+            guard refreshPaused != oldValue else { return }
+            for name in names { if let state = states[name] { scheduleRefresh(name, state) } }
+        }
+    }
     /// `refreshInterval` の時を測る時計（テストで差し替える）。
     var refreshClock: any SduiRefreshClock = SduiSystemRefreshClock()
     /// 1 ページ目の取得が最後に終わった時刻（`refreshClock` の秒）。
@@ -288,7 +297,7 @@ public final class SduiDataSources {
             refreshTimers.removeValue(forKey: name)?.cancel()
             evaluateRefreshInterval(name)
         }
-        guard let delay = states[name]?.refreshDelay else {
+        guard !refreshPaused, let delay = states[name]?.refreshDelay else {
             refreshTimers.removeValue(forKey: name)?.cancel()
             return
         }

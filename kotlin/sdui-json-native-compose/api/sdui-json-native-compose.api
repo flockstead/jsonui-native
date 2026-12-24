@@ -25,7 +25,7 @@ public final class io/github/flockstead/sdui/compose/SduiComponents {
 }
 
 public final class io/github/flockstead/sdui/compose/SduiConfigurationKt {
-	public static final fun SduiConfiguration (Lio/github/flockstead/sdui/core/action/SduiDataFetcher;Lio/github/flockstead/sdui/core/action/SduiActionHandler;Lio/github/flockstead/sdui/core/expression/SduiStrings;Lkotlin/jvm/functions/Function1;Lio/github/flockstead/sdui/core/expression/SduiFunctions;Lio/github/flockstead/sdui/core/style/SduiTheme;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function4;Lio/github/flockstead/sdui/compose/SduiComponents;Ljava/util/Map;Ljava/util/Map;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
+	public static final fun SduiConfiguration (Lio/github/flockstead/sdui/core/action/SduiDataFetcher;Lio/github/flockstead/sdui/core/action/SduiActionHandler;Lio/github/flockstead/sdui/core/expression/SduiStrings;Lkotlin/jvm/functions/Function1;Lio/github/flockstead/sdui/core/expression/SduiFunctions;Lio/github/flockstead/sdui/core/style/SduiTheme;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function4;Lio/github/flockstead/sdui/compose/SduiComponents;Ljava/util/Map;Ljava/util/Map;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
 	public static final fun currentSduiActionHandler (Landroidx/compose/runtime/Composer;I)Lio/github/flockstead/sdui/core/action/SduiActionHandler;
 }
 
@@ -84,8 +84,11 @@ public final class io/github/flockstead/sdui/compose/SduiMapState {
 public final class io/github/flockstead/sdui/compose/SduiNavigationBarState {
 	public static final field $stable I
 	public fun <init> ()V
+	public final fun TitleImage (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 	public final fun getBar ()Lio/github/flockstead/sdui/core/document/SduiNavigationBar;
+	public final fun getContentId ()Ljava/lang/String;
 	public final fun getNestedScrollConnection ()Landroidx/compose/ui/input/nestedscroll/NestedScrollConnection;
+	public final fun getShowsTitleImage ()Z
 	public final fun isScrolled ()Z
 	public final fun searchCancel ()V
 	public final fun searchInput (Ljava/lang/String;)V
@@ -127,8 +130,37 @@ public final class io/github/flockstead/sdui/compose/SduiSafeAreaKt {
 	public static final fun getLocalSduiSafeArea ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }
 
+public final class io/github/flockstead/sdui/compose/SduiScreenCover {
+	public static final field $stable I
+	public fun <init> (Lio/github/flockstead/sdui/compose/SduiScreenCover;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Lio/github/flockstead/sdui/compose/SduiScreenCover;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun close ()V
+	public final fun leave ()V
+}
+
+public final class io/github/flockstead/sdui/compose/SduiScreenCoverKt {
+	public static final fun getLocalSduiScreenCover ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+}
+
 public final class io/github/flockstead/sdui/compose/SduiScreenViewKt {
 	public static final fun SduiScreenView (Lio/github/flockstead/sdui/core/JsonValue;Landroidx/compose/ui/Modifier;Lio/github/flockstead/sdui/core/document/SduiScreenCache;Ljava/lang/Double;Lio/github/flockstead/sdui/core/JsonValue;Lio/github/flockstead/sdui/core/document/SduiComponentLibrary;Lio/github/flockstead/sdui/core/JsonValue;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class io/github/flockstead/sdui/compose/SduiScreenVisibility : java/lang/Enum {
+	public static final field HIDDEN Lio/github/flockstead/sdui/compose/SduiScreenVisibility;
+	public static final field OVERLAID Lio/github/flockstead/sdui/compose/SduiScreenVisibility;
+	public static final field SHOWN Lio/github/flockstead/sdui/compose/SduiScreenVisibility;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/flockstead/sdui/compose/SduiScreenVisibility;
+	public static fun values ()[Lio/github/flockstead/sdui/compose/SduiScreenVisibility;
+}
+
+public final class io/github/flockstead/sdui/compose/SduiScreenVisibilityKt {
+	public static final fun getLocalSduiScreenVisibility ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+}
+
+public final class io/github/flockstead/sdui/compose/SduiTabIconsKt {
+	public static final fun rememberSduiTabIconImages (Ljava/util/List;ILandroidx/compose/runtime/Composer;I)Lkotlin/jvm/functions/Function2;
 }
 
 public final class io/github/flockstead/sdui/compose/SduiVideoState {

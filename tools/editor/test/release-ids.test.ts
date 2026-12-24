@@ -1,4 +1,4 @@
-// 公開の前の検査のうち、画面のテストから指せない id（src/release-ids.ts、#1184）。
+// 公開の前の検査のうち、画面のテストから指せない id（src/release-ids.ts）。
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Json } from "../src/json.ts";

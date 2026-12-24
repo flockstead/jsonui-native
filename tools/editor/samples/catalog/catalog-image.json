@@ -214,7 +214,7 @@
                       {
                         "type": "image",
                         "props": {
-                          "url": "https://raw.githubusercontent.com/flockstead/sdui-json-native/0.2.0/docs/images/demo/mark.svg",
+                          "url": "https://raw.githubusercontent.com/flockstead/sdui-json-native/0.3.0/docs/images/demo/mark.svg",
                           "contentMode": "fit",
                           "alt": "こもれび珈琲の印",
                           "width": 160,
@@ -224,7 +224,7 @@
                       {
                         "type": "image",
                         "props": {
-                          "url": "https://raw.githubusercontent.com/flockstead/sdui-json-native/0.2.0/docs/images/demo/mark.svg",
+                          "url": "https://raw.githubusercontent.com/flockstead/sdui-json-native/0.3.0/docs/images/demo/mark.svg",
                           "contentMode": "fit",
                           "width": 80,
                           "height": 32
@@ -436,7 +436,7 @@
                       {
                         "type": "image",
                         "props": {
-                          "url": "https://raw.githubusercontent.com/flockstead/sdui-json-native/0.2.0/docs/images/demo/confetti.webp",
+                          "url": "https://raw.githubusercontent.com/flockstead/sdui-json-native/0.3.0/docs/images/demo/confetti.webp",
                           "contentMode": "fill",
                           "width": "fill",
                           "height": "fill"

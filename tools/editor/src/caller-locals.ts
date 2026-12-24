@@ -11,9 +11,13 @@ export type CallerLocal = (typeof CALLER_LOCALS)[number];
 
 /** `item`・`index` を自分で決め直す置き場所（その中の `item`・`index` は、その並びの項目のもの）。 */
 export const REBINDING_SLOTS: Readonly<Record<string, readonly string[]>> = {
-  list: ["template", "sectionHeader"],
+  // onReorder は動かした項目の item と新しい番号の index を読む（仕様 14.1 節）。
+  list: ["template", "sectionHeader", "onReorder"],
   grid: ["template"],
   pager: ["template"],
+  // template を書いた並びは、項目の数だけ繰り返す（仕様 13 節）。
+  row: ["template"],
+  column: ["template"],
   // onSwipeLeft・onSwipeRight も払ったカードの item・index を読む（仕様 14.4 節）。
   swipeCards: ["template", "leftOverlay", "rightOverlay", "onSwipeLeft", "onSwipeRight"],
   // onRowTap は押した行の item・index を読む（仕様 13 節「表」）。

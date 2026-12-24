@@ -92,7 +92,10 @@
         "font-weight": "400",
         "list-style-type": "disc"
        },
-       "children": []
+       "children": [],
+       "written": {
+        "width": "fixed"
+       }
       }
      ]
     }
@@ -171,7 +174,10 @@
       "font-weight": "400",
       "list-style-type": "disc"
      },
-     "children": []
+     "children": [],
+     "written": {
+      "width": "fixed"
+     }
     }
    ]
   },

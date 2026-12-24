@@ -1,5 +1,5 @@
 #!/bin/sh
-# ライブラリの版を Swift と Kotlin でそろえる（#23）。
+# ライブラリの版を Swift と Kotlin でそろえる。
 #
 #   scripts/version.sh            今の版を出す（3 か所がそろっていなければ失敗する）
 #   scripts/version.sh 0.2.0      3 か所を書き換える

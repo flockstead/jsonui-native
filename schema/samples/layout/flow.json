@@ -1,6 +1,7 @@
 {
-  "description": "折り返しの並び（row の wrap。仕様 13 節）の置き方。sizes は子の [幅, 高さ]、width は行の幅（null は決まらない）。expect の positions は子の [x, y]（書き始めの側から）、lines は行ごとの子の番号、size は並び全体の [幅, 高さ]。入るかは「今の行の幅 + spacing + 子の幅 ≤ 行の幅 + 0.5」",
+  "description": "折り返しの並び（row の wrap。仕様 13 節）の置き方。sizes は子の [幅, 高さ]、width は行の幅（null は決まらない）。expect の positions は子の [x, y]（書き始めの側から）、lines は行ごとの子の番号、size は並び全体の [幅, 高さ]。入るかは「今の行の幅 + spacing + 子の幅 ≤ 行の幅 + 0.5」。lineAlignment は行の寄せ方（無ければ start）、columns は同じ幅の列（minColumnWidth）。columnCases は幅から列の数と幅を決める表（expect の null は決まらない）で、grid の列の数も同じ",
   "tolerance": 0.5,
+  "columnTolerance": 0.25,
   "cases": [
     {
       "name": "no children: no lines and no height",
@@ -891,6 +892,709 @@
           220,
           112
         ]
+      }
+    },
+    {
+      "name": "lineAlignment center puts each line in the middle",
+      "sizes": [
+        [
+          100,
+          20
+        ],
+        [
+          100,
+          20
+        ],
+        [
+          100,
+          20
+        ]
+      ],
+      "width": 230,
+      "spacing": 10,
+      "lineSpacing": 5,
+      "alignment": "center",
+      "lineAlignment": "center",
+      "expect": {
+        "positions": [
+          [
+            10.0,
+            0.0
+          ],
+          [
+            120.0,
+            0.0
+          ],
+          [
+            65.0,
+            25.0
+          ]
+        ],
+        "lines": [
+          [
+            0,
+            1
+          ],
+          [
+            2
+          ]
+        ],
+        "size": [
+          230,
+          45
+        ]
+      }
+    },
+    {
+      "name": "lineAlignment end puts each line at the end",
+      "sizes": [
+        [
+          100,
+          20
+        ],
+        [
+          100,
+          20
+        ],
+        [
+          100,
+          20
+        ]
+      ],
+      "width": 230,
+      "spacing": 10,
+      "lineSpacing": 5,
+      "alignment": "center",
+      "lineAlignment": "end",
+      "expect": {
+        "positions": [
+          [
+            20,
+            0.0
+          ],
+          [
+            130,
+            0.0
+          ],
+          [
+            130,
+            25.0
+          ]
+        ],
+        "lines": [
+          [
+            0,
+            1
+          ],
+          [
+            2
+          ]
+        ],
+        "size": [
+          230,
+          45
+        ]
+      }
+    },
+    {
+      "name": "lineAlignment start is the default",
+      "sizes": [
+        [
+          100,
+          20
+        ]
+      ],
+      "width": 230,
+      "spacing": 0,
+      "lineSpacing": 0,
+      "alignment": "center",
+      "lineAlignment": "start",
+      "expect": {
+        "positions": [
+          [
+            0,
+            0.0
+          ]
+        ],
+        "lines": [
+          [
+            0
+          ]
+        ],
+        "size": [
+          230,
+          20
+        ]
+      }
+    },
+    {
+      "name": "lineAlignment center leaves a line wider than the width at the start",
+      "sizes": [
+        [
+          400,
+          20
+        ],
+        [
+          100,
+          20
+        ]
+      ],
+      "width": 300,
+      "spacing": 0,
+      "lineSpacing": 0,
+      "alignment": "center",
+      "lineAlignment": "center",
+      "expect": {
+        "positions": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            100.0,
+            20.0
+          ]
+        ],
+        "lines": [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        "size": [
+          300,
+          40
+        ]
+      }
+    },
+    {
+      "name": "lineAlignment center within the tolerance does not move the line",
+      "sizes": [
+        [
+          146.25,
+          30
+        ],
+        [
+          146.25,
+          30
+        ]
+      ],
+      "width": 300,
+      "spacing": 8,
+      "lineSpacing": 0,
+      "alignment": "center",
+      "lineAlignment": "center",
+      "expect": {
+        "positions": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            154.25,
+            0.0
+          ]
+        ],
+        "lines": [
+          [
+            0,
+            1
+          ]
+        ],
+        "size": [
+          300,
+          30
+        ]
+      }
+    },
+    {
+      "name": "lineAlignment center without a width does not move the line",
+      "sizes": [
+        [
+          200,
+          20
+        ],
+        [
+          200,
+          30
+        ]
+      ],
+      "width": null,
+      "spacing": 8,
+      "lineSpacing": 0,
+      "alignment": "center",
+      "lineAlignment": "center",
+      "expect": {
+        "positions": [
+          [
+            0.0,
+            5.0
+          ],
+          [
+            208.0,
+            0.0
+          ]
+        ],
+        "lines": [
+          [
+            0,
+            1
+          ]
+        ],
+        "size": [
+          408,
+          30
+        ]
+      }
+    },
+    {
+      "name": "columns put children at equal steps, whatever their own width",
+      "sizes": [
+        [
+          50,
+          20
+        ],
+        [
+          160,
+          40
+        ],
+        [
+          20,
+          30
+        ]
+      ],
+      "width": 330,
+      "spacing": 10,
+      "lineSpacing": 8,
+      "alignment": "start",
+      "columns": {
+        "count": 2,
+        "width": 160
+      },
+      "expect": {
+        "positions": [
+          [
+            0,
+            0
+          ],
+          [
+            170,
+            0
+          ],
+          [
+            0,
+            48
+          ]
+        ],
+        "lines": [
+          [
+            0,
+            1
+          ],
+          [
+            2
+          ]
+        ],
+        "size": [
+          330,
+          78
+        ]
+      }
+    },
+    {
+      "name": "columns keep their width in a last line that is not full",
+      "sizes": [
+        [
+          100,
+          20
+        ],
+        [
+          100,
+          20
+        ],
+        [
+          100,
+          20
+        ],
+        [
+          100,
+          20
+        ]
+      ],
+      "width": 320,
+      "spacing": 10,
+      "lineSpacing": 0,
+      "alignment": "center",
+      "columns": {
+        "count": 3,
+        "width": 100
+      },
+      "expect": {
+        "positions": [
+          [
+            0,
+            0.0
+          ],
+          [
+            110,
+            0.0
+          ],
+          [
+            220,
+            0.0
+          ],
+          [
+            0,
+            20.0
+          ]
+        ],
+        "lines": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            3
+          ]
+        ],
+        "size": [
+          320,
+          40
+        ]
+      }
+    },
+    {
+      "name": "columns ignore lineAlignment (the last line stays at the start)",
+      "sizes": [
+        [
+          100,
+          20
+        ],
+        [
+          100,
+          20
+        ],
+        [
+          100,
+          20
+        ],
+        [
+          100,
+          20
+        ]
+      ],
+      "width": 320,
+      "spacing": 10,
+      "lineSpacing": 0,
+      "alignment": "center",
+      "lineAlignment": "center",
+      "columns": {
+        "count": 3,
+        "width": 100
+      },
+      "expect": {
+        "positions": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            110.0,
+            0.0
+          ],
+          [
+            220.0,
+            0.0
+          ],
+          [
+            0.0,
+            20.0
+          ]
+        ],
+        "lines": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            3
+          ]
+        ],
+        "size": [
+          320,
+          40
+        ]
+      }
+    },
+    {
+      "name": "a child wider than its column does not push the next one",
+      "sizes": [
+        [
+          300,
+          20
+        ],
+        [
+          100,
+          20
+        ]
+      ],
+      "width": 320,
+      "spacing": 20,
+      "lineSpacing": 0,
+      "alignment": "center",
+      "columns": {
+        "count": 2,
+        "width": 150
+      },
+      "expect": {
+        "positions": [
+          [
+            0,
+            0.0
+          ],
+          [
+            170,
+            0.0
+          ]
+        ],
+        "lines": [
+          [
+            0,
+            1
+          ]
+        ],
+        "size": [
+          320,
+          20
+        ]
+      }
+    },
+    {
+      "name": "one column: every child takes a line",
+      "sizes": [
+        [
+          100,
+          20
+        ],
+        [
+          100,
+          30
+        ]
+      ],
+      "width": 120,
+      "spacing": 0,
+      "lineSpacing": 6,
+      "alignment": "center",
+      "columns": {
+        "count": 1,
+        "width": 120
+      },
+      "expect": {
+        "positions": [
+          [
+            0,
+            0.0
+          ],
+          [
+            0,
+            26.0
+          ]
+        ],
+        "lines": [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        "size": [
+          120,
+          56
+        ]
+      }
+    },
+    {
+      "name": "columns without children: no lines",
+      "sizes": [],
+      "width": 320,
+      "spacing": 10,
+      "lineSpacing": 0,
+      "alignment": "center",
+      "columns": {
+        "count": 3,
+        "width": 100
+      },
+      "expect": {
+        "positions": [],
+        "lines": [],
+        "size": [
+          320,
+          0
+        ]
+      }
+    }
+  ],
+  "columnCases": [
+    {
+      "name": "two columns on a phone",
+      "width": 358,
+      "spacing": 12,
+      "minColumnWidth": 160,
+      "expect": {
+        "count": 2,
+        "width": 173.0
+      }
+    },
+    {
+      "name": "four columns on a tablet",
+      "width": 768,
+      "spacing": 16,
+      "minColumnWidth": 160,
+      "expect": {
+        "count": 4,
+        "width": 180.0
+      }
+    },
+    {
+      "name": "exactly the width fits (cap)",
+      "width": 332,
+      "spacing": 12,
+      "minColumnWidth": 160,
+      "expect": {
+        "count": 2,
+        "width": 160.0
+      }
+    },
+    {
+      "name": "a quarter point short per column still fits (tolerance cap)",
+      "width": 331.5,
+      "spacing": 12,
+      "minColumnWidth": 160,
+      "expect": {
+        "count": 2,
+        "width": 159.75
+      }
+    },
+    {
+      "name": "just over the tolerance drops a column (cap + 1)",
+      "width": 331.375,
+      "spacing": 12,
+      "minColumnWidth": 160,
+      "expect": {
+        "count": 1,
+        "width": 331.375
+      }
+    },
+    {
+      "name": "narrower than one column: one column as wide as the space",
+      "width": 120,
+      "spacing": 12,
+      "minColumnWidth": 160,
+      "expect": {
+        "count": 1,
+        "width": 120.0
+      }
+    },
+    {
+      "name": "no space: one column of width 0",
+      "width": 0,
+      "spacing": 12,
+      "minColumnWidth": 160,
+      "expect": {
+        "count": 1,
+        "width": 0
+      }
+    },
+    {
+      "name": "negative space is read as 0",
+      "width": -20,
+      "spacing": 12,
+      "minColumnWidth": 160,
+      "expect": {
+        "count": 1,
+        "width": 0
+      }
+    },
+    {
+      "name": "negative spacing is read as 0",
+      "width": 320,
+      "spacing": -8,
+      "minColumnWidth": 160,
+      "expect": {
+        "count": 2,
+        "width": 160.0
+      }
+    },
+    {
+      "name": "no width: undetermined",
+      "width": null,
+      "spacing": 12,
+      "minColumnWidth": 160,
+      "expect": null
+    },
+    {
+      "name": "the smallest minimum",
+      "width": 10,
+      "spacing": 0,
+      "minColumnWidth": 1,
+      "expect": {
+        "count": 13,
+        "width": 0.7692307692307693
+      }
+    },
+    {
+      "name": "a minimum under 1 is not usable",
+      "width": 320,
+      "spacing": 0,
+      "minColumnWidth": 0.5,
+      "expect": null
+    },
+    {
+      "name": "limit: fewer children share the line",
+      "width": 768,
+      "spacing": 16,
+      "minColumnWidth": 160,
+      "limit": 3,
+      "expect": {
+        "count": 3,
+        "width": 245.33333333333334
+      }
+    },
+    {
+      "name": "limit: more children than columns",
+      "width": 768,
+      "spacing": 16,
+      "minColumnWidth": 160,
+      "limit": 9,
+      "expect": {
+        "count": 4,
+        "width": 180.0
+      }
+    },
+    {
+      "name": "limit: no children counts as one",
+      "width": 768,
+      "spacing": 16,
+      "minColumnWidth": 160,
+      "limit": 0,
+      "expect": {
+        "count": 1,
+        "width": 768.0
+      }
+    },
+    {
+      "name": "three columns share the rest evenly",
+      "width": 375,
+      "spacing": 10,
+      "minColumnWidth": 100,
+      "expect": {
+        "count": 3,
+        "width": 118.33333333333333
       }
     }
   ]

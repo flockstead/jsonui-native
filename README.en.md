@@ -4,7 +4,14 @@
 
 A Server-Driven UI (SDUI) library that builds native UI from JSON. One JSON document is rendered with **SwiftUI** on iOS and **Jetpack Compose** on Android. No web view is involved.
 
-> ⚠️ Work in progress. While the version is 0.x, the public API may change between versions. The guides and the specification are currently written in Japanese; this README is the only English document so far.
+> ⚠️ Work in progress. While the version is 0.x, the public API may change between versions. The [getting started guide](docs/guide/getting-started.en.md) is in English; the other guides and the specification are written in Japanese.
+
+The same JSON on both platforms, from the component catalog in the sample apps:
+
+| | Chart | Calendar | Chat | Stretchy header |
+| --- | --- | --- | --- | --- |
+| iOS | <img src="examples/ios/screenshots/catalog/catalog-chart.png" width="180" alt="iOS: Chart"> | <img src="examples/ios/screenshots/catalog/catalog-calendar.png" width="180" alt="iOS: Calendar"> | <img src="examples/ios/screenshots/catalog/catalog-list-chat.png" width="180" alt="iOS: Chat"> | <img src="examples/ios/screenshots/catalog/catalog-scroll-effect.png" width="180" alt="iOS: Stretchy header"> |
+| Android | <img src="examples/android/src/test/screenshots/catalog/catalog-chart.png" width="180" alt="Android: Chart"> | <img src="examples/android/src/test/screenshots/catalog/catalog-calendar.png" width="180" alt="Android: Calendar"> | <img src="examples/android/src/test/screenshots/catalog/catalog-list-chat.png" width="180" alt="Android: Chat"> | <img src="examples/android/src/test/screenshots/catalog/catalog-scroll-effect.png" width="180" alt="Android: Stretchy header"> |
 
 ## What it looks like
 
@@ -46,7 +53,7 @@ SduiConfiguration(dataFetcher = fetcher, actionHandler = router) {
 }
 ```
 
-`APIFetcher`, `Router`, `fetcher` and `router` are types you write in your app. The [getting started guide](docs/guide/getting-started.md) (Japanese) shows how to write them.
+`APIFetcher`, `Router`, `fetcher` and `router` are types you write in your app. The [getting started guide](docs/guide/getting-started.en.md) explains them, and [one complete screen](docs/guide/complete-example.md) has code you can copy.
 
 ## Features
 
@@ -66,7 +73,7 @@ In Xcode, choose File > Add Package Dependencies… and enter the URL below, or 
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/flockstead/sdui-json-native.git", from: "0.2.0"),
+    .package(url: "https://github.com/flockstead/sdui-json-native.git", from: "0.3.0"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [.product(name: "SduiNative", package: "sdui-json-native")]),
@@ -79,7 +86,7 @@ Requires iOS 16 or macOS 13 and later. Automated tests run on iOS 27. iOS 16 and
 
 ```kotlin
 dependencies {
-    implementation("io.github.ryusei1026:sdui-json-native-compose:0.2.0")
+    implementation("io.github.ryusei1026:sdui-json-native-compose:0.3.0")
 }
 ```
 
@@ -100,11 +107,14 @@ brew install xcodegen
 cd examples/ios && xcodegen generate && open SduiExample.xcodeproj
 ```
 
-## Documentation (Japanese)
+## Documentation
+
+Only the getting started guide is in English so far.
 
 | Document | Contents |
 | --- | --- |
-| [Getting started](docs/guide/getting-started.md) | Add the library and draw the first screen |
+| [Getting started](docs/guide/getting-started.en.md) | Add the library and draw the first screen |
+| [One complete screen](docs/guide/complete-example.md) | Copy-paste code with data, actions, images and a theme |
 | [Writing screens](docs/guide/writing-screens.md) | A tutorial for the JSON format |
 | [What your app provides](docs/guide/app-responsibilities.md) | Caching, authentication, themes, localization, navigation |
 | [Adding to an existing app](docs/guide/coexistence.md) | UIKit, Fragments, one screen at a time |

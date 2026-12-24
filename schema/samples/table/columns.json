@@ -312,6 +312,305 @@
         124.727,
         124.727
       ]
+    },
+    {
+      "name": "words: a word wider than the even share keeps its width, the long text gives it up",
+      "natural": [
+        0,
+        400,
+        109
+      ],
+      "words": [
+        0,
+        0,
+        109
+      ],
+      "fixed": [
+        96,
+        null,
+        null
+      ],
+      "available": 306,
+      "expect": [
+        96,
+        101,
+        109
+      ]
+    },
+    {
+      "name": "words: already wide enough, nothing changes",
+      "natural": [
+        400,
+        60
+      ],
+      "words": [
+        0,
+        60
+      ],
+      "fixed": [
+        null,
+        null
+      ],
+      "available": 248,
+      "expect": [
+        188,
+        60
+      ]
+    },
+    {
+      "name": "words: the floors fit exactly",
+      "natural": [
+        400,
+        109
+      ],
+      "words": [
+        0,
+        109
+      ],
+      "fixed": [
+        null,
+        null
+      ],
+      "available": 157,
+      "expect": [
+        48,
+        109
+      ]
+    },
+    {
+      "name": "words: the floors do not fit by a hair, so the word gives way",
+      "natural": [
+        400,
+        109
+      ],
+      "words": [
+        0,
+        109
+      ],
+      "fixed": [
+        null,
+        null
+      ],
+      "available": 156.5,
+      "expect": [
+        78.25,
+        78.25
+      ]
+    },
+    {
+      "name": "words: giving up room makes another word short, which then keeps its width too",
+      "natural": [
+        300,
+        200,
+        120
+      ],
+      "words": [
+        0,
+        95,
+        120
+      ],
+      "fixed": [
+        null,
+        null,
+        null
+      ],
+      "available": 300,
+      "expect": [
+        85,
+        95,
+        120
+      ]
+    },
+    {
+      "name": "words: wider than the natural width counts as the natural width",
+      "natural": [
+        400,
+        60
+      ],
+      "words": [
+        0,
+        999
+      ],
+      "fixed": [
+        null,
+        null
+      ],
+      "available": 110,
+      "expect": [
+        50,
+        60
+      ]
+    },
+    {
+      "name": "words: columns that fit share the extra as before",
+      "natural": [
+        60,
+        40
+      ],
+      "words": [
+        60,
+        40
+      ],
+      "fixed": [
+        null,
+        null
+      ],
+      "available": 200,
+      "expect": [
+        120,
+        80
+      ]
+    },
+    {
+      "name": "words: unbounded available uses the natural widths",
+      "natural": [
+        60,
+        40
+      ],
+      "words": [
+        60,
+        0
+      ],
+      "fixed": [
+        null,
+        30
+      ],
+      "available": null,
+      "expect": [
+        60,
+        30
+      ]
+    },
+    {
+      "name": "words: missing and NaN words are 0",
+      "natural": [
+        200,
+        200
+      ],
+      "words": [
+        null
+      ],
+      "fixed": [
+        null,
+        null
+      ],
+      "available": 100,
+      "expect": [
+        50,
+        50
+      ]
+    },
+    {
+      "name": "words: only the widest word gives way, the narrower one is still kept",
+      "natural": [
+        600,
+        400,
+        109
+      ],
+      "words": [
+        600,
+        0,
+        109
+      ],
+      "fixed": [
+        null,
+        null,
+        null
+      ],
+      "available": 306,
+      "expect": [
+        98.5,
+        98.5,
+        109
+      ]
+    },
+    {
+      "name": "words: two equal words that do not both fit, the first gives way",
+      "natural": [
+        109,
+        109
+      ],
+      "words": [
+        109,
+        109
+      ],
+      "fixed": [
+        null,
+        null
+      ],
+      "available": 200,
+      "expect": [
+        91,
+        109
+      ]
+    },
+    {
+      "name": "words: the fixed columns take everything, so all fall back to the minimum",
+      "natural": [
+        300,
+        109
+      ],
+      "words": [
+        0,
+        109
+      ],
+      "fixed": [
+        null,
+        null
+      ],
+      "available": 0,
+      "expect": [
+        48,
+        48
+      ]
+    },
+    {
+      "name": "words: fixed columns wider than the available width",
+      "natural": [
+        0,
+        300,
+        109
+      ],
+      "words": [
+        0,
+        0,
+        109
+      ],
+      "fixed": [
+        400,
+        null,
+        null
+      ],
+      "available": 306,
+      "expect": [
+        400,
+        48,
+        48
+      ]
+    },
+    {
+      "name": "words: a word narrower than 48 changes nothing",
+      "natural": [
+        400,
+        40,
+        400
+      ],
+      "words": [
+        0,
+        40,
+        0
+      ],
+      "fixed": [
+        null,
+        null,
+        null
+      ],
+      "available": 300,
+      "expect": [
+        130,
+        40,
+        130
+      ]
     }
   ]
 }

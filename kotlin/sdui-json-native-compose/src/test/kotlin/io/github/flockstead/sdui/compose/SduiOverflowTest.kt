@@ -70,7 +70,7 @@ class SduiOverflowTest {
 
     /**
      * `fill` の column（大きさで止まる並べるもの。#99）でも、右から左では start のはみ出しが左へ出る（右の端をそろえる）。
-     * Swift の `SduiLayoutTests.testOverflowFollowsTheRightToLeftLayout` と同じ形（#101）。
+     * Swift の `SduiLayoutTests.testOverflowFollowsTheRightToLeftLayout` と同じ形。
      */
     @Test
     fun rightToLeftOverflowOfAFillColumn() {

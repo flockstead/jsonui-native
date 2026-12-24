@@ -16,7 +16,7 @@ test("組み込みの部品の props の知らないキーを、近い名前の�
 });
 
 test("ほかの部品の props・ノードに書くキーを props に書いたものも知らせる", () => {
-  const doc = { body: { type: "row", props: { width: "fill", transition: "fade", items: "${data.x}" } } };
+  const doc = { body: { type: "stack", props: { width: "fill", transition: "fade", items: "${data.x}" } } };
   assert.deepEqual(found(doc).map((s) => s.split(" ")[0]), ["/body/props/transition", "/body/props/items"]);
 });
 
@@ -79,4 +79,9 @@ test("ノードのイベントの名前は仕様に書いたものと同じ", ()
   const named = new Set([...spec.matchAll(/`(on[A-Z][A-Za-z]*)`/g)].map((m) => m[1]));
   for (const notNode of ["onSuccess", "onFailure", "onResult", "onCancel"]) named.delete(notNode);
   assert.deepEqual([...NODE_EVENTS].sort(), [...named].sort());
+});
+
+test("list の reorder の中の知らないキーも知らせる", () => {
+  const doc = { body: { type: "list", props: { items: [], reorder: { bind: "rows", locale: "ja", handel: true } } } };
+  assert.deepEqual(checkKeys(doc as unknown as Json).map((i) => i.path), ["/body/props/reorder/handel"]);
 });

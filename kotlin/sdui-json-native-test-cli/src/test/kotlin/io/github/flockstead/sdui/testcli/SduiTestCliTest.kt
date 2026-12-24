@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * コマンド（`SduiTestCli`、#1067）を、共有の表 `schema/samples/screen-tests/` をファイルに書き出して回す。
+ * コマンド（`SduiTestCli`）を、共有の表 `schema/samples/screen-tests/` をファイルに書き出して回す。
  * 表の期待どおりに落ちる件・通る件の数と、終わりの番号を確かめる。
  */
 class SduiTestCliTest {

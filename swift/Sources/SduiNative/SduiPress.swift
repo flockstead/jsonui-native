@@ -137,7 +137,7 @@ func sduiLongPressFeedback() {
 }
 
 /// 枠全体を押せるノードで、読み上げの既定の操作（ダブルタップ・`accessibilityActivate()`）でも `onTap` を走らせる。指の位置で押す
-/// `onTapGesture` だけだと、読み上げの操作では押せない（Android の clickable の読み上げの操作と同じにする。#1254）。
+/// `onTapGesture` だけだと、読み上げの操作では押せない（Android の clickable の読み上げの操作と同じにする）。
 /// 読み上げの指定（`sduiAccessibility`）より外に掛ける：`accessibilityLabel` のあるノードは子孫を捨てた新しい要素になり、
 /// 内側に掛けた操作は消えるため。
 struct SduiTapAccessibilityAction: ViewModifier {

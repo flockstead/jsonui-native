@@ -89,7 +89,7 @@ struct SampleList: View {
     @StateObject private var model = AppModel()
     /// 全画面で出している公開アプリ。
     @State private var openedApp: OpenedApp?
-    /// 全画面で出している UIKit のアプリの見本（#893）。
+    /// 全画面で出している UIKit のアプリの見本。
     @State private var showsUIKit = false
     /// OS から届いた URL（`sdui-example://…`）。開けたかどうかが返ったら消す（同じ URL を続けて開けるように）。
     @State private var link: String?
@@ -216,7 +216,7 @@ struct HomeSection: Identifiable {
 }
 
 /// 画面の上端（状態バーの下）に 2 秒出す知らせ（`toast`・`navigate` などの見本。Android の `SampleMessages` と同じ位置・長さ）。
-/// 下に出すと、下に固定したボタン（カートに入れる）やタブのバーに重なって隠すので、上端に出す（#765）。
+/// 下に出すと、下に固定したボタン（カートに入れる）やタブのバーに重なって隠すので、上端に出す。
 @MainActor
 final class Messages: ObservableObject {
     @Published private(set) var text: String?

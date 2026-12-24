@@ -26,7 +26,7 @@ export function MapPreview({ latitude, longitude, zoom, pins, style, ...rest }: 
   const [cx, cy] = project(numberIn(latitude, -90, 90) ?? 0, numberIn(longitude, -180, 180) ?? 0, z);
   const list = Array.isArray(pins) ? pins.slice(0, 500) : [];
   return (
-    // 下地は端末と同じ #E8EAED（明るい表示）/ #3C4043（暗い表示）。画面の枠の color-scheme に従う（#1460）。
+    // 下地は端末と同じ #E8EAED（明るい表示）/ #3C4043（暗い表示）。画面の枠の color-scheme に従う。
     <div {...rest} style={{ position: "relative", overflow: "hidden", background: "light-dark(#E8EAED, #3C4043)", ...style }}>
       {list.map((pin, i) => {
         if (!isObject(pin)) return null;

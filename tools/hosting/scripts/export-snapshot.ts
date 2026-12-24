@@ -1,4 +1,4 @@
-// 版の正本（D1）を、ディレクトリにファイルとして書き出す（#720）。「Deploy hosting」の export のジョブ（6 時間ごと・手動実行）が、
+// 版の正本（D1）を、ディレクトリにファイルとして書き出す。「Deploy hosting」の export のジョブ（6 時間ごと・手動実行）が、
 // 書き出した先を hosting-export のブランチに commit する。何を書くかは src/export.ts。
 //
 //   node --experimental-strip-types scripts/export-snapshot.ts <書き出す先>

@@ -88,7 +88,8 @@ struct SduiUIKitTextView: UIViewRepresentable {
             font: font,
             color: Field.color(textStyle),
             alignment: Field.alignment(textStyle, environment),
-            lineSpacing: Field.lineSpacing(textStyle, font: font, environment)
+            lineSpacing: Field.lineSpacing(textStyle, font: font, environment),
+            decoration: Field.decoration(textStyle, environment)
         )
     }
 
@@ -184,11 +185,13 @@ struct SduiUIKitTextView: UIViewRepresentable {
 final class SduiGrowingTextView: UITextView {
     var minRows = 1 { didSet { if minRows != oldValue { invalidateIntrinsicContentSize() } } }
     var maxRows = 1 { didSet { if maxRows != oldValue { invalidateIntrinsicContentSize() } } }
-    var placeholder = "" { didSet { placeholderLabel.text = placeholder } }
+    var placeholder = "" { didSet { applyPlaceholder() } }
 
     /// 最後に指定した文字の見た目。`font` は先頭の文字の属性を返す（日本語・絵文字は補った書体になる）ので、比べるのも行の高さを
     /// 測るのもこちらで行う。
-    private var look: (font: UIFont, color: UIColor, alignment: NSTextAlignment, lineSpacing: CGFloat)?
+    private var look: (
+        font: UIFont, color: UIColor, alignment: NSTextAlignment, lineSpacing: CGFloat, decoration: [NSAttributedString.Key: NSNumber]
+    )?
 
     /// 何も入っていないときに薄く出す `placeholder`（1 行の欄と同じ色）。欄の行数まで折り返す。
     private let placeholderLabel: UILabel = {
@@ -215,18 +218,40 @@ final class SduiGrowingTextView: UITextView {
     }
 
     /// 文字の見た目を変える。前と同じなら何もしない（変換中に属性を入れ直すと、未確定の文字が解除されうる）。
-    func setLook(font: UIFont, color: UIColor, alignment: NSTextAlignment, lineSpacing: CGFloat) {
-        if let look, look.font == font, look.color == color, look.alignment == alignment, look.lineSpacing == lineSpacing { return }
-        look = (font, color, alignment, lineSpacing)
+    func setLook(
+        font: UIFont, color: UIColor, alignment: NSTextAlignment, lineSpacing: CGFloat, decoration: [NSAttributedString.Key: NSNumber]
+    ) {
+        if let look, look.font == font, look.color == color, look.alignment == alignment, look.lineSpacing == lineSpacing,
+           look.decoration == decoration { return }
+        look = (font, color, alignment, lineSpacing, decoration)
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = alignment
         paragraph.lineSpacing = lineSpacing
-        typingAttributes = [.font: font, .foregroundColor: color, .paragraphStyle: paragraph]
+        var attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color, .paragraphStyle: paragraph]
+        for (key, value) in decoration { attributes[key] = value }
+        typingAttributes = attributes
         applyLook()
-        placeholderLabel.font = font
-        placeholderLabel.textAlignment = alignment
+        applyPlaceholder()
         invalidateIntrinsicContentSize()
         setNeedsLayout()
+    }
+
+    /// `placeholder` を、色のほかは入力した文字と同じ見た目で作り直す。
+    private func applyPlaceholder() {
+        guard let look else {
+            placeholderLabel.text = placeholder
+            return
+        }
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = look.alignment
+        paragraph.lineSpacing = look.lineSpacing
+        var attributes: [NSAttributedString.Key: Any] = [
+            .font: look.font, .foregroundColor: UIColor.placeholderText, .paragraphStyle: paragraph,
+        ]
+        for (key, value) in look.decoration { attributes[key] = value }
+        placeholderLabel.attributedText = NSAttributedString(string: placeholder, attributes: attributes)
+        // 入りきらない所は「…」で切る（属性の段落の既定は、切れた印を出さない）。
+        placeholderLabel.lineBreakMode = .byTruncatingTail
     }
 
     /// 今の文字全体に見た目の属性を付け直す。変換中は付けない（確定したあとの textChanged で付け直す）。

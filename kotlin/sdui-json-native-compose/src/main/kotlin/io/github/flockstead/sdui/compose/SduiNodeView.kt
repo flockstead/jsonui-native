@@ -52,6 +52,7 @@ import io.github.flockstead.sdui.core.action.SduiEndReachedGate
 import io.github.flockstead.sdui.core.component.SduiAxis
 import io.github.flockstead.sdui.core.component.SduiComponent
 import io.github.flockstead.sdui.core.component.SduiImageFrame
+import io.github.flockstead.sdui.core.component.SduiListEntry
 import io.github.flockstead.sdui.core.component.SduiProps
 import io.github.flockstead.sdui.core.component.SduiScrollSection
 import io.github.flockstead.sdui.core.component.SduiSwipeDirection
@@ -65,6 +66,7 @@ import io.github.flockstead.sdui.core.style.SduiAccessibility
 import io.github.flockstead.sdui.core.style.SduiGradient
 import io.github.flockstead.sdui.core.style.SduiSize
 import io.github.flockstead.sdui.core.style.SduiStyle
+import io.github.flockstead.sdui.core.style.SduiTextScaling
 import io.github.flockstead.sdui.core.style.SduiTextStyle
 import io.github.flockstead.sdui.core.style.SduiTheme
 
@@ -87,8 +89,8 @@ internal class SduiRenderContext(
     val makeScope: (SduiDataScope) -> SduiScope,
     /** その範囲で `reload` を引くランナーを作る。 */
     val makeRunner: (SduiDataScope) -> SduiActionRunner,
-    /** 回転などでコンポジションを作り直している途中か（そのときはノードの data を止めない）。 */
-    val changingConfigurations: () -> Boolean,
+    /** コンポジションから外れても出ているとみなすか（回転などの作り直し・上に開いたモーダル。ノードの data を止めず、`onDisappear` も走らせない）。 */
+    val staysShown: () -> Boolean,
 ) {
     /**
      * `env`・`state`・画面の `data` を読むノードが描くときの文脈（仕様 2.2・5.4 節）: [now] なら [SduiScreenModel.nowRevision] を、
@@ -130,7 +132,7 @@ internal class SduiRenderContext(
         val fresh = SduiScope(values, scope.functions, scope.maxSteps, scope.strings)
         return SduiRenderContext(
             model, runner, fresh, theme, report, imageProvider, asyncPlaceholder, components,
-            dataScope, makeScope, makeRunner, changingConfigurations,
+            dataScope, makeScope, makeRunner, staysShown,
         )
     }
 
@@ -139,7 +141,7 @@ internal class SduiRenderContext(
         val inner = dataScope.entering(owner, names)
         return SduiRenderContext(
             model, makeRunner(inner), makeScope(inner), theme, report, imageProvider, asyncPlaceholder, components,
-            inner, makeScope, makeRunner, changingConfigurations,
+            inner, makeScope, makeRunner, staysShown,
         )
     }
 }
@@ -172,6 +174,8 @@ internal data class SduiChildSlot(
      * 中身は親の並びに直に置いたように大きさを決めるので、`async` は自分の枠を持たない。代わりに中身の外側にこれを掛ける。
      */
     val around: Modifier = Modifier,
+    /** 主軸に上限（`maxWidth` / `maxHeight`）のある子の [weight]。分けた長さより短くてよい（余りはほかの子に配らない）。 */
+    val cappedWeight: Modifier? = weight,
 ) {
     companion object {
         val NONE: SduiChildSlot = SduiChildSlot(null, null)
@@ -188,6 +192,7 @@ internal data class SduiChildSlot(
  * @param itemKeys 囲む `list` / `grid` の項目のキー（外側から順）。同じテンプレートの項目どうしでイベントのゲートを分ける。
  * @param transitioning `visible` を外側で見た（親が `transition` の出入りを動かしている・部品を使う所で見た）ので、ここでは見ない。
  *   出入りの動きの途中なら、消える途中も描く。
+ * @param textScaled `textScaling` を文字の大きさの設定に当てた中に入ったところ。
  * @param enteredComponent 部品を展開したノード（[SduiNode.componentArgs]）の中に入ったところ（[locals] は部品の `args`）。
  */
 @Composable
@@ -200,6 +205,7 @@ internal fun SduiNodeView(
     slot: SduiChildSlot = SduiChildSlot.NONE,
     transitioning: Boolean = false,
     enteredComponent: Boolean = false,
+    textScaled: Boolean = false,
 ) {
     // env.now・state・画面の data を読むノードは、それが変わったときに自分だけ描き直す（画面全体は描き直さない。仕様 2.2・5.4 節。
     // SwiftUI と同じ）。
@@ -221,9 +227,16 @@ internal fun SduiNodeView(
     val propsLocation = "$location.props"
     // 名前付きのスタイル（props.style）をテーマから重ねてから読む（仕様 15.1 節）。
     val props = node.resolvedProps(scope, propsLocation, context.theme, report)
+    // textScaling を書いたノードは、文字の大きさの設定を替えた中で描き直す（書いていないノードは何も足さない。仕様 12 節）。
+    if (!textScaled && writesTextScaling(node, props, context.theme)) {
+        SduiTextScalingProvider(SduiTextScaling.parse(props[SduiTextScaling.KEY])) {
+            SduiNodeView(node, location, locals, itemKeys, outerContext, slot, transitioning = true, enteredComponent = enteredComponent, textScaled = true)
+        }
+        return
+    }
     val component = SduiComponent.resolve(
         node.type, props, propsLocation, context.theme,
-        entrySlot = context.model.listEntries.slot(node.type, location, itemKeys),
+        entrySlot = context.model.listEntries.slot(node, location, itemKeys),
         report = report,
     )
     // 登録の無い未知の type は何も描かず、onAppear も実行しない。登録が無いことを type の場所に報告する
@@ -239,7 +252,8 @@ internal fun SduiNodeView(
     val style = animatedStyle(targetStyle)
     // width / height の種類が変わったときの外枠の動きの覚え（animation のあるノードだけ。[sduiSizeKindAnimation]）。
     // 種類が変わると親の並べ方ごと作り直されることがあるので、画面のモデルに場所ごとに持つ。
-    val sizeMemory = if (targetStyle.animation != null) context.model.sizeMemory(SduiDataScope.owner(location, itemKeys)) else null
+    // 大きさを測るだけの写し（firstFit）は動かさない（描くものと同じ場所なので、覚えを書き換え合う）。
+    val sizeMemory = if (targetStyle.animation != null && !LocalSduiMeasureOnly.current) context.model.sizeMemory(SduiDataScope.owner(location, itemKeys)) else null
     val fire: (String) -> Unit = { event -> fireEvent(node, event, location, itemKeys, locals, context) }
     // パネルは置いた場所で何も並べず、開いている間だけ窓に重ねて描く（onAppear・data は開くたびに始める。仕様 13 節）。
     if (component is SduiComponent.Panel) {
@@ -261,11 +275,7 @@ internal fun SduiNodeView(
         val owner = SduiDataScope.owner(location, itemKeys)
         val model = context.model
         model.prepareNodeData(owner, node.data, context.dataScope, locals, "$location.data")
-        val changing = context.changingConfigurations
-        DisposableEffect(model, owner) {
-            model.startNodeData(owner)
-            onDispose { if (changing()) model.pauseNodeData(owner) else model.stopNodeData(owner) }
-        }
+        SduiNodeDataEffect(model, owner, context.staysShown)
         outerContext.entering(owner, node.data.keys)
     }
     // このノードが子の visible・sticky を評価するときの文脈（state を差し替えたもの。data があれば entering が Store の今の値で作る）。
@@ -303,7 +313,7 @@ internal fun SduiNodeView(
     // メニューが開いているか（押す操作・読み上げの「押す」で開く）。押せなくなったら閉じた状態に戻す（picker と同じ）。
     val menuDisabled = (component as? SduiComponent.Button)?.disabled == true
     val menuOpen = if (menu.isNotEmpty()) remember(menuDisabled) { mutableStateOf(false) } else null
-    // 押したときの波紋は、押す範囲（外）とは別に、角丸で切り抜いた内側に描く（[sduiStyle] の press。#1526）。
+    // 押したときの波紋は、押す範囲（外）とは別に、角丸で切り抜いた内側に描く（[sduiStyle] の press）。
     val pressSource = remember { MutableInteractionSource() }
     val pressIndication = LocalIndication.current
     val framePress = component.tapsByFrame && (hasTap || longPress != null)
@@ -359,9 +369,11 @@ internal fun SduiNodeView(
         ) { if (menuOpen != null) menuOpen.value = true else fire("onTap") }
         .then(blocks)
         .then(tap)
-    val outer = (slot.weight?.takeIf { stretches } ?: Modifier).then(follow).then(slot.around).then(decoration)
+    val cappedAxis = style.cappedAxis(slot, stretches)
+    // 主軸に上限が無ければ、分け合う子も中身の大きさにする（Compose の weight は、上限の無い向きでは 0 を渡す。SwiftUI と同じ）。
+    val outer = ((if (cappedAxis != null) slot.cappedWeight else slot.weight)?.takeIf { stretches && !slot.mainUnbounded } ?: Modifier).then(follow).then(slot.around).then(decoration)
     // 部品の中身に渡す並べ方。async の飾りは outer に入れたので、中身には渡さない（2 度掛けない）。list・grid・pager の empty も
-    // outer から作った modifier で包むので、このノードと async の飾りが残る（[EmptySlot]。#525・#560）。
+    // outer から作った modifier で包むので、このノードと async の飾りが残る（[EmptySlot]）。
     val passedSlot = slot.copy(around = Modifier)
     // text・button は、広い枠の中で文字のかたまりを textAlign の向きに寄せる（仕様 12 節）。報告は textStyle の側で出す。
     val textFrame = when (component) {
@@ -390,12 +402,15 @@ internal fun SduiNodeView(
         fill = fill,
         press = press.takeIf { framePress },
         sizeMemory = sizeMemory,
+        cappedAxis = cappedAxis,
     )
     val textStyle: @Composable () -> TextStyle = {
         SduiTextStyle.resolve(props, propsLocation, context.theme, report)
             .compose(defaultTextColor(), LocalLayoutDirection.current, LocalSduiSettings.current.fonts)
     }
     val maxLines: () -> Int = { SduiTextStyle.resolve(props, propsLocation, context.theme, null).maxLines ?: Int.MAX_VALUE }
+    // 入りきらない文字を … なしで切る（仕様 12 節の textOverflow）。
+    val clipsText: () -> Boolean = { SduiTextStyle.resolve(props, propsLocation, context.theme, null).clipsOverflow }
     val textGradient: () -> SduiGradient? = { SduiTextStyle.resolve(props, propsLocation, context.theme, null).colorGradient }
     // maxLines に入りきらない文字を縮める（仕様 12 節の minimumScaleFactor）。
     val textAutoSize: @Composable () -> TextAutoSize? = {
@@ -407,17 +422,18 @@ internal fun SduiNodeView(
             when (component) {
                 is SduiComponent.Button -> SduiBasicText(
                     component.title,
-                    Modifier.sduiStyle(style, maxLength(), textFrame ?: Alignment.TopStart, if (menuDisabled) DISABLED_ALPHA else 1f, dark),
+                    Modifier.sduiStyle(style, maxLength(), textFrame ?: Alignment.TopStart, if (menuDisabled) DISABLED_ALPHA else 1f, dark, cappedAxis = cappedAxis),
                     style = textStyle(),
                     gradient = textGradient(),
                     overflow = TextOverflow.Ellipsis,
                     maxLines = maxLines(),
                     autoSize = textAutoSize(),
+                    clips = clipsText(),
                 )
                 is SduiComponent.Icon -> SduiIconView(
                     component,
                     component.color?.compose ?: defaultTextColor(),
-                    Modifier.sduiStyle(framed, maxLength(), component.contentAlignment, dark = dark),
+                    Modifier.sduiStyle(framed, maxLength(), component.contentAlignment, dark = dark, cappedAxis = cappedAxis),
                     propsLocation,
                     report,
                 )
@@ -449,6 +465,7 @@ internal fun SduiNodeView(
                 overflow = TextOverflow.Ellipsis,
                 maxLines = maxLines(),
                 autoSize = textAutoSize(),
+                clips = clipsText(),
             )
         }
         is SduiComponent.Markdown -> SduiMarkdownView(
@@ -459,9 +476,12 @@ internal fun SduiNodeView(
             node.events["onLink"]?.takeIf { !it.isEmpty }?.let {
                 { link: JsonValue -> fireEvent(node, "onLink", location, itemKeys, locals + ("link" to link), context) }
             },
+            context.imageProvider,
         )
         // 枠は JSON だけで決める（決まらない向きは 0。アプリの画像ローダーの大きさでは広げない。仕様 13 節）。
         is SduiComponent.Image -> SduiMediaFrame(SduiImageFrame.resolve(style, propsLocation, report), modifier) {
+            // 大きさを測るだけの写し（firstFit）では、枠だけを取る（描かない候補の画像を取りに行かない）。
+            if (LocalSduiMeasureOnly.current) return@SduiMediaFrame
             val provider = context.imageProvider
             when {
                 // zoomable なら、その場でピンチ・ダブルタップで拡大する（拡大した絵は枠で切る。仕様 13 節）。
@@ -472,6 +492,8 @@ internal fun SduiNodeView(
         }
         // 枠は image と同じく JSON だけで決める（仕様 13 節）。
         is SduiComponent.Video -> SduiMediaFrame(SduiImageFrame.resolve(style, propsLocation, report), modifier) {
+            // 大きさを測るだけの写し（firstFit）では、枠だけを取る。
+            if (LocalSduiMeasureOnly.current) return@SduiMediaFrame
             SduiVideoView(
                 component,
                 SduiDataScope.owner(location, itemKeys),
@@ -484,6 +506,7 @@ internal fun SduiNodeView(
         }
         // 枠は image と同じく JSON だけで決める。ピンを押したら、そのピンの item・index で onPinTap（仕様 13 節「地図」）。
         is SduiComponent.Map -> SduiMediaFrame(SduiImageFrame.resolve(style, propsLocation, report), modifier) {
+            if (LocalSduiMeasureOnly.current) return@SduiMediaFrame
             SduiMapView(component, LocalSduiSettings.current.mapProvider) { pin ->
                 fireEvent(node, "onPinTap", location, itemKeys, locals + SduiComponent.Map.locals(pin), context)
             }
@@ -508,26 +531,35 @@ internal fun SduiNodeView(
                     onLongClick = longPress,
                     hapticFeedbackEnabled = true,
                 ) { fire("onTap") }
-                .sduiStyle(style, maxLength(), textFrame ?: Alignment.TopStart, if (component.disabled) DISABLED_ALPHA else 1f, dark, press = press),
+                .sduiStyle(style, maxLength(), textFrame ?: Alignment.TopStart, if (component.disabled) DISABLED_ALPHA else 1f, dark, press = press, cappedAxis = cappedAxis),
             style = textStyle(),
             gradient = textGradient(),
             overflow = TextOverflow.Ellipsis,
             maxLines = maxLines(),
             autoSize = textAutoSize(),
+            clips = clipsText(),
         )
         // 外側の scroll がスクロールさせている向きに固定の大きさが無ければ、その向きの大きさに上限が無い。子の scroll は
         // そのとき残りを分け合わない（Compose は上限の無い向きでは weight の子に 0 を渡す。SwiftUI は中身の大きさになる）。
         is SduiComponent.Column -> BoundedAxes(style) { axes ->
             val unbounded = SduiAxis.VERTICAL in axes
             // row の直接の子で width の無い column に、幅をほかの子に合わせる子がありうれば、その子で幅を広げない並べ方にする
-            // （仕様 13 節。#492。横の scroll・marquee の子は除く）。
-            if (slot.inRow && style.width == null && style.aspectRatio == null &&
+            // （仕様 13 節。横の scroll・marquee の子は除く）。
+            if (unbounded && SduiAxis.VERTICAL in LocalSduiFitAxes.current) {
+                SduiFitLinear(modifier, SduiAxis.VERTICAL, component.spacing.dp) {
+                    Children(node, location, locals, itemKeys, inner, fitLinearSlot(SduiAxis.VERTICAL, component.contentAlignment), component.entries)
+                }
+            } else if (slot.inRow && style.width == null && style.aspectRatio == null &&
                 node.mayHaveCrossFollowers(SduiAxis.VERTICAL, context.theme)
             ) {
                 SduiHuggingLinear(modifier, SduiAxis.VERTICAL, component.spacing.dp, horizontalAlignment = component.alignment.horizontal) {
                     Children(
                         node, location, locals, itemKeys, inner,
-                        SduiChildSlot(Modifier.huggingWeight(), SduiAxis.VERTICAL, component.contentAlignment, unbounded, hugsCross = true),
+                        SduiChildSlot(
+                            Modifier.huggingWeight(), SduiAxis.VERTICAL, component.contentAlignment, unbounded, hugsCross = true,
+                            cappedWeight = Modifier.huggingWeight(capped = true),
+                        ),
+                        component.entries,
                     )
                 }
             } else {
@@ -536,29 +568,47 @@ internal fun SduiNodeView(
                     verticalArrangement = spacing(component.spacing),
                     horizontalAlignment = component.alignment.horizontal,
                 ) {
-                    Children(node, location, locals, itemKeys, inner, SduiChildSlot(Modifier.weight(1f), SduiAxis.VERTICAL, component.contentAlignment, unbounded))
+                    Children(
+                        node, location, locals, itemKeys, inner,
+                        SduiChildSlot(
+                            Modifier.weight(1f), SduiAxis.VERTICAL, component.contentAlignment, unbounded,
+                            cappedWeight = Modifier.weight(1f, fill = false),
+                        ),
+                        component.entries,
+                    )
                 }
             }
         }
         // 折り返しの並び（仕様 13 節）。子は重ねる並べ方と同じに測り（fill は行の幅いっぱい）、spacer は描かない。
         is SduiComponent.Row if component.wrap -> BoundedAxes(style) {
-            SduiWrapLayout(modifier, component.spacing.dp, component.lineSpacing.dp, component.alignment) {
+            SduiWrapLayout(
+                modifier,
+                component.spacing.dp,
+                component.lineSpacing.dp,
+                component.alignment,
+                component.lineAlignment,
+                component.minColumnWidth,
+            ) {
                 val slotForWrap = SduiChildSlot(null, null)
-                node.children.indices.filter { node.children[it].type != "spacer" }.forEach { index ->
-                    key(index) { Child(node, index, location, locals, itemKeys, inner, slotForWrap) }
-                }
+                Children(node, location, locals, itemKeys, inner, slotForWrap, component.entries, skipsSpacers = true)
             }
         }
         is SduiComponent.Row -> BoundedAxes(style) { axes ->
             val unbounded = SduiAxis.HORIZONTAL in axes
-            // height の無い row に高さをほかの子に合わせる子がありうれば、その子で row を伸ばさない並べ方にする（仕様 13 節。#489・#492）。
-            if (style.height == null && style.aspectRatio == null && node.mayHaveCrossFollowers(SduiAxis.HORIZONTAL, context.theme)) {
+            // height の無い row に高さをほかの子に合わせる子がありうれば、その子で row を伸ばさない並べ方にする（仕様 13 節）。
+            if (unbounded && SduiAxis.HORIZONTAL in LocalSduiFitAxes.current) {
+                SduiFitLinear(modifier, SduiAxis.HORIZONTAL, component.spacing.dp) {
+                    Children(node, location, locals, itemKeys, inner, fitLinearSlot(SduiAxis.HORIZONTAL, component.contentAlignment), component.entries)
+                }
+            } else if (style.height == null && style.aspectRatio == null && node.mayHaveCrossFollowers(SduiAxis.HORIZONTAL, context.theme)) {
                 SduiHuggingLinear(modifier, SduiAxis.HORIZONTAL, component.spacing.dp, verticalAlignment = component.alignment.vertical) {
                     Children(
                         node, location, locals, itemKeys, inner,
                         SduiChildSlot(
                             Modifier.huggingWeight(), SduiAxis.HORIZONTAL, component.contentAlignment, unbounded, hugsCross = true, inRow = true,
+                            cappedWeight = Modifier.huggingWeight(capped = true),
                         ),
+                        component.entries,
                     )
                 }
             } else {
@@ -569,7 +619,11 @@ internal fun SduiNodeView(
                 ) {
                     Children(
                         node, location, locals, itemKeys, inner,
-                        SduiChildSlot(Modifier.weight(1f), SduiAxis.HORIZONTAL, component.contentAlignment, unbounded, inRow = true),
+                        SduiChildSlot(
+                            Modifier.weight(1f), SduiAxis.HORIZONTAL, component.contentAlignment, unbounded, inRow = true,
+                            cappedWeight = Modifier.weight(1f, fill = false),
+                        ),
+                        component.entries,
                     )
                 }
             }
@@ -577,6 +631,22 @@ internal fun SduiNodeView(
         is SduiComponent.Stack -> BoundedAxes(style) {
             Box(modifier, contentAlignment = component.alignment.alignment) {
                 Children(node, location, locals, itemKeys, inner, SduiChildSlot(null, null, component.alignment.alignment))
+            }
+        }
+        is SduiComponent.FirstFit -> BoundedAxes(style) {
+            // どの子が出ているか（visible）は、このノードの文脈で見る。候補に数えない子は測らない。
+            val childScope = if (locals.isEmpty()) innerFresh.scope else innerFresh.scope.adding(locals)
+            val shown = node.children.indices.filter { node.children[it].visible?.evaluate(childScope, innerFresh.report)?.isTruthy ?: true }
+            // 子は、測る向きと交わる向きに並べる column / row に 1 つだけ置いたのと同じに描く（横の scroll は中身の高さになる）。
+            val across = if (component.axis == SduiAxis.HORIZONTAL) SduiAxis.VERTICAL else SduiAxis.HORIZONTAL
+            // 測る写しは入れ子の段ごとに倍になるので、深いものは測らない。
+            val depth = LocalSduiFitDepth.current + 1
+            val measures = depth <= SduiComponent.FirstFit.MAX_DEPTH
+            if (!measures) report?.invoke(SduiIssue(SduiIssue.Code.INVALID_NODE, location, SduiComponent.FirstFit.TOO_DEEP))
+            CompositionLocalProvider(LocalSduiFitDepth provides depth) {
+                SduiFirstFitView(component.axis, shown, measures, modifier) { index ->
+                    SduiNodeView(node.children[index], "$location.children.$index", locals, itemKeys, inner, SduiChildSlot(null, across))
+                }
             }
         }
         is SduiComponent.Spacer -> {
@@ -603,9 +673,13 @@ internal fun SduiNodeView(
             val hugsCross = slot.axis?.let { component.hugsCrossAxis(style, it) } ?: false
             BoundedAxes(style) {
                 SduiScrollView(
-                    node, component, passedSlot, modifier, refreshAction(node, component.axis, location, itemKeys, locals, context), sections, shown,
+                    node, component, passedSlot, if (style.capped(component.axis)) modifier.fillMain(component.axis) else modifier,
+                    refreshAction(node, component.axis, location, itemKeys, locals, context), sections, shown,
                     SduiScrollStateSink.make(component.scrollState, context.model.store, propsLocation, report), hugsCross,
-                ) { index, childSlot -> Child(node, index, location, locals, itemKeys, inner, childSlot) }
+                ) { index, childSlot ->
+                    // 添字は SduiScrollSection が children から作る。念のため外れたら描かない。
+                    node.children.getOrNull(index)?.let { Child(it, "$location.children.$index", locals, itemKeys, inner, childSlot) }
+                }
             }
         }
         is SduiComponent.Divider -> Box(
@@ -669,12 +743,13 @@ internal fun SduiNodeView(
                 endReachedAction(node, props, propsLocation, location, itemKeys, locals, context, SduiEndReachedGate.Edge.START),
                 component.sections,
                 SduiScrollStateSink.make(component.scrollState, context.model.store, propsLocation, report),
+                reorderAction(component.reorder, component.entries, node, location, propsLocation, itemKeys, locals, context),
             )
         }
         is SduiComponent.Grid -> BoundedAxes(style, scrolls = SduiAxis.VERTICAL.takeIf { component.entries.isNotEmpty() }) {
             SduiCollectionView(
                 node, location, locals, itemKeys, inner, component.entries,
-                SduiCollectionLayout.Grid(component.columns, component.spacing), style, slot, modifier,
+                SduiCollectionLayout.Grid(component.columns, component.spacing, component.minColumnWidth), style, slot, modifier,
                 refreshAction(node, SduiAxis.VERTICAL, location, itemKeys, locals, context),
                 endReachedAction(node, props, propsLocation, location, itemKeys, locals, context),
                 endReachedAction(node, props, propsLocation, location, itemKeys, locals, context, SduiEndReachedGate.Edge.START),
@@ -709,7 +784,7 @@ internal fun SduiNodeView(
         SduiComponent.Async -> BoundedAxes(style) {
             SduiAsyncView(
                 node, location, locals, itemKeys, inner, context.dataScope, style, slot, modifier,
-                // 枠の大きさを決めるスタイルの無い async は、背景・枠線などの見た目も中身の外枠に描く（仕様 14.2 節、#573）。
+                // 枠の大きさを決めるスタイルの無い async は、背景・枠線などの見た目も中身の外枠に描く（仕様 14.2 節）。
                 // スタイルが無ければ sduiStyle は何も足さない。
                 slot.around.then(decoration).let { if (style.ownsFrame) it else it.sduiStyle(framed, maxLength(), component.contentAlignment, dark = dark, fill = fill) },
             )
@@ -732,7 +807,10 @@ internal fun SduiNodeView(
     }
 }
 
-/** 子を順に描く。 */
+/**
+ * 子を順に描く。`template` を繰り返す `row`・`column`（仕様 13 節「並びの繰り返し」）では、子の代わりに `template` を [entries] の数だけ、
+ * 項目の `item`・`index` を足して描く（描画の状態は項目のキーで引き継ぐ）。[skipsSpacers] なら `spacer` を描かない（折り返しの並び）。
+ */
 @Composable
 internal fun Children(
     node: SduiNode,
@@ -741,29 +819,36 @@ internal fun Children(
     itemKeys: List<String>,
     context: SduiRenderContext,
     slot: SduiChildSlot,
+    entries: List<SduiListEntry> = emptyList(),
+    skipsSpacers: Boolean = false,
 ) {
-    node.children.indices.forEach { index ->
-        key(index) { Child(node, index, location, locals, itemKeys, context, slot) }
+    if (node.repeatsTemplate) {
+        val template = node.slots["template"]?.takeUnless { skipsSpacers && it.type == "spacer" } ?: return
+        entries.forEach { entry ->
+            key(entry.key) { Child(template, "$location.template", locals + entry.locals, itemKeys + entry.key, context, slot) }
+        }
+        return
+    }
+    node.children.forEachIndexed { index, child ->
+        if (skipsSpacers && child.type == "spacer") return@forEachIndexed
+        key(index) { Child(child, "$location.children.$index", locals, itemKeys, context, slot) }
     }
 }
 
-/** [node] の [index] 番目の子を描く（`transition` があれば出入りを動かす）。 */
+/** 場所 [location] の子 [child] を描く（`transition` があれば出入りを動かす）。 */
 @Composable
 private fun Child(
-    node: SduiNode,
-    index: Int,
+    child: SduiNode,
     location: String,
     locals: Map<String, JsonValue>,
     itemKeys: List<String>,
     context: SduiRenderContext,
     slot: SduiChildSlot,
 ) {
-    // 添字は children の中のもの（Children と SduiScrollSection が children から作る）。念のため外れたら描かない。
-    val child = node.children.getOrNull(index) ?: return
     val transition = child.transition
     // panel は置いた場所に何も並べないので、出入りの動き（AnimatedVisibility の枠）で包まない（包むと並びの間隔を 1 つ取る。仕様 13 節）。
     if (transition == null || child.type == "panel") {
-        SduiNodeView(child, "$location.children.$index", locals, itemKeys, context, slot)
+        SduiNodeView(child, location, locals, itemKeys, context, slot)
     } else {
         // 出入りを動かす（仕様 1.1 節）。visible はここで見て、消える途中も子を描く。
         val rightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -774,11 +859,11 @@ private fun Child(
         val state = remember { MutableTransitionState(visible) }
         state.targetState = visible
         // 並べ方の側の印（残りを分け合う・交わる向きを合わせる）は、子の代わりに出入りの枠に付ける（並べ方が読むのはすぐ中の子の印だけ）。
-        val layout = transitionLayout(child, "$location.children.$index", scope, fresh, locals, itemKeys, slot, maxLength())
+        val layout = transitionLayout(child, location, scope, fresh, locals, itemKeys, slot, maxLength())
         // 残りを分け合う子は、出ている間と出入りの動きの間だけ分け合う（消えたら場所を取らない。動きの間も場所を取るのは iOS と同じ）。
         // 分け合う長さは枠が決めるので、場所を広げる・縮める動きは付けず、中身は枠いっぱいに描く。
         val shown = state.currentState || state.targetState
-        val weight = if (layout.stretches && shown) slot.weight ?: Modifier else Modifier
+        val weight = if (layout.stretches && shown && !slot.mainUnbounded) (if (layout.capped) slot.cappedWeight else slot.weight) ?: Modifier else Modifier
         val axis = if (layout.stretches) null else slot.axis
         AnimatedVisibility(
             visibleState = state,
@@ -788,11 +873,13 @@ private fun Child(
         ) {
             val fills = when {
                 !layout.stretches -> null
+                // 上限のある子は、分けた長さより短くてよい（枠いっぱいに広げない）。
+                layout.capped -> Modifier
                 slot.axis == SduiAxis.VERTICAL -> Modifier.fillMaxHeight()
                 else -> Modifier.fillMaxWidth()
             }
             SduiNodeView(
-                child, "$location.children.$index", locals, itemKeys, context,
+                child, location, locals, itemKeys, context,
                 SduiChildSlot(fills, slot.axis, slot.overflow, slot.mainUnbounded, hugsCross = slot.hugsCross, inRow = slot.inRow),
                 transitioning = true,
             )
@@ -801,7 +888,7 @@ private fun Child(
 }
 
 /** `transition` の子を包む出入りの枠に付ける、並べ方の側の印。 */
-private class TransitionLayout(val stretches: Boolean, val follow: Modifier)
+private class TransitionLayout(val stretches: Boolean, val follow: Modifier, val capped: Boolean = false)
 
 /**
  * `transition` の子 [child] が、並べ方の中で残りを分け合うか（`stretches`。仕様 13 節）と、交わる向きの長さの無い並べ方
@@ -827,7 +914,7 @@ private fun transitionLayout(
     val props = child.resolvedProps(inner, propsLocation, context.theme, null)
     val component = SduiComponent.resolve(
         child.type, props, propsLocation, context.theme,
-        entrySlot = context.model.listEntries.slot(child.type, location, itemKeys),
+        entrySlot = context.model.listEntries.slot(child, location, itemKeys),
         report = null,
     )
     val style = SduiStyle.resolve(props, propsLocation, context.theme, null)
@@ -838,7 +925,7 @@ private fun transitionLayout(
     } else {
         Modifier
     }
-    return TransitionLayout(stretches, follow)
+    return TransitionLayout(stretches, follow, capped = style.cappedAxis(slot, stretches) != null)
 }
 
 /** 主軸（[axis] が横なら幅、縦なら高さ）の固定の長さ。無い・`fill` なら `null`。 */
@@ -891,7 +978,7 @@ private fun layoutProbe(
             SduiLayoutRecorder.Frame(location, itemKeys, node.type, node.id, frame, it.boundsInRoot(), maxLines, text).also { recorded ->
                 recorded.background = background
                 recorded.props = props
-                // 描画の記録（#1107）：このノードの枠に掛けたスタイルと、文字の見た目。
+                // 描画の記録：このノードの枠に掛けたスタイルと、文字の見た目。
                 recorded.style = style
                 recorded.textStyle = textStyle
             },

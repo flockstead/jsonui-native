@@ -16842,6 +16842,84 @@
       "issues": []
     },
     {
+      "name": "calendar: locale: zh_TW is zh-Hant",
+      "type": "calendar",
+      "props": {
+        "bind": "d",
+        "locale": "zh_TW"
+      },
+      "expect": {
+        "component": "calendar",
+        "bind": [
+          "state",
+          "d"
+        ],
+        "range": false,
+        "min": null,
+        "max": null,
+        "disabledDates": [],
+        "labels": {},
+        "weekStart": "sunday",
+        "locale": "zh-Hant",
+        "today": null,
+        "disabled": false,
+        "tint": null
+      },
+      "issues": []
+    },
+    {
+      "name": "calendar: locale: zh-CN is zh-Hans",
+      "type": "calendar",
+      "props": {
+        "bind": "d",
+        "locale": "zh-CN"
+      },
+      "expect": {
+        "component": "calendar",
+        "bind": [
+          "state",
+          "d"
+        ],
+        "range": false,
+        "min": null,
+        "max": null,
+        "disabledDates": [],
+        "labels": {},
+        "weekStart": "sunday",
+        "locale": "zh-Hans",
+        "today": null,
+        "disabled": false,
+        "tint": null
+      },
+      "issues": []
+    },
+    {
+      "name": "calendar: locale: ko-KR is ko",
+      "type": "calendar",
+      "props": {
+        "bind": "d",
+        "locale": "ko-KR"
+      },
+      "expect": {
+        "component": "calendar",
+        "bind": [
+          "state",
+          "d"
+        ],
+        "range": false,
+        "min": null,
+        "max": null,
+        "disabledDates": [],
+        "labels": {},
+        "weekStart": "sunday",
+        "locale": "ko",
+        "today": null,
+        "disabled": false,
+        "tint": null
+      },
+      "issues": []
+    },
+    {
       "name": "calendar: locale: an unsupported language is reported and en is used",
       "type": "calendar",
       "props": {

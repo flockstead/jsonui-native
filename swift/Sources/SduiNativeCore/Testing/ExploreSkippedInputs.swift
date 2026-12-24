@@ -1,6 +1,6 @@
 import Foundation
 
-/// 入れる値の候補を作れず、状態をたどる検査が値を入れなかった入力部品 1 つ（仕様 `docs/spec/screen-explore.md` の `notExplored`、#1480）。
+/// 入れる値の候補を作れず、状態をたどる検査が値を入れなかった入力部品 1 つ（仕様 `docs/spec/screen-explore.md` の `notExplored`）。
 /// `node` はノードの `id`（無ければ `nil`）、`location` はノードの場所、`reason` は値を入れなかった訳。Kotlin と同じ。
 public struct SduiScreenExploreSkippedInput: Sendable, Hashable {
     /// 値を入れなかった訳。

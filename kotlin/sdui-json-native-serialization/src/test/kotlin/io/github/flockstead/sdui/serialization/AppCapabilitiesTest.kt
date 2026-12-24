@@ -65,7 +65,7 @@ private sealed interface CapsRoute : SduiAppRoute {
     data class Product(val id: String) : CapsRoute
 }
 
-/** 能力宣言（[SduiAppCapabilities]、#1069）を型から作り、置いた宣言との違いを挙げる。 */
+/** 能力宣言（[SduiAppCapabilities]）を型から作り、置いた宣言との違いを挙げる。 */
 class AppCapabilitiesTest {
     private val parsed = JsonValue.parse(
         """

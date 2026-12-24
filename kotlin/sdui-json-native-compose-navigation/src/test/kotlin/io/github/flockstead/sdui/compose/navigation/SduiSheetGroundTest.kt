@@ -24,7 +24,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * シートの中の画面に敷く地（#847）。中の画面がまだ何も描いていない間（画面の JSON の取得中）も、シートの面・バーと同じ
+ * シートの中の画面に敷く地。中の画面がまだ何も描いていない間（画面の JSON の取得中）も、シートの面・バーと同じ
  * 骨格の `navigationBar.background` の色で塗り、取っ手・バーとの間に継ぎ目を出さない。
  */
 @RunWith(RobolectricTestRunner::class)

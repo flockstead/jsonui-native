@@ -67,7 +67,10 @@
      },
      "children": [],
      "text": "人気の2つが、",
-     "textWidth": 132.53
+     "textWidth": 132.53,
+     "written": {
+      "width": "fixed"
+     }
     },
     {
      "tag": "span",
@@ -119,7 +122,10 @@
      "text": "特別価格",
      "textWidth": 80
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "p",
@@ -204,7 +210,10 @@
      "text": "12,800円",
      "textWidth": 64.94
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "p",
@@ -259,7 +268,10 @@
      "text": "左から始まる長い札をいくつも並べて幅いっぱい",
      "textWidth": 276.5
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "p",
@@ -341,7 +353,10 @@
      "text": "のまま",
      "textWidth": 49.13
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   }
  ],
  "viewportWidth": 390,

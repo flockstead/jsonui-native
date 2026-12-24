@@ -133,9 +133,16 @@ public final class SduiStore {
     }
 }
 
-public enum SduiStoreError: Error, Sendable, Equatable {
+public enum SduiStoreError: Error, Sendable, Equatable, CustomStringConvertible {
     /// `state` 以外への書き込み。
     case readOnly(JsonPath)
+
+    /// 報告に入れる説明（Kotlin の `SduiStoreException` と同じ文言）。
+    public var description: String {
+        switch self {
+        case let .readOnly(path): return "'\(path)' is read-only"
+        }
+    }
 }
 
 /// 購読者の表。`deinit`（main actor の外で走る）と `onTermination` からも触るので、ロックで守った参照型にする。

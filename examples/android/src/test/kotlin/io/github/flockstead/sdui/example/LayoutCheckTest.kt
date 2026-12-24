@@ -4,7 +4,7 @@ import androidx.compose.ui.geometry.Rect
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** [LayoutCheck] の判定（#1075）。 */
+/** [LayoutCheck] の判定。 */
 class LayoutCheckTest {
     private fun box(
         location: String,

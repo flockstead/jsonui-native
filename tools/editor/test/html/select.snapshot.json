@@ -99,7 +99,10 @@
        "value": "FR",
        "label": "France"
       }
-     ]
+     ],
+     "written": {
+      "width": "fixed"
+     }
     },
     {
      "tag": "select",
@@ -158,7 +161,10 @@
        "value": "M",
        "label": "M"
       }
-     ]
+     ],
+     "written": {
+      "width": "fixed"
+     }
     },
     {
      "tag": "select",
@@ -214,7 +220,10 @@
        "value": "B",
        "label": "B"
       }
-     ]
+     ],
+     "written": {
+      "width": "fixed"
+     }
     }
    ]
   }

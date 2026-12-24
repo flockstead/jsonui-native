@@ -6,6 +6,7 @@ import type { JsonObject } from "./json.ts";
 import { clipsText, corners, paints, radius } from "./html-style.ts";
 import { absoluteUrl, isRelativeUrl } from "./html-geometry.ts";
 import { COLOR_FUNCTION } from "./html-color.ts";
+import type { LimitContext } from "./html-limits.ts";
 import type { EdgeLines } from "./html-edges.ts";
 import type { HtmlImportWarning, SnapshotBox } from "./html-snapshot-types.ts";
 
@@ -13,13 +14,13 @@ export type Rect = Pick<SnapshotBox, "x" | "y" | "width" | "height">;
 
 export class MapperBase {
   readonly warnings: HtmlImportWarning[] = [];
-  /** 後ろに敷く写真の層をまだ作っていない枠（背景の画像。#838）。 */
+  /** 後ろに敷く写真の層をまだ作っていない枠（背景の画像）。 */
   readonly photos = new Map<FigmaNode, { photo: { url: string; contentMode: "fill" | "fit"; gradient?: string }; path: string[] }>();
   /** 空きの無い横並びで縮められた子（root が決める）。 */
   protected shrunk = new Set<SnapshotBox>();
   /** 読み取りが要素の margin を残しているか（html-margins.ts の readsMargins。前の読み取りには無い）。 */
   protected marginsRead = false;
-  /** ページの URL が分からず使えなかった相対の URL の数（画像・動画・リンク。まとめて 1 つの知らせにする。#814）。 */
+  /** ページの URL が分からず使えなかった相対の URL の数（画像・動画・リンク。まとめて 1 つの知らせにする）。 */
   protected readonly relative = { images: 0, videos: 0, links: 0 };
   /** 使えなかった相対の URL の最初の 1 つ（知らせの例に出す）。 */
   protected relativeExample: string | undefined;
@@ -61,8 +62,10 @@ export class MapperBase {
   protected readonly sources = new Map<FigmaNode, SnapshotBox>();
   /** 縦にまとめた列（`column`）の描いた範囲。横並びの残りの幅を測るのに使う。 */
   protected readonly drawn = new Map<FigmaNode, Rect>();
+  /** 大きさの上下限・折り返しを写す後始末（html-limits.ts の applyLimits）に渡すもの。 */
+  readonly limits: LimitContext = { boxOf: (node) => this.sources.get(node), later: (node, change) => this.later(node, change) };
   protected detailsCount = 0;
-  /** ページを読んだ時刻（body の capturedAt）と、カウントダウンの文字を置き換える式（#787）。 */
+  /** ページを読んだ時刻（body の capturedAt）と、カウントダウンの文字を置き換える式。 */
   protected capturedAt: number | undefined;
   protected readonly countdowns = new Map<SnapshotBox, string>();
   /** fixed の要素（画面に重ねる）。 */
@@ -118,7 +121,7 @@ export class MapperBase {
     return fill;
   }
 
-  /** 角丸を付ける。角ごとに違えば、変換した後の cornerRadius を角ごとのオブジェクトにする（#826）。 */
+  /** 角丸を付ける。角ごとに違えば、変換した後の cornerRadius を角ごとのオブジェクトにする。 */
   protected round(node: FigmaNode, box: SnapshotBox): void {
     const r = radius(box);
     if (r !== undefined) node.cornerRadius = r;

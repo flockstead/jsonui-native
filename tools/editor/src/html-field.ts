@@ -8,7 +8,7 @@ import { background, border, colorHex, paints, parseColor, px } from "./html-sty
 import type { JsonObject } from "./json.ts";
 
 /** 変換した枠の props のうち、textField にも書ける共通の見た目（仕様 12 節）。 */
-export const FIELD_PROPS = ["width", "padding", "background", "border", "cornerRadius", "opacity"] as const;
+export const FIELD_PROPS = ["width", "maxWidth", "padding", "background", "border", "cornerRadius", "opacity"] as const;
 
 const SIDES = ["top", "right", "bottom", "left"] as const;
 

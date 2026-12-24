@@ -223,6 +223,16 @@ public data class SduiStyle(
     val corners: SduiCornerRadii? = null,
     /** 描く位置のずらし（`offset`）。 */
     val offset: SduiOffset? = null,
+    /** 幅の下限（余白を含む）。[width] が数のときは、読むときに幅へ当て終わっているので `null`（[maxWidth]・高さも同じ）。 */
+    val minWidth: Double? = null,
+    /** 幅の上限（余白を含む）。[minWidth] より小さくはならない（下限が勝つ）。 */
+    val maxWidth: Double? = null,
+    /** 高さの下限（余白を含む）。 */
+    val minHeight: Double? = null,
+    /** 高さの上限（余白を含む）。[minHeight] より小さくはならない（下限が勝つ）。 */
+    val maxHeight: Double? = null,
+    /** 利用者の文字の大きさの設定に、どこまで従うか。このノードと子孫の文字に効く。`null` なら外側のノードの指定のまま。 */
+    val textScaling: SduiTextScaling? = null,
 ) {
     /** 描く角丸（[corners]、無ければ [cornerRadius] を 4 つの角に）。`null` なら角丸なし（切り抜かない）。 */
     public val cornerRadii: SduiCornerRadii?
@@ -252,8 +262,8 @@ public data class SduiStyle(
 
         /** 名前付きのスタイルに書けるキー（12 節のスタイル）。 */
         internal val STYLE_KEYS: Set<String> = setOf(
-            "padding", "width", "height", "aspectRatio", "background", "cornerRadius", "border", "opacity", "shadow", "offset", "blur", "material", "ignoresSafeArea", "backgroundIgnoresSafeArea", "animation",
-            "typography", "fontSize", "fontWeight", "color", "textAlign", "maxLines", "minimumScaleFactor",
+            "padding", "width", "height", "minWidth", "maxWidth", "minHeight", "maxHeight", "aspectRatio", "background", "cornerRadius", "border", "opacity", "shadow", "offset", "blur", "material", "ignoresSafeArea", "backgroundIgnoresSafeArea", "animation",
+            "typography", "fontSize", "fontWeight", "color", "textAlign", "maxLines", "minimumScaleFactor", "textOverflow", "textScaling",
             "fontFamily", "italic", "lineHeight", "letterSpacing", "textDecoration",
         )
 
@@ -293,10 +303,12 @@ public data class SduiStyle(
             // 数（トークン）は cornerRadius に、角ごとのオブジェクトは corners に入れる（どちらか一方だけ）。
             val corners = reader.corners("cornerRadius")
             val uniform = reader.isUniformLength("cornerRadius")
+            val width = SizeLimits.of(reader.size("width"), reader.length("minWidth"), reader.length("maxWidth"))
+            val height = SizeLimits.of(reader.size("height"), reader.length("minHeight"), reader.length("maxHeight"))
             return SduiStyle(
                 padding = reader.padding("padding"),
-                width = reader.size("width"),
-                height = reader.size("height"),
+                width = width.size,
+                height = height.size,
                 aspectRatio = reader.number("aspectRatio", "a number greater than 0 and up to 1000") { it > 0 && it <= MAX_ASPECT_RATIO },
                 background = background.first,
                 cornerRadius = corners?.takeIf { uniform }?.topStart,
@@ -317,7 +329,24 @@ public data class SduiStyle(
                 },
                 corners = corners?.takeUnless { uniform },
                 offset = reader.offset("offset"),
+                minWidth = width.min,
+                maxWidth = width.max,
+                minHeight = height.min,
+                maxHeight = height.max,
+                textScaling = reader.read(SduiTextScaling.KEY, "system, fixed or a number from 1 to 10") { SduiTextScaling.parse(it) },
             )
+        }
+    }
+}
+
+/** 1 つの向きの大きさと、その下限・上限。下限が上限より大きければ下限が勝つ。数の大きさには当て終えて、下限・上限を外す（仕様 12 節）。 */
+private class SizeLimits(val size: SduiSize?, val min: Double?, val max: Double?) {
+    companion object {
+        fun of(size: SduiSize?, min: Double?, max: Double?): SizeLimits {
+            val upper = if (min != null && max != null) maxOf(min, max) else max
+            if (size !is SduiSize.Fixed) return SizeLimits(size, min, upper)
+            val length = size.value.coerceAtMost(upper ?: size.value).coerceAtLeast(min ?: 0.0)
+            return SizeLimits(SduiSize.Fixed(length), null, null)
         }
     }
 }
@@ -367,7 +396,13 @@ public data class SduiTextStyle(
     val colorGradient: SduiGradient? = null,
     /** [maxLines] の行に入りきらないとき、字の大きさをこの割合まで縮める（0 より大きく 1 以下）。[maxLines] が無ければ使わない。 */
     val minimumScaleFactor: Double? = null,
+    /** 入りきらない文字の切り方。指定が無ければ [SduiTextOverflow.ELLIPSIS]。描くときは [clipsOverflow] を見る。 */
+    val textOverflow: SduiTextOverflow? = null,
 ) {
+    /** 入りきらない文字を `…` なしで切るか。縮める指定（[minimumScaleFactor]）が効いているときは、縮めた後の末尾を `…` にする（仕様 12 節）。 */
+    public val clipsOverflow: Boolean
+        get() = textOverflow == SduiTextOverflow.CLIP && (maxLines == null || (minimumScaleFactor ?: 1.0) >= 1)
+
     public companion object {
         internal const val MAX_FONT_SIZE: Double = 1_000.0
         internal const val MAX_LINES_LIMIT: Int = 1_000
@@ -396,6 +431,7 @@ public data class SduiTextStyle(
                     value.numberValue?.takeIf { it >= 1 && it <= MAX_LINES_LIMIT && it == kotlin.math.truncate(it) }?.toInt()
                 },
                 minimumScaleFactor = reader.number("minimumScaleFactor", "a number greater than 0 and up to 1") { it > 0 && it <= 1 },
+                textOverflow = reader.read("textOverflow", "ellipsis or clip") { v -> SduiTextOverflow.entries.firstOrNull { it.rawValue == v.stringValue } },
             )
             return readFontDetails(style, reader)
         }
@@ -696,7 +732,7 @@ internal class PropReader(
             val out = mutableListOf<Double>()
             for (item in items) {
                 val n = item.numberValue ?: return@read null
-                // 肯定形で確かめる（NaN はどの比べも偽なので、否定形だと通ってしまう。Swift と同じ。#551）。
+                // 肯定形で確かめる（NaN はどの比べも偽なので、否定形だと通ってしまう。Swift と同じ）。
                 if (!(n >= 0 && n <= 1 && n >= (out.lastOrNull() ?: 0.0))) return@read null
                 out.add(unsigned(n))
             }
@@ -710,8 +746,11 @@ internal class PropReader(
         }
     }
 
-    /** 長さの数値か、テーマにある `@space/…`・`@radius/…`。 */
-    private fun length(value: JsonValue): Double? =
+    /** [lengthOrToken] と同じ（`length` の名前で渡す所のため）。 */
+    private fun length(value: JsonValue): Double? = lengthOrToken(value)
+
+    /** 長さの数値か、テーマにある `@space/…`・`@radius/…`（キーの外の値を読むとき）。読めなければ `null`（報告しない）。 */
+    fun lengthOrToken(value: JsonValue): Double? =
         plainLength(value) ?: SduiToken.parse(value)?.let { theme?.lengthToken(it) }
 
     /** 長さの数値（トークンは読まない）。 */

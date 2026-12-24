@@ -97,10 +97,19 @@ internal fun SduiPanelNode(
     val open = SduiComponent.Panel.isOpen(bind?.let { store.value(it) } ?: JsonValue.Null, "$propsLocation.bind", context.report)
     // 閉じる動きの間は、open が偽でもダイアログを出したままにする。
     var presented by remember { mutableStateOf(open) }
-    SideEffect { if (open) presented = true }
+    // 選んでいないタブの画面のパネルは出さない（別の窓なので、画面を置かなくても新しいタブの上に残ってしまう）。開いたままなら、
+    // そのタブに戻ったときに開き直す（選んでいないタブのシートと同じ。仕様 13 節）。
+    val hidden = LocalSduiScreenVisibility.current == SduiScreenVisibility.HIDDEN
+    SideEffect {
+        if (hidden) {
+            presented = false
+        } else if (open) {
+            presented = true
+        }
+    }
     // 開いた回数。閉じる動きの途中で開き直しても、中身を作り直して onAppear・data を始め直す（「開くたびに」。iOS と同じ）。
     val generation = remember { PanelOpenings(open) }.generation(open)
-    if (!open && !presented) return
+    if (hidden || (!open && !presented)) return
     val latestContext by rememberUpdatedState(context)
     val dismiss: () -> Unit = {
         // 利用者が閉じた。ほかのアクションがもう閉じていれば、二重に閉じない（panelDismiss）。
@@ -112,6 +121,7 @@ internal fun SduiPanelNode(
     }
     // 窓の中に、開いた所の見た目（固定した見た目）を引き継ぐ。
     val appearance = sduiWindowAppearance()
+    val density = LocalDensity.current
     Dialog(
         onDismissRequest = dismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnClickOutside = false),
@@ -125,7 +135,9 @@ internal fun SduiPanelNode(
         SduiFixedAppearance(appearance) {
             // ノードの背景の色は、シート・引き出しの地（掴むところ・角を含む）に塗る。無ければ Material 3 の地。
             PanelSurface(panel.edge, style.background?.compose, open, dismiss, closed = { presented = false }) { bottomSheet ->
-                key(generation) { PanelContent(node, style, location, locals, itemKeys, outerContext, context, bottomSheet) }
+                SduiKeepTextScaling(density) {
+                    key(generation) { PanelContent(node, style, location, locals, itemKeys, outerContext, context, bottomSheet) }
+                }
             }
         }
     }
@@ -150,11 +162,7 @@ private fun PanelContent(
         val owner = SduiDataScope.owner(location, itemKeys)
         val model = context.model
         model.prepareNodeData(owner, node.data, context.dataScope, locals, "$location.data")
-        val changing = context.changingConfigurations
-        DisposableEffect(model, owner) {
-            model.startNodeData(owner)
-            onDispose { if (changing()) model.pauseNodeData(owner) else model.stopNodeData(owner) }
-        }
+        SduiNodeDataEffect(model, owner, context.staysShown)
         outerContext.entering(owner, node.data.keys)
     }
     // 開いたとき・閉じたときに 1 回ずつ（回転などの作り直しでは走らない。仕様 1.1 節）。
@@ -178,7 +186,7 @@ private fun PanelContent(
                 probe.sduiStyle(style, maxLength(), Alignment.TopStart, dark = style.material != null && isSystemInDarkTheme()).fillMaxWidth(),
                 horizontalAlignment = Alignment.Start,
             ) {
-                Children(node, location, locals, itemKeys, inner, SduiChildSlot(Modifier.weight(1f, fill = !bottomSheet), SduiAxis.VERTICAL))
+                Children(node, location, locals, itemKeys, inner, SduiChildSlot(Modifier.weight(1f, fill = !bottomSheet), SduiAxis.VERTICAL, cappedWeight = Modifier.weight(1f, fill = false)))
             }
         }
     }

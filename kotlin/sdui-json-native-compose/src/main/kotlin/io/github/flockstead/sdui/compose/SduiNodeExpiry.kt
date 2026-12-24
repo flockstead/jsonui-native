@@ -29,7 +29,7 @@ internal fun SduiExpiryWatch(
     context: SduiRenderContext,
     fire: (String) -> Unit,
 ) {
-    if (!SduiExpiry.watches(node)) return
+    if (!SduiExpiry.watches(node) || LocalSduiMeasureOnly.current) return
     val binding = node.expiresAt ?: return
     val report = context.report
     val expiresAt = binding.evaluate(scope, report)

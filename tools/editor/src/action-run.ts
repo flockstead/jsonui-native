@@ -2,7 +2,7 @@
 // - 列は順に実行し、前のアクションの完了を待ってから次に進む。失敗したらそこで止まり、finally は成功しても失敗しても実行する。
 // - パラメータの `${}` は、そのアクションを実行する直前に評価する（前のアクションの書き込みが見える）。
 // - アプリに渡すもの（navigate・custom・toast など）は、評価した中身を AppAction にして handler に渡す。
-// 画面のテストの実行器（#1067）が使う。取り消し・連打の扱い（concurrency・debounceMs）は持たない。React に触れない。
+// 画面のテストの実行器が使う。取り消し・連打の扱い（concurrency・debounceMs）は持たない。React に触れない。
 
 import { pathIndex, valueAt } from "./array-functions.ts";
 import { canonicalJson, canonicalNumber } from "./canonical-json.ts";
@@ -22,7 +22,7 @@ export type ActionResult = { handled: Json } | { failed: string; data?: Json } |
  */
 export type AppAction = { type: string } & JsonObject;
 
-/** ハンドラに渡した navigate → その onResult（評価していない列）。画面のテストが、返した結果で onResult を走らせるのに使う（#1483）。 */
+/** ハンドラに渡した navigate → その onResult（評価していない列）。画面のテストが、返した結果で onResult を走らせるのに使う。 */
 const ON_RESULT = new WeakMap<AppAction, ActionList>();
 
 /** ハンドラに渡った navigate の onResult（空なら undefined）。 */
@@ -56,7 +56,7 @@ export interface RunnerOptions {
   report?: (issue: Issue) => void;
   reload?: (source: string) => Promise<ActionResult> | ActionResult;
   loadMore?: (source: string) => Promise<ActionResult> | ActionResult;
-  scroll?: (request: { target: string; to?: "top" | "bottom"; key?: string; animated: boolean }) => Promise<ActionResult> | ActionResult;
+  scroll?: (request: { target: string; to?: "top" | "bottom"; key?: string; align?: "center"; animated: boolean }) => Promise<ActionResult> | ActionResult;
   focus?: (id: string | null) => Promise<boolean> | boolean;
   swipe?: (target: string, direction: "left" | "right") => Promise<ActionResult> | ActionResult;
   /** 式の評価が黙って null にしたものを受け取る先（画面の状態をたどる検査だけが付ける）。 */
@@ -403,7 +403,7 @@ export class ActionRunner {
       this.issue("actionNotHandled", location);
       return "completed";
     }
-    const request = key === undefined ? { target: action.target, to: action.to as "top" | "bottom", animated: action.animated } : { target: action.target, key, animated: action.animated };
+    const request = key === undefined ? { target: action.target, to: action.to as "top" | "bottom", animated: action.animated } : { target: action.target, key, ...(typeof action.to === "object" && action.to.align !== undefined ? { align: action.to.align } : {}), animated: action.animated };
     return this.screenCall(location, () => scroll(request));
   }
 

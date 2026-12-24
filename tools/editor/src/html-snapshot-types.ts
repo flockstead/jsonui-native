@@ -14,7 +14,7 @@ export const SNAPSHOT_STYLES = [
   "background-color", "background-image", "background-size", "background-clip", "z-index",
   "color", "-webkit-text-fill-color", "font-family", "font-size", "font-weight", "font-style", "text-align", "text-decoration-line", "line-height", "letter-spacing", "list-style-type", "-webkit-line-clamp", "text-overflow",
   "box-shadow", "text-shadow", "filter", "backdrop-filter", "transform", "animation-name", "transition-duration",
-  "overflow-x", "overflow-y", "object-fit", "order", "flex-grow", "white-space", "grid-template-columns", "grid-template-rows", "min-width", "min-height",
+  "overflow-x", "overflow-y", "object-fit", "order", "flex-grow", "white-space", "grid-template-columns", "grid-template-rows", "min-width", "min-height", "max-width", "max-height",
 ] as const;
 
 export type SnapshotStyle = Partial<Record<(typeof SNAPSHOT_STYLES)[number], string>>;
@@ -43,6 +43,13 @@ export interface SnapshotBox {
   textWidth?: number;
   /** チェックボックスだけ：取り込みの前処理（html-checkbox.ts）が結んだ、箱のすぐ後ろの見出しの文字の箱。 */
   checkboxLabel?: SnapshotBox;
+  /**
+   * CSS に書いた幅の決め方（描いた幅からは見分けられないもの）。`width` は、px で決めた幅（fixed）か割合の幅（ratio）。flex の横並びの子は
+   * flex-basis があればそれで見る。`centerLimit` は、左右の margin が auto（親の真ん中に置く）の箱の max-width（px。余白・枠線を含む）。
+   * `minColumn` は 1 列の最小の幅（px）で、grid なら repeat(auto-fit・auto-fill, minmax(…)) の下限、折り返す flex の伸びる子なら flex-basis
+   * （余白・枠線を含む）。`columnsAt` は、もっと広い画面での grid の列の数（`width` は、メディアクエリで列の数が変わりうる画面の幅）。前の読み取り・読めないブラウザには無い。
+   */
+  written?: { width?: "fixed" | "ratio"; centerLimit?: number; minColumn?: number; columnsAt?: Array<{ width: number; count: number }> };
   /** 画像の URL（img の currentSrc・src・遅れて読む data-src）。 */
   src?: string;
   /** インラインの svg を、それだけで描ける文字列にしたもの（大きすぎれば無い）。 */
@@ -57,7 +64,7 @@ export interface SnapshotBox {
   href?: string;
   /**
    * a 要素の読み上げの名前（aria-label・title、無ければ見えない文字も含めた中の文字。200 文字まで）。取り込みが、押せるノードに
-   * 見える文字も alt も無いときだけ accessibilityLabel に写す（#1263）。
+   * 見える文字も alt も無いときだけ accessibilityLabel に写す。
    */
   label?: string;
   /** 文字の中に、まわりと違う見た目の部分（太字・色・リンクなど）があるか。 */
@@ -68,15 +75,15 @@ export interface SnapshotBox {
   runs?: SnapshotRun[];
   /** details 要素。子は [summary, 中身の枠]。開いていたか閉じていたか。 */
   details?: "open" | "closed";
-  /** タブ（role="tab"）の組の番号・組の中の番号・選ばれているか（#786）。 */
+  /** タブ（role="tab"）の組の番号・組の中の番号・選ばれているか。 */
   tab?: { group: number; index: number; selected: boolean };
   /** タブで切り替える板（role="tabpanel"）の組の番号・組の中の番号。選ばれていない板も出して読んでいる。 */
   panel?: { group: number; index: number };
-  /** カウントダウンの締め切り（エポックからの ms）。data 属性・time の datetime の、時差の付いた日時かエポックの数（#787）。 */
+  /** カウントダウンの締め切り（エポックからの ms）。data 属性・time の datetime の、時差の付いた日時かエポックの数。 */
   deadline?: number;
   /** body だけ: ページを読んだ時刻（エポックからの ms）。カウントダウンの数字を締め切りと突き合わせる。 */
   capturedAt?: number;
-  /** body だけ: 相対の URL（画像・動画・リンク）を解く基準のページの URL（http・https。分からなければ無い。#814）。 */
+  /** body だけ: 相対の URL（画像・動画・リンク）を解く基準のページの URL（http・https。分からなければ無い）。 */
   baseUrl?: string;
   /** body だけ: 描いたときの窓の幅・高さ（fixed の要素を置く基準）。 */
   viewportWidth?: number;

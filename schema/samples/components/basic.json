@@ -808,6 +808,68 @@
       ]
     },
     {
+      "name": "firstFit: axis defaults to horizontal",
+      "type": "firstFit",
+      "props": {},
+      "expect": {
+        "component": "firstFit",
+        "axis": "horizontal"
+      },
+      "issues": []
+    },
+    {
+      "name": "firstFit: vertical",
+      "type": "firstFit",
+      "props": {
+        "axis": "vertical"
+      },
+      "expect": {
+        "component": "firstFit",
+        "axis": "vertical"
+      },
+      "issues": []
+    },
+    {
+      "name": "firstFit: null axis is the default",
+      "type": "firstFit",
+      "props": {
+        "axis": null
+      },
+      "expect": {
+        "component": "firstFit",
+        "axis": "horizontal"
+      },
+      "issues": []
+    },
+    {
+      "name": "firstFit: axis names are case-sensitive",
+      "type": "firstFit",
+      "props": {
+        "axis": "Vertical"
+      },
+      "expect": {
+        "component": "firstFit",
+        "axis": "horizontal"
+      },
+      "issues": [
+        "invalidProp@props.axis"
+      ]
+    },
+    {
+      "name": "firstFit: both is not an axis",
+      "type": "firstFit",
+      "props": {
+        "axis": "both"
+      },
+      "expect": {
+        "component": "firstFit",
+        "axis": "horizontal"
+      },
+      "issues": [
+        "invalidProp@props.axis"
+      ]
+    },
+    {
       "name": "spacer: minLength defaults to 0",
       "type": "spacer",
       "props": {},
@@ -1839,6 +1901,206 @@
           "hairline": 0.5
         }
       }
+    },
+    {
+      "name": "row: minColumnWidth (equal columns)",
+      "type": "row",
+      "props": {
+        "wrap": true,
+        "minColumnWidth": 160
+      },
+      "expect": {
+        "component": "row",
+        "spacing": 0,
+        "alignment": "center",
+        "wrap": true,
+        "lineSpacing": 0,
+        "minColumnWidth": 160
+      },
+      "issues": []
+    },
+    {
+      "name": "row: minColumnWidth is read without wrap (no effect)",
+      "type": "row",
+      "props": {
+        "minColumnWidth": 160
+      },
+      "expect": {
+        "component": "row",
+        "spacing": 0,
+        "alignment": "center",
+        "wrap": false,
+        "lineSpacing": 0,
+        "minColumnWidth": 160
+      },
+      "issues": []
+    },
+    {
+      "name": "row: minColumnWidth 1 is the smallest",
+      "type": "row",
+      "props": {
+        "wrap": true,
+        "minColumnWidth": 1
+      },
+      "expect": {
+        "component": "row",
+        "spacing": 0,
+        "alignment": "center",
+        "wrap": true,
+        "lineSpacing": 0,
+        "minColumnWidth": 1
+      },
+      "issues": []
+    },
+    {
+      "name": "row: a minColumnWidth under 1 is reported",
+      "type": "row",
+      "props": {
+        "wrap": true,
+        "minColumnWidth": 0.5
+      },
+      "expect": {
+        "component": "row",
+        "spacing": 0,
+        "alignment": "center",
+        "wrap": true,
+        "lineSpacing": 0
+      },
+      "issues": [
+        "invalidProp@props.minColumnWidth"
+      ]
+    },
+    {
+      "name": "row: minColumnWidth 10000 is the largest",
+      "type": "row",
+      "props": {
+        "wrap": true,
+        "minColumnWidth": 10000
+      },
+      "expect": {
+        "component": "row",
+        "spacing": 0,
+        "alignment": "center",
+        "wrap": true,
+        "lineSpacing": 0,
+        "minColumnWidth": 10000
+      },
+      "issues": []
+    },
+    {
+      "name": "row: a minColumnWidth over 10000 is reported",
+      "type": "row",
+      "props": {
+        "wrap": true,
+        "minColumnWidth": 10001
+      },
+      "expect": {
+        "component": "row",
+        "spacing": 0,
+        "alignment": "center",
+        "wrap": true,
+        "lineSpacing": 0
+      },
+      "issues": [
+        "invalidProp@props.minColumnWidth"
+      ]
+    },
+    {
+      "name": "row: null minColumnWidth and lineAlignment are the defaults",
+      "type": "row",
+      "props": {
+        "wrap": true,
+        "minColumnWidth": null,
+        "lineAlignment": null
+      },
+      "expect": {
+        "component": "row",
+        "spacing": 0,
+        "alignment": "center",
+        "wrap": true,
+        "lineSpacing": 0
+      },
+      "issues": []
+    },
+    {
+      "name": "row: a space token minColumnWidth",
+      "type": "row",
+      "props": {
+        "wrap": true,
+        "minColumnWidth": "@space/m"
+      },
+      "expect": {
+        "component": "row",
+        "spacing": 0,
+        "alignment": "center",
+        "wrap": true,
+        "lineSpacing": 0,
+        "minColumnWidth": 16
+      },
+      "issues": [],
+      "theme": {
+        "colors": {
+          "line": "#ddd"
+        },
+        "spaces": {
+          "m": 16
+        },
+        "radii": {
+          "hairline": 0.5
+        }
+      }
+    },
+    {
+      "name": "row: lineAlignment center",
+      "type": "row",
+      "props": {
+        "wrap": true,
+        "lineAlignment": "center"
+      },
+      "expect": {
+        "component": "row",
+        "spacing": 0,
+        "alignment": "center",
+        "wrap": true,
+        "lineSpacing": 0,
+        "lineAlignment": "center"
+      },
+      "issues": []
+    },
+    {
+      "name": "row: lineAlignment end",
+      "type": "row",
+      "props": {
+        "wrap": true,
+        "lineAlignment": "end"
+      },
+      "expect": {
+        "component": "row",
+        "spacing": 0,
+        "alignment": "center",
+        "wrap": true,
+        "lineSpacing": 0,
+        "lineAlignment": "end"
+      },
+      "issues": []
+    },
+    {
+      "name": "row: an unknown lineAlignment is reported",
+      "type": "row",
+      "props": {
+        "wrap": true,
+        "lineAlignment": "middle"
+      },
+      "expect": {
+        "component": "row",
+        "spacing": 0,
+        "alignment": "center",
+        "wrap": true,
+        "lineSpacing": 0
+      },
+      "issues": [
+        "invalidProp@props.lineAlignment"
+      ]
     },
     {
       "name": "row: lineSpacing without wrap is read but changes nothing",

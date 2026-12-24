@@ -2,6 +2,7 @@ package io.github.flockstead.sdui.core.expression
 
 import io.github.flockstead.sdui.core.JsonValue
 import io.github.flockstead.sdui.core.component.SduiDateFormat
+import io.github.flockstead.sdui.core.component.SduiDateWords
 import kotlin.math.abs
 import kotlin.math.floor
 
@@ -163,30 +164,16 @@ internal object SduiTimeFunctions {
         val diff = time - now
         val future = diff > 0
         val t = floor(abs(diff) / 1000).toLong()
-        if (t < 60) {
-            return JsonValue.Str(
-                when (language) {
-                    SduiDateFormat.Language.JA -> if (future) "まもなく" else "たった今"
-                    SduiDateFormat.Language.EN -> if (future) "in a moment" else "just now"
-                },
-            )
-        }
+        val words = SduiDateWords.of(language)
+        if (t < 60) return JsonValue.Str(if (future) words.soon else words.justNow)
         val days = t / 86400
-        val (n, ja, en) = when {
-            t < 3600 -> Triple(t / 60, "分", "minute")
-            t < 86400 -> Triple(t / 3600, "時間", "hour")
-            days < 30 -> Triple(days, "日", "day")
-            days < 365 -> Triple(days / 30, "か月", "month")
-            else -> Triple(days / 365, "年", "year")
+        val (n, unit) = when {
+            t < 3600 -> t / 60 to 0
+            t < 86400 -> t / 3600 to 1
+            days < 30 -> days to 2
+            days < 365 -> days / 30 to 3
+            else -> days / 365 to 4
         }
-        return JsonValue.Str(
-            when (language) {
-                SduiDateFormat.Language.JA -> "$n$ja${if (future) "後" else "前"}"
-                SduiDateFormat.Language.EN -> {
-                    val unit = if (n == 1L) en else en + "s"
-                    if (future) "in $n $unit" else "$n $unit ago"
-                }
-            },
-        )
+        return JsonValue.Str(words.relative(n, unit, future))
     }
 }

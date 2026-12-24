@@ -1,5 +1,5 @@
 {
-  "description": "日付と時刻の整形（formatDate(値, 書式, 言語, 時差)。仕様 5.4 節）。値は YYYY-MM-DD か YYYY-MM-DDTHH:mm[:ss[.小数]][Z|±HH:MM]。時差は Z・UTC・±HH:MM で、値に時差があるときだけ直す（無ければ書いたまま）。書式は datePicker の y・M・d・E に H・h・m・s・a を足したもの。言語は ja・en（ほかは en）。読めない値は null。生成は schema/tools/gen_format_date.py",
+  "description": "日付と時刻の整形（formatDate(値, 書式, 言語, 時差)。仕様 5.4 節）。値は YYYY-MM-DD か YYYY-MM-DDTHH:mm[:ss[.小数]][Z|±HH:MM]。時差は Z・UTC・±HH:MM で、値に時差があるときだけ直す（無ければ書いたまま）。書式は datePicker の y・M・d・E に H・h・m・s・a を足したもの。言語は ja・en・zh-Hant・zh-Hans・ko（ほかは en）。読めない値は null。生成は schema/tools/gen_format_date.py",
   "scope": {
     "state": {
       "createdAt": "2026-11-23T10:00:00Z",
@@ -163,6 +163,402 @@
     {
       "template": "${formatDate('2026-11-23', 'EEE', '')}",
       "expect": "Mon"
+    },
+    {
+      "template": "${formatDate('2026-01-01', 'MMM|MMMM', 'zh-Hant')}",
+      "expect": "1月|1月"
+    },
+    {
+      "template": "${formatDate('2026-02-01', 'MMM|MMMM', 'zh-Hant')}",
+      "expect": "2月|2月"
+    },
+    {
+      "template": "${formatDate('2026-03-01', 'MMM|MMMM', 'zh-Hant')}",
+      "expect": "3月|3月"
+    },
+    {
+      "template": "${formatDate('2026-04-01', 'MMM|MMMM', 'zh-Hant')}",
+      "expect": "4月|4月"
+    },
+    {
+      "template": "${formatDate('2026-05-01', 'MMM|MMMM', 'zh-Hant')}",
+      "expect": "5月|5月"
+    },
+    {
+      "template": "${formatDate('2026-06-01', 'MMM|MMMM', 'zh-Hant')}",
+      "expect": "6月|6月"
+    },
+    {
+      "template": "${formatDate('2026-07-01', 'MMM|MMMM', 'zh-Hant')}",
+      "expect": "7月|7月"
+    },
+    {
+      "template": "${formatDate('2026-08-01', 'MMM|MMMM', 'zh-Hant')}",
+      "expect": "8月|8月"
+    },
+    {
+      "template": "${formatDate('2026-09-01', 'MMM|MMMM', 'zh-Hant')}",
+      "expect": "9月|9月"
+    },
+    {
+      "template": "${formatDate('2026-10-01', 'MMM|MMMM', 'zh-Hant')}",
+      "expect": "10月|10月"
+    },
+    {
+      "template": "${formatDate('2026-11-01', 'MMM|MMMM', 'zh-Hant')}",
+      "expect": "11月|11月"
+    },
+    {
+      "template": "${formatDate('2026-12-01', 'MMM|MMMM', 'zh-Hant')}",
+      "expect": "12月|12月"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'E|EEEE', 'zh-Hant')}",
+      "expect": "週日|星期日"
+    },
+    {
+      "template": "${formatDate('2026-12-21', 'E|EEEE', 'zh-Hant')}",
+      "expect": "週一|星期一"
+    },
+    {
+      "template": "${formatDate('2026-12-22', 'E|EEEE', 'zh-Hant')}",
+      "expect": "週二|星期二"
+    },
+    {
+      "template": "${formatDate('2026-12-23', 'E|EEEE', 'zh-Hant')}",
+      "expect": "週三|星期三"
+    },
+    {
+      "template": "${formatDate('2026-12-24', 'E|EEEE', 'zh-Hant')}",
+      "expect": "週四|星期四"
+    },
+    {
+      "template": "${formatDate('2026-12-25', 'E|EEEE', 'zh-Hant')}",
+      "expect": "週五|星期五"
+    },
+    {
+      "template": "${formatDate('2026-12-26', 'E|EEEE', 'zh-Hant')}",
+      "expect": "週六|星期六"
+    },
+    {
+      "template": "${formatDate('2026-11-23T00:05', 'ah:mm', 'zh-Hant')}",
+      "expect": "上午12:05"
+    },
+    {
+      "template": "${formatDate('2026-11-23T11:59', 'a h:mm', 'zh-Hant')}",
+      "expect": "上午 11:59"
+    },
+    {
+      "template": "${formatDate('2026-11-23T12:00', 'ah:mm', 'zh-Hant')}",
+      "expect": "下午12:00"
+    },
+    {
+      "template": "${formatDate('2026-01-01', 'MMM|MMMM', 'zh-Hans')}",
+      "expect": "1月|1月"
+    },
+    {
+      "template": "${formatDate('2026-02-01', 'MMM|MMMM', 'zh-Hans')}",
+      "expect": "2月|2月"
+    },
+    {
+      "template": "${formatDate('2026-03-01', 'MMM|MMMM', 'zh-Hans')}",
+      "expect": "3月|3月"
+    },
+    {
+      "template": "${formatDate('2026-04-01', 'MMM|MMMM', 'zh-Hans')}",
+      "expect": "4月|4月"
+    },
+    {
+      "template": "${formatDate('2026-05-01', 'MMM|MMMM', 'zh-Hans')}",
+      "expect": "5月|5月"
+    },
+    {
+      "template": "${formatDate('2026-06-01', 'MMM|MMMM', 'zh-Hans')}",
+      "expect": "6月|6月"
+    },
+    {
+      "template": "${formatDate('2026-07-01', 'MMM|MMMM', 'zh-Hans')}",
+      "expect": "7月|7月"
+    },
+    {
+      "template": "${formatDate('2026-08-01', 'MMM|MMMM', 'zh-Hans')}",
+      "expect": "8月|8月"
+    },
+    {
+      "template": "${formatDate('2026-09-01', 'MMM|MMMM', 'zh-Hans')}",
+      "expect": "9月|9月"
+    },
+    {
+      "template": "${formatDate('2026-10-01', 'MMM|MMMM', 'zh-Hans')}",
+      "expect": "10月|10月"
+    },
+    {
+      "template": "${formatDate('2026-11-01', 'MMM|MMMM', 'zh-Hans')}",
+      "expect": "11月|11月"
+    },
+    {
+      "template": "${formatDate('2026-12-01', 'MMM|MMMM', 'zh-Hans')}",
+      "expect": "12月|12月"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'E|EEEE', 'zh-Hans')}",
+      "expect": "周日|星期日"
+    },
+    {
+      "template": "${formatDate('2026-12-21', 'E|EEEE', 'zh-Hans')}",
+      "expect": "周一|星期一"
+    },
+    {
+      "template": "${formatDate('2026-12-22', 'E|EEEE', 'zh-Hans')}",
+      "expect": "周二|星期二"
+    },
+    {
+      "template": "${formatDate('2026-12-23', 'E|EEEE', 'zh-Hans')}",
+      "expect": "周三|星期三"
+    },
+    {
+      "template": "${formatDate('2026-12-24', 'E|EEEE', 'zh-Hans')}",
+      "expect": "周四|星期四"
+    },
+    {
+      "template": "${formatDate('2026-12-25', 'E|EEEE', 'zh-Hans')}",
+      "expect": "周五|星期五"
+    },
+    {
+      "template": "${formatDate('2026-12-26', 'E|EEEE', 'zh-Hans')}",
+      "expect": "周六|星期六"
+    },
+    {
+      "template": "${formatDate('2026-11-23T00:05', 'ah:mm', 'zh-Hans')}",
+      "expect": "上午12:05"
+    },
+    {
+      "template": "${formatDate('2026-11-23T11:59', 'a h:mm', 'zh-Hans')}",
+      "expect": "上午 11:59"
+    },
+    {
+      "template": "${formatDate('2026-11-23T12:00', 'ah:mm', 'zh-Hans')}",
+      "expect": "下午12:00"
+    },
+    {
+      "template": "${formatDate('2026-01-01', 'MMM|MMMM', 'ko')}",
+      "expect": "1월|1월"
+    },
+    {
+      "template": "${formatDate('2026-02-01', 'MMM|MMMM', 'ko')}",
+      "expect": "2월|2월"
+    },
+    {
+      "template": "${formatDate('2026-03-01', 'MMM|MMMM', 'ko')}",
+      "expect": "3월|3월"
+    },
+    {
+      "template": "${formatDate('2026-04-01', 'MMM|MMMM', 'ko')}",
+      "expect": "4월|4월"
+    },
+    {
+      "template": "${formatDate('2026-05-01', 'MMM|MMMM', 'ko')}",
+      "expect": "5월|5월"
+    },
+    {
+      "template": "${formatDate('2026-06-01', 'MMM|MMMM', 'ko')}",
+      "expect": "6월|6월"
+    },
+    {
+      "template": "${formatDate('2026-07-01', 'MMM|MMMM', 'ko')}",
+      "expect": "7월|7월"
+    },
+    {
+      "template": "${formatDate('2026-08-01', 'MMM|MMMM', 'ko')}",
+      "expect": "8월|8월"
+    },
+    {
+      "template": "${formatDate('2026-09-01', 'MMM|MMMM', 'ko')}",
+      "expect": "9월|9월"
+    },
+    {
+      "template": "${formatDate('2026-10-01', 'MMM|MMMM', 'ko')}",
+      "expect": "10월|10월"
+    },
+    {
+      "template": "${formatDate('2026-11-01', 'MMM|MMMM', 'ko')}",
+      "expect": "11월|11월"
+    },
+    {
+      "template": "${formatDate('2026-12-01', 'MMM|MMMM', 'ko')}",
+      "expect": "12월|12월"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'E|EEEE', 'ko')}",
+      "expect": "일|일요일"
+    },
+    {
+      "template": "${formatDate('2026-12-21', 'E|EEEE', 'ko')}",
+      "expect": "월|월요일"
+    },
+    {
+      "template": "${formatDate('2026-12-22', 'E|EEEE', 'ko')}",
+      "expect": "화|화요일"
+    },
+    {
+      "template": "${formatDate('2026-12-23', 'E|EEEE', 'ko')}",
+      "expect": "수|수요일"
+    },
+    {
+      "template": "${formatDate('2026-12-24', 'E|EEEE', 'ko')}",
+      "expect": "목|목요일"
+    },
+    {
+      "template": "${formatDate('2026-12-25', 'E|EEEE', 'ko')}",
+      "expect": "금|금요일"
+    },
+    {
+      "template": "${formatDate('2026-12-26', 'E|EEEE', 'ko')}",
+      "expect": "토|토요일"
+    },
+    {
+      "template": "${formatDate('2026-11-23T00:05', 'ah:mm', 'ko')}",
+      "expect": "오전12:05"
+    },
+    {
+      "template": "${formatDate('2026-11-23T11:59', 'a h:mm', 'ko')}",
+      "expect": "오전 11:59"
+    },
+    {
+      "template": "${formatDate('2026-11-23T12:00', 'ah:mm', 'ko')}",
+      "expect": "오후12:00"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'M月d日(E)', 'zh-Hant')}",
+      "expect": "12月20日(週日)"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'y년 M월 d일 (E)', 'ko-KR')}",
+      "expect": "2026년 12월 20일 (일)"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh')}",
+      "expect": "周日"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'ZH')}",
+      "expect": "周日"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh-TW')}",
+      "expect": "週日"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh_tw')}",
+      "expect": "週日"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh-HK')}",
+      "expect": "週日"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh-MO')}",
+      "expect": "週日"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh-Hant-TW')}",
+      "expect": "週日"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh-HANT')}",
+      "expect": "週日"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh_TW_#Hant')}",
+      "expect": "週日"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh-CN')}",
+      "expect": "周日"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh-SG')}",
+      "expect": "周日"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh-Hans-HK')}",
+      "expect": "周日"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh-Hans-TW')}",
+      "expect": "周日"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh-')}",
+      "expect": "周日"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh-x-tw')}",
+      "expect": "周日"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zhx-TW')}",
+      "expect": "Sun"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh–TW')}",
+      "expect": "Sun"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'Zh-hAnT-hk')}",
+      "expect": "週日"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'kok')}",
+      "expect": "Sun"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'ko_KR')}",
+      "expect": "일"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'KO')}",
+      "expect": "일"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', '-zh')}",
+      "expect": "Sun"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh--TW')}",
+      "expect": "周日"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh-cmn-Hant')}",
+      "expect": "周日"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh__#Hant')}",
+      "expect": "周日"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh-TẂ')}",
+      "expect": "周日"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh-́TW')}",
+      "expect": "周日"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh́-TW')}",
+      "expect": "Sun"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh-TW\r\\n')}",
+      "expect": "周日"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'zh\r\\n')}",
+      "expect": "Sun"
+    },
+    {
+      "template": "${formatDate('2026-12-20', 'EEE', 'Ko')}",
+      "expect": "Sun"
     },
     {
       "template": "${formatDate('2026-11-23', 'EEE', null)}",

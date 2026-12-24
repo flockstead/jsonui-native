@@ -1,4 +1,4 @@
-// 画面ドキュメントを、エディタのキャンバスと同じ見本の描画で絵にする（#1262）。エディタの src/preview-page.tsx を
+// 画面ドキュメントを、エディタのキャンバスと同じ見本の描画で絵にする。エディタの src/preview-page.tsx を
 // `pnpm --filter jsonui-editor run build:preview` でまとめた dist-preview/preview.js を Chromium に読ませて撮る。
 // 見た目の正は実機（ScreenPreview は仕様の既定値に合わせた見本）。画面の画像は届け先の制限（guard.ts）を通して読む。
 
@@ -94,7 +94,7 @@ async function shoot(context: Awaited<ReturnType<Browser["newContext"]>>, script
     images.push(await root.screenshot({ type: "png", animations: "disabled" }));
     if (index + 1 >= request.pages) break;
     // いちばん長いスクロールを 1 画面ぶん送る。もう送れなければやめる。
-    // 自分でスクロールする縦の list・grid（見本の描画が data-sdui-scroll の印を付ける。枠は切るだけ）も送る（#1507）。
+    // 自分でスクロールする縦の list・grid（見本の描画が data-sdui-scroll の印を付ける。枠は切るだけ）も送る。
     const moved = await page.evaluate(() => {
       const scrollers = Array.from(document.querySelectorAll<HTMLElement>("#root *")).filter((el) => el.scrollHeight > el.clientHeight + 1 && (el.dataset.sduiScroll === "vertical" || /(auto|scroll)/.test(getComputedStyle(el).overflowY)));
       const longest = scrollers.sort((a, b) => b.scrollHeight - a.scrollHeight)[0];

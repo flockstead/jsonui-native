@@ -82,7 +82,7 @@ function navigationsIn(value: Json, out: Opener[], depth: number): void {
 }
 
 /**
- * env.route を読むのに、組・骨格・部品の束に開く所が 1 つも無い画面の名前（渡し忘れを確かめられない画面。#1377）。
+ * env.route を読むのに、組・骨格・部品の束に開く所が 1 つも無い画面の名前（渡し忘れを確かめられない画面）。
  * 開く画面を組に入れ忘れたか、アプリのコードが開くか。
  */
 export function unopenedRouteReaders(screens: ReadonlyArray<{ name: string; document: Json }>, app: Json | null, componentLibrary: Json | null): string[] {

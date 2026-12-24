@@ -10,7 +10,7 @@ import kotlin.test.Test
 import kotlin.test.assertNull
 
 /**
- * [SduiStore.values] の約束「今の値を最初に流し、その後は値が変わったときだけ流します」（#458）。
+ * [SduiStore.values] の約束「今の値を最初に流し、その後は値が変わったときだけ流します」。
  * 購読者が次の値を受け取る前に値を変えて元に戻しても、購読者が持っている値は流さない（Swift の `StoreValuesUndoTests` と同じ約束）。
  */
 class StoreValuesUndoTest {

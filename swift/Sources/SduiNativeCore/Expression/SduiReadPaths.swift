@@ -1,6 +1,6 @@
 extension SduiBinding {
     /// 値の中の式が読むパス（`state.tab`・`data.product.value.stock`・`item.id`）。名前から始まり `.`・定数の添字でつながる一番長いパスを、
-    /// 式の中から全部集める（定数でない添字は `[…]` にして手前までを残す）。画面の状態をたどる検査（#1085）が、同じ値で出し分けている
+    /// 式の中から全部集める（定数でない添字は `[…]` にして手前までを残す）。画面の状態をたどる検査が、同じ値で出し分けている
     /// 兄弟（`visible`）を組にするのに使う。Kotlin の `readPaths` と同じ。
     func readPaths() -> Set<String> {
         var out = Set<String>()

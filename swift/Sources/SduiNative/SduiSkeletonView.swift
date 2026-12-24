@@ -17,6 +17,9 @@ struct SduiSkeletonView: View {
     let sizedHeight: Bool
     /// 幅か高さを共通のスタイルで決めているか（`circle` が既定の 40×40 にするかを見る）。
     let sized: Bool
+    /// 大きさを決めていないときの `rect` の高さと `circle` の大きさ（既定を上限に収めたもの）。
+    let rectHeight: CGFloat
+    let circleSize: CGSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var fill: Color { (skeleton.color ?? SduiComponent.Skeleton.defaultColor).swiftUI }
@@ -54,13 +57,13 @@ struct SduiSkeletonView: View {
         case .rect:
             RoundedRectangle(cornerRadius: SduiComponent.Skeleton.rectCornerRadius)
                 .fill(fill)
-                .frame(height: sizedHeight ? nil : CGFloat(SduiComponent.Skeleton.rectHeight))
+                .frame(height: sizedHeight ? nil : rectHeight)
                 .frame(maxWidth: .infinity, maxHeight: sizedHeight ? .infinity : nil)
         case .circle:
             if sized {
                 Circle().fill(fill).aspectRatio(1, contentMode: .fit)
             } else {
-                Circle().fill(fill).frame(width: SduiComponent.Skeleton.circleSize, height: SduiComponent.Skeleton.circleSize)
+                Circle().fill(fill).frame(width: circleSize.width, height: circleSize.height)
             }
         }
     }

@@ -19,7 +19,7 @@ const OWN_LENGTHS = [
   "padding-top", "padding-right", "padding-bottom", "padding-left",
   "border-top-width", "border-right-width", "border-bottom-width", "border-left-width",
   "border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius",
-  "row-gap", "column-gap", "min-width", "min-height",
+  "row-gap", "column-gap", "min-width", "min-height", "max-width", "max-height",
 ] as const satisfies ReadonlyArray<keyof SnapshotStyle>;
 /** 親の座標で決まる長さ（自分の transform では縮まず、祖先の transform で縮む）。 */
 const PARENT_LENGTHS = ["margin-top", "margin-right", "margin-bottom", "margin-left"] as const satisfies ReadonlyArray<keyof SnapshotStyle>;
@@ -77,7 +77,13 @@ function visit(box: SnapshotBox, outer: number, depth: number, siblings: readonl
   // 移動だけを残す（transform は absolute の子の包含ブロックを決めるので、外さずに移動だけの形にする）。
   if (transform !== null) style = { ...style, transform: `matrix(1, 0, 0, 1, ${transform.tx}, ${transform.ty})` };
   const runs = scaleRuns(box.runs, own);
-  return { ...box, style, ...(runs === undefined ? {} : { runs }), children };
+  const { centerLimit: limit, minColumn, columnsAt, ...kept } = box.written ?? {};
+  // 列の数が変わる画面の幅（columnsAt）は、縮めた箱の幅とそのまま比べられないので外す。
+  const written =
+    box.written === undefined || own === 1
+      ? {}
+      : { written: { ...kept, ...(limit === undefined ? {} : { centerLimit: round(limit * own) }), ...(minColumn === undefined ? {} : { minColumn: round(minColumn * own) }) } };
+  return { ...box, style, ...(runs === undefined ? {} : { runs }), ...written, children };
 }
 
 /** 同じ割合の拡大・縮小の transform を、その要素と子孫の長さのスタイルに当てた木を返す（変わらなければ同じ箱）。 */

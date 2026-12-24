@@ -16,7 +16,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * 既存の Fragment のアプリに sdui-json-native の画面を 1 つ入れる見本（[EmbeddedCampaignActivity]。#893）を、本物の Fragment の履歴で確かめる。
+ * 既存の Fragment のアプリに sdui-json-native の画面を 1 つ入れる見本（[EmbeddedCampaignActivity]）を、本物の Fragment の履歴で確かめる。
  * iOS は `UIKitHostingTests` が同じ JSON（`embedded-campaign.json`）で見る。
  */
 @RunWith(RobolectricTestRunner::class)

@@ -1,4 +1,4 @@
-// 配信の部品の束の部品を、画面の枠でほかの画面と同じ道具で直す（src/component-edit.ts の library、#757）。
+// 配信の部品の束の部品を、画面の枠でほかの画面と同じ道具で直す（src/component-edit.ts の library）。
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { canViewComponent, componentViewArgs, libraryEdit, realDocs, viewDocs } from "../src/component-edit.ts";

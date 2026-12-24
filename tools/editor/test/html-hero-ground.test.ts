@@ -1,4 +1,4 @@
-// ヒーローの写真・地の上の文字の地を崩さない取り込みのテスト（#790）。
+// ヒーローの写真・地の上の文字の地を崩さない取り込みのテスト。
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { htmlToDocument, type SnapshotBox } from "../src/html-import.ts";

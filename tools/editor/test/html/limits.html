@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>大きさの上下限</title>
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  p, h1, h2 { margin: 0; }
+  .wide { max-width: 600px; margin: 0 auto; padding: 20px 16px; }
+  .wide.inside { box-sizing: border-box; }
+  .hero { min-height: 280px; display: flex; flex-direction: column; justify-content: center; padding: 24px 20px; box-sizing: border-box; background: #eee; }
+  .note { max-width: 240px; font-size: 14px; line-height: 1.6; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 20px 16px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 20px; }
+  .tags span { padding: 6px 12px; background: #eee; font-size: 13px; }
+  .fixed { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 16px; }
+  .fixed div { width: 150px; background: #ddd; font-size: 13px; }
+  .half { display: flex; flex-wrap: wrap; gap: 8px; padding: 20px 16px; }
+  .half div { flex-basis: calc(50% - 4px); background: #ddd; font-size: 13px; }
+  .button { display: inline-flex; align-items: center; justify-content: center; min-width: 180px; min-height: 44px; background: #222; color: #fff; font-size: 15px; }
+</style>
+<body>
+  <div class="wide"><p>余白を含まない上限の入れ物です。広い端末では真ん中に置かれます。</p></div>
+  <div class="wide inside"><p>余白を含む上限の入れ物です。広い端末では真ん中に置かれます。</p></div>
+  <section class="hero"><h1>春の新作</h1><p class="note">狭い端末で行が増えると、下限より高くなります。</p></section>
+  <div class="head"><h2>おすすめ</h2><a href="/all">すべて見る</a></div>
+  <div class="tags"><span>送料無料</span><span>返品できます</span></div>
+  <div class="fixed"><div>一つ目</div><div>二つ目</div><div>三つ目</div></div>
+  <div class="half"><div>左</div><div>右</div></div>
+  <a class="button" href="/cart">カートを見る</a>
+</body>
+</html>

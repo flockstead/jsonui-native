@@ -37,7 +37,7 @@ project(":minisvg").projectDir = file("../svg/kotlin/minisvg")
 // MiniSVG の Android の描き手（Android ライブラリ。:minisvg の木を Canvas でなぞる。sdui-json-native・Compose に依存しない）
 include(":minisvg-android")
 project(":minisvg-android").projectDir = file("../svg/kotlin/minisvg-android")
-// 下限の Kotlin のアプリから、公開する成果物を読めるかの検査（公開しない。#1751）
+// 下限の Kotlin のアプリから、公開する成果物を読めるかの検査（公開しない）
 include(":consumer-check")
 // サンプルアプリ（examples/android。ライブラリではないので公開しない）
 include(":example-android")

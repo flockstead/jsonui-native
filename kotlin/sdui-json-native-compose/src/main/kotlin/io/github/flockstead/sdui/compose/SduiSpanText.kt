@@ -74,15 +74,18 @@ internal fun SduiSpanText(
     }
     // 折り返した文字の枠は、いちばん長い行の幅に詰める（SwiftUI と同じ。SduiTextHug）。
     val hug = rememberSduiTextHug()
+    // 入りきらない文字を … なしで切る（仕様 12 節の textOverflow）。
+    val clip = rememberSduiTextLineClip(style.clipsOverflow)
     BasicText(
         annotated,
-        modifier.then(hug.modifier),
+        modifier.then(hug.modifier).then(clip?.modifier ?: Modifier),
         style = base,
         onTextLayout = { layout ->
             hug.onTextLayout(layout)
             fill?.onTextLayout(layout)
+            clip?.onTextLayout(layout)
         },
-        overflow = TextOverflow.Ellipsis,
+        overflow = if (clip != null) TextOverflow.Clip else TextOverflow.Ellipsis,
         maxLines = maxLines,
         autoSize = autoSize,
     )

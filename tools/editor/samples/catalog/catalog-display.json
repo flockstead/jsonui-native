@@ -192,6 +192,144 @@
                   {
                     "type": "icon",
                     "props": {
+                      "name": "comment",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "HTML（html）",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "サーバから届いた HTML の文・画像を OS の文字で",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-html"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "comment",
+                      "size": 22,
+                      "color": "@color/brand"
+                    }
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "spacing": 2,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "HTML の表",
+                          "fontSize": 16,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "マスの結合・揃え・横に送れる広い表",
+                          "fontSize": 13,
+                          "color": "@color/textSecondary",
+                          "maxLines": 2
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "icon",
+                    "props": {
+                      "name": "chevronForward",
+                      "size": 16,
+                      "color": "@color/textSecondary"
+                    }
+                  }
+                ],
+                "onTap": {
+                  "type": "navigate",
+                  "route": "catalog-html-table"
+                }
+              },
+              {
+                "type": "divider",
+                "props": {
+                  "color": "@color/separator",
+                  "padding": {
+                    "start": 52
+                  }
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "spacing": 14,
+                  "width": "fill",
+                  "alignment": "center",
+                  "padding": {
+                    "horizontal": 16,
+                    "vertical": 12
+                  }
+                },
+                "children": [
+                  {
+                    "type": "icon",
+                    "props": {
                       "name": "photo",
                       "size": 22,
                       "color": "@color/brand"

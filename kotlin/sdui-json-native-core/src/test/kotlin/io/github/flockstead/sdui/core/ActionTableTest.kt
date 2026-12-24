@@ -11,6 +11,7 @@ import io.github.flockstead.sdui.core.action.SduiRefreshRule
 import io.github.flockstead.sdui.core.action.SduiRunOutcome
 import io.github.flockstead.sdui.core.action.SduiScrollRequest
 import io.github.flockstead.sdui.core.component.SduiAxis
+import io.github.flockstead.sdui.core.data.SduiDataScope
 import io.github.flockstead.sdui.core.document.SduiAction
 import io.github.flockstead.sdui.core.document.SduiActionList
 import io.github.flockstead.sdui.core.document.SduiAlertStyle
@@ -18,6 +19,7 @@ import io.github.flockstead.sdui.core.document.SduiConcurrency
 import io.github.flockstead.sdui.core.document.SduiDocument
 import io.github.flockstead.sdui.core.document.SduiNavigationTransition
 import io.github.flockstead.sdui.core.document.SduiPresentation
+import io.github.flockstead.sdui.core.document.SduiScrollAlign
 import io.github.flockstead.sdui.core.expression.SduiStrings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -79,13 +81,16 @@ private class ScriptedHandler(
     }
 }
 
-/** 表の calls に書く `scrollTo` の中身（`to` は top・bottom、キーは `key`）。 */
+/** 表の calls に書く `scrollTo` の中身（`to` は top・bottom、キーは `key`、真ん中に合わせるなら `align`）。 */
 private fun scrollDescription(request: SduiScrollRequest): JsonValue {
     val fields = mutableMapOf<String, JsonValue>("target" to JsonValue.Str(request.target), "animated" to JsonValue.Bool(request.animated))
     when (val p = request.position) {
         SduiScrollRequest.Position.Top -> fields["to"] = JsonValue.Str("top")
         SduiScrollRequest.Position.Bottom -> fields["to"] = JsonValue.Str("bottom")
-        is SduiScrollRequest.Position.Key -> fields["key"] = JsonValue.Str(p.key)
+        is SduiScrollRequest.Position.Key -> {
+            fields["key"] = JsonValue.Str(p.key)
+            if (p.align == SduiScrollAlign.CENTER) fields["align"] = JsonValue.Str("center")
+        }
     }
     return JsonValue.Object(fields)
 }
@@ -113,6 +118,16 @@ private class ScriptedFetcher(
         response["ok"]?.let { return it }
         response["throw"]?.stringValue?.let { throw IllegalStateException(it) }
         throw SduiError(response["fail"]?.stringValue ?: "", response["data"] ?: JsonValue.Null)
+    }
+}
+
+/** 表の `data`（画面の data）と `layers`（外側から順のノードの data）を Store に入れ、いちばん内側から見える範囲を返す。 */
+private fun dataScope(case: JsonValue, store: SduiStore): SduiDataScope {
+    case["data"]?.objectValue.orEmpty().forEach { (key, value) -> store.setData(value, key) }
+    return case["layers"]?.arrayValue.orEmpty().foldIndexed(SduiDataScope()) { i, scope, layer ->
+        val values = layer.objectValue.orEmpty()
+        values.forEach { (key, value) -> store.setData(value, key, "layer$i") }
+        scope.entering("layer$i", values.keys)
     }
 }
 
@@ -179,7 +194,7 @@ class ActionTableTest {
                         accepts
                     },
                     strings = SduiStrings(c["strings"]?.objectValue.orEmpty().mapValues { (k, v) -> v.stringValue ?: fail("$name: strings.$k") }),
-                )
+                ).scoped(dataScope(c, store))
                 val outcome = withTimeout(5_000) { runner.run(list, "run", c["locals"]?.objectValue.orEmpty()) }
 
                 val expect = c["expect"] ?: JsonValue.Null

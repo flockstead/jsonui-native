@@ -43,9 +43,20 @@ test("sticky を書いた子（値が偽でも）の scrollEffect は効かな�
   ]);
 });
 
+test("template を繰り返す row・column の中は、children に書いたときと同じに見る", () => {
+  const pager = { type: "pager", props: { items: [1] }, template: text() };
+  const inner = { type: "list", props: { items: [1] }, onRefresh: [], template: text() };
+  const screen = (column: unknown) => ({ body: { type: "scroll", children: [column] } });
+  for (const node of [pager, inner]) {
+    const written = found(screen({ type: "column", children: [node] }));
+    assert.equal(written.length, 1);
+    assert.deepEqual(found(screen({ type: "column", props: { items: [1] }, template: node })), written.map((s) => s.replace("/children/0/children/0", "/children/0/template")));
+  }
+});
+
 test("同じ向きの scroll の中の scroll・list・grid は自分でスクロールしない。高さを挟めば見ない", () => {
   const inner = { type: "scroll", props: { scrollState: "s", stickyInset: 44 }, onRefresh: [{ type: "back" }], children: [text({ sticky: true })] };
-  const list = { type: "list", props: { items: "${data.a}", anchor: "bottom", scrollState: "l" }, template: text() };
+  const list = { type: "list", props: { items: "${data.a}", anchor: "bottom", scrollState: "l", reorder: { bind: "a" } }, template: text() };
   const doc = {
     body: {
       type: "scroll",
@@ -64,6 +75,7 @@ test("同じ向きの scroll の中の scroll・list・grid は自分でスク�
     "/body/children/0/children/0/children/0/sticky sticky は同じ向きの scroll の中でスクロールしない scroll の子では効かない（外の scroll のすぐ中に置く）",
     "/body/children/0/children/1/props/scrollState 同じ向きの scroll の中の list は自分でスクロールしないので scrollState は書かれない（外の scroll に書く）",
     "/body/children/0/children/1/props/anchor 同じ向きの scroll の中の list は自分でスクロールしないので anchor は効かない（上から並べる）",
+    "/body/children/0/children/1/props/reorder 同じ向きの scroll の中の list は自分でスクロールしないので reorder は効かない（行をつかめない。list に高さを書くか、画面の主の list にする）",
   ]);
 });
 
@@ -101,6 +113,10 @@ test("横の scroll の stickyInset、sheet でない navigate の detents、pan
         { type: "row", props: { lineSpacing: 8 }, children: [] },
         { type: "row", props: { lineSpacing: 8, wrap: true }, children: [] },
         { type: "row", props: { lineSpacing: 8, wrap: "${state.w}" }, children: [] },
+        { type: "row", props: { minColumnWidth: 160, lineAlignment: "center" }, children: [] },
+        { type: "row", props: { wrap: true, minColumnWidth: 160, lineAlignment: "center" }, children: [] },
+        { type: "row", props: { wrap: true, minColumnWidth: 160, lineAlignment: null }, children: [] },
+        { type: "row", props: { wrap: true, lineAlignment: "center" }, children: [] },
       ],
     },
   };
@@ -109,6 +125,9 @@ test("横の scroll の stickyInset、sheet でない navigate の detents、pan
     "/body/children/2/appear panel の appear は効かない（panel は置いた場所に描かない）",
     "/body/children/2/transition panel の transition は効かない（panel は置いた場所に描かない）",
     "/body/children/3/props/lineSpacing wrap が真でない row の lineSpacing は効かない（折り返さないので行の間が無い）",
+    "/body/children/6/props/minColumnWidth wrap が真でない row の minColumnWidth は効かない（wrap: true と一緒に書く）",
+    "/body/children/6/props/lineAlignment wrap が真でない row の lineAlignment は効かない（wrap: true と一緒に書く）",
+    "/body/children/7/props/lineAlignment minColumnWidth のある row の lineAlignment は効かない（同じ幅の列が行を埋める）",
     "/body/children/1/onTap/0/detents sheet でない navigate（push）の detents は読まない（presentation を sheet にする）",
     "/body/children/1/onTap/1/detents sheet でない navigate（modal）の detents は読まない（presentation を sheet にする）",
   ]);

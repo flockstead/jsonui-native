@@ -8,10 +8,10 @@
 //                                        試す版（段階的な公開）があれば、条件に合う端末にはそちらを返す（見出しは src/rollout.ts）。
 //                                        どちらを返したかは応答の X-JsonUI-Variant（published / rollout）。
 //                                        X-JsonUI-Library-Version（アプリのライブラリの版 x.y.z）を送ると、その版で読めない版の代わりに
-//                                        読める一番新しい公開済みの版を返す（X-JsonUI-Variant: fallback。無ければ 406 libraryTooOld。#1068）。
-//                                        画面は、そのアプリに配る部品の束の版に使う部品が揃う版から選ぶ（#1083）。
+//                                        読める一番新しい公開済みの版を返す（X-JsonUI-Variant: fallback。無ければ 406 libraryTooOld）。
+//                                        画面は、そのアプリに配る部品の束の版に使う部品が揃う版から選ぶ。
 //                                        骨格・部品の束・テーマも同じ。
-//                                        言語の版（#1626）があれば ?locale= か Accept-Language で選ぶ（src/locale.ts。Content-Language・Vary: Accept-Language。
+//                                        言語の版があれば ?locale= か Accept-Language で選ぶ（src/locale.ts。Content-Language・Vary: Accept-Language。
 //                                        骨格・部品の束も同じ）
 //   GET /v1/apps/<name>                  公開中のアプリの骨格（仕様 18 節の JSON。?channel=draft はプレビュー用トークンで下書き）
 //   GET /v1/components/<name>            公開中の部品の束（仕様 1.6 節の JSON。?channel=draft はプレビュー用トークンで下書き）
@@ -41,15 +41,15 @@
 //   GET  /v1/admin/components/<name>     札・下書きの中身・履歴。PUT …/draft・POST …/publish・POST …/rollback・DELETE は画面と同じ
 //   GET  /v1/admin/themes                名前付きのテーマの札の一覧
 //   GET  /v1/admin/themes/<name>         札・下書きの中身・履歴。PUT …/draft・POST …/publish・POST …/rollback・DELETE は画面と同じ
-//   GET  /v1/admin/tests                 画面のテスト（#1159。本文は {"screen": 画面名, "tests": [テスト…]}）の札の一覧
+//   GET  /v1/admin/tests                 画面のテスト（本文は {"screen": 画面名, "tests": [テスト…]}）の札の一覧
 //   GET  /v1/admin/tests/<screen>        札・下書きの中身・履歴。PUT …/draft・POST …/publish・POST …/rollback・DELETE は画面と同じ。
 //                                        アプリには配らない（/v1/… の配信と manifest に出さない）
-//   GET  /v1/admin/releases              リリース（いくつかの札をまとめて公開・戻す。#719）の一覧。POST でまとめて公開、
+//   GET  /v1/admin/releases              リリース（いくつかの札をまとめて公開・戻す）の一覧。POST でまとめて公開、
 //                                        GET …/<id> で 1 件、POST …/<id>/rollback でまとめて戻す（src/release-api.ts）
-//   GET  /v1/admin/locales               言語の版（#1626）の札の一覧。…/locales/<元の札>@<言語タグ>（元の札は画面名・_app.<アプリ名>・
+//   GET  /v1/admin/locales               言語の版の札の一覧。…/locales/<元の札>@<言語タグ>（元の札は画面名・_app.<アプリ名>・
 //                                        _components.<束の名前>）は画面と同じく GET・PUT …/draft・POST …/publish・POST …/rollback・DELETE
 //                                        （元の札が無ければ下書きを置けない）
-//   GET  /v1/admin/translations          訳の表（#1626。エディタの翻訳の画面が使う）の札の一覧。…/translations/<言語タグ> は GET・
+//   GET  /v1/admin/translations          訳の表（エディタの翻訳の画面が使う）の札の一覧。…/translations/<言語タグ> は GET・
 //                                        PUT …/draft・DELETE（公開しない・アプリに配らない）
 //   POST /v1/admin/preview-tokens        下書きを読むトークンを発行
 //   GET  /v1/admin/board                 キャンバスの枠の位置 { positions: { name: { x, y } } }（エディタだけが使う）
@@ -96,7 +96,7 @@ export interface ApiDeps {
   now(): number;
   randomBytes(length: number): Uint8Array;
   /**
-   * 元の版（言語を付けずに作った画面）の言語（#1626）。書けば、その言語を望む端末にも元の版を返す（`ja, en` を望む端末に、
+   * 元の版（言語を付けずに作った画面）の言語。書けば、その言語を望む端末にも元の版を返す（`ja, en` を望む端末に、
    * 日本語で作った元の版があるのに英語の版を返さない）。無ければ元の版は「どの言語の版も合わないとき」だけ返す。
    */
   baseLocale?: string | null;
@@ -124,7 +124,7 @@ function error(status: number, code: string, message: string, extra: Record<stri
 
 /**
  * `If-None-Match` が今の版 `etag` に合うか（RFC 9110 13.1.2 の弱い比較）。カンマで並べたどれかが合えばよく、`W/` は外して比べ、
- * `*` は今の版があれば合う（途中の CDN・プロキシが ETag を `W/` に弱めても 304 にする。#519）。
+ * `*` は今の版があれば合う（途中の CDN・プロキシが ETag を `W/` に弱めても 304 にする）。
  */
 function noneMatch(header: string | null, etag: string): boolean {
   if (header === null) return false;
@@ -182,7 +182,7 @@ async function readJsonObject(request: Request): Promise<Record<string, unknown>
 
 /**
  * 画面の版が、ライブラリの版が `readable` で読めるアプリに配る部品の束（束ごとに公開中か、読める一番新しい公開済みの版）と
- * 揃うかを決める（#1083）。読める版の無い束は 406 で配らないので、その部品は揃わない。
+ * 揃うかを決める。読める版の無い束は 406 で配らないので、その部品は揃わない。
  * 突き合わせるのは、配信している束のどれかの公開済みの版が定義したことのある名前だけ（アプリが同梱した束の部品・定義の無い部品は
  * 配信の束と関係が無いので見ない）。本文の読めない束の版は読み飛ばす（束の取得でもその版は配らない）。
  */
@@ -240,7 +240,7 @@ export function createApi(deps: ApiDeps): Handler {
 
   /**
    * 公開中の版のある札の { 名前: { hash, version } }（manifest の apps・components・themes）。`prefix` の札に公開中の言語の版が
-   * あれば locales も付ける（#1626）。
+   * あれば locales も付ける。
    */
   async function publishedOf(entries: Screen[], locales: ReadonlyMap<string, string[]> = new Map(), prefix = ""): Promise<Record<string, { hash: string; version: number; locales?: string[] }>> {
     const out: Record<string, { hash: string; version: number; locales?: string[] }> = {};
@@ -260,7 +260,7 @@ export function createApi(deps: ApiDeps): Handler {
     const [head, second, ...rest] = path;
     if (head === "manifest" && second === undefined) {
       // 試す版のある画面は rollout: true（hash は公開中の版で、端末によっては別の版が返る。ハッシュだけで取り直しを省かない）。
-      // 公開中の言語の版のある画面は locales（hash は元の版で、端末の言語によっては別の版が返る。#1626）。
+      // 公開中の言語の版のある画面は locales（hash は元の版で、端末の言語によっては別の版が返る）。
       const screens: Record<string, { hash: string; version: number; rollout?: true; locales?: string[] }> = {};
       const rollouts = await store.rolloutNames();
       const locales = new Map<string, string[]>();
@@ -276,7 +276,7 @@ export function createApi(deps: ApiDeps): Handler {
         };
       }
       const theme = (await store.getScreen(THEME_ENTRY))?.publishedHash ?? null;
-      // 骨格・部品の束も、公開中の言語の版があれば locales（#1626）。
+      // 骨格・部品の束も、公開中の言語の版があれば locales。
       const apps = await publishedOf(await store.listApps(), locales, APP_ENTRY_PREFIX);
       const components = await publishedOf(await store.listComponentLibraries(), locales, COMPONENTS_ENTRY_PREFIX);
       const themes = await publishedOf(await store.listThemes());
@@ -309,7 +309,7 @@ export function createApi(deps: ApiDeps): Handler {
         return error(401, "previewTokenRequired", "下書きを読むにはプレビュー用のトークンが要る", {}, PUBLIC_CORS);
       }
       const headers: Record<string, string> = { ...PUBLIC_CORS };
-      // 言語の版（#1626。仕様 16 節）。?locale= か Accept-Language で選び、合わなければ元の版。元の版が無ければ言語の版も返さない。
+      // 言語の版（仕様 16 節）。?locale= か Accept-Language で選び、合わなければ元の版。元の版が無ければ言語の版も返さない。
       // 言語の版を持てるのは画面・骨格・部品の束（テーマは持たない）。
       let localized = false;
       const localeBase = isApp || isLibrary || !plain ? entry : null;
@@ -349,9 +349,9 @@ export function createApi(deps: ApiDeps): Handler {
       let blob = hash == null ? null : await store.getBlob(hash);
       if (hash == null || blob === null) return error(404, "notFound", missing, {}, PUBLIC_CORS);
       if (channel === "published") {
-        // 古いライブラリのアプリには、読める一番新しい公開済みの版を返す（#1068）。下書きは見るためのものなので選ばない。
+        // 古いライブラリのアプリには、読める一番新しい公開済みの版を返す。下書きは見るためのものなので選ばない。
         // 画面は、使う束の部品がそのアプリに配る部品の束の版に揃う版から選ぶ（束だけ古い版に戻って部品が欠ける・画面だけ
-        // 古い版に戻って今の束に無い部品を使う、の食い違いを避ける。#1083）。骨格・テーマとの組み合わせは見ない。
+        // 古い版に戻って今の束に無い部品を使う、の食い違いを避ける）。骨格・テーマとの組み合わせは見ない。
         // 応答は版ごとに 1 つに決まるので、共有のキャッシュに置いてよい（Vary で分ける）。
         headers.Vary = headers.Vary === undefined ? "X-JsonUI-Library-Version" : `${headers.Vary}, X-JsonUI-Library-Version`;
         const library = request.headers.get("X-JsonUI-Library-Version")?.trim() ?? "";
@@ -512,7 +512,7 @@ export function createApi(deps: ApiDeps): Handler {
       return entryRoute(request, THEMES_ENTRY_PREFIX + name, action, actor, { check: checkTheme, limit: MAX_THEME_BYTES, what: "テーマ", missing: "そのテーマは無い", methods: "GET か DELETE だけ", notPublished: "このテーマで公開したことのない版" });
     }
     if (head === "tests") {
-      // 画面のテスト（#1159）。アプリには配らないので、公開の API（/v1/…）には出さない。
+      // 画面のテスト。アプリには配らないので、公開の API（/v1/…）には出さない。
       if (name === undefined) {
         return method === "GET" ? json(200, { tests: await store.listScreenTests() }) : error(405, "methodNotAllowed", "GET だけ");
       }
@@ -520,7 +520,7 @@ export function createApi(deps: ApiDeps): Handler {
       return entryRoute(request, TESTS_ENTRY_PREFIX + name, action, actor, { check: (text) => checkScreenTests(text, name), limit: MAX_SCREEN_TESTS_BYTES, what: "画面のテスト", missing: "この画面のテストは無い", methods: "GET か DELETE だけ", notPublished: "この画面のテストで公開したことのない版" });
     }
     if (head === "locales") {
-      // 言語の版（#1626）。名前は `<元の札>@<言語タグ>`（元の札は画面名・`_app.<アプリ名>`・`_components.<束の名前>`。
+      // 言語の版。名前は `<元の札>@<言語タグ>`（元の札は画面名・`_app.<アプリ名>`・`_components.<束の名前>`。
       // 言語タグは形をそろえたもの。src/locale-entry.ts）。
       if (name === undefined) {
         if (method !== "GET") return error(405, "methodNotAllowed", "GET だけ");
@@ -546,7 +546,7 @@ export function createApi(deps: ApiDeps): Handler {
       return entryRoute(request, localeEntryName(parsed.base, parsed.locale), action, actor, { ...how, missing: "その言語の版は無い", methods: "GET か DELETE だけ", notPublished: "この言語の版で公開したことのない版" });
     }
     if (head === "translations") {
-      // 訳の表（#1626。エディタの翻訳の画面だけが使う）。名前は言語タグ。下書きだけを持ち、公開しない・配らない。
+      // 訳の表（エディタの翻訳の画面だけが使う）。名前は言語タグ。下書きだけを持ち、公開しない・配らない。
       if (name === undefined) {
         return method === "GET" ? json(200, { translations: await store.listTranslations() }) : error(405, "methodNotAllowed", "GET だけ");
       }
@@ -639,7 +639,7 @@ export function createApi(deps: ApiDeps): Handler {
       const expected = ifMatch === null ? undefined : /^"([0-9a-f]{64})"$/.exec(ifMatch)?.[1];
       if (ifMatch !== null && expected === undefined) return error(400, "invalidIfMatch", 'If-Match は "<下書きのハッシュ>" の形');
       // まだ無い名前の最初の保存（編集の元にした版が無く If-Match を付けられない）は If-None-Match: * で頼む。
-      // もうあれば 412 で、確かめてから保存するまでに作られた別の人の下書きを置き換えない（RFC 9110 13.1.2。#520）。
+      // もうあれば 412 で、確かめてから保存するまでに作られた別の人の下書きを置き換えない（RFC 9110 13.1.2）。
       const ifNoneMatch = request.headers.get("If-None-Match");
       if (ifNoneMatch !== null && (ifNoneMatch.trim() !== "*" || ifMatch !== null)) {
         return error(400, "invalidIfNoneMatch", "下書きの保存の If-None-Match は * だけ（If-Match とは一緒に付けない）");

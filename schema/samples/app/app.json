@@ -38,6 +38,7 @@
             "label": "ホーム",
             "icon": "house",
             "selectedIcon": null,
+            "iconImage": null,
             "route": "home",
             "params": null,
             "badge": null
@@ -47,6 +48,7 @@
             "label": "通知",
             "icon": "bell",
             "selectedIcon": "bell.fill",
+            "iconImage": null,
             "route": "inbox",
             "params": {
               "filter": "all"
@@ -102,6 +104,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -111,6 +114,7 @@
             "label": "タブ1",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r1",
             "params": null,
             "badge": null
@@ -120,6 +124,7 @@
             "label": "タブ2",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r2",
             "params": null,
             "badge": null
@@ -129,6 +134,7 @@
             "label": "タブ3",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r3",
             "params": null,
             "badge": null
@@ -138,6 +144,7 @@
             "label": "タブ4",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r4",
             "params": null,
             "badge": null
@@ -191,6 +198,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": ""
@@ -200,6 +208,7 @@
             "label": "タブ1",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r1",
             "params": null,
             "badge": "1"
@@ -209,6 +218,7 @@
             "label": "タブ2",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r2",
             "params": null,
             "badge": "99"
@@ -218,6 +228,7 @@
             "label": "タブ3",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r3",
             "params": null,
             "badge": "99+"
@@ -227,6 +238,7 @@
             "label": "タブ4",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r4",
             "params": null,
             "badge": "新"
@@ -287,6 +299,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -296,6 +309,7 @@
             "label": "タブ1",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r1",
             "params": null,
             "badge": null
@@ -305,6 +319,7 @@
             "label": "タブ2",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r2",
             "params": null,
             "badge": "99+"
@@ -314,6 +329,7 @@
             "label": "タブ3",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r3",
             "params": null,
             "badge": "❤️"
@@ -323,6 +339,7 @@
             "label": "タブ4",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r4",
             "params": null,
             "badge": null
@@ -379,6 +396,7 @@
             "label": "がぞく",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "a",
             "params": null,
             "badge": null
@@ -388,6 +406,7 @@
             "label": "1.5",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "b",
             "params": null,
             "badge": null
@@ -397,6 +416,7 @@
             "label": "true",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "c",
             "params": null,
             "badge": null
@@ -406,6 +426,7 @@
             "label": "👩‍💻さん",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "d",
             "params": null,
             "badge": null
@@ -415,6 +436,7 @@
             "label": "",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "e",
             "params": null,
             "badge": null
@@ -460,6 +482,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -469,6 +492,7 @@
             "label": "タブ1",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r1",
             "params": null,
             "badge": null
@@ -478,6 +502,7 @@
             "label": "タブ2",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r2",
             "params": null,
             "badge": null
@@ -487,6 +512,7 @@
             "label": "タブ3",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r3",
             "params": null,
             "badge": null
@@ -535,6 +561,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -544,6 +571,7 @@
             "label": "タブ1",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r1",
             "params": null,
             "badge": null
@@ -553,6 +581,7 @@
             "label": "タブ2",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r2",
             "params": null,
             "badge": null
@@ -562,6 +591,7 @@
             "label": "タブ3",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r3",
             "params": null,
             "badge": null
@@ -571,6 +601,7 @@
             "label": "タブ4",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r4",
             "params": null,
             "badge": null
@@ -625,6 +656,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -634,6 +666,7 @@
             "label": "タブ1",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r1",
             "params": null,
             "badge": null
@@ -643,6 +676,7 @@
             "label": "タブ2",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r2",
             "params": null,
             "badge": null
@@ -652,6 +686,7 @@
             "label": "タブ3",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r3",
             "params": null,
             "badge": null
@@ -661,6 +696,7 @@
             "label": "タブ4",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r4",
             "params": null,
             "badge": null
@@ -747,6 +783,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -756,6 +793,7 @@
             "label": "タブ1",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r1",
             "params": null,
             "badge": null
@@ -765,6 +803,7 @@
             "label": "タブ2",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r2",
             "params": null,
             "badge": null
@@ -774,6 +813,7 @@
             "label": "タブ3",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r3",
             "params": null,
             "badge": null
@@ -783,6 +823,7 @@
             "label": "タブ4",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r4",
             "params": null,
             "badge": null
@@ -830,6 +871,7 @@
             "label": "A",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "home",
             "params": null,
             "badge": null
@@ -839,6 +881,7 @@
             "label": "B",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "home",
             "params": null,
             "badge": null
@@ -890,6 +933,7 @@
             "label": "A",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "a",
             "params": null,
             "badge": null
@@ -899,6 +943,7 @@
             "label": "B",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "b",
             "params": null,
             "badge": null
@@ -908,6 +953,7 @@
             "label": "C",
             "icon": null,
             "selectedIcon": "star.fill",
+            "iconImage": null,
             "route": "c",
             "params": null,
             "badge": null
@@ -917,6 +963,7 @@
             "label": "D",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "d",
             "params": null,
             "badge": null
@@ -928,6 +975,196 @@
         "invalidApp@tabs.1.icon",
         "invalidApp@tabs.2.icon",
         "invalidApp@tabs.3.selectedIcon"
+      ]
+    },
+    {
+      "name": "icon images: url is required, selectedUrl is optional, broken parts are reported and ignored",
+      "app": {
+        "tabs": [
+          {
+            "id": "a",
+            "label": "A",
+            "route": "a",
+            "icon": "house",
+            "iconImage": {
+              "url": "https://example.com/a.png",
+              "selectedUrl": "https://example.com/a-on.png"
+            }
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "route": "b",
+            "iconImage": {
+              "url": "https://example.com/b.png",
+              "selectedUrl": null,
+              "tint": "#fff"
+            }
+          },
+          {
+            "id": "c",
+            "label": "C",
+            "route": "c",
+            "icon": "star",
+            "iconImage": {
+              "url": "",
+              "selectedUrl": "https://example.com/c.png"
+            }
+          },
+          {
+            "id": "d",
+            "label": "D",
+            "route": "d",
+            "iconImage": {
+              "url": "https://example.com/絵❤️.png",
+              "selectedUrl": ""
+            }
+          },
+          {
+            "id": "e",
+            "label": "E",
+            "route": "e",
+            "iconImage": "https://example.com/e.png"
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "a",
+            "label": "A",
+            "icon": "house",
+            "selectedIcon": null,
+            "iconImage": {
+              "url": "https://example.com/a.png",
+              "selectedUrl": "https://example.com/a-on.png"
+            },
+            "route": "a",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "icon": null,
+            "selectedIcon": null,
+            "iconImage": {
+              "url": "https://example.com/b.png",
+              "selectedUrl": null
+            },
+            "route": "b",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "c",
+            "label": "C",
+            "icon": "star",
+            "selectedIcon": null,
+            "iconImage": null,
+            "route": "c",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "d",
+            "label": "D",
+            "icon": null,
+            "selectedIcon": null,
+            "iconImage": {
+              "url": "https://example.com/絵❤️.png",
+              "selectedUrl": null
+            },
+            "route": "d",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "e",
+            "label": "E",
+            "icon": null,
+            "selectedIcon": null,
+            "iconImage": null,
+            "route": "e",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@tabs.1.iconImage.tint",
+        "invalidApp@tabs.2.iconImage.url",
+        "invalidApp@tabs.3.iconImage.selectedUrl",
+        "invalidApp@tabs.4.iconImage"
+      ]
+    },
+    {
+      "name": "icon image: null and missing are the same; url must be a string",
+      "app": {
+        "tabs": [
+          {
+            "id": "a",
+            "label": "A",
+            "route": "a",
+            "iconImage": null
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "route": "b",
+            "iconImage": {}
+          },
+          {
+            "id": "c",
+            "label": "C",
+            "route": "c",
+            "iconImage": {
+              "url": 1
+            }
+          }
+        ]
+      },
+      "expect": {
+        "version": 1,
+        "initialTab": 0,
+        "tabs": [
+          {
+            "id": "a",
+            "label": "A",
+            "icon": null,
+            "selectedIcon": null,
+            "iconImage": null,
+            "route": "a",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "icon": null,
+            "selectedIcon": null,
+            "iconImage": null,
+            "route": "b",
+            "params": null,
+            "badge": null
+          },
+          {
+            "id": "c",
+            "label": "C",
+            "icon": null,
+            "selectedIcon": null,
+            "iconImage": null,
+            "route": "c",
+            "params": null,
+            "badge": null
+          }
+        ]
+      },
+      "issues": [
+        "invalidApp@tabs.1.iconImage.url",
+        "invalidApp@tabs.2.iconImage.url"
       ]
     },
     {
@@ -953,6 +1190,7 @@
             "label": "A",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "a",
             "params": null,
             "badge": null
@@ -990,6 +1228,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -999,6 +1238,7 @@
             "label": "タブ1",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r1",
             "params": null,
             "badge": null
@@ -1030,6 +1270,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1061,6 +1302,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1119,6 +1361,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": "99+"
@@ -1128,6 +1371,7 @@
             "label": "タブ1",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r1",
             "params": null,
             "badge": "99"
@@ -1137,6 +1381,7 @@
             "label": "タブ2",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r2",
             "params": null,
             "badge": null
@@ -1146,6 +1391,7 @@
             "label": "タブ3",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r3",
             "params": null,
             "badge": null
@@ -1155,6 +1401,7 @@
             "label": "タブ4",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r4",
             "params": null,
             "badge": null
@@ -1191,6 +1438,7 @@
             "label": "A",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "a",
             "params": null,
             "badge": null
@@ -1200,6 +1448,7 @@
             "label": "B",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "b",
             "params": null,
             "badge": null
@@ -1230,6 +1479,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1260,6 +1510,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1289,6 +1540,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1318,6 +1570,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1349,6 +1602,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1380,6 +1634,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1412,6 +1667,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1442,6 +1698,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1471,6 +1728,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1500,6 +1758,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1531,6 +1790,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1562,6 +1822,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1600,6 +1861,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1636,6 +1898,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1673,6 +1936,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1723,6 +1987,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1770,6 +2035,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1816,6 +2082,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1860,6 +2127,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1892,6 +2160,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1921,6 +2190,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1953,6 +2223,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -1985,6 +2256,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -2021,6 +2293,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -2065,6 +2338,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -2117,6 +2391,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -2161,6 +2436,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -2197,6 +2473,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -2235,6 +2512,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -2274,6 +2552,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -2323,6 +2602,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -2369,6 +2649,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -2403,6 +2684,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -2437,6 +2719,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -2468,6 +2751,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -2501,6 +2785,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -2534,6 +2819,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -2565,6 +2851,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -2594,6 +2881,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -2625,6 +2913,7 @@
             "label": "タブ0",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "r0",
             "params": null,
             "badge": null
@@ -2676,6 +2965,7 @@
             "label": "ホーム",
             "icon": null,
             "selectedIcon": null,
+            "iconImage": null,
             "route": "home",
             "params": null,
             "badge": null

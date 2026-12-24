@@ -15,7 +15,7 @@ import kotlinx.coroutines.ensureActive
  *
  * - 同じ `id` のものが 2 つ以上出ていれば、後に出たものを払う（[SduiScrollTargets] と同じ）。
  * - 次の描画を待ってから払う（同じ列の前の `setState` で戻したカードも払えるように）。
- * - 飛ばし始めたら `Handled`。カードが無い・残りが無い・飛ばしている途中・画面を描いていないなら `NotHandled`。
+ * - 飛ばし始めたら `Handled`。カードが無い・残りが無い・飛ばしている途中・画面が見えていないなら `NotHandled`。
  * - どのメソッドもメインスレッドから呼ぶ。
  */
 internal class SduiSwipeTargets {
@@ -28,7 +28,7 @@ internal class SduiSwipeTargets {
 
     private val entries = mutableMapOf<String, MutableList<Entry>>()
 
-    /** 今描いている画面の、描画の時計を持つ scope（`SduiView` が入れる）。描いていなければ `null`。 */
+    /** 見えている画面の、描画の時計を持つ scope（`SduiView` が入れる）。描いていない・選んでいないタブの画面なら `null`。 */
     var frames: CoroutineScope? = null
 
     /** [id] の重ねたカードが出た。いちばん後に出たものにする。 */

@@ -7,8 +7,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -50,8 +53,13 @@ public fun SduiGoogleMap(state: SduiMapState, modifier: Modifier = Modifier) {
     val current by rememberUpdatedState(state)
     val map = state.map
     val camera = rememberCameraPositionState { position = cameraPosition(map.center, map.zoom) }
-    // 真ん中・縮尺の値が変わったら、利用者が動かした位置を捨ててその位置へ戻す（最初の一回は上で決めた位置と同じ）。
-    LaunchedEffect(map.center, map.zoom) {
+    // 真ん中・縮尺の値が変わったら、利用者が動かした位置を捨ててその位置へ戻す。camera は別の画面から戻ったときも動かした位置を
+    // 保つので、最後に合わせた値も一緒に保存し、同じ値なら動かさない（iOS と同じ）。
+    val target = "${map.center.latitude},${map.center.longitude},${map.zoom}"
+    var applied by rememberSaveable { mutableStateOf(target) }
+    LaunchedEffect(target) {
+        if (applied == target) return@LaunchedEffect
+        applied = target
         camera.position = cameraPosition(map.center, map.zoom)
     }
     val settings =

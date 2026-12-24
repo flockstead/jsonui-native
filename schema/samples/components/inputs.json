@@ -33136,6 +33136,75 @@
       "issues": []
     },
     {
+      "name": "datePicker: locale zh-TW is zh-Hant",
+      "type": "datePicker",
+      "props": {
+        "bind": "d",
+        "format": "E",
+        "locale": "zh-TW"
+      },
+      "expect": {
+        "component": "datePicker",
+        "bind": [
+          "state",
+          "d"
+        ],
+        "placeholder": "",
+        "min": null,
+        "max": null,
+        "disabled": false,
+        "format": "E",
+        "locale": "zh-Hant"
+      },
+      "issues": []
+    },
+    {
+      "name": "datePicker: locale zh_CN is zh-Hans",
+      "type": "datePicker",
+      "props": {
+        "bind": "d",
+        "format": "E",
+        "locale": "zh_CN"
+      },
+      "expect": {
+        "component": "datePicker",
+        "bind": [
+          "state",
+          "d"
+        ],
+        "placeholder": "",
+        "min": null,
+        "max": null,
+        "disabled": false,
+        "format": "E",
+        "locale": "zh-Hans"
+      },
+      "issues": []
+    },
+    {
+      "name": "datePicker: locale KO is ko",
+      "type": "datePicker",
+      "props": {
+        "bind": "d",
+        "format": "E",
+        "locale": "KO"
+      },
+      "expect": {
+        "component": "datePicker",
+        "bind": [
+          "state",
+          "d"
+        ],
+        "placeholder": "",
+        "min": null,
+        "max": null,
+        "disabled": false,
+        "format": "E",
+        "locale": "ko"
+      },
+      "issues": []
+    },
+    {
       "name": "datePicker: an unsupported locale is reported and en is used",
       "type": "datePicker",
       "props": {

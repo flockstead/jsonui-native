@@ -70,7 +70,7 @@ internal fun publishedClientHeaders(context: Context): Map<String, String> {
     return buildMap {
         put("X-JsonUI-Bucket", bucket)
         put("X-JsonUI-Platform", "android")
-        // ライブラリの版。配信はこの版で読めない新しい画面の代わりに、読める一番新しい公開済みの版を返す（#1068）。
+        // ライブラリの版。配信はこの版で読めない新しい画面の代わりに、読める一番新しい公開済みの版を返す。
         put("X-JsonUI-Library-Version", SduiNative.VERSION)
         version?.let { put("X-JsonUI-App-Version", it) }
         // 端末の言語。配信は画面に言語の版があれば、合う版を返す（無ければ元の日本語の画面。#1626・仕様 16 節）。

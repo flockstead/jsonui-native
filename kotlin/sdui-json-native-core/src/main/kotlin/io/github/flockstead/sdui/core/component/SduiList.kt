@@ -5,6 +5,7 @@ import io.github.flockstead.sdui.core.JsonPath
 import io.github.flockstead.sdui.core.JsonValue
 import io.github.flockstead.sdui.core.SduiIssue
 import io.github.flockstead.sdui.core.SduiIssueReporter
+import io.github.flockstead.sdui.core.document.SduiNode
 import io.github.flockstead.sdui.core.style.PropReader
 import io.github.flockstead.sdui.core.valueAt
 
@@ -71,19 +72,23 @@ public data class SduiListSection internal constructor(
  * `items`・`key` の値が前と同じ間は前の結果を使い回す（報告は前と同じものを流し直す）。
  * [readsSection] が真（`list`）なら `section` も読む。`grid`・`pager` は読まない（スキーマにも無いキー）。
  */
-internal fun PropReader.entries(readsSection: Boolean): List<SduiListEntry> {
-    val slot = entrySlot ?: return buildEntries(readsSection)
+internal fun PropReader.entries(readsSection: Boolean, limit: Int = SduiComponent.List.MAX_ITEMS): List<SduiListEntry> {
+    val slot = entrySlot ?: return buildEntries(readsSection, limit)
     val section = if (readsSection) props["section"] else null
     return slot.cache.entries(slot.name, props["items"], props["key"], section, propsLocation, reporter) { recorder ->
-        withReport(recorder).buildEntries(readsSection)
+        withReport(recorder).buildEntries(readsSection, limit)
     }
 }
 
-private fun PropReader.buildEntries(readsSection: Boolean): List<SduiListEntry> {
+/** `row`・`column` が繰り返す項目（仕様 13 節「並びの繰り返し」）。`items` を書いていなければ、`key` も見ずに空。 */
+internal fun PropReader.repeatedEntries(): List<SduiListEntry> =
+    if ("items" in props) entries(readsSection = false, limit = SduiComponent.Row.MAX_ITEMS) else emptyList()
+
+private fun PropReader.buildEntries(readsSection: Boolean, limit: Int): List<SduiListEntry> {
     var items = read("items", "an array") { it.arrayValue }.orEmpty()
-    if (items.size > SduiComponent.List.MAX_ITEMS) {
-        reportAt("items", "only the first ${SduiComponent.List.MAX_ITEMS} items are shown")
-        items = items.take(SduiComponent.List.MAX_ITEMS)
+    if (items.size > limit) {
+        reportAt("items", "only the first $limit items are shown")
+        items = items.take(limit)
     }
     val keyPath = read("key", "a dot-separated path such as \"id\"") { v -> v.stringValue?.let { JsonPath.parse(it) } }
     val sectionPath = if (readsSection) {
@@ -162,6 +167,10 @@ public class SduiListEntryCache {
      */
     public fun slot(type: String, location: String, itemKeys: kotlin.collections.List<String>): Slot? =
         if (type == "list" || type == "grid" || type == "pager" || type == "swipeCards") slot(slotName(location, itemKeys)) else null
+
+    /** [node] の場所。[slot] の種類に加えて、`template` を書いた `row`・`column`（項目の数だけ繰り返す並び）にも作る。 */
+    public fun slot(node: SduiNode, location: String, itemKeys: kotlin.collections.List<String>): Slot? =
+        if (node.repeatsTemplate) slot(slotName(location, itemKeys)) else slot(node.type, location, itemKeys)
 
     /** 覚えている場所の数（テスト用）。 */
     internal val count: Int get() = saved.size

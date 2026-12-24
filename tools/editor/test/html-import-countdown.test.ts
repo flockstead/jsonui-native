@@ -1,4 +1,4 @@
-// カウントダウンを env.now からの残りを出す式に写す（#787）。test/html/countdown.html を Chromium で描いた結果を取り込み、
+// カウントダウンを env.now からの残りを出す式に写す。test/html/countdown.html を Chromium で描いた結果を取り込み、
 // 式をエディタのプレビューの評価器で、いくつかの今の時刻について評価して確かめる。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

@@ -66,7 +66,7 @@ class ExploreCommandTest {
         assertEquals("go", finding?.get("steps")?.arrayValue?.single()?.get("node")?.stringValue)
         assertEquals("go", finding?.get("test")?.get("steps")?.arrayValue?.firstOrNull()?.get("tap")?.stringValue)
 
-        // 上限を 0 手にすると、押す前の状態だけを見る（打ち切ったと、当たった上限の名前つきで出る。#1406）。
+        // 上限を 0 手にすると、押す前の状態だけを見る（打ち切ったと、当たった上限の名前つきで出る）。
         val shallow = run(screens.path, "--max-depth", "0")
         assertEquals(SduiTestCli.PASSED, shallow.code, shallow.out)
         assertTrue(shallow.out.contains("上限（maxDepth）で打ち切り"), shallow.out)
@@ -78,7 +78,7 @@ class ExploreCommandTest {
     fun inputsWithoutCandidatesAreListedButNotFailures() {
         val root = Files.createTempDirectory("sdui-explore-skipped").toFile()
         val screens = File(root, "screens")
-        // 範囲の slider は値を入れない。見つけたものには数えない（終わりは 0）が、入れなかった入力として書く（#1480）。
+        // 範囲の slider は値を入れない。見つけたものには数えない（終わりは 0）が、入れなかった入力として書く。
         write(screens, "s.json", """{"state":{"price":[0,10]},"body":{"type":"slider","id":"price","props":{"bind":"price","min":0,"max":10,"range":true}}}""")
         val text = run(screens.path)
         assertEquals(SduiTestCli.PASSED, text.code, text.out)
@@ -135,7 +135,7 @@ class ExploreCommandTest {
         assertEquals(SduiTestCli.PASSED, found.code, found.out + found.err)
     }
 
-    /** 契約の行の `errors`（失敗の見本）を、当たる `request` アクションの失敗の候補にする（#1430）。形の違う `errors` は使い方の誤り。 */
+    /** 契約の行の `errors`（失敗の見本）を、当たる `request` アクションの失敗の候補にする。形の違う `errors` は使い方の誤り。 */
     @Test
     fun contractErrorsAnswerRequestFailures() {
         val root = Files.createTempDirectory("sdui-explore-errors").toFile()
@@ -195,7 +195,7 @@ class ExploreCommandTest {
     fun onResultRunsWithWhatTheOpenedScreenReturns() {
         val root = Files.createTempDirectory("sdui-explore-result").toFile()
         val screens = File(root, "screens")
-        // 開いた画面 pick は back で {label} を返す。開く側の onResult は綴り違いの result.lable を読む（#1483）。
+        // 開いた画面 pick は back で {label} を返す。開く側の onResult は綴り違いの result.lable を読む。
         write(
             screens,
             "pick.json",

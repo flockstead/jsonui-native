@@ -17,7 +17,7 @@ sdui-json-native をアプリに取り込む方法と、版の付け方です。
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/flockstead/sdui-json-native.git", from: "0.2.0"),
+    .package(url: "https://github.com/flockstead/sdui-json-native.git", from: "0.3.0"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [.product(name: "SduiNative", package: "sdui-json-native")]),
@@ -39,9 +39,9 @@ Maven Central から取ります（この名前では `0.2.0` から）。まだ
 
 ```kotlin
 dependencies {
-    implementation("io.github.ryusei1026:sdui-json-native-compose:0.2.0")
+    implementation("io.github.ryusei1026:sdui-json-native-compose:0.3.0")
     // UI に依存しないコアだけを使うとき（サーバ・テスト・別のレンダラ）
-    // implementation("io.github.ryusei1026:sdui-json-native-core:0.2.0")
+    // implementation("io.github.ryusei1026:sdui-json-native-core:0.3.0")
 }
 ```
 

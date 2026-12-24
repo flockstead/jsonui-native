@@ -1,4 +1,4 @@
-// データの契約（#1070）：データソースに見本の応答を結び付け、画面の式が読む `data.<名前>.value.…` と、
+// データの契約：データソースに見本の応答を結び付け、画面の式が読む `data.<名前>.value.…` と、
 // `list` などの項目（`item.…`）の中のパスが見本の応答にあるかを見る純粋な関数。
 //
 // 契約（schema/data-contract.schema.json）は `responses` の並び。1 つは `match`（データソースの `request` と比べるキーと値。
@@ -15,11 +15,11 @@
 // 部品の中の data は使う所で見える data で引く（使う所ごとに食い違う名前は見ない）。部品が部品を使うときは、args の形が
 // 増えなくなるまで集めてから知らせる。ノードの data の request は外の範囲で見る（11.1 節）。
 // `actions.<名前>` の中は、呼ぶ call で渡した args の形（呼ぶ所すべてを重ねたもの）で `args.…` を見る。
-// `setState` で見本の値（`${item}`・`${args.s}`・`${data.x.value.y}` など）を入れる state のパスは、入れる値の見本で `state.…` を見る（#1535）。
+// `setState` で見本の値（`${item}`・`${args.s}`・`${data.x.value.y}` など）を入れる state のパスは、入れる値の見本で `state.…` を見る。
 // ほかの書き方（定数・形の分からない式・入力の bind・scrollState・式で組み立てた path）でも書くパスと、初めの値が null でないパスは見ない。
 // 見本の値の型（null は決めない）で、式の型の食い違い（release-values.ts）も見る。読み込む前は null なので、型に null を足す。
 // state だけで分かる食い違いは checkValues が知らせるので、見本の型で増えた分だけを kind value で返す。
-// 行の errors（失敗の見本。#1430）があれば、data.<名前>.error.data.… と、当たる request アクションの onFailure の中の
+// 行の errors（失敗の見本）があれば、data.<名前>.error.data.… と、当たる request アクションの onFailure の中の
 // result.error.data.… も同じ決まりで見る（errors の data を省いた見本は null で、その先は見ない）。
 // React に触れない。
 
@@ -49,7 +49,7 @@ export interface DataIssue {
 }
 
 /** 項目のスコープ（`item`）を作るスロット。`empty`・`header`・`footer` などでは `item` は無い。 */
-const ITEM_SLOTS = new Set(["template", "leftOverlay", "rightOverlay", "sectionHeader", "onSwipeLeft", "onSwipeRight"]);
+const ITEM_SLOTS = new Set(["template", "leftOverlay", "rightOverlay", "sectionHeader", "onSwipeLeft", "onSwipeRight", "onReorder"]);
 /** 項目のスコープを別のもの（map のピン・table の行など）にするスロット。形は見ない（外の item を見せない）。 */
 const OTHER_ITEM_SLOTS = new Set(["onPinTap", "onRowTap"]);
 /** アクションの結果（result）を受ける列のキー（request・custom の onSuccess・onFailure、navigate の onResult）。 */
@@ -150,7 +150,7 @@ function descend(start: Json[], steps: readonly ChainStep[], label: string): { v
     if (values.some((v) => v === null)) return { values: null };
     if (step === null) {
       // 式のキー（`days[state.date]`）：どのキーで引くか分からないので、見本のそのオブジェクトの全部の値（配列なら全部の項目）を
-      // 候補にして先を確かめる（#1481）。キーが無いことは見本からは言えないので知らせない。配列・オブジェクトでない値・空なら形を決めない。
+      // 候補にして先を確かめる。キーが無いことは見本からは言えないので知らせない。配列・オブジェクトでない値・空なら形を決めない。
       const next: Json[] = [];
       for (const value of values) {
         if (Array.isArray(value)) next.push(...value);
@@ -402,7 +402,7 @@ export function checkDataContract(document: Json, contract: DataContract, librar
     return elements.length === 0 || elements.length > MAX_CANDIDATES ? null : elements;
   };
 
-  /** list・grid の key・section（項目の中のパス）が、項目の見本にあるか（#1504）。 */
+  /** list・grid の key・section（項目の中のパス）が、項目の見本にあるか。 */
   const checkItemPaths = (props: Json | undefined, items: Json[] | null, at: string): void => {
     if (items === null || !isObject(props)) return;
     for (const [key, effect] of [["key", "項目のキーは i:<番号> になる"], ["section", "見出しで区切られない"]] as const) {
@@ -413,7 +413,7 @@ export function checkDataContract(document: Json, contract: DataContract, librar
     }
   };
 
-  /** paging の items・cursor・hasMore（1 ページ分の応答の中のパス）が、データソースに当たる見本の応答にあるか（#1504）。 */
+  /** paging の items・cursor・hasMore（1 ページ分の応答の中のパス）が、データソースに当たる見本の応答にあるか。 */
   const checkPaging = (source: Json, at: string): void => {
     if (!isObject(source) || !isObject(source.paging)) return;
     const sample = sampleFor(source, contract);
@@ -499,7 +499,7 @@ export function checkDataContract(document: Json, contract: DataContract, librar
     }
     if (!isObject(value)) return;
     let inner = scope;
-    // データソースの paging のパス（応答の中のパス）が見本の応答にあるか（#1504）。画面と、ノードの data。
+    // データソースの paging のパス（応答の中のパス）が見本の応答にあるか。画面と、ノードの data。
     if (!recording && (path === "" || typeof value.type === "string") && isObject(value.data)) {
       for (const [name, source] of Object.entries(value.data)) checkPaging(source as Json, `${prefix}${path}/data/${pointerKey(name)}`);
     }
@@ -584,7 +584,7 @@ const PAGING_FIELDS = new Set(["loadingMore", "hasMore", "moreError"]);
 const ALL_FIELDS: ReadonlySet<string> = new Set([...DATA_FIELDS, ...PAGING_FIELDS]);
 
 /**
- * 式の `data.<名前>.<キー>` のキーの綴り違い（`moreErorr`）と、paging を書いていないデータソースのページ送りのキー（#1504）。
+ * 式の `data.<名前>.<キー>` のキーの綴り違い（`moreErorr`）と、paging を書いていないデータソースのページ送りのキー。
  * どちらも式の値はいつも null で、描画も検査も黙る。名前で引けない（式のキー）所・名前のデータソースが画面に無い所は見ない
  * （無い名前は公開の前の検査の data が知らせる）。同じ名前のデータソースが画面に何個かあれば、どれかが paging を書いていればよい。
  */

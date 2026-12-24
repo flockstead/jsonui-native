@@ -43,7 +43,10 @@
    },
    "children": [],
    "src": "/images/hero.jpg",
-   "alt": "ヒーロー"
+   "alt": "ヒーロー",
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "img",
@@ -68,7 +71,10 @@
     "overflow-y": "clip"
    },
    "children": [],
-   "src": "img/かき氷.png"
+   "src": "img/かき氷.png",
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "video",
@@ -100,6 +106,9 @@
     "autoplay": "true",
     "loop": "true",
     "muted": "true"
+   },
+   "written": {
+    "width": "fixed"
    }
   },
   {

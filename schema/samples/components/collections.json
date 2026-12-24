@@ -1,5 +1,5 @@
 {
-  "description": "list・grid・pager・swipeCards の props の解釈。表の読み方は basic.json と同じ。entries は描く項目（index と key）。key は k:<値>（key のパスで引いた文字列・数値）か、引けない・重なったときの i:<添字>。itemCount があれば items は 0 から itemCount-1 までの数の配列で、entries の代わりに entryCount で数を比べる",
+  "description": "list・grid・pager・swipeCards と、template を繰り返す row・column の props の解釈。表の読み方は basic.json と同じ。entries は描く項目（index と key。row・column では 1 つも無ければ書かない）。key は k:<値>（key のパスで引いた文字列・数値）か、引けない・重なったときの i:<添字>。itemCount があれば items は 0 から itemCount-1 までの数の配列で、entries の代わりに entryCount で数を比べる",
   "cases": [
     {
       "name": "list: no key gives index keys",
@@ -1121,6 +1121,105 @@
       ]
     },
     {
+      "name": "grid: minColumnWidth (columns stays, for where the width is not decided)",
+      "type": "grid",
+      "props": {
+        "items": [],
+        "columns": 3,
+        "minColumnWidth": 160
+      },
+      "expect": {
+        "component": "grid",
+        "columns": 3,
+        "spacing": 0,
+        "entries": [],
+        "minColumnWidth": 160
+      },
+      "issues": []
+    },
+    {
+      "name": "grid: minColumnWidth 1 is the smallest",
+      "type": "grid",
+      "props": {
+        "items": [],
+        "minColumnWidth": 1
+      },
+      "expect": {
+        "component": "grid",
+        "columns": 2,
+        "spacing": 0,
+        "entries": [],
+        "minColumnWidth": 1
+      },
+      "issues": []
+    },
+    {
+      "name": "grid: a minColumnWidth under 1 is reported",
+      "type": "grid",
+      "props": {
+        "items": [],
+        "minColumnWidth": 0.5
+      },
+      "expect": {
+        "component": "grid",
+        "columns": 2,
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": [
+        "invalidProp@props.minColumnWidth"
+      ]
+    },
+    {
+      "name": "grid: minColumnWidth 0 is reported",
+      "type": "grid",
+      "props": {
+        "items": [],
+        "minColumnWidth": 0
+      },
+      "expect": {
+        "component": "grid",
+        "columns": 2,
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": [
+        "invalidProp@props.minColumnWidth"
+      ]
+    },
+    {
+      "name": "grid: minColumnWidth fill is reported",
+      "type": "grid",
+      "props": {
+        "items": [],
+        "minColumnWidth": "fill"
+      },
+      "expect": {
+        "component": "grid",
+        "columns": 2,
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": [
+        "invalidProp@props.minColumnWidth"
+      ]
+    },
+    {
+      "name": "grid: null minColumnWidth is unset",
+      "type": "grid",
+      "props": {
+        "items": [],
+        "minColumnWidth": null
+      },
+      "expect": {
+        "component": "grid",
+        "columns": 2,
+        "spacing": 0,
+        "entries": []
+      },
+      "issues": []
+    },
+    {
       "name": "grid: key works like list",
       "type": "grid",
       "props": {
@@ -1857,6 +1956,265 @@
         "threshold": 0.3,
         "leftLabel": "Swipe left",
         "rightLabel": "Swipe right"
+      },
+      "issues": [
+        "invalidProp@props.items"
+      ]
+    },
+    {
+      "name": "row: repeats with a key path",
+      "type": "row",
+      "props": {
+        "items": [
+          {
+            "id": "S"
+          },
+          {
+            "id": "🧢"
+          },
+          {
+            "id": 3
+          }
+        ],
+        "key": "id",
+        "spacing": 8
+      },
+      "expect": {
+        "component": "row",
+        "spacing": 8,
+        "alignment": "center",
+        "wrap": false,
+        "lineSpacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "k:S"
+          },
+          {
+            "index": 1,
+            "key": "k:🧢"
+          },
+          {
+            "index": 2,
+            "key": "k:3"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "row: duplicate and missing keys fall back to the index",
+      "type": "row",
+      "props": {
+        "items": [
+          {
+            "id": "a"
+          },
+          {
+            "id": "a"
+          },
+          {}
+        ],
+        "key": "id"
+      },
+      "expect": {
+        "component": "row",
+        "spacing": 0,
+        "alignment": "center",
+        "wrap": false,
+        "lineSpacing": 0,
+        "entries": [
+          {
+            "index": 0,
+            "key": "k:a"
+          },
+          {
+            "index": 1,
+            "key": "i:1"
+          },
+          {
+            "index": 2,
+            "key": "i:2"
+          }
+        ]
+      },
+      "issues": [
+        "invalidProp@props.key",
+        "invalidProp@props.key"
+      ]
+    },
+    {
+      "name": "row: a wrapping row repeats too",
+      "type": "row",
+      "props": {
+        "items": [
+          "赤",
+          "青"
+        ],
+        "wrap": true,
+        "lineSpacing": 4
+      },
+      "expect": {
+        "component": "row",
+        "spacing": 0,
+        "alignment": "center",
+        "wrap": true,
+        "lineSpacing": 4,
+        "entries": [
+          {
+            "index": 0,
+            "key": "i:0"
+          },
+          {
+            "index": 1,
+            "key": "i:1"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "column: repeats without a key",
+      "type": "column",
+      "props": {
+        "items": [
+          1,
+          null,
+          "が"
+        ]
+      },
+      "expect": {
+        "component": "column",
+        "spacing": 0,
+        "alignment": "start",
+        "entries": [
+          {
+            "index": 0,
+            "key": "i:0"
+          },
+          {
+            "index": 1,
+            "key": "i:1"
+          },
+          {
+            "index": 2,
+            "key": "i:2"
+          }
+        ]
+      },
+      "issues": []
+    },
+    {
+      "name": "column: empty items",
+      "type": "column",
+      "props": {
+        "items": []
+      },
+      "expect": {
+        "component": "column",
+        "spacing": 0,
+        "alignment": "start"
+      },
+      "issues": []
+    },
+    {
+      "name": "column: null items are empty without a report",
+      "type": "column",
+      "props": {
+        "items": null
+      },
+      "expect": {
+        "component": "column",
+        "spacing": 0,
+        "alignment": "start"
+      },
+      "issues": []
+    },
+    {
+      "name": "column: items that are not an array are reported",
+      "type": "column",
+      "props": {
+        "items": "abc"
+      },
+      "expect": {
+        "component": "column",
+        "spacing": 0,
+        "alignment": "start"
+      },
+      "issues": [
+        "invalidProp@props.items"
+      ]
+    },
+    {
+      "name": "column: a key alone repeats nothing",
+      "type": "column",
+      "props": {
+        "key": "id"
+      },
+      "expect": {
+        "component": "column",
+        "spacing": 0,
+        "alignment": "start"
+      },
+      "issues": []
+    },
+    {
+      "name": "row: 99 items",
+      "type": "row",
+      "props": {},
+      "itemCount": 99,
+      "expect": {
+        "component": "row",
+        "spacing": 0,
+        "alignment": "center",
+        "wrap": false,
+        "lineSpacing": 0,
+        "entryCount": 99
+      },
+      "issues": []
+    },
+    {
+      "name": "row: 100 items",
+      "type": "row",
+      "props": {},
+      "itemCount": 100,
+      "expect": {
+        "component": "row",
+        "spacing": 0,
+        "alignment": "center",
+        "wrap": false,
+        "lineSpacing": 0,
+        "entryCount": 100
+      },
+      "issues": []
+    },
+    {
+      "name": "row: 101 items",
+      "type": "row",
+      "props": {},
+      "itemCount": 101,
+      "expect": {
+        "component": "row",
+        "spacing": 0,
+        "alignment": "center",
+        "wrap": false,
+        "lineSpacing": 0,
+        "entryCount": 100
+      },
+      "issues": [
+        "invalidProp@props.items"
+      ]
+    },
+    {
+      "name": "column: 101 items",
+      "type": "column",
+      "props": {},
+      "itemCount": 101,
+      "expect": {
+        "component": "column",
+        "spacing": 0,
+        "alignment": "start",
+        "entryCount": 100
       },
       "issues": [
         "invalidProp@props.items"

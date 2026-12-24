@@ -44,7 +44,11 @@ export function setData(data: JsonObject, name: string, value: Json): JsonObject
  */
 export function dataVisibleAt(entry: ExploreNode, i: number, screen: Json | undefined): Json | null {
   const layers = entry.nodeData[i] as ReadonlyMap<string, Json>;
-  if (layers.size === 0) return null;
+  return layers.size === 0 ? null : overlayData(screen, layers);
+}
+
+/** 画面の data に、ノードの data（外側から順の名前と値）を重ねる（11.1 節）。 */
+export function overlayData(screen: Json | undefined, layers: Iterable<readonly [string, Json]>): JsonObject {
   const out: JsonObject = isObject(screen) ? { ...screen } : {};
   for (const [name, value] of layers) {
     // 正規等価な外側のキーを外してから入れる（綴りは内側のものにする）。

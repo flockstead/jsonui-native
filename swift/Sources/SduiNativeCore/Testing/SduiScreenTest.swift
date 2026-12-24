@@ -1,7 +1,7 @@
 import Foundation
 
 /// 画面ドキュメントを描かずに、コアの Store・アクションの実行・式の評価だけで「操作 → 状態・アクション・表示」を確かめる
-/// （仕様 `docs/spec/screen-tests.md`、#1066・#1067）。Kotlin の `SduiScreenTest` と同じ書式・同じ判定。
+/// （仕様 `docs/spec/screen-tests.md`）。Kotlin の `SduiScreenTest` と同じ書式・同じ判定。
 ///
 /// アプリのハンドラ・取得は、テストの `given` に書いた返事を返す偽物に置き換える（ネットワークに出ない）。
 @MainActor
@@ -47,7 +47,7 @@ public enum SduiScreenTest {
             functions: functions,
             report: { issues.append($0) },
             strings: strings,
-            // reload・loadMore は取得をせず、アプリに渡ったアクションと同じく actions に記録する（#1456）。Kotlin と同じ。
+            // reload・loadMore は取得をせず、アプリに渡ったアクションと同じく actions に記録する。Kotlin と同じ。
             reload: { source in recording.dataAction("reload", source: source) },
             loadMore: { source in recording.dataAction("loadMore", source: source) }
         )
@@ -108,6 +108,12 @@ public enum SduiScreenTest {
                 } else {
                     fail(.step, "", "swipeAction は {id, side: leading か trailing, item: 0 からの番号} で書く")
                 }
+            case "reorder":
+                if let id = value["id"]?.stringValue, let from = value["from"].flatMap(Self.itemIndex), let to = value["to"].flatMap(Self.itemIndex) {
+                    await context.reorder(id, from: from, to: to, fail: fail)
+                } else {
+                    fail(.step, "", "reorder は {id, from: 0 からの番号, to: 0 からの番号} で書く")
+                }
             case "data":
                 if let data = value.objectValue {
                     for (source, v) in data { store.setData(v, for: source) }
@@ -125,7 +131,7 @@ public enum SduiScreenTest {
                     expect, calls: calls.items, requests: requests.items, seen: (seenCalls, seenRequests), fail: fail
                 )
             }
-            // 開いた画面が返した結果（given.actions の navigate の handled）で、手順の後に onResult を走らせる（#1483）。Kotlin と同じ。
+            // 開いた画面が返した結果（given.actions の navigate の handled）で、手順の後に onResult を走らせる。Kotlin と同じ。
             var delivered = 0
             while !calls.results.isEmpty {
                 let (onResult, result) = calls.results.removeFirst()
@@ -215,7 +221,7 @@ public enum SduiScreenTest {
         return Int(n)
     }
 
-    private static let stepKinds = ["tap", "event", "input", "swipe", "menu", "swipeAction", "data", "env", "expect"]
+    private static let stepKinds = ["tap", "event", "input", "swipe", "menu", "swipeAction", "reorder", "data", "env", "expect"]
 }
 
 /// キーをコードポイントの並びで比べる（Swift の `String` の `==` は正規等価を同じとみなすため。Kotlin と同じ）。
@@ -297,10 +303,18 @@ private struct ScreenTestContext {
             fail(.step, id, "\(id) に \(event) が無い")
             return
         }
+        // 枠を押せない部品の onTap など、描画では走らないイベントは起こさない。
+        if case let .node(found, _) = target {
+            let props = found.node.propsBinding.evaluate(in: scope().adding(locals), report: nil).objectValue ?? [:]
+            if ScreenTestEvents.isSilent(event, on: found.node.type, props: props) {
+                fail(.step, id, "\(id)（\(found.node.type)）の \(event) は、描画では走らない")
+                return
+            }
+        }
         await runner.run(list, at: "\(location).\(event)", locals: locals)
     }
 
-    /// 入力部品に値を入れたのと同じ: 評価した `bind` の先に書き、`onChange` を走らせる（部品ごとの値の変換はしない）。
+    /// 入力部品に値を入れたのと同じ: 評価した `bind` の先に書き、`onChange` を走らせる。部品に入らない値は手順の失敗、今と同じ値は何もしない（`ScreenTestInput`）。
     func input(_ id: String, value: JsonValue, fail: (SduiScreenTestFailure.Check, String, String) -> Void) async {
         guard let operable = operable(id, event: "onChange", fail: fail) else { return }
         let (target, locals) = operable
@@ -308,13 +322,15 @@ private struct ScreenTestContext {
         let location: String
         let bindAt: String
         let onChange: SduiActionList?
-        var unselectable: String?
+        var entered = ScreenTestInput.write
         switch target {
         case let .node(found, _):
             let props = found.node.propsBinding.evaluate(in: scope().adding(locals), report: nil).objectValue ?? [:]
-            unselectable = unselectableDate(type: found.node.type, props: props, location: found.location, value: value)
             bind = props.exactValue(forKey: "bind")?.stringValue.flatMap(JsonPath.init(statePath:)).map {
                 JsonPath([SduiStore.stateScope] + $0.segments)
+            }
+            if let bind {
+                entered = .of(type: found.node.type, props: props, location: found.location, value: value, current: store.value(at: bind))
             }
             location = found.location
             bindAt = "\(found.location).props.bind"
@@ -322,6 +338,7 @@ private struct ScreenTestContext {
         case let .bar(bar):
             // 検索欄の bind は読んだときに `state.` から始まる Store のパスになっている。
             bind = bar.bind
+            if let bind { entered = .search(value: value, current: store.value(at: bind)) }
             location = bar.location
             bindAt = "\(bar.location).bind"
             onChange = bar.events.exactValue(forKey: "onChange")
@@ -330,10 +347,11 @@ private struct ScreenTestContext {
             fail(.step, id, "\(id) に読める bind が無い")
             return
         }
-        // 描画で押せない日（calendar の範囲の外・disabledDates、datePicker の min〜max の外）は入らない（#1479）。
-        if let unselectable {
-            fail(.step, id, "\(id) に \(unselectable) は入れられない（選べない日）")
-            return
+        // 描画の部品に入らない値（選べない日 #1479、選択肢に無い値・刻みの外の数・上限より長い文字 #1845）は手順の失敗。
+        switch entered {
+        case let .refused(reason): return fail(.step, id, "\(id) に入れられない（\(reason)）")
+        case .unchanged: return
+        case .write: break
         }
         do {
             try store.set(value, at: bind)
@@ -435,6 +453,29 @@ private struct ScreenTestContext {
         // 部品を使う行の swipeActions は使う側に書くので、行の item・index のスコープで実行する（部品の args は入れない）。
         let rowLocals = found.locals(in: scope(), indices: indices, ownArgs: false) ?? locals
         await runner.run(buttons[item].onTap, at: "\(found.location).swipeActions.\(side).\(item).onTap", locals: rowLocals)
+    }
+
+    /// 縦の `list` の `from` 番の行を長押しして `to` 番の場所で離したのと同じ（仕様 14.1 節の `reorder`、`ScreenTestReorder`）。Kotlin と同じ。
+    func reorder(_ id: String, from: Int, to: Int, fail: (SduiScreenTestFailure.Check, String, String) -> Void) async {
+        guard let operable = operable(id, event: "onReorder", fail: fail) else { return }
+        let (target, locals) = operable
+        guard case let .node(found, _) = target else { return fail(.step, id, "\(id) は list でない") }
+        let props = found.node.propsBinding.evaluate(in: scope().adding(locals), report: nil).objectValue ?? [:]
+        switch ScreenTestReorder.of(type: found.node.type, props: props, from: from, to: to, current: { store.value(at: $0) }) {
+        case let .refused(reason):
+            fail(.step, id, "\(id) の行を動かせない（\(reason)）")
+        case .unchanged:
+            return
+        case let .write(bind, value, moved):
+            do {
+                try store.set(value, at: bind)
+            } catch {
+                issues.append(SduiIssue(.invalidProp, at: "\(found.location).props.reorder.bind", "cannot write the reordered items: \(error)"))
+                return
+            }
+            guard let list = found.node.events.exactValue(forKey: "onReorder") else { return }
+            await runner.run(list, at: "\(found.location).onReorder", locals: locals.merging(moved) { $1 })
+        }
     }
 
     /// `expect` を state → visible → hidden → enabled → disabled → text → props → actions → requests → issues の順に確かめ、
@@ -658,6 +699,8 @@ private struct ScreenTestFoundNode {
                 guard level < indices.count else { return nil }
                 let index = indices[level]
                 level += 1
+                // row・column が並べるのは 100 個まで（仕様 13 節）。
+                if owner.repeatsTemplate, index >= SduiComponent.Row.maxItems { return nil }
                 let items = owner.propsBinding.evaluate(in: here, report: nil)["items"]?.arrayValue ?? []
                 guard index < items.count else { return nil }
                 locals["item"] = items[index]
@@ -680,7 +723,8 @@ private struct ScreenTestFoundNode {
     private static func slotShown(owner: SduiNode, slot: String?, in scope: SduiScope) -> Bool {
         guard let slot else {
             // panel の中身は bind が true の間だけ描く（13 節。null・bool 以外は閉じている）。
-            guard owner.type == "panel" else { return true }
+            // template を繰り返す row・column は、子を描かない。
+            guard owner.type == "panel" else { return !owner.repeatsTemplate }
             let props = owner.propsBinding.evaluate(in: scope, report: nil).objectValue ?? [:]
             guard let bind = props.exactValue(forKey: "bind")?.stringValue.flatMap(JsonPath.init(statePath:)) else { return false }
             return scope.values[SduiStore.stateScope]?.value(at: bind) == .bool(true)
@@ -731,9 +775,9 @@ private struct ScreenTestNodeIndex {
         visit(root, location: "body", ancestors: [], via: [nil], uses: [], depth: 0)
         // `bar: hidden` の画面はバーを描かない（仕様 1.4 節）ので、ボタン・検索欄は出ていないとみなす。
         let shown = navigation?.bar != .hidden
-        for action in navigation?.actions ?? [] {
+        for action in navigation?.buttons ?? [] {
             add(action.id, .bar(ScreenTestBarTarget(
-                location: "navigation.actions.\(action.index)", events: ["onTap": action.onTap], bind: nil, label: action.label, shown: shown
+                location: action.location, events: ["onTap": action.onTap], bind: nil, label: action.label, shown: shown
             )))
         }
         if let search = navigation?.search {
@@ -801,7 +845,7 @@ private struct ScreenTestNodeIndex {
         }
     }
 
-    /// 無い id の報告。近い id を 3 つまで添える（#1405。TS・Kotlin の実行器と同じ）。
+    /// 無い id の報告。近い id を 3 つまで添える（TS・Kotlin の実行器と同じ）。
     private func missing(_ target: String, _ base: String) -> String {
         let near = screenTestNearIds(base, byId.keys.map { String(String.UnicodeScalarView($0)) })
         return "id が \(target) のものが無い" + (near.isEmpty ? "" : "（近い id: \(near.joined(separator: "・"))）")
@@ -828,37 +872,6 @@ private struct ScreenTestNodeIndex {
     }
 }
 
-/// 無い id [target] に近い id を 3 つまで、辞書の順（UTF-16 の並び）に返す。近いのは、`/` の前の頭（部品を使う側の id）と
-/// 同じもの、最後の区切りが同じもの、小文字にしてコードポイントで 2 つ以内の書き換えで同じになるもの。Kotlin・TS と同じ。
-func screenTestNearIds(_ target: String, _ ids: [String]) -> [String] {
-    let same = { (a: String, b: String) in a.unicodeScalars.elementsEqual(b.unicodeScalars) }
-    let parts = target.components(separatedBy: "/")
-    let head = parts.first ?? target
-    let last = parts.last ?? target
-    let lower = Array(target.lowercased().unicodeScalars)
-    var seen = Set<[UInt16]>()
-    let picked = ids.filter { id in
-        guard seen.insert(Array(id.utf16)).inserted, !same(id, target) else { return false }
-        return same(id, head) || same(id.components(separatedBy: "/").last ?? id, last)
-            || screenTestEditDistance(Array(id.lowercased().unicodeScalars), lower) <= 2
-    }
-    return Array(picked.sorted { $0.utf16.lexicographicallyPrecedes($1.utf16) }.prefix(3))
-}
-
-/// コードポイントの並びの編集の距離（長さが 3 以上違えば 3）。
-private func screenTestEditDistance(_ a: [Unicode.Scalar], _ b: [Unicode.Scalar]) -> Int {
-    if abs(a.count - b.count) > 2 { return 3 }
-    var row = Array(0...b.count)
-    for i in stride(from: 1, through: a.count, by: 1) {
-        var next = [i] + Array(repeating: 0, count: b.count)
-        for j in stride(from: 1, through: b.count, by: 1) {
-            next[j] = min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1))
-        }
-        row = next
-    }
-    return row[b.count]
-}
-
 /// `bind` の無い `swipeCards` の番号を、テストの間だけ持つ。
 private final class DeckIndices {
     private var stored: [String: Int] = [:]
@@ -866,148 +879,4 @@ private final class DeckIndices {
     func value(_ key: String) -> Int { stored[key] ?? 0 }
 
     func set(_ key: String, _ value: Int) { stored[key] = value }
-}
-
-/// 実行中に出た報告を集める（報告の関数は `@Sendable` なので、ロックで守った参照型にする）。
-private final class IssueSink: @unchecked Sendable {
-    private let lock = NSLock()
-    private var stored: [SduiIssue] = []
-
-    var items: [SduiIssue] {
-        lock.lock()
-        defer { lock.unlock() }
-        return stored
-    }
-
-    func append(_ issue: SduiIssue) {
-        lock.lock()
-        stored.append(issue)
-        lock.unlock()
-    }
-}
-
-/// アプリに渡ったアクションの記録。
-@MainActor
-private final class CallRecorder {
-    var items: [JsonValue] = []
-    /// `given.actions` のキー（UTF-16 の並び）→ 配列の返事を使った数。
-    var used: [[UInt16]: Int] = [:]
-    /// 開いた画面が返した結果を待つ `onResult` と、その値（手順の後に順に走らせる）。
-    var results: [(SduiActionList, JsonValue)] = []
-}
-
-/// アプリに渡ったアクションを記録し、`given.actions` の返事を返すハンドラ。返事が配列なら、同じキーのアクションが来るたびに順に使い、
-/// 尽きたら書かなかったときと同じにする（#1375）。Kotlin と同じ。
-private struct RecordingHandler: SduiActionHandler {
-    let calls: CallRecorder
-    let responses: [String: JsonValue]
-
-    @MainActor
-    func handle(_ action: SduiAction) async -> SduiActionResult {
-        var call: [String: JsonValue] = ["type": .string(action.typeName)]
-        for (key, value) in Self.describe(action).objectValue ?? [:] { call[key] = value }
-        calls.items.append(.object(call))
-        var key = action.typeName
-        if case let .custom(name, _, _, _) = action { key = "custom:\(name)" }
-        if case .alert = action { return answer(key, unwritten: .notHandled) }
-        let reply = answer(key, unwritten: .handled())
-        // navigate の handled の値（null でないもの）は、開いた画面が back の result で返した値とみなす。root は onResult を走らせない（仕様 1.5 節）。
-        if case let .navigate(_, _, presentation, onResult) = action, presentation != .root,
-           !(onResult.steps.isEmpty && onResult.finally.isEmpty),
-           case let .handled(result) = reply, result != .null {
-            calls.results.append((onResult, result))
-        }
-        return reply
-    }
-
-    /// `reload`・`loadMore` を `{type, source}` で記録し、`given.actions` の同じ `type` の返事を返す（書かなければ成功）。
-    /// 取得はしないので、データソースの値は変わらない（読み直した後の様子は `data` の手順で書く）。Kotlin と同じ。
-    @MainActor
-    func dataAction(_ type: String, source: String) -> SduiActionResult {
-        calls.items.append(.object(["type": .string(type), "source": .string(source)]))
-        return answer(type, unwritten: .handled())
-    }
-
-    /// `key` の返事（配列なら次の 1 つ）。書いていない・尽きたら `unwritten`。Kotlin と同じ。
-    @MainActor
-    private func answer(_ key: String, unwritten: SduiActionResult) -> SduiActionResult {
-        var response = responses.exactValue(forKey: key)
-        if case let .array(list)? = response {
-            let n = calls.used[Array(key.utf16), default: 0]
-            calls.used[Array(key.utf16)] = n + 1
-            // JsonValue は nil リテラルで .null になるので、尽きたら Optional の none にする（書かなかったときと同じ）。
-            if n < list.count { response = list[n] } else { response = Optional<JsonValue>.none }
-        }
-        guard let response else { return unwritten }
-        if let handled = response["handled"] { return .handled(handled) }
-        if let message = response["failed"]?.stringValue { return .failed(SduiError(message, data: response["data"] ?? .null)) }
-        return .notHandled
-    }
-
-    /// 評価し終えたアクションの中身（共有の表 `schema/samples/actions` の calls と同じ形。テストの `ScriptedHandler.describe` と同じだが onResult の数は書かない）。Kotlin と同じ。
-    static func describe(_ action: SduiAction) -> JsonValue {
-        switch action {
-        case let .navigate(route, params, presentation, _):
-            var fields: [String: JsonValue] = ["route": route, "params": params, "presentation": .string(presentation.rawValue)]
-            if case let .sheet(sheet) = presentation { fields["detents"] = .array(sheet.detents.map { .string($0.rawValue) }) }
-            if presentation.transition != .standard { fields["transition"] = .string(presentation.transition.rawValue) }
-            return .object(fields)
-        case let .openURL(url): return ["url": url]
-        case let .back(result): return result.map { ["result": $0] } ?? [:]
-        case let .track(name, params): return ["name": name, "params": params]
-        case let .custom(name, params, _, _): return ["name": .string(name), "params": params]
-        case let .alert(title, message, buttons, style):
-            var fields: [String: JsonValue] = [
-                "title": title, "message": message,
-                "buttons": .array(buttons.map { ["label": $0.label, "role": .string($0.role.rawValue)] }),
-            ]
-            if style != .alert { fields["style"] = .string(style.rawValue) }
-            return .object(fields)
-        case let .toast(message): return ["message": message]
-        case let .share(text, url): return ["text": text, "url": url]
-        case let .copy(text): return ["text": text]
-        case let .haptic(style): return ["style": .string(style.rawValue)]
-        case let .unknown(_, params):
-            if case .object = params { return params }
-            return [:]
-        default: return [:]
-        }
-    }
-}
-
-/// 取得に渡された中身を集める（取得は actor の中から呼ぶので、ロックで守った参照型にする）。
-private final class RequestSink: @unchecked Sendable {
-    private let lock = NSLock()
-    private var stored: [JsonValue] = []
-
-    var items: [JsonValue] {
-        lock.lock()
-        defer { lock.unlock() }
-        return stored
-    }
-
-    func append(_ request: JsonValue) {
-        lock.lock()
-        stored.append(request)
-        lock.unlock()
-    }
-}
-
-/// `given.fetch` の返事（`{ok: 値}` / `{fail: 文言, data?}`）を順に返す取得。尽きたら失敗。渡された中身は `requests` に残す。
-private actor QueueFetcher: SduiDataFetcher {
-    private var queue: [JsonValue]
-    private let requests: RequestSink
-
-    init(_ responses: [JsonValue], requests: RequestSink) {
-        queue = responses
-        self.requests = requests
-    }
-
-    func fetch(_ request: JsonValue) async throws -> JsonValue {
-        requests.append(request)
-        guard !queue.isEmpty else { throw SduiError("given.fetch に返事が残っていない") }
-        let response = queue.removeFirst()
-        if let ok = response["ok"] { return ok }
-        throw SduiError(response["fail"]?.stringValue ?? "", data: response["data"] ?? .null)
-    }
 }

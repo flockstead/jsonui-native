@@ -48,6 +48,8 @@ public struct SduiConfiguration: Sendable {
     public var videoProvider: SduiVideoProvider?
     /// `map` を描くビューを作る関数（``SwiftUI/View/sduiMapProvider(_:)``）。
     public var mapProvider: SduiMapProvider?
+    /// 下のタブのアイコンの画像を取る関数（``SwiftUI/View/sduiTabIconLoader(_:)``）。
+    public var tabIconLoader: SduiTabIconLoader?
 
     /// 渡したい項目だけを指定して作る（ほかは `nil` で、外側のものを使う）。
     public init(
@@ -63,7 +65,8 @@ public struct SduiConfiguration: Sendable {
         fonts: [String: String]? = nil,
         icons: [String: Image]? = nil,
         videoProvider: SduiVideoProvider? = nil,
-        mapProvider: SduiMapProvider? = nil
+        mapProvider: SduiMapProvider? = nil,
+        tabIconLoader: SduiTabIconLoader? = nil
     ) {
         self.dataFetcher = dataFetcher
         self.actionHandler = actionHandler
@@ -78,6 +81,7 @@ public struct SduiConfiguration: Sendable {
         self.icons = icons
         self.videoProvider = videoProvider
         self.mapProvider = mapProvider
+        self.tabIconLoader = tabIconLoader
     }
 
     /// 環境に書き込む（`nil` の項目は触らない。足し合わせる項目は、それぞれの修飾子と同じ足し方にする）。
@@ -99,6 +103,7 @@ public struct SduiConfiguration: Sendable {
         }
         if let videoProvider { environment.sduiVideoProvider = videoProvider }
         if let mapProvider { environment.sduiMapProvider = mapProvider }
+        if let tabIconLoader { environment.sduiTabIconLoader = tabIconLoader }
     }
 }
 

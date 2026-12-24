@@ -13,7 +13,7 @@ export function BottomAnchoredList({ gap, frame, mark, children, ...rest }: { ga
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = useState(false);
-  // 描いた後の高さを測って描き直すので layout effect のまま（#1730。測るのは 2 つの要素の組で、ref 1 つのコールバックに収まらない）。
+  // 描いた後の高さを測って描き直すので layout effect のまま（測るのは 2 つの要素の組で、ref 1 つのコールバックに収まらない）。
   useLayoutEffect(() => {
     const box = outer.current;
     const content = inner.current;
@@ -82,7 +82,7 @@ export function BottomBar({ platform }: { platform: Platform }): ReactElement {
  */
 export function ScrollPort({ horizontal, items, children }: { horizontal: boolean; items: CSSProperties["alignItems"]; children: ReactNode }): ReactElement {
   const port = useRef<HTMLDivElement>(null);
-  // ホイールの受け手は horizontal が変わったら付け直す。ref のコールバックでは付け直す時を選べないので effect のまま（#1730）。
+  // ホイールの受け手は horizontal が変わったら付け直す。ref のコールバックでは付け直す時を選べないので effect のまま。
   useEffect(() => {
     const element = port.current;
     if (element === null) return;
@@ -126,7 +126,7 @@ export function ScrollPort({ horizontal, items, children }: { horizontal: boolea
  */
 export function useOverflowsBottom(area: RefObject<HTMLDivElement | null>, version: unknown): boolean {
   const [over, setOver] = useState(false);
-  // 中身（version）が変わるたびに測り直すので layout effect のまま（#1730）。
+  // 中身（version）が変わるたびに測り直すので layout effect のまま。
   useLayoutEffect(() => {
     const element = area.current;
     if (element === null) return;
@@ -203,7 +203,7 @@ export function LinkHandle({
   const [point, setPoint] = useState<{ x: number; y: number } | null>(null);
   // 中の scroll を動かしたら測り直す（scroll イベントは泡立たないので、捕まえる側で受ける）。
   const [scrolled, setScrolled] = useState(0);
-  // 受ける要素は呼ぶ側の ref（container）で、この部品の ref ではないので effect のまま（#1730）。
+  // 受ける要素は呼ぶ側の ref（container）で、この部品の ref ではないので effect のまま。
   useEffect(() => {
     const root = container.current;
     if (root === null) return;
@@ -211,7 +211,7 @@ export function LinkHandle({
     root.addEventListener("scroll", on, { capture: true, passive: true });
     return () => root.removeEventListener("scroll", on, { capture: true });
   }, [container]);
-  // 選んだ部品の位置を、描いた後に測って印を置くので layout effect のまま（#1730）。
+  // 選んだ部品の位置を、描いた後に測って印を置くので layout effect のまま。
   useLayoutEffect(() => {
     const root = container.current;
     const target = root === null ? undefined : Array.from(root.querySelectorAll<HTMLElement>("[data-path]")).find((element) => element.dataset.path === key);

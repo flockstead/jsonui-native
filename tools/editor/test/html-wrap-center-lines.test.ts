@@ -20,25 +20,28 @@ function page(justify: string): SnapshotBox {
   return box({ tag: "body", name: "body", height: 400, viewportWidth: 390, viewportHeight: 844, style: { display: "block", "padding-left": "24px", "padding-right": "24px" }, children: [list] });
 }
 
-/** 文字を持つ行が、両側の spacer で真ん中に寄せてあるか。 */
-function centered(node: Node, text: string, parent: Node | null = null): boolean | null {
-  if (node.type === "row" && (node.children ?? []).some((c) => c.props?.text === text)) {
-    const kids = parent?.children ?? [];
-    return parent?.type === "row" && kids[0]?.type === "spacer" && kids.at(-1)?.type === "spacer";
-  }
+/** 文字を持つ、折り返す row の揃え。 */
+function alignmentOf(node: Node, text: string): unknown {
+  if (node.type === "row" && node.props?.wrap === true && (node.children ?? []).some((c) => c.props?.text === text)) return node.props.lineAlignment ?? "start";
   for (const c of node.children ?? []) {
-    const found = centered(c, text, node);
-    if (found !== null) return found;
+    const found = alignmentOf(c, text);
+    if (found !== undefined) return found;
   }
-  return null;
+  return undefined;
 }
 
-test("真ん中寄せで折り返す並びは、分けた行ごとに真ん中へ寄せる", () => {
-  const body = htmlToDocument(page("center")).document.body as unknown as Node;
-  for (const text of ["規約", "卸売"]) assert.equal(centered(body, text), true, `${text} ${JSON.stringify(body)}`);
+test("真ん中・終わりに寄せて折り返す並びは、行を寄せる折り返す row（lineAlignment）にする", () => {
+  for (const [justify, alignment] of [["center", "center"], ["flex-end", "end"], ["flex-start", "start"]] as const) {
+    const body = htmlToDocument(page(justify)).document.body as unknown as Node;
+    for (const text of ["規約", "卸売"]) assert.equal(alignmentOf(body, text), alignment, `${justify} ${text} ${JSON.stringify(body)}`);
+  }
 });
 
-test("先頭寄せの折り返す並びは、今までどおり行を先頭に寄せる", () => {
-  const body = htmlToDocument(page("flex-start")).document.body as unknown as Node;
-  assert.notEqual(centered(body, "卸売"), true, JSON.stringify(body));
+test("折り返す所が変わる真ん中寄せの並び（子の margin で間を空けたタグ）は、描いた行のまま積む", () => {
+  // 左右の margin 4 を行の端でも数えるブラウザは 3 個 + 2 個。端末は端の margin を数えないので 4 個目が入ってしまう。
+  const tag = (t: string, x: number, y: number, width: number) => ({ ...link(t, x, y, width), style: { display: "block", "font-size": "14px", margin: "4px" } });
+  const items = [tag("規約", 53, 304, 80), tag("方針", 141, 304, 82), tag("窓口", 231, 304, 80), tag("店舗", 124, 336, 82), tag("採用", 214, 336, 60)];
+  const list = box({ tag: "ul", name: "ul", x: 20, y: 300, width: 350, height: 64, style: { display: "flex", "flex-wrap": "wrap", "justify-content": "center" }, children: items });
+  const body = htmlToDocument(box({ tag: "body", name: "body", height: 400, viewportWidth: 390, viewportHeight: 844, style: { display: "block", "padding-left": "20px", "padding-right": "20px" }, children: [list] })).document.body as unknown as Node;
+  assert.equal(alignmentOf(body, "規約"), undefined, JSON.stringify(body));
 });

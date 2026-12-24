@@ -8,6 +8,8 @@ export interface SchemaProblem {
   /** 問題のある場所（`/body/children/0/props` のような JSON Pointer）。 */
   path: string;
   message: string;
+  /** 決まった値から選ぶ所の、使える値（式の分かれ道の検査が並べる）。 */
+  allowed?: string[];
 }
 
 export type DocumentValidator = (document: Json) => SchemaProblem[];
@@ -27,7 +29,7 @@ export function createValidator(schema: Json): DocumentValidator {
     const single = isObject(document) && !Object.hasOwn(document, "body") && Object.hasOwn(document, "type");
     const target = single ? { body: document } : document;
     // 検査は $ref をたどる再帰なので、入れ子の深い画面（読み込んだファイル・貼り付けた JSON）ではスタックが尽きる。
-    // 投げると描く途中でエディタごと落ちるので、問題として返す（#504）。
+    // 投げると描く途中でエディタごと落ちるので、問題として返す。
     let valid: boolean;
     try {
       valid = validate(target) as boolean;
@@ -88,7 +90,7 @@ export function createLibraryValidator(schema: Json): DocumentValidator {
 const BRANCH_KEYWORDS = new Set(["type", "anyOf", "oneOf"]);
 
 /**
- * Ajv の誤りを、読む人が直す所の分かる問題の列にする（#1377）。
+ * Ajv の誤りを、読む人が直す所の分かる問題の列にする。
  * - いくつかの形のどれか（anyOf・oneOf）の値は、形ごとの誤りが並ぶ（padding の知らないキー 1 つで、数・文字・null の型の違いと
  *   「どれにも合わない」が 10 件ほど）。その場所か下に、枝を選ぶだけでない誤り（知らないキー・範囲など）があれば、その場所と
  *   上の場所の枝を選ぶだけの誤りは外す（直す所はその誤りの方）。
@@ -107,7 +109,9 @@ function problemsOf(errors: readonly ErrorObject[]): SchemaProblem[] {
     const key = `${error.instancePath}\u0000${message}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    out.push({ path: error.instancePath, message });
+    const values: unknown = error.keyword === "enum" ? error.params?.allowedValues : undefined;
+    const allowed = Array.isArray(values) ? values.filter((v): v is string => typeof v === "string") : undefined;
+    out.push({ path: error.instancePath, message, ...(allowed === undefined ? {} : { allowed }) });
   }
   return out;
 }

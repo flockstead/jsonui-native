@@ -3,7 +3,7 @@ import QuartzCore
 import SwiftUI
 import UIKit
 
-/// 画面を開く時間とスクロールの滑らかさを測るモード（#18。`scripts/measure-ios.sh` が使う。環境変数があるときだけ動く）。
+/// 画面を開く時間とスクロールの滑らかさを測るモード（`scripts/measure-ios.sh` が使う。環境変数があるときだけ動く）。
 ///
 /// - `SDUI_MEASURE_URL`（`sdui-example://…`）か `SDUI_MEASURE_APP`（公開したアプリの名前）で、起動したら開く画面を決める。
 /// - 起動から最初のフレームまでと、公開画面の中身を初めて描いたフレームまでの時間（プロセスの起動から）を測る。

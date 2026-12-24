@@ -1,4 +1,4 @@
-// 書き出し（#720）の道 GET /v1/export。配信用の Worker（門の無い jsonui-cdn）が、GitHub Actions の OIDC トークンを
+// 書き出しの道 GET /v1/export。配信用の Worker（門の無い jsonui-cdn）が、GitHub Actions の OIDC トークンを
 // 確かめてから D1 の中身（src/export.ts の ExportDump。本文は ?bodies= で数個ずつ）を返す。Cloudflare の鍵を GitHub に置かないため。
 // 受けるのは、リポジトリ（Worker の設定 EXPORT_REPOSITORY）の main で動く deploy-hosting.yml の、手動実行と定期実行だけ。
 

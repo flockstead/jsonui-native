@@ -1,7 +1,11 @@
 // 画面・部品の束の整理（タグ・公開期間・アーカイブ。#999）の判定。React に触らない。
 // 情報は配信の Worker の D1（/v1/admin/meta）に置き、配信する JSON には入れない。公開期間は一覧で分けて見せるためだけのもの。
 
-import { isRecord } from "./json.ts";
+import { scanNavigations } from "./board.ts";
+import { distinctScreenLabel } from "./component-labels.ts";
+import { appEntrances } from "./screen-openers.ts";
+import { rootOf, treeRows, type Path } from "./tree.ts";
+import { isObject, isRecord, type Json, type JsonObject } from "./json.ts";
 
 /** 部品の束の札の名前の頭（配信の Worker と同じ）。 */
 export const LIBRARY_ENTRY_PREFIX = "_components.";
@@ -209,18 +213,30 @@ export function libraryComponentsUsedBy(document: unknown): Set<string> {
 }
 
 /**
- * アーカイブの前に知らせること。配信中なら配信は止まらないこと、部品の束ならそれを使っている画面（アーカイブしていない画面だけ。名前の順）。
- * `owners` は部品の名前 → 束の名前、`screens` は画面名 → 中身。
+ * アーカイブの前に知らせること。公開中ならアプリには出たままなこと、画面ならそこへ移る入口が残っている画面、部品の束ならそれを使っている画面（アーカイブしていない画面だけ。名前の順）。
+ * `owners` は部品の名前 → 束の名前、`screens` は画面名 → 中身、`library` は店の共通のコンポーネントの表（引数で渡した行き先を拾うため）、`app` はアプリ全体の設定（下のタブ・URL の入口を拾うため）。
  */
 export function archiveWarnings(
   item: OrganizeItem,
   owners: ReadonlyMap<string, string>,
-  screens: ReadonlyMap<string, unknown>,
+  screens: ReadonlyMap<string, Json | null>,
   archived: ReadonlySet<string>,
+  library: JsonObject | null = null,
+  app: Json | null = null,
 ): string[] {
+  const labels = (names: readonly string[]): string => names.map((name) => `「${distinctScreenLabel(name, screens)}」`).join("");
   const warnings: string[] = [];
   if (item.published) {
-    warnings.push("配信中です。アーカイブしても配信は止まりません（止めるにはリリースで戻すか、削除します）。");
+    warnings.push(
+      item.kind === "screen"
+        ? "アプリで公開中です。アーカイブはこの一覧を片付けるだけで、お客さんには出たままです。アプリから無くすには「画面を削除…」を使います。"
+        : "アプリで公開中です。アーカイブはこの一覧を片付けるだけで、アプリでは使われたままです。",
+    );
+  }
+  if (item.kind === "screen") {
+    const sources = [...screens].filter(([name, document]) => name !== item.name && !archived.has(name) && scanNavigations(document, library).navigations.some((n) => n.route === item.name)).map(([name]) => name);
+    const places = [...appEntrances(app, item.name), ...(sources.length > 0 ? [labels(sources.sort())] : [])];
+    if (places.length > 0) warnings.push(`${places.join("、")}に、この画面を開く所が残っています。使わないなら、先にそちらを外すか行き先を変えてください。`);
   }
   if (item.kind === "library") {
     const users: string[] = [];
@@ -234,7 +250,7 @@ export function archiveWarnings(
       }
     }
     users.sort();
-    if (users.length > 0) warnings.push(`次の画面が使っています: ${users.join("、")}`);
+    if (users.length > 0) warnings.push(`${labels(users)}で使っています。`);
   }
   return warnings;
 }
@@ -325,7 +341,7 @@ export function archivedScreenNames(meta: Readonly<Record<string, Pick<EntryMeta
 }
 
 /**
- * キャンバス・レイヤー・ページの一覧で隠す画面（#1170）。アーカイブを出すときは何も隠さない。
+ * キャンバス・レイヤー・ページの一覧で隠す画面。アーカイブを出すときは何も隠さない。
  * 今ある画面だけを返す（消した画面の札が残っていても数えない）。
  */
 export function hiddenScreens(archived: ReadonlySet<string>, screens: Iterable<string>, showArchived: boolean): Set<string> {
@@ -378,4 +394,26 @@ export function componentUsage(screens: Iterable<readonly [string, unknown]>, kn
   return [...users]
     .map(([name, set]) => ({ name, screens: [...set].sort() }))
     .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+}
+
+/**
+ * 画面 [document] の中で、コンポーネント [name] を使っている所のうち上から最初の場所。画面に直に置いていなければ、
+ * 中でそれを使うコンポーネント（この画面の定義）の場所。どこにも無ければ null。
+ */
+export function firstUse(document: Json, name: string): Path | null {
+  const root = rootOf(document);
+  if (root === null) return null;
+  const rows = treeRows(root.node);
+  const definitions = isObject(document) && isObject(document.components) ? Object.entries(document.components) : [];
+  const inside = definitions.map(([outer, definition]) => ({ outer, uses: new Set(componentUsage([["", definition]]).map((use) => use.name)) }));
+  // 中で使うコンポーネントを、さらに中で使うものへ広げながら探す（近いものを先に）。同じ名前は 1 度だけ見るので止まる。
+  const seen = new Set([name]);
+  for (let names = [name]; names.length > 0; ) {
+    const types = new Set(names.map((entry) => `${COMPONENT_TYPE_PREFIX}${entry}`));
+    const row = rows.find(({ type }) => types.has(type));
+    if (row !== undefined) return row.path;
+    names = inside.filter(({ outer, uses }) => !seen.has(outer) && names.some((entry) => uses.has(entry))).map(({ outer }) => outer);
+    for (const outer of names) seen.add(outer);
+  }
+  return null;
 }

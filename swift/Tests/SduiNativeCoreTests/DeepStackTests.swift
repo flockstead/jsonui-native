@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import SduiNativeCore
 
-/// 上限の内側の深い入れ子を、スタックの小さいスレッド（iOS・macOS のメイン以外の既定、512 KB）で読んでも落ちない（#449）。
+/// 上限の内側の深い入れ子を、スタックの小さいスレッド（iOS・macOS のメイン以外の既定、512 KB）で読んでも落ちない。
 ///
 /// XCTest のメインスレッドはスタックが大きい（8 MB）ので、ここでは 512 KB のスレッドを作って読む。落ちるとテストの
 /// プロセスごと止まる（SIGSEGV）ので、直す前の実装では赤になる。

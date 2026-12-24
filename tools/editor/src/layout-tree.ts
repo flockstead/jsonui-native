@@ -58,11 +58,20 @@ export interface FigmaNode {
   itemSpacing?: number;
   /** 折り返す並び（layoutWrap が WRAP）の行の間。 */
   counterAxisSpacing?: number;
+  /** 折り返す並びを、この幅以上で入るだけの同じ幅の列に並べる（row の minColumnWidth）。Figma には無い。HTML の取り込みが書く。 */
+  minColumnWidth?: number;
   primaryAxisAlignItems?: FigmaPrimaryAlign;
   counterAxisAlignItems?: FigmaCounterAlign;
   /** 親の Auto Layout の中での大きさの決め方。 */
   layoutSizingHorizontal?: FigmaSizing;
   layoutSizingVertical?: FigmaSizing;
+  /**
+   * 幅・高さの下限と上限（Figma の同じ名前のプロパティ。余白・枠線を含む）。HTML の取り込みが使う。プラグインはまだ読まない。
+   */
+  minWidth?: number;
+  maxWidth?: number;
+  minHeight?: number;
+  maxHeight?: number;
   /** 親の Auto Layout の流れから外して置いたもの。 */
   layoutPositioning?: "AUTO" | "ABSOLUTE";
   /** はみ出したときにスクロールさせる向き（プロトタイプの設定）。 */

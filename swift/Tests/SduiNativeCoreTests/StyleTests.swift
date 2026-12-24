@@ -216,6 +216,10 @@ final class StyleTests: XCTestCase {
             out["padding"] = ["top": .number(p.top), "start": .number(p.start), "bottom": .number(p.bottom), "end": .number(p.end)]
         }
         if let w = style.width { out["width"] = size(w) }
+        if let n = style.minWidth { out["minWidth"] = .number(n) }
+        if let n = style.maxWidth { out["maxWidth"] = .number(n) }
+        if let n = style.minHeight { out["minHeight"] = .number(n) }
+        if let n = style.maxHeight { out["maxHeight"] = .number(n) }
         if let h = style.height { out["height"] = size(h) }
         if let r = style.aspectRatio { out["aspectRatio"] = .number(r) }
         if let c = style.background { out["background"] = .string(c.description) }
@@ -256,6 +260,17 @@ final class StyleTests: XCTestCase {
         if let a = text.textAlign { out["textAlign"] = .string(a.rawValue) }
         if let m = text.maxLines { out["maxLines"] = .number(Double(m)) }
         if let f = text.minimumScaleFactor { out["minimumScaleFactor"] = .number(f) }
+        if let o = text.textOverflow {
+            out["textOverflow"] = .string(o.rawValue)
+            // … なしで切るのが実際に効くか（縮める指定があれば効かない）。
+            if o == .clip { out["clipsOverflow"] = .bool(text.clipsOverflow) }
+        }
+        switch style.textScaling {
+        case .system?: out["textScaling"] = "system"
+        case .fixed?: out["textScaling"] = "fixed"
+        case let .upTo(scale)?: out["textScaling"] = .number(scale)
+        case nil: break
+        }
         if let f = text.fontFamily { out["fontFamily"] = .string(f.rawValue) }
         if let i = text.italic { out["italic"] = .bool(i) }
         if let h = text.lineHeight { out["lineHeight"] = .number(h) }

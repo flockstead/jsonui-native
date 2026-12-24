@@ -7,6 +7,7 @@ import { canonicalJson } from "./canonical-json.ts";
 import { isObject, type Json, type JsonObject } from "./json.ts";
 import type { ActionList } from "./action-parse.ts";
 import { parseStatePath, type PagingSpec } from "./screen-doc.ts";
+import { sliderTrack } from "./slider-stops.ts";
 
 const strictlyEqual = (a: Json, b: Json) => canonicalJson(a) === canonicalJson(b);
 const codePoints = (s: string) => [...s].length;
@@ -26,8 +27,6 @@ export const MAX_COMPARED_LENGTH = 200;
 const MAX_TEXT_LENGTH = 200;
 /** textField の maxLength の上限（コアの TextField.MAX_LENGTH_CAP）。 */
 const MAX_LENGTH_CAP = 10_000;
-/** slider の min・max の大きさの上限（コアの Slider.MAX_MAGNITUDE）。 */
-const MAX_MAGNITUDE = 1e15;
 /** calendar の押せる日を探す日数の上限。 */
 const MAX_CALENDAR_SCAN = 62;
 /** disabledDates を読む数の上限（コアの Calendar.MAX_DATES）。 */
@@ -116,8 +115,8 @@ function calendarDays(props: JsonObject): string[] {
   return [...new Set(days.filter((d) => d !== null).map(dayText))];
 }
 
-/** picker の選択肢の value（読めない要素・前と同じ値を除き、先頭から 8 つ）。 */
-function pickerValues(props: JsonObject): Json[] {
+/** picker の選択肢の value（読めない要素・前と同じ値を除く）。 */
+export function pickerOptionValues(props: JsonObject): Json[] {
   if (!Array.isArray(props.options)) return [];
   const seen = new Set<string>();
   const out: Json[] = [];
@@ -130,23 +129,11 @@ function pickerValues(props: JsonObject): Json[] {
     seen.add(key);
     out.push(value);
   }
-  return out.slice(0, MAX_OPTIONS);
-}
-
-/** slider の min・max（既定は 0・1。±1e15 に収め、max が min より小さければ min）。 */
-function sliderBounds(props: JsonObject): [number, number] {
-  const bound = (key: string, fallback: number) => {
-    const n = finiteNumber(props[key]);
-    if (n === null) return fallback;
-    return Math.abs(n) > MAX_MAGNITUDE ? (n < 0 ? -MAX_MAGNITUDE : MAX_MAGNITUDE) : n;
-  };
-  const lower = bound("min", 0);
-  const upper = bound("max", 1);
-  return [lower, upper < lower ? lower : upper];
+  return out;
 }
 
 /** textField の maxLength（1〜10000 の整数。ほかは無し）。 */
-function maxLength(props: JsonObject): number | null {
+export function maxLength(props: JsonObject): number | null {
   const n = finiteNumber(props.maxLength);
   return n !== null && n >= 1 && n <= MAX_LENGTH_CAP && Number.isInteger(n) ? n : null;
 }
@@ -173,11 +160,13 @@ export function inputOf(type: string, props: JsonObject, compared: Iterable<stri
       values = [true, false];
       break;
     case "picker":
-      values = pickerValues(props);
+      values = pickerOptionValues(props).slice(0, MAX_OPTIONS);
       break;
-    case "slider":
-      values = distinct(sliderBounds(props));
+    case "slider": {
+      const { min, max } = sliderTrack(props);
+      values = distinct([min, max]);
       break;
+    }
     case "textField": {
       const limit = maxLength(props);
       const candidates = texts(compared).filter((t) => limit === null || codePoints(t) <= limit);

@@ -59,7 +59,7 @@ internal class SduiAppDecoder<T>(private val serializer: KSerializer<T>) {
         }
         val element = JsonObject(fields + (DISCRIMINATOR to JsonPrimitive(serialName)))
         // kotlinx.serialization の例外に限らず、アプリの serializer・init の例外（DateTimeParseException・IllegalStateException）や
-        // Char の空文字の NoSuchElementException も形が合わないとする（Swift と同じく何を投げられても mismatch。#562）。
+        // Char の空文字の NoSuchElementException も形が合わないとする（Swift と同じく何を投げられても mismatch）。
         // decode は suspend でないので CancellationException は来ない。Error（メモリ不足など）は捕まえない。
         return try {
             SduiAppDecoding.Decoded(JSON.decodeFromJsonElement(serializer, element))
@@ -71,7 +71,7 @@ internal class SduiAppDecoder<T>(private val serializer: KSerializer<T>) {
     companion object {
         /**
          * 前もって見つけられなかった、形が合わない理由。kotlinx.serialization の文言は失敗した値と `JSON input: {…}`（`params` 全体）・
-         * 型の完全な名前を含み、場所も最後の 1 段しか書かないので使わない（#563）。kotlinx.serialization の例外なら固定の
+         * 型の完全な名前を含み、場所も最後の 1 段しか書かないので使わない。kotlinx.serialization の例外なら固定の
          * `params do not match`、アプリの serializer・init の例外なら、値を含まない例外の型の名前だけを添える（原因を探せるように）。
          */
         fun mismatchReason(e: Exception): String =
@@ -85,7 +85,7 @@ internal class SduiAppDecoder<T>(private val serializer: KSerializer<T>) {
         val JSON = Json {
             ignoreUnknownKeys = true
             // 既定値の無い null 可のプロパティもキーを省ける（Swift の Optional と同じ。target が null を書かない行き先を
-            // 同じ型の match で読み直せる。#569）。
+            // 同じ型の match で読み直せる）。
             explicitNulls = false
             classDiscriminator = DISCRIMINATOR
         }
@@ -164,7 +164,7 @@ internal class SduiAppDecoder<T>(private val serializer: KSerializer<T>) {
 
         /**
          * 読む前に記述（descriptor）と並べて見つける、形が合わない所の説明（場所は `inner.n`・`list.1` のようにキーと添字を
-         * つなぐ。Swift の codingPath と同じ形で、値は写さない。#563）。見つからなければ `null` で、kotlinx.serialization に読ませる。
+         * つなぐ。Swift の codingPath と同じ形で、値は写さない）。見つからなければ `null` で、kotlinx.serialization に読ませる。
          * - 無いキー（既定値が無く null 可でもない）: `'<場所>' is missing`
          * - null を許さない所の null: `'<場所>' is null`
          * - 数・真偽値のところの文字列（kotlinx.serialization は `"3"` を数として読む）・文字列の値の enum のところの数・真偽値:
@@ -177,9 +177,9 @@ internal class SduiAppDecoder<T>(private val serializer: KSerializer<T>) {
             return when {
                 kind is PrimitiveKind && kind != PrimitiveKind.STRING && kind != PrimitiveKind.CHAR ->
                     if (element is JsonPrimitive && element.isString) "'$at' has a wrong type" else null
-                // 逆に、文字列の値の enum に引用符の無い数・真偽値が来ても読まない（Swift の String の生の値の enum と同じ。#566）。
+                // 逆に、文字列の値の enum に引用符の無い数・真偽値が来ても読まない（Swift の String の生の値の enum と同じ）。
                 kind == SerialKind.ENUM -> if (element is JsonPrimitive && !element.isString) "'$at' has a wrong type" else null
-                // value class は中身の型と同じ形で書く。記述の kind は CLASS なので、CLASS の枝より先に見る（中身が辞書・クラスでも届く。#567）。
+                // value class は中身の型と同じ形で書く。記述の kind は CLASS なので、CLASS の枝より先に見る（中身が辞書・クラスでも届く）。
                 descriptor.isInline && descriptor.elementsCount > 0 -> paramsProblem(descriptor.getElementDescriptor(0), element, at)
                 kind == StructureKind.CLASS && element is JsonObject ->
                     (0 until descriptor.elementsCount).firstNotNullOfOrNull { i ->
@@ -220,7 +220,7 @@ internal class SduiAppDecoder<T>(private val serializer: KSerializer<T>) {
          */
         fun jsonName(serialName: String, parent: String, packageName: String? = null): String {
             // 既定のパッケージ（packageName が空）の親の外に置いた子は、コンパイラが `.` の無い名前（クラスの名前）を付ける。
-            // 書いた名前と見分けられないので、これもコンパイラが付けた名前とみなす（#571）。
+            // 書いた名前と見分けられないので、これもコンパイラが付けた名前とみなす。
             if ('.' !in serialName) return if (packageName == "") serialName.replaceFirstChar { it.lowercaseChar() } else serialName
             val pkg = packageName ?: parent.substringBeforeLast('.', missingDelimiterValue = "")
             val generated = pkg.isEmpty() || serialName.startsWith("$pkg.")
@@ -251,7 +251,7 @@ internal fun JsonElement.toJsonValue(): JsonValue? = when (this) {
         else -> booleanOrNull?.let { JsonValue.Bool(it) } ?: content.toDoubleOrNull()?.takeIf { it.isFinite() }?.let { JsonValue.Number(it) }
     }
     is JsonArray -> map { it.toJsonValue() ?: return null }.let { JsonValue.Array(it) }
-    // 正規等価なキー（NFC と NFD の「が」）は 1 つにまとめ、最初の綴りのキーで後の値を持つ（仕様 8 節・JsonValue.parse と同じ。#568）。
+    // 正規等価なキー（NFC と NFD の「が」）は 1 つにまとめ、最初の綴りのキーで後の値を持つ（仕様 8 節・JsonValue.parse と同じ）。
     is JsonObject -> {
         val fields = LinkedHashMap<String, JsonValue>()
         val spellings = HashMap<String, String>()

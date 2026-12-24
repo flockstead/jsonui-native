@@ -168,7 +168,10 @@
            "text": "Wooden lid",
            "textWidth": 85.92
           }
-         ]
+         ],
+         "written": {
+          "width": "fixed"
+         }
         },
         {
          "tag": "div",
@@ -222,7 +225,10 @@
            "text": "Folding handle",
            "textWidth": 113.77
           }
-         ]
+         ],
+         "written": {
+          "width": "fixed"
+         }
         },
         {
          "tag": "div",
@@ -277,7 +283,10 @@
            "text": "Cotton cover",
            "textWidth": 113.47
           }
-         ]
+         ],
+         "written": {
+          "width": "fixed"
+         }
         },
         {
          "tag": "div",
@@ -331,7 +340,10 @@
            "text": "Steel hooks",
            "textWidth": 89.81
           }
-         ]
+         ],
+         "written": {
+          "width": "fixed"
+         }
         },
         {
          "tag": "div",
@@ -385,7 +397,10 @@
            "text": "Paper guide",
            "textWidth": 91.58
           }
-         ]
+         ],
+         "written": {
+          "width": "fixed"
+         }
         }
        ]
       }
@@ -413,11 +428,17 @@
       "font-weight": "400",
       "list-style-type": "disc"
      },
-     "children": []
+     "children": [],
+     "written": {
+      "width": "fixed"
+     }
     }
    ]
   }
  ],
  "viewportWidth": 390,
- "viewportHeight": 800
+ "viewportHeight": 800,
+ "written": {
+  "width": "fixed"
+ }
 }

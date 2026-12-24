@@ -143,7 +143,7 @@ pnpm run build  # バンドルだけ作る（デプロイしない）
 | `jsonui-editor` | 管理 API・配信 API | Access（許可したメールだけ） |
 | `jsonui-cdn` | 配信 API だけ（`ROLE=public`） | なし（アプリが読む） |
 
-Worker の名前は `deploy.settings.json`（無くてよい）で変えられます。配信の住所は `<publicWorker>.<アカウントのサブドメイン>.workers.dev` です。
+Worker の名前は `deploy.settings.json`（無くてよい）で変えられます。配信の住所は `<publicWorker>.<アカウントのサブドメイン>.workers.dev` です。住所を移したいときは、新しい `publicWorker` で置き、アプリの住所を替えてから、古い名前を `retiredWorkers`（名前の配列）に書いて置き直すと、古い Worker を消します（D1 には触りません）。
 
 ```json
 { "adminWorker": "screens-admin", "publicWorker": "screens" }

@@ -68,7 +68,7 @@ def sizingKinds : List (String × List (String × Json) × Kind) :=
   [("progress", [("shape", .str "bar")], .progress true), ("progress", [("shape", .str "circle")], .progress false),
    ("skeleton", [("shape", .str "circle")], .skeleton true), ("skeleton", [("shape", .str "text")], .skeleton false),
    ("skeleton", [("shape", .str "rect")], .skeleton false)] ++
-  (["text", "image", "button", "column", "row", "stack"].map fun t => (t, [], Kind.other))
+  (["text", "image", "button", "column", "row", "stack", "firstFit"].map fun t => (t, [], Kind.other))
 
 def sizeJson : Size → Option Json
   | .none => none
@@ -88,10 +88,13 @@ def sizingTable : Array Json := Id.run do
         for ar in [false, true] do
           for axis in [Axis.vertical, .horizontal] do
             for unbounded in [false, true] do
+             -- 上限は、aspectRatio と親の上限の有無に関わらず同じ所にしか効かないので、どちらも無い組だけで試す
+             for (mw, mh) in (if ar || unbounded then [(false, false)] else [(false, false), (true, false), (false, true)]) do
               for ef in emptyChoices do
-                let style : Style := { width := w, height := h, aspectRatio := ar }
+                let style : Style := { width := w, height := h, aspectRatio := ar, maxWidth := mw, maxHeight := mh }
                 let props := base ++ ((sizeJson w).map (("width", ·))).toList ++ ((sizeJson h).map (("height", ·))).toList ++
-                  (if ar then [("aspectRatio", toJson (1.5 : Float))] else [])
+                  (if ar then [("aspectRatio", toJson (1.5 : Float))] else []) ++
+                  (if mw then [("maxWidth", toJson (200 : Nat))] else []) ++ (if mh then [("maxHeight", toJson (200 : Nat))] else [])
                 rows := rows.push (Json.mkObj [
                   ("type", .str type), ("props", Json.mkObj props),
                   ("axis", .str (if axis == .vertical then "vertical" else "horizontal")),

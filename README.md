@@ -7,6 +7,13 @@ JSON から UI を構築する Server-Driven UI (SDUI) ライブラリです。
 
 > ⚠️ 開発中です。0.x の間は、版が上がるときに公開 API が変わることがあります。コア（画面ドキュメントのパース・式言語・Store・アクション・データソース）と、SwiftUI・Compose のレンダラを実装しています。仕様は [docs/spec/schema-v1.md](docs/spec/schema-v1.md)。
 
+同じ JSON を両 OS で描いた画面です（[部品カタログ](examples/README.md) から）。
+
+| | グラフ | カレンダー | チャット | 伸びるヘッダー |
+| --- | --- | --- | --- | --- |
+| iOS | <img src="examples/ios/screenshots/catalog/catalog-chart.png" width="180" alt="iOS: グラフ"> | <img src="examples/ios/screenshots/catalog/catalog-calendar.png" width="180" alt="iOS: カレンダー"> | <img src="examples/ios/screenshots/catalog/catalog-list-chat.png" width="180" alt="iOS: チャット"> | <img src="examples/ios/screenshots/catalog/catalog-scroll-effect.png" width="180" alt="iOS: 伸びるヘッダー"> |
+| Android | <img src="examples/android/src/test/screenshots/catalog/catalog-chart.png" width="180" alt="Android: グラフ"> | <img src="examples/android/src/test/screenshots/catalog/catalog-calendar.png" width="180" alt="Android: カレンダー"> | <img src="examples/android/src/test/screenshots/catalog/catalog-list-chat.png" width="180" alt="Android: チャット"> | <img src="examples/android/src/test/screenshots/catalog/catalog-scroll-effect.png" width="180" alt="Android: 伸びるヘッダー"> |
+
 ## 使い方
 
 画面は JSON で書きます。押すたびに数が増える画面は、これで全部です。
@@ -47,7 +54,7 @@ SduiConfiguration(dataFetcher = fetcher, actionHandler = router) {
 }
 ```
 
-手順は [導入ガイド](docs/guide/getting-started.md)、画面の JSON の書き方は [入門](docs/guide/writing-screens.md)、アプリの部品を JSON から使うには [カスタムコンポーネント](docs/guide/custom-components.md)、既存のアプリに少しずつ入れるには [既存のアプリとの共存](docs/guide/coexistence.md)、大きな画面の速さは [パフォーマンス](docs/guide/performance.md)、AI に言葉から画面を組ませるには [AI に言葉から画面を組ませる](docs/guide/ai-compose.md) を見てください。
+手順は [導入ガイド](docs/guide/getting-started.md)、画面の JSON の書き方は [入門](docs/guide/writing-screens.md)、全部入りのコードは [1 画面の完成形](docs/guide/complete-example.md)、アプリの部品を JSON から使うには [カスタムコンポーネント](docs/guide/custom-components.md)、既存のアプリに少しずつ入れるには [既存のアプリとの共存](docs/guide/coexistence.md)、大きな画面の速さは [パフォーマンス](docs/guide/performance.md)、AI に言葉から画面を組ませるには [AI に言葉から画面を組ませる](docs/guide/ai-compose.md) を見てください。
 
 ## 仕組み
 
@@ -91,7 +98,7 @@ SduiConfiguration(dataFetcher = fetcher, actionHandler = router) {
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/flockstead/sdui-json-native.git", from: "0.2.0"),
+    .package(url: "https://github.com/flockstead/sdui-json-native.git", from: "0.3.0"),
 ]
 ```
 
@@ -101,7 +108,7 @@ dependencies: [
 
 ```kotlin
 dependencies {
-    implementation("io.github.ryusei1026:sdui-json-native-compose:0.2.0")
+    implementation("io.github.ryusei1026:sdui-json-native-compose:0.3.0")
 }
 ```
 

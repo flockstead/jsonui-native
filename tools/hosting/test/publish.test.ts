@@ -88,7 +88,7 @@ test("リポジトリの見本はどれも collectSamples で読め、配信の�
     if (!app.isDirectory()) continue;
     for (const child of readdirSync(join(testsDir, app.name))) tests.push({ path: `${app.name}/${child}`, text: readFileSync(join(testsDir, app.name, child), "utf8") });
   }
-  // 画面の言語の版（#1626）。
+  // 画面の言語の版。
   const localesDir = join(import.meta.dirname, "../../editor/screen-locales");
   const locales: Array<{ path: string; text: string }> = [];
   for (const app of existsSync(localesDir) ? readdirSync(localesDir, { withFileTypes: true }) : []) {
@@ -98,7 +98,7 @@ test("リポジトリの見本はどれも collectSamples で読め、配信の�
   const { entries, problems } = collectSamples(files, tests, locales);
   assert.deepEqual(problems, []);
   assert.ok(entries.some((e) => e.kind === "theme"));
-  // 画面のテスト（#1172）も全部、画面の後に並び、検査を通る
+  // 画面のテストも全部、画面の後に並び、検査を通る
   assert.equal(entries.filter((e) => e.kind === "tests").length, tests.filter((t) => t.path.endsWith(".json")).length);
   const kinds = entries.map((e) => e.kind);
   assert.ok(kinds.indexOf("tests") > kinds.lastIndexOf("screen"));

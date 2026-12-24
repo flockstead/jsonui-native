@@ -25,7 +25,7 @@ import kotlinx.coroutines.withContext
 /**
  * 公開中の画面の一覧とテーマの取得（取得はアプリのコード。ライブラリは HTTP を叩かない）。
  *
- * 取得は画面に付いた副作用（`LaunchedEffect`）でなく、ここで持つ（#1050）。値は `StateFlow` で出し、見ている画面が合成から
+ * 取得は画面に付いた副作用（`LaunchedEffect`）でなく、ここで持つ。値は `StateFlow` で出し、見ている画面が合成から
  * 外れたら取得を止める（`WhileSubscribed`）。もう一度合成に入ったら取り直すので、前と同じく「開くたびに取り直す」。値は止めている間も
  * 残るので、開き直したときは前の一覧・テーマがすぐに出る。読む側は `collectAsState()`（合成がある間だけ購読）にし、アプリが裏から
  * 戻っただけでは取り直さない（`collectAsStateWithLifecycle` だと onStop で購読が切れ、戻るたびに全画面の先読みまで走る）。

@@ -25,7 +25,7 @@ struct SduiSystemActionHandler: SduiActionHandler {
         guard result == .notHandled, !Task.isCancelled else { return result }
         switch action {
         case let .share(text, url):
-            return SduiSystemActions.share(text: text, url: url)
+            return await SduiSystemActions.share(text: text, url: url)
         case let .copy(text):
             return SduiSystemActions.copy(SduiSystemActions.string(text))
         case let .haptic(style):
@@ -37,6 +37,24 @@ struct SduiSystemActionHandler: SduiActionHandler {
         default:
             return result
         }
+    }
+}
+
+/// 重ねた画面の動きが終わったかの判定（50 ミリ秒ごとに見る）。閉じ始める前も「動いていない」に見えるので、続けて 3 回止まっていたら
+/// 終わったとみなす。40 回（2 秒）見ても終わらなければあきらめる。
+struct SduiSettling {
+    static let stillLooks = 3
+    static let maxLooks = 40
+
+    private var still = 0
+    private var looks = 0
+
+    /// 1 回見た結果を足す。終わったら真、あきらめるなら偽、まだ見続けるなら `nil`。
+    mutating func look(moving: Bool) -> Bool? {
+        looks += 1
+        still = moving ? 0 : still + 1
+        if still >= Self.stillLooks { return true }
+        return looks >= Self.maxLooks ? false : nil
     }
 }
 
@@ -87,10 +105,17 @@ enum SduiSystemActions {
         return items
     }
 
-    static func share(text: JsonValue, url: JsonValue) -> SduiActionResult {
+    static func share(text: JsonValue, url: JsonValue) async -> SduiActionResult {
         #if canImport(UIKit) && !os(watchOS) && !os(tvOS)
         let items = shareItems(text: text, url: url)
         guard !items.isEmpty else { return .failed(SduiError("nothing to share")) }
+        shareRequests += 1
+        let request = shareRequests
+        // 待ちは列の取り消しに左右させない（「画面を閉じて共有する」では、待つ間に画面が消えて列が取り消される）。
+        let settled = await Task { @MainActor in await settlePresentations() }.value
+        // 待つ間に次の共有が来たら、新しいほうだけを出す（`concurrency: "replace"` の連打で 2 枚重ねない）。
+        guard request == shareRequests else { return .handled() }
+        guard settled else { return .failed(SduiError("another screen is still opening or closing")) }
         guard let presenter = topViewController() else { return .failed(SduiError("no window to share from")) }
         let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
         // iPad では吊り下げの吹き出しになるので、出す場所を画面の中央にする（押した部品の場所は分からない）。
@@ -160,13 +185,43 @@ enum SduiSystemActions {
     }
 
     #if canImport(UIKit) && !os(watchOS) && !os(tvOS)
+    /// 共有シートを頼まれた回数（待つ間に次が来たかを見る）。
+    private static var shareRequests = 0
+
+    /// 重ねた画面（パネル・シート）の出入りの動きが終わるのを待つ（長くても 2 秒。終わらなければ偽）。「パネルを閉じて（`setState`）共有する」のように
+    /// 閉じるのと同じ列で呼ばれると、SwiftUI はまだ閉じ始めていない。そのまま重ねると、閉じる画面に載せた共有シートが一緒に消えるか、
+    /// 閉じる動きの途中なので出せない。先に少し待って、閉じ始めさせてから見る。
+    private static func settlePresentations() async -> Bool {
+        var settling = SduiSettling()
+        while true {
+            try? await Task.sleep(for: .milliseconds(50))
+            if let settled = settling.look(moving: isMoving()) { return settled }
+        }
+    }
+
+    /// 重ねた画面のどれかが、出る・閉じる動きの途中か。
+    private static func isMoving() -> Bool {
+        #if os(iOS)
+        if SduiDrawerClosing.count > 0 { return true }
+        #endif
+        var next = keyWindow()?.rootViewController?.presentedViewController
+        while let controller = next {
+            if controller.isBeingPresented || controller.isBeingDismissed { return true }
+            next = controller.presentedViewController
+        }
+        return false
+    }
+
     /// 前面のシーンの鍵の窓から、いちばん上に出ている画面。
     private static func topViewController() -> UIViewController? {
-        let active = foregroundScene()
-        let window = active?.windows.first { $0.isKeyWindow } ?? active?.windows.first
-        var top = window?.rootViewController
+        var top = keyWindow()?.rootViewController
         while let presented = top?.presentedViewController, !presented.isBeingDismissed { top = presented }
         return top
+    }
+
+    private static func keyWindow() -> UIWindow? {
+        let windows = foregroundScene()?.windows
+        return windows?.first { $0.isKeyWindow } ?? windows?.first
     }
 
     /// 前面のシーン（無ければ、つながっている最初のシーン）。

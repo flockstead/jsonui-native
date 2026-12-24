@@ -39,6 +39,8 @@ public struct SduiActionRunner {
     private let focus: (@MainActor (String?) async -> Bool)?
     /// 式の評価の印（無いキーの読み・型の食い違い）を受け取る先。画面の状態をたどる検査（`SduiScreenExplorer`）だけが付ける。
     var probe: SduiEvaluationProbe?
+    /// 式から見えるノードの `data`（仕様 11.1 節）。`scoped(to:)` で替える。
+    private var dataScope = SduiDataScope()
 
     /// - Parameters:
     ///   - actions: `call` で呼べる名前付きアクション（ドキュメントの `actions`）。
@@ -79,6 +81,16 @@ public struct SduiActionRunner {
         self.loadMore = loadMore
         self.scroll = scroll
         self.swipe = swipe
+    }
+
+    /// 式から `data` の範囲（ノードに書いた `data`。仕様 11.1 節）が見える実行器を返します。
+    ///
+    /// レンダラは、`data` を持つノードに入るたびに、その子孫のイベントをこの実行器で実行します。`reload`・`loadMore` の先は
+    /// 作るときに渡した処理のままなので、同じ範囲で引くものを渡してください。
+    public func scoped(to data: SduiDataScope) -> SduiActionRunner {
+        var copy = self
+        copy.dataScope = data
+        return copy
     }
 
     /// アクション列を実行します。
@@ -415,13 +427,13 @@ public struct SduiActionRunner {
         switch to {
         case .top: position = .top
         case .bottom: position = .bottom
-        case let .key(value):
+        case let .key(value, align):
             let v = evaluate(value, at: "\(location).key", locals: locals)
             guard let key = SduiScrollRequest.key(of: v) else {
                 issue(.actionNotHandled, location, "scrollTo: the key must be a string or a number, got \(v.canonicalJSON)")
                 return .completed
             }
-            position = .key(key)
+            position = .key(key, align: align)
         }
         guard let scroll else {
             issue(.actionNotHandled, location, "scrollTo is not available")
@@ -512,7 +524,7 @@ public struct SduiActionRunner {
     private func evaluate(
         _ value: JsonValue, at location: String, locals: [String: JsonValue], report: SduiIssueReporter?
     ) -> JsonValue {
-        let scope = store.scope(functions: functions, strings: strings).probing(probe).adding(locals)
+        let scope = store.scope(functions: functions, data: dataScope, strings: strings).probing(probe).adding(locals)
         return SduiBinding.compile(value, location: location, report: report).evaluate(in: scope, report: report)
     }
 

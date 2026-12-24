@@ -273,3 +273,11 @@ test("部品を探すときは、NFD・半角カナ・全角英字でも見つ�
   const icons = PART_GROUPS.flatMap((g) => g.parts.map((p) => p.icon));
   assert.equal(new Set(icons).size, icons.length);
 });
+
+test("template を繰り返す row・column は、template を木に出し、子は置けない", () => {
+  const row = { type: "row", props: { items: [1] }, template: text("t") };
+  assert.deepEqual(treeRows(row).map((r) => r.slot), [null, "template"]);
+  assert.equal(canInsert(row, [], "children"), false);
+  assert.equal(canInsert({ type: "row" }, [], "children"), true);
+  assert.equal(canInsert({ type: "row" }, [], "template"), false);
+});

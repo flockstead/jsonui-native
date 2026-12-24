@@ -129,7 +129,10 @@
      "text": "カートを見る",
      "textWidth": 16.38
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "div",
@@ -318,7 +321,10 @@
      },
      "children": [],
      "src": "//cdn.example.com/images/winter-fair.webp",
-     "alt": "冬のまとめ買いフェア"
+     "alt": "冬のまとめ買いフェア",
+     "written": {
+      "width": "fixed"
+     }
     },
     {
      "tag": "h1",
@@ -505,7 +511,10 @@
        },
        "children": [],
        "text": "ひざ掛け",
-       "textWidth": 65.13
+       "textWidth": 65.13,
+       "written": {
+        "width": "fixed"
+       }
       },
       {
        "tag": "div",
@@ -538,7 +547,10 @@
        },
        "children": [],
        "text": "湯たんぽ",
-       "textWidth": 65.13
+       "textWidth": 65.13,
+       "written": {
+        "width": "fixed"
+       }
       },
       {
        "tag": "div",
@@ -571,7 +583,10 @@
        },
        "children": [],
        "text": "手袋（😊 あったか）",
-       "textWidth": 121.55
+       "textWidth": 121.55,
+       "written": {
+        "width": "fixed"
+       }
       }
      ]
     },

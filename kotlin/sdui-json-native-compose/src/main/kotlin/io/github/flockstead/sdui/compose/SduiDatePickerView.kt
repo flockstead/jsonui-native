@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -101,7 +102,8 @@ internal fun SduiDatePickerView(
             softWrap = false,
             overflow = TextOverflow.Ellipsis,
         )
-        BasicText("▾", style = textStyle)
+        // 開く印は飾りなので読み上げない。
+        BasicText("▾", Modifier.clearAndSetSemantics {}, style = textStyle)
     }
 }
 

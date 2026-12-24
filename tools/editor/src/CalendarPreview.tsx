@@ -1,10 +1,12 @@
+import { useTextScale } from "./preview-context.ts";
 import type { CSSProperties } from "react";
+import { DATE_WORDS, dateLanguage } from "./date-words.ts";
 import { isObject, type Json, type JsonObject } from "./json.ts";
 import type { PartAttributes } from "./preview-style.ts";
 
 /** `calendar` の見た目の下書き（仕様 13.1 節）。月の見出し・曜日・日の升目を、両 OS のレンダラと同じ並びで描く（押しても動かない）。 */
 export function CalendarPreview({ props, bound, style, text, ...rest }: { props: JsonObject; bound: Json | null; style: CSSProperties; text: CSSProperties } & PartAttributes) {
-  const ja = typeof props.locale === "string" && /^ja(?:[-_]|$)/i.test(props.locale);
+  const words = DATE_WORDS[typeof props.locale === "string" ? dateLanguage(props.locale) : "en"];
   const mondayFirst = props.weekStart === "monday";
   const tint = typeof props.tint === "string" && props.tint.startsWith("#") ? props.tint : "#6750A4";
   const labels = isObject(props.labels ?? null) ? (props.labels as JsonObject) : {};
@@ -15,7 +17,7 @@ export function CalendarPreview({ props, bound, style, text, ...rest }: { props:
   let shownFrom = (start ?? today).slice(0, 7);
   if (typeof props.min === "string" && shownFrom < props.min.slice(0, 7)) shownFrom = props.min.slice(0, 7);
   if (typeof props.max === "string" && shownFrom > props.max.slice(0, 7)) shownFrom = props.max.slice(0, 7);
-  // 押せる日は min〜max の中で disabledDates に無い日（13.1 節）。押せない日と、送れる月の外への矢印は薄く描く（#1477）。
+  // 押せる日は min〜max の中で disabledDates に無い日（13.1 節）。押せない日と、送れる月の外への矢印は薄く描く。
   const min = typeof props.min === "string" ? props.min.slice(0, 10) : null;
   const max = typeof props.max === "string" ? props.max.slice(0, 10) : null;
   const selectable = (day: string) => !disabled.has(day) && (min === null || day >= min) && (max === null || day <= max);
@@ -23,7 +25,7 @@ export function CalendarPreview({ props, bound, style, text, ...rest }: { props:
   const canGoForward = max === null || shownFrom < max.slice(0, 7);
   const year = Number(shownFrom.slice(0, 4)) || new Date().getFullYear();
   const month = Number(shownFrom.slice(5, 7)) || new Date().getMonth() + 1;
-  const names = ja ? ["日", "月", "火", "水", "木", "金", "土"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const names = words.calendarWeekdays;
   const weekdays = mondayFirst ? [...names.slice(1), names[0]] : names;
   const first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
   const blanks = (first - (mondayFirst ? 1 : 0) + 7) % 7;
@@ -31,7 +33,8 @@ export function CalendarPreview({ props, bound, style, text, ...rest }: { props:
   const cells: (string | null)[] = [...Array<null>(blanks).fill(null)];
   for (let d = 1; d <= days; d++) cells.push(`${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`);
   while (cells.length % 7 !== 0) cells.push(null);
-  const title = ja ? `${year}年${month}月` : `${MONTHS[month - 1]} ${year}`;
+  const title = words.title(year, words.longMonths[month - 1] ?? "");
+  const scale = useTextScale();
   const hasLabels = Object.values(labels).some((v) => v !== null);
   return (
     <div {...rest} style={{ width: "100%", ...style }}>
@@ -40,12 +43,12 @@ export function CalendarPreview({ props, bound, style, text, ...rest }: { props:
         <span style={{ width: 44, textAlign: "center", color: tint, opacity: canGoBack ? 1 : 0.3 }}>‹</span>
         <span style={{ width: 44, textAlign: "center", color: tint, opacity: canGoForward ? 1 : 0.3 }}>›</span>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", fontSize: 12, opacity: 0.6, textAlign: "center", height: 28 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", fontSize: 12 * scale, opacity: 0.6, textAlign: "center", height: 28 }}>
         {weekdays.map((w) => (
           <span key={w}>{w}</span>
         ))}
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", fontSize: `${scale}em` }}>
         {cells.map((day, i) => {
           if (day === null) return <span key={i} style={{ height: hasLabels ? 52 : 44 }} />;
           const filled = day === start || day === end;
@@ -58,7 +61,7 @@ export function CalendarPreview({ props, bound, style, text, ...rest }: { props:
                   {Number(day.slice(8))}
                 </span>
               </span>
-              {typeof label === "string" || typeof label === "number" || typeof label === "boolean" ? <span style={{ fontSize: 10, opacity: 0.6, whiteSpace: "nowrap", overflow: "hidden", maxWidth: "100%" }}>{String(label)}</span> : null}
+              {typeof label === "string" || typeof label === "number" || typeof label === "boolean" ? <span style={{ fontSize: 10 * scale, opacity: 0.6, whiteSpace: "nowrap", overflow: "hidden", maxWidth: "100%" }}>{String(label)}</span> : null}
             </span>
           );
         })}
@@ -66,8 +69,6 @@ export function CalendarPreview({ props, bound, style, text, ...rest }: { props:
     </div>
   );
 }
-
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 /** bind の値から、選んでいる始まりと終わり（1 日なら同じ日）。読めなければどちらも null。 */
 function selection(bound: Json | null): [string | null, string | null] {

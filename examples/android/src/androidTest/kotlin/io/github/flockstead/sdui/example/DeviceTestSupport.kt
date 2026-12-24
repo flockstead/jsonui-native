@@ -29,7 +29,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * 端末のテストの規則の並び：一番外に 1 テストの時間切れ（既定 4 分）、その内に見本の配信の差し替え、Compose の規則、一番内に [CloseActivityRule]。
- * エミュレータが重いときに止まったテストを待ち続けず、止まった所（スレッドの呼び出しの列）を落ちた理由に出す（#1119）。
+ * エミュレータが重いときに止まったテストを待ち続けず、止まった所（スレッドの呼び出しの列）を落ちた理由に出す。
  */
 internal fun deviceTestRules(compose: AndroidComposeTestRule<*, *>, timeoutMinutes: Long = 4): RuleChain = RuleChain
     .outerRule(Timeout.builder().withTimeout(timeoutMinutes, TimeUnit.MINUTES).withLookingForStuckThread(true).build())
@@ -84,7 +84,7 @@ class SampleServerRule : ExternalResource() {
             if (!url.startsWith(prefix)) throw FileNotFoundException("端末のテストではネットワークから取らない: $url")
             samples.respond(url.removePrefix(prefix))
         }
-        // apksim（#1143）のシステムサービスは作り物で、シェルの命令を受け付けないことがある。キーボードを見ない煙テストは
+        // apksimのシステムサービスは作り物で、シェルの命令を受け付けないことがある。キーボードを見ない煙テストは
         // それでも回せるので、ここでは落とさずにログに残す（キーボードのテストは、キーボードが出ないことで赤になる）。
         runCatching { instrumentation.uiAutomation.executeShellCommand("settings put secure show_ime_with_hard_keyboard 1").close() }
             .onFailure { Log.w("SduiDevice", "cannot show the on-screen keyboard with a hardware keyboard", it) }

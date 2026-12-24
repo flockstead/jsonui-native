@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -63,8 +64,8 @@ internal fun SduiSwipeCardsView(
 ) {
     val entries = cards.entries
     val boundTop = cards.bind?.let { SduiSwipeDeck.top(context.model.store.value(it), entries.size, "$propsLocation.bind", context.report) }
-    // bind が無いときの、いちばん上の番号。
-    var localTop by remember { mutableIntStateOf(0) }
+    // bind が無いときの、いちばん上の番号。別の画面・一覧の外から戻っても、払ったカードを出し直さない（SwiftUI の @State と同じ）。
+    var localTop by rememberSaveable { mutableIntStateOf(0) }
     // 払い終えて bind に書いた番号。bind の値が変わったら捨てる（描き直しが Store に追いつく前の 1 コマで、払ったカードが戻って見えないように）。
     var pending by remember(boundTop) { mutableStateOf<Int?>(null) }
     // いちばん上のカードの指の動き（dp。右・下が正）と、カードの幅（dp）。
@@ -81,7 +82,7 @@ internal fun SduiSwipeCardsView(
     // swipeCard（仕様 14.4 節）で払う口。出ている間、id で画面の表に入れ、払い方は描くたびに今のものにする。
     val handle = remember { SwipeHandle() }
     val id = node.id
-    if (id != null) {
+    if (id != null && !LocalSduiMeasureOnly.current) {
         val targets = context.model.swipeTargets
         DisposableEffect(targets, id, handle) {
             targets.register(id, handle) { direction -> handle.swipe?.invoke(direction) == true }
@@ -92,7 +93,7 @@ internal fun SduiSwipeCardsView(
         SideEffect { handle.swipe = null }
         val empty = node.slots["empty"] ?: return
         // 項目が 1 つ以上あるとき（払い切った後も）は、カードの分岐と同じ枠に収める（主軸は分け合いの取り分、交わる向きは
-        // crossFill で広げる。#481）。項目が無いときは分け合わず、空の部品の大きさになる（list の empty と同じ。仕様 14.4 節）。
+        // crossFill で広げる）。項目が無いときは分け合わず、空の部品の大きさになる（list の empty と同じ。仕様 14.4 節）。
         // 山の modifier（weight・id の外枠）を捨てないよう、スタイルによらず Box で包む（list の empty の [EmptySlot] と同じ）。
         // 小さい空の部品は左上に置く（SwiftUI の ZStack と同じ）。
         Box(modifier.then(if (entries.isEmpty()) Modifier else slot.crossFill())) {

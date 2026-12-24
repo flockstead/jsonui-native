@@ -288,7 +288,7 @@ export function buildGraph(screens: readonly BoardScreen[], library: JsonObject 
       const route = isObject(found) ? found.route : found;
       // 式でなければ、空・書いていない（置いたばかりのバナーなど）。
       const chosen = typeof route === "string" && route.includes("${");
-      issues.push({ screen: screen.name, path, message: chosen ? "行き先がその時の様子で変わるので、矢印にしていません（決まった画面へ移すなら行き先を選び直す）" : "タップすると移る画面を、まだ選んでいません（押しても移らない。右の欄で選ぶ）" });
+      issues.push({ screen: screen.name, path, message: chosen ? "行き先がその時の様子で変わるので、矢印にしていません（決まった画面へ移すなら行き先を選び直す）" : "タップすると移る画面を、まだ選んでいません（タップしても移らない。右の欄で選ぶ）" });
     }
   }
   return { edges: [...edges.values()], issues };
@@ -427,10 +427,14 @@ export interface BoardSource {
 }
 
 export type BoardLoad =
-  | { kind: "ready"; screens: BoardScreen[]; positions: Map<string, Point>; failures: string[] }
+  /** updated: 画面を最後に保存した日時（一覧の応答にあるものだけ）。 */
+  | { kind: "ready"; screens: BoardScreen[]; positions: Map<string, Point>; failures: string[]; updated: Map<string, string> }
   | { kind: "error"; message: string }
   /** 配信の Worker に届かない（vite だけで開いた・ログインしていない）。 */
   | { kind: "offline" };
+
+/** 読めなかった画面の知らせの頭（読み直せたら、これで始まる知らせを消す）。 */
+export const unreadHead = (name: string): string => `画面「${name}」を読めませんでした：`;
 
 /** 一度に取りに行く画面の数（Worker に一度に投げすぎない）。 */
 export const LOAD_CONCURRENCY = 6;
@@ -450,17 +454,21 @@ export async function loadBoard(source: BoardSource, onProgress: (done: number, 
     // 位置が取れなくても画面は出す（並べ直すだけ）。
     const board = await source.board();
     const positions = board.ok ? parsePositions(board.value) : new Map<string, Point>();
-    const failures: string[] = board.ok ? [] : [`枠の位置: ${board.message}`];
+    const failures: string[] = board.ok ? [] : [`画面の枠の位置を読めませんでした：${board.message}`];
     const list = await source.list();
-    if (!list.ok) return { kind: "error", message: `画面の一覧を取れない: ${list.message}` };
+    if (!list.ok) return { kind: "error", message: `画面の一覧を読めませんでした：${list.message}` };
     const raw = isObject(list.value) ? list.value.screens : undefined;
     if (!Array.isArray(raw)) return { kind: "error", message: "画面の一覧の形が違う（screens が配列でない）" };
     const names: string[] = [];
+    const updated = new Map<string, string>();
     for (const entry of raw) {
-      if (isObject(entry) && typeof entry.name === "string") names.push(entry.name);
+      if (!isObject(entry) || typeof entry.name !== "string") continue;
+      names.push(entry.name);
+      // 日時が読めない画面を、作ったばかりの画面と取り違えないよう、空でも入れる。
+      updated.set(entry.name, typeof entry.updatedAt === "string" ? entry.updatedAt : "");
     }
     const screens: BoardScreen[] = names.map((name) => ({ name, document: null }));
-    if (names.length < raw.length) failures.push(`一覧の ${raw.length - names.length} 件は名前が読めないので飛ばした`);
+    if (names.length < raw.length) failures.push(`画面の一覧のうち ${raw.length - names.length} 件は、名前を読めないので出していません`);
     let next = 0;
     let done = 0;
     const worker = async (): Promise<void> => {
@@ -474,21 +482,21 @@ export async function loadBoard(source: BoardSource, onProgress: (done: number, 
           got = { ok: false, message: message(error) };
         }
         if (!got.ok) {
-          failures.push(`${name}: ${got.message}`);
+          failures.push(`${unreadHead(name)}${got.message}`);
           screens[i] = { name, document: null, failed: true };
         } else if (isObject(got.value) && "draft" in got.value) {
           const hash = got.value.draftHash;
           screens[i] = { name, document: got.value.draft ?? null, draftHash: typeof hash === "string" ? hash : null };
         }
         else {
-          failures.push(`${name}: 応答の形が違う`);
+          failures.push(`${unreadHead(name)}サーバの答えの形が違います`);
           screens[i] = { name, document: null, failed: true };
         }
         onProgress(++done, names.length);
       }
     };
     await Promise.all(Array.from({ length: Math.min(LOAD_CONCURRENCY, names.length) }, worker));
-    return { kind: "ready", screens, positions, failures };
+    return { kind: "ready", screens, positions, failures, updated };
   } catch (error) {
     return { kind: "error", message: `画面を読み込めない: ${message(error)}` };
   }
@@ -592,6 +600,15 @@ export interface Box {
 
 /** 下に重なる道具の帯の分。ここに隠れている部品も、見えていないものとして動かす。 */
 const TOOLBAR_SPACE = 110;
+
+/** 部品（part）が、画面の枠（frame）の中で、何か分かるくらい見えているか（高さ・幅の半分か、見える所の 3 分の 1 以上）。編集の後に、見ている所をむやみに動かさないために使う。 */
+export function seenEnough(view: Box, frame: Box, part: Box): boolean {
+  const seen = (from: number, to: number, low: number, high: number): boolean => Math.min(to, high) - Math.max(from, low) >= Math.min((to - from) / 2, (high - low) / 3);
+  return (
+    seen(part.left, part.right, Math.max(view.left, frame.left), Math.min(view.right, frame.right)) &&
+    seen(part.top, part.bottom, Math.max(view.top, frame.top), Math.min(view.bottom - TOOLBAR_SPACE, frame.bottom))
+  );
+}
 
 /**
  * 部品（part）を見える所へ出すのに、キャンバスをどれだけ動かすか。見えていれば 0。

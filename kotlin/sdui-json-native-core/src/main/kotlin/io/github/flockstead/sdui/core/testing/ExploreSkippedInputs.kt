@@ -4,7 +4,7 @@ import io.github.flockstead.sdui.core.JsonValue
 import io.github.flockstead.sdui.core.component.SduiComponent
 
 /**
- * 入れる値の候補を作れず、状態をたどる検査が値を入れなかった入力部品 1 つ（仕様 `docs/spec/screen-explore.md` の `notExplored`、#1480）。
+ * 入れる値の候補を作れず、状態をたどる検査が値を入れなかった入力部品 1 つ（仕様 `docs/spec/screen-explore.md` の `notExplored`）。
  * [node] はノードの `id`（無ければ `null`）、[location] はノードの場所、[reason] は値を入れなかった訳。
  * その入力で変わる先は確かめていないので、`findings` が空でも、ここに出た入力は手で（か `given` を変えて）確かめる。
  */

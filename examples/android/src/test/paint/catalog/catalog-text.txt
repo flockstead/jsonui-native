@@ -1,5 +1,5 @@
 body scroll @0,64 360x656 w=fill h=fill bg=#FAF7F2 fill=#FAF7F2 tl=#FAF7F2
-body.children.0 column @0,64 360x2782 pad=12,16,32,16 w=fill
+body.children.0 column @0,64 360x3355 pad=12,16,32,16 w=fill
 body.children.0.children.0 column @16,76 328x466 w=fill
 body.children.0.children.0.children.0 text @16,76 258x19 | font=13 weight=600 color=#8A7E72
 body.children.0.children.0.children.1 column @16,103 328x253 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
@@ -56,45 +56,80 @@ body.children.0.children.5.children.1.children.2 text @32,1995 291x32 | font=20 
 body.children.0.children.5.children.1.children.3 text @32,2039 140x59 | font=40 weight=700 color=#3A3A3A maxLines=1 minScale=0.5
 body.children.0.children.5.children.2 text @16,2122 328x30 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
 body.children.0.children.5.children.3 text @16,2160 328x75 | font=13 color=#8A7E72
-body.children.0.children.6 column @16,2259 328x218 w=fill
-body.children.0.children.6.children.0 text @16,2259 199x19 | font=13 weight=600 color=#8A7E72
-body.children.0.children.6.children.1 column @16,2285 328x77 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
-body.children.0.children.6.children.1.children.0 text @32,2301 292x45 | font=15 color=#3A3A3A
-body.children.0.children.6.children.2 text @16,2371 328x62 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
-body.children.0.children.6.children.3 text @16,2441 325x36 | font=12 color=#8A7E72
-body.children.0.children.7 column @16,2501 328x313 w=fill
-body.children.0.children.7.children.0 text @16,2501 207x19 | font=13 weight=600 color=#8A7E72
-body.children.0.children.7.children.1 column @16,2527 328x147 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
-body.children.0.children.7.children.1.children.0 text @32,2543 282x45 | font=15 color=#3A3A3A
-body.children.0.children.7.children.1.children.1 text @32,2601 209x23 | font=15 color=#3A3A3A
-body.children.0.children.7.children.1.children.2 text @32,2635 296x23 | font=15 color=#3A3A3A maxLines=1
-body.children.0.children.7.children.2 text @16,2682 328x52 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
-body.children.0.children.7.children.3 text @16,2742 323x72 | font=12 color=#8A7E72
+body.children.0.children.6 column @16,2259 328x253 w=fill
+body.children.0.children.6.children.0 text @16,2259 197x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.6.children.1 column @16,2285 328x144 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.6.children.1.children.0 text @32,2301 200x22 w=200 | font=15 color=#3A3A3A maxLines=1
+body.children.0.children.6.children.1.children.1 text @32,2335 200x22 w=200 | font=15 color=#3A3A3A maxLines=1 clip
+body.children.0.children.6.children.1.children.2 text @32,2369 294x44 | font=15 color=#3A3A3A maxLines=2 clip
+body.children.0.children.6.children.2 text @16,2437 328x30 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.6.children.3 text @16,2475 317x36 | font=12 color=#8A7E72
+body.children.0.children.7 column @16,2535 328x273 w=fill
+body.children.0.children.7.children.0 text @16,2535 266x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.7.children.1 column @16,2562 328x132 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.7.children.1.children.0 row @32,2578 146x25
+body.children.0.children.7.children.1.children.0.children.0 text @32,2580 88x22 | font=15 color=#3A3A3A
+body.children.0.children.7.children.1.children.0.children.1 text @132,2578 46x25 pad=4,8,4,8 bg=#F3ECE3 r=6 | font=15 weight=700 color=#3A3A3A
+body.children.0.children.7.children.1.children.1 row @32,2615 125x25
+body.children.0.children.7.children.1.children.1.children.0 text @32,2617 67x22 | font=15 color=#3A3A3A
+body.children.0.children.7.children.1.children.1.children.1 text @111,2615 46x25 pad=4,8,4,8 bg=#F3ECE3 r=6 | font=15 weight=700 color=#3A3A3A
+body.children.0.children.7.children.1.children.2 row @32,2653 131x25
+body.children.0.children.7.children.1.children.2.children.0 text @32,2655 73x22 | font=15 color=#3A3A3A
+body.children.0.children.7.children.1.children.2.children.1 text @117,2653 46x25 pad=4,8,4,8 bg=#F3ECE3 r=6 | font=15 weight=700 color=#3A3A3A
+body.children.0.children.7.children.2 text @16,2702 328x44 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.7.children.3 text @16,2754 324x54 | font=12 color=#8A7E72
+body.children.0.children.8 column @16,2832 328x218 w=fill
+body.children.0.children.8.children.0 text @16,2832 199x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.8.children.1 column @16,2859 328x77 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.8.children.1.children.0 text @32,2875 292x45 | font=15 color=#3A3A3A
+body.children.0.children.8.children.2 text @16,2944 328x62 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.8.children.3 text @16,3014 325x36 | font=12 color=#8A7E72
+body.children.0.children.9 column @16,3074 328x313 w=fill
+body.children.0.children.9.children.0 text @16,3074 207x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.9.children.1 column @16,3101 328x147 pad=16,16,16,16 w=fill bg=#FFFFFF r=12
+body.children.0.children.9.children.1.children.0 text @32,3117 282x45 | font=15 color=#3A3A3A
+body.children.0.children.9.children.1.children.1 text @32,3174 209x23 | font=15 color=#3A3A3A
+body.children.0.children.9.children.1.children.2 text @32,3209 296x23 | font=15 color=#3A3A3A maxLines=1
+body.children.0.children.9.children.2 text @16,3255 328x52 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72
+body.children.0.children.9.children.3 text @16,3315 323x72 | font=12 color=#8A7E72
 text "\"fontFamily\": \"serif\" | \"monospace\" | \"r…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=3
 text "\"format\": \"markdown\", \"text\": \"**太字** と …" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
 text "\"maxLines\": 1, \"minimumScaleFactor\": 0.5" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=1
+text "\"maxLines\": 1, \"textOverflow\": \"clip\"" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=1
 text "\"maxLines\": 2, \"textAlign\": \"center\", \"l…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
 text "\"spans\": [{ \"text\": \"利用規約\", \"link\": \"ter…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=3
+text "\"textScaling\": \"fixed\"  /  \"textScaling\"…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
 text "1 行に収まらない長い文も、format の無い text と同じく maxLi…" @0,0 0x0 size=15 color=#3A3A3A align=Left lines=1
 text "1 行に縮めて収める（minimumScaleFactor）" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "1 行目は書かないとき（末尾が …）。clip は、最後に見える行に入りきらない…" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=2
+text "1.3 倍まで" @0,0 0x0 size=15 color=#3A3A3A align=Left lines=1
 text "50%OFF 期間限定セール" @0,0 0x0 size=40 weight=700 color=#3A3A3A align=Left lines=1
 text "50%OFF 期間限定セール" @0,0 0x0 size=40 weight=700 color=#8A7E72 align=Left lines=1
+text "9:41" @0,0 0x0 size=15 weight=700 color=#3A3A3A align=Left lines=1
+text "9:41" @0,0 0x0 size=15 weight=700 color=#3A3A3A align=Left lines=1
+text "9:41" @0,0 0x0 size=15 weight=700 color=#3A3A3A align=Left lines=1
 text "{ \"type\": \"text\", \"props\": { \"text\": \"…\"…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
 text "{ \"type\": \"text\", \"props\": { \"text\": \"大見…" @0,0 0x0 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=3
 text "¥12,800 税込・送料無料でお届けします" @0,0 0x0 size=20 color=#3A3A3A align=Left lines=1
+text "… を付けずに切る（textOverflow）" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
 text "ようこそ、*星*のひと さん 🎉" @0,0 0x0 size=15 color=#3A3A3A align=Left lines=1
 text "リンクを押すと onLink が、押した部分の link の値（${link}）…" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=2
 text "下線" @0,0 0x0 size=16 color=#3A3A3A align=Left deco=TextDecoration.Underline lines=1
 text "中央揃え" @0,0 0x0 size=15 color=#3A3A3A align=Center lines=1
 text "丸ゴシック（rounded）" @0,0 0x0 size=16 family=FontFamily.Default color=#3A3A3A align=Left lines=1
+text "二行に収まらない長い案内文は、二行目に入る所までを描いて、続きは描きません。読み…" @0,0 0x0 size=15 color=#3A3A3A align=Left lines=2
 text "入りきらない文字を、字の大きさを半分まで小さくして 1 行に収めます（1 つ目）…" @0,0 0x0 size=13 color=#8A7E72 align=Left lines=4
 text "取り消し線" @0,0 0x0 size=16 color=#8A7E72 align=Left deco=TextDecoration.LineThrough lines=1
 text "固定の高さに入りきらない文字" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
 text "固定の高さより長い文字です。日本語・English・😀 を混ぜた 3 行ぶんの文…" @0,0 0x0 size=16 color=#3A3A3A align=Left lines=1
 text "固定の高さより長い文字です。日本語・English・😀 を混ぜた 3 行ぶんの文…" @0,0 0x0 size=16 color=#3A3A3A align=Left lines=1
+text "夏の新作 Summer Collection のおしらせ 😀 くわしくは店頭で" @0,0 0x0 size=15 color=#3A3A3A align=Left lines=1
+text "夏の新作 Summer Collection のおしらせ 😀 くわしくは店頭で" @0,0 0x0 size=15 color=#3A3A3A align=Left lines=1
 text "太字・斜体・取り消し・コード を 1 つの文の中で使えます。使い方を見る" @0,0 0x0 size=15 color=#3A3A3A align=Left lines=2
 text "字間を広く" @0,0 0x0 size=16 color=#3A3A3A align=Left ls=4 lines=1
+text "拡大しない" @0,0 0x0 size=15 color=#3A3A3A align=Left lines=1
 text "文の中の記法（format: markdown）" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "文字の大きさの設定に従う範囲（textScaling）" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
 text "斜体（italic）" @0,0 0x0 size=16 style=Italic color=#3A3A3A align=Left lines=1
 text "明朝・セリフ体（serif）" @0,0 0x0 size=16 family=FontFamily.Serif color=#3A3A3A align=Left lines=1
 text "書いた文の中の記法だけを読みます。${} で埋め込んだ値（ここでは名前の「*星*…" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=4
@@ -102,10 +137,12 @@ text "書体と飾り" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left line
 text "末尾揃え" @0,0 0x0 size=15 color=#3A3A3A align=Right lines=1
 text "注記の小さな文字" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=1
 text "短い 😀" @0,0 0x0 size=40 weight=700 color=#3A3A3A align=Left lines=1
+text "端末の「文字の大きさ」を変えると違いが出ます。書いた部品の中の文字にも効きます。…" @0,0 0x0 size=12 color=#8A7E72 align=Left lines=3
 text "等幅（monospace） 0123456789" @0,0 0x0 size=16 family=FontFamily.Monospace color=#3A3A3A align=Left lines=1
 text "続けるには利用規約とプライバシーの方針に同意してください。必須" @0,0 0x0 size=15 color=#3A3A3A align=Left lines=2
 text "行の高さを広げた文です。行と行の間だけが広がり、1 行目の上には足しません。読み…" @0,0 0x0 size=15 color=#3A3A3A align=Left lh=28 lines=3
 text "行数と揃え" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "設定のとおり" @0,0 0x0 size=15 color=#3A3A3A align=Left lines=1
 text "部分ごとの装飾とリンク（spans）" @0,0 0x0 size=13 weight=600 color=#8A7E72 align=Left lines=1
 text "長い文を 2 行で切ります。ここから先は省略記号になるので、一覧の説明文のように…" @0,0 0x0 size=15 color=#3A3A3A align=Left lines=2
 text "高さを決めた文字は、入りきらない行を見せません。行の数で決めたいときは maxL…" @0,0 0x0 size=13 color=#8A7E72 align=Left lines=2

@@ -1,5 +1,5 @@
 body scroll @0,116 402x675 w=fill h=fill bg=#FAF7F2
-body.children.0 column @0,116 402x647 pad=12,16,32,16 w=fill
+body.children.0 column @0,116 402x661 pad=12,16,32,16 w=fill
 body.children.0.children.0 column @16,128 370x171 w=fill
 body.children.0.children.0.children.0 text @16,128 184x16 | font=13 weight=600 color=#8A7E72 ink=#7E7165
 body.children.0.children.0.children.1 column @16,152 370x72 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FEFEFE tl=#FAF7F2
@@ -12,10 +12,10 @@ body.children.0.children.1.children.1 column @16,347 370x72 pad=16,16,16,16 w=fi
 body.children.0.children.1.children.1.children.0 button @32,363 338x40 pad=10,16,10,16 w=fill bg=#007AFF r=10 | weight=600 color=#FFFFFF align=center fill=#0079FF tl=#FFFFFF
 body.children.0.children.1.children.2 text @16,427 370x45 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#F3ECE3 ink=#7C6F63
 body.children.0.children.1.children.3 text @16,480 294x14 | font=12 color=#8A7E72 ink=#7E7165
-body.children.0.children.2 column @16,518 370x213 w=fill
+body.children.0.children.2 column @16,518 370x227 w=fill
 body.children.0.children.2.children.0 text @16,518 161x16 | font=13 weight=600 color=#8A7E72 ink=#7B6E62
 body.children.0.children.2.children.1 column @16,542 370x100 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FEFEFE tl=#FAF7F2
 body.children.0.children.2.children.1.children.0 button @32,558 338x40 pad=10,16,10,16 w=fill bg=#007AFF r=10 | weight=600 color=#FFFFFF align=center fill=#0079FF tl=#FFFFFF
 body.children.0.children.2.children.1.children.1 text @32,610 56x16 | font=13 color=#8A7E72 ink=#7F7264
-body.children.0.children.2.children.2 text @16,650 370x45 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#F3ECE3 ink=#7C7063
-body.children.0.children.2.children.3 text @16,702 363x29 | font=12 color=#8A7E72 ink=#7D7063
+body.children.0.children.2.children.2 text @16,650 370x59 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#F3ECE3 ink=#7C7063
+body.children.0.children.2.children.3 text @16,717 363x29 | font=12 color=#8A7E72 ink=#7D6F62

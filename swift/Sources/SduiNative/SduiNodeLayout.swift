@@ -32,7 +32,7 @@ extension SduiComponent {
     }
 
     /// 押した場所で、`stack` の下に重なった兄弟へ押す操作を通さないもの（Compose の `blocksTapsBelow` と同じ判定。仕様 13 節）。
-    /// 自分で何かを描くもの（`text`・`image`・`video`・`map`・`icon`・`divider`・`markdown`・`progress`・`skeleton`・`qrCode`・`barcode`・`table`）と、塗り・すりガラスのあるもの。
+    /// 自分で何かを描くもの（`text`・`image`・`video`・`map`・`icon`・`divider`・`markdown`・`html`・`progress`・`skeleton`・`qrCode`・`barcode`・`table`）と、塗り・すりガラスのあるもの。
     /// 止めるのはノードの枠全体（`padding` を含む）で、描いた所だけではない（`width: fill` の短い文字の空いた所も止める）。
     /// 塗りの無い `column`・`row`・`stack`・`spacer` の空いた所と、`border` だけの枠の内側は通す。
     func blocksTapsBelow(style: SduiStyle) -> Bool {
@@ -62,7 +62,7 @@ extension SduiComponent {
 /// 外側（祖先）の `onTap`・スクロールは今までどおり受ける（当たりの形を決めるだけで、押す操作は受けない）。
 ///
 /// [enabled] は式の値（`background` が null か色か）で変わるので、`if` で View の形を分けない。分けると、切り替えのたびに
-/// 中身の木が作り直され、子の @State・スクロールの位置・フォーカスが消える（#472）。形を保ったまま、枠全体の当たりを
+/// 中身の木が作り直され、子の @State・スクロールの位置・フォーカスが消える。形を保ったまま、枠全体の当たりを
 /// 後ろに敷いた透明な四角で取り、止めないときはその四角の当たりだけを切る。
 struct SduiBlocksTapsBelow: ViewModifier {
     let enabled: Bool
@@ -72,7 +72,21 @@ struct SduiBlocksTapsBelow: ViewModifier {
     }
 }
 
-/// 並べるもの（`column`・`row`・`stack`）を、親が渡す大きさより大きくしない（仕様 13 節のはみ出し。#73）。
+extension SduiNodeView {
+    /// 項目も `empty` も頭・末尾も無い `list`・`grid`・`pager`・`swipeCards` か（何も描かず、場所も並びの間隔も取らない。仕様 14 節）。
+    func drawsNothing(_ component: SduiComponent) -> Bool {
+        let isEmpty = switch component {
+        case let .list(list): list.entries.isEmpty && node.slots["header"] == nil && node.slots["footer"] == nil
+        case let .grid(grid): grid.entries.isEmpty && node.slots["header"] == nil && node.slots["footer"] == nil
+        case let .pager(pager): pager.entries.isEmpty
+        case let .swipeCards(cards): cards.entries.isEmpty
+        default: false
+        }
+        return isEmpty && node.slots["empty"] == nil
+    }
+}
+
+/// 並べるもの（`column`・`row`・`stack`）を、親が渡す大きさより大きくしない（仕様 13 節のはみ出し）。
 ///
 /// SwiftUI の `VStack`・`HStack`・`ZStack` は、はみ出す子の大きさまで広がる。Compose の `Column`・`Row`・`Box` は親の制約より
 /// 大きくならず、はみ出す子を自分の揃えで置く。両方をそろえるため、渡された大きさに収め、中身を [alignment]（自分の揃え）で置く。
@@ -229,7 +243,7 @@ extension EnvironmentValues {
     }
 
     /// 外側の `scroll`・`marquee` が並べていて、大きさに上限の無い向き（``sduiScrollingAxes`` から、間にその向きの固定の大きさ
-    /// （`width`・`height`・`aspectRatio`）を持つノードがある向きを外したもの。Compose の `LocalSduiUnboundedAxes` と、スクロールが
+    /// （`width`・`height`・`aspectRatio`）か上限（`maxWidth`・`maxHeight`）を持つノードがある向きを外したもの。Compose の `LocalSduiUnboundedAxes` と、スクロールが
     /// 測る制約の上限の有無に当たる）。`scroll`・`list`・`grid` は、この向きに動くときだけ自分ではスクロールせずに並べる（仕様 13 節）。
     var sduiUnboundedAxes: Set<SduiAxis> {
         get { self[UnboundedAxesKey.self] }
@@ -267,20 +281,61 @@ extension SduiComponent {
 }
 
 extension SduiStyle {
-    /// スタイルが自分の枠の大きさを決めるか（`width`・`height`・`aspectRatio`・`padding`・`ignoresSafeArea` のどれかがある）。
+    /// スタイルが自分の枠の大きさを決めるか（`width`・`height` とその下限・上限、`aspectRatio`・`padding`・`ignoresSafeArea` のどれかがある）。
     /// 無ければ（背景・枠線・角丸・影・opacity などの見た目だけなら）、`async` は自分の枠を持たず、中身が親の並びに直に置いたように
     /// 大きさを決める（仕様 14.2 節。Compose の `ownsFrame` と同じ判定）。
     var ownsFrame: Bool {
-        width != nil || height != nil || aspectRatio != nil || padding != nil || ignoresSafeArea != nil
+        width != nil || height != nil || limitsSize || aspectRatio != nil || padding != nil || ignoresSafeArea != nil
+    }
+
+    /// 幅・高さの下限か上限があるか（数の幅・高さには、読むときに当て終わっている。仕様 12 節）。
+    var limitsSize: Bool {
+        minWidth != nil || maxWidth != nil || minHeight != nil || maxHeight != nil
+    }
+
+    /// `props` に下限・上限のキーがあるか（値が `null` でも）。枠で包むかをこれで決め、式の値が変わっても包み方を変えない
+    /// （包み方が変わると、中身の状態・スクロールの位置・フォーカスが作り直される）。
+    static func writesLimits(_ props: [String: JsonValue]) -> Bool {
+        ["minWidth", "maxWidth", "minHeight", "maxHeight"].contains { props[$0] != nil }
+    }
+
+    /// 下限・上限を外した写し。
+    var withoutLimits: SduiStyle {
+        var style = self
+        style.minWidth = nil
+        style.maxWidth = nil
+        style.minHeight = nil
+        style.maxHeight = nil
+        return style
+    }
+
+    /// 既定の大きさ [length] の部品が使う長さ。上限（余白を引いたもの）より大きくしない（Compose は制約で縮む）。
+    func fitted(_ length: Double, _ axis: SduiAxis) -> CGFloat {
+        let padded = switch axis {
+        case .horizontal: maxWidth.map { $0 - (padding?.start ?? 0) - (padding?.end ?? 0) }
+        case .vertical: maxHeight.map { $0 - (padding?.top ?? 0) - (padding?.bottom ?? 0) }
+        }
+        return CGFloat(max(0, min(length, padded ?? length)))
+    }
+
+    /// 並べる向き [axis] の上限。残りを分け合う子は、分けた長さとこの長さの小さい方になる（余りはほかの子に配らない。仕様 13 節）。
+    func maxLength(_ axis: SduiAxis?) -> CGFloat? {
+        switch axis {
+        case .horizontal?: maxWidth.map { CGFloat($0) }
+        case .vertical?: maxHeight.map { CGFloat($0) }
+        case nil: nil
+        }
     }
 }
 
 extension SduiStyle {
-    /// 固定の大きさで上限ができる向き（`width` の数は横、`height` の数は縦、`aspectRatio` は両方）。外側の `scroll` の中でも、
+    /// 固定の大きさで上限ができる向き（`width` の数・`maxWidth` は横、`height` の数・`maxHeight` は縦、`aspectRatio` は両方）。外側の `scroll` の中でも、
     /// このノードの中（と自分）はその向きに上限がある（``SwiftUI/EnvironmentValues/sduiUnboundedAxes``。仕様 13 節）。
     var boundedAxes: Set<SduiAxis> {
         if aspectRatio != nil { return [.horizontal, .vertical] }
         var axes: Set<SduiAxis> = []
+        if maxWidth != nil { axes.insert(.horizontal) }
+        if maxHeight != nil { axes.insert(.vertical) }
         if case .fixed = width { axes.insert(.horizontal) }
         if case .fixed = height { axes.insert(.vertical) }
         return axes

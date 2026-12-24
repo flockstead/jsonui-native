@@ -154,8 +154,8 @@ extension SduiComponent {
 
         /// 曜日の見出し（`weekStart` から 7 つ。`en` は `Sun`〜`Sat`、`ja` は `日`〜`土`）。
         public var weekdayNames: [String] {
-            // 2023-01-01 は日曜。
-            (0..<7).map { Self.weekdayFormat(language).format(SduiDate(validYear: 2023, month: 1, day: 1 + ($0 + weekStart.weekday) % 7)) }
+            let names = SduiDateWords.of(language).calendarWeekdays
+            return (0..<7).map { names[($0 + weekStart.weekday) % 7] }
         }
 
         /// 月の見出し（`en` は `December 2026`、`ja` は `2026年12月`）。
@@ -171,19 +171,19 @@ extension SduiComponent {
         }
 
         /// 前の月・次の月へ送るボタンの読み上げ。
-        public var previousMonthLabel: String { language == .ja ? "前の月" : "Previous month" }
-        public var nextMonthLabel: String { language == .ja ? "次の月" : "Next month" }
+        public var previousMonthLabel: String { SduiDateWords.of(language).previousMonth }
+        public var nextMonthLabel: String { SduiDateWords.of(language).nextMonth }
 
         // 描くたびに読み直さないよう、言語ごとに 1 回だけ読む。不変条件: 固定の書式は y・M・d・E だけで書いてあり、いつも読める。
-        private static let weekdayFormats = formats(ja: "E", en: "E")
-        private static let titleFormats = formats(ja: "y年M月", en: "MMMM y")
-        private static let spokenFormats = formats(ja: "y年M月d日(E)", en: "EEEE, MMMM d, y")
+        private static let titleFormats = formats(\.titlePattern)
+        private static let spokenFormats = formats(\.spokenPattern)
 
-        private static func formats(ja: String, en: String) -> [SduiDateFormat.Language: SduiDateFormat] {
-            [.ja: SduiDateFormat.parse(ja, language: .ja)!, .en: SduiDateFormat.parse(en, language: .en)!]
+        private static func formats(_ pattern: (SduiDateWords) -> String) -> [SduiDateFormat.Language: SduiDateFormat] {
+            Dictionary(uniqueKeysWithValues: SduiDateFormat.Language.allCases.map {
+                ($0, SduiDateFormat.parse(pattern(SduiDateWords.of($0)), language: $0)!)
+            })
         }
 
-        private static func weekdayFormat(_ language: SduiDateFormat.Language) -> SduiDateFormat { weekdayFormats[language]! }
         private static func titleFormat(_ language: SduiDateFormat.Language) -> SduiDateFormat { titleFormats[language]! }
         private static func spokenFormat(_ language: SduiDateFormat.Language) -> SduiDateFormat { spokenFormats[language]! }
     }

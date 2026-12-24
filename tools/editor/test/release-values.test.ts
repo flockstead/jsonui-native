@@ -1,4 +1,4 @@
-// 公開の前の検査：式の値の型の食い違い（src/release-values.ts、#1064）。式言語は暗黙の変換をしないので、型の合わない演算は
+// 公開の前の検査：式の値の型の食い違い（src/release-values.ts）。式言語は暗黙の変換をしないので、型の合わない演算は
 // 両 OS で黙って null か false になる。
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -101,7 +101,7 @@ test("部品の束の部品が書く state も数える。中身の分からな�
 test("scrollState はオブジェクトを書く。深すぎてたどりきれない画面は state を見ない", () => {
   const scroll = { type: "scroll", scrollState: "sc", children: [] };
   assert.equal(count(screen({ sc: "x" }, scroll, text("${state.sc.scrolled == true}"))), 0);
-  // scrollState が書かなければ sc は文字のままで、中は読めない（#1536）。
+  // scrollState が書かなければ sc は文字のままで、中は読めない。
   assert.equal(count(screen({ sc: "x" }, text("${state.sc.scrolled == true}"))), 1);
   assert.equal(count(screen({ sc: "x" }, text("${state.sc == 1}"))), 1);
   let deep: Json = { type: "textField", props: { bind: "q" } };

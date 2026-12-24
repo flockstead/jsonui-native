@@ -90,6 +90,8 @@ extension SduiComponent {
         public var scrollState: SduiScrollStateBinding?
         /// 並べ始める端（仕様 14.1 節）。`bottom` は縦の `list` だけ（横では `top`）。
         public var anchor: SduiListAnchor = .top
+        /// 行を指で並べ替える（仕様 14.1 節）。`nil` なら並べ替えられない。見出しで区切らない縦の `list` だけ。
+        public var reorder: SduiListReorder?
 
         public init(entries: [SduiListEntry] = [], axis: SduiAxis = .vertical, spacing: Double = 0, sections: [SduiListSection] = []) {
             self.entries = entries
@@ -106,8 +108,10 @@ extension SduiComponent {
     public struct Grid: Sendable, Hashable {
         /// 描く項目。
         public var entries: [SduiListEntry]
-        /// 列の数（1〜12）。
+        /// 列の数（1〜12）。`minColumnWidth` があれば、幅が決まらない所だけで使う。
         public var columns: Int
+        /// 1 列の最小の幅（pt / dp。1 以上）。あれば、列の数を幅から決める（``SduiFlowLayout/columns(width:spacing:minColumnWidth:limit:)``）。
+        public var minColumnWidth: Double?
         /// 項目と項目の間隔（縦横とも。pt / dp）。
         public var spacing: Double
         /// スクロールの様子を書く先（仕様 13 節）。`nil` なら書かない。
@@ -127,23 +131,29 @@ extension PropReader {
     /// `items` と `key` から項目を作る。項目の数に比例する手間がかかるので、`entrySlot` があれば、
     /// `items`・`key` の値が前と同じ間は前の結果を使い回す（報告は前と同じものを流し直す）。
     /// [readsSection] が真（`list`）なら `section` も読む。`grid`・`pager` は読まない（スキーマにも無いキー）。
-    func entries(readsSection: Bool) -> [SduiListEntry] {
-        guard let slot = entrySlot else { return buildEntries(readsSection: readsSection) }
+    func entries(readsSection: Bool, limit: Int = SduiComponent.List.maxItems) -> [SduiListEntry] {
+        guard let slot = entrySlot else { return buildEntries(readsSection: readsSection, limit: limit) }
         return slot.cache.entries(
             slot: slot.name, items: props.exactValue(forKey: "items"), key: props.exactValue(forKey: "key"),
             section: readsSection ? props.exactValue(forKey: "section") : nil, location: location, report: report
         ) { recorder in
             var reader = self
             reader.report = recorder
-            return reader.buildEntries(readsSection: readsSection)
+            return reader.buildEntries(readsSection: readsSection, limit: limit)
         }
     }
 
-    private func buildEntries(readsSection: Bool) -> [SduiListEntry] {
+    /// `row`・`column` が繰り返す項目（仕様 13 節「並びの繰り返し」）。`items` を書いていなければ、`key` も見ずに空。
+    func repeatedEntries() -> [SduiListEntry] {
+        guard props.exactValue(forKey: "items") != nil else { return [] }
+        return entries(readsSection: false, limit: SduiComponent.Row.maxItems)
+    }
+
+    private func buildEntries(readsSection: Bool, limit: Int) -> [SduiListEntry] {
         var items = read("items", "an array") { $0.arrayValue } ?? []
-        if items.count > SduiComponent.List.maxItems {
-            report?(SduiIssue(.invalidProp, at: "\(location).items", "only the first \(SduiComponent.List.maxItems) items are shown"))
-            items = Array(items.prefix(SduiComponent.List.maxItems))
+        if items.count > limit {
+            report?(SduiIssue(.invalidProp, at: "\(location).items", "only the first \(limit) items are shown"))
+            items = Array(items.prefix(limit))
         }
         let keyPath = read("key", "a dot-separated path such as \"id\"") { $0.stringValue.flatMap { JsonPath(parsing: $0) } }
         let sectionPath = readsSection
@@ -237,6 +247,12 @@ public final class SduiListEntryCache: @unchecked Sendable {
     /// `location` はノードの場所、`itemKeys` は囲む `list` の項目のキー（外側から順）。
     public func slot(type: String, location: String, itemKeys: [String]) -> Slot? {
         guard Self.listTypes.contains(where: { $0.unicodeScalars.elementsEqual(type.unicodeScalars) }) else { return nil }
+        return slot(Self.slotName(location: location, itemKeys: itemKeys))
+    }
+
+    /// `node` の場所。``slot(type:location:itemKeys:)`` の種類に加えて、`template` を書いた `row`・`column`（項目の数だけ繰り返す並び）にも作る。
+    public func slot(node: SduiNode, location: String, itemKeys: [String]) -> Slot? {
+        guard node.repeatsTemplate else { return slot(type: node.type, location: location, itemKeys: itemKeys) }
         return slot(Self.slotName(location: location, itemKeys: itemKeys))
     }
 

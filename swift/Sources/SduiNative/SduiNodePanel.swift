@@ -7,7 +7,7 @@ extension SduiNodeView {
     /// 中身は `column` と同じに上から縦に並べ、ノードのスタイルは中身の枠に掛ける。`onAppear`・ノードの `data` は開くたびに始める。
     @ViewBuilder
     func panelNode(
-        _ panel: SduiComponent.Panel, style: SduiStyle, propsLocation: String, inner: SduiRenderContext
+        _ panel: SduiComponent.Panel, style: SduiStyle, writesTextScaling: Bool, propsLocation: String, inner: SduiRenderContext
     ) -> some View {
         let store = context.model.store
         let value = panel.bind.map { store.value(at: $0) } ?? .null
@@ -29,15 +29,17 @@ extension SduiNodeView {
             }
             // 子の幅は中身の幅いっぱいに広げず、書き始め側に寄せる。スタイル（背景など）は中身の枠（パネルの幅）に掛ける。
             .frame(maxWidth: .infinity, alignment: .topLeading)
-            .sduiStyle(style, alignment: .topLeading, containsAccessibility: containsAccessibility(nil))
+            .sduiStyle(style, alignment: .topLeading, containsAccessibility: containsAccessibility(nil), limits: style.limitsSize)
             // スタイルの値が変わったときの動き（仕様 12 節）。
             .sduiAnimation(style)
             // パネルの中は外側の scroll の中ではない。
             .environment(\.sduiScrollingAxes, [])
             .environment(\.sduiUnboundedAxes, [])
-            .modifier(TransitionAnimation(node: node, scope: childScope(inner)))
+            .modifier(TransitionAnimation(node: node, scope: childScope(inner), entries: []))
+            // 文字の拡大の指定（仕様 12 節の textScaling）。
+            .modifier(SduiTextScalingIfNeeded(writes: writesTextScaling, scaling: style.textScaling))
             .background { if let id = node.id { SduiFrameProbe(id: id) } }
-            // 配置の検査には、パネルがあることを残す（中身は別の窓に描く。#1075）。
+            // 配置の検査には、パネルがあることを残す（中身は別の窓に描く）。
             .background {
                 SduiLayoutProbe(
                     location: location, itemKeys: itemKeys, type: node.type, id: node.id, props: [:], propsLocation: propsLocation,

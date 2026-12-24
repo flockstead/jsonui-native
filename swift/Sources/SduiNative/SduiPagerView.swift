@@ -40,7 +40,7 @@ struct SduiPagerView: View {
     var body: some View {
         if pager.entries.isEmpty {
             if let empty = node.slots["empty"] {
-                // 入れ物で包み、空の部品が付ける layoutValue（panel の「並べ方の外」など）を pager の外へ出さない（#524。#481 と同じ形）。
+                // 入れ物で包み、空の部品が付ける layoutValue（panel の「並べ方の外」など）を pager の外へ出さない（#481 と同じ形）。
                 ZStack(alignment: .topLeading) {
                     AnyView(SduiNodeView(node: empty, location: "\(location).empty", locals: locals, itemKeys: itemKeys, context: context))
                 }
@@ -49,7 +49,8 @@ struct SduiPagerView: View {
             pages(template)
                 .overlay(alignment: .bottom) { indicator }
                 // 項目が空から入ったときも、Store の値のページから始める（Compose と同じ）。
-                .onAppear { if selection != page { selection = page } }
+                // bind が無ければ page はいつも 0 なので合わせない（別の画面から戻っても onAppear は走る。めくったページのまま）。
+                .onAppear { if pager.bind != nil, selection != page { selection = page } }
                 .onChange(of: page) { newPage in
                     // Store の値が変わったら、そのページへ動かす（めくって書いた値なら同じなので動かない）。
                     if selection != newPage { withAnimation { selection = newPage } }
@@ -88,7 +89,7 @@ struct SduiPagerView: View {
         .tabViewStyle(.page(indexDisplayMode: .never))
         #else
         // macOS にはページの TabView が無いので、今のページだけを描く（めくれない）。ZStack で包み、ページ（テンプレートの
-        // ノード）が付ける並べ方の値（SduiStretchKey など。内側が勝つ）が、pager の値を上書きしないようにする（#492）。
+        // ノード）が付ける並べ方の値（SduiStretchKey など。内側が勝つ）が、pager の値を上書きしないようにする。
         ZStack {
             if let entry = pager.entries.first(where: { $0.index == current }) {
                 pageView(template, entry)

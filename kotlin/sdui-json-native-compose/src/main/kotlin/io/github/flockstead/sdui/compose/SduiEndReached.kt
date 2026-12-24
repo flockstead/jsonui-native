@@ -58,6 +58,7 @@ internal fun endReachedAction(
  */
 @Composable
 internal fun SduiEndReachedEffect(endReached: SduiEndReached, index: Int, count: Int) {
+    if (LocalSduiMeasureOnly.current) return
     val current = rememberUpdatedState(endReached)
     DisposableEffect(index, count) {
         // 伝えた先（ゲートのキー）に消えたことも伝えるので、始めたときの値を取っておく。

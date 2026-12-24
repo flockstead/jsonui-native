@@ -16,7 +16,7 @@ extension SduiNodeView {
         )
     }
 
-    /// 枠を読み上げの入れ物にするか（#472。``SduiAccessibilityContainer``）。[component] が `nil`（パネルの中身）なら押せない枠とみなす。
+    /// 枠を読み上げの入れ物にするか（``SduiAccessibilityContainer``）。[component] が `nil`（パネルの中身）なら押せない枠とみなす。
     func containsAccessibility(_ component: SduiComponent?) -> Bool {
         SduiAccessibilityContainer.contains(
             mayHaveBackground: SduiAccessibilityContainer.mayHaveBackground(props: node.propsBinding, type: node.type, theme: context.theme),

@@ -5,7 +5,7 @@ import SwiftUI
 import UIKit
 import XCTest
 
-/// `pager` の中の自動再生の `video`（仕様 13 節・14.3 節、#1628）。同梱のプロバイダ（`SduiAVPlayerVideo`）で、めくった先の動画を
+/// `pager` の中の自動再生の `video`（仕様 13 節・14.3 節）。同梱のプロバイダ（`SduiAVPlayerVideo`）で、めくった先の動画を
 /// 本当に再生するかを `AVPlayer` で確かめる。ライブラリの判定（どれを再生するか）が正しくても、プロバイダが受け取った新しい
 /// `shouldPlay` を読まずに 1 つ前の値で動くと、めくりの後に描き直しが続かない画面（店の商品の写真）では再生しない。
 extension DeviceFlowTests {
@@ -27,9 +27,8 @@ extension DeviceFlowTests {
           {"type":"button","props":{"title":"2 枚目"},"onTap":{"type":"setState","path":"page","value":1}}
         ]}]}}
         """#
-        // 自前の窓の UIHostingController には場面が scenePhase を渡さないので、前面にいることにする（アプリの中の画面と同じ）。
+        // 自前の窓の UIHostingController（UIKit のアプリに載せた画面と同じ形）には scenePhase が届かない。それでも再生する。
         let root = SduiView(document: try SduiDocument.parse(json))
-            .environment(\.scenePhase, .active)
             .sduiVideoProvider { state in
                 AnyView(SduiAVPlayerVideo(state: state) { _ in clip.asset() })
             }

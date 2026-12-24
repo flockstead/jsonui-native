@@ -8,6 +8,8 @@ import io.github.flockstead.sdui.core.style.SduiCornerRadii
 import io.github.flockstead.sdui.core.style.SduiGradient
 import io.github.flockstead.sdui.core.style.SduiSize
 import io.github.flockstead.sdui.core.style.SduiStyle
+import io.github.flockstead.sdui.core.style.SduiTextOverflow
+import io.github.flockstead.sdui.core.style.SduiTextScaling
 import io.github.flockstead.sdui.core.style.SduiTextStyle
 import io.github.flockstead.sdui.core.style.SduiTheme
 import io.github.flockstead.sdui.core.style.SduiTypography
@@ -231,6 +233,10 @@ class StyleTest {
             out["padding"] = JsonValue.Object(mapOf("top" to num(p.top), "start" to num(p.start), "bottom" to num(p.bottom), "end" to num(p.end)))
         }
         style.width?.let { out["width"] = size(it) }
+        style.minWidth?.let { out["minWidth"] = num(it) }
+        style.maxWidth?.let { out["maxWidth"] = num(it) }
+        style.minHeight?.let { out["minHeight"] = num(it) }
+        style.maxHeight?.let { out["maxHeight"] = num(it) }
         style.height?.let { out["height"] = size(it) }
         style.aspectRatio?.let { out["aspectRatio"] = num(it) }
         style.background?.let { out["background"] = JsonValue.Str(it.toString()) }
@@ -282,6 +288,17 @@ class StyleTest {
         text.textAlign?.let { out["textAlign"] = JsonValue.Str(it.rawValue) }
         text.maxLines?.let { out["maxLines"] = num(it) }
         text.minimumScaleFactor?.let { out["minimumScaleFactor"] = num(it) }
+        text.textOverflow?.let {
+            out["textOverflow"] = JsonValue.Str(it.rawValue)
+            // … なしで切るのが実際に効くか（縮める指定があれば効かない）。
+            if (it == SduiTextOverflow.CLIP) out["clipsOverflow"] = JsonValue.Bool(text.clipsOverflow)
+        }
+        when (val scaling = style.textScaling) {
+            SduiTextScaling.System -> out["textScaling"] = JsonValue.Str("system")
+            SduiTextScaling.Fixed -> out["textScaling"] = JsonValue.Str("fixed")
+            is SduiTextScaling.UpTo -> out["textScaling"] = num(scaling.scale)
+            null -> Unit
+        }
         text.fontFamily?.let { out["fontFamily"] = JsonValue.Str(it.rawValue) }
         text.italic?.let { out["italic"] = JsonValue.Bool(it) }
         text.lineHeight?.let { out["lineHeight"] = num(it) }

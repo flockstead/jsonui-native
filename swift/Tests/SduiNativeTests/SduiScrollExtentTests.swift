@@ -2,7 +2,7 @@
 import XCTest
 @testable import SduiNative
 
-/// スクロールの実の形から、動いた量と動かせる最大を決める関数（``SduiScrollExtent/from``）のテスト（#471）。
+/// スクロールの実の形から、動いた量と動かせる最大を決める関数（``SduiScrollExtent/from``）のテスト。
 /// 値は、上下にバーのある画面（上の余白 64・下の余白 83・見えている高さ 784.33・中身の高さ 1304）で測ったもの。
 final class SduiScrollExtentTests: XCTestCase {
     private func extent(_ contentOffset: Double, height: Double = 1304, visible: Double = 784.33) -> SduiScrollExtent? {

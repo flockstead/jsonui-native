@@ -1,5 +1,6 @@
 // グラフ（chart）のエディタの見た目。端末の描き方（仕様 13 節「グラフ」）に近い SVG で描く（近似：目盛りの決め方は端末と同じ
 // 1・2・5 の刻みだが、文字の大きさ・名前の間引き・凡例の折り返しはブラウザの並べ方に任せる）。
+import { useTextScale } from "./preview-context.ts";
 import { useId, type CSSProperties, type ReactElement } from "react";
 import { isObject, type Json } from "./json.ts";
 import { chartAxis, chartSmooth } from "./chart-layout.ts";
@@ -71,16 +72,17 @@ export function ChartView({ props: p, style, grow, ...rest }: { props: Record<st
       }),
     };
   });
+  const scale = useTextScale();
   const circular = variant === "pie" || variant === "donut";
   const showLegend = typeof p.showLegend === "boolean" ? p.showLegend : circular || series.length > 1;
   const legend = circular ? labels.map((name, i) => ({ name, color: paletteColor(i) })) : series.map((s) => ({ name: s.name, color: s.color }));
   const height = p.height === undefined && p.aspectRatio === undefined ? DEFAULT_HEIGHT : undefined;
-  const frame: CSSProperties = { ...grow, height, ...style, display: "flex", flexDirection: "column", gap: 8, flexShrink: 0, fontSize: 11, color: AXIS_TEXT, minHeight: 0 };
+  const frame: CSSProperties = { ...grow, height, ...style, display: "flex", flexDirection: "column", gap: 8, flexShrink: 0, fontSize: 11 * scale, color: AXIS_TEXT, minHeight: 0 };
   return (
     <div {...rest} style={frame}>
       <div style={{ flex: 1, minHeight: 0, display: "flex" }}>{circular ? <Pie values={series[0]?.values ?? []} donut={variant === "donut"} /> : <Cartesian variant={variant} labels={labels} series={series} props={p} />}</div>
       {showLegend && legend.length > 0 && (
-        <div style={{ display: "flex", flexWrap: "wrap", columnGap: 12, rowGap: 4, fontSize: 12 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", columnGap: 12, rowGap: 4, fontSize: 12 * scale }}>
           {legend.map((entry, i) => (
             <span key={i} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
               <span style={{ width: 8, height: 8, borderRadius: 4, background: entry.color }} />

@@ -1,0 +1,5867 @@
+{
+  "description": "html の解釈（仕様 13.7.1 節）。表の形は markdown.json と同じで、読んだ後の部品も markdown。かたまりの indent は字下げの段（無ければ字下げなし）。image の aspectRatio は枠の幅 ÷ 高さ。table の cells は置いたマス（row・column は 0 から。align が null ならノードの textAlign）。textRepeat の行は、最初のかたまりが段落のときの文字数・部分の数・最後の部分と報告だけを比べる",
+  "cases": [
+    {
+      "name": "html: no text",
+      "type": "html",
+      "props": {},
+      "expect": {
+        "component": "markdown",
+        "blocks": [],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: an empty string",
+      "type": "html",
+      "props": {
+        "text": ""
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: only white space and empty tags",
+      "type": "html",
+      "props": {
+        "text": " \n<p> </p><div></div><b></b><ul><li></li></ul>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a number is read as text",
+      "type": "html",
+      "props": {
+        "text": 12
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "12"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: an array is reported",
+      "type": "html",
+      "props": {
+        "text": [
+          "<b>"
+        ]
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": [
+        "invalidProp@props.text"
+      ]
+    },
+    {
+      "name": "html: plain text is a paragraph",
+      "type": "html",
+      "props": {
+        "text": "おはよう 🌏"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "おはよう 🌏"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: paragraphs",
+      "type": "html",
+      "props": {
+        "text": "<p>一つ目</p><p>二つ目</p>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "一つ目"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "二つ目"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: text around paragraphs",
+      "type": "html",
+      "props": {
+        "text": "前<p>中</p>後"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "前"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "中"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "後"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: white space collapses to one space",
+      "type": "html",
+      "props": {
+        "text": "<p>  a \n\t b  <b> c </b> d </p>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a b "
+              },
+              {
+                "text": "c ",
+                "bold": true
+              },
+              {
+                "text": "d"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: white space between blocks is dropped",
+      "type": "html",
+      "props": {
+        "text": "<div>\n  <p>a</p>\n  <p>b</p>\n</div>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "b"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: no-break and ideographic spaces are kept",
+      "type": "html",
+      "props": {
+        "text": "<p>a&nbsp;&nbsp;b　c</p><p>&nbsp;</p>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a  b　c"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": " "
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: line breaks",
+      "type": "html",
+      "props": {
+        "text": "<p>a<br>b<br/> c <br />\n d</p>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a\nb\nc\nd"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: line breaks at the ends are dropped, in the middle are kept",
+      "type": "html",
+      "props": {
+        "text": "<p><br>a<br><br>b<br><br></p>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a\n\nb"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a closing br is a line break",
+      "type": "html",
+      "props": {
+        "text": "a</br>b"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a\nb"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: nested divs and sections cut paragraphs",
+      "type": "html",
+      "props": {
+        "text": "<section>a<div>b<div>c</div>d</div></section>e"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "b"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "c"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "d"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "e"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: an open p closes at the next block",
+      "type": "html",
+      "props": {
+        "text": "<p>a<p>b<div>c</div>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "b"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "c"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a block inside p closes the p",
+      "type": "html",
+      "props": {
+        "text": "<p>a<ul><li>b</ul>c</p>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "b"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "c"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: NFD, variation selectors and joined emoji are kept",
+      "type": "html",
+      "props": {
+        "text": "<p>が <b>❤️</b>👨‍👩‍👧</p>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "が "
+              },
+              {
+                "text": "❤️",
+                "bold": true
+              },
+              {
+                "text": "👨‍👩‍👧"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: bold and italic",
+      "type": "html",
+      "props": {
+        "text": "<strong>a</strong><b>b</b><em>c</em><i>d</i>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "ab",
+                "bold": true
+              },
+              {
+                "text": "cd",
+                "italic": true
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: strike, underline and code",
+      "type": "html",
+      "props": {
+        "text": "<s>a</s><del>b</del><u>c</u><ins>d</ins><code>e</code>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "ab",
+                "strike": true
+              },
+              {
+                "text": "cd",
+                "textDecoration": "underline"
+              },
+              {
+                "text": "e",
+                "code": true
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: nested marks stack, strike wins over underline",
+      "type": "html",
+      "props": {
+        "text": "<b>a<i>b<u>c<s>d</s></u></i></b>e"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a",
+                "bold": true
+              },
+              {
+                "text": "b",
+                "bold": true,
+                "italic": true
+              },
+              {
+                "text": "c",
+                "bold": true,
+                "italic": true,
+                "textDecoration": "underline"
+              },
+              {
+                "text": "d",
+                "bold": true,
+                "italic": true,
+                "strike": true
+              },
+              {
+                "text": "e"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: marks closed in the wrong order",
+      "type": "html",
+      "props": {
+        "text": "<b>a<i>b</b>c</i>d"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a",
+                "bold": true
+              },
+              {
+                "text": "b",
+                "bold": true,
+                "italic": true
+              },
+              {
+                "text": "cd"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a mark around blocks",
+      "type": "html",
+      "props": {
+        "text": "<b><p>a</p><p>b</p></b>c"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a",
+                "bold": true
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "b",
+                "bold": true
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "c"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a mark is closed with its paragraph",
+      "type": "html",
+      "props": {
+        "text": "<p><b>a</p>b"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a",
+                "bold": true
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "b"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a mark in a paragraph goes on into a block",
+      "type": "html",
+      "props": {
+        "text": "<p>x<strong>a<ul><li>b</li></ul>c</strong>d</p>e"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "x"
+              },
+              {
+                "text": "a",
+                "bold": true
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "b",
+                  "bold": true
+                }
+              ]
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "c",
+                "bold": true
+              },
+              {
+                "text": "d"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "e"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a link in a paragraph goes on into a block",
+      "type": "html",
+      "props": {
+        "text": "<p><a href=/x><div>a<img src=b.png></div></a>c</p>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a",
+                "link": "/x"
+              }
+            ]
+          },
+          {
+            "type": "image",
+            "url": "b.png",
+            "alt": null,
+            "width": null,
+            "height": null,
+            "aspectRatio": 1.5,
+            "link": "/x"
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "c"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: unknown tags in NFC and NFD are different tags",
+      "type": "html",
+      "props": {
+        "text": "<b>a<xé><i>b</xé>c"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a",
+                "bold": true
+              },
+              {
+                "text": "bc",
+                "bold": true,
+                "italic": true
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: tag names ignore case",
+      "type": "html",
+      "props": {
+        "text": "<P>a<STRONG>b</Strong></p>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              },
+              {
+                "text": "b",
+                "bold": true
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: unknown tags leave their text",
+      "type": "html",
+      "props": {
+        "text": "<p>a<span style=\"color:red\">b</span><x-y>c</x-y><font>d</font></p>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "abcd"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: closing tags without an opening are ignored",
+      "type": "html",
+      "props": {
+        "text": "a</b></div></li></table>b"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "ab"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a closing p without an opening cuts the paragraph",
+      "type": "html",
+      "props": {
+        "text": "a</p>b</p></p>c"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "b"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "c"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: headings",
+      "type": "html",
+      "props": {
+        "text": "<h1>1</h1><h2>2</h2><h3>3</h3><h4>4</h4><h5>5</h5><h6>6</h6>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "heading",
+            "level": 1,
+            "spans": [
+              {
+                "text": "1"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 2,
+            "spans": [
+              {
+                "text": "2"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "spans": [
+              {
+                "text": "3"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 4,
+            "spans": [
+              {
+                "text": "4"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 5,
+            "spans": [
+              {
+                "text": "5"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 6,
+            "spans": [
+              {
+                "text": "6"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: h7 is an unknown tag",
+      "type": "html",
+      "props": {
+        "text": "<h7>a</h7>b"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "ab"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a heading with marks closed by another heading tag",
+      "type": "html",
+      "props": {
+        "text": "<h2>a<em>b</em></h3>c"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "heading",
+            "level": 2,
+            "spans": [
+              {
+                "text": "a"
+              },
+              {
+                "text": "b",
+                "italic": true
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "c"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a heading split by a line break",
+      "type": "html",
+      "props": {
+        "text": "<h1>a<br>b</h1>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "heading",
+            "level": 1,
+            "spans": [
+              {
+                "text": "a\nb"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: an unordered list",
+      "type": "html",
+      "props": {
+        "text": "<ul><li>a</li><li>b <b>c</b></li></ul>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ],
+              [
+                {
+                  "text": "b "
+                },
+                {
+                  "text": "c",
+                  "bold": true
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: an ordered list",
+      "type": "html",
+      "props": {
+        "text": "<ol>\n<li>a</li>\n<li>b</li>\n</ol>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": true,
+            "start": 1,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ],
+              [
+                {
+                  "text": "b"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: li without closing tags",
+      "type": "html",
+      "props": {
+        "text": "<ol><li>a<li>b</ol>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": true,
+            "start": 1,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ],
+              [
+                {
+                  "text": "b"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: start",
+      "type": "html",
+      "props": {
+        "text": "<ol start=5><li>a<li>b</ol>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": true,
+            "start": 5,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ],
+              [
+                {
+                  "text": "b"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: start that is not a number",
+      "type": "html",
+      "props": {
+        "text": "<ol start=x><li>a</ol><ol start=''><li>b</ol>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": true,
+            "start": 1,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "list",
+            "ordered": true,
+            "start": 1,
+            "items": [
+              [
+                {
+                  "text": "b"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: start with a sign and trailing letters",
+      "type": "html",
+      "props": {
+        "text": "<ol start=' -3px'><li>a<li>b</ol>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": true,
+            "start": -3,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ],
+              [
+                {
+                  "text": "b"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: start of 9 digits, 10 digits are ignored",
+      "type": "html",
+      "props": {
+        "text": "<ol start=999999999><li>a</ol><ol start=1000000000><li>b</ol>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": true,
+            "start": 999999999,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "list",
+            "ordered": true,
+            "start": 1,
+            "items": [
+              [
+                {
+                  "text": "b"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: value starts a new number",
+      "type": "html",
+      "props": {
+        "text": "<ol><li>a<li value=5>b<li>c</ol>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": true,
+            "start": 1,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "list",
+            "ordered": true,
+            "start": 5,
+            "items": [
+              [
+                {
+                  "text": "b"
+                }
+              ],
+              [
+                {
+                  "text": "c"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: two lists in a row stay apart",
+      "type": "html",
+      "props": {
+        "text": "<ul><li>a</ul><ul><li>b</ul>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "b"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: paragraphs in an item join with a line break",
+      "type": "html",
+      "props": {
+        "text": "<ul><li><p>a</p><p>b</p></li><li><p>c</p></li></ul>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "a\nb"
+                }
+              ],
+              [
+                {
+                  "text": "c"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a nested list",
+      "type": "html",
+      "props": {
+        "text": "<ol><li>a<ul><li>b</li><li>c</li></ul></li><li>d</li></ol>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": true,
+            "start": 1,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "b"
+                }
+              ],
+              [
+                {
+                  "text": "c"
+                }
+              ]
+            ],
+            "indent": 1
+          },
+          {
+            "type": "list",
+            "ordered": true,
+            "start": 2,
+            "items": [
+              [
+                {
+                  "text": "d"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a list right inside a list is one level deeper",
+      "type": "html",
+      "props": {
+        "text": "<ul><li>a</li><ul><li>b</li></ul><li>c</li></ul>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "b"
+                }
+              ]
+            ],
+            "indent": 1
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "c"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: text after a nested list",
+      "type": "html",
+      "props": {
+        "text": "<ul><li>a<ul><li>b</ul>c<li>d</ul>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "b"
+                }
+              ]
+            ],
+            "indent": 1
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "c"
+              }
+            ],
+            "indent": 1
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "d"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: an empty item still counts",
+      "type": "html",
+      "props": {
+        "text": "<ol><li>a<li><li>c</ol>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": true,
+            "start": 1,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "list",
+            "ordered": true,
+            "start": 3,
+            "items": [
+              [
+                {
+                  "text": "c"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: li outside a list",
+      "type": "html",
+      "props": {
+        "text": "<li>a<li>b"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ],
+              [
+                {
+                  "text": "b"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a heading in an item is bold",
+      "type": "html",
+      "props": {
+        "text": "<ul><li><h3>a</h3>b</li></ul>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "a",
+                  "bold": true
+                },
+                {
+                  "text": "\nb"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a second heading in an item",
+      "type": "html",
+      "props": {
+        "text": "<ul><li>a<h3>b</h3></ul>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "heading",
+            "level": 3,
+            "spans": [
+              {
+                "text": "b"
+              }
+            ],
+            "indent": 1
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: indent stops at 8",
+      "type": "html",
+      "props": {
+        "text": "<ul><li><ul><li><ul><li><ul><li><ul><li><ul><li><ul><li><ul><li><ul><li><ul><li>a"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ]
+            ],
+            "indent": 8
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a definition list",
+      "type": "html",
+      "props": {
+        "text": "<dl><dt>a<dd>b<dt>c<dd>d</dl>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "b"
+              }
+            ],
+            "indent": 1
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "c"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "d"
+              }
+            ],
+            "indent": 1
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a blockquote",
+      "type": "html",
+      "props": {
+        "text": "<blockquote><p>a</p><blockquote>b</blockquote></blockquote>c"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ],
+            "indent": 1
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "b"
+              }
+            ],
+            "indent": 2
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "c"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a code block keeps white space",
+      "type": "html",
+      "props": {
+        "text": "<pre><code>a  b\n  c &lt;\n</code></pre>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "code",
+            "text": "a  b\n  c <",
+            "language": null
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a code block drops one leading line break",
+      "type": "html",
+      "props": {
+        "text": "<pre>\n\na\r\nb\rc</pre>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "code",
+            "text": "\na\nb\nc",
+            "language": null
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a code block drops only one leading CR",
+      "type": "html",
+      "props": {
+        "text": "<pre>\r\r\na</pre><pre>\r\r\ra</pre>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "code",
+            "text": "\na",
+            "language": null
+          },
+          {
+            "type": "code",
+            "text": "\n\na",
+            "language": null
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a code block with only white space",
+      "type": "html",
+      "props": {
+        "text": "<pre> \n </pre>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a code block in an item",
+      "type": "html",
+      "props": {
+        "text": "<ul><li>a<pre>b</pre></ul>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "a"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "code",
+            "text": "b",
+            "language": null,
+            "indent": 1
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a divider",
+      "type": "html",
+      "props": {
+        "text": "a<hr>b<p>c<hr/>d"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          },
+          {
+            "type": "divider"
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "b"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "c"
+              }
+            ]
+          },
+          {
+            "type": "divider"
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "d"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: references",
+      "type": "html",
+      "props": {
+        "text": "&lt;b&gt; &amp;amp; &quot;&apos; &copy; &yen;"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "<b> &amp; \"' © ¥"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: numbered references",
+      "type": "html",
+      "props": {
+        "text": "&#12354;&#x3042;&#X1F30F;"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "ああ🌏"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: references out of range",
+      "type": "html",
+      "props": {
+        "text": "a&#0;&#xD800;&#x110000;&#99999999999;b"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a����b"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: Windows-1252 numbers",
+      "type": "html",
+      "props": {
+        "text": "&#128;&#147;&#x81;"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "€“"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: not a reference",
+      "type": "html",
+      "props": {
+        "text": "a & b &x; &amp &#; &#x; &#xG; &Copy; & &"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a & b &x; &amp &#; &#x; &#xG; &Copy; & &"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a reference does not collapse or make a tag",
+      "type": "html",
+      "props": {
+        "text": "a&#32;&#32;b&#60;i>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a b<i>"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: every named reference",
+      "type": "html",
+      "props": {
+        "text": "<pre>&AElig;&Aacute;&Acirc;&Agrave;&Alpha;&Aring;&Atilde;&Auml;&Beta;&Ccedil;&Chi;&Dagger;&Delta;&ETH;&Eacute;&Ecirc;&Egrave;&Epsilon;&Eta;&Euml;&Gamma;&Iacute;&Icirc;&Igrave;&Iota;&Iuml;&Kappa;&Lambda;&Mu;&Ntilde;&Nu;&OElig;&Oacute;&Ocirc;&Ograve;&Omega;&Omicron;&Oslash;&Otilde;&Ouml;&Phi;&Pi;&Prime;&Psi;&Rho;&Scaron;&Sigma;&THORN;&Tau;&Theta;&Uacute;&Ucirc;&Ugrave;&Upsilon;&Uuml;&Xi;&Yacute;&Yuml;&Zeta;&aacute;&acirc;&acute;&aelig;&agrave;&alefsym;&alpha;&amp;&and;&ang;&apos;&aring;&asymp;&atilde;&auml;&bdquo;&beta;&brvbar;&bull;&cap;&ccedil;&cedil;&cent;&chi;&circ;&clubs;&cong;&copy;&crarr;&cup;&curren;&dArr;&dagger;&darr;&deg;&delta;&diams;&divide;&eacute;&ecirc;&egrave;&empty;&emsp;&ensp;&epsilon;&equiv;&eta;&eth;&euml;&euro;&exist;&fnof;&forall;&frac12;&frac14;&frac34;&frasl;&gamma;&ge;&gt;&hArr;&harr;&hearts;&hellip;&iacute;&icirc;&iexcl;&igrave;&image;&infin;&int;&iota;&iquest;&isin;&iuml;&kappa;&lArr;&lambda;&lang;&laquo;&larr;&lceil;&ldquo;&le;&lfloor;&lowast;&loz;&lrm;&lsaquo;&lsquo;&lt;&macr;&mdash;&micro;&middot;&minus;&mu;&nabla;&nbsp;&ndash;&ne;&ni;&not;&notin;&nsub;&ntilde;&nu;&oacute;&ocirc;&oelig;&ograve;&oline;&omega;&omicron;&oplus;&or;&ordf;&ordm;&oslash;&otilde;&otimes;&ouml;&para;&part;&permil;&perp;&phi;&pi;&piv;&plusmn;&pound;&prime;&prod;&prop;&psi;&quot;&rArr;&radic;&rang;&raquo;&rarr;&rceil;&rdquo;&real;&reg;&rfloor;&rho;&rlm;&rsaquo;&rsquo;&sbquo;&scaron;&sdot;&sect;&shy;&sigma;&sigmaf;&sim;&spades;&sub;&sube;&sum;&sup;&sup1;&sup2;&sup3;&supe;&szlig;&tau;&there4;&theta;&thetasym;&thinsp;&thorn;&tilde;&times;&trade;&uArr;&uacute;&uarr;&ucirc;&ugrave;&uml;&upsih;&upsilon;&uuml;&weierp;&xi;&yacute;&yen;&yuml;&zeta;&zwj;&zwnj;</pre>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "code",
+            "text": "ÆÁÂÀΑÅÃÄΒÇΧ‡ΔÐÉÊÈΕΗËΓÍÎÌΙÏΚΛΜÑΝŒÓÔÒΩΟØÕÖΦΠ″ΨΡŠΣÞΤΘÚÛÙΥÜΞÝŸΖáâ´æàℵα&∧∠'å≈ãä„β¦•∩ç¸¢χˆ♣≅©↵∪¤⇓†↓°δ♦÷éêè∅  ε≡ηðë€∃ƒ∀½¼¾⁄γ≥>⇔↔♥…íî¡ìℑ∞∫ι¿∈ïκ⇐λ〈«←⌈“≤⌊∗◊‎‹‘<¯—µ·−μ∇ –≠∋¬∉⊄ñνóôœò‾ωο⊕∨ªºøõ⊗ö¶∂‰⊥φπϖ±£′∏∝ψ\"⇒√〉»→⌉”ℜ®⌋ρ‏›’‚š⋅§­σς∼♠⊂⊆∑⊃¹²³⊇ßτ∴θϑ þ˜×™⇑ú↑ûù¨ϒυü℘ξý¥ÿζ‍‌",
+            "language": null
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a link",
+      "type": "html",
+      "props": {
+        "text": "<a href=\"https://example.com/a?b=1&amp;c=2\">見る</a>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "見る",
+                "link": "https://example.com/a?b=1&c=2"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a link with marks",
+      "type": "html",
+      "props": {
+        "text": "x<a href=/p><b>a</b>b</a>y"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "x"
+              },
+              {
+                "text": "a",
+                "bold": true,
+                "link": "/p"
+              },
+              {
+                "text": "b",
+                "link": "/p"
+              },
+              {
+                "text": "y"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: mail, telephone, app and anchor links",
+      "type": "html",
+      "props": {
+        "text": "<a href=mailto:a@example.com>a</a><a href=tel:0312345678>b</a><a href=app://x>c</a><a href=#top>d</a>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a",
+                "link": "mailto:a@example.com"
+              },
+              {
+                "text": "b",
+                "link": "tel:0312345678"
+              },
+              {
+                "text": "c",
+                "link": "app://x"
+              },
+              {
+                "text": "d",
+                "link": "#top"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a link without a scheme gets https",
+      "type": "html",
+      "props": {
+        "text": "<a href='//example.com/a'>a</a>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a",
+                "link": "https://example.com/a"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: two slashes made by removing a line break",
+      "type": "html",
+      "props": {
+        "text": "<a href='/\n/example.com/a'>a</a><img src='/\t/example.com/b'>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a",
+                "link": "https://example.com/a"
+              }
+            ]
+          },
+          {
+            "type": "image",
+            "url": "https://example.com/b",
+            "alt": null,
+            "width": null,
+            "height": null,
+            "aspectRatio": 1.5,
+            "link": null
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: URLs in NFC and NFD are different links",
+      "type": "html",
+      "props": {
+        "text": "<a href=/é>a</a><a href=/é>b</a>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a",
+                "link": "/é"
+              },
+              {
+                "text": "b",
+                "link": "/é"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: script links are not links",
+      "type": "html",
+      "props": {
+        "text": "<a href='javascript:alert(1)'>a</a><a href=' JaVa\tScript:x'>b</a><a href='&#106;avascript:x'>c</a><a href=vbscript:x>d</a><a href=data:text/html,x>e</a>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "abcde"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: no href and an empty href",
+      "type": "html",
+      "props": {
+        "text": "<a>a</a><a href=''>b</a><a name=x>c</a>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "abc"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: an open link closes at the next link",
+      "type": "html",
+      "props": {
+        "text": "<a href=/a>a<a href=/b>b</a>c"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a",
+                "link": "/a"
+              },
+              {
+                "text": "b",
+                "link": "/b"
+              },
+              {
+                "text": "c"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: the link color and code background",
+      "type": "html",
+      "props": {
+        "text": "<a href=/a>a</a><code>b</code>",
+        "linkColor": "#FF0000",
+        "codeBackground": "#00FF00",
+        "spacing": 4
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a",
+                "link": "/a",
+                "color": "#FF0000FF"
+              },
+              {
+                "text": "b",
+                "code": true
+              }
+            ]
+          }
+        ],
+        "spacing": 4,
+        "codeBackground": "#00FF00FF",
+        "linkColor": "#FF0000FF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: an image cuts the paragraph",
+      "type": "html",
+      "props": {
+        "text": "<p>a<img src=\"https://example.com/a.png\" alt=\"青い 皿\">b</p>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          },
+          {
+            "type": "image",
+            "url": "https://example.com/a.png",
+            "alt": "青い 皿",
+            "width": null,
+            "height": null,
+            "aspectRatio": 1.5,
+            "link": null
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "b"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: an image with a size",
+      "type": "html",
+      "props": {
+        "text": "<img src=a.png width=300 height=\"200px\">"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "image",
+            "url": "a.png",
+            "alt": null,
+            "width": 300,
+            "height": 200,
+            "aspectRatio": 1.5,
+            "link": null
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: only a width",
+      "type": "html",
+      "props": {
+        "text": "<img src=a.png width=300>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "image",
+            "url": "a.png",
+            "alt": null,
+            "width": 300,
+            "height": null,
+            "aspectRatio": 1.5,
+            "link": null
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a size in the style wins",
+      "type": "html",
+      "props": {
+        "text": "<img src=a.png width=9 style='max-width: 5px; WIDTH : 120.5PX;height:60px'><img src=b.png width=300 height=200 style='width:100%;height:auto'>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "image",
+            "url": "a.png",
+            "alt": null,
+            "width": 120,
+            "height": 60,
+            "aspectRatio": 2.0,
+            "link": null
+          },
+          {
+            "type": "image",
+            "url": "b.png",
+            "alt": null,
+            "width": 300,
+            "height": 200,
+            "aspectRatio": 1.5,
+            "link": null
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: the ratio stops at 1/20 and 20",
+      "type": "html",
+      "props": {
+        "text": "<img src=a.png width=100 height=1999><img src=a.png width=100 height=2000><img src=a.png width=100 height=2001><img src=a.png width=1999 height=100><img src=a.png width=2000 height=100><img src=a.png width=2001 height=100><img src=a.png width=1 height=99999>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "image",
+            "url": "a.png",
+            "alt": null,
+            "width": 100,
+            "height": 1999,
+            "aspectRatio": 0.05002501250625312,
+            "link": null
+          },
+          {
+            "type": "image",
+            "url": "a.png",
+            "alt": null,
+            "width": 100,
+            "height": 2000,
+            "aspectRatio": 0.05,
+            "link": null
+          },
+          {
+            "type": "image",
+            "url": "a.png",
+            "alt": null,
+            "width": 100,
+            "height": 2001,
+            "aspectRatio": 0.05,
+            "link": null
+          },
+          {
+            "type": "image",
+            "url": "a.png",
+            "alt": null,
+            "width": 1999,
+            "height": 100,
+            "aspectRatio": 19.99,
+            "link": null
+          },
+          {
+            "type": "image",
+            "url": "a.png",
+            "alt": null,
+            "width": 2000,
+            "height": 100,
+            "aspectRatio": 20.0,
+            "link": null
+          },
+          {
+            "type": "image",
+            "url": "a.png",
+            "alt": null,
+            "width": 2001,
+            "height": 100,
+            "aspectRatio": 20,
+            "link": null
+          },
+          {
+            "type": "image",
+            "url": "a.png",
+            "alt": null,
+            "width": 1,
+            "height": 99999,
+            "aspectRatio": 0.05,
+            "link": null
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a lazy image uses data-src",
+      "type": "html",
+      "props": {
+        "text": "<img src='data:image/gif;base64,R0' data-src=a.png><img data-src=b.png><img src=c.png data-src=d.png><img src='data:x'>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "image",
+            "url": "a.png",
+            "alt": null,
+            "width": null,
+            "height": null,
+            "aspectRatio": 1.5,
+            "link": null
+          },
+          {
+            "type": "image",
+            "url": "b.png",
+            "alt": null,
+            "width": null,
+            "height": null,
+            "aspectRatio": 1.5,
+            "link": null
+          },
+          {
+            "type": "image",
+            "url": "c.png",
+            "alt": null,
+            "width": null,
+            "height": null,
+            "aspectRatio": 1.5,
+            "link": null
+          },
+          {
+            "type": "image",
+            "url": "data:x",
+            "alt": null,
+            "width": null,
+            "height": null,
+            "aspectRatio": 1.5,
+            "link": null
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: sizes that are not numbers",
+      "type": "html",
+      "props": {
+        "text": "<img src=a.png width=100% height=0><img src=b.png width=auto height=100000>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "image",
+            "url": "a.png",
+            "alt": null,
+            "width": null,
+            "height": null,
+            "aspectRatio": 1.5,
+            "link": null
+          },
+          {
+            "type": "image",
+            "url": "b.png",
+            "alt": null,
+            "width": null,
+            "height": null,
+            "aspectRatio": 1.5,
+            "link": null
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: an image without a scheme gets https",
+      "type": "html",
+      "props": {
+        "text": "<img src='//cdn.example.com/a.png'>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "image",
+            "url": "https://cdn.example.com/a.png",
+            "alt": null,
+            "width": null,
+            "height": null,
+            "aspectRatio": 1.5,
+            "link": null
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: an image in a link",
+      "type": "html",
+      "props": {
+        "text": "<a href=/p><img src=a.png>a</a>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "image",
+            "url": "a.png",
+            "alt": null,
+            "width": null,
+            "height": null,
+            "aspectRatio": 1.5,
+            "link": "/p"
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a",
+                "link": "/p"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: an image without a source leaves its alt",
+      "type": "html",
+      "props": {
+        "text": "<p>a <img alt=\"b  c\"></p>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a b c"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a tracking pixel is dropped",
+      "type": "html",
+      "props": {
+        "text": "a<img src=t.gif width=1 height=1><img src=t.gif width=0 height=0>b"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "ab"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: superscripts are plain text",
+      "type": "html",
+      "props": {
+        "text": "10<sup>6</sup>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "106"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: an image in an item",
+      "type": "html",
+      "props": {
+        "text": "<ul><li><img src=a.png>b<li>c</ul>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "image",
+            "url": "a.png",
+            "alt": null,
+            "width": null,
+            "height": null,
+            "aspectRatio": 1.5,
+            "link": null,
+            "indent": 1
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "start": 0,
+            "items": [
+              [
+                {
+                  "text": "b"
+                }
+              ],
+              [
+                {
+                  "text": "c"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: scripts and styles are dropped",
+      "type": "html",
+      "props": {
+        "text": "a<script>document.write('<p>x</p>')</script><style>p{}</style><SCRIPT src=x></SCRIPT >b"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "ab"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: an open script drops the rest",
+      "type": "html",
+      "props": {
+        "text": "a<script>x</scripty></b>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: embeds and forms",
+      "type": "html",
+      "props": {
+        "text": "<iframe src=x>i</iframe><object><p>o</p><object>o</object></object><video><source>v</video><svg><g><title>x</title></g></svg><form>名前<input value=x><button>送る</button><select><option>1</select></form>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "名前送る"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a self-closed svg",
+      "type": "html",
+      "props": {
+        "text": "<svg/>a"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: event handlers and unknown attributes are ignored",
+      "type": "html",
+      "props": {
+        "text": "<p onclick=\"x()\" a='>' b=>a</p>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: comments, doctype and processing instructions",
+      "type": "html",
+      "props": {
+        "text": "<!DOCTYPE html><!-- a > <p>b</p> --><?php x ?>c<!---->d<![CDATA[e]]>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "cd"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: an open comment drops the rest",
+      "type": "html",
+      "props": {
+        "text": "a<!-- b <p>c</p>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: the page around the body",
+      "type": "html",
+      "props": {
+        "text": "<html><head><title>x</title><meta charset=utf-8></head><body>a</body></html>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a less-than sign that is not a tag",
+      "type": "html",
+      "props": {
+        "text": "1 < 2 <3 a<"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "1 < 2 <3 a<"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: an open tag at the end is dropped",
+      "type": "html",
+      "props": {
+        "text": "a<b"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: an open attribute at the end is dropped",
+      "type": "html",
+      "props": {
+        "text": "a<a href=\"x>b</a>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: the first of the same attribute wins",
+      "type": "html",
+      "props": {
+        "text": "<a href=/a HREF=/b>a</a>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a",
+                "link": "/a"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: attributes without spaces",
+      "type": "html",
+      "props": {
+        "text": "<a class='x'href='/a'>a</a>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a",
+                "link": "/a"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a table with omitted closes",
+      "type": "html",
+      "props": {
+        "text": "<table><tr><th>色</th><td>青</td></tr><tr><td>a<td>b</table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "table",
+            "columnCount": 2,
+            "rowCount": 2,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": true,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "色",
+                    "bold": true
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "青"
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "a"
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "b"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: white space around the cells is dropped",
+      "type": "html",
+      "props": {
+        "text": "前\n<table>\n <tr>\n  <td> a\n b </td>\n  <td></td>\n </tr>\n</table>\n後"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "前"
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "columnCount": 2,
+            "rowCount": 1,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "a b"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": []
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "後"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: thead comes first and tfoot last",
+      "type": "html",
+      "props": {
+        "text": "<table><tfoot><tr><td>f<td>f2</tfoot><tr><td>b<td>b2<thead><tr><th>h<th>h2</thead><tbody><tr><td>c<td>c2</table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "table",
+            "columnCount": 2,
+            "rowCount": 4,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": true,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "h",
+                    "bold": true
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": true,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "h2",
+                    "bold": true
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "b"
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "b2"
+                  }
+                ]
+              },
+              {
+                "row": 2,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "c"
+                  }
+                ]
+              },
+              {
+                "row": 2,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "c2"
+                  }
+                ]
+              },
+              {
+                "row": 3,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "f"
+                  }
+                ]
+              },
+              {
+                "row": 3,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "f2"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: cells without a tr make one row",
+      "type": "html",
+      "props": {
+        "text": "<table><td>a<td>b<tr><td>c<td>d</tr><td>e<td>f</table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "table",
+            "columnCount": 2,
+            "rowCount": 3,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "a"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "b"
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "c"
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "d"
+                  }
+                ]
+              },
+              {
+                "row": 2,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "e"
+                  }
+                ]
+              },
+              {
+                "row": 2,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "f"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a caption and text outside the cells come before the table",
+      "type": "html",
+      "props": {
+        "text": "<table><caption>サイズ <b>表</b></caption>迷子<tr>x<td>a<td>b</table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "サイズ "
+              },
+              {
+                "text": "表",
+                "bold": true
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "迷子"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "x"
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "columnCount": 2,
+            "rowCount": 1,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "a"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "b"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: paragraphs, headings and lists in a cell are joined by line breaks",
+      "type": "html",
+      "props": {
+        "text": "<table><tr><td><h3>題</h3><p>一<br>二</p><ul><li>三<ol start=3><li>四</ol><li>五</ul></td><td>b</td></tr></table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "table",
+            "columnCount": 2,
+            "rowCount": 1,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "題",
+                    "bold": true
+                  },
+                  {
+                    "text": "\n一\n二\n• 三\n3. 四\n• 五"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "b"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: marks and links in cells, and marks around the table",
+      "type": "html",
+      "props": {
+        "text": "<b><a href=/a><table><tr><td>a<td><i>b</i></table></a></b>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "table",
+            "columnCount": 2,
+            "rowCount": 1,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "a",
+                    "bold": true,
+                    "link": "/a"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "b",
+                    "bold": true,
+                    "italic": true,
+                    "link": "/a"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a heading, pre and list around the table do not reach its cells",
+      "type": "html",
+      "props": {
+        "text": "<ol><li>x<table><tr><td>a  b<td>c</table>y<li>z</ol>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "list",
+            "ordered": true,
+            "start": 1,
+            "items": [
+              [
+                {
+                  "text": "x"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "table",
+            "columnCount": 2,
+            "rowCount": 1,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "a b"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "c"
+                  }
+                ]
+              }
+            ],
+            "indent": 1
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "y"
+              }
+            ],
+            "indent": 1
+          },
+          {
+            "type": "list",
+            "ordered": true,
+            "start": 2,
+            "items": [
+              [
+                {
+                  "text": "z"
+                }
+              ]
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: alignment comes from style, align and the row",
+      "type": "html",
+      "props": {
+        "text": "<table><tr align=RIGHT><td>a<td align=center>b<td align=center style='color:red; TEXT-ALIGN : left !important'>c<td style=text-align:justify>d<tr><td style=text-align:end>e<td align=char>f<td style=text-align:inherit align=middle>g<td>h</table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "table",
+            "columnCount": 4,
+            "rowCount": 2,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": "end",
+                "spans": [
+                  {
+                    "text": "a"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": "center",
+                "spans": [
+                  {
+                    "text": "b"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 2,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": "start",
+                "spans": [
+                  {
+                    "text": "c"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 3,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": "start",
+                "spans": [
+                  {
+                    "text": "d"
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": "end",
+                "spans": [
+                  {
+                    "text": "e"
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "f"
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 2,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "g"
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 3,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "h"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: colspan and rowspan",
+      "type": "html",
+      "props": {
+        "text": "<table><tr><th rowspan=2>s<th colspan=2>t<tr><td>a<td>b<tr><td>c<td>d<td>e</table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "table",
+            "columnCount": 3,
+            "rowCount": 3,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 2,
+                "columnSpan": 1,
+                "header": true,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "s",
+                    "bold": true
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 2,
+                "header": true,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "t",
+                    "bold": true
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "a"
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 2,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "b"
+                  }
+                ]
+              },
+              {
+                "row": 2,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "c"
+                  }
+                ]
+              },
+              {
+                "row": 2,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "d"
+                  }
+                ]
+              },
+              {
+                "row": 2,
+                "column": 2,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "e"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: rowspan ends with its section, and 0 reaches the end of it",
+      "type": "html",
+      "props": {
+        "text": "<table><thead><tr><th rowspan=9>h<th>i</thead><tr><td rowspan=0>a<td>b<tr><td>c<tfoot><tr><td>d<td>e</table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "table",
+            "columnCount": 2,
+            "rowCount": 4,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": true,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "h",
+                    "bold": true
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": true,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "i",
+                    "bold": true
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 0,
+                "rowSpan": 2,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "a"
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "b"
+                  }
+                ]
+              },
+              {
+                "row": 2,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "c"
+                  }
+                ]
+              },
+              {
+                "row": 3,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "d"
+                  }
+                ]
+              },
+              {
+                "row": 3,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "e"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: rowspan does not cross from a tbody to the next, nor to rows outside",
+      "type": "html",
+      "props": {
+        "text": "<table><tbody><tr><td rowspan=0>a<td>b</tbody><tbody><tr><td rowspan=5>c<td>d</tbody><tr><td>e<td>f</table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "table",
+            "columnCount": 2,
+            "rowCount": 3,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "a"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "b"
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "c"
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "d"
+                  }
+                ]
+              },
+              {
+                "row": 2,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "e"
+                  }
+                ]
+              },
+              {
+                "row": 2,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "f"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a list in a heading cell is all bold, and the last text-align wins",
+      "type": "html",
+      "props": {
+        "text": "<table><tr><th><ul><li>a<li>b</ul><td style='text-align:left;text-align:right;text-align:x'>c</table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "table",
+            "columnCount": 2,
+            "rowCount": 1,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": true,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "• a\n• b",
+                    "bold": true
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": "end",
+                "spans": [
+                  {
+                    "text": "c"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: spans that cannot be read are 1",
+      "type": "html",
+      "props": {
+        "text": "<table><tr><td colspan=0 rowspan=-2>a<td colspan=x rowspan=''>b<td colspan=-3>c<tr><td>d<td>e<td>f</table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "table",
+            "columnCount": 3,
+            "rowCount": 2,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "a"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "b"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 2,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "c"
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "d"
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "e"
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 2,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "f"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a colspan stops at a cell reaching down from above",
+      "type": "html",
+      "props": {
+        "text": "<table><tr><td>a<td rowspan=2>b<td>c<tr><td colspan=3>d<td>e</table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "table",
+            "columnCount": 3,
+            "rowCount": 2,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "a"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 2,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "b"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 2,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "c"
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "d"
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 2,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "e"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: columns and rows where no cell starts are removed",
+      "type": "html",
+      "props": {
+        "text": "<table><tr><td colspan=99>a<tr><td rowspan=3>b<td colspan=5>c<tr><tr><td>d</table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "table",
+            "columnCount": 2,
+            "rowCount": 3,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 2,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "a"
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 0,
+                "rowSpan": 2,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "b"
+                  }
+                ]
+              },
+              {
+                "row": 1,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "c"
+                  }
+                ]
+              },
+              {
+                "row": 2,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "d"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a table without text is not drawn",
+      "type": "html",
+      "props": {
+        "text": "<table><tr><td> <td><br></table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a closing tag in a cell does not close tags outside the table",
+      "type": "html",
+      "props": {
+        "text": "<div><i><table><tr><td>a</i></div></ul>b<td>c</td></table>d</i></div>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "table",
+            "columnCount": 2,
+            "rowCount": 1,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "ab",
+                    "italic": true
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "c",
+                    "italic": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "d",
+                "italic": true
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: tags opened in a cell end with it",
+      "type": "html",
+      "props": {
+        "text": "<table><tr><td><b>a<td>b</table>c"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "table",
+            "columnCount": 2,
+            "rowCount": 1,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "a",
+                    "bold": true
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "b"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "c"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a link in a cell does not close a link outside",
+      "type": "html",
+      "props": {
+        "text": "<a href=/x><table><tr><td><a href=/y>a</a><td>b</table>c</a>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "table",
+            "columnCount": 2,
+            "rowCount": 1,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "a",
+                    "link": "/y"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "b",
+                    "link": "/x"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "c",
+                "link": "/x"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a table in a quote is indented",
+      "type": "html",
+      "props": {
+        "text": "<blockquote><table><tr><td>a<td>b</table></blockquote>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "table",
+            "columnCount": 2,
+            "rowCount": 1,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "a"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "b"
+                  }
+                ]
+              }
+            ],
+            "indent": 1
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a cell with an image spreads the table into blocks",
+      "type": "html",
+      "props": {
+        "text": "<table><tr><td><img src=/a.png><td><p>b<p>c<tr><th>d<td></table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "image",
+            "url": "/a.png",
+            "alt": null,
+            "width": null,
+            "height": null,
+            "aspectRatio": 1.5,
+            "link": null
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "b"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "c"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "d",
+                "bold": true
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: one column spreads the table",
+      "type": "html",
+      "props": {
+        "text": "<table><tr><td>a<tr><td colspan=2>b</table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "b"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a presentation table spreads",
+      "type": "html",
+      "props": {
+        "text": "<table role=' Presentation '><tr><td>a<td>b</table><table role=none><tr><td>c<td>d</table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "b"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "c"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "d"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a rule or code in a cell spreads the table",
+      "type": "html",
+      "props": {
+        "text": "<table><tr><td>a<hr><td>b</table><table><tr><td><pre>c</pre><td>d</table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          },
+          {
+            "type": "divider"
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "b"
+              }
+            ]
+          },
+          {
+            "type": "code",
+            "text": "c",
+            "language": null
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "d"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a table in a cell spreads the outer table",
+      "type": "html",
+      "props": {
+        "text": "<table><tr><td>左<td><table><caption>題<tr><td>a<td>b</table></table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "左"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "題"
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "columnCount": 2,
+            "rowCount": 1,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "a"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "b"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a one-cell table in a cell is only its text",
+      "type": "html",
+      "props": {
+        "text": "<table><tr><td>左<td><table><tr><td>右</table></table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "table",
+            "columnCount": 2,
+            "rowCount": 1,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "左"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "右"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: cap columns",
+      "type": "html",
+      "props": {
+        "text": "<table><tr><td>あ<td>あ<td>あ<td>あ<td>あ<td>あ<td>あ<td>あ<td>あ<td>あ<td>あ<td>あ</table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "table",
+            "columnCount": 12,
+            "rowCount": 1,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "あ"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "あ"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 2,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "あ"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 3,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "あ"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 4,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "あ"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 5,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "あ"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 6,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "あ"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 7,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "あ"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 8,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "あ"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 9,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "あ"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 10,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "あ"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 11,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "あ"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: cap+1 columns spread the table",
+      "type": "html",
+      "props": {
+        "text": "<table><tr><td>あ<td>あ<td>あ<td>あ<td>あ<td>あ<td>あ<td>あ<td>あ<td>あ<td>あ<td>あ<td>あ</table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "あ"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "あ"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "あ"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "あ"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "あ"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "あ"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "あ"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "あ"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "あ"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "あ"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "あ"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "あ"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "あ"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: rows and cells without a table are paragraphs",
+      "type": "html",
+      "props": {
+        "text": "<tr><td>a</td><th>b</th></tr>c"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "a"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "b",
+                "bold": true
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "text": "c"
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: NFD, variation selectors and joined emoji in cells are kept",
+      "type": "html",
+      "props": {
+        "text": "<table><tr><td>が<td>❤️👨‍👩‍👧</table>"
+      },
+      "expect": {
+        "component": "markdown",
+        "blocks": [
+          {
+            "type": "table",
+            "columnCount": 2,
+            "rowCount": 1,
+            "cells": [
+              {
+                "row": 0,
+                "column": 0,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "が"
+                  }
+                ]
+              },
+              {
+                "row": 0,
+                "column": 1,
+                "rowSpan": 1,
+                "columnSpan": 1,
+                "header": false,
+                "align": null,
+                "spans": [
+                  {
+                    "text": "❤️👨‍👩‍👧"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "spacing": 12,
+        "codeBackground": "#7676801F",
+        "linkColor": "#007AFFFF"
+      },
+      "issues": []
+    },
+    {
+      "name": "html: cap-1 characters are read",
+      "type": "html",
+      "textRepeat": [
+        "あ",
+        49999
+      ],
+      "props": {},
+      "expect": {
+        "length": 49999,
+        "spanCount": 1
+      },
+      "issues": []
+    },
+    {
+      "name": "html: cap characters are read",
+      "type": "html",
+      "textRepeat": [
+        "🌏",
+        50000
+      ],
+      "props": {},
+      "expect": {
+        "length": 50000,
+        "spanCount": 1
+      },
+      "issues": []
+    },
+    {
+      "name": "html: cap+1 characters are cut to cap and reported",
+      "type": "html",
+      "textRepeat": [
+        "あ",
+        50001
+      ],
+      "props": {},
+      "expect": {
+        "length": 50000,
+        "spanCount": 1
+      },
+      "issues": [
+        "invalidProp@props.text"
+      ]
+    },
+    {
+      "name": "html: NFD counts two code points per letter",
+      "type": "html",
+      "textRepeat": [
+        "が",
+        25001
+      ],
+      "props": {},
+      "expect": {
+        "length": 50000,
+        "spanCount": 1
+      },
+      "issues": [
+        "invalidProp@props.text"
+      ]
+    },
+    {
+      "name": "html: cap-1 parts in a paragraph",
+      "type": "html",
+      "textRepeat": [
+        "<b>あ</b>🌏",
+        499,
+        "<b>あ</b>"
+      ],
+      "props": {},
+      "expect": {
+        "length": 999,
+        "spanCount": 999,
+        "lastSpan": {
+          "text": "あ",
+          "bold": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "html: cap parts in a paragraph",
+      "type": "html",
+      "textRepeat": [
+        "<b>あ</b>🌏",
+        500
+      ],
+      "props": {},
+      "expect": {
+        "length": 1000,
+        "spanCount": 1000,
+        "lastSpan": {
+          "text": "🌏"
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "html: cap+1 parts are joined into one plain part",
+      "type": "html",
+      "textRepeat": [
+        "<b>あ</b>🌏",
+        500,
+        "<b>あ</b>"
+      ],
+      "props": {},
+      "expect": {
+        "length": 1001,
+        "spanCount": 1000,
+        "lastSpan": {
+          "text": "🌏あ"
+        }
+      },
+      "issues": [
+        "invalidProp@props.text"
+      ]
+    },
+    {
+      "name": "html: the last mark within the depth is read",
+      "type": "html",
+      "textRepeat": [
+        "<x>",
+        255,
+        "<b>あ"
+      ],
+      "props": {},
+      "expect": {
+        "length": 1,
+        "spanCount": 1,
+        "lastSpan": {
+          "text": "あ",
+          "bold": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "html: a mark over the depth leaves its text",
+      "type": "html",
+      "textRepeat": [
+        "<x>",
+        256,
+        "<b>あ"
+      ],
+      "props": {},
+      "expect": {
+        "length": 1,
+        "spanCount": 1,
+        "lastSpan": {
+          "text": "あ"
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "html: deep unclosed tags end",
+      "type": "html",
+      "textRepeat": [
+        "<b><i>",
+        8000,
+        "あ"
+      ],
+      "props": {},
+      "expect": {
+        "length": 1,
+        "spanCount": 1,
+        "lastSpan": {
+          "text": "あ",
+          "bold": true,
+          "italic": true
+        }
+      },
+      "issues": []
+    }
+  ]
+}

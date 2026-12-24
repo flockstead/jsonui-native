@@ -19,6 +19,8 @@ import SwiftUI
 /// - `bar: hidden` はバーを隠し、`back: hidden` は戻るボタンを隠す（iOS の標準のバーでは、スワイプで戻る操作も止まる。仕様 1.4 節）。
 /// - `actions` は右側に並びどおりにボタンで出し、押すとその画面の `onTap` を実行する。`icon` を引ければアイコン（アプリの絵か
 ///   SF Symbols。`icon` の部品と同じ引き方）で描き、`label` を読み上げの名前にする。`icon` が無い・引けないなら文字で描く。
+///   `leadingActions` は左側に、戻る・閉じるボタンの後ろに同じ描き方で出す。
+/// - `titleImage` は題の代わりの画像を、画面の `imageProvider` でバーの真ん中に描く（`imageProvider` が無ければ題の文字）。
 /// - `search` はタイトルの下にいつも出す検索欄（`searchable` の `navigationBarDrawer(displayMode: .always)`）。打った文字は
 ///   ``SduiNavigationSearchActions/input`` で `bind` に書き、確定キーで `onSubmit`、キャンセルで（OS が欄を空にした後に）`onCancel`
 ///   を実行する。`bar: hidden` の画面では出さない。
@@ -28,6 +30,8 @@ struct SduiNavigationBarModifier: ViewModifier {
     let search: SduiNavigationSearchActions
     @Environment(\.sduiIcons) private var custom
     @Environment(\.sduiNavigationBarContentColors) private var colors
+    @Environment(\.sduiImageProvider) private var imageProvider
+    @Environment(\.sduiNavigationClose) private var close
 
     @ViewBuilder
     func body(content: Content) -> some View {
@@ -60,38 +64,50 @@ struct SduiNavigationBarModifier: ViewModifier {
                 .modifier(BarBackground(style: bar.barStyle, largeTitle: bar.titleDisplay == .large))
                 .modifier(TitleDisplay(display: bar.titleDisplay))
                 .modifier(SearchField(search: bar.bar == .hidden ? nil : bar.search, actions: search))
-                .modifier(TitleColor(title: bar.title, color: colors.title, inline: bar.titleDisplay == .inline))
+                .modifier(TitleContent(
+                    title: bar.title, image: bar.titleImage, color: bar.titleDisplay == .inline ? colors.title : nil, provider: imageProvider
+                ))
                 .toolbar {
+                    // 左のボタンは、OS の戻るボタンの後ろに並べる（SwiftUI は戻るボタンを残して並べる）。閉じるボタン（×）は、ホストの
+                    // `toolbar` との並び順を SwiftUI が決めていないので、左のボタンのある画面ではここで先頭に描く（``SduiNavigationPage``）。
+                    ToolbarItemGroup(placement: .topBarLeading) {
+                        if let close, bar.back != .hidden, !bar.leadingItems.isEmpty { SduiCloseButton(action: close) }
+                        ForEach(bar.leadingItems, id: \.id) { button($0) }
+                    }
                     ToolbarItemGroup(placement: .primaryAction) {
-                        ForEach(bar.items, id: \.id) { item in
-                            if let badge = item.badge {
-                                // アイコンは右上に重ね、文字のボタンは文字の後ろに並べる（文字に重ねると読めない）。読み上げは値として読む。
-                                Button { onTap(item) } label: {
-                                    if let image = image(item.icon) {
-                                        image.overlay(alignment: .topTrailing) {
-                                            SduiBarBadge(text: badge, overlaps: true).alignmentGuide(.top) { $0.height / 2 }
-                                        }
-                                    } else {
-                                        HStack(spacing: 4) {
-                                            Text(verbatim: item.label)
-                                            SduiBarBadge(text: badge, overlaps: false)
-                                        }
-                                    }
-                                }
-                                .accessibilityLabel(Text(verbatim: item.label))
-                                .accessibilityValue(Text(verbatim: badge))
-                            } else if let image = image(item.icon) {
-                                Button { onTap(item) } label: { image }
-                                    .accessibilityLabel(Text(verbatim: item.label))
-                            } else {
-                                Button { onTap(item) } label: { Text(verbatim: item.label) }
-                            }
-                        }
+                        ForEach(bar.items, id: \.id) { button($0) }
                     }
                 }
         } else {
             // navigation の無い画面・入れ子の画面は、ルートの背景を広げない（スクロールの切り方は外の画面のものを受け継ぐ）。
             content.environment(\.sduiExtendsBackgroundToTop, false)
+        }
+    }
+
+    /// バーのボタン 1 つ（左右とも同じ描き方）。
+    @ViewBuilder
+    private func button(_ item: SduiNavigationBar.Item) -> some View {
+        if let badge = item.badge {
+            // アイコンは右上に重ね、文字のボタンは文字の後ろに並べる（文字に重ねると読めない）。読み上げは値として読む。
+            Button { onTap(item) } label: {
+                if let image = image(item.icon) {
+                    image.overlay(alignment: .topTrailing) {
+                        SduiBarBadge(text: badge, overlaps: true).alignmentGuide(.top) { $0.height / 2 }
+                    }
+                } else {
+                    HStack(spacing: 4) {
+                        Text(verbatim: item.label)
+                        SduiBarBadge(text: badge, overlaps: false)
+                    }
+                }
+            }
+            .accessibilityLabel(Text(verbatim: item.label))
+            .accessibilityValue(Text(verbatim: badge))
+        } else if let image = image(item.icon) {
+            Button { onTap(item) } label: { image }
+                .accessibilityLabel(Text(verbatim: item.label))
+        } else {
+            Button { onTap(item) } label: { Text(verbatim: item.label) }
         }
     }
 
@@ -191,7 +207,7 @@ private struct SearchField: ViewModifier {
     }
 }
 
-/// 開いたときのバーの高さを、検索欄の分まで広げ直す（#1564）。
+/// 開いたときのバーの高さを、検索欄の分まで広げ直す。
 ///
 /// 大きいタイトルと常に出す検索欄を持つ画面は、開いた瞬間の中身の描き方しだいで、検索欄の分だけ縮んだバー（本文が 52pt 上がる）で
 /// 出ることがある。画面に乗った直後に一度だけバーの高さを測り直して、いつも広い形（タイトルと検索欄が両方見える）で始める。
@@ -307,18 +323,26 @@ private struct RequestBackground: ViewModifier {
     }
 }
 
-/// 題の色（仕様 18 節の `navigationBar.title`）。小さなタイトルの画面だけ、バーの真ん中にその色で題を描く（OS のタイトルと同じ
-/// 文字の大きさ・太さ。`navigationTitle` は戻るボタンの名前・読み上げのために残す）。大きなタイトルの画面（`titleDisplay: large`）は
-/// OS の色のまま（仕様 8 節の既知の差）。色が無い・題が無ければ何も足さない。
-private struct TitleColor: ViewModifier {
+/// バーの真ん中に描く題。どちらも無ければ何も足さず、OS の題（`navigationTitle`。戻るボタンの名前・読み上げのためにいつも付ける）に任せる。
+///
+/// - 題の画像（仕様 1.4 節の `titleImage`）: `imageProvider` で、高さ ``SduiNavigationBar/TitleImage/maxHeight`` までに描く。
+/// - 題の色（仕様 18 節の `navigationBar.title`）: 小さなタイトルの画面だけ、その色で題を描く（OS のタイトルと同じ文字の大きさ・太さ）。
+///   大きなタイトルの画面（`titleDisplay: large`）は OS の色のまま（仕様 8 節の既知の差）。
+///
+/// 画像の URL・題は式で変わるので、有無は `toolbar` の中で分ける（外で分けると、変わったときに画面の中身を作り直してしまう）。
+private struct TitleContent: ViewModifier {
     let title: String?
+    let image: SduiNavigationBar.TitleImage?
     let color: Color?
-    let inline: Bool
+    let provider: SduiImageProvider?
 
-    @ViewBuilder
     func body(content: Content) -> some View {
-        if let color, let title, inline {
-            content.toolbar {
+        content.toolbar {
+            if let image, let provider {
+                ToolbarItem(placement: .principal) {
+                    SduiTitleImage(image: image, title: title, provider: provider)
+                }
+            } else if let color, let title {
                 ToolbarItem(placement: .principal) {
                     Text(verbatim: title)
                         .font(.headline)
@@ -327,8 +351,33 @@ private struct TitleColor: ViewModifier {
                         .accessibilityAddTraits(.isHeader)
                 }
             }
+        }
+    }
+}
+
+/// 題の画像。高さの上限と比で大きさを決め、入らなければ比を保って縮める。読み上げは題（無ければ読まない）。
+/// 文字の大きさ・太さは OS のタイトルにする（アプリのローダーが、取れなかった画像の代わりに `alt` を描くとき題の形になる）。
+struct SduiTitleImage: View {
+    let image: SduiNavigationBar.TitleImage
+    let title: String?
+    let provider: SduiImageProvider
+
+    var body: some View {
+        let height = SduiNavigationBar.TitleImage.maxHeight
+        // 極端な比でも、長さの上限を超える枠を求めない（`image` の比の枠と同じ決め方）。
+        let width = min(height * image.aspectRatio, SduiAspectRatioFit.limit)
+        let name = title.flatMap { $0.isEmpty ? nil : $0 }
+        let picture = AspectRatioFrame(ratio: image.aspectRatio) { Color.clear }
+            .overlay { provider(SduiComponent.Image(url: image.url, contentMode: .fit, alt: name)) }
+            .frame(minWidth: 0, idealWidth: width, maxWidth: width, minHeight: 0, idealHeight: height, maxHeight: height)
+            .font(.headline)
+        if let name {
+            picture
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: name))
+                .accessibilityAddTraits(.isHeader)
         } else {
-            content
+            picture.accessibilityHidden(true)
         }
     }
 }

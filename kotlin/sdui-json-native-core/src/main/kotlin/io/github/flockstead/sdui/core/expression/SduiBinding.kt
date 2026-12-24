@@ -16,7 +16,7 @@ import io.github.flockstead.sdui.core.document.SduiStateReads
  * - `$${` は `${` という文字そのもの（エスケープ）。左から読む。
  */
 public class SduiTemplate private constructor(internal val parts: List<Part>) {
-    /** 読む `state` のすぐ下のキー。1 回だけ求める（`${}` の多い文字列をノードごとにたどり直さない。#543。Swift と同じ）。 */
+    /** 読む `state` のすぐ下のキー。1 回だけ求める（`${}` の多い文字列をノードごとにたどり直さない。Swift と同じ）。 */
     internal val stateReads: SduiStateReads by lazy { SduiStateReads.of(parts) }
 
     /** 読む `data` のすぐ下のキー（[io.github.flockstead.sdui.core.document.SduiNode.dataReads]）。 */
@@ -110,7 +110,7 @@ public class SduiTemplate private constructor(internal val parts: List<Part>) {
         /** `${` を含まない文字列なら `null`。構文エラーの式は、報告したうえで `null` として扱う。 */
         fun parse(string: String, report: (SduiIssue.Code, String) -> Unit): SduiTemplate? {
             if (!hasMarker(string)) return null
-            // 長い文字列は、構文解析の結果（と報告）を覚えて使い回す（部品を何度も使うと同じ文字列を何度も読む。#543）。
+            // 長い文字列は、構文解析の結果（と報告）を覚えて使い回す（部品を何度も使うと同じ文字列を何度も読む）。
             if (string.length < SduiTemplateMemo.MIN_LENGTH) return parseUncached(string, report)
             SduiTemplateMemo.entry(string)?.let { hit ->
                 for ((code, message) in hit.reports) report(code, message)
@@ -243,7 +243,7 @@ public sealed interface SduiBinding {
 }
 
 /**
- * 長い文字列の [SduiTemplate] の構文解析の結果を覚えておく表（#543。Swift の `SduiTemplateMemo` と同じ）。
+ * 長い文字列の [SduiTemplate] の構文解析の結果を覚えておく表（Swift の `SduiTemplateMemo` と同じ）。
  *
  * 構文解析は文字列だけで決まる（場所は呼ぶ側が報告に付ける）ので、同じ文字列なら結果と報告を使い回せる。部品の中身の
  * `props` が大きいと、部品を使うたびに同じ文字列を読み直し、パースの時間とメモリ（式の木）が使う回数だけ増えるため。

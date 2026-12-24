@@ -88,6 +88,13 @@ for a in ["topStart", "top", "topEnd", "start", "center", "end", "bottomStart", 
     case(f"stack: {a}", "stack", {"alignment": a}, {"component": "stack", "alignment": a})
 case("stack: left is not accepted", "stack", {"alignment": "topLeft"}, {"component": "stack", "alignment": "topStart"}, ["alignment"])
 
+# firstFit
+case("firstFit: axis defaults to horizontal", "firstFit", {}, {"component": "firstFit", "axis": "horizontal"})
+case("firstFit: vertical", "firstFit", {"axis": "vertical"}, {"component": "firstFit", "axis": "vertical"})
+case("firstFit: null axis is the default", "firstFit", {"axis": None}, {"component": "firstFit", "axis": "horizontal"})
+case("firstFit: axis names are case-sensitive", "firstFit", {"axis": "Vertical"}, {"component": "firstFit", "axis": "horizontal"}, ["axis"])
+case("firstFit: both is not an axis", "firstFit", {"axis": "both"}, {"component": "firstFit", "axis": "horizontal"}, ["axis"])
+
 # spacer
 case("spacer: minLength defaults to 0", "spacer", {}, {"component": "spacer", "minLength": 0})
 case("spacer: minLength", "spacer", {"minLength": 16}, {"component": "spacer", "minLength": 16})

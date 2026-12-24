@@ -1,5 +1,5 @@
 // 公開の前の検査のうち、文字・アイコンの色が、すぐ後ろに塗った地の色とほとんど同じで見えないものを見つける純粋な関数
-// （release-check.ts から呼ぶ。#1603）。
+// （release-check.ts から呼ぶ）。
 //
 // 見本のスクショのテストは「地に溶けた文字・アイコン」を絵で見つけるが、配信する画面には絵が無い。テーマを渡したときだけ、
 // text・icon・button の props.color を、いちばん近い祖先（自分を含む）の props.background と比べ、見本のスクショのテストの
@@ -12,12 +12,14 @@
 // - stack の 2 つ目からの子と、重ねる差し込み口（leftOverlay・rightOverlay）の中は、後ろに何が描かれるか分からないので見ない。
 // - 色を書いていない（既定の色）・祖先に地が無い（窓の色が分からない）ものは見ない。opacity は見ない（下げるだけなので）。
 
-import { isObject, type Json } from "./json.ts";
+import { isObject, type Json, type JsonObject } from "./json.ts";
 import { NODE_SLOTS } from "./release-types.ts";
 
 export interface ContrastIssue {
   path: string;
   message: string;
+  /** 片方の見た目でだけ見えないとき、その見た目。両方（か、使う見た目の全部）なら null。 */
+  mode: "light" | "dark" | null;
 }
 
 /** これより比が小さく、色の差も [MAX_CHANNEL_DIFF] 以下なら「見分けられない」（文字の読みやすさの基準 4.5 ではなく、溶けているかだけ）。 */
@@ -44,6 +46,18 @@ function parseHex(value: string): Rgba | null {
   const hex = m[1] ?? "";
   const n = (i: number) => parseInt(hex.slice(i, i + 2), 16) / 255;
   return { r: n(0), g: n(2), b: n(4), a: m[2] === undefined ? 1 : parseInt(m[2], 16) / 255 };
+}
+
+/** 色 [value] が、アプリの使う見た目（ライト・ダーク）の全部で決まるか。テーマに無い名前・片方だけの色は決まらない。 */
+export function resolvesColor(value: string, theme: Json): boolean {
+  if (!isObject(theme)) return false;
+  const found = resolve(value, isObject(theme.colors) ? theme.colors : {});
+  return found !== null && usedModes(theme).every((mode) => found[mode] !== null);
+}
+
+/** アプリの使う見た目。テーマの appearance が light・dark ならその 1 つ、ほかは両方。 */
+function usedModes(theme: JsonObject): Array<"light" | "dark"> {
+  return theme.appearance === "light" || theme.appearance === "dark" ? [theme.appearance] : ["light", "dark"];
 }
 
 /** トークンか #RRGGBB を、明るい・暗い色にする。読めないものは null。 */
@@ -107,13 +121,14 @@ function colorLiterals(value: Json | undefined): string[] {
 
 /**
  * 画面ドキュメント（か部品の束）の中で、地に溶けて見えない文字・アイコンの色を返す。theme はテーマ（colors と appearance を読む）。
+ * [ratio] を渡すと、溶けているかでなく、明るさの比がそれより小さい色を返す（読みやすい色を選ぶのに使う）。
  */
-export function checkContrast(document: Json, theme: Json): ContrastIssue[] {
+export function checkContrast(document: Json, theme: Json, ratio?: number): ContrastIssue[] {
   const issues: ContrastIssue[] = [];
+  const seen = (fg: Rgba, bg: Rgba) => (ratio === undefined ? distinguishable(fg, bg) : contrastRatio(fg, bg) >= ratio);
   if (!isObject(theme)) return issues;
   const colors = isObject(theme.colors) ? theme.colors : {};
-  const appearance = typeof theme.appearance === "string" ? theme.appearance : "system";
-  const modes = (["light", "dark"] as const).filter((m) => appearance === "system" || appearance === m);
+  const modes = usedModes(theme);
 
   /** 地（自分の background か、祖先から受けた地）。null は分からない。 */
   const ownBackground = (node: Readonly<Record<string, Json>>, inherited: Grounds | null): Grounds | null => {
@@ -131,20 +146,22 @@ export function checkContrast(document: Json, theme: Json): ContrastIssue[] {
     for (const literal of colorLiterals(node.props.color)) {
       const fg = resolve(literal, colors);
       if (fg === null) continue;
-      for (const mode of modes) {
+      // 候補のどれかで見分けられるなら知らせない（間違って知らせない）。
+      const unseen = modes.flatMap((mode) => {
         const f = fg[mode];
         const b = bg[mode];
-        if (f === null || b === null) continue;
-        // 候補のどれかで見分けられるなら知らせない（間違って知らせない）。
-        if (b.some((ground) => distinguishable(f, ground))) continue;
-        const ratio = Math.max(...b.map((ground) => contrastRatio(f, ground)));
-        const where = modes.length > 1 ? `（${mode === "light" ? "明るい" : "暗い"}テーマ）` : "";
-        issues.push({
-          path: `${path}/props/color`,
-          message: `色 ${literal} が後ろの地とほとんど同じで見えない${where}（明るさの比 ${ratio.toFixed(2)}・色の差も小さい）。文字・アイコンの色か地の色を変える`,
-        });
-        break;
-      }
+        return f === null || b === null || b.some((ground) => seen(f, ground)) ? [] : [{ mode, best: Math.max(...b.map((ground) => contrastRatio(f, ground))) }];
+      });
+      const first = unseen[0];
+      if (first === undefined) continue;
+      // どちらの見た目でも見えないときは、見た目を言わない（片方だけの問題に見えてしまう）。
+      const mode = unseen.length < modes.length ? first.mode : null;
+      const where = mode !== null ? `（${mode === "light" ? "明るい" : "暗い"}テーマ）` : "";
+      issues.push({
+        path: `${path}/props/color`,
+        message: `色 ${literal} が後ろの地とほとんど同じで見えない${where}（明るさの比 ${first.best.toFixed(2)}・色の差も小さい）。文字・アイコンの色か地の色を変える`,
+        mode,
+      });
     }
   };
 

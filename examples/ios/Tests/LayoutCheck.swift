@@ -1,7 +1,7 @@
 import CoreGraphics
 import SduiNative
 
-/// 見本の画面の配置の検査（#1075。Android の `LayoutCheck` と同じ規則）。スクショの絵に頼らず、描いた後のノードの枠
+/// 見本の画面の配置の検査（Android の `LayoutCheck` と同じ規則）。スクショの絵に頼らず、描いた後のノードの枠
 /// （``SduiLayoutRecorder``）で崩れを見つける。
 ///
 /// - 重なり：`text` どうしの枠が重なる（#763 の順位と NEW の札）。重ねて見せる部品（swipeCards・pager）の中どうし、
@@ -104,10 +104,10 @@ enum LayoutCheck {
                 if a.contains(b) || b.contains(a) { continue }
                 if ancestors[i].contains(where: { layered.contains($0.type) && $0.contains(b) }) { continue }
                 // Lazy の並び（list・grid）の別の項目どうしは見ない。並びは項目を順に置くので重ならず、まだ見える所に来ていない
-                // 項目（先に作った右・下の項目）は置き直されないまま古い枠が残る（#1112。カタログの横の一覧で、4 つ目の項目の枠が
+                // 項目（先に作った右・下の項目）は置き直されないまま古い枠が残る（カタログの横の一覧で、4 つ目の項目の枠が
                 // 3 つ目に重なって見えた。絵では重なっていない）。
                 if ancestors[i].contains(where: { lazyStacks.contains($0.type) && $0.contains(b) && Self.differentItems(a, b, below: $0) }) { continue }
-                // scroll の別の子どうしも同じ（並びは子を順に置くので重ならない。#1112。カタログの stickyInset で、まだ見える所に
+                // scroll の別の子どうしも同じ（並びは子を順に置くので重ならない。カタログの stickyInset で、まだ見える所に
                 // 来ていない節の見出しの枠が前の節の位置に残り、前の節の最後の行に重なって見えた）。
                 if ancestors[i].contains(where: { $0.type == "scroll" && $0.contains(b) && Self.differentChildren(a, b, below: $0) }) { continue }
                 if ancestors[i].contains(where: { overlays.contains($0.type) }) != ancestors[j].contains(where: { overlays.contains($0.type) }) { continue }

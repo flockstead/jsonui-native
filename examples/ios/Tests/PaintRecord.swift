@@ -2,7 +2,7 @@ import Foundation
 import SduiNative
 import SduiNativeCore
 
-/// 描画の記録（#1107。Android の `PaintRecord` と同じ）。見本の画面で、部品が実際に使った大きさ・位置・塗り・角丸・枠線・
+/// 描画の記録（Android の `PaintRecord` と同じ）。見本の画面で、部品が実際に使った大きさ・位置・塗り・角丸・枠線・
 /// 余白・文字の見た目を、絵でなく文字で書き出し、前に書き出したもの（`examples/ios/paint/<アプリ>/<画面>.txt`）と比べる。
 /// どの部品の何が変わったかがそのまま差分に出て、画素のゆらぎで落ちない。
 ///
@@ -42,7 +42,7 @@ enum PaintRecord {
     }
 
     /// [frame] が、囲む `list`・`grid`（[containers]）の枠とまったく重ならない項目の中のノードか。SwiftUI は見えている所の外の
-    /// 項目も前もって作り、その数が run ごとに揺れる（#1190。チャットの一覧で、上に外れた 2 項目が出たり出なかったりした）ので、
+    /// 項目も前もって作り、その数が run ごとに揺れる（チャットの一覧で、上に外れた 2 項目が出たり出なかったりした）ので、
     /// 記録から外す。見える所に少しでもかかる項目は残す。
     static func outsideLazyContainer(_ frame: Placed, _ containers: [Placed]) -> Bool {
         guard !frame.itemKeys.isEmpty else { return false }
@@ -200,6 +200,7 @@ enum PaintRecord {
         if let v = style.letterSpacing { parts.append("ls=\(num(v))") }
         if let v = style.textDecoration { parts.append("deco=\(v.rawValue)") }
         if let v = style.minimumScaleFactor { parts.append("minScale=\(num(v))") }
+        if style.clipsOverflow { parts.append("clip") }
         return parts.joined(separator: " ")
     }
 

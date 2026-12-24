@@ -132,7 +132,7 @@ final class SduiScreenModel: ObservableObject {
     /// `list`・`grid`・`pager` の項目を、`items`・`key` が変わらない間使い回す表（仕様 14.1 節）。
     let listEntries = SduiListEntryCache()
     /// `scrollTo` が動かせる、画面の中の並び（仕様 9 節）。
-    let scrollTargets = SduiScrollTargets()
+    let scrollTargets: SduiScrollTargets
     /// `swipeCard` で払える、画面の重ねたカード（仕様 14.4 節）。
     let swipeTargets = SduiSwipeTargets()
     /// 画面の中の `video` のどれを再生するか（仕様 13 節「動画の再生」）。
@@ -143,6 +143,8 @@ final class SduiScreenModel: ObservableObject {
     /// 画面の `data` のデータソース（`data` が無ければ作らない）。初めて描くときに作る。
     private var dataSources: SduiDataSources?
     private var dataSourcesCreated = false
+    /// `refreshInterval` の取得し直しを止めているか（後から作るデータソースにも渡す）。
+    private var refreshPaused = false
     /// ノードに書いた `data` のデータソース（持ち主のノードごと。初めて描くときに作り、作り直さない。仕様 11.1 節）。
     private var nodeDataSources: [String: (sources: SduiDataSources, locals: [String: JsonValue])] = [:]
     /// 出ているノード（`startNodeData` から `stopNodeData` まで）と、出ている数。`transition` の消える途中で出し直すと、
@@ -178,6 +180,7 @@ final class SduiScreenModel: ObservableObject {
 
     init(document: SduiDocument, env: JsonValue) {
         self.document = document
+        self.scrollTargets = SduiScrollTargets { SduiHiddenScrollTargets.contains(document.body, target: $0) }
         self.appEnv = env
         // 最初の描画から env.now が見えるよう、作るときに入れる。
         self.store = SduiStore(state: document.state, env: SduiNowClock.env(env, readsNow: document.readsNow, now: Self.wallClock()))
@@ -222,6 +225,7 @@ final class SduiScreenModel: ObservableObject {
             report: services.forwardingReport,
             strings: services.strings
         )
+        dataSources?.refreshPaused = refreshPaused
         dataSources?.onReplaced = { [weak self] name in self?.dataResets.advance([name]) }
     }
 
@@ -283,12 +287,23 @@ final class SduiScreenModel: ObservableObject {
         videos.setShown(true)
     }
 
-    /// アプリが前面にいるか（`scenePhase` が `active`）。前面にいない間は `env.now` を進めない。
+    /// アプリが前面にいるか（``SduiForegroundReader`` が知らせる）。前面にいない間は `env.now` を進めない。
     func setActive(_ active: Bool) {
         guard self.active != active else { return }
         self.active = active
         updateNowTask()
         videos.setForeground(active)
+        #if os(iOS)
+        // macOS の窓は後ろに回っても見えているので止めない。
+        pauseRefresh(!active)
+        #endif
+    }
+
+    /// `refreshInterval` の取得し直しを止める・再開する（仕様 11.3 節。画面の `data` とノードの `data`）。
+    func pauseRefresh(_ paused: Bool) {
+        refreshPaused = paused
+        dataSources?.refreshPaused = paused
+        for entry in nodeDataSources.values { entry.sources.refreshPaused = paused }
     }
 
     /// `env.now` を進めるかを見直す。進め始めるときは、止まっていた間の分をすぐに入れる。
@@ -394,6 +409,7 @@ final class SduiScreenModel: ObservableObject {
             location: location,
             strings: services.strings
         )
+        created.refreshPaused = refreshPaused
         nodeDataSources[owner] = (created, locals)
         if shownNodeData[owner] != nil { created.start() }
     }
@@ -493,7 +509,7 @@ final class SduiScreenModel: ObservableObject {
         trigger(list, at: at, gateKey: at, locals: [:], runner: runner)
     }
 
-    /// 画面のバーのボタン（仕様 1.4 節）が押された。`onTap` を `navigation.actions.<添字>.onTap` の場所として実行する
+    /// 画面のバーのボタン（仕様 1.4 節）が押された。`onTap` を `navigation.actions.<添字>.onTap`（左は `leadingActions`）の場所として実行する
     /// （ゲートもその場所ごと）。`onTap` が空なら何もしない。
     func triggerNavigationItem(_ item: SduiNavigationBar.Item, runner: SduiActionRunner) {
         guard !item.onTap.isEmpty else { return }

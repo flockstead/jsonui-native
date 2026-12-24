@@ -55,7 +55,7 @@ public class SduiVideoPlayback private constructor(
 
     /**
      * 準備（取得・デコーダの用意）してよい動画の `id`（`id` のコードポイントの順）。ここに無い動画は、プロバイダが読み込みを
-     * 始めず、読み込んだものは手放す（仕様 13 節「動画の再生」。#618）。
+     * 始めず、読み込んだものは手放す（仕様 13 節「動画の再生」）。
      */
     public val prepared: List<String> by lazy {
         val ids = entries.filter { it.value.fraction > 0.0 }.keys + retained + listOfNotNull(playing)

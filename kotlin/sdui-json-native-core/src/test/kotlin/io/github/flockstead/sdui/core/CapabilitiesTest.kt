@@ -17,7 +17,7 @@ import kotlin.test.assertTrue
 import kotlin.test.fail
 
 /**
- * 能力表 `schema/capabilities.json`（#1065）と、コアの組み込み関数の表が一致することを確かめる。公開前の検査は能力表で
+ * 能力表 `schema/capabilities.json`と、コアの組み込み関数の表が一致することを確かめる。公開前の検査は能力表で
  * 「知らない関数」「引数の数の違い」を知らせるので、表と実装がずれると検査が嘘をつく。Swift 側（`CapabilitiesTests`）と同じ判定。
  */
 class CapabilitiesTest {
@@ -67,7 +67,7 @@ class CapabilitiesTest {
         assertEquals(emptyList(), failures)
     }
 
-    /** 能力表の部品の type は、どれも組み込みとして読める（カスタムコンポーネント扱いの Unknown にならない。#1068）。 */
+    /** 能力表の部品の type は、どれも組み込みとして読める（カスタムコンポーネント扱いの Unknown にならない）。 */
     @Test
     fun builtinComponentsMatchTheTable() {
         val table = Samples.load(File(Samples.root.parentFile, "capabilities.json"))["components"]?.arrayValue ?: fail("components")
@@ -78,12 +78,12 @@ class CapabilitiesTest {
         }
         assertEquals(emptyList(), failures)
         // 実装の部品を足したら、スキーマと表も直す（件数で見張る。Swift は集合で比べる）。
-        assertEquals(33, table.size)
+        assertEquals(35, table.size)
         // 表に無い type はカスタムコンポーネント（壊した実装の見張り）。
         assertTrue(SduiComponent.resolve("textx", emptyMap(), "props", null, null) is SduiComponent.Unknown)
     }
 
-    /** 能力表のアクションの見本は、報告なしに組み込みのアクションとして読める（アプリに渡す Unknown にならない。#1068）。 */
+    /** 能力表のアクションの見本は、報告なしに組み込みのアクションとして読める（アプリに渡す Unknown にならない）。 */
     @Test
     fun builtinActionsMatchTheTable() {
         val table = Samples.load(File(Samples.root.parentFile, "capabilities.json"))["actions"]?.arrayValue ?: fail("actions")
@@ -99,7 +99,7 @@ class CapabilitiesTest {
     }
 
     /**
-     * 能力表の列挙（enums）の値は、どれも報告なしに読める（#1068）。アクションはパラメータに値を入れた見本、部品は props に値だけを
+     * 能力表の列挙（enums）の値は、どれも報告なしに読める。アクションはパラメータに値を入れた見本、部品は props に値だけを
      * 入れて、その props の場所に報告が出ないことを見る。表に無い値では報告が出ることも見る。共通の見た目（component "*"）は
      * スタイルの表（style.json）が見る。追加（additions）の部品の見本（offset・角ごとの cornerRadius・toggle の variant）は
      * スタイル・部品の表が見るので、ここでは読まない。
@@ -134,7 +134,7 @@ class CapabilitiesTest {
         assertEquals(emptyList(), failures)
     }
 
-    /** 能力表の追加（additions）のアクションの見本は、報告なしに読める（since の版のライブラリが読めるという約束。#1068）。 */
+    /** 能力表の追加（additions）のアクションの見本は、報告なしに読める（since の版のライブラリが読めるという約束）。 */
     @Test
     fun actionAdditionsAreReadWithoutReports() {
         val table = Samples.load(File(Samples.root.parentFile, "capabilities.json"))

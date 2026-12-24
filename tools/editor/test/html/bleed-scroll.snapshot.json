@@ -168,7 +168,10 @@
            "text": "Morning tea set",
            "textWidth": 118.23
           }
-         ]
+         ],
+         "written": {
+          "width": "fixed"
+         }
         },
         {
          "tag": "div",
@@ -220,7 +223,10 @@
            "text": "Linen napkins",
            "textWidth": 107.58
           }
-         ]
+         ],
+         "written": {
+          "width": "fixed"
+         }
         },
         {
          "tag": "div",
@@ -272,7 +278,10 @@
            "text": "Oak tray",
            "textWidth": 64.05
           }
-         ]
+         ],
+         "written": {
+          "width": "fixed"
+         }
         }
        ]
       }
@@ -447,7 +456,10 @@
              "text": "Kitchen corner",
              "textWidth": 112.92
             }
-           ]
+           ],
+           "written": {
+            "width": "fixed"
+           }
           },
           {
            "tag": "div",
@@ -499,7 +511,10 @@
              "text": "Reading nook",
              "textWidth": 105.78
             }
-           ]
+           ],
+           "written": {
+            "width": "fixed"
+           }
           },
           {
            "tag": "div",
@@ -551,13 +566,19 @@
              "text": "Garden shed",
              "textWidth": 97.81
             }
-           ]
+           ],
+           "written": {
+            "width": "fixed"
+           }
           }
          ]
         }
        ]
       }
-     ]
+     ],
+     "written": {
+      "width": "fixed"
+     }
     }
    ]
   },
@@ -683,7 +704,10 @@
             "text-align": "center",
             "list-style-type": "disc"
            },
-           "children": []
+           "children": [],
+           "written": {
+            "width": "fixed"
+           }
           }
          ]
         },
@@ -764,7 +788,10 @@
              "text": "Picnic basket",
              "textWidth": 102.28
             }
-           ]
+           ],
+           "written": {
+            "width": "fixed"
+           }
           },
           {
            "tag": "div",
@@ -816,7 +843,10 @@
              "text": "Wool throw",
              "textWidth": 86.81
             }
-           ]
+           ],
+           "written": {
+            "width": "fixed"
+           }
           },
           {
            "tag": "div",
@@ -868,7 +898,10 @@
              "text": "Clay mug",
              "textWidth": 72.02
             }
-           ]
+           ],
+           "written": {
+            "width": "fixed"
+           }
           }
          ]
         }
@@ -895,7 +928,10 @@
         "font-weight": "400",
         "list-style-type": "disc"
        },
-       "children": []
+       "children": [],
+       "written": {
+        "width": "fixed"
+       }
       }
      ]
     }
@@ -903,5 +939,8 @@
   }
  ],
  "viewportWidth": 390,
- "viewportHeight": 800
+ "viewportHeight": 800,
+ "written": {
+  "width": "fixed"
+ }
 }

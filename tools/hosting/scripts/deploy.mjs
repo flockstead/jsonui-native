@@ -24,7 +24,7 @@ import { deploySettings } from "./settings.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DATABASE = "jsonui-hosting";
-// 名前と、D1 の書き出しを読んでよいリポジトリは、置く人ごとの設定から読む（無ければ既定の名前で、書き出しは閉じたまま。#720）。
+// 名前と、D1 の書き出しを読んでよいリポジトリは、置く人ごとの設定から読む（無ければ既定の名前で、書き出しは閉じたまま）。
 const settingsPath = join(root, "deploy.settings.json");
 const settings = deploySettings(existsSync(settingsPath) ? readFileSync(settingsPath, "utf8") : null);
 const EDITOR_WORKER = settings.adminWorker;
@@ -217,4 +217,18 @@ const published = spawnSync(process.execPath, ["--experimental-strip-types", "--
 if (published.status !== 0) {
   console.error(`見本の公開が失敗した（${published.status}）。上の一覧を見る。`);
   process.exit(1);
+}
+
+// 使い終わった Worker（住所を移した後の古い方）を消す。新しい住所が画面の一覧を返さないうちは消さない。D1 には触らない。
+if (settings.retiredWorkers.length > 0) {
+  const answered = await fetch(`https://${publicHost}/v1/manifest`, { signal: AbortSignal.timeout(30_000) }).then(
+    async (response) => response.ok && Object.keys((await response.json())?.screens ?? {}).length > 0,
+    () => false,
+  );
+  if (!answered) throw new Error("新しい配信の住所が画面の一覧を返さないので、使い終わった Worker を消さずに止めた");
+  const existing = new Set((await api("GET", "/workers/scripts")).map((script) => script.id));
+  for (const name of settings.retiredWorkers.filter((name) => existing.has(name))) {
+    await api("DELETE", `/workers/scripts/${name}`);
+    summary(`使い終わった Worker ${name} を消した。`);
+  }
 }

@@ -1,4 +1,4 @@
-// 古いライブラリのアプリに読める版を返す（#1068）。公開のときに中身ごとに要るライブラリの版（min_library）を記録し、
+// 古いライブラリのアプリに読める版を返す。公開のときに中身ごとに要るライブラリの版（min_library）を記録し、
 // X-JsonUI-Library-Version を送るアプリには、その版で読める一番新しい公開済みの版を返す。
 // 今の能力表は since がどれも 0.1.0 なので、新しい版を要る中身は D1 の列を直に書いて作る。
 import assert from "node:assert/strict";
@@ -193,7 +193,7 @@ test("fallback の版にも ETag と 304 が効き、見出しの無い取得に
   assert.equal(none.headers.get("X-JsonUI-Variant"), null);
 });
 
-// #1083：古いライブラリのアプリに配る画面と部品の束を食い違わせない。
+// 古いライブラリのアプリに配る画面と部品の束を食い違わせない。
 const screenUsing = (text: string, ...components: string[]) =>
   JSON.stringify({ body: { type: "column", children: [{ type: "text", props: { text } }, ...components.map((name) => ({ type: `@component/${name}` }))] } });
 const libraryOf = (...names: string[]) =>

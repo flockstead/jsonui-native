@@ -8,7 +8,7 @@ plugins {
 }
 
 allprojects {
-    // 配布名（Maven の groupId）。パッケージ名（import）は io.github.flockstead.* のまま（Central の名前空間は GitHub の個人の名前で取る。#10）
+    // 配布名（Maven の groupId）。パッケージ名（import）は io.github.flockstead.* のまま（Central の名前空間は GitHub の個人の名前で取る）
     group = "io.github.ryusei1026"
     version = providers.gradleProperty("VERSION_NAME").get()
 }
@@ -113,7 +113,7 @@ subprojects {
     }
 }
 
-// 公開するモジュールを、作る側より古い Kotlin のアプリからも読めるようにする（#1751）。Kotlin のコンパイラは、自分より 2 つ以上新しい
+// 公開するモジュールを、作る側より古い Kotlin のアプリからも読めるようにする。Kotlin のコンパイラは、自分より 2 つ以上新しい
 // 版のメタデータを読めない（2.2 は 2.3 まで）ので、下限（libs.versions.toml の kotlin-floor）の版の言語・API で作り、sdui-json-native 自身が求める
 // kotlin-stdlib も下限の版にする（ほかの依存がもっと新しい版を引くことはあるが、下限から読める 2.3 までにとどめる）。
 // 当てたモジュールは、下限のコンパイラで作る検査（consumer-check）の依存にも足す。
@@ -139,7 +139,7 @@ subprojects {
     }
 }
 
-// Maven Central（Central Portal）に出すための共通の設定（#10）。maven-publish を使うモジュールすべてに当てる。
+// Maven Central（Central Portal）に出すための共通の設定。maven-publish を使うモジュールすべてに当てる。
 // - POM の URL・SCM は公開用のリポジトリ（flockstead/sdui-json-native）を指す。
 // - POM に名前・説明・URL・SCM・開発者・ライセンスを入れる。ライセンス（Apache License 2.0）は
 //   gradle.properties の POM_LICENSE_NAME・POM_LICENSE_URL から読む。無いときは束（centralBundle）を作らずに止める。

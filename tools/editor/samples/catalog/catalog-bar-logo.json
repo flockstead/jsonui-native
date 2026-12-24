@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "state": {
+    "image": true,
+    "menu": 0,
+    "points": 3
+  },
+  "navigation": {
+    "title": "こもれび珈琲",
+    "titleImage": {
+      "url": "${state.image ? 'https://raw.githubusercontent.com/flockstead/sdui-json-native/0.3.0/docs/images/demo/mark.svg' : ''}",
+      "aspectRatio": 2.5
+    },
+    "leadingActions": [
+      {
+        "id": "menu",
+        "label": "メニュー",
+        "icon": "menu",
+        "onTap": {
+          "type": "setState",
+          "path": "menu",
+          "value": "${state.menu + 1}"
+        }
+      }
+    ],
+    "actions": [
+      {
+        "id": "cart",
+        "label": "カート",
+        "icon": "cart",
+        "badge": "${state.points}",
+        "onTap": {
+          "type": "setState",
+          "path": "points",
+          "value": "${state.points + 1}"
+        }
+      }
+    ]
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "width": "fill",
+          "spacing": 20,
+          "padding": 16
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "width": "fill",
+              "spacing": 6
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "題の代わりの画像",
+                  "fontSize": 15,
+                  "fontWeight": "semibold",
+                  "color": "@color/text"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"title\": \"こもれび珈琲\", \"titleImage\": { \"url\": \"https://…/logo.svg\", \"aspectRatio\": 2.5 }",
+                  "fontSize": 12,
+                  "fontFamily": "monospace",
+                  "color": "@color/text",
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 6,
+                  "padding": {
+                    "horizontal": 8,
+                    "vertical": 4
+                  }
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "バーの真ん中に、高さ 32 までの画像を出します。バーの高さは変わりません。title は読み上げと、画像を出せないときの文字に使います。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              },
+              {
+                "type": "row",
+                "props": {
+                  "width": "fill",
+                  "spacing": 12,
+                  "alignment": "center"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "画像を出す",
+                      "fontSize": 14,
+                      "color": "@color/text",
+                      "width": "fill"
+                    }
+                  },
+                  {
+                    "type": "toggle",
+                    "id": "show-image",
+                    "props": {
+                      "bind": "image",
+                      "accessibilityLabel": "画像を出す"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "width": "fill",
+              "spacing": 6
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "左のボタン",
+                  "fontSize": 15,
+                  "fontWeight": "semibold",
+                  "color": "@color/text"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"leadingActions\": [{ \"id\": \"menu\", \"label\": \"メニュー\", \"icon\": \"menu\", \"onTap\": … }]",
+                  "fontSize": 12,
+                  "fontFamily": "monospace",
+                  "color": "@color/text",
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 6,
+                  "padding": {
+                    "horizontal": 8,
+                    "vertical": 4
+                  }
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "actions と同じ形で、バーの左に並べます。戻るボタンがある画面では、その右に並びます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              },
+              {
+                "type": "text",
+                "id": "count",
+                "props": {
+                  "text": "メニューを押した回数: ${state.menu} ・ カート: ${state.points}",
+                  "fontSize": 14,
+                  "color": "@color/text"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

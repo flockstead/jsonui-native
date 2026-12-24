@@ -33,7 +33,7 @@ tasks.test {
     inputs.dir(tables).withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
-// io.github.ryusei1026:minisvg:<VERSION_NAME>。sdui-json-native-compose-svg が使うので、いっしょに mavenLocal に出す（#23）。
+// io.github.ryusei1026:minisvg:<VERSION_NAME>。sdui-json-native-compose-svg が使うので、いっしょに mavenLocal に出す。
 publishing {
     publications {
         create<MavenPublication>("release") {

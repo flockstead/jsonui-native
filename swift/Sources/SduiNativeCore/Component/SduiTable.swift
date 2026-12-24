@@ -158,6 +158,8 @@ public struct SduiTableCellAppearance: Sendable, Hashable {
     public static let iconScale: Double = 1.2
     /// アイコンと文字の間（pt / dp）。
     public static let iconSpacing: Double = 4
+    /// 途中で折り返さないように幅を守る語の長さの上限（コードポイントの数。``keepsOneLine``）。
+    public static let maxWordLength = 12
 
     /// 文字。
     public var text: String
@@ -188,6 +190,23 @@ public struct SduiTableCellAppearance: Sendable, Hashable {
         self.textDecoration = textDecoration
         self.alt = alt
         self.header = header
+    }
+
+    /// 途中で折り返すと読みにくいセルか（表の列を、このセルの幅より狭くしないようにする。``SduiTableLayout/columnWidths(natural:words:fixed:available:)``）。
+    /// 数・サイズ・価格のような短い 1 つの語（コードポイント ``maxWordLength`` 個まで。空白・日本語・絵文字・途中の `-`・`/`・`?`・`&` を
+    /// 含まない）と、文字の無いセル（アイコンだけ）。折り返せる所はどれも語の切れ目として読めるので、含むセルは長い文と同じに縮める。
+    /// 長い語（メールアドレス・ID など）は、守ると隣の文の列が潰れるので数えない。表は `schema/samples/table/words.json`。
+    public var keepsOneLine: Bool {
+        let scalars = text.unicodeScalars
+        guard scalars.count <= Self.maxWordLength else { return false }
+        return scalars.enumerated().allSatisfy { index, scalar in
+            switch scalar.value {
+            case 0x2D: index == 0 // 負の数・割引（-10%）の頭
+            case 0x26, 0x2F, 0x3F, 0xAD: false // & / ? とソフトハイフン
+            case 0x21...0x7E, 0xA0...0x52F, 0x2011, 0x2019, 0x20A0...0x20CF, 0x2212: true // 欧文・キリル文字・結合文字、折り返さない -、’、通貨、−
+            default: false
+            }
+        }
     }
 }
 
@@ -313,19 +332,67 @@ public enum SduiTableLayout {
         // 縮める。広い列から細くする: 中身の幅の狭い順に見て、残りを残りの列で等分した幅（上限）に収まる列は中身の幅のまま、
         // 収まらない列はどれも上限の幅にする（数・サイズなどの短い列は折り返さず、長い文の列だけが折り返す）。
         // そのうえで、どの列も min(中身の幅, minColumnWidth) より細くしない（下限でも入らなければはみ出す）。
-        let order = autos.sorted { naturals[$0] != naturals[$1] ? naturals[$0] < naturals[$1] : $0 < $1 }
-        var budget = room
-        for (k, i) in order.enumerated() {
-            let cap = budget / Double(order.count - k)
-            if naturals[i] <= cap {
-                widths[i] = naturals[i]
-                budget -= naturals[i]
-            } else {
-                for j in order[k...] { widths[j] = max(cap, min(naturals[j], minColumnWidth)) }
-                break
-            }
+        for (i, width) in narrowed(autos, naturals: naturals, budget: room) {
+            widths[i] = max(width, min(naturals[i], minColumnWidth))
         }
         return widths
+    }
+
+    /// 途中で折り返せない語の幅を守る列の幅。``columnWidths(natural:fixed:available:)`` で決めた幅が、その列の語（`words`）より狭くなる
+    /// ときは、その列を語の幅まで広げ、足した分だけほかの列を細くする（いちばん大きい文字で「180g」が「180 / g」に割れるのを防ぐ）。
+    /// 語の幅が全部は入らなければ、広い語の列から順にあきらめて（下限を 48 に戻して）、入る語だけを守る。
+    /// - Parameter words: 列ごとの、途中で折り返せないセル（``SduiTableCellAppearance/keepsOneLine``）を 1 行で描いた幅のうち最も広いもの
+    ///   （セルの余白を含む）。無い列は 0。中身の幅より広い値は中身の幅とみなす。
+    /// - Returns: 列ごとの幅。Kotlin の `columnWidths(natural, words, fixed, available)` と同じ（表は `schema/samples/table/columns.json`）。
+    public static func columnWidths(natural: [Double], words: [Double], fixed: [Double?], available: Double?) -> [Double] {
+        var widths = columnWidths(natural: natural, fixed: fixed, available: available)
+        guard let available, available.isFinite else { return widths }
+        func clean(_ v: Double) -> Double { v.isFinite && v > 0 ? v : 0 }
+        let naturals = widths.indices.map { $0 < natural.count ? clean(natural[$0]) : 0 }
+        var floors = widths.indices.map { i in min(naturals[i], max(minColumnWidth, i < words.count ? clean(words[i]) : 0)) }
+        var rest = widths.indices.filter { $0 >= fixed.count || fixed[$0] == nil }
+        guard rest.contains(where: { widths[$0] < floors[$0] }) else { return widths }
+        let fixedSum = fixed.reduce(0.0) { $0 + ($1.map(clean) ?? 0) }
+        var budget = max(clean(available) - fixedSum, 0)
+        // 語の幅が入りきらない間、いちばん広い語の列（同じ幅なら前の列）からあきらめる。1 回ごとに 1 列減るので、列の数で止まる。
+        // 許す差は、足す順の誤差だけで「入らない」に落とさないため。
+        var kept = rest.filter { floors[$0] > min(naturals[$0], minColumnWidth) }
+        while rest.reduce(0.0, { $0 + floors[$1] }) > budget + 1e-6 {
+            guard let widest = kept.max(by: { floors[$0] != floors[$1] ? floors[$0] < floors[$1] : $0 > $1 }) else { return widths }
+            floors[widest] = min(naturals[widest], minColumnWidth)
+            kept.removeAll { $0 == widest }
+        }
+        // 語の幅に届かない列を語の幅に決め、残りの列で残りの幅を分け直す。1 回ごとに列が減るので、列の数で止まる。
+        while !rest.isEmpty {
+            let shares = narrowed(rest, naturals: naturals, budget: budget)
+            let short = rest.filter { (shares[$0] ?? 0) < floors[$0] }
+            for i in rest { widths[i] = shares[i] ?? 0 }
+            if short.isEmpty { break }
+            for i in short {
+                widths[i] = floors[i]
+                budget -= floors[i]
+            }
+            rest.removeAll { short.contains($0) }
+        }
+        return widths
+    }
+
+    /// 列 `columns` を広い列から細くして `budget` に収めた幅（中身の幅の狭い順に見て、残りを等分した幅に収まる列は中身の幅、
+    /// 収まらない列はどれも等分の幅）。
+    private static func narrowed(_ columns: [Int], naturals: [Double], budget: Double) -> [Int: Double] {
+        let order = columns.sorted { naturals[$0] != naturals[$1] ? naturals[$0] < naturals[$1] : $0 < $1 }
+        var out: [Int: Double] = [:]
+        var left = budget
+        for (k, i) in order.enumerated() {
+            let cap = left / Double(order.count - k)
+            guard naturals[i] <= cap else {
+                for j in order[k...] { out[j] = cap }
+                break
+            }
+            out[i] = naturals[i]
+            left -= naturals[i]
+        }
+        return out
     }
 }
 

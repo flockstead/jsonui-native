@@ -53,7 +53,7 @@ test("中身と同じ幅に描いた枠は今までどおり中身に合わせ�
     const row = nodes(document).find((n) => n.type === "row" && JSON.stringify(n).includes("📘"))!;
     return props((row.children as JsonObject[])[0]).width;
   };
-  // 余り 1 の台は、隣の見出しが残りを取る（flex-grow）ので残りを取らない（#848。前は台も残りを取り、見出しと等分に広がっていた）。
+  // 余り 1 の台は、隣の見出しが残りを取る（flex-grow）ので残りを取らない（前は台も残りを取り、見出しと等分に広がっていた）。
   assert.notEqual(first(41), "fill");
   assert.equal(first(42), 42);
 });

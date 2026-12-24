@@ -311,7 +311,10 @@
          },
          "children": [],
          "src": "https://example.com/images/cookie.jpg",
-         "alt": "クッキー"
+         "alt": "クッキー",
+         "written": {
+          "width": "ratio"
+         }
         },
         {
          "tag": "h3",
@@ -432,7 +435,10 @@
          },
          "children": [],
          "src": "https://example.com/images/madeleine.jpg",
-         "alt": "マドレーヌ"
+         "alt": "マドレーヌ",
+         "written": {
+          "width": "ratio"
+         }
         },
         {
          "tag": "h3",
@@ -554,7 +560,10 @@
          },
          "children": [],
          "src": "images/scone.jpg",
-         "alt": "スコーン"
+         "alt": "スコーン",
+         "written": {
+          "width": "ratio"
+         }
         },
         {
          "tag": "h3",
@@ -675,7 +684,10 @@
          },
          "children": [],
          "src": "https://example.com/images/pie.jpg",
-         "alt": "パイ"
+         "alt": "パイ",
+         "written": {
+          "width": "ratio"
+         }
         },
         {
          "tag": "h3",

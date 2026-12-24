@@ -1,4 +1,4 @@
-// 幅のある中央揃えの文字は、変換が column で包む。その中の text にも行の高さ・字間・部分（spans）を足す（#859）。
+// 幅のある中央揃えの文字は、変換が column で包む。その中の text にも行の高さ・字間・部分（spans）を足す。
 // test/html/wrapped-text.html を Chromium で描いた結果（wrapped-text.snapshot.json）で確かめる。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

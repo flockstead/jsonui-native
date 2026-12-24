@@ -57,14 +57,18 @@ text "スケルトン（skeleton）" @0,0 0x0 size=16 color=#EDE6DC align=Left l
 text "バーと円。割合と、終わりの見えない形" @0,0 0x0 size=13 color=#A89C8F align=Left lines=1
 text "バーコード（barcode）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
 text "中の部品を横に流し続ける帯" @0,0 0x0 size=13 color=#A89C8F align=Left lines=1
+text "区切り線（divider）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
+text "太さ・色・字下げ" @0,0 0x0 size=13 color=#A89C8F align=Left lines=1
 text "文字・URL を符号に・誤り訂正・色" @0,0 0x0 size=13 color=#A89C8F align=Left lines=1
 text "棒と線を重ねる・グラデーション・なめらかな線・押すと値を出す・動き" @0,0 0x0 size=13 color=#A89C8F align=Left lines=2
 text "棒・折れ線・面・円・ドーナツ・積み上げ" @0,0 0x0 size=13 color=#A89C8F align=Left lines=2
 text "流れる帯（marquee）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
 text "紙吹雪（confetti）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
+text "背景・グラデーション・角丸・枠・影・すりガラス・透明度" @0,0 0x0 size=13 color=#A89C8F align=Left lines=2
 text "英数字を Code 128 の線に・色・大きさ" @0,0 0x0 size=13 color=#A89C8F align=Left lines=1
 text "行と列・揃え・縞と線・データから・横に長い表" @0,0 0x0 size=13 color=#A89C8F align=Left lines=2
 text "表（table）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
+text "見た目（共通のスタイル）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
 text "読み込み中に出す、形だけの仮の表示" @0,0 0x0 size=13 color=#A89C8F align=Left lines=1
 text "進み具合（progress）" @0,0 0x0 size=16 color=#EDE6DC align=Left lines=1
 text "重ねた物の上に紙吹雪を一度だけ舞わせる" @0,0 0x0 size=13 color=#A89C8F align=Left lines=2
@@ -80,29 +84,29 @@ text "Markdown（markdown）" @68,234 183x24 size=16 color=#EDE6DC align=Left li
 text "文字の入力（textField）" @68,234 174x24 size=16 color=#EDE6DC align=Left lines=1
 text "キーボードの種類・パスワード・入力の確かめ" @68,260 230x37 size=13 color=#A89C8F align=Left lines=2
 text "見出し・箇条書き・強調・リンクを 1 つの文字列で" @68,260 230x37 size=13 color=#A89C8F align=Left lines=2
+text "HTML（html）" @68,323 107x24 size=16 color=#EDE6DC align=Left lines=1
 text "スイッチ（toggle）" @68,323 141x24 size=16 color=#EDE6DC align=Left lines=1
-text "画像（image）" @68,323 108x24 size=16 color=#EDE6DC align=Left lines=1
-text "fit と fill、角丸、縦横比、読み上げの名前" @68,349 230x37 size=13 color=#A89C8F align=Left lines=2
 text "オン・オフを state に結び付ける" @68,349 187x19 size=13 color=#A89C8F align=Left lines=1
+text "サーバから届いた HTML の文・画像を OS の文字で" @68,349 230x37 size=13 color=#A89C8F align=Left lines=2
 text "選択肢（picker）" @68,393 123x24 size=16 color=#EDE6DC align=Left lines=1
-text "動画（video）" @68,411 103x24 size=16 color=#EDE6DC align=Left lines=1
+text "HTML の表" @68,411 79x24 size=16 color=#EDE6DC align=Left lines=1
 text "選択肢から 1 つを選ぶ" @68,419 128x19 size=13 color=#A89C8F align=Left lines=1
-text "見えたら自動で再生・繰り返し・再生の操作・再生前の画像" @68,437 230x37 size=13 color=#A89C8F align=Left lines=2
+text "マスの結合・揃え・横に送れる広い表" @68,437 215x19 size=13 color=#A89C8F align=Left lines=1
 text "日付（datePicker）" @68,463 141x24 size=16 color=#EDE6DC align=Left lines=1
+text "画像（image）" @68,481 108x24 size=16 color=#EDE6DC align=Left lines=1
 text "選べる範囲と表示の形" @68,489 127x19 size=13 color=#A89C8F align=Left lines=1
-text "地図（map）" @68,500 95x24 size=16 color=#EDE6DC align=Left lines=1
-text "真ん中と縮尺・ピン・押したときの onPinTap" @68,526 230x34 size=13 color=#A89C8F align=Left lines=2
+text "fit と fill、角丸、縦横比、読み上げの名前" @68,507 230x37 size=13 color=#A89C8F align=Left lines=2
 text "カレンダー（calendar）" @68,533 174x24 size=16 color=#EDE6DC align=Left lines=1
 text "その場に出す月の升目・期間・日ごとの文字" @68,559 230x37 size=13 color=#A89C8F align=Left lines=2
-text "アイコン（icon）" @68,585 126x24 size=16 color=#EDE6DC align=Left lines=1
-text "OS 標準の絵（SF Symbols・Material Symbols）" @68,611 230x37 size=13 color=#A89C8F align=Left lines=2
+text "動画（video）" @68,570 103x24 size=16 color=#EDE6DC align=Left lines=1
+text "見えたら自動で再生・繰り返し・再生の操作・再生前の画像" @68,596 230x37 size=13 color=#A89C8F align=Left lines=2
 text "スライダー（slider）" @68,621 151x24 size=16 color=#EDE6DC align=Left lines=1
 text "1 つの値・刻み・範囲" @68,647 125x19 size=13 color=#A89C8F align=Left lines=1
-text "見た目（共通のスタイル）" @68,674 192x24 size=16 color=#EDE6DC align=Left lines=1
-text "背景・グラデーション・角丸・枠・影・すりガラス・透明度" @68,700 230x37 size=13 color=#A89C8F align=Left lines=2
-text "区切り線（divider）" @68,763 145x24 size=16 color=#EDE6DC align=Left lines=1
+text "地図（map）" @68,659 95x24 size=16 color=#EDE6DC align=Left lines=1
+text "真ん中と縮尺・ピン・押したときの onPinTap" @68,685 230x34 size=13 color=#A89C8F align=Left lines=2
+text "アイコン（icon）" @68,744 126x24 size=16 color=#EDE6DC align=Left lines=1
 text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
 text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
 text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#E0A15A lh=16 ls=0.5 lines=1
 text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#CAC4D0 lh=16 ls=0.5 lines=1
-text "太さ・色・字下げ" @68,789 101x11 size=13 color=#A89C8F align=Left lines=1
+text "OS 標準の絵（SF Symbols・Material Symbols）" @68,770 230x30 size=13 color=#A89C8F align=Left lines=2

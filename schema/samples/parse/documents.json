@@ -174,7 +174,7 @@
       }
     },
     {
-      "name": "scrollTo。target は空でない文字列、行き先は to（top・bottom）か key のどちらか 1 つ、animated は bool（null は既定の true）",
+      "name": "scrollTo。target は空でない文字列、行き先は to（top・bottom）か key のどちらか 1 つ、animated は bool（null は既定の true）、align は start・center（to と一緒なら効かない）",
       "input": {
         "body": {
           "type": "button",
@@ -191,12 +191,19 @@
             { "type": "scrollTo", "target": "feed", "to": "Top" },
             { "type": "scrollTo", "target": "feed", "to": "top", "key": "a" },
             { "type": "scrollTo", "target": "feed", "to": "top", "animated": "yes" },
-            { "type": "scrollTo", "target": "feed", "key": null, "to": null }
+            { "type": "scrollTo", "target": "feed", "key": null, "to": null },
+            { "type": "scrollTo", "target": "tabs", "key": "a", "align": "center" },
+            { "type": "scrollTo", "target": "tabs", "key": "a", "align": "start" },
+            { "type": "scrollTo", "target": "tabs", "key": "a", "align": null },
+            { "type": "scrollTo", "target": "tabs", "to": "top", "align": null },
+            { "type": "scrollTo", "target": "tabs", "key": "a", "align": "Center" },
+            { "type": "scrollTo", "target": "tabs", "key": "a", "align": 1 },
+            { "type": "scrollTo", "target": "tabs", "to": "top", "align": "center" }
           ]
         }
       },
       "expect": {
-        "outline": ["version 1", "state {}", "body button", "body.onTap scrollTo,scrollTo,scrollTo,scrollTo"],
+        "outline": ["version 1", "state {}", "body button", "body.onTap scrollTo,scrollTo,scrollTo,scrollTo,scrollTo,scrollTo,scrollTo,scrollTo,scrollTo"],
         "issues": [
           "invalidAction@body.onTap.4",
           "invalidAction@body.onTap.5",
@@ -206,7 +213,9 @@
           "invalidAction@body.onTap.9",
           "invalidAction@body.onTap.10",
           "invalidAction@body.onTap.11",
-          "invalidAction@body.onTap.12"
+          "invalidAction@body.onTap.12",
+          "invalidAction@body.onTap.17",
+          "invalidAction@body.onTap.18"
         ]
       }
     },
@@ -1004,6 +1013,7 @@
     {"name": "scrollEffect: 縦の scroll のすぐ中の子に書ける。書いたキーだけを outline に出す。何も変えない形・null は書かないのと同じ。部品を使うノードに書くと中身のルートのものに代わり、書かなければ中身のルートのものを使う（仕様 13.9 節）", "input": {"version": 1, "components": {"hero": {"body": {"type": "text", "props": {"text": "見出し 🎬"}, "scrollEffect": {"parallax": 0.3}}}}, "body": {"type": "scroll", "children": [{"type": "text", "props": {"text": "大きな画像の代わり が❤️"}, "scrollEffect": {"stretch": true, "parallax": 0.5, "fade": true}}, {"type": "text", "scrollEffect": {"parallax": 1}}, {"type": "text", "scrollEffect": {"stretch": false, "parallax": 0, "fade": false}}, {"type": "text", "scrollEffect": null}, {"type": "@component/hero", "scrollEffect": {"fade": true}}, {"type": "@component/hero"}]}}, "expect": {"outline": ["version 1", "state {}", "body scroll", "body.children.0 text scrollEffect=stretch,parallax:0.5,fade", "body.children.1 text scrollEffect=parallax:1", "body.children.2 text", "body.children.3 text", "body.children.4 text scrollEffect=fade component=hero", "body.children.5 text scrollEffect=parallax:0.3 component=hero"], "issues": []}},
     {"name": "scrollEffect: オブジェクトでない・stretch・fade が bool でない・parallax が数でないときは報告して既定値。parallax が 0〜1 の外なら報告して収める（0.999 はそのまま）。部品を使うノードの読めない値は報告して中身のルートのものを使う", "input": {"version": 1, "components": {"hero": {"body": {"type": "text", "scrollEffect": {"fade": true}}}}, "body": {"type": "scroll", "children": [{"type": "text", "scrollEffect": "x"}, {"type": "text", "scrollEffect": {"stretch": "yes", "parallax": "0.5", "fade": 1}}, {"type": "text", "scrollEffect": {"parallax": 1.5}}, {"type": "text", "scrollEffect": {"parallax": -0.2, "fade": true}}, {"type": "text", "scrollEffect": {"parallax": 0.999, "stretch": true}}, {"type": "@component/hero", "scrollEffect": 3}]}}, "expect": {"outline": ["version 1", "state {}", "body scroll", "body.children.0 text", "body.children.1 text", "body.children.2 text scrollEffect=parallax:1", "body.children.3 text scrollEffect=fade", "body.children.4 text scrollEffect=stretch,parallax:0.999", "body.children.5 text scrollEffect=fade component=hero"], "issues": ["invalidNode@body.children.0.scrollEffect", "invalidNode@body.children.1.scrollEffect.stretch", "invalidNode@body.children.1.scrollEffect.fade", "invalidNode@body.children.1.scrollEffect.parallax", "invalidNode@body.children.2.scrollEffect.parallax", "invalidNode@body.children.3.scrollEffect.parallax", "invalidNode@body.children.5.scrollEffect"]}},
     {"name": "scrollEffect: 部品を使うノードに何も変えない形（{}・parallax 0）を書いても、中身のルートのものを使う（書かないのと同じ。transition と同じ）", "input": {"version": 1, "components": {"hero": {"body": {"type": "text", "scrollEffect": {"parallax": 0.5, "fade": true}}}}, "body": {"type": "scroll", "children": [{"type": "@component/hero", "scrollEffect": {}}, {"type": "@component/hero", "scrollEffect": {"parallax": 0}}]}}, "expect": {"outline": ["version 1", "state {}", "body scroll", "body.children.0 text scrollEffect=parallax:0.5,fade component=hero", "body.children.1 text scrollEffect=parallax:0.5,fade component=hero"], "issues": []}},
-    {"name": "scrollEffect: parallax が bool・stretch が数なら報告して既定値。キーごとの null は書かないのと同じ。知らないキーは報告しない。1 をわずかに超える parallax は報告して 1。column の子に書いても報告しない（描くときに効かないだけ）", "input": {"version": 1, "body": {"type": "column", "children": [{"type": "text", "scrollEffect": {"parallax": true, "stretch": 1, "fade": true}}, {"type": "text", "scrollEffect": {"stretch": null, "parallax": 0.5, "fade": null, "blur": 3}}, {"type": "text", "scrollEffect": {"parallax": 1.0000001}}, {"type": "text", "scrollEffect": {"parallax": 1}}]}}, "expect": {"outline": ["version 1", "state {}", "body column", "body.children.0 text scrollEffect=fade", "body.children.1 text scrollEffect=parallax:0.5", "body.children.2 text scrollEffect=parallax:1", "body.children.3 text scrollEffect=parallax:1"], "issues": ["invalidNode@body.children.0.scrollEffect.stretch", "invalidNode@body.children.0.scrollEffect.parallax", "invalidNode@body.children.2.scrollEffect.parallax"]}}
+    {"name": "scrollEffect: parallax が bool・stretch が数なら報告して既定値。キーごとの null は書かないのと同じ。知らないキーは報告しない。1 をわずかに超える parallax は報告して 1。column の子に書いても報告しない（描くときに効かないだけ）", "input": {"version": 1, "body": {"type": "column", "children": [{"type": "text", "scrollEffect": {"parallax": true, "stretch": 1, "fade": true}}, {"type": "text", "scrollEffect": {"stretch": null, "parallax": 0.5, "fade": null, "blur": 3}}, {"type": "text", "scrollEffect": {"parallax": 1.0000001}}, {"type": "text", "scrollEffect": {"parallax": 1}}]}}, "expect": {"outline": ["version 1", "state {}", "body column", "body.children.0 text scrollEffect=fade", "body.children.1 text scrollEffect=parallax:0.5", "body.children.2 text scrollEffect=parallax:1", "body.children.3 text scrollEffect=parallax:1"], "issues": ["invalidNode@body.children.0.scrollEffect.stretch", "invalidNode@body.children.0.scrollEffect.parallax", "invalidNode@body.children.2.scrollEffect.parallax"]}},
+    {"name": "row・column の template（並びの繰り返し）。children も書いてあれば報告し、stack の template はただのスロット", "input": {"version": 1, "body": {"type": "column", "children": [{"type": "row", "props": {"items": ["赤", "青❤️"]}, "template": {"type": "text"}}, {"type": "column", "children": [{"type": "text"}], "template": {"type": "text"}}, {"type": "row", "children": [], "template": {"type": "text"}}, {"type": "row", "children": [{"type": "text"}], "template": null}, {"type": "stack", "children": [{"type": "text"}], "template": {"type": "text"}}]}}, "expect": {"outline": ["version 1", "state {}", "body column", "body.children.0 row", "body.children.0.template text", "body.children.1 column", "body.children.1.children.0 text", "body.children.1.template text", "body.children.2 row", "body.children.2.template text", "body.children.3 row", "body.children.3.children.0 text", "body.children.4 stack", "body.children.4.children.0 text", "body.children.4.template text"], "issues": ["invalidNode@body.children.1.children"]}}
   ]
 }

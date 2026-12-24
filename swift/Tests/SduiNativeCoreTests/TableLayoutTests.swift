@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import SduiNativeCore
 
-/// 共有の表 `schema/samples/table/columns.json`・`frozen.json`・`cells.json`。Kotlin 側（`TableLayoutTest`）と同じ表・同じ判定。
+/// 共有の表 `schema/samples/table/columns.json`・`frozen.json`・`words.json`・`cells.json`。Kotlin 側（`TableLayoutTest`）と同じ表・同じ判定。
 final class TableLayoutTests: XCTestCase {
     func testColumnWidthsMatchTheSharedTable() throws {
         let table = try Samples.load(Samples.root.appendingPathComponent("table/columns.json"))
@@ -13,11 +13,29 @@ final class TableLayoutTests: XCTestCase {
             let natural = try XCTUnwrap(c["natural"]?.arrayValue, name).map { $0.numberValue ?? .nan }
             let fixed = try XCTUnwrap(c["fixed"]?.arrayValue, name).map(\.numberValue)
             let expect = try XCTUnwrap(c["expect"]?.arrayValue, name).compactMap(\.numberValue)
-            let widths = SduiTableLayout.columnWidths(natural: natural, fixed: fixed, available: c["available"]?.numberValue)
+            let available = c["available"]?.numberValue
+            // words（途中で折り返せない語の幅）のある行は、語の幅を守る方で確かめる。
+            let words = c["words"]?.arrayValue?.map { $0.numberValue ?? .nan }
+            let widths = words.map { SduiTableLayout.columnWidths(natural: natural, words: $0, fixed: fixed, available: available) }
+                ?? SduiTableLayout.columnWidths(natural: natural, fixed: fixed, available: available)
             XCTAssertEqual(widths.count, expect.count, name)
             for (actual, expected) in zip(widths, expect) {
                 XCTAssertEqual(actual, expected, accuracy: 0.001, name)
             }
+            if words == nil {
+                // 語が無ければ、語の幅を守る方も同じ幅になる。
+                XCTAssertEqual(SduiTableLayout.columnWidths(natural: natural, words: [], fixed: fixed, available: available), widths, name)
+            }
+        }
+    }
+
+    func testKeepsOneLineMatchesTheSharedTable() throws {
+        let table = try Samples.load(Samples.root.appendingPathComponent("table/words.json"))
+        let cases = try XCTUnwrap(table["cases"]?.arrayValue)
+        XCTAssertGreaterThanOrEqual(cases.count, 10)
+        for c in cases {
+            let text = try XCTUnwrap(c["text"]?.stringValue)
+            XCTAssertEqual(.bool(SduiTableCellAppearance(text: text).keepsOneLine), c["expect"], text)
         }
     }
 

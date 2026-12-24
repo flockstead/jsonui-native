@@ -386,7 +386,20 @@ struct SduiNavigationLayer: View {
             // この画面の back は、この画面から上を閉じる。この画面が開いた画面から返った結果は、中の SduiView が受け取る。
             .environment(\.sduiActionHandler, SduiNavigationEntryHandler(model: model, from: entry.id))
             .environment(\.sduiNavigationResultSource, .host(SduiHostNavigationResults(model: model, id: entry.id)))
+            .modifier(SduiScreenOverlaidModifier(model: model, layer: layer))
             .id(entry.id)
+    }
+}
+
+/// `layer` 番目の並びの画面に、上にシートの画面が乗っているかを伝える（後ろに見えているので動かし続け、動画だけを止める。仕様 13 節）。
+struct SduiScreenOverlaidModifier: ViewModifier {
+    @ObservedObject var model: SduiNavigationModel
+    let layer: Int
+    /// 外のホストの画面として、すでに上に乗られているか。
+    @Environment(\.sduiScreenOverlaid) private var outer
+
+    func body(content: Content) -> some View {
+        content.environment(\.sduiScreenOverlaid, outer || model.stack.layers.count > layer + 1)
     }
 }
 
@@ -432,14 +445,22 @@ struct SduiNavigationPage: View {
             // ホストの画面は、入れ子の部品の中に置いても画面として扱う（バーを出す）。
             .environment(\.sduiNestedScreen, false)
             .environment(\.sduiNavigationPage, state)
+            .environment(\.sduiNavigationClose, close)
             .toolbar {
-                if let close, !state.backHidden {
-                    ToolbarItem(placement: .cancellationAction) {
-                        // SF Symbols の xmark は、VoiceOver が端末の言語の「閉じる」と読む。
-                        Button(action: close) { Image(systemName: "xmark") }
-                    }
+                if let close, !state.backHidden, !state.drawsClose {
+                    ToolbarItem(placement: .cancellationAction) { SduiCloseButton(action: close) }
                 }
             }
+    }
+}
+
+/// モーダルの最初の画面の閉じるボタン（×）。
+struct SduiCloseButton: View {
+    let action: @MainActor () -> Void
+
+    var body: some View {
+        // SF Symbols の xmark は、VoiceOver が端末の言語の「閉じる」と読む。
+        Button(action: action) { Image(systemName: "xmark") }
     }
 }
 
@@ -470,6 +491,8 @@ struct SduiHostNavigationResults: SduiNavigationResults {
 final class SduiNavigationPageState: ObservableObject {
     /// 画面の `navigation.back` が `hidden`。
     @Published var backHidden = false
+    /// 画面が左のボタン（`navigation.leadingActions`）と一緒に × を描く（並び順を決めるため。ホストは描かない）。
+    @Published var drawsClose = false
 }
 
 private struct NestedScreenKey: EnvironmentKey {
@@ -489,15 +512,35 @@ private struct ScreenSchemeSinkKey: EnvironmentKey {
     static let defaultValue: SduiScreenSchemeSink? = nil
 }
 
+private struct ScreenOverlaidKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 private struct NavigationPageKey: EnvironmentKey {
     static let defaultValue: SduiNavigationPageState? = nil
 }
 
+private struct NavigationCloseKey: EnvironmentKey {
+    static let defaultValue: (@MainActor () -> Void)? = nil
+}
+
 extension EnvironmentValues {
+    /// モーダルの最初の画面を閉じる（そうでない画面は `nil`）。左のボタンのある画面が、× を自分で描くのに使う。
+    var sduiNavigationClose: (@MainActor () -> Void)? {
+        get { self[NavigationCloseKey.self] }
+        set { self[NavigationCloseKey.self] = newValue }
+    }
+
     /// 画面（`SduiView`）の中の部品として描いているか。入れ子の `SduiView` はバーに何も付けない（Compose と同じ）。
     var sduiNestedScreen: Bool {
         get { self[NestedScreenKey.self] }
         set { self[NestedScreenKey.self] = newValue }
+    }
+
+    /// ホストの画面の上に、シートの画面が乗っているか（Compose の `SduiScreenVisibility.OVERLAID`）。
+    var sduiScreenOverlaid: Bool {
+        get { self[ScreenOverlaidKey.self] }
+        set { self[ScreenOverlaidKey.self] = newValue }
     }
 
     /// ホストの下の層の 1 項目の画面が、見た目を伝える口（ホストの外・シートの中なら `nil`）。

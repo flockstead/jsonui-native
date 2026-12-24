@@ -45,7 +45,7 @@ final class ScreenshotFileTests: XCTestCase {
         XCTAssertEqual(ScreenshotFile.differingPixels(base, Self.image(left: 100 + cap + 1, right: 100), bars: []), 16)
     }
 
-    /// 2 つ目の期待画像を書くかの判定（`barLimit: .max`）: バーの上はどれだけ違っても数えず、バーの外は今までどおり数える（#299）。
+    /// 2 つ目の期待画像を書くかの判定（`barLimit: .max`）: バーの上はどれだけ違っても数えず、バーの外は今までどおり数える。
     func testBarLimitMaxIgnoresOnlyTheBars() throws {
         let bar = [CGRect(x: 0, y: 0, width: 2, height: 2)]
         let base = try XCTUnwrap(ScreenshotFile.pixels(Self.image(left: 0, right: 100)))

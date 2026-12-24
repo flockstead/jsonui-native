@@ -26,7 +26,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /**
- * 公開中の画面を配信（[PUBLISHED_BASE_URL]）から実際に取り、見本のアプリと同じ取得係で描けるかを確かめる煙テスト（#332）。
+ * 公開中の画面を配信（[PUBLISHED_BASE_URL]）から実際に取り、見本のアプリと同じ取得係で描けるかを確かめる煙テスト。
  *
  * スクショのテスト（[SampleScreenshotTest]）は手元の JSON をネットワークなしで描くので、CDN に公開中の画面・骨格・テーマが
  * 取れて読めるかは見ていない。ここでは次だけを見る。

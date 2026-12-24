@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * 塗りだけを安全領域の外まで広げる `backgroundIgnoresSafeArea`（仕様 12 節。#374）。ホストが重ねたバー・状態バーの高さを
+ * 塗りだけを安全領域の外まで広げる `backgroundIgnoresSafeArea`（仕様 12 節）。ホストが重ねたバー・状態バーの高さを
  * [LocalSduiSafeArea] で渡したとき、塗りだけをその分広げ、中身と枠は動かさない。密度 1 で描くので px = dp。
  */
 @RunWith(RobolectricTestRunner::class)

@@ -1,12 +1,23 @@
 extension PropReader {
     /// `markdown` の `props`。`text` は ``SduiMarkdown/maxLength`` 文字（コードポイント）まで読み、超えた分は報告して捨てる。
     func markdown() -> SduiComponent.Markdown {
+        blocks(maxLength: SduiMarkdown.maxLength) { SduiMarkdown.parse($0, linkColor: $1, codeBackground: $2, onCapped: $3) }
+    }
+
+    /// `html` の `props`（仕様 13.7.1 節）。`markdown` と同じ形で、`text` を HTML として ``SduiHtml/maxLength`` 文字まで読む。
+    func html() -> SduiComponent.Markdown {
+        blocks(maxLength: SduiHtml.maxLength) { SduiHtml.parse($0, linkColor: $1, codeBackground: $2, onCapped: $3) }
+    }
+
+    private func blocks(
+        maxLength: Int, parse: (String, SduiColor, SduiColor, @escaping () -> Void) -> [SduiMarkdownBlock]
+    ) -> SduiComponent.Markdown {
         typealias Markdown = SduiComponent.Markdown
         var source = text("text")
-        if source.unicodeScalars.count > SduiMarkdown.maxLength {
-            report?(SduiIssue(.invalidProp, at: "\(location).text", "expected at most \(SduiMarkdown.maxLength) characters"))
+        if source.unicodeScalars.count > maxLength {
+            report?(SduiIssue(.invalidProp, at: "\(location).text", "expected at most \(maxLength) characters"))
             var scalars = String.UnicodeScalarView()
-            scalars.append(contentsOf: source.unicodeScalars.prefix(SduiMarkdown.maxLength))
+            scalars.append(contentsOf: source.unicodeScalars.prefix(maxLength))
             source = String(scalars)
         }
         let codeBackground = color("codeBackground") ?? Markdown.defaultCodeBackground
@@ -15,7 +26,7 @@ extension PropReader {
         final class Flag { var value = false }
         let capped = Flag()
         return Markdown(
-            blocks: SduiMarkdown.parse(source, linkColor: linkColor, codeBackground: codeBackground) {
+            blocks: parse(source, linkColor, codeBackground) {
                 guard !capped.value else { return }
                 capped.value = true
                 report?(SduiIssue(.invalidProp, at: "\(location).text", "expected at most \(SduiTextSpan.maxSpans) styled parts in a block"))
@@ -80,7 +91,17 @@ extension PropReader {
         list.scrollState = scrollStateBinding()
         let anchor = choice("anchor", SduiListAnchor.allCases) ?? .top
         list.anchor = axis == .vertical ? anchor : .top
+        // 横・見出しで区切る並びでは、読んで報告はするが使わない（仕様 14.1 節）。
+        let reorder = self.reorder()
+        list.reorder = axis == .vertical && !sectioned ? reorder : nil
         return list
+    }
+
+    /// `grid`・`row` の 1 列の最小の幅（``SduiFlowLayout/minimumColumnWidth`` 以上の長さ）。
+    func minColumnWidth() -> Double? {
+        read("minColumnWidth", "a length from 1 to 10000 or a @space/ or @radius/ token defined in the theme") { value in
+            lengthOrToken(value).flatMap { $0 >= SduiFlowLayout.minimumColumnWidth ? $0 : nil }
+        }
     }
 
     /// `grid` の `props`。`columns` は 1〜``SduiComponent/Grid/maxColumns`` の整数（既定は 2）。
@@ -91,6 +112,7 @@ extension PropReader {
             return Int(n)
         }
         var grid = Grid(entries: entries(readsSection: false), columns: columns ?? 2, spacing: length("spacing") ?? 0)
+        grid.minColumnWidth = minColumnWidth()
         grid.scrollState = scrollStateBinding()
         return grid
     }

@@ -57,7 +57,7 @@ extension SduiNodeView {
             textStyle: textStyle,
             commit: { write(.string($0), to: picker.bind, propsLocation: propsLocation) }
         )
-        // 中の文字の切れを、配置の検査ではこのノードに残す（#1075）。
+        // 中の文字の切れを、配置の検査ではこのノードに残す。
         .environment(\.sduiLayoutOwner, SduiLayoutOwner(location: location, itemKeys: itemKeys))
     }
 
@@ -113,7 +113,7 @@ extension SduiNodeView {
             textStyle: textStyle,
             commit: { write($0, to: picker.bind, propsLocation: propsLocation) }
         )
-        // 中の文字の切れを、配置の検査ではこのノードに残す（#1075）。
+        // 中の文字の切れを、配置の検査ではこのノードに残す。
         .environment(\.sduiLayoutOwner, SduiLayoutOwner(location: location, itemKeys: itemKeys))
     }
 

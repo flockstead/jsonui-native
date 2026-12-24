@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * 大きな画面のパース・評価の時間（#18）。Swift の `LargeDocumentTests` と同じ文書・同じ段。
+ * 大きな画面のパース・評価の時間。Swift の `LargeDocumentTests` と同じ文書・同じ段。
  *
  * 時間の上限は、ひどい後退（項目ごとに文書全体を作り直すなど）だけを落とす緩い目安。使い回しは時間でなく、
  * 描き直しで同じリストが返ることで確かめる。速さの目安は環境変数 `SDUI_BENCH` を設定して各段の時間を出して見る。

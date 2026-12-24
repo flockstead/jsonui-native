@@ -1,11 +1,12 @@
-// 公開の前の検査のうち、組み込みにもアプリにも無いアイコンの名前を見つける純粋な関数（release-check.ts から呼ぶ。#1425）。
+// 公開の前の検査のうち、組み込みにもアプリにも無いアイコンの名前を見つける純粋な関数（release-check.ts から呼ぶ）。
 //
 // 組み込みにもアプリにも無い名前は、端末では何も描かずに大きさぶん空け、報告するだけ（仕様 13.5 節）。スキーマは名前の形しか見ず、
 // 絵（見本の描画）でも黙って空くので、SF Symbols の名前（`chevron.right`）を書いても誰も気づかない。式でない文字の名前を、
 // 組み込みの名前（schema/icons.json。塗りつぶし版は末尾に `.fill`）とアプリの能力宣言の `icons` に比べて知らせる。
 // 見る所：icon のノードの props.name、button・icon の menu の項目と、一覧の行の swipeActions の項目の icon、画面のバーの
-// navigation.actions の icon、骨格のタブの icon・selectedIcon、table のセル（配列の行・オブジェクトの行の、見た目付きのセルの icon）。アプリの部品（カスタムコンポーネント）の props は見ない。
+// navigation.actions・leadingActions の icon、骨格のタブの icon・selectedIcon、table のセル（配列の行・オブジェクトの行の、見た目付きのセルの icon）。アプリの部品（カスタムコンポーネント）の props は見ない。
 
+import { BAR_BUTTON_KEYS } from "./screen-bar.ts";
 import icons from "../../../schema/icons.json" with { type: "json" };
 import { isObject, type Json } from "./json.ts";
 import { walkDocument } from "./release-types.ts";
@@ -39,9 +40,9 @@ function nearIcons(name: string): string[] {
 
 /**
  * 名前が式のとき、分かれ道が返す文字の定数（`?`・`:`・`??` のすぐ後ろ）。`${on ? 'star.fill' : 'star'}` の 2 つを名前として調べる
- * （#1600）。比べる相手の文字（`item.id == 'x'`）は名前ではないので拾わない。
+ * 。比べる相手の文字（`item.id == 'x'`）は名前ではないので拾わない。
  * 文字のすぐ後ろが分かれ道の終わり（`:`・`)`・`}`・式の終わり）のときだけ名前とみなす。`on ? ' / ' + state.x : ''` の ` / ` は
- * つなぐ式の頭で、名前ではない（#1614）。
+ * つなぐ式の頭で、名前ではない。
  */
 const BRANCH_LITERAL = /(?:\?\??|:)\s*(['"])([^'"]*)\1(?=\s*(?:[:)}]|$))/g;
 
@@ -110,17 +111,22 @@ export function checkIcons(document: Json, appIcons: ReadonlySet<string> | null)
       }
     },
   });
-  if (isObject(document) && isObject(document.navigation)) checkItems(document.navigation.actions, "/navigation/actions", appIcons, issues);
+  if (isObject(document) && isObject(document.navigation)) {
+    for (const key of BAR_BUTTON_KEYS) checkItems(document.navigation[key], `/navigation/${key}`, appIcons, issues);
+  }
   return issues;
 }
 
-/** 骨格（app）のタブの icon・selectedIcon。 */
+/** 骨格（app）のタブの icon・selectedIcon。画像（iconImage）だけで icon の無いタブも知らせる。 */
 export function checkAppIcons(app: Json, appIcons: ReadonlySet<string> | null): IconIssue[] {
   const issues: IconIssue[] = [];
   if (!isObject(app) || !Array.isArray(app.tabs)) return issues;
   app.tabs.forEach((tab, i) => {
     if (!isObject(tab)) return;
     for (const key of ["icon", "selectedIcon"]) check(tab[key], `/tabs/${i}/${pointerKey(key)}`, appIcons, issues);
+    if (isObject(tab.iconImage) && (tab.icon === undefined || tab.icon === null)) {
+      issues.push({ path: `/tabs/${i}/iconImage`, message: "icon も書く。画像を読み込むまで・読み込めないときと、iconImage を知らない前の版のアプリは icon の絵で描くので、無いと何も出ない" });
+    }
   });
   return issues;
 }

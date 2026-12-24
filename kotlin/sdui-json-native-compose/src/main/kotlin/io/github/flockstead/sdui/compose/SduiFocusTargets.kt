@@ -120,6 +120,7 @@ internal data class SduiFocusSlot(val id: String?, val targets: SduiFocusTargets
 /** 欄を [slot] の画面に載せ、その欄に付ける Modifier を返す。[enabled] は欄がフォーカスを受けられるか。 */
 @Composable
 internal fun Modifier.sduiFocusTarget(slot: SduiFocusSlot, enabled: Boolean): Modifier {
+    if (LocalSduiMeasureOnly.current) return this
     val focusManager = LocalFocusManager.current
     val latestManager by rememberUpdatedState(focusManager)
     val field = remember(slot.targets) { SduiFocusTargets.Field(FocusRequester()) { latestManager.clearFocus() } }

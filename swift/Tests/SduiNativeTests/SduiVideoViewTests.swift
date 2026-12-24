@@ -5,7 +5,7 @@ import XCTest
 @testable import SduiNative
 @testable import SduiNativeCore
 
-/// `video` のビューとアプリの動画のプロバイダのつなぎ（仕様 13 節、#433。Compose の `SduiVideoViewTest` と同じ項目）。
+/// `video` のビューとアプリの動画のプロバイダのつなぎ（仕様 13 節。Compose の `SduiVideoViewTest` と同じ項目）。
 /// 偽のプロバイダが受け取る ``SduiVideoState`` を見る。
 @MainActor
 final class SduiVideoViewTests: XCTestCase {
@@ -89,7 +89,7 @@ final class SduiVideoViewTests: XCTestCase {
         }
     }
 
-    /// 見えている動画は読み込ませ、画面の外の動画は読み込ませない（#618）。macOS の窓は取れず、描いた動画はどれも見えているとみなすので、
+    /// 見えている動画は読み込ませ、画面の外の動画は読み込ませない。macOS の窓は取れず、描いた動画はどれも見えているとみなすので、
     /// 画面の外は見え方の出来事を直接渡して確かめる。
     func testOnlyVideosOnScreenArePrepared() async throws {
         try show()

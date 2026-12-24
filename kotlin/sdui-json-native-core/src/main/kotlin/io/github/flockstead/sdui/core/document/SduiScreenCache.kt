@@ -29,7 +29,7 @@ public interface SduiScreenCache {
 public class SduiMemoryScreenCache(
     private val now: () -> Long = System::currentTimeMillis,
 ) : SduiScreenCache {
-    /** 鍵はリクエストの正準の JSON（文字列はコードポイントで分ける。`-0` と `0` は同じ鍵。Swift と同じ。#546）。 */
+    /** 鍵はリクエストの正準の JSON（文字列はコードポイントで分ける。`-0` と `0` は同じ鍵。Swift と同じ）。 */
     private val entries = ConcurrentHashMap<String, SduiScreenCacheEntry>()
 
     override suspend fun read(request: JsonValue): SduiScreenCacheEntry? = entries[request.canonicalJson]

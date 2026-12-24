@@ -125,7 +125,10 @@
     "font-weight": "400",
     "list-style-type": "disc"
    },
-   "children": []
+   "children": [],
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "div",
@@ -203,7 +206,10 @@
     "font-weight": "400",
     "list-style-type": "disc"
    },
-   "children": []
+   "children": [],
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "div",

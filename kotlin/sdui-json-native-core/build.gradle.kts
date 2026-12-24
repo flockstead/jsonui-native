@@ -38,7 +38,7 @@ tasks.test {
     systemProperty("sdui.versionName", project.version.toString())
 }
 
-// io.github.ryusei1026:sdui-json-native-core:<VERSION_NAME>。mavenLocal・Maven Central に出す（#10）（./gradlew publishToMavenLocal。#23）。
+// io.github.ryusei1026:sdui-json-native-core:<VERSION_NAME>。mavenLocal・Maven Central に出す（./gradlew publishToMavenLocal）。
 publishing {
     publications {
         create<MavenPublication>("release") {

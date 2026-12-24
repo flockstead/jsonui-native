@@ -112,7 +112,10 @@
        },
        "children": [],
        "text": "%",
-       "textWidth": 88.92
+       "textWidth": 88.92,
+       "written": {
+        "width": "fixed"
+       }
       },
       {
        "tag": "span",
@@ -140,9 +143,15 @@
        "text": "OFF",
        "textWidth": 79.98
       }
-     ]
+     ],
+     "written": {
+      "width": "fixed"
+     }
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   }
  ],
  "viewportWidth": 390,

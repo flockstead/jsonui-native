@@ -1,4 +1,4 @@
-// 画面を組む AI が sdui-json-native の書き方を読む道具（#1262）。中身は reference.ts が正本から組み立てる。
+// 画面を組む AI が sdui-json-native の書き方を読む道具。中身は reference.ts が正本から組み立てる。
 // どれも手元のリポジトリのファイルを読むだけで、外の世界にも手元の物にも触らない。
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";

@@ -1,4 +1,4 @@
-// 公開の前の検査の入口（src/release-gate.ts、#1753）。段の順・渡さない画面の扱い・見ていないものの報告と、CLI（scripts/check-screens.ts）から使えること。
+// 公開の前の検査の入口（src/release-gate.ts）。段の順・渡さない画面の扱い・見ていないものの報告と、CLI（scripts/check-screens.ts）から使えること。
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";

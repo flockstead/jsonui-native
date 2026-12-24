@@ -3,7 +3,9 @@
 // 時刻のほかの条件（state・data など）はそのまま評価する。React に触れない。
 
 import { dependsOnPendingData } from "./pending-visible.ts";
-import type { Json } from "./json.ts";
+import { isObject, type Json } from "./json.ts";
+import { hiddenByPeriod, periodOf } from "./period.ts";
+import { treeRows, nodeAt } from "./tree.ts";
 import { resolve, type Scope } from "./sample.ts";
 
 /** 値が `${…}` の中でアプリの時計（env.now）を読むか。 */
@@ -40,4 +42,36 @@ export function visibleAtSomeTime(visible: Json, scope: Scope): boolean {
     // その時刻なら、まだ無い取得したデータしだいで出る（公開期間を付けた商品の棚など）なら出す。
     return dependsOnPendingData(visible, at) || truthy(resolve(visible, at));
   });
+}
+
+/** 時刻だけで決まり、片方が出ている間はもう片方が出ない 2 つの visible か（「終了まで」と「終了しました」など）。 */
+function takeTurns(a: Json | undefined, b: Json | undefined): boolean {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  if ([a, b].some((visible) => !readsNow(visible) || periodOf(visible)?.rest !== null)) return false;
+  return [...writtenTimes(a), ...writtenTimes(b)].flatMap((at) => [at - 1, at, at + 1]).concat(0, 8.64e15).every((at) => hiddenByPeriod(a, at) !== hiddenByPeriod(b, at));
+}
+
+/** 残り時間を出す部品か（visible のほかで env.now を読む）。 */
+function countsDown(value: Json | undefined): boolean {
+  if (Array.isArray(value)) return value.some(countsDown);
+  return isObject(value) ? Object.entries(value).some(([key, item]) => key !== "visible" && countsDown(item)) : readsNow(value);
+}
+
+/**
+ * 日時を選んでいない間も描かない部品の場所（JSON にしたもの）。同じ枠の中の別の部品と入れ替わりで出て、[now] には出ないもの。
+ * どちらかが残り時間を出すときだけ（年末と新年のバナーの差し替えなど、予約した部品は、両方とも見えないと直せない）。
+ * 両方を描くと「残り 7 日」と「終了しました」が並び、アプリでも一緒に出るように見える。
+ */
+export function replacedNow(root: Json, now: number): ReadonlySet<string> {
+  const found = new Set<string>();
+  for (const { path } of treeRows(root)) {
+    const parent = nodeAt(root, path);
+    if (parent === null || !Array.isArray(parent.children)) continue;
+    const { children } = parent;
+    const shown = children.map((child) => (isObject(child) ? child.visible : undefined));
+    shown.forEach((visible, i) => {
+      if (hiddenByPeriod(visible, now) && shown.some((other, j) => takeTurns(visible, other) && (countsDown(children[i]) || countsDown(children[j])))) found.add(JSON.stringify([...path, { slot: "children", index: i }]));
+    });
+  }
+  return found;
 }

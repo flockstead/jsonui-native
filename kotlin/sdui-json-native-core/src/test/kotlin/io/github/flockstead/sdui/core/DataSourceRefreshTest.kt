@@ -121,6 +121,39 @@ class DataSourceRefreshTest {
         data.stop()
     }
 
+    /** 前面にいない間は取得し直さない。戻ったら、前の取得が終わった時から測った残りを待つ。`reload` は止めず、その終わりから測る。 */
+    @Test
+    fun pausedSourcesDoNotRefreshUntilResumed() = runTest {
+        val store = SduiStore()
+        val clock = ManualRefreshClock()
+        val fetcher = RefreshFetcher(failAt = emptySet())
+        val data = sources(fetcher, store, clock)
+        data.start()
+        waitUntil { clock.sleeps.size == 1 }
+        clock.time = 10.0
+        data.refreshPaused = true
+        assertEquals(0, data.refreshWaitingCount)
+        data.refreshPaused = false
+        waitUntil { clock.sleeps.size == 2 }
+        assertEquals(20.0, clock.sleeps[1])
+        data.refreshPaused = true
+        clock.time = 40.0
+        data.reload("s")
+        assertEquals(2, fetcher.requests.size)
+        assertEquals(0, data.refreshWaitingCount)
+        clock.time = 100.0
+        data.refreshPaused = false
+        waitUntil { clock.sleeps.size == 3 }
+        assertEquals(0.0, clock.sleeps[2])
+        clock.fire()
+        waitUntil { fetcher.requests.size == 3 }
+        data.stop()
+        // 消えている間に前面に戻っても待たない。
+        data.refreshPaused = true
+        data.refreshPaused = false
+        assertEquals(0, data.refreshWaitingCount)
+    }
+
     /** `reload` で読み直したら、その終わりから測り直す（前の待ちは捨てる）。 */
     @Test
     fun reloadRestartsTheWait() = runTest {

@@ -20,7 +20,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * `onStartReached` の無い Lazy の並びが先頭にいる間に、前へ項目が入ったら先頭に留める（仕様 14.1 節。#1555。SwiftUI と同じ）。
+ * `onStartReached` の無い Lazy の並びが先頭にいる間に、前へ項目が入ったら先頭に留める（仕様 14.1 節。SwiftUI と同じ）。
  * 先頭にいないときは、今までどおり見ていた項目を追う（Compose の Lazy の並びの振る舞い）。
  *
  * 枠は 320×300。上に並び、下にボタン「前に足す」（`id` 100 の項目を先頭に足す）と「奥へ」（項目 5 へ動きなしの `scrollTo`）。

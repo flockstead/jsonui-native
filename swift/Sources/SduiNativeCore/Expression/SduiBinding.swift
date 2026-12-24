@@ -12,7 +12,7 @@ public struct SduiTemplate: Sendable, Hashable {
     }
 
     let parts: [Part]
-    /// 読む範囲。構文解析のときに 1 回だけ求める（`${}` の多い文字列をノードごとにたどり直さない。#543）。
+    /// 読む範囲。構文解析のときに 1 回だけ求める（`${}` の多い文字列をノードごとにたどり直さない）。
     /// 参照 1 つにまとめて値を小さく保つ（深い入れ子の `SduiBinding` を小さなスタックで比べる・たどるため。`DeepValueStackTests`）。
     private let reads: Reads
     /// `env.now` を読むか（``SduiNowClock``）。同じく 1 回だけ求める。
@@ -67,7 +67,7 @@ public struct SduiTemplate: Sendable, Hashable {
     static func parse(_ string: String, report: (SduiIssue.Code, String) -> Void) -> SduiTemplate? {
         guard hasMarker(string) else { return nil }
         let units = Array(string.utf16)
-        // 長い文字列は、構文解析の結果（と報告）を覚えて使い回す（部品を何度も使うと同じ文字列を何度も読む。#543）。
+        // 長い文字列は、構文解析の結果（と報告）を覚えて使い回す（部品を何度も使うと同じ文字列を何度も読む）。
         guard units.count >= SduiTemplateMemo.minLength else { return parse(units, report: report) }
         if let hit = SduiTemplateMemo.shared.entry(for: units) {
             for (code, message) in hit.reports { report(code, message) }
@@ -223,7 +223,7 @@ public struct SduiTemplate: Sendable, Hashable {
     }
 }
 
-/// 長い文字列の ``SduiTemplate`` の構文解析の結果を覚えておく表（#543）。
+/// 長い文字列の ``SduiTemplate`` の構文解析の結果を覚えておく表。
 ///
 /// 構文解析は文字列だけで決まる（場所は呼ぶ側が報告に付ける）ので、同じ文字列なら結果と報告を使い回せる。部品の中身の
 /// `props` が大きいと、部品を使うたびに同じ文字列を読み直し、パースの時間とメモリ（式の木）が使う回数だけ増えるため。
@@ -279,7 +279,7 @@ public indirect enum SduiBinding: Sendable, Hashable {
         }
     }
 
-    /// 深い入れ子は大きいスタックのスレッドで組み立てる（#469）。
+    /// 深い入れ子は大きいスタックのスレッドで組み立てる。
     private static func compile(_ value: JsonValue, location: String, report: SduiIssueReporter?, depth: Int?) throws -> SduiBinding {
         switch value {
         case let .string(s):
@@ -316,7 +316,7 @@ public indirect enum SduiBinding: Sendable, Hashable {
         }
     }
 
-    /// 深い入れ子は大きいスタックのスレッドで評価する（描画のたびに呼ばれるので、浅い値はこのスレッドのまま。#469）。
+    /// 深い入れ子は大きいスタックのスレッドで評価する（描画のたびに呼ばれるので、浅い値はこのスレッドのまま）。
     private func evaluate(in scope: SduiScope, report: SduiIssueReporter?, depth: Int?) throws -> JsonValue {
         switch self {
         case let .constant(v):

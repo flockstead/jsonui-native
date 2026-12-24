@@ -1,7 +1,7 @@
 [versions]
 agp = "9.4.0"
 kotlin = "2.4.21"
-# 公開するライブラリを読めるアプリの Kotlin の下限（kotlin/build.gradle.kts が言語・API の版と kotlin-stdlib の版に使う。#1751）。
+# 公開するライブラリを読めるアプリの Kotlin の下限（kotlin/build.gradle.kts が言語・API の版と kotlin-stdlib の版に使う）。
 # 上げると、それより古い Kotlin のアプリがビルドできなくなる。CI は kotlin/consumer-check のアプリをこの版で作って確かめる。
 kotlin-floor = "2.2.0"
 compose-bom = "2026.08.00"
@@ -12,20 +12,20 @@ junit = "4.13.2"
 robolectric = "4.14.1"
 lifecycle = "2.10.0"
 activity = "1.10.1"
-# 既存の Fragment のアプリに sdui-json-native の画面を入れる見本（examples/android だけ。#893）。
+# 既存の Fragment のアプリに sdui-json-native の画面を入れる見本（examples/android だけ）。
 fragment = "1.8.9"
 navigation3 = "1.2.2"
 # navigation3-ui が引いてくる版にそろえる（タブの戻る操作を、選んでいないタブで止めるのに使う）。
 navigationevent = "1.1.1"
 ktlint = "1.8.0"
-# video の再生（sdui-json-native-compose-video だけ。#192）。
+# video の再生（sdui-json-native-compose-video だけ）。
 media3 = "1.11.0"
-# map を Google の地図で描く（sdui-json-native-compose-map だけ。#672）。9.x は compose-bom 2026.09 を要るので、今の compose-bom に合う 8.x にとどめる。
-# 8.4.0 からは Kotlin 2.4 で作られていて、下限（kotlin-floor）のアプリが読めないので、8.3.x にとどめる（#1751）。
+# map を Google の地図で描く（sdui-json-native-compose-map だけ）。9.x は compose-bom 2026.09 を要るので、今の compose-bom に合う 8.x にとどめる。
+# 8.4.0 からは Kotlin 2.4 で作られていて、下限（kotlin-floor）のアプリが読めないので、8.3.x にとどめる。
 maps-compose = "8.3.1"
-# スクショの比較（#237）。Robolectric の上で描いた Compose を PNG にして、前に撮った画像と比べる（テストだけ）。
+# スクショの比較。Robolectric の上で描いた Compose を PNG にして、前に撮った画像と比べる（テストだけ）。
 roborazzi = "1.79.0"
-# 見本のアプリの端末のテスト（examples/android/src/androidTest。エミュレータで回す。#1119）。
+# 見本のアプリの端末のテスト（examples/android/src/androidTest。エミュレータで回す）。
 androidx-test-runner = "1.7.0"
 androidx-test-ext-junit = "1.3.0"
 uiautomator = "2.3.0"
@@ -44,7 +44,7 @@ compose-ui = { module = "androidx.compose.ui:ui" }
 compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
-# 下限の Kotlin のコンパイラ（kotlin/consumer-check だけ。#1751）。
+# 下限の Kotlin のコンパイラ（kotlin/consumer-check だけ）。
 kotlin-floor-compiler = { module = "org.jetbrains.kotlin:kotlin-compiler-embeddable", version.ref = "kotlin-floor" }
 kotlin-floor-compose = { module = "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable", version.ref = "kotlin-floor" }
 kotlin-floor-serialization = { module = "org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable", version.ref = "kotlin-floor" }

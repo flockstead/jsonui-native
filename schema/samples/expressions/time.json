@@ -419,12 +419,36 @@
       "expect": "just now"
     },
     {
+      "template": "${relativeTime(state.now, state.now, 'zh-Hant')}",
+      "expect": "剛剛"
+    },
+    {
+      "template": "${relativeTime(state.now, state.now, 'zh-Hans')}",
+      "expect": "刚刚"
+    },
+    {
+      "template": "${relativeTime(state.now, state.now, 'ko')}",
+      "expect": "방금"
+    },
+    {
       "template": "${relativeTime(state.now - 1, state.now, 'ja')}",
       "expect": "たった今"
     },
     {
       "template": "${relativeTime(state.now - 1, state.now, 'en')}",
       "expect": "just now"
+    },
+    {
+      "template": "${relativeTime(state.now - 1, state.now, 'zh-Hant')}",
+      "expect": "剛剛"
+    },
+    {
+      "template": "${relativeTime(state.now - 1, state.now, 'zh-Hans')}",
+      "expect": "刚刚"
+    },
+    {
+      "template": "${relativeTime(state.now - 1, state.now, 'ko')}",
+      "expect": "방금"
     },
     {
       "template": "${relativeTime(state.now - 30000, state.now, 'ja')}",
@@ -435,12 +459,36 @@
       "expect": "just now"
     },
     {
+      "template": "${relativeTime(state.now - 30000, state.now, 'zh-Hant')}",
+      "expect": "剛剛"
+    },
+    {
+      "template": "${relativeTime(state.now - 30000, state.now, 'zh-Hans')}",
+      "expect": "刚刚"
+    },
+    {
+      "template": "${relativeTime(state.now - 30000, state.now, 'ko')}",
+      "expect": "방금"
+    },
+    {
       "template": "${relativeTime(state.now - 59999, state.now, 'ja')}",
       "expect": "たった今"
     },
     {
       "template": "${relativeTime(state.now - 59999, state.now, 'en')}",
       "expect": "just now"
+    },
+    {
+      "template": "${relativeTime(state.now - 59999, state.now, 'zh-Hant')}",
+      "expect": "剛剛"
+    },
+    {
+      "template": "${relativeTime(state.now - 59999, state.now, 'zh-Hans')}",
+      "expect": "刚刚"
+    },
+    {
+      "template": "${relativeTime(state.now - 59999, state.now, 'ko')}",
+      "expect": "방금"
     },
     {
       "template": "${relativeTime(state.now - 60000, state.now, 'ja')}",
@@ -451,12 +499,36 @@
       "expect": "1 minute ago"
     },
     {
+      "template": "${relativeTime(state.now - 60000, state.now, 'zh-Hant')}",
+      "expect": "1 分鐘前"
+    },
+    {
+      "template": "${relativeTime(state.now - 60000, state.now, 'zh-Hans')}",
+      "expect": "1分钟前"
+    },
+    {
+      "template": "${relativeTime(state.now - 60000, state.now, 'ko')}",
+      "expect": "1분 전"
+    },
+    {
       "template": "${relativeTime(state.now - 180000, state.now, 'ja')}",
       "expect": "3分前"
     },
     {
       "template": "${relativeTime(state.now - 180000, state.now, 'en')}",
       "expect": "3 minutes ago"
+    },
+    {
+      "template": "${relativeTime(state.now - 180000, state.now, 'zh-Hant')}",
+      "expect": "3 分鐘前"
+    },
+    {
+      "template": "${relativeTime(state.now - 180000, state.now, 'zh-Hans')}",
+      "expect": "3分钟前"
+    },
+    {
+      "template": "${relativeTime(state.now - 180000, state.now, 'ko')}",
+      "expect": "3분 전"
     },
     {
       "template": "${relativeTime(state.now - 3599000, state.now, 'ja')}",
@@ -467,12 +539,36 @@
       "expect": "59 minutes ago"
     },
     {
+      "template": "${relativeTime(state.now - 3599000, state.now, 'zh-Hant')}",
+      "expect": "59 分鐘前"
+    },
+    {
+      "template": "${relativeTime(state.now - 3599000, state.now, 'zh-Hans')}",
+      "expect": "59分钟前"
+    },
+    {
+      "template": "${relativeTime(state.now - 3599000, state.now, 'ko')}",
+      "expect": "59분 전"
+    },
+    {
       "template": "${relativeTime(state.now - 3600000, state.now, 'ja')}",
       "expect": "1時間前"
     },
     {
       "template": "${relativeTime(state.now - 3600000, state.now, 'en')}",
       "expect": "1 hour ago"
+    },
+    {
+      "template": "${relativeTime(state.now - 3600000, state.now, 'zh-Hant')}",
+      "expect": "1 小時前"
+    },
+    {
+      "template": "${relativeTime(state.now - 3600000, state.now, 'zh-Hans')}",
+      "expect": "1小时前"
+    },
+    {
+      "template": "${relativeTime(state.now - 3600000, state.now, 'ko')}",
+      "expect": "1시간 전"
     },
     {
       "template": "${relativeTime(state.now - 86340000, state.now, 'ja')}",
@@ -483,12 +579,36 @@
       "expect": "23 hours ago"
     },
     {
+      "template": "${relativeTime(state.now - 86340000, state.now, 'zh-Hant')}",
+      "expect": "23 小時前"
+    },
+    {
+      "template": "${relativeTime(state.now - 86340000, state.now, 'zh-Hans')}",
+      "expect": "23小时前"
+    },
+    {
+      "template": "${relativeTime(state.now - 86340000, state.now, 'ko')}",
+      "expect": "23시간 전"
+    },
+    {
       "template": "${relativeTime(state.now - 86400000, state.now, 'ja')}",
       "expect": "1日前"
     },
     {
       "template": "${relativeTime(state.now - 86400000, state.now, 'en')}",
       "expect": "1 day ago"
+    },
+    {
+      "template": "${relativeTime(state.now - 86400000, state.now, 'zh-Hant')}",
+      "expect": "1 天前"
+    },
+    {
+      "template": "${relativeTime(state.now - 86400000, state.now, 'zh-Hans')}",
+      "expect": "1天前"
+    },
+    {
+      "template": "${relativeTime(state.now - 86400000, state.now, 'ko')}",
+      "expect": "1일 전"
     },
     {
       "template": "${relativeTime(state.now - 2505600000, state.now, 'ja')}",
@@ -499,12 +619,36 @@
       "expect": "29 days ago"
     },
     {
+      "template": "${relativeTime(state.now - 2505600000, state.now, 'zh-Hant')}",
+      "expect": "29 天前"
+    },
+    {
+      "template": "${relativeTime(state.now - 2505600000, state.now, 'zh-Hans')}",
+      "expect": "29天前"
+    },
+    {
+      "template": "${relativeTime(state.now - 2505600000, state.now, 'ko')}",
+      "expect": "29일 전"
+    },
+    {
       "template": "${relativeTime(state.now - 2592000000, state.now, 'ja')}",
       "expect": "1か月前"
     },
     {
       "template": "${relativeTime(state.now - 2592000000, state.now, 'en')}",
       "expect": "1 month ago"
+    },
+    {
+      "template": "${relativeTime(state.now - 2592000000, state.now, 'zh-Hant')}",
+      "expect": "1 個月前"
+    },
+    {
+      "template": "${relativeTime(state.now - 2592000000, state.now, 'zh-Hans')}",
+      "expect": "1个月前"
+    },
+    {
+      "template": "${relativeTime(state.now - 2592000000, state.now, 'ko')}",
+      "expect": "1개월 전"
     },
     {
       "template": "${relativeTime(state.now - 31449600000, state.now, 'ja')}",
@@ -515,12 +659,36 @@
       "expect": "12 months ago"
     },
     {
+      "template": "${relativeTime(state.now - 31449600000, state.now, 'zh-Hant')}",
+      "expect": "12 個月前"
+    },
+    {
+      "template": "${relativeTime(state.now - 31449600000, state.now, 'zh-Hans')}",
+      "expect": "12个月前"
+    },
+    {
+      "template": "${relativeTime(state.now - 31449600000, state.now, 'ko')}",
+      "expect": "12개월 전"
+    },
+    {
       "template": "${relativeTime(state.now - 31536000000, state.now, 'ja')}",
       "expect": "1年前"
     },
     {
       "template": "${relativeTime(state.now - 31536000000, state.now, 'en')}",
       "expect": "1 year ago"
+    },
+    {
+      "template": "${relativeTime(state.now - 31536000000, state.now, 'zh-Hant')}",
+      "expect": "1 年前"
+    },
+    {
+      "template": "${relativeTime(state.now - 31536000000, state.now, 'zh-Hans')}",
+      "expect": "1年前"
+    },
+    {
+      "template": "${relativeTime(state.now - 31536000000, state.now, 'ko')}",
+      "expect": "1년 전"
     },
     {
       "template": "${relativeTime(state.now - 69120000000, state.now, 'ja')}",
@@ -531,12 +699,36 @@
       "expect": "2 years ago"
     },
     {
+      "template": "${relativeTime(state.now - 69120000000, state.now, 'zh-Hant')}",
+      "expect": "2 年前"
+    },
+    {
+      "template": "${relativeTime(state.now - 69120000000, state.now, 'zh-Hans')}",
+      "expect": "2年前"
+    },
+    {
+      "template": "${relativeTime(state.now - 69120000000, state.now, 'ko')}",
+      "expect": "2년 전"
+    },
+    {
       "template": "${relativeTime(state.now + 1, state.now, 'ja')}",
       "expect": "まもなく"
     },
     {
       "template": "${relativeTime(state.now + 1, state.now, 'en')}",
       "expect": "in a moment"
+    },
+    {
+      "template": "${relativeTime(state.now + 1, state.now, 'zh-Hant')}",
+      "expect": "馬上"
+    },
+    {
+      "template": "${relativeTime(state.now + 1, state.now, 'zh-Hans')}",
+      "expect": "马上"
+    },
+    {
+      "template": "${relativeTime(state.now + 1, state.now, 'ko')}",
+      "expect": "곧"
     },
     {
       "template": "${relativeTime(state.now + 30000, state.now, 'ja')}",
@@ -547,12 +739,36 @@
       "expect": "in a moment"
     },
     {
+      "template": "${relativeTime(state.now + 30000, state.now, 'zh-Hant')}",
+      "expect": "馬上"
+    },
+    {
+      "template": "${relativeTime(state.now + 30000, state.now, 'zh-Hans')}",
+      "expect": "马上"
+    },
+    {
+      "template": "${relativeTime(state.now + 30000, state.now, 'ko')}",
+      "expect": "곧"
+    },
+    {
       "template": "${relativeTime(state.now + 59999, state.now, 'ja')}",
       "expect": "まもなく"
     },
     {
       "template": "${relativeTime(state.now + 59999, state.now, 'en')}",
       "expect": "in a moment"
+    },
+    {
+      "template": "${relativeTime(state.now + 59999, state.now, 'zh-Hant')}",
+      "expect": "馬上"
+    },
+    {
+      "template": "${relativeTime(state.now + 59999, state.now, 'zh-Hans')}",
+      "expect": "马上"
+    },
+    {
+      "template": "${relativeTime(state.now + 59999, state.now, 'ko')}",
+      "expect": "곧"
     },
     {
       "template": "${relativeTime(state.now + 60000, state.now, 'ja')}",
@@ -563,12 +779,36 @@
       "expect": "in 1 minute"
     },
     {
+      "template": "${relativeTime(state.now + 60000, state.now, 'zh-Hant')}",
+      "expect": "1 分鐘後"
+    },
+    {
+      "template": "${relativeTime(state.now + 60000, state.now, 'zh-Hans')}",
+      "expect": "1分钟后"
+    },
+    {
+      "template": "${relativeTime(state.now + 60000, state.now, 'ko')}",
+      "expect": "1분 후"
+    },
+    {
       "template": "${relativeTime(state.now + 7200000, state.now, 'ja')}",
       "expect": "2時間後"
     },
     {
       "template": "${relativeTime(state.now + 7200000, state.now, 'en')}",
       "expect": "in 2 hours"
+    },
+    {
+      "template": "${relativeTime(state.now + 7200000, state.now, 'zh-Hant')}",
+      "expect": "2 小時後"
+    },
+    {
+      "template": "${relativeTime(state.now + 7200000, state.now, 'zh-Hans')}",
+      "expect": "2小时后"
+    },
+    {
+      "template": "${relativeTime(state.now + 7200000, state.now, 'ko')}",
+      "expect": "2시간 후"
     },
     {
       "template": "${relativeTime(state.now + 259200000, state.now, 'ja')}",
@@ -579,12 +819,36 @@
       "expect": "in 3 days"
     },
     {
+      "template": "${relativeTime(state.now + 259200000, state.now, 'zh-Hant')}",
+      "expect": "3 天後"
+    },
+    {
+      "template": "${relativeTime(state.now + 259200000, state.now, 'zh-Hans')}",
+      "expect": "3天后"
+    },
+    {
+      "template": "${relativeTime(state.now + 259200000, state.now, 'ko')}",
+      "expect": "3일 후"
+    },
+    {
       "template": "${relativeTime(state.now + 2505600000, state.now, 'ja')}",
       "expect": "29日後"
     },
     {
       "template": "${relativeTime(state.now + 2505600000, state.now, 'en')}",
       "expect": "in 29 days"
+    },
+    {
+      "template": "${relativeTime(state.now + 2505600000, state.now, 'zh-Hant')}",
+      "expect": "29 天後"
+    },
+    {
+      "template": "${relativeTime(state.now + 2505600000, state.now, 'zh-Hans')}",
+      "expect": "29天后"
+    },
+    {
+      "template": "${relativeTime(state.now + 2505600000, state.now, 'ko')}",
+      "expect": "29일 후"
     },
     {
       "template": "${relativeTime(state.now + 2592000000, state.now, 'ja')}",
@@ -595,12 +859,36 @@
       "expect": "in 1 month"
     },
     {
+      "template": "${relativeTime(state.now + 2592000000, state.now, 'zh-Hant')}",
+      "expect": "1 個月後"
+    },
+    {
+      "template": "${relativeTime(state.now + 2592000000, state.now, 'zh-Hans')}",
+      "expect": "1个月后"
+    },
+    {
+      "template": "${relativeTime(state.now + 2592000000, state.now, 'ko')}",
+      "expect": "1개월 후"
+    },
+    {
       "template": "${relativeTime(state.now + 31449600000, state.now, 'ja')}",
       "expect": "12か月後"
     },
     {
       "template": "${relativeTime(state.now + 31449600000, state.now, 'en')}",
       "expect": "in 12 months"
+    },
+    {
+      "template": "${relativeTime(state.now + 31449600000, state.now, 'zh-Hant')}",
+      "expect": "12 個月後"
+    },
+    {
+      "template": "${relativeTime(state.now + 31449600000, state.now, 'zh-Hans')}",
+      "expect": "12个月后"
+    },
+    {
+      "template": "${relativeTime(state.now + 31449600000, state.now, 'ko')}",
+      "expect": "12개월 후"
     },
     {
       "template": "${relativeTime(state.now + 31536000000, state.now, 'ja')}",
@@ -611,12 +899,36 @@
       "expect": "in 1 year"
     },
     {
+      "template": "${relativeTime(state.now + 31536000000, state.now, 'zh-Hant')}",
+      "expect": "1 年後"
+    },
+    {
+      "template": "${relativeTime(state.now + 31536000000, state.now, 'zh-Hans')}",
+      "expect": "1年后"
+    },
+    {
+      "template": "${relativeTime(state.now + 31536000000, state.now, 'ko')}",
+      "expect": "1년 후"
+    },
+    {
       "template": "${relativeTime(state.now + 34560000000, state.now, 'ja')}",
       "expect": "1年後"
     },
     {
       "template": "${relativeTime(state.now + 34560000000, state.now, 'en')}",
       "expect": "in 1 year"
+    },
+    {
+      "template": "${relativeTime(state.now + 34560000000, state.now, 'zh-Hant')}",
+      "expect": "1 年後"
+    },
+    {
+      "template": "${relativeTime(state.now + 34560000000, state.now, 'zh-Hans')}",
+      "expect": "1年后"
+    },
+    {
+      "template": "${relativeTime(state.now + 34560000000, state.now, 'ko')}",
+      "expect": "1년 후"
     },
     {
       "template": "${relativeTime(state.postedAt, state.now, env.locale)}",
@@ -637,6 +949,10 @@
     {
       "template": "${relativeTime(state.now - 120000, state.now, 'JA_jp')}",
       "expect": "2分前"
+    },
+    {
+      "template": "${relativeTime(state.now - 120000, state.now, 'zh_HK')}",
+      "expect": "2 分鐘前"
     },
     {
       "template": "${relativeTime(-state.cap, state.cap, 'ja')}",

@@ -636,6 +636,568 @@
           {
             "type": "text",
             "props": {
+              "text": "押すと開く質問",
+              "fontSize": 17,
+              "fontWeight": "semibold",
+              "color": "@color/text",
+              "accessibilityHeading": true
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "よくある質問。質問を押すと、下に答えが出る。質問を増やすときは 1 組を複製する",
+              "fontSize": 13,
+              "color": "@color/textSecondary"
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "background": "@color/surface",
+              "cornerRadius": 12,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "column",
+                "props": {
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "column",
+                    "props": {
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "row",
+                        "props": {
+                          "spacing": 12,
+                          "alignment": "center",
+                          "width": "fill",
+                          "padding": {
+                            "horizontal": 16,
+                            "vertical": 14
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "送料はいくらですか？",
+                              "fontSize": 16,
+                              "fontWeight": "semibold",
+                              "width": "fill"
+                            }
+                          },
+                          {
+                            "type": "icon",
+                            "props": {
+                              "name": "${state.faq == true ? 'chevronUp' : 'chevronDown'}",
+                              "size": 18,
+                              "opacity": 0.6,
+                              "accessibilityLabel": "${state.faq == true ? '閉じる' : '開く'}"
+                            }
+                          }
+                        ],
+                        "onTap": {
+                          "type": "setState",
+                          "path": "faq",
+                          "value": "${state.faq != true}"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "ここに答えを書きます。",
+                          "fontSize": 15,
+                          "opacity": 0.8,
+                          "padding": {
+                            "horizontal": 16,
+                            "bottom": 16
+                          }
+                        },
+                        "visible": "${state.faq == true}"
+                      },
+                      {
+                        "type": "divider"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "row",
+                        "props": {
+                          "spacing": 12,
+                          "alignment": "center",
+                          "width": "fill",
+                          "padding": {
+                            "horizontal": 16,
+                            "vertical": 14
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "返品はできますか？",
+                              "fontSize": 16,
+                              "fontWeight": "semibold",
+                              "width": "fill"
+                            }
+                          },
+                          {
+                            "type": "icon",
+                            "props": {
+                              "name": "${state.faq2 == true ? 'chevronUp' : 'chevronDown'}",
+                              "size": 18,
+                              "opacity": 0.6,
+                              "accessibilityLabel": "${state.faq2 == true ? '閉じる' : '開く'}"
+                            }
+                          }
+                        ],
+                        "onTap": {
+                          "type": "setState",
+                          "path": "faq2",
+                          "value": "${state.faq2 != true}"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "ここに答えを書きます。",
+                          "fontSize": 15,
+                          "opacity": 0.8,
+                          "padding": {
+                            "horizontal": 16,
+                            "bottom": 16
+                          }
+                        },
+                        "visible": "${state.faq2 == true}"
+                      },
+                      {
+                        "type": "divider"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "row",
+                        "props": {
+                          "spacing": 12,
+                          "alignment": "center",
+                          "width": "fill",
+                          "padding": {
+                            "horizontal": 16,
+                            "vertical": 14
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "届くまで何日かかりますか？",
+                              "fontSize": 16,
+                              "fontWeight": "semibold",
+                              "width": "fill"
+                            }
+                          },
+                          {
+                            "type": "icon",
+                            "props": {
+                              "name": "${state.faq3 == true ? 'chevronUp' : 'chevronDown'}",
+                              "size": 18,
+                              "opacity": 0.6,
+                              "accessibilityLabel": "${state.faq3 == true ? '閉じる' : '開く'}"
+                            }
+                          }
+                        ],
+                        "onTap": {
+                          "type": "setState",
+                          "path": "faq3",
+                          "value": "${state.faq3 != true}"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "ここに答えを書きます。",
+                          "fontSize": 15,
+                          "opacity": 0.8,
+                          "padding": {
+                            "horizontal": 16,
+                            "bottom": 16
+                          }
+                        },
+                        "visible": "${state.faq3 == true}"
+                      },
+                      {
+                        "type": "divider"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "クーポンのコード",
+              "fontSize": 17,
+              "fontWeight": "semibold",
+              "color": "@color/text",
+              "accessibilityHeading": true
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "コードと、押すとコードをコピーするボタン",
+              "fontSize": 13,
+              "color": "@color/textSecondary"
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "background": "@color/surface",
+              "cornerRadius": 12,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "alignment": "center",
+                  "width": "fill",
+                  "padding": 16,
+                  "cornerRadius": 12,
+                  "border": {
+                    "width": 1,
+                    "color": "#8E8E9340"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "クーポンコード",
+                      "fontSize": 14,
+                      "opacity": 0.6
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "WELCOME10",
+                      "fontSize": 24,
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "type": "button",
+                    "props": {
+                      "title": "コードをコピー",
+                      "width": "fill"
+                    },
+                    "onTap": [
+                      {
+                        "type": "copy",
+                        "text": "WELCOME10"
+                      },
+                      {
+                        "type": "toast",
+                        "message": "コードをコピーしました"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "カウントダウン",
+              "fontSize": 17,
+              "fontWeight": "semibold",
+              "color": "@color/text",
+              "accessibilityHeading": true
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "終わりまでの残り時間（日・時・分・秒）。終わると「終了しました」に替わる",
+              "fontSize": 13,
+              "color": "@color/textSecondary"
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "background": "@color/surface",
+              "cornerRadius": 12,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 4,
+                  "alignment": "center",
+                  "width": "fill",
+                  "padding": 16
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "終了まで",
+                      "fontSize": 14,
+                      "opacity": 0.6
+                    },
+                    "visible": "${env.now < timestamp('2030-12-31T23:59:59+09:00')}"
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "${durationParts((timestamp('2030-12-31T23:59:59+09:00') - env.now)).days}日 ${formatDuration((timestamp('2030-12-31T23:59:59+09:00') - env.now) % 86400000, 'HH')}:${formatDuration((timestamp('2030-12-31T23:59:59+09:00') - env.now) % 3600000, 'mm')}:${formatDuration((timestamp('2030-12-31T23:59:59+09:00') - env.now) % 60000, 'ss')}",
+                      "fontSize": 28,
+                      "fontWeight": "bold"
+                    },
+                    "visible": "${env.now < timestamp('2030-12-31T23:59:59+09:00')}"
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "終了しました",
+                      "fontSize": 17,
+                      "fontWeight": "semibold"
+                    },
+                    "visible": "${env.now >= timestamp('2030-12-31T23:59:59+09:00')}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "番号の付いた手順",
+              "fontSize": 17,
+              "fontWeight": "semibold",
+              "color": "@color/text",
+              "accessibilityHeading": true
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "ご利用の流れ。番号・見出し・説明を上から並べる",
+              "fontSize": 13,
+              "color": "@color/textSecondary"
+            }
+          },
+          {
+            "type": "column",
+            "props": {
+              "background": "@color/surface",
+              "cornerRadius": 12,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 16,
+                  "width": "fill",
+                  "padding": 16
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 12,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "stack",
+                        "props": {
+                          "alignment": "center",
+                          "width": 28,
+                          "height": 28,
+                          "background": "#8E8E9326",
+                          "cornerRadius": 14
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "1",
+                              "fontSize": 14,
+                              "fontWeight": "semibold"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "spacing": 4,
+                          "width": "fill"
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "商品を選ぶ",
+                              "fontSize": 16,
+                              "fontWeight": "semibold"
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "説明",
+                              "fontSize": 14,
+                              "opacity": 0.6
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 12,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "stack",
+                        "props": {
+                          "alignment": "center",
+                          "width": 28,
+                          "height": 28,
+                          "background": "#8E8E9326",
+                          "cornerRadius": 14
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "2",
+                              "fontSize": 14,
+                              "fontWeight": "semibold"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "spacing": 4,
+                          "width": "fill"
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "カートに入れる",
+                              "fontSize": 16,
+                              "fontWeight": "semibold"
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "説明",
+                              "fontSize": 14,
+                              "opacity": 0.6
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 12,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "stack",
+                        "props": {
+                          "alignment": "center",
+                          "width": 28,
+                          "height": 28,
+                          "background": "#8E8E9326",
+                          "cornerRadius": 14
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "3",
+                              "fontSize": 14,
+                              "fontWeight": "semibold"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "spacing": 4,
+                          "width": "fill"
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "注文する",
+                              "fontSize": 16,
+                              "fontWeight": "semibold"
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "説明",
+                              "fontSize": 14,
+                              "opacity": 0.6
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "props": {
               "text": "スクロールで隠れるヘッダー",
               "fontSize": 17,
               "fontWeight": "semibold",

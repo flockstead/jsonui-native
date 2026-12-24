@@ -7,7 +7,7 @@ import { entryView, parseReleaseInput } from "../src/release-api.ts";
 import { Store } from "../src/store.ts";
 import { createTestDatabase } from "./sqlite-d1.ts";
 
-// 名前付きのテーマ（骨格の theme が指す）の下書き・公開・配信。既定のテーマ（/v1/theme）とは別の札で、骨格と同じ仕組み（#758）。
+// 名前付きのテーマ（骨格の theme が指す）の下書き・公開・配信。既定のテーマ（/v1/theme）とは別の札で、骨格と同じ仕組み。
 
 const ORIGIN = "https://hosting.example";
 const shop = JSON.stringify({ colors: { shopBg: { light: "#FBF8F3", dark: "#1C1A17" } } });

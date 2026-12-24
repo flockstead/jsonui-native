@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 import XCTest
 
-/// 読み上げの木の要素の範囲（`accessibilityFrame`）を、窓に描いた sdui-json-native の画面から確かめる（#472）。
+/// 読み上げの木の要素の範囲（`accessibilityFrame`）を、窓に描いた sdui-json-native の画面から確かめる。
 ///
 /// 背景のある枠の中に読み上げの要素が 1 つだけあると、SwiftUI はその要素の範囲を枠（背景）いっぱいに広げていた
 /// （部品カタログの「シートを開く」のボタンが 370×72pt になった）。ライブラリは背景のある枠を読み上げの入れ物にして、
@@ -196,7 +196,7 @@ final class AccessibilityFrameTests: XCTestCase {
         XCTAssertEqual(Set(found.first?.actions ?? []), ["既読", "削除"], "\(found)")
     }
 
-    /// 部品カタログの払える一覧（catalog-list-swipe）は、1 行が 1 つの要素で、払う操作（ピン・削除・既読か未読）を持つ（#484）。
+    /// 部品カタログの払える一覧（catalog-list-swipe）は、1 行が 1 つの要素で、払う操作（ピン・削除・既読か未読）を持つ。
     /// Compose も行を 1 つの節点にまとめ（`mergeDescendants`）、同じ操作を `customActions` に載せる。
     func testCatalogSwipeListHasOneElementPerRow() throws {
         let url = SampleScreens.samples.appendingPathComponent("catalog/catalog-list-swipe.json")
@@ -256,14 +256,14 @@ final class AccessibilityFrameTests: XCTestCase {
     }
 
     /// `row` で残りを分け合って `toggle` の取り分がスイッチより狭くなっても、スイッチを潰さず、末尾（行の終わり）に揃えたまま
-    /// にする（仕様 13.1 節。`SduiMinimumWidthLayout`。#331）。取り分を 10pt にしたときの幅を最小の幅 m とみなし、
+    /// にする（仕様 13.1 節。`SduiMinimumWidthLayout`）。取り分を 10pt にしたときの幅を最小の幅 m とみなし、
     /// m − 1・m・m + 1 と広い取り分で、要素の末尾の位置が変わらず、幅が m を下回らないこと（m の前後では高さも変わらないこと）を見る。
     func testToggleKeepsItsMinimumWidthInANarrowShare() throws {
         try checkToggleMinimumWidth(rightToLeft: false)
     }
 
     /// 右から左の言語でも、末尾（左）に揃えたまま、足りない分は先頭側（右）に出す（Compose の `placeRelative` と同じ。
-    /// Android は `SduiStableLayoutTest.aToggleKeepsTheSwitchWidthRightToLeft`。#234）。
+    /// Android は `SduiStableLayoutTest.aToggleKeepsTheSwitchWidthRightToLeft`）。
     func testToggleKeepsItsMinimumWidthInANarrowShareRightToLeft() throws {
         try checkToggleMinimumWidth(rightToLeft: true)
     }
@@ -303,7 +303,7 @@ final class AccessibilityFrameTests: XCTestCase {
         }
     }
 
-    /// スイッチを押しても、スイッチ自身と下の部品の位置は変わらない（Android の `SduiStableLayoutTest` と同じ形。#331）。
+    /// スイッチを押しても、スイッチ自身と下の部品の位置は変わらない（Android の `SduiStableLayoutTest` と同じ形）。
     func testSwitchingDoesNotMoveNeighbours() throws {
         let json = """
         {"version": 1, "state": {"on": false}, "body": {"type": "column", "children": [
@@ -327,7 +327,7 @@ final class AccessibilityFrameTests: XCTestCase {
 
     /**
      * 絵を入れ替えるアイコン（`heart` → `heart.fill`。出すほうは `transition: scale`）を切り替えても、行と下の部品は動かない
-     * （#232 で、出し入れの間に下の要素がずれた。Android の `SduiStableLayoutTest` と同じ形。#331）。
+     * （#232 で、出し入れの間に下の要素がずれた。Android の `SduiStableLayoutTest` と同じ形）。
      */
     func testSwappingAnIconDoesNotMoveNeighbours() throws {
         let json = """
@@ -364,7 +364,7 @@ final class AccessibilityFrameTests: XCTestCase {
     }
 
     /// タブを切り替えて戻っても、前のタブの画面を作り直さない（データを取り直さず、スクロールの位置も残す。仕様 18.1 節。
-    /// Android の `SduiTabHostTest.returningToATabKeepsItsScreen` と同じ形。#331）。
+    /// Android の `SduiTabHostTest.returningToATabKeepsItsScreen` と同じ形）。
     func testReturningToATabKeepsItsScreen() throws {
         let app = try SduiAppDocument.parse(Data("""
         {"version": 1, "tabs": [
@@ -416,7 +416,7 @@ final class AccessibilityFrameTests: XCTestCase {
             XCTAssertTrue(shown(), "タブB の画面が出ない")
             Self.wait(seconds: 0.3)
             // 戻りは、タブB の画面を開く係から移る（ボタンの `navigate` と同じ入り口）。タブB の読み上げの木は混んだ CI で遅れて揃い、
-            // 「a へ」のボタンを探すと見つからずに落ちた（#1776）。
+            // 「a へ」のボタンを探すと見つからずに落ちた。
             let opener = try XCTUnwrap(navigators["b"], "タブB の画面を開く係が無い")
             XCTAssertTrue(opener.navigate("a", presentation: .root), "タブA に移れない")
             Self.waitUntil { Self.element(labeled: "hello a", in: window) != nil }
@@ -429,7 +429,7 @@ final class AccessibilityFrameTests: XCTestCase {
         }
     }
 
-    /// 引っ張って更新で `onRefresh` の列が 1 回だけ走り、インジケータが消えて元の位置に戻る（#331）。
+    /// 引っ張って更新で `onRefresh` の列が 1 回だけ走り、インジケータが消えて元の位置に戻る。
     /// Android は `SduiRefreshTest.pullingAVerticalListRunsTheList`。
     ///
     /// 指で引っ張る操作はアプリの中のテストからは出せないので、SwiftUI の `refreshable` が置く `UIRefreshControl` に、
@@ -534,7 +534,7 @@ final class AccessibilityFrameTests: XCTestCase {
 
     /// 窓の中の読み上げの要素（入れ物の中もたどる）。入れ物そのもの（要素でないもの）は含めない。
     /// 読み上げと同じたどり方にする：入れ物が子の要素（`accessibilityElements`・`accessibilityElementCount`）を持てばそれだけを、
-    /// 持たない View なら subviews をたどる。両方をたどると、同じ要素に 2 つの道で着いて 2 回数えてしまう（List の行。#484）。
+    /// 持たない View なら subviews をたどる。両方をたどると、同じ要素に 2 つの道で着いて 2 回数えてしまう（List の行）。
     /// 同じ要素は 1 回だけ数える。
     private static func elements(in root: NSObject) -> [NSObject] {
         var found: [NSObject] = []

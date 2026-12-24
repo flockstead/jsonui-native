@@ -31,7 +31,7 @@ export interface HostingScreenDetail extends HostingScreen {
   history: HostingEvent[];
   /** 試す版（段階的な公開。画面だけ。テーマ・骨格の札には無い）。 */
   rollout?: HostingRollout | null;
-  /** 公開中の版の中身（getWithPublished で頼んだときだけ。公開していなければ null）。 */
+  /** 公開中の版の中身（getPublished で頼んだときだけ。公開していなければ null）。 */
   published?: Json | null;
 }
 
@@ -55,7 +55,7 @@ export interface HostingRollout extends RolloutRule {
 
 /**
  * リリースに入れる札の種類（tools/hosting の ReleaseKind と同じ）。テーマは 1 つだけなので name が無い。`tests` は画面のテスト（name は画面名）、
- * `locale` は言語の版（name は `<元の札>@<言語タグ>`。元の札は画面名・`_app.<アプリ名>`・`_components.<束の名前>`。#1626）。
+ * `locale` は言語の版（name は `<元の札>@<言語タグ>`。元の札は画面名・`_app.<アプリ名>`・`_components.<束の名前>`）。
  */
 export type ReleaseKind = "screen" | "theme" | "app" | "components" | "namedTheme" | "tests" | "locale";
 
@@ -86,7 +86,7 @@ export interface HostingReleaseEntry {
   previousHash: string | null;
 }
 
-/** リリース（いくつかの札をまとめて公開・戻した 1 回。#719）。 */
+/** リリース（いくつかの札をまとめて公開・戻した 1 回）。 */
 export interface HostingRelease {
   id: string;
   kind: "publish" | "rollback";
@@ -109,6 +109,16 @@ export async function documentHash(document: Json): Promise<string> {
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+/** 応答に理由の文が無いときの、状態コードごとの言葉。問い合わせのときに分かるよう、番号も添える。 */
+export function statusWords(status: number): string {
+  // 読み込み直すと保存していない変更が消えるので、このページは残してもらう（戻ってきたら App が送り直す）。
+  if (status === 401) return "ログインが切れました。このページは閉じずに、別のタブでログインし直してから戻ってきてください";
+  if (status === 403) return "この操作をする権限がありません（403）";
+  if (status === 413) return "大きすぎて送れません（413）";
+  if (status === 429 || status >= 500) return `サーバが混み合っているか、調子が悪いようです（${status}）`;
+  return `うまくいきませんでした（${status}）`;
+}
+
 export function createHostingClient(fetchImpl: Fetch) {
   async function call<T>(method: string, path: string, body?: string, extraHeaders: Record<string, string> = {}): Promise<HostingResult<T>> {
     let response: Response;
@@ -122,10 +132,12 @@ export function createHostingClient(fetchImpl: Fetch) {
         redirect: "manual",
       });
     } catch (error) {
-      return { ok: false, status: 0, message: `つながらない: ${error instanceof Error ? error.message : String(error)}`, problems: [] };
+      console.warn("配信に届かない", path, error); // 画面には普通の言葉だけを出す。
+      return { ok: false, status: 0, message: "インターネットにつながりません", problems: [] };
     }
     if (response.type === "opaqueredirect" || (response.status >= 300 && response.status < 400)) {
-      return { ok: false, status: response.status, message: "ログインが切れている（ページを読み込み直す）", problems: [] };
+      // 転送の応答の status は 0 で「つながらない」と区別できないので、401 にする（待って送り直しても直らない）。
+      return { ok: false, status: 401, message: statusWords(401), problems: [] };
     }
     let value: unknown = null;
     try {
@@ -134,9 +146,9 @@ export function createHostingClient(fetchImpl: Fetch) {
       // 本文が JSON でない（Worker の手前で返された）ときは、状態コードだけで知らせる。
     }
     if (!response.ok) {
-      const message = isRecord(value) && typeof value.message === "string" ? value.message : `HTTP ${response.status}`;
+      const message = isRecord(value) && typeof value.message === "string" ? value.message : statusWords(response.status);
       const problems = isRecord(value) && Array.isArray(value.problems) ? (value.problems as HostingProblem[]) : [];
-      // まとめての公開・戻すで合わなかった札（リリース。#719）。
+      // まとめての公開・戻すで合わなかった札（リリース）。
       if (isRecord(value) && Array.isArray(value.conflicts)) return { ok: false, status: response.status, message, problems, conflicts: value.conflicts as Array<{ kind: ReleaseKind; name: string | null }> };
       return { ok: false, status: response.status, message, problems };
     }
@@ -145,7 +157,7 @@ export function createHostingClient(fetchImpl: Fetch) {
 
   /** まとめて公開する（1 つでも下書きが変わっていれば何も公開しない）。 */
   const createRelease = (note: string, entries: readonly ReleaseEntryInput[]) =>
-    call<{ release: HostingRelease }>("POST", "/v1/admin/releases", JSON.stringify({ note, entries: entries.map((e) => (e.kind === "theme" ? { kind: e.kind, hash: e.hash } : e)) }));
+    call<{ release: HostingRelease }>("POST", "/v1/admin/releases", JSON.stringify({ note, entries: entries.map((e) => (e.kind === "theme" ? { kind: e.kind, hash: e.hash } : { kind: e.kind, name: e.name, hash: e.hash })) }));
   /** 札 1 つだけのリリースで公開する（画面ごとの公開の操作も、リリースとして残す）。 */
   const publishOne = async (entry: ReleaseEntryInput): Promise<HostingResult<{ publishedHash: string }>> => {
     const result = await createRelease("", [entry]);
@@ -167,8 +179,6 @@ export function createHostingClient(fetchImpl: Fetch) {
     me: () => call<{ email: string }>("GET", "/v1/admin/me"),
     list: () => call<{ screens: HostingScreen[] }>("GET", "/v1/admin/screens"),
     get: (name: string) => call<HostingScreenDetail>("GET", screenPath(name)),
-    /** 下書きと一緒に、公開中の版の中身も取る（公開の窓で、前の公開から変わった所を見せる）。 */
-    getWithPublished: (name: string) => call<HostingScreenDetail>("GET", `${screenPath(name)}?published=1`),
     /**
      * `baseHash` は編集の元にした下書きのハッシュ。別の保存で変わっていたら 412 で断られる（上書きしない）。
      * 無ければ（まだ無いと確かめた画面）まだ無いときだけ作る。確かめた後に別の人が作っていたら 412。
@@ -216,7 +226,7 @@ export function createHostingClient(fetchImpl: Fetch) {
     saveComponentLibrary: (name: string, library: Json, baseHash?: string) =>
       call<{ draftHash: string }>("PUT", `${libraryPath(name)}/draft`, JSON.stringify(library), preconditions(baseHash)),
     publishComponentLibrary: (name: string, hash: string) => publishOne({ kind: "components", name, hash }),
-    /** 名前付きのテーマ（骨格の theme が指す。#758）の札の一覧。既定のテーマ（getTheme）は入らない。 */
+    /** 名前付きのテーマ（骨格の theme が指す）の札の一覧。既定のテーマ（getTheme）は入らない。 */
     listNamedThemes: () => call<{ themes: HostingScreen[] }>("GET", "/v1/admin/themes"),
     /** 名前付きのテーマの札・下書き・履歴。まだ無ければ 404。 */
     getNamedTheme: (name: string) => call<HostingScreenDetail>("GET", namedThemePath(name)),
@@ -224,14 +234,14 @@ export function createHostingClient(fetchImpl: Fetch) {
     saveNamedTheme: (name: string, theme: Json, baseHash?: string) =>
       call<{ draftHash: string }>("PUT", `${namedThemePath(name)}/draft`, JSON.stringify(theme), preconditions(baseHash)),
     publishNamedTheme: (name: string, hash: string) => publishOne({ kind: "namedTheme", name, hash }),
-    /** 画面のテスト（#1159。本文は sdui-test.jar のファイルの形 `{"screen", "tests"}`）の札の一覧。名前は画面名。 */
+    /** 画面のテスト（本文は sdui-test.jar のファイルの形 `{"screen", "tests"}`）の札の一覧。名前は画面名。 */
     listScreenTests: () => call<{ tests: HostingScreen[] }>("GET", "/v1/admin/tests"),
     /** 画面のテストの札・下書き・履歴。まだ無ければ 404。 */
     getScreenTests: (name: string) => call<HostingScreenDetail>("GET", testsPath(name)),
     /** 画面のテストの下書きを保存する（`baseHash` は画面と同じく、編集の元にした下書き）。 */
     saveScreenTests: (name: string, file: Json, baseHash?: string) =>
       call<{ draftHash: string }>("PUT", `${testsPath(name)}/draft`, JSON.stringify(file), preconditions(baseHash)),
-    /** 画面の言語の版（#1626）の札の一覧（全部の画面の分）。 */
+    /** 画面の言語の版の札の一覧（全部の画面の分）。 */
     listLocales: () => call<{ locales: HostingLocale[] }>("GET", "/v1/admin/locales"),
     /** 言語の版の札・下書き・履歴。まだ無ければ 404。 */
     getLocale: (screen: string, locale: string) => call<HostingScreenDetail>("GET", localePath(screen, locale)),
@@ -242,7 +252,7 @@ export function createHostingClient(fetchImpl: Fetch) {
     publishLocale: (screen: string, locale: string, hash: string) => publishOne({ kind: "locale", name: `${screen}@${locale}`, hash }),
     /** 言語の版を消す（`hash` は今の下書き）。 */
     deleteLocale: (screen: string, locale: string, hash: string) => call<{ deleted: true }>("DELETE", localePath(screen, locale), JSON.stringify({ hash })),
-    /** 訳の表（#1626。翻訳の画面が、訳したときの原文を覚える）の札の一覧（名前は言語タグ）。 */
+    /** 訳の表（翻訳の画面が、訳したときの原文を覚える）の札の一覧（名前は言語タグ）。 */
     listTranslations: () => call<{ translations: HostingScreen[] }>("GET", "/v1/admin/translations"),
     /** 1 つの言語の訳の表。まだ無ければ 404。 */
     getTranslations: (locale: string) => call<HostingScreenDetail>("GET", `/v1/admin/translations/${encodeURIComponent(locale)}`),

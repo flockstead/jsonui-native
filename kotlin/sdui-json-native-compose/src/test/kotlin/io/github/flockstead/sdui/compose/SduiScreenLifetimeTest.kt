@@ -25,7 +25,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * 画面の寿命（#63）: 上に画面を積んで `SduiView` がコンポジションから外れても、`state` と実行中のアクション列を残す
+ * 画面の寿命: 上に画面を積んで `SduiView` がコンポジションから外れても、`state` と実行中のアクション列を残す
  * （iOS と同じ）。持ち主（ViewModelStoreOwner）が破棄されたら列を取り消す。
  */
 @RunWith(RobolectricTestRunner::class)

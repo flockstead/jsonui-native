@@ -36,7 +36,7 @@ private class StepRefreshClock : SduiRefreshClock {
 }
 
 /**
- * 1 ページ目の値が別の `request` の結果に替わったとき（`onReplaced`。一覧を先頭に戻す合図。仕様 14.1 節。#768）。
+ * 1 ページ目の値が別の `request` の結果に替わったとき（`onReplaced`。一覧を先頭に戻す合図。仕様 14.1 節）。
  * Swift の `DataSourceReplacedTests` と同じことを確かめる。
  */
 class DataSourceReplacedTest {

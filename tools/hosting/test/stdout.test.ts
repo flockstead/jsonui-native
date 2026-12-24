@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
-// #428: テストの中で stdout に記録を多く書いても、node --test の結果の受け渡しが壊れない（test/setup.ts が stderr に向ける）。
+// テストの中で stdout に記録を多く書いても、node --test の結果の受け渡しが壊れない（test/setup.ts が stderr に向ける）。
 // setup を外すと、この環境（Linux・Node 22）では毎回「Unable to deserialize cloned data」で落ちた。
 test("テストの中の console.info が多くても、node --test の結果の受け渡しが壊れない", { timeout: 60_000 }, () => {
   const setup = fileURLToPath(new URL("./setup.ts", import.meta.url));

@@ -152,7 +152,7 @@ public struct SduiVideoPlayback: Sendable, Hashable {
 
     /// 準備（取得・デコーダの用意）してよい動画の `id`（`id` のコードポイントの順）。少しでも見えている（割合が 0 より大きい）動画と、
     /// 再生している動画と、見えなくなった動画のうち新しく見えなくなった ``retainedLimit`` 本まで。再生できなかった動画は入れない。
-    /// ここに無い動画は、プロバイダが読み込みを始めず、読み込んだものは手放す（仕様 13 節「動画の再生」。#618）。
+    /// ここに無い動画は、プロバイダが読み込みを始めず、読み込んだものは手放す（仕様 13 節「動画の再生」）。
     public var prepared: [String] {
         var keys = Set(entries.filter { $0.value.fraction > 0 }.keys).union(retained)
         if let playingKey { keys.insert(playingKey) }

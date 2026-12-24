@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 見本のアプリで、画面を開く時間とスクロールの滑らかさを、Mac につないだ実機の iPhone で測る（#18・#1046。シミュレータは measure-ios.sh）。
+# 見本のアプリで、画面を開く時間とスクロールの滑らかさを、Mac につないだ実機の iPhone で測る（シミュレータは measure-ios.sh）。
 #
 # 使い方（リポジトリの直下で。macOS の bash 3.2 でも動く）:
 #   SDUI_TEAM=<開発チームの ID> scripts/measure-ios-device.sh [-n 回数] [-d 端末の UDID] [-t チーム ID] [--bundle-id <ID>] [--no-build] [--derived <置き場>] [画面 ...]

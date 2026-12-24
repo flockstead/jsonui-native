@@ -6,11 +6,12 @@
 //   `scrollEffect` は `sticky` を書いた子（値が偽でも）では効かない。
 // - 同じ向き（縦）の `scroll` の中に、高さを書いたノードを挟まずに置いた縦の `scroll`・`list`・`grid` は
 //   大きさの上限が無く自分でスクロールしないので、
-//   `scrollState`・`onRefresh`・`anchor`・`stickyInset` が効かない（14.1 節・13.8 節。外の `scroll` に書く）。
+//   `scrollState`・`onRefresh`・`anchor`・`reorder`・`stickyInset` が効かない（14.1 節・13.8 節。外の `scroll` に書く）。
 // - 横の `scroll` の `stickyInset`（13.9 節。縦の `scroll` だけ）。
 // - `sheet` でない `navigate` の `detents`（読まない。報告もしない）。
 // - `panel` の `appear`（1 節の表）・`transition`（13 節の panel。置いた場所では効かない）。
-// - `wrap` が真でない `row` の `lineSpacing`（13 節。読むが効かない）。
+// - `wrap` が真でない `row` の `lineSpacing`・`minColumnWidth`・`lineAlignment` と、`minColumnWidth` と一緒の `lineAlignment`
+//   （13 節。読むが効かない）。
 // - 縦の `scroll` の中で `height` を数で決めず `aspectRatio` でも決めない `pager`（14.3 節。大きさが決まらず、置いたときの描き方は決めない。
 //   Android ではページが高さ 0 で出ない）。高さを書いた祖先の中・`list` の行の中・横の `scroll` の中は見ない。
 //
@@ -19,6 +20,7 @@
 
 import { isObject, type Json } from "./json.ts";
 import { NODE_SLOTS, walkDocument } from "./release-types.ts";
+import { repeatsTemplate } from "./tree.ts";
 
 export interface ScrollPlaceIssue {
   path: string;
@@ -44,7 +46,7 @@ type Parent =
   | { kind: "unknown" };
 
 /** 縦の大きさを決めうる props（書いてあれば、外の scroll の中でも上限がありうる）。 */
-const HEIGHT_KEYS = ["height", "aspectRatio"];
+const HEIGHT_KEYS = ["height", "maxHeight", "aspectRatio"];
 
 const pointerKey = (key: string): string => key.replace(/~/g, "~0").replace(/\//g, "~1");
 
@@ -117,6 +119,7 @@ export function checkScrollPlaces(document: Json): ScrollPlaceIssue[] {
         if (props.scrollState !== undefined && props.scrollState !== null) push(`${path}/props/scrollState`, `${where} scrollState は書かれない（外の scroll に書く）`);
         if (node.onRefresh !== undefined && node.onRefresh !== null) push(`${path}/onRefresh`, `${where} onRefresh は走らない（引っ張れない。外の scroll に書く）`);
         if (type === "list" && props.anchor !== undefined && props.anchor !== null) push(`${path}/props/anchor`, `${where} anchor は効かない（上から並べる）`);
+        if (type === "list" && !isUnset(props.reorder)) push(`${path}/props/reorder`, `${where} reorder は効かない（行をつかめない。list に高さを書くか、画面の主の list にする）`);
         if (type === "scroll" && props.stickyInset !== undefined && props.stickyInset !== null) push(`${path}/props/stickyInset`, `${where} stickyInset は効かない（外の scroll に書く）`);
       }
     }
@@ -128,8 +131,13 @@ export function checkScrollPlaces(document: Json): ScrollPlaceIssue[] {
         if (node[key] !== undefined && node[key] !== null) push(`${path}/${key}`, `panel の ${key} は効かない（panel は置いた場所に描かない）`);
       }
     }
-    if (type === "row" && props.lineSpacing !== undefined && props.lineSpacing !== null && (props.wrap === undefined || props.wrap === null || props.wrap === false)) {
-      push(`${path}/props/lineSpacing`, "wrap が真でない row の lineSpacing は効かない（折り返さないので行の間が無い）");
+    if (type === "row" && (isUnset(props.wrap) || props.wrap === false)) {
+      if (!isUnset(props.lineSpacing)) push(`${path}/props/lineSpacing`, "wrap が真でない row の lineSpacing は効かない（折り返さないので行の間が無い）");
+      for (const key of ["minColumnWidth", "lineAlignment"]) {
+        if (!isUnset(props[key])) push(`${path}/props/${key}`, `wrap が真でない row の ${key} は効かない（wrap: true と一緒に書く）`);
+      }
+    } else if (type === "row" && !isUnset(props.minColumnWidth) && !isUnset(props.lineAlignment)) {
+      push(`${path}/props/lineAlignment`, "minColumnWidth のある row の lineAlignment は効かない（同じ幅の列が行を埋める）");
     }
 
     // 子へ。
@@ -156,6 +164,11 @@ export function checkScrollPlaces(document: Json): ScrollPlaceIssue[] {
     if (Array.isArray(node.children)) node.children.forEach((child, i) => visit(child, `${path}/children/${i}`, childOuter, childParent, depth + 2));
     for (const slot of NODE_SLOTS) {
       if (node[slot] === undefined || node[slot] === null) continue;
+      // template を繰り返す row・column は、children と同じ所に並べる（仕様 13 節）。
+      if (slot === "template" && repeatsTemplate(node)) {
+        visit(node[slot] as Json, `${path}/template`, childOuter, childParent, depth + 1);
+        continue;
+      }
       // list・grid・pager などの行・見出し。並びの中の入れ子は決めない。
       visit(node[slot] as Json, `${path}/${pointerKey(slot)}`, "unknown", { kind: "other", type: `${type} の ${slot}` }, depth + 1);
     }

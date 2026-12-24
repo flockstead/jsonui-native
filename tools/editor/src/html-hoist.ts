@@ -1,4 +1,4 @@
-// absolute の要素を、CSS の包含ブロック（いちばん近い position 付きの祖先）の子に移す前処理（#790）。
+// absolute の要素を、CSS の包含ブロック（いちばん近い position 付きの祖先）の子に移す前処理。
 // 純粋な関数（DOM に触らない）。取り込みは absolute の子をすぐ外の枠に重ねるが、CSS では absolute の要素は、すぐ外の枠が
 // position の無い（static の）枠なら、その外の position 付きの祖先に対して置かれ、static の枠の overflow でも切られない。
 // 大きさ 0 の包み（動画の背景を包む 0×0 の枠など）の中の absolute を、すぐ外の枠に重ねると、端末では 0×0 の枠の角から

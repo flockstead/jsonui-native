@@ -4,7 +4,7 @@ import UIKit
 import XCTest
 
 /// `list` の頭（`header`）が見えている間に `onStartReached` で前へ項目を足しても、頭の次に見えていた項目の位置を保つ
-/// （頭と足した項目は上の枠の外へ出る。仕様 14.1 節。#761。grid は #807）。Android は `SduiKeepPositionTest` が同じ形の JSON で見る。
+/// （頭と足した項目は上の枠の外へ出る。仕様 14.1 節。grid は #807）。Android は `SduiKeepPositionTest` が同じ形の JSON で見る。
 @MainActor
 final class HeaderKeepPositionTests: XCTestCase {
     func testPrependingWhileTheHeaderShowsKeepsTheItemBelowIt() throws {
@@ -16,7 +16,7 @@ final class HeaderKeepPositionTests: XCTestCase {
         try check(header: false)
     }
 
-    /// 3 列の grid でも同じ（#807）。足した 10 項目は列の数の倍数でないので、項目 0 は 2 列目に移り、同じ行の 1 列目に項目 -1 が並ぶ。
+    /// 3 列の grid でも同じ。足した 10 項目は列の数の倍数でないので、項目 0 は 2 列目に移り、同じ行の 1 列目に項目 -1 が並ぶ。
     func testPrependingWhileTheGridHeaderShowsKeepsTheItemBelowIt() throws {
         try check(header: true, columns: 3)
     }

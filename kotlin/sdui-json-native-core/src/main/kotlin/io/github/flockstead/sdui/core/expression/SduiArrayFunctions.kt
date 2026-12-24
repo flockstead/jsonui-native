@@ -189,7 +189,7 @@ internal object SduiArrayFunctions {
         // 同じまとまりの 2 つの値の順。それ以外のまとまりは 0（元の並び）。-0.0 と 0.0 は等しい（< と同じ）。
         fun order(l: JsonValue, r: JsonValue): Int = when {
             // 有限な数どうしだけ比べる。±Infinity は NaN・null と同じまとまりなので、大小で比べると順が推移的でなくなり、
-            // sortedWith が IllegalArgumentException を投げる（#446）。
+            // sortedWith が IllegalArgumentException を投げる。
             l is JsonValue.Number && r is JsonValue.Number && l.value.isFinite() && r.value.isFinite() -> when {
                 l.value < r.value -> -1
                 l.value > r.value -> 1

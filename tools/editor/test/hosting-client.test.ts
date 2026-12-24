@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createHostingClient, documentHash, SCREEN_NAME, type Fetch } from "../src/hosting-client.ts";
+import { createHostingClient, documentHash, type HostingProblem, SCREEN_NAME, type Fetch, statusWords } from "../src/hosting-client.ts";
 
 function recorder(respond: (path: string, init?: RequestInit) => Response | Promise<Response>) {
   const calls: Array<{ path: string; init?: RequestInit }> = [];
@@ -36,17 +36,25 @@ test("失敗はサーバの message と problems を返す。JSON でない応�
   assert.deepEqual(await failing.client.publish("home", "x"), { ok: false, status: 422, message: "スキーマに合わない", problems });
 
   const html = recorder(() => new Response("<html>", { status: 502 }));
-  assert.deepEqual(await html.client.me(), { ok: false, status: 502, message: "HTTP 502", problems: [] });
+  assert.deepEqual(await html.client.me(), { ok: false, status: 502, message: "サーバが混み合っているか、調子が悪いようです（502）", problems: [] });
 
   const down = recorder(() => {
     throw new TypeError("Failed to fetch");
   });
   const result = await down.client.list();
-  assert.ok(!result.ok && result.status === 0 && result.message.includes("Failed to fetch"));
+  assert.ok(!result.ok && result.status === 0 && result.message === "インターネットにつながりません");
 
   const redirected = recorder(() => new Response(null, { status: 302, headers: { Location: "https://login.example" } }));
   const expired = await redirected.client.me();
-  assert.ok(!expired.ok && expired.message.includes("ログインが切れている"));
+  assert.ok(!expired.ok && expired.status === 401 && expired.message.includes("このページは閉じずに"));
+});
+
+test("理由の文が無い失敗は、状態コードごとの言葉にする", () => {
+  assert.match(statusWords(401), /ログインし直して/);
+  assert.match(statusWords(403), /権限/);
+  assert.match(statusWords(413), /大きすぎ/);
+  for (const status of [429, 500, 599]) assert.match(statusWords(status), new RegExp(`調子が悪い.*${status}`));
+  assert.equal(statusWords(499), "うまくいきませんでした（499）");
 });
 
 test("documentHash はサーバと同じく、空白を除いた JSON の sha256（日本語・絵文字もそのまま）", async () => {
@@ -112,7 +120,7 @@ test("アプリの骨格は /v1/admin/apps/<名前> を読み書きし、下書�
   await client.saveApp("cafe", { tabs: [] }, "abc");
   assert.deepEqual(calls[3]?.init?.headers, { "Content-Type": "application/json", "If-Match": '"abc"' });
   await client.publishApp("cafe", "abc");
-  // 公開は札 1 つのリリース（#719）。
+  // 公開は札 1 つのリリース。
   assert.equal(calls[4]?.path, "/v1/admin/releases");
   assert.equal(calls[4]?.init?.body, '{"note":"","entries":[{"kind":"app","name":"cafe","hash":"abc"}]}');
 });
@@ -147,3 +155,4 @@ test("公開中の版は、画面・部品の束・アプリ・テーマのそ�
   await client.getPublished("theme", null);
   assert.deepEqual(calls.map((call) => call.path), ["/v1/admin/screens/home?published=1", "/v1/admin/components/store?published=1", "/v1/admin/apps/main?published=1", "/v1/admin/theme?published=1"]);
 });
+

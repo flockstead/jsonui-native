@@ -1,6 +1,6 @@
 // アクション（onTap などに書くもの）を読む。両実装の SduiAction.parse・SduiActionList.parse と同じ決まりで、
 // 不正なものは invalidAction を報告して読み飛ばす。値の中の `${}` はここでは評価しない（実行するときに評価する）。
-// 画面のテストの実行器（#1067）が使う。React に触れない。
+// 画面のテストの実行器が使う。React に触れない。
 
 import { isObject, type Json, type JsonObject } from "./json.ts";
 import { parsePath } from "./array-functions.ts";
@@ -34,7 +34,7 @@ export type Action =
   | { type: "haptic"; style: string }
   | { type: "openSettings" }
   | { type: "requestReview" }
-  | { type: "scrollTo"; target: string; to: "top" | "bottom" | { key: Json }; animated: boolean }
+  | { type: "scrollTo"; target: string; to: "top" | "bottom" | { key: Json; align?: "center" }; animated: boolean }
   | { type: "swipeCard"; target: string; direction: "left" | "right" }
   | { type: "focus"; id: Json }
   | { type: "custom"; name: string; params: Json; onSuccess: ActionList; onFailure: ActionList }
@@ -251,9 +251,11 @@ function parseScrollTo(f: JsonObject, invalid: () => null): Action | null {
   if (target === null || target === "") return invalid();
   const to = get(f, "to") ?? null;
   const key = get(f, "key") ?? null;
-  let destination: "top" | "bottom" | { key: Json };
+  let destination: "top" | "bottom" | { key: Json; align?: "center" };
+  const align = get(f, "align") ?? null;
+  if (align !== null && align !== "start" && align !== "center") return invalid();
   if (to === null && key === null) return invalid();
-  if (to === null) destination = { key };
+  if (to === null) destination = align === "center" ? { key, align } : { key };
   else if (key !== null) return invalid();
   else if (to === "top" || to === "bottom") destination = to;
   else return invalid();

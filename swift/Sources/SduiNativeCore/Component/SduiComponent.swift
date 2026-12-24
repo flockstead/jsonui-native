@@ -18,6 +18,8 @@ public enum SduiComponent: Sendable, Hashable {
     case column(Column)
     case row(Row)
     case stack(Stack)
+    /// 子のうち、中身の大きさのまま入る最初の 1 つだけを描く（13 節）。
+    case firstFit(FirstFit)
     case spacer(Spacer)
     case scroll(Scroll)
     case divider(Divider)
@@ -112,7 +114,7 @@ public enum SduiComponent: Sendable, Hashable {
         }
     }
 
-    /// Markdown の文字（仕様 13.7 節）。`blocks` を縦に `spacing` あけて並べる。リンクを押すとノードの `onLink` を、
+    /// Markdown の文字（仕様 13.7 節）と、HTML の文字（`html`。13.7.1 節）。`blocks` を縦に `spacing` あけて並べる。リンクを押すとノードの `onLink` を、
     /// 一時スコープ `link` に URL の文字列を入れて実行する。
     public struct Markdown: Sendable, Hashable {
         /// かたまりとかたまりの間の既定（pt / dp）。
@@ -209,6 +211,8 @@ public enum SduiComponent: Sendable, Hashable {
         public var spacing: Double
         /// 子の横方向の揃え。既定は `start`。
         public var alignment: SduiAlignment
+        /// 繰り返す項目（`items`・`key`。``Row/maxItems`` 個まで）。ノードに `template` があれば、子の代わりにこの数だけ `template` を並べる。
+        public var entries: [SduiListEntry] = []
 
         public init(spacing: Double = 0, alignment: SduiAlignment = .start) {
             self.spacing = spacing
@@ -226,6 +230,15 @@ public enum SduiComponent: Sendable, Hashable {
         public var wrap: Bool
         /// `wrap` のときの行と行の間（pt / dp）。既定は 0。
         public var lineSpacing: Double
+        /// `wrap` のときの 1 列の最小の幅（pt / dp。1 以上）。あれば、子を同じ幅の列に並べる（``SduiFlowLayout/columns(width:spacing:minColumnWidth:limit:)``）。
+        public var minColumnWidth: Double?
+        /// `wrap` のときの、行の幅の中での行の寄せ方（`start` は書き始めの側。`minColumnWidth` があれば効かない）。既定は `start`。
+        public var lineAlignment: SduiAlignment = .start
+        /// 繰り返す項目（`items`・`key`。``maxItems`` 個まで）。ノードに `template` があれば、子の代わりにこの数だけ `template` を並べる。
+        public var entries: [SduiListEntry] = []
+
+        /// `row`・`column` が繰り返す項目の数の上限（スクロールせずに全部を描くので、`list` より小さい）。超えた分は描かない。
+        public static let maxItems = 100
 
         public init(spacing: Double = 0, alignment: SduiAlignment = .center, wrap: Bool = false, lineSpacing: Double = 0) {
             self.spacing = spacing
@@ -242,6 +255,21 @@ public enum SduiComponent: Sendable, Hashable {
 
         public init(alignment: SduiStackAlignment = .topStart) {
             self.alignment = alignment
+        }
+    }
+
+    /// 子のうち、`axis` の向きに中身の大きさのまま入る最初の 1 つだけを描く（どれも入らなければ最後の子。仕様 13 節）。
+    public struct FirstFit: Sendable, Hashable {
+        /// 重ねられる `firstFit` の段数（自分を含む）。これより深いものは測らず、最後の子を描いて報告する。
+        public static let maxDepth = 4
+        /// ``maxDepth`` を超えたときの報告の文。
+        public static let tooDeep = "firstFit is nested more than \(maxDepth) levels; the last child is drawn without measuring"
+
+        /// 入るかを見る向き。既定は横。
+        public var axis: SduiAxis
+
+        public init(axis: SduiAxis = .horizontal) {
+            self.axis = axis
         }
     }
 
@@ -311,7 +339,7 @@ public enum SduiComponent: Sendable, Hashable {
         /// `props.value` を読む。無い・`null` は `nil`（終わりの見えない形）。0〜1 の外の数値は収めて報告、数値でなければ報告して `nil`。
         static func readValue(_ props: [String: JsonValue], location: String, report: SduiIssueReporter?) -> Double? {
             guard let raw = props.exactValue(forKey: "value"), !raw.isNull else { return nil }
-            // NaN は数でない値と同じに扱う（報告して終わりの見えない形。0〜1 に収められない。仕様 13 節、#552）。
+            // NaN は数でない値と同じに扱う（報告して終わりの見えない形。0〜1 に収められない。仕様 13 節）。
             guard case let .number(n) = raw, !n.isNaN else {
                 report?(SduiIssue(.invalidProp, at: "\(location).value", "expected a number from 0 to 1 or null"))
                 return nil
@@ -341,6 +369,8 @@ public enum SduiComponent: Sendable, Hashable {
             return .text(Text.resolve(r, location: location, report: report))
         case .markdown:
             return .markdown(r.markdown())
+        case .html:
+            return .markdown(r.html())
         case .image:
             return .image(r.image())
         case .video:
@@ -350,16 +380,24 @@ public enum SduiComponent: Sendable, Hashable {
         case .button:
             return .button(Button(title: r.text("title"), disabled: r.bool("disabled") ?? false))
         case .column:
-            return .column(Column(spacing: r.length("spacing") ?? 0, alignment: r.choice("alignment", SduiAlignment.allCases) ?? .start))
+            var column = Column(spacing: r.length("spacing") ?? 0, alignment: r.choice("alignment", SduiAlignment.allCases) ?? .start)
+            column.entries = r.repeatedEntries()
+            return .column(column)
         case .row:
-            return .row(Row(
+            var row = Row(
                 spacing: r.length("spacing") ?? 0,
                 alignment: r.choice("alignment", SduiAlignment.allCases) ?? .center,
                 wrap: r.bool("wrap") ?? false,
                 lineSpacing: r.length("lineSpacing") ?? 0
-            ))
+            )
+            row.minColumnWidth = r.minColumnWidth()
+            row.lineAlignment = r.choice("lineAlignment", SduiAlignment.allCases) ?? .start
+            row.entries = r.repeatedEntries()
+            return .row(row)
         case .stack:
             return .stack(Stack(alignment: r.choice("alignment", SduiStackAlignment.allCases) ?? .topStart))
+        case .firstFit:
+            return .firstFit(FirstFit(axis: r.choice("axis", SduiAxis.allCases) ?? .horizontal))
         case .spacer:
             return .spacer(Spacer(minLength: r.length("minLength") ?? 0))
         case .scroll:
@@ -429,7 +467,7 @@ public enum SduiComponent: Sendable, Hashable {
     static var builtinTypes: [String] { Kind.allCases.map(\.rawValue) }
 
     private enum Kind: String, CaseIterable {
-        case text, markdown, image, video, map, icon, button, column, row, stack, spacer, scroll, divider, list, grid, pager, swipeCards, async, textField, toggle, picker, datePicker, calendar,
+        case text, markdown, html, image, video, map, icon, button, column, row, stack, firstFit, spacer, scroll, divider, list, grid, pager, swipeCards, async, textField, toggle, picker, datePicker, calendar,
              progress, slider, skeleton, marquee, confetti, qrCode, barcode, table, chart, panel
     }
 }

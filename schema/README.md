@@ -7,6 +7,7 @@ SwiftUI / Jetpack Compose の両実装で共有する JSON Schema・サンプル
 - `samples/expressions/`: 式言語のテスト表（`scope` と、`template`・`expect`・`issues` の行。`strings` があれば `t()` の文言の表）
 - `samples/actions/`: アクション列の実行のテスト表（実行後の `state`・アプリへの呼び出し・報告。行の `strings` は `t()` の文言の表）
 - `samples/data/`: データソース 1 つの状態の移り変わりのテスト表（出来事・指示・`data.<名前>` に出す値）
+- `samples/scopes/`: 式を評価する場所（表示・各イベント・`call` の先・部品の中・一覧の行など）ごとに読める値を、端末で画面を描いて比べる表（両 OS のレンダラのテストが読む）
 - `samples/datascope/`: ノードに書いた `data` の見える範囲のテスト表（内側が優先・名前から引く持ち主と置き場所）
 - `samples/inputs/`: 入力系コンポーネントの値の読み方（表示する文字列・オンか）と、入力の受け付け（`maxLength`）・打たれた入力の扱い（`accept`: 変換中かで表示を戻すか）・pager の今のページ（`page`・`settle`）のテスト表。`slider.json` はスライダーの値の位置・動かしたときに書く値・`onChange` を実行するか
 - `samples/events/`: 連打の扱い（`concurrency`・`debounceMs`）のテスト表（イベントの列と、各イベントで出る指示）

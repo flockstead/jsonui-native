@@ -29,6 +29,7 @@ import {
   STANDARD_BUTTON,
   styleOf,
   textDetailsOf,
+  clipHeightOf,
   textStyleOf,
   standardButtonDefaults,
   withButtonDefaults,
@@ -220,6 +221,22 @@ test("1 行に限る文字は折り返さずに字の途中で「…」にする
   assert.equal(textStyleOf({ maxLines: 0 }, "見出し").whiteSpace, "pre-wrap");
 });
 
+test("textOverflow: clip は「…」を付けず、折り返したまま行の数の高さで切る", () => {
+  assert.equal(clipHeightOf({ maxLines: 1, textOverflow: "clip" }), "1lh");
+  assert.equal(clipHeightOf({ maxLines: 1000, textOverflow: "clip", minimumScaleFactor: 1 }), "1000lh");
+  const kept: JsonObject[] = [{ maxLines: 1 }, { maxLines: 1, textOverflow: "ellipsis" }, { textOverflow: "clip" }, { maxLines: 0, textOverflow: "clip" }, { maxLines: 1001, textOverflow: "clip" }, { maxLines: 1, textOverflow: "clip", minimumScaleFactor: 0.5 }];
+  for (const props of kept) {
+    assert.equal(clipHeightOf(props), undefined);
+  }
+  assert.equal(clipHeightOf({ height: 33, textOverflow: "clip" }), "max(1lh, round(down, 100%, 1lh))");
+  assert.equal(clipHeightOf({ height: 33, maxLines: 3, textOverflow: "clip" }), "min(3lh, max(1lh, round(down, 100%, 1lh)))");
+  const style = textStyleOf({ maxLines: 1, textOverflow: "clip" }, "見出し");
+  assert.equal(style.whiteSpace, "pre-wrap");
+  assert.equal(style.textOverflow, undefined);
+  assert.equal(style.WebkitLineClamp, undefined);
+  assert.equal(style.maxWidth, "100%");
+});
+
 test("文字の既定は 17・黒・regular・先頭揃え", () => {
   const style = textStyleOf({});
   assert.equal(style.fontSize, 17);
@@ -388,20 +405,20 @@ test("spansOf: 部分は上限まで（cap-1・cap・cap+1）", () => {
   }
 });
 
-test("markdown の見本は、かたまりに分けて記号を外す（日本語・絵文字・結合文字はそのまま）", () => {
+test("markdown の見本は、かたまりに分けて文の中の記法を読む（日本語・絵文字・結合文字はそのまま）", () => {
   assert.deepEqual(markdownPreview(""), []);
   assert.deepEqual(
     markdownPreview("# 見出し ❤️ #\n\n本文の **太字** と [リンク](https://example.com)\n2 行目のが\n\n3. 三\n4. 四\n- 点\n\n---\n```swift\nlet a = 1\n```"),
     [
-      { kind: "heading", level: 1, text: "見出し ❤️" },
-      { kind: "paragraph", text: "本文の 太字 と リンク\n2 行目のが" },
-      { kind: "list", markers: ["3.", "4."], items: ["三", "四"] },
-      { kind: "list", markers: ["•"], items: ["点"] },
+      { kind: "heading", level: 1, spans: [{ text: "見出し ❤️" }] },
+      { kind: "paragraph", spans: [{ text: "本文の " }, { text: "太字", bold: true }, { text: " と " }, { text: "リンク", link: "https://example.com" }, { text: "\n2 行目のが" }] },
+      { kind: "list", markers: ["3.", "4."], items: [[{ text: "三" }], [{ text: "四" }]] },
+      { kind: "list", markers: ["•"], items: [[{ text: "点" }]] },
       { kind: "divider" },
       { kind: "code", text: "let a = 1" },
     ],
   );
-  assert.deepEqual(markdownPreview("snake_case と \\*そのまま\\*"), [{ kind: "paragraph", text: "snake_case と *そのまま*" }]);
+  assert.deepEqual(markdownPreview("snake_case と \\*そのまま\\*"), [{ kind: "paragraph", spans: [{ text: "snake_case と *そのまま*" }] }]);
   assert.deepEqual([1, 2, 3, 4, 6].map(markdownHeadingSize), [28, 22, 20, 17, 17]);
 });
 
@@ -412,13 +429,11 @@ test("markdown の見本は、共有の表（schema/samples/components/markdown.
   let checked = 0;
   for (const c of table.cases) {
     if (c.textRepeat !== undefined || typeof c.props.text !== "string" || c.expect.blocks === undefined) continue;
-    const shape = (b: { type?: string; kind?: string; level?: number; items?: unknown[]; text?: string }) =>
-      `${b.type ?? b.kind}${b.level === undefined ? "" : b.level}${b.items === undefined ? "" : `[${b.items.length}]`}${(b.type ?? b.kind) === "code" ? `:${b.text}` : ""}`;
-    assert.deepEqual(
-      markdownPreview(c.props.text).map((b) => shape(b.kind === "list" ? { ...b, items: b.items } : b)),
-      c.expect.blocks.map(shape),
-      c.name,
-    );
+    // リンクの色は inlineSpanStyle が付けるので、ここでは外して比べる。
+    const plain = (spans: unknown): unknown =>
+      Array.isArray(spans) ? spans.map((span: { color?: string }) => Object.fromEntries(Object.entries(span).filter(([key]) => key !== "color"))) : undefined;
+    const shape = (b: { type?: string; kind?: string; level?: number; items?: unknown[]; spans?: unknown; text?: string }) => [b.type ?? b.kind, b.level, plain(b.spans), b.items?.map(plain), (b.type ?? b.kind) === "code" ? b.text : undefined];
+    assert.deepEqual(markdownPreview(c.props.text).map(shape), c.expect.blocks.map(shape), c.name);
     checked++;
   }
   assert.ok(checked > 40);
@@ -432,11 +447,11 @@ test("markdown の見本は、長い入力でも長さに比例する時間で�
   markdownPreview("[".repeat(20_000));
   markdownPreview("`".repeat(20_000));
   assert.ok(performance.now() - started < 1_000);
-  const length = (text: string) => markdownPreview(text).reduce((n, b) => n + (b.kind === "paragraph" ? Array.from(b.text).length : 0), 0);
+  const length = (text: string) => markdownPreview(text).reduce((n, b) => n + (b.kind === "paragraph" ? Array.from(b.spans.map((span) => span.text).join("")).length : 0), 0);
   assert.equal(length("あ".repeat(MAX_MARKDOWN_LENGTH - 1)), MAX_MARKDOWN_LENGTH - 1);
   assert.equal(length("🌏".repeat(MAX_MARKDOWN_LENGTH)), MAX_MARKDOWN_LENGTH);
   assert.equal(length("あ".repeat(MAX_MARKDOWN_LENGTH + 1)), MAX_MARKDOWN_LENGTH);
-  assert.equal(markdownPreview("`a_b_c` と snake_case_name と `**x**`")[0]?.kind === "paragraph" && (markdownPreview("`a_b_c` と snake_case_name と `**x**`")[0] as { text: string }).text, "a_b_c と snake_case_name と **x**");
+  assert.deepEqual(markdownPreview("`a_b_c` と snake_case_name と `**x**`"), [{ kind: "paragraph", spans: [{ text: "a_b_c", code: true }, { text: " と snake_case_name と " }, { text: "**x**", code: true }] }]);
 });
 
 test("cornerRadius のオブジェクトは角ごとの論理プロパティにし、書かない・読めない角は 0（仕様 12 節）", () => {
@@ -473,4 +488,12 @@ test("stack の升目：並べる向きは中身の大きさを下限にし、fi
   assert.deepEqual(stackTracks("column", {}), { gridTemplateColumns: "minmax(0, 1fr)", gridTemplateRows: "auto" });
   assert.deepEqual(stackTracks("column", { height: "fill" }), { gridTemplateColumns: "minmax(0, 1fr)", gridTemplateRows: "minmax(0, 1fr)" });
   assert.deepEqual(stackTracks(null, {}), { gridTemplateColumns: "minmax(0, 1fr)", gridTemplateRows: "minmax(0, 1fr)" });
+});
+
+test("styleOf は幅・高さの下限と上限を CSS にする（読めない値は出さない。#1843）", () => {
+  const style = styleOf({ minWidth: 88, maxWidth: 600, minHeight: 0, maxHeight: 10_001 });
+  assert.equal(style.minWidth, 88);
+  assert.equal(style.maxWidth, 600);
+  assert.equal(style.minHeight, 0);
+  assert.equal("maxHeight" in style, false);
 });

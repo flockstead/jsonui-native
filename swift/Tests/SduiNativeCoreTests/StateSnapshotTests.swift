@@ -51,7 +51,7 @@ final class StateSnapshotTests: XCTestCase {
         XCTAssertTrue(back.strictlyEquals(state))
     }
 
-    /// 保存した文字列は、同じ初めの state で読むと元の state に戻る。`setState` が通す深さの上限（512）の前後でも同じ（#457）。
+    /// 保存した文字列は、同じ初めの state で読むと元の state に戻る。`setState` が通す深さの上限（512）の前後でも同じ。
     /// 包むと `state` が 1 段深くなるので、512 は読み戻せない。そのときは保存しないで報告する（Kotlin の同名のテストと同じ）。
     func testDeepStatesAreRestoredOrNotSavedAtTheDepthLimit() throws {
         let initial = JsonValue.object([:])

@@ -67,7 +67,7 @@ struct SduiEndReachedRow: ViewModifier {
     func body(content: Content) -> some View {
         let _ = (latest.value = endReached)
         content
-            // 前もって組んだだけで見えていない間は伝えない（``SduiShownLifecycle``。#1046）。
+            // 前もって組んだだけで見えていない間は伝えない（``SduiShownLifecycle``）。
             .modifier(SduiShownLifecycle(
                 appear: {
                     endReached.appeared(index: told.index, count: told.count)

@@ -1,4 +1,4 @@
-// 画面ドキュメントをキャンバスと同じ見本の描画（ScreenPreview）で 1 枚に描くページ（#1262）。MCP サーバ（tools/mcp）が
+// 画面ドキュメントをキャンバスと同じ見本の描画（ScreenPreview）で 1 枚に描くページ。MCP サーバ（tools/mcp）が
 // Chromium で開いて絵を撮る。`pnpm run build:preview` で dist-preview/preview.js（1 つのスクリプト）にまとめる。
 // 描くのは window.renderSduiNative を呼んだときだけで、外へは何も送らない（画像の読み込みは開く側が止める・通す）。
 

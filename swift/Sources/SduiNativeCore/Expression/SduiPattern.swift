@@ -63,7 +63,7 @@ struct SduiPattern: Sendable {
 
     let program: [Instruction]
 
-    /// これより長いパターン（コードポイント）は、組み立てと照合を大きいスタックのスレッドで行う（#449）。
+    /// これより長いパターン（コードポイント）は、組み立てと照合を大きいスタックのスレッドで行う。
     static let shallowLength = 64
 
     /// パターンを解釈します。文法の誤り・上限を超えたら `SyntaxError`。

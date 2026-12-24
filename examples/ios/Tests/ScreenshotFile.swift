@@ -9,18 +9,18 @@ import XCTest
 ///   （文字や部品の位置が変われば、差はこれよりずっと大きい）。さらに、差が ``tolerance`` を超える画素が
 ///   ``allowedPixels`` 個までなら同じとみなす（文字の縁の数画素のゆらぎ。1 pt ずれれば数百画素が変わる）。
 /// - OS が描くガラスのバー（下のタブのバー・上のバー）の上だけは、色の差を ``barTolerance`` まで同じとみなす。ガラスは下を通る
-///   中身をぼかして映し、同じ画面でも run ごとに 2 通りの色（1 チャンネルあたり数〜10 ほどの差）で描かれる（#286。浮いたタブのバーの
+///   中身をぼかして映し、同じ画面でも run ごとに 2 通りの色（1 チャンネルあたり数〜10 ほどの差）で描かれる（浮いたタブのバーの
 ///   上で 1754 画素・4134 画素がそろって違った）。バーの場所は窓の中の `UITabBar`・`UINavigationBar` から取る（``barFrames(_:)``）。
 ///   iOS 26 の全画面でないシートのガラスの地も同じに扱う（``glassSheetFrames(_:)``）。
 /// - 撮り直すのは、環境変数 `SDUI_RECORD_SCREENSHOTS=1` のとき（`xcodebuild test` には
 ///   `TEST_RUNNER_SDUI_RECORD_SCREENSHOTS=1` で渡す）。撮り直すときも先に比べ、許す差の中なら期待画像を書き換えない
 ///   （ゆらぎだけで画像のファイルが変わり、関係の無い画像が差分に出ないように）。書き換えないときは更新日時だけを今にする
 ///   （`scripts/ci-ios-screenshots.sh --record` が、今回の run で触らなかった古い画像を消す目印にする）。
-///   違ったときは、比べるときと同じく窓から作り直して撮り直し、それでも違うときだけ書き換える（#299）。書き換えた理由は
+///   違ったときは、比べるときと同じく窓から作り直して撮り直し、それでも違うときだけ書き換える。書き換えた理由は
 ///   `rewritten.txt` に残す（台本が CI のログに出す）。
 /// - 違ったときは、今の画像を `SDUI_SCREENSHOT_FAILURES`（無ければ一時フォルダ）の下に同じ名前で置く（CI が上げる）。
 /// - OS のガラスのタブのバーは、選んだタブの下の光（丸い板）を、run ごとに 2 通りのどちらかで描く（バイトまで同じ 2 枚の間で
-///   入れ替わる。同じ run の中では作り直しても同じ方。#299）。違いが OS のバーの上だけの絵は、2 つ目の期待画像
+///   入れ替わる。同じ run の中では作り直しても同じ方）。違いが OS のバーの上だけの絵は、2 つ目の期待画像
 ///   （`<名前>.bar.png`。``barVariantSuffix``）として持ち、どちらかと同じなら通す。撮り直すときに、期待画像との違いが
 ///   バーの上だけ（バーの外で違う画素が ``allowedPixels`` 個まで）で 2 つ目がまだ無ければ 2 つ目として書き、ほかで違う・
 ///   2 つ目ともまた違う（3 通り目）なら期待画像を書き換えて 2 つ目を消す。
@@ -30,7 +30,7 @@ enum ScreenshotFile {
     static var recording: Bool { ProcessInfo.processInfo.environment["SDUI_RECORD_SCREENSHOTS"] == "1" }
 
     /// 配置の段（幅 320・幅 768・いちばん大きい文字）を回すか。CI が見本・描き方の変わらない PR で `false` を渡す
-    /// （`scripts/ci-changes.sh` の `ios_layout`。#1573）。渡されなければ回す（手元・main への push）。
+    /// （`scripts/ci-changes.sh` の `ios_layout`）。渡されなければ回す（手元・main への push）。
     static var layoutPasses: Bool { ProcessInfo.processInfo.environment["SDUI_LAYOUT_PASSES"] != "false" }
 
     static var failures: URL {
@@ -51,7 +51,7 @@ enum ScreenshotFile {
     }
 
     /// OS のガラスのバーの上で同じとみなす、1 チャンネルあたりの色の差。ガラスは run ごとに 2 通りの絵に分かれ、24 では
-    /// 選んだタブの光の所が足りなかった（#299。`catalog-accessibility` の dark・xxxLarge で、24 を超えた画素の差は平均 24〜36。
+    /// 選んだタブの光の所が足りなかった（`catalog-accessibility` の dark・xxxLarge で、24 を超えた画素の差は平均 24〜36。
     /// 同じ期待画像で、通る run と、同じ 53 画素・607 画素だけ違う run があった）。タブの文字・アイコンの色が変わったとき
     /// （白・黒の地に濃い色で、差は 100 以上）は見逃さない大きさにする。
     static let barTolerance = 64
@@ -159,7 +159,7 @@ enum ScreenshotFile {
                     }
                     return
                 }
-                // 期待画像との違いが OS のバーの上だけなら、2 つ目の期待画像として書く（ガラスの 2 通りの絵。#299）。
+                // 期待画像との違いが OS のバーの上だけなら、2 つ目の期待画像として書く（ガラスの 2 通りの絵）。
                 // 2 つ目が既にあってどちらとも違うなら、3 通り目なのでバーの見た目が本当に変わったとみなし、下で期待画像を書き換える
                 // （バーの見た目を変えた PR で、古い絵が 2 つ目として残って通り続けないように）。
                 if !bars.isEmpty, !FileManager.default.fileExists(atPath: variant.path), let reference = expectedImage(name: name), let actual = pixels(image),
@@ -175,7 +175,7 @@ enum ScreenshotFile {
                     references.forget(name + barVariantSuffix)
                     return
                 }
-                // 書き換える理由（何画素がどこで違ったか）をログに出す。揺れで書き換わる画像が増えたら、場所から原因を探せるように（#299）
+                // 書き換える理由（何画素がどこで違ったか）をログに出す。揺れで書き換わる画像が増えたら、場所から原因を探せるように
                 if let reference = expectedImage(name: name), let actual = pixels(image) {
                     let difference = differingPixels(actual, reference.pixels, bars: bars)
                     let count = difference < 0 ? "大きさ" : "\(difference) 画素"
@@ -212,7 +212,7 @@ enum ScreenshotFile {
                 try? png.write(to: actual)
             }
             let count = difference < 0 ? "大きさ" : "\(difference) 画素"
-            // 画像を落とさずに場所が分かるよう、違う画素を囲む四角（pt）と、粗い地図をログに出す（#286）。
+            // 画像を落とさずに場所が分かるよう、違う画素を囲む四角（pt）と、粗い地図をログに出す。
             let place = difference < 0 ? "" : "\n" + describeDifference(image, reference.image, bars: bars)
             XCTFail("\(name): 期待画像と\(count)が違う（今の画像: \(actual.path)）\(place)", file: file, line: line)
         }

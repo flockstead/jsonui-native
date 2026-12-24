@@ -27,7 +27,7 @@ android {
         unitTests.isIncludeAndroidResources = true
     }
 
-    // 公開するのは release のバリアントだけ（#23）。
+    // 公開するのは release のバリアントだけ。
     publishing {
         singleVariant("release") {
             withSourcesJar()
@@ -78,7 +78,7 @@ tasks.withType<Test>().configureEach {
     }
 }
 
-// io.github.ryusei1026:sdui-json-native-compose:<VERSION_NAME>。mavenLocal・Maven Central に出す（#10）（./gradlew publishToMavenLocal。#23）。
+// io.github.ryusei1026:sdui-json-native-compose:<VERSION_NAME>。mavenLocal・Maven Central に出す（./gradlew publishToMavenLocal）。
 // release の部品は Android のプラグインが評価の後に作るので、afterEvaluate で取る。
 afterEvaluate {
     publishing {

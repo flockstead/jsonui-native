@@ -138,6 +138,18 @@ public class SduiDataSources(
     /** `loadMore` アクションの待ち。続きのページの結果（成功・失敗・取り消し）か、待つ側の取り消しで外れる。 */
     private val moreWaiters = mutableMapOf<String, MutableList<CompletableDeferred<SduiActionResult>>>()
 
+    /**
+     * アプリが前面にいないなどで、`refreshInterval` の取得し直しを止めておくか（仕様 11.3 節）。レンダラが決める。
+     * 真の間は時が来ても取得せず、偽に戻すと、前の取得が終わった時から測った残りを待つ（もう時が来ていればすぐ取得し直す）。
+     * 実行中の取得・購読と `reload`・`reloadOn` は止めない。
+     */
+    public var refreshPaused: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            for (name in names) scheduleRefresh(name, states.getValue(name))
+        }
+
     /** `refreshInterval` の時を測る時計（テストで差し替える）。 */
     internal var refreshClock: SduiRefreshClock = SduiSystemRefreshClock()
 
@@ -317,7 +329,7 @@ public class SduiDataSources(
             refreshTimers.remove(name)?.cancel()
             evaluateRefreshInterval(name, state)
         }
-        val delay = state.refreshDelay ?: run {
+        val delay = state.refreshDelay.takeUnless { refreshPaused } ?: run {
             refreshTimers.remove(name)?.cancel()
             return
         }

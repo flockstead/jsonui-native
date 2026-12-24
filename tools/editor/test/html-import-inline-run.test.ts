@@ -1,4 +1,4 @@
-// flex の中でくっついて 1 行に並ぶ文字だけの子を、部分（spans）を持つ 1 つの文字にする（#862）。
+// flex の中でくっついて 1 行に並ぶ文字だけの子を、部分（spans）を持つ 1 つの文字にする。
 // test/html/inline-run.html を Chromium で描いた結果（inline-run.snapshot.json）で確かめる。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

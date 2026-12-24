@@ -4,6 +4,7 @@
 // ライト・ダークのどちらでも読めるようにする。押せる所は onTap を空の手順（[]）で書き、プロトタイプで手順を足す。
 // 部品カタログの catalog-templates が、どのテンプレも同じ JSON で並べる（テストで確かめる）。React に触れない。
 
+import { matchesQuery, matchRank, searchWords } from "./part-words.ts";
 import type { JsonObject } from "./json.ts";
 
 export interface Template {
@@ -20,6 +21,29 @@ export const TEMPLATE_PREFIX = "template:";
 
 const SUB = { fontSize: 14, opacity: 0.6 } as const;
 const LINE = "#8E8E9340";
+
+/** 押すと答えが開く質問 1 組。開いているかは state.<key>（複製・追加では、input-bind.ts が別の名前にする）。 */
+const question = (key: string, title: string): JsonObject => ({
+  type: "column",
+  props: { width: "fill" },
+  children: [
+    {
+      type: "row",
+      props: { spacing: 12, alignment: "center", width: "fill", padding: { horizontal: 16, vertical: 14 } },
+      children: [
+        { type: "text", props: { text: title, fontSize: 16, fontWeight: "semibold", width: "fill" } },
+        { type: "icon", props: { name: `\${state.${key} == true ? 'chevronUp' : 'chevronDown'}`, size: 18, opacity: 0.6, accessibilityLabel: `\${state.${key} == true ? '閉じる' : '開く'}` } },
+      ],
+      onTap: { type: "setState", path: key, value: `\${state.${key} != true}` },
+    },
+    { type: "text", props: { text: "ここに答えを書きます。", fontSize: 15, opacity: 0.8, padding: { horizontal: 16, bottom: 16 } }, visible: `\${state.${key} == true}` },
+    { type: "divider" },
+  ],
+});
+
+/** カウントダウンのテンプレに書いた終わりの日時。置くとき（placing.ts）に、1 週間後の終わりに替える。 */
+export const COUNTDOWN_END = "2030-12-31T23:59:59+09:00";
+const LEFT = `(timestamp('${COUNTDOWN_END}') - env.now)`;
 
 export const TEMPLATES: readonly Template[] = [
   {
@@ -142,7 +166,7 @@ export const TEMPLATES: readonly Template[] = [
     id: "segmentTabs",
     label: "画面の中のタブ",
     icon: "⊟",
-    description: "押して中身を切り替えるタブ（セグメント）。選んだタブは state.tab（無い間は初めのタブ）。読み上げで選択中と伝える",
+    description: "タップして中身を切り替えるタブ。初めは左のタブの中身が出る。どれが選択中かは、画面の読み上げでも伝わる",
     node: {
       type: "column",
       props: { spacing: 12, width: "fill", padding: 16 },
@@ -177,10 +201,88 @@ export const TEMPLATES: readonly Template[] = [
     },
   },
   {
+    id: "faq",
+    label: "押すと開く質問",
+    icon: "？",
+    description: "よくある質問。質問を押すと、下に答えが出る。質問を増やすときは 1 組を複製する",
+    node: {
+      type: "column",
+      props: { width: "fill" },
+      children: [question("faq", "送料はいくらですか？"), question("faq2", "返品はできますか？"), question("faq3", "届くまで何日かかりますか？")],
+    },
+  },
+  {
+    id: "couponCode",
+    label: "クーポンのコード",
+    icon: "✂",
+    description: "コードと、押すとコードをコピーするボタン",
+    node: {
+      type: "column",
+      props: { spacing: 12, alignment: "center", width: "fill", padding: 16, cornerRadius: 12, border: { width: 1, color: LINE } },
+      children: [
+        { type: "text", props: { text: "クーポンコード", ...SUB } },
+        { type: "text", props: { text: "WELCOME10", fontSize: 24, fontWeight: "bold" } },
+        { type: "button", props: { title: "コードをコピー", width: "fill" }, onTap: [{ type: "copy", text: "WELCOME10" }, { type: "toast", message: "コードをコピーしました" }] },
+      ],
+    },
+  },
+  {
+    id: "countdown",
+    label: "カウントダウン",
+    icon: "⏳",
+    description: "終わりまでの残り時間（日・時・分・秒）。終わると「終了しました」に替わる",
+    node: {
+      type: "column",
+      props: { spacing: 4, alignment: "center", width: "fill", padding: 16 },
+      children: [
+        { type: "text", props: { text: "終了まで", ...SUB }, visible: `\${env.now < timestamp('${COUNTDOWN_END}')}` },
+        {
+          type: "text",
+          props: {
+            text: `\${durationParts(${LEFT}).days}日 \${formatDuration(${LEFT} % 86400000, 'HH')}:\${formatDuration(${LEFT} % 3600000, 'mm')}:\${formatDuration(${LEFT} % 60000, 'ss')}`,
+            fontSize: 28,
+            fontWeight: "bold",
+          },
+          visible: `\${env.now < timestamp('${COUNTDOWN_END}')}`,
+        },
+        { type: "text", props: { text: "終了しました", fontSize: 17, fontWeight: "semibold" }, visible: `\${env.now >= timestamp('${COUNTDOWN_END}')}` },
+      ],
+    },
+  },
+  {
+    id: "steps",
+    label: "番号の付いた手順",
+    icon: "①",
+    description: "ご利用の流れ。番号・見出し・説明を上から並べる",
+    node: {
+      type: "column",
+      props: { spacing: 16, width: "fill", padding: 16 },
+      children: ["商品を選ぶ", "カートに入れる", "注文する"].map((title, i): JsonObject => ({
+        type: "row",
+        props: { spacing: 12, width: "fill" },
+        children: [
+          {
+            type: "stack",
+            props: { alignment: "center", width: 28, height: 28, background: "#8E8E9326", cornerRadius: 14 },
+            children: [{ type: "text", props: { text: String(i + 1), fontSize: 14, fontWeight: "semibold" } }],
+          },
+          {
+            type: "column",
+            props: { spacing: 4, width: "fill" },
+            children: [
+              { type: "text", props: { text: title, fontSize: 16, fontWeight: "semibold" } },
+              { type: "text", props: { text: "説明", ...SUB } },
+            ],
+          },
+        ],
+      })),
+    },
+  },
+  {
     id: "scrollHeader",
     label: "スクロールで隠れるヘッダー",
     icon: "⇡",
-    description: "本文の scroll の上にヘッダーを重ねる。潜ったら塗り、下へ送ると下の行を隠す（画面いっぱいに置く）",
+    description: "画面の上に、いつも見えるヘッダーを重ねる。下へスクロールすると背景に色が付き、タブの行が隠れる",
     node: {
       type: "stack",
       props: { width: "fill", height: "fill", alignment: "top" },
@@ -252,10 +354,7 @@ export function templateNode(type: string): JsonObject | null {
   return template === null ? null : (structuredClone(template.node) as JsonObject);
 }
 
-/** テンプレを探す（名前・説明に、打った言葉がすべて含まれるもの。部品を探すのと同じ比べ方）。 */
+/** テンプレを探す（名前・説明・ほかの言い方に、打った言葉がすべて含まれるもの。部品を探すのと同じ比べ方）。 */
 export function searchTemplates(query: string): Template[] {
-  const fold = (text: string) => text.normalize("NFKC").toLowerCase();
-  const words = fold(query).trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [...TEMPLATES];
-  return TEMPLATES.filter((template) => words.every((word) => fold(`${template.label} ${template.description} テンプレ template`).includes(word)));
+  return TEMPLATES.filter((template) => matchesQuery(`${template.label} ${template.description} ${searchWords("template", template.id)} テンプレ template`, query)).sort((a, b) => matchRank(a.label, query) - matchRank(b.label, query));
 }

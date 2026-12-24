@@ -155,7 +155,7 @@ public struct SduiStateReads: Sendable, Hashable {
             if let visible = child.visible { reads = reads.union(of(visible, scope)) }
             if let sticky = child.sticky { reads = reads.union(of(sticky, scope)) }
         }
-        // 空の並びは empty の主軸の大きさで残りを分け合うかを決めるので、empty の props・部品の args も読む（仕様 14.1 節。#554）。
+        // 空の並びは empty の主軸の大きさで残りを分け合うかを決めるので、empty の props・部品の args も読む（仕様 14.1 節）。
         if let empty = node.slots["empty"] {
             reads = reads.union(of(empty.propsBinding, scope))
             if let args = empty.componentArgs { reads = reads.union(of(args.binding, scope)) }
@@ -203,7 +203,7 @@ public struct SduiStateReads: Sendable, Hashable {
 
     /// テンプレートの部分が読む `scope`（`state`・`data`・`env`）の範囲（``SduiTemplate/stateReads``・``SduiTemplate/dataReads``・``SduiTemplate/envReads``）。
     static func of(parts: [SduiTemplate.Part], scope: String = SduiStore.stateScope) -> SduiStateReads {
-        // 式ごとに範囲を作ってつなぐと、`${}` の多い文字列（部品を何度も使う画面など）で遅いので、キーを集めてから 1 回で作る（#543）。
+        // 式ごとに範囲を作ってつなぐと、`${}` の多い文字列（部品を何度も使う画面など）で遅いので、キーを集めてから 1 回で作る。
         var keys = Set<[Unicode.Scalar]>()
         var all = false
         for part in parts {

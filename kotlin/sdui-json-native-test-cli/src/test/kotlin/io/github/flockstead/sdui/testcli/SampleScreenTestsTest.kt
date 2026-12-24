@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * ライブラリ自身の見本の画面（`tools/editor/samples`）の画面のユニットテスト（`tools/editor/screen-tests`、#1125）を、
+ * ライブラリ自身の見本の画面（`tools/editor/samples`）の画面のユニットテスト（`tools/editor/screen-tests`）を、
  * 利用者と同じくコマンド（`sdui-test.jar <画面> <テスト> --data <契約> --component-library <束>`）で回す。
  * Swift は同じファイルをコアの実行器で回す（`SampleScreenTestTests`）。
  */

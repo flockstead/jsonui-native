@@ -72,6 +72,7 @@ export function followsWidth(child: Json): boolean {
   if (!isObject(child) || typeof child.type !== "string") return false;
   const props = propsOf(child);
   if (props.aspectRatio !== undefined && props.aspectRatio !== null) return false;
+  if (px(props.maxWidth) !== undefined) return false;
   if (props.width === "fill") return true;
   if (props.width !== undefined && props.width !== null) return false;
   return ["scroll", "list", "grid", "pager", "swipeCards"].includes(child.type);
@@ -80,16 +81,16 @@ export function followsWidth(child: Json): boolean {
 /**
  * 子から見た上限の無い向き。`scroll` はその向きを足し、固定の長さを持つ部品はその向きの上限を戻す。
  * `row` の直接の子で `height` が `fill` のもの（13 節の「交わる向きをほかの子に合わせる子」）は、高さがほかの子の高さの最大ちょうどに
- * 決まるので、縦の `scroll` の中でも縦の上限を戻す（中の `fill` が残りを取る。#1455）。`aspectRatio` の枠は両方の向きの上限を戻す。
+ * 決まるので、縦の `scroll` の中でも縦の上限を戻す（中の `fill` が残りを取る）。`aspectRatio` の枠は両方の向きの上限を戻す。
  */
 export function childUnbounded(value: Json | undefined, unbounded: Unbounded, axis: Axis = null): Unbounded {
   if (!isObject(value)) return unbounded;
   const props = propsOf(value);
   const scroll = value.type === "scroll" ? (props.axis === "horizontal" ? "horizontal" : "vertical") : null;
-  const follows = axis === "row" && props.height === "fill";
+  const follows = axis === "row" && props.height === "fill" && px(props.maxHeight) === undefined;
   const ratio = ratioOf(props) !== undefined;
-  const vertical = (unbounded.vertical && px(props.height) === undefined && !follows && !ratio) || scroll === "vertical";
-  const horizontal = (unbounded.horizontal && px(props.width) === undefined && !ratio) || scroll === "horizontal";
+  const vertical = (unbounded.vertical && px(props.height) === undefined && px(props.maxHeight) === undefined && !follows && !ratio) || scroll === "vertical";
+  const horizontal = (unbounded.horizontal && px(props.width) === undefined && px(props.maxWidth) === undefined && !ratio) || scroll === "horizontal";
   return vertical === unbounded.vertical && horizontal === unbounded.horizontal ? unbounded : { vertical, horizontal };
 }
 
@@ -103,11 +104,14 @@ export function grow(axis: Axis, props: JsonObject): CSSProperties {
   return axis === null || fixed !== undefined ? { width: props.width === undefined ? "100%" : undefined } : axis === "row" ? { flex: "1 1 0", minWidth: 0 } : { alignSelf: "stretch" };
 }
 
-/** `fill`（親いっぱい）を、親の並べる向きに合わせて CSS にする。 */
+/**
+ * `fill`（親いっぱい）を、親の並べる向きに合わせて CSS にする。交わる向きに上限があれば `stretch` にせず、上限より広い親の中での
+ * 置き場所を親の揃えに任せる（`stretch` は大きさが上限で止まると先頭に寄る）。
+ */
 export function fill(axis: Axis, props: JsonObject): CSSProperties {
   const out: CSSProperties = {};
-  if (props.width === "fill") Object.assign(out, axis === "row" ? { flex: "1 1 0", minWidth: 0, width: undefined } : { alignSelf: "stretch", width: "100%" });
-  if (props.height === "fill") Object.assign(out, axis === "column" ? { flex: "1 1 0", minHeight: 0, height: undefined } : { alignSelf: "stretch", height: "100%" });
+  if (props.width === "fill") Object.assign(out, axis === "row" ? { flex: "1 1 0", minWidth: 0, width: undefined } : { ...(px(props.maxWidth) === undefined ? { alignSelf: "stretch" } : {}), width: "100%" });
+  if (props.height === "fill") Object.assign(out, axis === "column" ? { flex: "1 1 0", minHeight: 0, height: undefined } : { ...(px(props.maxHeight) === undefined ? { alignSelf: "stretch" } : {}), height: "100%" });
   return out;
 }
 
@@ -128,12 +132,13 @@ function sharesRemainder(child: Json, axis: "column" | "row", depth = 0): boolea
   if (["spacer", "list", "grid", "pager", "swipeCards"].includes(child.type)) return true;
   // 交わる向きの scroll（column の中の横・row の中の縦）は、中身の大きさを取る（13 節）。
   if (child.type === "scroll") return (props.axis === "horizontal") === (axis === "row");
-  if (child.type === axis && main === undefined) return childrenOf(child).some((grandchild) => sharesRemainder(grandchild, axis, depth + 1));
+  // firstFit は、どれを出すかが測るまで決まらないので、広がる候補があれば広がるものとみなす。
+  if ((child.type === axis || child.type === "firstFit") && main === undefined) return childrenOf(child).some((grandchild) => sharesRemainder(grandchild, axis, depth + 1));
   return axis === "row" && widensAlong(child);
 }
 
 /** 自分の枠を持たせる `async` のスタイル（14.2 節。どれかがあれば中身は `async` の枠の中で大きさを決める）。 */
-const ASYNC_FRAME_PROPS = ["width", "height", "aspectRatio", "padding", "ignoresSafeArea"] as const;
+const ASYNC_FRAME_PROPS = ["width", "height", "minWidth", "maxWidth", "minHeight", "maxHeight", "aspectRatio", "padding", "ignoresSafeArea"] as const;
 
 /**
  * 自分の枠を持たない `async`（14.2 節。大きさのスタイルが無い）なら、大きさを決めるスロットの中身（`content`。見本の描画は
@@ -157,7 +162,7 @@ export function slotFrame(slotNode: Json, axis: Axis, unbounded: Unbounded = { v
   // （箱が中身の大きさで縮むと、中の scroll の高さが 0 につぶれて何も描かれない）。
   if (axis === null) return sharesRemainder(slotNode, "column") ? { alignSelf: "stretch", height: "100%" } : {};
   const out: CSSProperties = {};
-  // 上限の無い向き（縦の scroll の中の column など）では、残りを分け合わずに中身の大きさを取る（withinScroll と同じ。#1426）。
+  // 上限の無い向き（縦の scroll の中の column など）では、残りを分け合わずに中身の大きさを取る（withinScroll と同じ）。
   const free = axis === "column" ? unbounded.vertical : unbounded.horizontal;
   if (!free && sharesRemainder(slotNode, axis)) Object.assign(out, axis === "column" ? { flex: "1 1 0", minHeight: 0 } : { flex: "1 1 0", minWidth: 0 });
   if (wantsCross(slotNode, axis, 0)) Object.assign(out, axis === "column" ? { alignSelf: "stretch", width: "100%" } : { alignSelf: "stretch" });
@@ -179,6 +184,19 @@ export function expands(type: "column" | "row", props: JsonObject, children: Jso
   return { ...expandsCross(type, props, children, axis), ...expandsMain(type, props, children, axis) };
 }
 
+/**
+ * firstFit が `child` を出したときの、箱の広がり方（13 節）。`child` は、測る向きと交わる向きに並べる `line` に 1 つだけ置いたのと同じ
+ * なので、その `line` と同じに広がる。`child` が、並べる子に合わせて広がる `column`・`row` なら、箱もその向きに広がる。
+ */
+export function fitFrame(line: "column" | "row", props: JsonObject, child: Json, axis: Axis): CSSProperties {
+  const out = expands(line, props, [child], axis);
+  if (!isObject(child) || (child.type !== "row" && child.type !== "column") || child.type === line) return out;
+  const wide = expands(child.type, propsOf(child), childrenOf(child), line).alignSelf === "stretch";
+  const size = line === "column" ? props.width : props.height;
+  if (!wide || (size !== undefined && size !== null)) return out;
+  return { ...out, ...(axis === null || axis === line ? { alignSelf: "stretch" } : { flex: "1 1 0", ...(line === "column" ? { minWidth: 0 } : { minHeight: 0 }) }) };
+}
+
 /** 交わる向き（`column` の横・`row` の縦）いっぱいに広がる子か（`fill`・スクロールする部品・`column` の中の入力系と区切り線）。 */
 function wantsCross(child: Json, type: "column" | "row", depth: number): boolean {
   if (!isObject(child) || typeof child.type !== "string" || depth > MAX_SCAN_DEPTH) return false;
@@ -190,7 +208,7 @@ function wantsCross(child: Json, type: "column" | "row", depth: number): boolean
   if (cross !== undefined && cross !== null) return false;
   if (["scroll", "list", "grid", "pager", "swipeCards"].includes(child.type)) return true;
   if (type === "column" && widensAlong(child)) return true;
-  return child.type === type && childrenOf(child).some((grandchild) => wantsCross(grandchild, type, depth + 1));
+  return (child.type === type || child.type === "firstFit") && childrenOf(child).some((grandchild) => wantsCross(grandchild, type, depth + 1));
 }
 
 /**
@@ -220,5 +238,5 @@ export function stackCell(child: Json): CSSProperties {
   const props = propsOf(child);
   const wide = props.width === "fill" || (props.width === undefined && (widensAlong(child) || ["scroll", "list", "grid", "pager", "swipeCards"].includes(child.type)));
   const tall = props.height === "fill" || (props.height === undefined && ["scroll", "list", "grid", "pager", "swipeCards"].includes(child.type));
-  return { ...(wide ? { justifySelf: "stretch" } : {}), ...(tall ? { alignSelf: "stretch" } : {}) };
+  return { ...(wide && px(props.maxWidth) === undefined ? { justifySelf: "stretch" } : {}), ...(tall && px(props.maxHeight) === undefined ? { alignSelf: "stretch" } : {}) };
 }

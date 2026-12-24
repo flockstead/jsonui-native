@@ -129,6 +129,7 @@ public struct SduiNode: Sendable, Hashable {
         let swipeActions = SduiSwipeActions.parse(f["swipeActions"], location: "\(location).swipeActions", issues: &issues)
         let scrollEffect = SduiScrollEffect.parse(f["scrollEffect"], location: "\(location).scrollEffect", issues: &issues)
         checkRequired(type: type, slots: slots, fields: fields, location: location, issues: &issues)
+        checkRepeat(type: type, slots: slots, children: children, location: location, issues: &issues)
         issues.append(contentsOf: collected)
         return SduiNode(
             type: type, id: id, props: props, propsBinding: propsBinding, children: children,
@@ -218,6 +219,19 @@ public struct SduiNode: Sendable, Hashable {
             }
         }
         return menu
+    }
+
+    /// スロット `template` を `props.items` の数だけ繰り返す `row`・`column` か（このとき `children` は描かない。仕様 13 節「並びの繰り返し」）。
+    public var repeatsTemplate: Bool { slots["template"] != nil && Self.isLinear(type) }
+
+    private static func isLinear(_ type: String) -> Bool {
+        type.unicodeScalars.elementsEqual("row".unicodeScalars) || type.unicodeScalars.elementsEqual("column".unicodeScalars)
+    }
+
+    /// `template` を書いた `row`・`column` は子を描かないので、子も書いてあれば報告する。
+    static func checkRepeat(type: String, slots: [String: SduiNode], children: [SduiNode], location: String, issues: inout [SduiIssue]) {
+        guard isLinear(type), slots["template"] != nil, !children.isEmpty else { return }
+        issues.append(SduiIssue(.invalidNode, at: "\(location).children", "children are ignored on a \(type) with a 'template'"))
     }
 
     /// 組み込みのノードに要るスロット・キーを確かめる。無くてもノードは読み、描くときはそこを空にする。

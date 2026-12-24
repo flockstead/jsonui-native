@@ -27,7 +27,7 @@ public protocol SduiScreenCache: Sendable {
 /// メモリに置くだけのキャッシュ（アプリを閉じると消える）。テストと、ディスクに残さなくてよい画面に。
 public actor SduiMemoryScreenCache: SduiScreenCache {
     /// 鍵はリクエストの正準の JSON の UTF-8 のバイト列（コードポイントで分ける。`JsonValue` や `String` の鍵は正準等価な
-    /// リクエストを 1 つにまとめてしまう。`-0` と `0` は同じ鍵。Kotlin と同じ。#546）。
+    /// リクエストを 1 つにまとめてしまう。`-0` と `0` は同じ鍵。Kotlin と同じ）。
     private var entries: [[UInt8]: SduiScreenCacheEntry] = [:]
     private let now: @Sendable () -> Date
 

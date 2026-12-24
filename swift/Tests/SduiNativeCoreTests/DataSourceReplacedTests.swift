@@ -15,7 +15,7 @@ private struct TwoValuesFetcher: SduiDataFetcher {
     }
 }
 
-/// 1 ページ目の値が別の `request` の結果に替わったとき（`onReplaced`。一覧を先頭に戻す合図。仕様 14.1 節。#768）。
+/// 1 ページ目の値が別の `request` の結果に替わったとき（`onReplaced`。一覧を先頭に戻す合図。仕様 14.1 節）。
 /// Kotlin の `DataSourceReplacedTest` と同じことを確かめる。
 final class DataSourceReplacedTests: XCTestCase {
     @MainActor

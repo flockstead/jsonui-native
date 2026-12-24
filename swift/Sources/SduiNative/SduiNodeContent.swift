@@ -8,7 +8,7 @@ extension SduiNodeView {
     @ViewBuilder
     func textContent(_ text: SduiComponent.Text, props: [String: JsonValue], propsLocation: String) -> some View {
         let textStyle = SduiTextStyle.resolve(props, location: propsLocation, theme: context.theme, report: context.report)
-        // 配置の検査（テストで記録係を入れたときだけ）：maxLines を書いていない文字が枠に収まらず切れていないか（#1075）。
+        // 配置の検査（テストで記録係を入れたときだけ）：maxLines を書いていない文字が枠に収まらず切れていないか。
         textView(text, style: textStyle).modifier(SduiTextFitProbe(
             owner: SduiLayoutOwner(location: location, itemKeys: itemKeys), enabled: textStyle.maxLines == nil, measured: textView(text, style: textStyle)
         ))
@@ -32,7 +32,8 @@ extension SduiNodeView {
         SduiMarkdownView(
             markdown: markdown,
             style: SduiTextStyle.resolve(props, location: propsLocation, theme: context.theme, report: context.report),
-            onLink: (node.events["onLink"]?.isEmpty ?? true) ? nil : { link in fire("onLink", extra: ["link": link]) }
+            onLink: (node.events["onLink"]?.isEmpty ?? true) ? nil : { link in fire("onLink", extra: ["link": link]) },
+            imageProvider: context.imageProvider
         )
     }
 
@@ -68,7 +69,7 @@ extension SduiNodeView {
         let label = SwiftUI.Text(verbatim: button.title)
             .sduiTextStyle(textStyle, paintsGradient: true, shrinks: true)
             // 広い枠の中で、title を textAlign の向きに寄せる（仕様 12 節）。
-            .sduiStyle(style, alignment: Alignment(horizontal: (textStyle.textAlign ?? .start).horizontal, vertical: .top))
+            .sduiStyle(style, alignment: Alignment(horizontal: (textStyle.textAlign ?? .start).horizontal, vertical: .top), limits: SduiStyle.writesLimits(props))
             .contentShape(Rectangle())
         Group {
             if node.menu.isEmpty {

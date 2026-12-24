@@ -17,7 +17,6 @@ export const chip: CSSProperties = {
   fontSize: "0.8em",
   fontWeight: 500,
   fontStyle: "normal",
-  fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
   whiteSpace: "nowrap",
 };
 
@@ -207,14 +206,14 @@ function imageSource(url: Json | undefined): string | null {
 }
 
 /** 画像。URL の画像を読み込んで描く（fit は全体を収める、fill は枠を埋めて切り抜く）。読めなければ見本の枠と URL。unchosen はまだ写真を選んでいないか（書いてある値で決める。式の結果が空なのとは分ける）。 */
-export function ImageView({ url, unchosen = false, pending = null, contentMode, alt, style, ...rest }: { url: Json | undefined; unchosen?: boolean; pending?: string | null; contentMode: Json | undefined; alt: Json | undefined; style: CSSProperties } & PartAttributes): ReactElement {
+export function ImageView({ url, unchosen = false, pending = null, pendingLabel = "画像", contentMode, alt, style, ...rest }: { url: Json | undefined; unchosen?: boolean; pending?: string | null; pendingLabel?: string; contentMode: Json | undefined; alt: Json | undefined; style: CSSProperties } & PartAttributes): ReactElement {
   const source = unchosen ? null : imageSource(url);
   const [failed, setFailed] = useState<string | null>(null);
   if (pending !== null) {
     // 取得した URL の画像。何の画像が入るかを出す（大きさは実機と同じく props で決まる）。
     return (
       <div {...rest} style={{ position: "relative", minHeight: 48, minWidth: 48, background: "repeating-linear-gradient(135deg,#eef2fb 0 10px,#e4eaf7 10px 20px)", ...style }}>
-        <span style={badge}>{pending}</span>
+        <span style={badge}>{pendingLabel}</span>
       </div>
     );
   }

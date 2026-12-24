@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Json } from "../src/json.ts";
-import { blankScreen, DraftSaver, dropPart, newScreenNames, nextScreenName, nextSelection, pruneSelection, selectedPaths, withDoc, withoutDoc, type Docs, type SaveStatus, type Selection, type SendResult } from "../src/workspace.ts";
+import { blankScreen, DraftSaver, stoppedReason, isTemporaryFailure, dropPart, freeScreenNames, newScreenNames, nextScreenName, nextSelection, pruneSelection, selectedPaths, unreadScreens, withDoc, withoutDoc, type Docs, type SaveStatus, type Selection, type SendResult } from "../src/workspace.ts";
 import type { Path } from "../src/tree.ts";
 
 const doc = (text: string): Json => ({ version: 1, body: { type: "text", props: { text } } });
@@ -107,6 +107,20 @@ test("ほかで保存されていたら（412）その画面は送らなくな�
   assert.deepEqual(h.sent[1], { name: "home", document: doc("d"), baseHash: "h9" });
 });
 
+test("止まった画面を合わせて続けると、サーバの版のハッシュで、合わせた中身を送る（替える前の中身は送らない）", async () => {
+  const h = harness();
+  h.saver.remember("home", doc("a"), "h1");
+  h.saver.remember("detail", doc("x"), "h2");
+  void h.saver.update(new Map([["home", doc("b")], ["detail", doc("x")]]));
+  await h.answer({ ok: false, status: 412, message: "conflict" });
+  assert.deepEqual([h.saver.conflicted("home"), h.saver.baseText("home")], [true, JSON.stringify(doc("a"))]);
+  h.saver.settle("home", doc("theirs"), "h9", doc("merged"));
+  assert.deepEqual([h.saver.conflicted("home"), h.statuses.at(-1)], [false, ["home", "saved"]]);
+  void h.saver.retry();
+  assert.deepEqual(h.sent[1], { name: "home", document: doc("merged"), baseHash: "h9" });
+  assert.equal(h.saver.baseText("無い画面"), null);
+});
+
 test("送れなかった中身は送り直さず、ほかの画面は続けて送る。変えたらまた送る", async () => {
   const h = harness();
   h.saver.remember("a", doc("1"), "ha");
@@ -123,6 +137,84 @@ test("送れなかった中身は送り直さず、ほかの画面は続けて�
   assert.deepEqual(h.sent[2], { name: "a", document: doc("3"), baseHash: "ha" });
 });
 
+test("ログイン切れも、間をあけて送り直す。理由は、待てば直るもの以外だけを 1 つずつ出す", async () => {
+  const waiting: Array<() => void> = [];
+  const statuses = new Map<string, SaveStatus>();
+  let status = 401;
+  const saver = new DraftSaver({
+    send: async () => (status === 200 ? { ok: true, draftHash: "new" } : { ok: false, status, message: `理由 ${status}` }),
+    problems: () => 0,
+    onStatus: (name, now) => void statuses.set(name, now),
+    retryLater: (run) => void waiting.push(run),
+  });
+  saver.remember("a", doc("1"), "ha");
+  saver.remember("b", doc("1"), "hb");
+  await saver.update(new Map([["a", doc("2")], ["b", doc("2")]]));
+  assert.deepEqual([waiting.length, stoppedReason(statuses)], [1, "理由 401"]);
+  status = 503;
+  waiting.pop()?.();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual([waiting.length, stoppedReason(statuses)], [1, null]);
+  status = 200;
+  waiting.pop()?.();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual([saver.hasUnsaved, stoppedReason(statuses), stoppedReason(new Map())], [false, null, null]);
+});
+
+test("通信が切れた・サーバの一時的な失敗は、少し待って送り直す。頼むのは 1 つだけ。中身や権限の失敗では頼まない", async () => {
+  const waiting: Array<() => void> = [];
+  const waits: number[] = [];
+  const sent: string[] = [];
+  let status: number | null = 0;
+  const saver = new DraftSaver({
+    send: async (name) => {
+      sent.push(name);
+      return status === null ? { ok: true, draftHash: "new" } : { ok: false, status, message: "x" };
+    },
+    problems: () => 0,
+    onStatus: () => {},
+    retryLater: (run, ms) => {
+      waiting.push(run);
+      waits.push(ms);
+    },
+  });
+  saver.remember("a", doc("1"), "ha");
+  saver.remember("b", doc("1"), "hb");
+  await saver.update(new Map([["a", doc("2")], ["b", doc("2")]]));
+  assert.deepEqual([sent, waiting.length], [["a", "b"], 1]);
+  // 続けて失敗したら、待つ時間を延ばす。
+  sent.length = 0;
+  waiting.pop()?.();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual([sent, waiting.length, waits], [["a", "b"], 1, [5000, 10_000]]);
+  status = null;
+  waiting.pop()?.();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(sent, ["a", "b", "a", "b"]);
+  assert.equal(saver.hasUnsaved, false);
+  status = 400;
+  await saver.update(new Map([["a", doc("3")], ["b", doc("2")]]));
+  assert.equal(waiting.length, 0);
+  // 待って送り直すのは、一時的に失敗したものだけ（a の 400 はそのまま）。
+  status = 503;
+  sent.length = 0;
+  await saver.update(new Map([["a", doc("3")], ["b", doc("3")]]));
+  waiting.pop()?.();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(sent, ["b", "b"]);
+  // 人がやり直したときは、同じ中身でも送る。
+  sent.length = 0;
+  await saver.retry();
+  assert.deepEqual(sent, ["a", "b"]);
+  // 読み込み直したら、前の送り直しは何も送らない（捨てた変更を保存しない）。
+  sent.length = 0;
+  saver.reset([]);
+  waiting.pop()?.();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(sent, []);
+  assert.deepEqual([0, 408, 429, 500, 503, 400, 401, 403, 413, 499].map(isTemporaryFailure), [true, true, true, true, true, false, false, false, false, false]);
+});
+
 test("送る関数が投げても止まらず、失敗として知らせる", async () => {
   const saver = new DraftSaver({
     send: async () => {
@@ -134,7 +226,7 @@ test("送る関数が投げても止まらず、失敗として知らせる", as
   const statuses: Array<[string, SaveStatus]> = [];
   saver.remember("home", doc("a"), "h1");
   await saver.update(new Map([["home", doc("b")]]));
-  assert.deepEqual(statuses.at(-1), ["home", { kind: "failed", message: "network" }]);
+  assert.deepEqual(statuses.at(-1), ["home", { kind: "failed", message: "network", retrying: true }]);
   // 送れなかった変更は残っている（閉じる前に止める）。
   assert.equal(saver.hasUnsaved, true);
 });
@@ -222,7 +314,7 @@ test("保存済みの中身に戻ったら（取り消しなど）、保存で�
   assert.equal(h.saver.hasUnsaved, false);
   // 送れなかったあとに戻したときも。
   void h.saver.update(new Map([["home", doc("b")]]));
-  await h.answer({ ok: false, status: 500, message: "boom" });
+  await h.answer({ ok: false, status: 400, message: "boom" });
   assert.deepEqual(h.statuses.at(-1), ["home", "failed"]);
   void h.saver.update(new Map([["home", doc("a")]]));
   assert.deepEqual(h.statuses.at(-1), ["home", "saved"]);
@@ -240,6 +332,9 @@ test("読み込み直すと、送っている最中の応答は捨て、取れ�
     { name: "home", document: doc("server"), hash: "h9" },
     { name: "lost", document: null, hash: null, blocked: true },
   ]);
+  // 読めなかった画面は、ほかの人と重なったのとは分けて知らせる。
+  assert.deepEqual(h.statuses.at(-1), ["lost", "unread"]);
+  assert.deepEqual(unreadScreens(new Map<string, SaveStatus>([["home", { kind: "saved" }], ["lost", { kind: "unread" }], ["both", { kind: "conflict" }]])), ["lost"]);
   await h.answer({ ok: true, draftHash: "h2" });
   // 古い応答で、読み込み直した中身を「保存済み」と書き換えない。
   assert.equal(h.saver.savedHash("home", doc("server")), "h9");
@@ -378,4 +473,16 @@ test("新しい画面: 日本語の名前は見出しにして、英数字の名
   assert.equal(newScreenNames("-a", []).name, "screen");
   assert.equal(newScreenNames("a".repeat(64), []).name, "a".repeat(64));
   assert.equal(newScreenNames("a".repeat(65), []).name, "screen");
+});
+
+test("自動で付けた名前をほかの人が使っていたら、次の番号にする（打った名前は変えない）", async () => {
+  const others = new Set(["screen2", "screen3", "sale"]);
+  const seen = new Set(["screen"]);
+  const used = async (name: string) => others.has(name) && Boolean(seen.add(name));
+  assert.deepEqual(await freeScreenNames("冬のセール", () => seen, "screen", used), { name: "screen4", title: "冬のセール" });
+  assert.deepEqual(await freeScreenNames(" sale ", () => seen, "screen", used), { name: "sale", title: "sale" });
+  // いつまでも空かないなら、止まる。
+  let count = 0;
+  await freeScreenNames("題", () => [], "screen", async () => (count += 1) > 0);
+  assert.equal(count, 20);
 });

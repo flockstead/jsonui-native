@@ -1,6 +1,7 @@
 // 時刻の差（仕様 5.4 節の timestamp・durationParts・formatDuration・relativeTime）。コアの SduiTimeFunctions と同じ規則で、
 // 見本の評価器が使う。今の時刻は読まない（引数で渡す）。
-import { daysFrom, language, parseMoment } from "./date-format.ts";
+import { daysFrom, parseMoment } from "./date-format.ts";
+import { DATE_WORDS, dateLanguage } from "./date-words.ts";
 import type { Json } from "./json.ts";
 
 const MAX_MILLIS = 1e15;
@@ -112,15 +113,14 @@ export function relativeTime(args: readonly Json[]): Json {
   const b = millis(now);
   if (a === null || b === null) return null;
   if (args.length === 3 && tag !== null && typeof tag !== "string") return null;
-  const lang = typeof tag === "string" ? language(tag) : "en";
+  const words = DATE_WORDS[typeof tag === "string" ? dateLanguage(tag) : "en"];
   const diff = a - b;
   const future = diff > 0;
   const t = Math.floor(Math.abs(diff) / 1000);
-  if (t < 60) return lang === "ja" ? (future ? "まもなく" : "たった今") : future ? "in a moment" : "just now";
+  if (t < 60) return words.now[future ? 1 : 0];
   const days = Math.floor(t / 86400);
-  const [n, ja, en] =
-    t < 3600 ? [Math.floor(t / 60), "分", "minute"] : t < 86400 ? [Math.floor(t / 3600), "時間", "hour"] : days < 30 ? [days, "日", "day"] : days < 365 ? [Math.floor(days / 30), "か月", "month"] : [Math.floor(days / 365), "年", "year"];
-  if (lang === "ja") return `${n}${ja}${future ? "後" : "前"}`;
-  const unit = n === 1 ? en : `${en}s`;
-  return future ? `in ${n} ${unit}` : `${n} ${unit} ago`;
+  const [n, unit] =
+    t < 3600 ? [Math.floor(t / 60), 0] : t < 86400 ? [Math.floor(t / 3600), 1] : days < 30 ? [days, 2] : days < 365 ? [Math.floor(days / 30), 3] : [Math.floor(days / 365), 4];
+  const [before, after] = future ? words.future : words.past;
+  return `${before}${n}${words.units[unit]?.[n === 1 ? 0 : 1] ?? ""}${after}`;
 }

@@ -28,8 +28,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * 押しても周りの部品の位置が変わらないこと、スイッチが潰れないことを、描いた枠で確かめる（#237）。
- * どれも 2026-11-23 に実機で見つかり、CI が緑のまま通っていたもの（#232・#236）。
+ * 押しても周りの部品の位置が変わらないこと、スイッチが潰れないことを、描いた枠で確かめる。
+ * どれも 2026-11-23 に実機で見つかり、CI が緑のまま通っていたもの。
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w360dp-h640dp-mdpi")
@@ -63,7 +63,7 @@ class SduiStableLayoutTest {
 
     /**
      * 右から左の言語では、末尾は左端。取り分が足りなければスイッチの幅を保って先頭側（右）へはみ出す
-     * （iOS は `AccessibilityFrameTests.testToggleKeepsItsMinimumWidthInANarrowShareRightToLeft`。#234）。
+     * （iOS は `AccessibilityFrameTests.testToggleKeepsItsMinimumWidthInANarrowShareRightToLeft`）。
      */
     @Test
     fun aToggleKeepsTheSwitchWidthRightToLeft() {

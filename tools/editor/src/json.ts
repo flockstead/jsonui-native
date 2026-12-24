@@ -24,6 +24,23 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/**
+ * [make] の結果を JSON のオブジェクトごとに覚えて、同じオブジェクトなら作り直さない。画面のドキュメントのように、直すときは必ず
+ * 新しいオブジェクトを作る（中を書き換えない）値にだけ使う。画面が多いと、1 文字打つたびに全部の画面で作り直すのが重い。
+ */
+export function perDocument<T>(make: (document: Json) => T): (document: Json) => T {
+  const made = new WeakMap<object, { value: T }>();
+  return (document) => {
+    if (typeof document !== "object" || document === null) return make(document);
+    let found = made.get(document);
+    if (found === undefined) made.set(document, (found = { value: make(document) }));
+    return found.value;
+  };
+}
+
+/** 書き換えない JSON の文字列（JSON.stringify と同じ）。 */
+export const jsonText: (document: Json) => string = perDocument((document) => JSON.stringify(document));
+
 /** キーの順を保ったまま、オブジェクトを写す（`__proto__` の名前のキーも、ほかのキーと同じに自分のプロパティとして写す）。 */
 export function copyObject(object: JsonObject): JsonObject {
   const result: JsonObject = {};

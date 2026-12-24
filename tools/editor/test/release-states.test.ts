@@ -1,4 +1,4 @@
-// 公開の前の検査の 3（src/release-states.ts、#881）。読み込み中・失敗・空のときの表示の書き忘れを見つける。
+// 公開の前の検査の 3（src/release-states.ts）。読み込み中・失敗・空のときの表示の書き忘れを見つける。
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Json } from "../src/json.ts";

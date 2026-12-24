@@ -111,6 +111,7 @@ private struct SduiTabHostContent<Screen: View>: View {
     let onLink: @MainActor (String, Bool) -> Void
     let screen: @MainActor (SduiNavigationStack.Entry, SduiNavigator) -> Screen
     @StateObject private var model: SduiTabModel
+    @StateObject private var iconImages = SduiTabIconModel()
 
     @Environment(\.sduiActionHandler) private var outer
     @Environment(\.sduiTheme) private var theme
@@ -145,7 +146,8 @@ private struct SduiTabHostContent<Screen: View>: View {
         let screen = screen
         let scope = SduiScope(values: ["env": env], functions: functions, strings: strings)
         // ラベル・バッジと履歴を、同じ時に読んだ組にして並べる（数が違えば短い方に合わせる。並びごとに作り直すので同じ数）。
-        let pairs = Array(zip(app.resolve(in: scope, report: report), model.tabs).enumerated())
+        let items = app.resolve(in: scope, report: report)
+        let pairs = Array(zip(items, model.tabs).enumerated())
         // バーの色の `@color/…` は、固定した見た目（無ければ端末の見た目）のテーマの色で引く（仕様 18 節）。
         let scheme = model.selectedScreenScheme ?? fixedScheme ?? (systemScheme == .dark ? .dark : .light)
         let tabBar = app.tabBar?.resolved(theme: theme, scheme: scheme, report: report)
@@ -158,11 +160,18 @@ private struct SduiTabHostContent<Screen: View>: View {
                     AnyView(screen($0, SduiNavigator(model: tab)).modifier(SduiNavigationBarColors(navigationBar: navigationBar)))
                 }
                     .environment(\.sduiActionHandler, tab)
+                    .environment(\.sduiTabSelected, index == model.selected)
                     // 上のバーのボタンの色（仕様 18 節の navigationBar.tint）。NavigationStack に掛け、戻るボタンとバーのボタンに効かせる
                     // （画面の中身には SduiNavigationBarModifier がアプリの既定の色を戻す）。タブのバーの色より内側に掛けて勝たせる。
                     .modifier(SduiNavigationBarTint(tint: navigationBar?.tint?.swiftUI))
                     .modifier(SduiTabBarColors(tabBar: tabBar))
-                    .tabItem { TabLabel(item: item, selected: index == model.selected, icons: icons) }
+                    // 取れた画像は値で渡す（モデルの参照を渡すと、後から取れたときに名札が描き直されないことがある）。
+                    .tabItem {
+                        TabLabel(
+                            item: item, selected: index == model.selected, icons: icons,
+                            picture: iconImages.image(for: item, selected: index == model.selected)
+                        )
+                    }
                     // 枝を作らない（バッジの有り無しが変わっても、タブの中の画面を作り直さない）。空文字は印だけ
                     // （`TabView` は空のバッジを描かないので、空白 1 つで小さな印にする）。
                     .badge(item.badge.map { SwiftUI.Text(verbatim: $0.isEmpty ? " " : $0) })
@@ -175,6 +184,7 @@ private struct SduiTabHostContent<Screen: View>: View {
         // （仕様 15.3・18 節）。
         // 選んでいるタブのいちばん上の画面が見た目を固定したら（navigation.appearance。仕様 1.4 節）、それが勝つ。
         .modifier(SduiHostColorScheme(scheme: model.selectedScreenScheme ?? fixedScheme))
+        .modifier(SduiTabIconLoading(tabs: items, selected: model.selected, model: iconImages))
         // URL から開く（仕様 18.2 節）。選んでいるタブからの navigate と同じ。
         .modifier(SduiLinkOpener(link: link, handled: $handledLink) { [app, canOpen, onLink] url in
             onLink(url, model.open(url, links: app.links, canOpen: canOpen))
@@ -250,15 +260,21 @@ private struct SduiTabBarColors: ViewModifier {
     }
 }
 
-/// タブのアイコンと名前。アイコンの名前の決め方はコアの ``SduiAppTab/iconName(selected:exists:)``（アプリの絵か組み込みにあるか）。
+/// タブのアイコンと名前。画像（`iconImage`）が取れていればそれ、無ければ名前の絵。アイコンの名前の決め方はコアの ``SduiAppTab/iconName(selected:exists:)``（アプリの絵か組み込みにあるか）。
 private struct TabLabel: View {
     let item: SduiAppTab
     let selected: Bool
     let icons: [[Unicode.Scalar]: Image]
+    /// 取れた画像（`iconImage`）。無ければ `nil`。
+    let picture: CGImage?
 
     var body: some View {
-        if let name = item.iconName(selected: selected, exists: exists), let image = image(name) {
+        if let picture {
+            Label { SwiftUI.Text(verbatim: item.label) } icon: { SduiTabIconImage.image(picture) }
+        } else if let name = item.iconName(selected: selected, exists: exists), let image = image(name) {
             Label { SwiftUI.Text(verbatim: item.label) } icon: { image }
+        } else if item.iconImage != nil, let placeholder = SduiTabIconImage.placeholder {
+            Label { SwiftUI.Text(verbatim: item.label) } icon: { SduiTabIconImage.image(placeholder) }
         } else {
             SwiftUI.Text(verbatim: item.label)
         }
@@ -317,7 +333,7 @@ final class SduiTabModel: ObservableObject {
         tab.intercept = { [weak self, weak tab] route, params, presentation in
             guard let self, let current = self.current else { return nil }
             // タブの移動（root でタブの最初の画面）と、選んでいないタブの画面からの navigate は、コアが選んでいるタブに当てる
-            // （18.1 節。完了のモーダルの「root でマイページ → 注文の履歴」の 2 つ目は、移った先のタブに積む。#1238）。
+            // （18.1 節。完了のモーダルの「root でマイページ → 注文の履歴」の 2 つ目は、移った先のタブに積む）。
             let fromSelected = self.tabs.indices.contains(self.selected) && self.tabs[self.selected] === tab
             guard current.switchesTab(route, presentation: presentation) || !fromSelected else { return nil }
             self.apply { $0.navigate(route, params: params, presentation: presentation) }

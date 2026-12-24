@@ -182,7 +182,10 @@
       }
      ]
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "p",

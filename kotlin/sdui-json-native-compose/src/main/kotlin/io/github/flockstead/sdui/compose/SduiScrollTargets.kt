@@ -45,10 +45,13 @@ import kotlin.math.roundToInt
  *
  * - 同じ `id` の並びが 2 つ以上出ていれば、後に出たものを動かす。それが消えたら、まだ出ている中で後に出たものに戻る。
  * - 行き先は次の描画の後に引く（同じ列の前の `setState` で増えた項目・出てきた並びが見えるように）。
- * - 動かし始めたら `Handled`。並びが無い・行き先が無い・画面を描いていないなら `NotHandled`（ランナーが報告して続ける）。
+ * - 動かし始めたら `Handled`。並びが無い・行き先が無い・画面が見えていないなら `NotHandled`（ランナーが報告して続ける）。
  * - どのメソッドもメインスレッドから呼ぶ（[scroll] は [frames] の中で表を引く）。
  */
-internal class SduiScrollTargets {
+internal class SduiScrollTargets(
+    /** 出ていない `id` の並びが、`firstFit` の下にあるか（`SduiHiddenScrollTargets`）。 */
+    private val hidden: (String) -> Boolean = { false },
+) {
     /** 行き先へ動かし始めたら `true`。行き先が無ければ `false`。 */
     fun interface Scroller {
         fun scroll(position: SduiScrollRequest.Position, animated: Boolean): Boolean
@@ -59,7 +62,7 @@ internal class SduiScrollTargets {
     /** `id` ごとの、出た順の並び（最後のものを動かす）。 */
     private val entries = mutableMapOf<String, MutableList<Entry>>()
 
-    /** 今描いている画面の、描画の時計を持つ scope（`SduiView` が入れる）。描いていなければ `null`。 */
+    /** 見えている画面の、描画の時計を持つ scope（`SduiView` が入れる）。描いていない・選んでいないタブの画面なら `null`。 */
     var frames: CoroutineScope? = null
 
     /** [id] の並びが出た。いちばん後に出たものにする。 */
@@ -98,9 +101,10 @@ internal class SduiScrollTargets {
         }
     }
 
-    /** 待たずに、今出ている並びを動かす。 */
+    /** 待たずに、今出ている並びを動かす。`firstFit` の下の並びが出ていないだけなら、何もせずに済んだことにする（報告しない）。 */
     fun scrollNow(request: SduiScrollRequest): SduiActionResult {
-        val entry = entries[request.target]?.lastOrNull() ?: return SduiActionResult.NotHandled
+        val entry = entries[request.target]?.lastOrNull()
+            ?: return if (hidden(request.target)) SduiActionResult.Handled() else SduiActionResult.NotHandled
         return if (entry.scroller.scroll(request.position, request.animated)) {
             SduiActionResult.Handled()
         } else {
@@ -149,6 +153,10 @@ internal class SduiScrollChildren {
         }
         return start.roundToInt()
     }
+
+    /** [index] 番目の子の、並べる向きの大きさ（px）。置かれていなければ `null`。 */
+    fun size(index: Int, axis: SduiAxis): Int? =
+        children[index]?.takeIf { it.isAttached }?.size?.let { if (axis == SduiAxis.VERTICAL) it.height else it.width }
 
     /** 縦の `scroll` の、置かれている子の、中身の先頭から測った上端・下端（px。`section` を決める。仕様 13.8 節）。 */
     fun verticalFrames(): Map<Int, Pair<Float, Float>> {
@@ -201,6 +209,7 @@ private val SCROLL_TO_SPEC = tween<Float>(SduiScrollRequest.ANIMATION_MILLIS, ea
  * Lazy の並びの [index] 番目へ動かす。項目の先頭の側を、[offset]（px。前の側の余白の大きさを渡すと、余白を枠の外へ出して
  * 項目を枠の端に合わせる。SwiftUI と同じ。負なら項目の手前で止める）だけ先へ送る。末尾（[toEnd]）は、最後の項目へ動かした後、
  * 残りを端まで動かす。[pinned] は上端に貼り付いて描く項目のキー（本当の位置に描いていないので、距離を測るのに使わない）。
+ * [center] なら [offset] を使わず、項目を枠の真ん中に合わせる（[centeredOffset]）。
  */
 internal suspend fun LazyListState.sduiScrollTo(
     index: Int,
@@ -209,47 +218,64 @@ internal suspend fun LazyListState.sduiScrollTo(
     animated: Boolean,
     echo: NestedScrollDispatcher? = null,
     pinned: Set<Any> = emptySet(),
+    center: Boolean = false,
 ) {
+    // 真ん中に合わせるなら、送る長さは項目の大きさで決まる。
+    val by: (Int) -> Int = { size -> if (center) centeredOffset(size, layoutInfo.viewportStartOffset, layoutInfo.viewportEndOffset) else offset }
     // 貼り付いて描いている項目は、動いた量にも使わない（貼り付いている間は位置が変わらず、動きが 0 になる）。
     val moved = lazyMoved({ layoutInfo.viewportSize.height }) {
         firstVisibleItemIndex to layoutInfo.visibleItemsInfo.filter { it.key !in pinned }.map { it.key to it.offset }
     }
     echoScroll(echo, moved) {
         if (animated) {
-            animateToItem(index, offset) {
+            animateToItem(index, by) {
                 layoutInfo.visibleItemsInfo.filter { it.key !in pinned }.map { DrawnItem(it.index, it.offset, it.size) } to layoutInfo.mainAxisItemSpacing
             }
         }
-        snapTo(index, offset, animated, pinned)
+        snapTo(index, by, animated, pinned)
         if (toEnd) scrollBy(END_DISTANCE)
     }
 }
 
-internal suspend fun LazyGridState.sduiScrollTo(index: Int, offset: Int, toEnd: Boolean, animated: Boolean, echo: NestedScrollDispatcher? = null) {
+internal suspend fun LazyGridState.sduiScrollTo(
+    index: Int,
+    offset: Int,
+    toEnd: Boolean,
+    animated: Boolean,
+    echo: NestedScrollDispatcher? = null,
+    center: Boolean = false,
+) {
+    val by: (Int) -> Int = { size -> if (center) centeredOffset(size, layoutInfo.viewportStartOffset, layoutInfo.viewportEndOffset) else offset }
     val moved = lazyMoved({ layoutInfo.viewportSize.height }) {
         firstVisibleItemIndex to layoutInfo.visibleItemsInfo.map { it.key to it.offset.y }
     }
     echoScroll(echo, moved) {
         // 格子は縦にだけ並べる（LazyVerticalGrid）ので、縦の位置で測る。同じ行の項目は同じ位置なので、位置の差から行の数を数えられる。
         if (animated) {
-            animateToItem(index, offset) { layoutInfo.visibleItemsInfo.map { DrawnItem(it.index, it.offset.y, it.size.height) } to layoutInfo.mainAxisItemSpacing }
+            animateToItem(index, by) { layoutInfo.visibleItemsInfo.map { DrawnItem(it.index, it.offset.y, it.size.height) } to layoutInfo.mainAxisItemSpacing }
         }
-        snapTo(index, offset, animated)
+        snapTo(index, by, animated)
         if (toEnd) scrollBy(END_DISTANCE)
     }
 }
 
 /**
- * Lazy の並びを、[index] 番目の項目の先頭が [offset] だけ先へ送られた所まで、[SCROLL_TO_SPEC] の時間と曲線で動かす（`scroll` と
+ * 大きさ [size] の項目を枠の真ん中に置くために、項目の先頭を並びの始まりから先へ送る長さ（px。枠より小さい項目なら負）。
+ * [start]・[end] は枠の端の位置（前の側の余白の終わりが 0。`viewportStartOffset`・`viewportEndOffset`）。
+ */
+internal fun centeredOffset(size: Int, start: Int, end: Int): Int = -(start + (end - start - size) / 2)
+
+/**
+ * Lazy の並びを、[index] 番目の項目の先頭が [offset]（項目の大きさから決める）だけ先へ送られた所まで、[SCROLL_TO_SPEC] の時間と曲線で動かす（`scroll` と
  * 同じ。Compose の `animateScrollToItem` は時間を選べず、遠い項目へはとても速く飛ぶ）。
  *
  * 1 コマごとに、残りの距離に「曲線の残りのうちこのコマで進む割合」を掛けた分だけ動かす（曲線の終わりで割合が 1 になり、残りを
  * 動ききる）。残りの距離は毎コマ [drawn]（今描いている項目と項目の間隔）から測り直す。行き先を描いていれば正確に分かり、描いて
  * いなければ見積もる（[remainingTo]）。見積もりが外れても、行き先が描かれたコマから正しい残りに切り替わるので、行き過ぎてから
- * 跳ね戻らない（#1619。上に大きな写真のある画面で、その大きさで見積もって下の段まで行き過ぎていた）。それでも外れた分は、この後の
+ * 跳ね戻らない（上に大きな写真のある画面で、その大きさで見積もって下の段まで行き過ぎていた）。それでも外れた分は、この後の
  * [snapTo] が合わせる。
  */
-private suspend fun ScrollableState.animateToItem(index: Int, offset: Int, drawn: () -> Pair<List<DrawnItem>, Int>) {
+private suspend fun ScrollableState.animateToItem(index: Int, offset: (Int) -> Int, drawn: () -> Pair<List<DrawnItem>, Int>) {
     val millis = SduiScrollRequest.ANIMATION_MILLIS.toFloat()
     scroll {
         val start = withFrameNanos { it }
@@ -258,7 +284,9 @@ private suspend fun ScrollableState.animateToItem(index: Int, offset: Int, drawn
             val now = withFrameNanos { it }
             val progress = FastOutSlowInEasing.transform(((now - start) / 1_000_000f / millis).coerceIn(0f, 1f))
             val (items, spacing) = drawn()
-            val remaining = remainingTo(index, offset, items, spacing) ?: return@scroll
+            // まだ描いていない行き先の大きさは、描いている中でいちばん小さい項目とみなす（描かれたら正しい大きさに切り替わる）。
+            val size = items.firstOrNull { it.index == index }?.size ?: items.minOfOrNull { it.size } ?: return@scroll
+            val remaining = remainingTo(index, offset(size), items, spacing) ?: return@scroll
             // 曲線の残り（1 − before）のうち、このコマで進む分の割合。
             val share = if (before >= 1f) 1f else ((progress - before) / (1f - before)).coerceIn(0f, 1f)
             before = progress
@@ -296,24 +324,34 @@ internal data class DrawnItem(val index: Int, val offset: Int, val size: Int)
 /**
  * 項目の位置を動きなしで合わせる（動かした後なら、見積もりの外れた分だけ動く。描いている項目へ動かしたときは、もう合っている）。
  * [offset] が負（項目の手前で止める）なら、項目へ合わせてから、その項目の今の位置から測って戻す（末尾で止まって項目が上端に
- * 来ないときも、末尾から離れない）。
+ * 来ないときも、末尾から離れない）。[offset] は項目の大きさから決める（真ん中に合わせるとき。描いて初めて分かる）。
  */
-private suspend fun ScrollableState.snapTo(index: Int, offset: Int, animated: Boolean, pinned: Set<Any> = emptySet()) {
+private suspend fun ScrollableState.snapTo(index: Int, offset: (Int) -> Int, animated: Boolean, pinned: Set<Any> = emptySet()) {
     // 動かした後で、もう行き先（項目の先頭が [offset] だけ先へ送られた所）にいるなら合わせない。貼り付いて描いている項目は、
     // 貼り付いた位置を本当の位置とみなさない（行き先が見出しなら、いつも scrollToItem で合わせる）。
-    if (animated && placedOffset(index, pinned) == -offset) return
+    val drawn = placedSize(index)
+    if (animated && drawn != null && placedOffset(index, pinned) == -offset(drawn)) return
+    val first = offset(drawn ?: 0)
     when (this) {
-        is LazyListState -> scrollToItem(index, offset.coerceAtLeast(0))
-        is LazyGridState -> scrollToItem(index, offset.coerceAtLeast(0))
+        is LazyListState -> scrollToItem(index, first.coerceAtLeast(0))
+        is LazyGridState -> scrollToItem(index, first.coerceAtLeast(0))
         else -> return
     }
-    if (offset < 0) scrollBy(((placedOffset(index) ?: 0) + offset).toFloat())
+    val rest = offset(placedSize(index) ?: drawn ?: 0)
+    if (rest < 0 || rest != first) scrollBy(((placedOffset(index) ?: 0) + rest).toFloat())
 }
 
 /** [index] 番目の項目の、並べる向きの今の位置（px。描いていない・[pinned] の項目なら `null`）。 */
 private fun ScrollableState.placedOffset(index: Int, pinned: Set<Any> = emptySet()): Int? = when (this) {
     is LazyListState -> layoutInfo.visibleItemsInfo.firstOrNull { it.index == index && it.key !in pinned }?.offset
     is LazyGridState -> layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }?.offset?.y
+    else -> null
+}
+
+/** [index] 番目の項目の、並べる向きの大きさ（px。描いていなければ `null`）。 */
+private fun ScrollableState.placedSize(index: Int): Int? = when (this) {
+    is LazyListState -> layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }?.size
+    is LazyGridState -> layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }?.size?.height
     else -> null
 }
 
@@ -355,7 +393,8 @@ internal suspend fun echoScroll(echo: NestedScrollDispatcher?, moved: () -> Floa
     }
 }
 
-private fun NestedScrollDispatcher.echo(forward: Float) {
+/** 中身が先へ [forward] px 動いたことを、外の入れ子のスクロールへ渡す。 */
+internal fun NestedScrollDispatcher.echo(forward: Float) {
     if (forward == 0f) return
     // 入れ子のスクロールの向きは、指の向き（先へ進むと負）。
     // 指で動かしたときと同じに、外が pre で受けた分（大きなタイトルが縮んだ分）を除いた残りを、中身が動いた分として post で渡す。

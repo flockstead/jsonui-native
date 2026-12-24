@@ -55,11 +55,12 @@ function overflowing(el: HTMLElement): boolean {
 
 /**
  * `factor` が無ければふつうの div（前に縮めていれば元に戻す）。あれば描くたびと親の幅が変わるたびに測り直して縮める。
+ * `clip` があれば、その高さより下の行を … なしで切る（仕様 12 節の textOverflow）。
  * 選ぶ印・押す・つかむ（Node が付ける data-path・onClick など）は div に渡す。
  */
-export function FitText({ factor, children, ...rest }: { factor: number | undefined; children: ReactNode } & HTMLAttributes<HTMLDivElement>) {
+export function FitText({ factor, clip, children, ...rest }: { factor: number | undefined; clip?: string; children: ReactNode } & HTMLAttributes<HTMLDivElement>) {
   const ref = useRef<HTMLDivElement>(null);
-  // 描くたびに測るので、ref のコールバック（付けたときだけ呼ばれる）でなく layout effect のまま（#1730）。
+  // 描くたびに測るので、ref のコールバック（付けたときだけ呼ばれる）でなく layout effect のまま。
   useLayoutEffect(() => {
     const el = ref.current;
     if (el === null) return;
@@ -88,7 +89,7 @@ export function FitText({ factor, children, ...rest }: { factor: number | undefi
   });
   return (
     <div ref={ref} {...rest}>
-      {children}
+      {clip === undefined ? children : <div style={{ maxHeight: clip, overflow: "hidden" }}>{children}</div>}
     </div>
   );
 }

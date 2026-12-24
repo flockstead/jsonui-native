@@ -60,7 +60,7 @@ private sealed interface DuplicatedRoute : SduiAppRoute {
     data object Other : DuplicatedRoute
 }
 
-/** `= null` を書いていない null 可のプロパティを持つ行き先（`= null` を書かなくてもキーを省ける。`null` も書ける。#569）。 */
+/** `= null` を書いていない null 可のプロパティを持つ行き先（`= null` を書かなくてもキーを省ける。`null` も書ける）。 */
 @Serializable
 private sealed interface RequiredNullableRoute : SduiAppRoute {
     @Serializable

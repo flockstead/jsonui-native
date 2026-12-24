@@ -85,7 +85,6 @@ struct SduiScreenContent: View {
     @Environment(\.sduiNestedScreen) private var nested
     @Environment(\.sduiScreenSchemeSink) private var screenSchemeSink
     @Environment(\.colorScheme) private var systemScheme
-    @Environment(\.scenePhase) private var scenePhase
 
     /// `focus` アクションで欄にフォーカスを移す関数（iOS だけ。ほかは `nil` で、ランナーは `actionNotHandled` にする。仕様 9 節）。
     /// モデルは弱く持つ。式の中に閉包を書くとコンパイラが型を推し量れずに止まるので、関数に分けておく。
@@ -110,10 +109,10 @@ struct SduiScreenContent: View {
         // 描画中の報告は重ねず、描画の外で流す。アクションの実行中の報告（描画の外）はそのまま流す。
         let renderReport = model.reporter(forwardingTo: report)
         let actions = model.document.actions
-        // reload は、その場所から見える data の範囲で引く（仕様 11.1 節）。
+        // 式と reload は、その場所から見える data の範囲で引く（仕様 11.1 節）。
         // モデルは弱く持つ（ランナーを持つ Task がモデルを生かし続けない）。
         let makeRunner: @MainActor (SduiDataScope) -> SduiActionRunner = { [weak model] dataScope in
-            SduiActionRunner(
+            let runner = SduiActionRunner(
                 store: store,
                 actions: actions,
                 // share・copy・haptic・openSettings・requestReview は、アプリのハンドラが処理しなければ OS の標準で処理する（仕様 1.3 節）。
@@ -129,6 +128,7 @@ struct SduiScreenContent: View {
                 swipe: { target, direction in await model?.swipeTargets.swipe(target, direction) ?? .notHandled },
                 focus: Self.focusAction(model)
             )
+            return runner.scoped(to: dataScope)
         }
         let screenData = SduiDataScope()
         // テーマの appearance で描く見た目を決め、その見た目の色で解釈する（仕様 15.3 節）。
@@ -170,20 +170,27 @@ struct SduiScreenContent: View {
             submit: { [weak model] search in model?.triggerNavigationSearch(search.onSubmit, event: "onSubmit", runner: barRunner) },
             cancel: { [weak model] search in model?.cancelNavigationSearch(search, runner: barRunner, report: renderReport) }
         )
-        let content = SduiNodeView(node: model.document.body, location: "body", locals: [:], itemKeys: [], context: context)
+        // `body` が何も描かない間（`visible` が偽・項目の無い list など）も、いつも 1 つある View にする。SwiftUI は描くものの無い View の
+        // `onAppear` を呼ばないので、包まないと `data` の取得が始まらず、`data` を待つ `body` はいつまでも出ない。
+        let content = ZStack {
+            SduiNodeView(node: model.document.body, location: "body", locals: [:], itemKeys: [], context: context)
+        }
             .environment(\.sduiNestedScreen, true)
             .onAppear {
-                // ホストの画面なら、閉じるボタン（×）を出すかを伝える（`back` は式を書けず、ドキュメントの中で変わらない）。
-                if !nested { navigationPage?.backHidden = model.document.navigation?.back == .hidden }
-                model.setActive(scenePhase == .active)
+                // ホストの画面なら、閉じるボタン（×）を出すか・誰が描くかを伝える（どちらも式で変わらない）。
+                if !nested {
+                    navigationPage?.backHidden = model.document.navigation?.back == .hidden
+                    navigationPage?.drawsClose = model.document.navigation?.hasLeadingActions == true
+                }
                 model.start()
                 if model.takeParseIssues(), let report {
                     model.document.issues.forEach(report)
                 }
             }
             .onDisappear { model.stop() }
-            // 背景にいる間は env.now を進めない（仕様 5.4 節）。
-            .onChange(of: scenePhase) { model.setActive($0 == .active) }
+            // 背景にいる間は env.now を進めず、動画も止める（仕様 5.4・13 節）。UIKit のアプリに載せた画面でも分かるように、窓のシーンも見る。
+            .modifier(SduiForegroundReader { [weak model] active in model?.setActive(active) })
+            .modifier(SduiVideoOverlay(videos: model.videos))
             // スクロールしたらキーボードを下げる（指に合わせて下がる。仕様 13.1 節）。中のスクロールすべてに効く。
             .scrollDismissesKeyboard(.interactively)
         // 戻すまで中身を出さない画面でも、最初のフレームからバーを決める（push の途中でバーがちらつかない）。

@@ -24,14 +24,14 @@ function chip(t: string, x: number, width: number, height: number, style: Record
   });
 }
 
-/** 文書の body の下で、文字 `t` を持つ text の親（札の枠）。 */
+/** 文書の body の下で、文字 `t` を持つ text の親（札の枠）。下限の中で揃えるために stack で包んだ枠なら、その stack。 */
 function frameOf(root: SnapshotBox, t: string): JsonObject {
   const doc = htmlToDocument(root).document.body as JsonObject;
   let found: JsonObject | undefined;
-  (function walk(node: JsonObject): void {
+  (function walk(node: JsonObject, parent?: JsonObject): void {
     for (const child of (node.children ?? []) as JsonObject[]) {
-      if (child.type === "text" && (child.props as JsonObject).text === t) found ??= node;
-      walk(child);
+      if (child.type === "text" && (child.props as JsonObject).text === t) found ??= parent?.type === "stack" ? parent : node;
+      walk(child, node);
     }
   })(doc);
   assert.ok(found, `${t} の枠が無い`);
@@ -67,24 +67,24 @@ test("flex の箱の中の 1 つの文字の位置は、行なら横が justify-
   assert.equal(flexTextAlign({ display: "block", "justify-content": "center" }), undefined, "flex でなければ text-align に任せる");
 });
 
-test("最小の大きさで描いた丸いボタンは、中身の字より大きい描いた大きさのまま", () => {
+test("最小の大きさで描いた丸いボタンは、中身なりと下限（minWidth・minHeight）で描いた大きさを保つ", () => {
   const button = chip("♡", 149, 26, 26, { "justify-content": "center", "align-items": "center", "min-width": "26px", "min-height": "26px" });
   const props = frameOf(body([button]), "♡").props as JsonObject;
-  assert.equal(props.width, 26);
-  assert.equal(props.height, 26);
+  assert.equal(props.minWidth, 26);
+  assert.equal(props.minHeight, 26);
+  assert.equal(props.width, undefined, "大きい字では、ブラウザと同じく下限より広がる");
+  assert.equal(props.height, undefined);
   assert.equal(props.alignment, "center");
-  assert.equal(props.distribution, undefined);
-  const column = frameOf(body([button]), "♡");
-  assert.equal(JSON.stringify(column).includes('"spacer"'), true, "縦も align-items で真ん中（上下に spacer）");
+  assert.equal(frameOf(body([button]), "♡").type, "stack", "下限の中で縦も真ん中に置く（column の spacer は下限の分までは伸びない）");
   const plain = chip("♡", 149, 20, 26, { "justify-content": "center", "align-items": "center" });
   const hug = frameOf(body([plain]), "♡").props as JsonObject;
   assert.equal(hug.width, undefined, "最小の大きさが無く、字のおおよその幅に近い札は中身なり（今までどおり）");
 });
 
-test("min-width で広げた flex のボタンは、描いた幅にして文字を justify-content で真ん中に寄せる", () => {
+test("min-width で広げた flex のボタンは、描いた幅を下限にして文字を justify-content で真ん中に寄せる", () => {
   const button = chip("SHOP ALL", 105, 180, 47, { "justify-content": "center", "align-items": "center", "padding-left": "32px", "padding-right": "32px", "min-width": "180px", "min-height": "44px" });
   const props = frameOf(body([button]), "SHOP ALL").props as JsonObject;
-  assert.equal(props.width, 180);
+  assert.equal(props.minWidth, 180);
   assert.equal(props.height, undefined, "高さは中身と余白で決まった");
   assert.equal(props.alignment, "center");
 });
@@ -100,18 +100,18 @@ test("1 行の見積もり：全角は 1em・ほかは 0.6em、字の間を足�
   assert.equal(fitsOneLine("", style, 0), true, "空の文字");
 });
 
-test("最小の高さは、折れない文字（1 行に限った文字・余裕をもって 1 行に収まる文字）だけ描いた高さに決める", () => {
+test("最小の高さは、折れない文字（1 行に限った文字・余裕をもって 1 行に収まる文字）だけ描いた高さを下限にする", () => {
   const style = { "justify-content": "center", "align-items": "center", "min-height": "44px" };
   const word = frameOf(body([chip("購入", 20, 120, 44, style)]), "購入").props as JsonObject;
-  assert.equal(word.height, 44);
+  assert.equal(word.minHeight, 44);
   const words = frameOf(body([chip("Add to cart", 20, 120, 44, style)]), "Add to cart").props as JsonObject;
-  assert.equal(words.height, 44, "余裕をもって 1 行に収まる文字");
+  assert.equal(words.minHeight, 44, "余裕をもって 1 行に収まる文字");
   const tight = frameOf(body([chip("Add to cart now", 20, 120, 44, style)]), "Add to cart now").props as JsonObject;
-  assert.equal(tight.height, undefined, "端末の字が広いと折れうる文字は中身なり");
+  assert.equal(tight.minHeight, undefined, "端末の字が広いと折れうる文字は中身なり");
   const nowrap = frameOf(body([chip("Add to cart now", 20, 120, 44, { ...style, "white-space": "nowrap" })]), "Add to cart now").props as JsonObject;
-  assert.equal(nowrap.height, 44, "1 行に限った文字は決める");
+  assert.equal(nowrap.minHeight, 44, "1 行に限った文字は下限にする");
   const taller = frameOf(body([chip("購入", 20, 120, 45, style)]), "購入").props as JsonObject;
-  assert.equal(taller.height, undefined, "最小より 1px 高ければ中身で決まった");
+  assert.equal(taller.minHeight, undefined, "最小より 1px 高ければ中身で決まった");
 });
 
 test("最小の幅で決めた札の中の「…」に省略する文字は、札の幅いっぱい", () => {

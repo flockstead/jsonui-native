@@ -109,3 +109,13 @@ API breakage: var SduiScreenTestFailure.check has declared type change from Swif
 API breakage: accessor SduiScreenTestFailure.check.Get() has return type change from Swift.String to SduiNativeCore.SduiScreenTestFailure.Check
 API breakage: constructor SduiScreenTestFailure.init(step:check:target:message:) has parameter 1 type change from Swift.String to SduiNativeCore.SduiScreenTestFailure.Check
 API breakage: typealias SduiAsyncPlaceholder has underlying type change from (SduiNativeCore.SduiAsyncPhase) -> SwiftUI.AnyView to (SduiNativeCore.SduiAsyncPhase, @escaping () -> Swift.Void) -> SwiftUI.AnyView
+API breakage: enumelement SduiDateFormat.Language.zhHant has been added as a new enum case
+API breakage: enumelement SduiDateFormat.Language.zhHans has been added as a new enum case
+API breakage: enumelement SduiDateFormat.Language.ko has been added as a new enum case
+API breakage: enumelement SduiScrollRequest.Position.key has declared type change from (SduiNativeCore.SduiScrollRequest.Position.Type) -> (Swift.String) -> SduiNativeCore.SduiScrollRequest.Position to (SduiNativeCore.SduiScrollRequest.Position.Type) -> (Swift.String, SduiNativeCore.SduiScrollAlign) -> SduiNativeCore.SduiScrollRequest.Position
+API breakage: enumelement SduiScrollTo.key has declared type change from (SduiNativeCore.SduiScrollTo.Type) -> (SduiNativeCore.JsonValue) -> SduiNativeCore.SduiScrollTo to (SduiNativeCore.SduiScrollTo.Type) -> (SduiNativeCore.JsonValue, SduiNativeCore.SduiScrollAlign) -> SduiNativeCore.SduiScrollTo
+API breakage: enumelement SduiComponent.firstFit has been added as a new enum case
+API breakage: constructor SduiConfiguration.init(dataFetcher:actionHandler:strings:issueReporter:functions:theme:imageProvider:asyncPlaceholder:components:fonts:icons:videoProvider:mapProvider:) has been removed
+API breakage: enumelement SduiMarkdownBlock.image has been added as a new enum case
+API breakage: enumelement SduiMarkdownBlock.indented has been added as a new enum case
+API breakage: enumelement SduiMarkdownBlock.table has been added as a new enum case

@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "HTML"
+  },
+  "body": {
+    "type": "scroll",
+    "props": {
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 24,
+          "padding": {
+            "horizontal": 16,
+            "top": 12,
+            "bottom": 32
+          },
+          "width": "fill"
+        },
+        "children": [
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "商品の説明",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "html",
+                    "props": {
+                      "text": "<h3>深煎りのブレンド ☕️</h3>\n<p><strong>チョコレートのような香り</strong>と、<em>ゆっくり続く甘み</em>が特長です。</p>\n<img src=\"https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800&h=600&fit=crop\" alt=\"カップに注いだコーヒー\" width=\"800\" height=\"600\">\n<ul>\n  <li>内容量：200 g</li>\n  <li>焙煎：<u>深煎り</u></li>\n  <li>相性の良いもの\n    <ul><li>ミルク</li><li>焼き菓子</li></ul>\n  </li>\n</ul>\n<p><s>1,480 円</s> <b>1,280 円</b>（税込）<br>くわしくは<a href=\"https://example.com/guide\">淹れ方のページ</a>へ。</p>",
+                      "fontSize": 15,
+                      "color": "@color/text",
+                      "linkColor": "@color/brand"
+                    },
+                    "onLink": {
+                      "type": "toast",
+                      "message": "${link} を開きます"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"html\", \"props\": { \"text\": \"$${data.item.value.bodyHtml}\" },\n  \"onLink\": { \"type\": \"openURL\", \"url\": \"$${link}\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "サーバから届いた HTML を、OS の文字と画像で描きます。高さは中身に合わせます。リンクは onLink で受けます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "番号付きの手順・引用・コード",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "html",
+                    "props": {
+                      "text": "<ol start=\"3\"><li>お湯を注ぐ<li>30 秒待つ<li>ゆっくり注ぎ足す</ol>\n<blockquote>蒸らしている間は、触らずに待ちます。</blockquote>\n<hr>\n<pre>粉  15 g\nお湯 240 g</pre>\n<p>温度は <code>90℃</code> が目安です。</p>",
+                      "fontSize": 14,
+                      "color": "@color/text",
+                      "linkColor": "@color/brand",
+                      "spacing": 10
+                    },
+                    "onLink": {
+                      "type": "toast",
+                      "message": "${link} を開きます"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"html\", \"props\": { \"text\": \"<ol><li>…</li></ol>\", \"spacing\": 10, \"codeBackground\": \"@color/surfaceVariant\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "文字の大きさ・色、かたまりの間、リンクの色、コードの地を変えられます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "動かさないもの・知らないタグ",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "html",
+                    "props": {
+                      "text": "<p>前の文<script>alert(\"動きません\")</script><style>p { color: red }</style></p>\n<iframe src=\"https://example.com\"></iframe>\n<p onclick=\"alert(1)\"><custom-tag>知らないタグは中の文字だけ</custom-tag>を描きます。</p>\n<p>閉じていない<b>太字",
+                      "fontSize": 15,
+                      "color": "@color/text",
+                      "linkColor": "@color/brand"
+                    },
+                    "onLink": {
+                      "type": "toast",
+                      "message": "${link} を開きます"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"html\", \"props\": { \"text\": \"<p>…<script>…</script></p>\" } }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "スクリプト・スタイル・埋め込みは捨てます。閉じていないタグがあっても、最後まで描きます。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

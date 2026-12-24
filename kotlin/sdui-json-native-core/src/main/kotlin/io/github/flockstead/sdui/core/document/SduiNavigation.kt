@@ -14,7 +14,7 @@ import io.github.flockstead.sdui.core.style.SduiAppearance
 import io.github.flockstead.sdui.core.valueAt
 
 /**
- * 画面ドキュメントの `navigation`（仕様 1.4 節）。画面のタイトルと、ナビゲーションバーの出し方・右側のボタンを書く。
+ * 画面ドキュメントの `navigation`（仕様 1.4 節）。画面のタイトルと、ナビゲーションバーの出し方・左右のボタンを書く。
  *
  * ```json
  * "navigation": {
@@ -39,10 +39,18 @@ public data class SduiNavigation internal constructor(
     public val barStyle: BarStyle = BarStyle.AUTOMATIC,
     /** この画面を出している間の見た目（`system` なら固定しない。仕様 1.4 節）。 */
     public val appearance: SduiAppearance = SduiAppearance.SYSTEM,
-    /** タイトルの出し方。 */
+    /** タイトルの出し方。`titleImage` のある画面はいつも `inline`。 */
     public val titleDisplay: TitleDisplay = TitleDisplay.INLINE,
     internal val search: Search? = null,
+    internal val titleImage: TitleImage? = null,
+    internal val leadingActions: List<Action> = emptyList(),
 ) {
+    /** 左右のボタンすべて（右側が先）。画面のテスト・たどる検査が使う。 */
+    internal val buttons: List<Action> get() = actions + leadingActions
+
+    /** 題の代わりに出す画像（評価する前）。アプリは [resolve] の結果（[SduiNavigationBar.TitleImage]）を使う。 */
+    internal data class TitleImage(val url: SduiBinding, val aspectRatio: Double)
+
     /** バーの検索欄（評価する前）。アプリは [resolve] の結果（[SduiNavigationBar.Search]）を使う。 */
     internal data class Search(
         /** 入力を書く Store のパス（`state.` から始まる）。 */
@@ -95,8 +103,10 @@ public data class SduiNavigation internal constructor(
         LARGE("large"),
     }
 
-    /** バーの右側のボタン（評価する前）。アプリは [resolve] の結果（[SduiNavigationBar.Item]）を使う。 */
+    /** バーのボタン（評価する前）。アプリは [resolve] の結果（[SduiNavigationBar.Item]）を使う。 */
     internal data class Action(
+        /** 書いてある列のキー（`actions` か `leadingActions`）。 */
+        val key: String,
         val id: String,
         val label: SduiBinding,
         val icon: SduiBinding?,
@@ -104,7 +114,10 @@ public data class SduiNavigation internal constructor(
         val onTap: SduiActionList,
         /** 元の JSON の添字（報告の場所に使う）。 */
         val index: Int,
-    )
+    ) {
+        /** 報告・アクションの場所の頭（`navigation.actions.0`）。 */
+        val location: String get() = "navigation.$key.$index"
+    }
 
     /**
      * 式を [scope] で評価して、バーに描く値にします。描き直すたびに呼んでよいが、評価の誤りはそのたびに報告します。
@@ -113,6 +126,7 @@ public data class SduiNavigation internal constructor(
      * 報告の場所は `navigation.…`（ドキュメントのルートの `navigation`）。
      *
      * - タイトル: 文字列・数値・bool は `${}` の埋め込みと同じ形。`null` はタイトル無し。配列・オブジェクトは報告してタイトル無し。
+     * - 題の画像: `url` が空でない文字列のときだけ。`null`・空文字は報告せずに画像無し（題の文字を出す）。それ以外は報告して画像無し。
      * - ボタンの文字: 同じ形。`null` は空文字。配列・オブジェクトは報告して空文字。
      * - アイコン: アイコンの名前の形の文字列だけ。それ以外は報告してアイコン無し（文字で描く）。`null` は報告せずにアイコン無し。
      * - バッジ: タブのバッジと同じ（[SduiAppDocument.resolve]）。`null`・`false`・空文字・1 未満の数・整数でない数は出さない。
@@ -131,8 +145,9 @@ public data class SduiNavigation internal constructor(
                 else -> resolvedTitle = SduiTemplate.embed(v)
             }
         }
-        val items = actions.map { action ->
-            val at = "navigation.actions.${action.index}"
+
+        fun item(action: Action): SduiNavigationBar.Item {
+            val at = action.location
             val label = when (val v = action.label.evaluate(scope, report)) {
                 is JsonValue.Array, is JsonValue.Object -> {
                     report?.invoke(SduiIssue(SduiIssue.Code.INVALID_NAVIGATION, "$at.label", "label must be a string, number or bool"))
@@ -155,10 +170,32 @@ public data class SduiNavigation internal constructor(
                     report?.invoke(SduiIssue(SduiIssue.Code.INVALID_NAVIGATION, "$at.badge", SduiBadge.MESSAGE))
                 }
             }
-            SduiNavigationBar.Item(action.id, label, icon, action.onTap, "$at.onTap", badge)
+            return SduiNavigationBar.Item(action.id, label, icon, action.onTap, "$at.onTap", badge)
         }
-        return SduiNavigationBar(resolvedTitle, bar, back, items, barStyle, appearance, titleDisplay, search?.let { resolveSearch(it, scope, report) })
+        return SduiNavigationBar(
+            title = resolvedTitle,
+            bar = bar,
+            back = back,
+            items = actions.map(::item),
+            barStyle = barStyle,
+            appearance = appearance,
+            titleDisplay = titleDisplay,
+            search = search?.let { resolveSearch(it, scope, report) },
+            titleImage = titleImage?.let { resolveTitleImage(it, scope, report) },
+            leadingItems = leadingActions.map(::item),
+            centersTitle = titleImage != null,
+        )
     }
+
+    private fun resolveTitleImage(image: TitleImage, scope: SduiScope, report: SduiIssueReporter?): SduiNavigationBar.TitleImage? =
+        when (val v = image.url.evaluate(scope, report)) {
+            JsonValue.Null -> null
+            is JsonValue.Str -> if (v.value.isEmpty()) null else SduiNavigationBar.TitleImage(v.value, image.aspectRatio)
+            else -> {
+                report?.invoke(SduiIssue(SduiIssue.Code.INVALID_NAVIGATION, "navigation.titleImage.url", TITLE_IMAGE_URL_MESSAGE))
+                null
+            }
+        }
 
     private fun resolveSearch(search: Search, scope: SduiScope, report: SduiIssueReporter?): SduiNavigationBar.Search {
         val at = SduiNavigationBar.Search.LOCATION
@@ -180,6 +217,7 @@ public data class SduiNavigation internal constructor(
 
     internal companion object {
         private const val ICON_MESSAGE = "icon must be an icon name like 'share' or 'heart.fill'"
+        private const val TITLE_IMAGE_URL_MESSAGE = "titleImage needs a string 'url'"
         private const val FILL = ".fill"
 
         /** アイコンの名前の形（`share`・`heart.fill`）。名前があるかは描く側が決める（`schema/icons.json`）。 */
@@ -217,19 +255,54 @@ public data class SduiNavigation internal constructor(
             val titleDisplay =
                 choice(f["titleDisplay"], TitleDisplay.INLINE, TitleDisplay.entries.map { it to it.rawValue }, "$location.titleDisplay", issues)
 
-            val actions = mutableListOf<Action>()
-            when (val a = f["actions"]) {
-                null, JsonValue.Null -> Unit
-                is JsonValue.Array -> {
-                    val seen = mutableListOf<String>()
-                    a.items.forEachIndexed { i, item ->
-                        parseAction(item, i, "$location.actions.$i", seen, issues)?.let { actions += it }
-                    }
-                }
-                else -> issues += SduiIssue(SduiIssue.Code.INVALID_NAVIGATION, "$location.actions", "actions must be an array")
-            }
+            val titleImage = parseTitleImage(f["titleImage"], "$location.titleImage", issues)
+            // `id` は左右を合わせて一意。重なったら右側（`actions`）のものを使う。
+            val seen = mutableListOf<String>()
+            val actions = parseActions(f["actions"], "actions", "$location.actions", seen, issues)
+            val leadingActions = parseActions(f["leadingActions"], "leadingActions", "$location.leadingActions", seen, issues)
             val search = parseSearch(f["search"], "$location.search", issues)
-            return SduiNavigation(title, bar, back, actions, barStyle, appearance, titleDisplay, search)
+            return SduiNavigation(
+                title = title,
+                bar = bar,
+                back = back,
+                actions = actions,
+                barStyle = barStyle,
+                appearance = appearance,
+                titleDisplay = if (titleImage == null) titleDisplay else TitleDisplay.INLINE,
+                search = search,
+                titleImage = titleImage,
+                leadingActions = leadingActions,
+            )
+        }
+
+        /** `titleImage`（仕様 1.4 節）。無い・`null` なら `null`。形の誤りは報告して `null`（題の文字を出す）。 */
+        private fun parseTitleImage(value: JsonValue?, location: String, issues: MutableList<SduiIssue>): TitleImage? {
+            if (value == null || value == JsonValue.Null) return null
+            fun invalid(where: String, message: String): TitleImage? {
+                issues += SduiIssue(SduiIssue.Code.INVALID_NAVIGATION, where, message)
+                return null
+            }
+            val f = (value as? JsonValue.Object)?.fields ?: return invalid(location, "titleImage must be an object")
+            val url = f["url"] as? JsonValue.Str ?: return invalid("$location.url", TITLE_IMAGE_URL_MESSAGE)
+            val ratio = f["aspectRatio"]?.numberValue?.takeIf { it.isFinite() && it > 0 }
+                ?: return invalid("$location.aspectRatio", "titleImage needs a positive number 'aspectRatio' (width / height)")
+            return TitleImage(SduiBinding.compile(url, "$location.url") { issues += it }, ratio)
+        }
+
+        /** `actions`・`leadingActions` の列。読めないボタンは報告して読み飛ばす。[seen] は先に読んだボタンの `id`。 */
+        private fun parseActions(
+            value: JsonValue?,
+            key: String,
+            location: String,
+            seen: MutableList<String>,
+            issues: MutableList<SduiIssue>,
+        ): List<Action> = when (value) {
+            null, JsonValue.Null -> emptyList()
+            is JsonValue.Array -> value.items.mapIndexedNotNull { i, item -> parseAction(item, key, i, "$location.$i", seen, issues) }
+            else -> {
+                issues += SduiIssue(SduiIssue.Code.INVALID_NAVIGATION, location, "$key must be an array")
+                emptyList()
+            }
         }
 
         /**
@@ -267,6 +340,7 @@ public data class SduiNavigation internal constructor(
 
         private fun parseAction(
             item: JsonValue,
+            key: String,
             index: Int,
             at: String,
             seen: MutableList<String>,
@@ -304,7 +378,7 @@ public data class SduiNavigation internal constructor(
             }
             seen += id
             val onTap = SduiActionList.parse(a["onTap"], "$at.onTap", issues)
-            return Action(id, label, icon, badge, onTap, index)
+            return Action(key, id, label, icon, badge, onTap, index)
         }
 
         private fun <T> choice(
@@ -338,6 +412,7 @@ public data class SduiNavigationBar internal constructor(
     val title: String? = null,
     val bar: SduiNavigation.Bar = SduiNavigation.Bar.VISIBLE,
     val back: SduiNavigation.Back = SduiNavigation.Back.AUTO,
+    /** バーの右側のボタン。 */
     val items: List<Item> = emptyList(),
     /** バーの背景の出し方（[SduiNavigation.BarStyle.AUTOMATIC] は OS・アプリの既定）。 */
     val barStyle: SduiNavigation.BarStyle = SduiNavigation.BarStyle.AUTOMATIC,
@@ -350,7 +425,30 @@ public data class SduiNavigationBar internal constructor(
     val titleDisplay: SduiNavigation.TitleDisplay = SduiNavigation.TitleDisplay.INLINE,
     /** バーの検索欄。`null` なら出さない。 */
     val search: Search? = null,
+    /** 題の代わりに出す画像。`null` なら題の文字を出す。 */
+    val titleImage: TitleImage? = null,
+    /** バーの左側のボタン（戻る・閉じるボタンの後ろに、並びどおりに出す）。 */
+    val leadingItems: List<Item> = emptyList(),
+    /**
+     * 題をバーの真ん中に置くか（`titleImage` が読めた画面。画像を出せずに題の文字を出すときも動かさない。仕様 1.4 節）。
+     * iOS の標準のバーは、いつも真ん中に置く。
+     */
+    val centersTitle: Boolean = false,
 ) {
+    /** 題の代わりに出す画像（仕様 1.4 節の `titleImage`）。読み上げと、画像を出せないときの文字は [title]。 */
+    @ConsistentCopyVisibility
+    public data class TitleImage internal constructor(
+        /** 画像の URL（空でない）。取得はアプリが `image` の部品と同じ仕組みで行う。 */
+        val url: String,
+        /** 幅 ÷ 高さ（0 より大きい）。 */
+        val aspectRatio: Double,
+    ) {
+        public companion object {
+            /** 画像の高さの上限（pt / dp）。バーの高さは変えない。幅は高さと [aspectRatio] で決め、入らなければ比を保って縮める。 */
+            public const val MAX_HEIGHT: Double = 32.0
+        }
+    }
+
     /** バーの検索欄（仕様 1.4 節の `search`）。入力は [bind] に書き、その後で [onChange] を実行する（`textField` と同じ）。 */
     @ConsistentCopyVisibility
     public data class Search internal constructor(
@@ -400,7 +498,7 @@ public data class SduiNavigationBar internal constructor(
         get() = bar == SduiNavigation.Bar.HIDDEN &&
             barStyle != SduiNavigation.BarStyle.TRANSPARENT && barStyle != SduiNavigation.BarStyle.SCROLL_EDGE
 
-    /** バーの右側のボタン。 */
+    /** バーのボタン（右側の [items] と左側の [leadingItems]）。 */
     @ConsistentCopyVisibility
     public data class Item internal constructor(
         /** 同じ画面の中で一意の名前。 */
@@ -411,7 +509,7 @@ public data class SduiNavigationBar internal constructor(
         val icon: String? = null,
         /** 押したときに実行するアクション列。 */
         val onTap: SduiActionList = SduiActionList.EMPTY,
-        /** [onTap] の場所（`navigation.actions.<元の添字>.onTap`）。`SduiActionRunner` に渡すと、実行時の報告がパースと同じ場所になる。 */
+        /** [onTap] の場所（`navigation.actions.<元の添字>.onTap`。左側は `navigation.leadingActions.…`）。`SduiActionRunner` に渡すと、実行時の報告がパースと同じ場所になる。 */
         val onTapLocation: String = "",
         /** バッジ。`null` は出さない、空文字は印（点）だけ、それ以外はその文字（タブの [SduiAppTab.badge] と同じ）。 */
         val badge: String? = null,

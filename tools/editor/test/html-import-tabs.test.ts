@@ -1,4 +1,4 @@
-// JS のタブ（role="tab" と aria-controls で指す role="tabpanel"）を、画面の state・setState・visible に写す（#786）。
+// JS のタブ（role="tab" と aria-controls で指す role="tabpanel"）を、画面の state・setState・visible に写す。
 // test/html/tabs.html を Chromium で描いた結果（tabs.snapshot.json。描き直しは scripts/html-snapshots.ts）を取り込む。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

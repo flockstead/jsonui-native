@@ -1,7 +1,7 @@
 import Foundation
 import XCTest
 
-/// 動きを止めないシミュレータでしか確かめられないもの（本物のキーボード・スクロールのフレームの時間・動画の再生）を確かめる（#1119。
+/// 動きを止めないシミュレータでしか確かめられないもの（本物のキーボード・スクロールのフレームの時間・動画の再生）を確かめる（
 /// Android の `examples/android/src/androidTest` と同じ役目）。確かめることごとに、ファイルを分けて extension に書く。
 ///
 /// スクショのテスト（``SampleScreenshotTests``）とは別に、動きを止めない形で回す（`scripts/ci-ios-device.sh`。

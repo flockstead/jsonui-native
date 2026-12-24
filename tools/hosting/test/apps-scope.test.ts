@@ -4,7 +4,7 @@ import { checkDocument } from "../src/document.ts";
 import { Store } from "../src/store.ts";
 import { createTestDatabase } from "./sqlite-d1.ts";
 
-// 1 つの D1 で別々のアプリ（店ごとなど）の札を持つ（#1642）。アプリごとの Store は互いの札・トークン・整理の情報を見ない。
+// 1 つの D1 で別々のアプリ（店ごとなど）の札を持つ。アプリごとの Store は互いの札・トークン・整理の情報を見ない。
 
 const NOW = "2026-12-18T00:00:00.000Z";
 

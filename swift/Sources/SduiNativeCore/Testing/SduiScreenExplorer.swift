@@ -1,7 +1,7 @@
 import Foundation
 
 /// 画面ドキュメントの状態を、押す・入れる・アプリの返事を変える・データの応答の組で幅優先にたどり、報告・無いキーの読み・型の合わない
-/// 演算・行き止まり・押せないノード・出し分けの重なりを探す（仕様 `docs/spec/screen-explore.md`、#1085）。描画はしない。
+/// 演算・行き止まり・押せないノード・出し分けの重なりを探す（仕様 `docs/spec/screen-explore.md`）。描画はしない。
 /// Kotlin の `SduiScreenExplorer` と同じ表（`schema/samples/screen-explore`）で同じ結果になる。
 @MainActor
 public enum SduiScreenExplorer {
@@ -47,7 +47,7 @@ private let inputEvent = "input"
 private let dataEvent = "data"
 private let searchPlace = "navigation.search"
 /// 探索の状態（Store の値）に足す、`bind` の無い `swipeCards` の場所 → 払った数。Store には戻さない。Kotlin の `DECKS` と同じ。
-private let exploreDecks = "explore.decks"
+let exploreDecks = "explore.decks"
 /// 1 つの手の後に走らせる `onResult` の数の上限（画面のユニットテストの実行器と同じ）。
 private let maxResultsPerStep = 16
 /// swipeCards を払う向きのイベント（左 → 右）。
@@ -130,7 +130,7 @@ private final class Exploration {
             for name in [entry.node.id, entry.scopedId].compactMap({ $0 }) { counts[Array(name.unicodeScalars), default: 0] += 1 }
         }
         if let nav = document.navigation {
-            for action in nav.actions { counts[Array(action.id.unicodeScalars), default: 0] += 1 }
+            for action in nav.buttons { counts[Array(action.id.unicodeScalars), default: 0] += 1 }
             if nav.search != nil { counts[Array(searchPlace.unicodeScalars), default: 0] += 1 }
         }
         var testIds: [String: String] = [:]
@@ -331,7 +331,7 @@ private final class Exploration {
             guard let locals = entry.locals(in: scope, report: nil) else { continue }
             let props = entry.node.propsBinding.evaluate(in: scope.adding(locals), report: nil).objectValue ?? [:]
             // 行を払って出すボタンは disabled を見ない（画面のユニットテストの swipeAction と同じ）。
-            let swipes = swipeActions(entry, scope: scope)
+            let swipes = Operation.swipeActions(entry, scope: scope)
             if case .bool(true)? = props["disabled"] {
                 if !swipes.isEmpty { lastUserOperable += 1 }
                 out.append(contentsOf: swipes)
@@ -342,9 +342,11 @@ private final class Exploration {
             let input = ExploreInputs.of(type: entry.node.type, props: props, location: "\(entry.location).props", compared: compared)
             skippedInputs.note(id: entry.node.id, location: entry.location, type: entry.node.type, props: props, input: input)
             if let input {
-                // 入力部品は onChange を単独では起こさず、値を入れる手として起こす（入れたのと同じ値なら何も起きないので除く）。
+                // 入力部品は onChange を単独では起こさず、値を入れる手として起こす（今の表示と同じ値なら何も起きないので除く。描画と同じ判定）。
                 let current = store.value(at: input.bind)
-                for value in input.values where !value.strictlyEquals(current) {
+                for value in input.values {
+                    guard case .write = ScreenTestInput.of(type: entry.node.type, props: props, location: entry.location, value: value, current: current)
+                    else { continue }
                     out.append(Operation(
                         entry: entry, event: inputEvent, list: entry.node.events["onChange"], locals: locals, value: value, bind: input.bind,
                         free: freeInputTypes.contains(entry.node.type)
@@ -355,12 +357,16 @@ private final class Exploration {
                 if ExploreInputs.inputTypes.contains(entry.node.type), event == "onChange" { continue }
                 // 表の onChange は見出しの並べ替えの後に走る。並べ替えは手にしないので、単独でも起こさない（screen-explore.md）。
                 if entry.node.type == "table", event == "onChange" { continue }
+                // 並べ替えは、行を動かす手としてだけ起こす（下）。
+                if entry.node.type == "list", event == "onReorder" { continue }
                 // menu を持つノードを押すとメニューが開き、onTap・onLongPress は走らない（screen-tests.md と同じ）。
                 if !entry.node.menu.isEmpty, event == "onTap" || event == "onLongPress" { continue }
+                // 枠を押せない部品の onTap など、描画では走らないイベントは手にしない（screen-tests.md と同じ）。
+                if ScreenTestEvents.isSilent(event, on: entry.node.type, props: props) { continue }
                 // 文字の入力の確定（onSubmit）と欄を離れたとき（onBlur）も、入れた文字から state を書く。
                 let free = freeInputTypes.contains(entry.node.type) && (event == "onSubmit" || event == "onBlur")
                 if entry.node.type == "swipeCards", swipeEvents.contains(event) {
-                    if let op = deckSwipe(entry, event: event, props: props, locals: locals, store: store, snapshot: snapshot) { out.append(op) }
+                    if let op = Operation.deckSwipe(entry, event: event, props: props, locals: locals, store: store, snapshot: snapshot) { out.append(op) }
                     continue
                 }
                 out.append(Operation(entry: entry, event: event, list: entry.node.events[event], locals: locals, free: free))
@@ -368,24 +374,26 @@ private final class Exploration {
             // bind のある swipeCards は、払う向きのイベントが無くても払えば番号が進むので、その向きも払う手にする。Kotlin と同じ。
             if entry.node.type == "swipeCards", let bind = props.exactValue(forKey: "bind"), bind != .null {
                 for event in swipeEvents where entry.node.events[event] == nil {
-                    if let op = deckSwipe(entry, event: event, props: props, locals: locals, store: store, snapshot: snapshot) { out.append(op) }
+                    if let op = Operation.deckSwipe(entry, event: event, props: props, locals: locals, store: store, snapshot: snapshot) { out.append(op) }
                 }
             }
+            // 行を並べ替える手（仕様 14.1 節の reorder。onReorder が無くても、並びが変わるので起こす）。Kotlin と同じ。
+            if let op = Operation.reorder(entry, props: props, locals: locals, store: store) { out.append(op) }
             // menu の項目を選ぶ手（仕様 13 節）。
             for (i, item) in entry.node.menu.enumerated() {
                 out.append(Operation(entry: entry, event: "menu.\(i).onTap", list: item.onTap, locals: locals, pick: i))
             }
-            // swipeCards は、払える（残りのカードがある）ときだけ押せるものに数える。Kotlin と同じ。
-            let canSwipe = out[first...].contains { $0.deck != nil }
-            if isUserOperable(entry.node, canSwipe: canSwipe) || !swipes.isEmpty { lastUserOperable += 1 }
+            // swipeCards は払える（残りのカードがある）とき、list は行を並べ替えられるときだけ、押せるものに数える。Kotlin と同じ。
+            let canMove = out[first...].contains { $0.deck != nil || $0.reorders }
+            if isUserOperable(entry.node, canMove: canMove) || !swipes.isEmpty { lastUserOperable += 1 }
             out.append(contentsOf: swipes)
         }
         // ナビゲーションのバーのボタンと検索欄（いつも出ていて押せる）。
         if let nav = document.navigation {
-            for action in nav.actions {
+            for action in nav.buttons {
                 lastUserOperable += 1
                 out.append(Operation(
-                    entry: nil, event: "onTap", list: action.onTap, locals: [:], place: "navigation.actions.\(action.index)", placeId: action.id
+                    entry: nil, event: "onTap", list: action.onTap, locals: [:], place: action.location, placeId: action.id
                 ))
             }
             if let search = nav.search {
@@ -393,7 +401,7 @@ private final class Exploration {
                 let current = store.value(at: search.bind)
                 for text in ExploreInputs.texts(compared) {
                     let value = JsonValue.string(text)
-                    if value.strictlyEquals(current) { continue }
+                    guard case .write = ScreenTestInput.search(value: value, current: current) else { continue }
                     out.append(Operation(
                         entry: nil, event: inputEvent, list: search.onChange, locals: [:], value: value, bind: search.bind, place: searchPlace,
                         free: true
@@ -409,7 +417,7 @@ private final class Exploration {
             let value = current["value"] ?? .null
             let base = current.objectValue ?? [:]
             let failure = JsonValue.object(["message": .string(failureMessage), "data": .null])
-            // paging のあるデータソースは、続きの読み込み中・続きの失敗・続きのページも届ける（ExplorePaging、#1502。Kotlin と同じ）。
+            // paging のあるデータソースは、続きの読み込み中・続きの失敗・続きのページも届ける（ExplorePaging。Kotlin と同じ）。
             let paging = document.data[source]?.paging
             let firsts = successes.map { success in
                 paging.map { ExplorePaging.firstPage(base, success, $0) } ?? published(base, "success", success, .null)
@@ -423,55 +431,6 @@ private final class Exploration {
             }
         }
         return out
-    }
-
-    /// `swipeCards` のいちばん上のカードを `event` の向きに払う手（画面のユニットテストの `swipe` と同じ。仕様 14.4 節）。
-    /// いちばん上の番号は `bind`（`SduiSwipeDeck.top`）から、`bind` が無い・読めないなら 0。残りのカードが無ければ `nil`。Kotlin と同じ。
-    private func deckSwipe(
-        _ entry: ExploreNode, event: String, props: [String: JsonValue], locals: [String: JsonValue], store: SduiStore,
-        snapshot: JsonValue
-    ) -> Operation? {
-        let items = props.exactValue(forKey: "items")?.arrayValue ?? []
-        // JsonValue は nil リテラルで .null になるので、null を外すのは Optional.none と書く（`nil` だと .null が残る）。
-        let bindValue = props.exactValue(forKey: "bind").flatMap { value -> JsonValue? in value == .null ? Optional.none : value }
-        let bindAt = "\(entry.location).props.bind"
-        let bind = bindValue?.stringValue.flatMap(JsonPath.init(statePath:)).map { JsonPath([SduiStore.stateScope] + $0.segments) }
-        var issues: [SduiIssue] = []
-        // 読めない bind は報告して、無いときと同じく扱う（画面のユニットテストの実行器と同じ）。
-        if bindValue != nil && bind == nil { issues.append(SduiIssue(.invalidProp, at: bindAt, "cannot read the swipeCards bind")) }
-        // bind が無い・読めないなら、探索の状態に持つ払った数から（画面のユニットテストの実行器が中で数えるのと同じ）。Kotlin と同じ。
-        var top = snapshot[exploreDecks]?[entry.location]?.numberValue.map { Int($0) } ?? 0
-        if let bind {
-            let sink = ExploreSink()
-            top = SduiSwipeDeck.top(of: store.value(at: bind), count: items.count, location: bindAt, report: { sink.append($0) })
-            issues += sink.issues
-        }
-        guard top < items.count else { return nil }
-        var cardLocals = locals
-        cardLocals["item"] = items[top]
-        cardLocals["index"] = .number(Double(top))
-        return Operation(
-            entry: entry, event: event, list: entry.node.events[event], locals: cardLocals, value: .number(Double(top + 1)), bind: bind,
-            deck: DeckSwipe(issues: issues, bound: bind != nil)
-        )
-    }
-
-    /// 縦の `list` の行（`template` のルート）の `swipeActions` を押す手（仕様 14.1 節。先頭側 → 末尾側、それぞれ書いた順）。
-    /// `list` の `axis` は `list` 自身のスコープで評価し、ボタンは行のスコープ（部品を使う行でも args は入れない）で実行する。Kotlin と同じ。
-    private func swipeActions(_ entry: ExploreNode, scope: SduiScope) -> [Operation] {
-        // sectionHeader のルートも項目の中として評価するが、払えるのは template のルート（行）だけ。
-        guard let actions = entry.node.swipeActions, entry.location.hasSuffix(".template"), entry.path.count >= 2 else { return [] }
-        let owner = entry.path[entry.path.count - 2]
-        guard owner.type == "list", let ownerLocals = entry.locals(in: scope, report: nil, upTo: entry.path.count - 1) else { return [] }
-        let ownerScope = ownerLocals.isEmpty ? scope : scope.adding(ownerLocals)
-        if owner.propsBinding.evaluate(in: ownerScope, report: nil)["axis"]?.stringValue == "horizontal" { return [] }
-        guard let rowLocals = entry.locals(in: scope, report: nil, ownArgs: false) else { return [] }
-        let sides: [(name: String, buttons: [SduiMenuItem])] = [("leading", actions.leading), ("trailing", actions.trailing)]
-        return sides.flatMap { side, buttons in
-            buttons.enumerated().map { i, button in
-                Operation(entry: entry, event: "swipeActions.\(side).\(i).onTap", list: button.onTap, locals: rowLocals, pick: i, side: side)
-            }
-        }
     }
 
     /// データソースの値（`data.<名前>` で読める形）。`base` のほかのキーは残す。
@@ -497,26 +456,30 @@ private final class Exploration {
     private func step(_ snapshot: JsonValue, _ op: Operation, _ forced: [Int]) async -> StepOutcome {
         // ノードの data を隠した data は、call の先からも見える（11.1 節。Kotlin と同じ）。
         let nodeData = op.locals[SduiStore.dataScope]
-        let store = restore(snapshot, data: nodeData)
+        var store = restore(snapshot, data: nodeData)
         let sink = ExploreSink()
         let chooser = Chooser(forced)
-        var runner = SduiActionRunner(
-            store: store,
-            actions: document.actions,
-            handler: ExploreHandler(chooser: chooser, sink: sink, results: results),
-            fetcher: ExploreFetcher(chooser: chooser, requests: requests),
-            functions: functions,
-            report: { sink.append($0) },
-            strings: strings,
-            // レンダラが受け持つアクションは、走ったものとして続ける（たどる先は画面の外）。
-            reload: { _ in .handled() },
-            loadMore: { _ in .handled() },
-            // 画面のテストの実行器ではレンダラが無いので actionNotHandled の報告になる（テストの expect.issues に入れる）。
-            scroll: { _ in sink.appendRendererOnly(); return .handled() },
-            swipe: { _, _ in sink.appendRendererOnly(); return .handled() },
-            focus: { _ in sink.appendRendererOnly(); return true }
-        )
-        runner.probe = SduiEvaluationProbe { sink.append($0) }
+        func makeRunner(_ store: SduiStore) -> SduiActionRunner {
+            var runner = SduiActionRunner(
+                store: store,
+                actions: document.actions,
+                handler: ExploreHandler(chooser: chooser, sink: sink, results: results),
+                fetcher: ExploreFetcher(chooser: chooser, requests: requests),
+                functions: functions,
+                report: { sink.append($0) },
+                strings: strings,
+                // レンダラが受け持つアクションは、走ったものとして続ける（たどる先は画面の外）。
+                reload: { _ in .handled() },
+                loadMore: { _ in .handled() },
+                // 画面のテストの実行器ではレンダラが無いので actionNotHandled の報告になる（テストの expect.issues に入れる）。
+                scroll: { _ in sink.appendRendererOnly(); return .handled() },
+                swipe: { _, _ in sink.appendRendererOnly(); return .handled() },
+                focus: { _ in sink.appendRendererOnly(); return true }
+            )
+            runner.probe = SduiEvaluationProbe { sink.append($0) }
+            return runner
+        }
+        var runner = makeRunner(store)
         if let source = op.source {
             if let value = op.value { store.setData(value, for: source) }
         } else if let deck = op.deck {
@@ -533,7 +496,8 @@ private final class Exploration {
             if written, let list = op.list { _ = await runner.run(list, at: "\(op.at).\(op.event)", locals: op.locals) }
         } else if let bind = op.bind {
             let at = op.at
-            let bindAt = op.entry != nil ? "\(at).props.bind" : "\(at).bind"
+            let bindAt = op.reorders ? "\(at).props.reorder.bind" : op.entry != nil ? "\(at).props.bind" : "\(at).bind"
+            let event = op.reorders ? op.event : "onChange"
             var written = true
             if let value = op.value {
                 do {
@@ -544,11 +508,17 @@ private final class Exploration {
                     written = false
                 }
             }
-            if written, let list = op.list { _ = await runner.run(list, at: "\(at).onChange", locals: op.locals) }
+            if written, let list = op.list { _ = await runner.run(list, at: "\(at).\(event)", locals: op.locals) }
         } else if let list = op.list {
             _ = await runner.run(list, at: "\(op.at).\(op.event)", locals: op.locals)
         }
-        // 開いた画面が返した値で onResult を走らせる（画面のユニットテストの実行器と同じ順・場所・上限。#1483）。
+        // 開いた画面が返した値で onResult を走らせる（画面のユニットテストの実行器と同じ順・場所・上限）。
+        // onResult は画面の data で走る（送ったノードの data は、call の先からも見えない。仕様 1.5 節・11.1 節。Kotlin と同じ）。
+        if nodeData != nil, sink.hasDelivered, var current = snapshot.objectValue {
+            current["state"] = store.value(at: JsonPath(["state"]))
+            store = restore(.object(current))
+            runner = makeRunner(store)
+        }
         var delivered = 0
         while delivered < maxResultsPerStep, let (onResult, result) = sink.takeDelivered() {
             delivered += 1
@@ -645,14 +615,14 @@ private final class Exploration {
     /// 人が押す・入れるノードか（`neverOperable` で見るもの）。
     private func isTappable(_ node: SduiNode) -> Bool {
         ExploreInputs.inputTypes.contains(node.type)
-            || userEvents.contains { node.events[$0] != nil && !(!node.menu.isEmpty && $0 != "onSubmit") }
+            || userEvents.contains { node.events[$0] != nil && ScreenTestEvents.runs($0, on: node.type) && !(!node.menu.isEmpty && $0 != "onSubmit") }
     }
 
     /// 押せるものに数えるノードか（`deadEnd` で見るもの）。
-    /// `swipeCards` は払う向きのイベントを持つかでなく、今払える（`canSwipe`：残りのカードがあり、払う手がある）かで数える。Kotlin と同じ。
-    private func isUserOperable(_ node: SduiNode, canSwipe: Bool) -> Bool {
-        isTappable(node) || !node.menu.isEmpty || canSwipe
-            || otherUserEvents.contains { node.events[$0] != nil && !(node.type == "swipeCards" && swipeEvents.contains($0)) }
+    /// `swipeCards` は払う向きのイベントを持つかでなく、今払えるか・行を並べ替えられるか（`canMove`：その手がある）で数える。Kotlin と同じ。
+    private func isUserOperable(_ node: SduiNode, canMove: Bool) -> Bool {
+        isTappable(node) || !node.menu.isEmpty || canMove
+            || otherUserEvents.contains { node.events[$0] != nil && ScreenTestEvents.runs($0, on: node.type) && !(node.type == "swipeCards" && swipeEvents.contains($0)) }
     }
 
     /// `props.disabled` を定数の `true` で書いたノードか。
@@ -762,6 +732,8 @@ private final class Exploration {
             if op.deck != nil {
                 let direction = op.event == "onSwipeLeft" ? "left" : "right"
                 steps.append(.object(["swipe": .object(["id": .string(id), "direction": .string(direction)])]))
+            } else if op.reorders {
+                steps.append(.object(["reorder": .object(["id": .string(id), "from": .number(0), "to": .number(1)])]))
             } else if let pick = op.pick, let side = op.side {
                 steps.append(.object(["swipeAction": .object(["id": .string(id), "side": .string(side), "item": .number(Double(pick))])]))
             } else if let pick = op.pick {
@@ -888,11 +860,11 @@ struct ExploreNode {
                 guard let first = owner.propsBinding.evaluate(in: here, report: nil)["items"]?.arrayValue?.first else { return nil }
                 locals.merge(["item": first, "index": .number(0)]) { _, new in new }
             }
-            // async の中は、今の data.<source> で描くスロット（14.2 節）の中だけが出ている（#1503。Kotlin と同じ）。
+            // async の中は、今の data.<source> で描くスロット（14.2 節）の中だけが出ている（Kotlin と同じ）。
             if i > 0, path[i - 1].type == "async", !readsNodeData(async: i - 1),
                let drawn = Self.asyncSlot(path[i - 1], in: scope), slotKeys[i] != drawn { return nil }
             let outside = locals.isEmpty ? scope : scope.adding(locals)
-            // panel の中身は bind が true の間だけ描く（13 節。null・bool 以外は閉じている。#1534。Kotlin と同じ）。
+            // panel の中身は bind が true の間だけ描く（13 節。null・bool 以外は閉じている。Kotlin と同じ）。
             // bind は部品の args も足したスコープで評価する（レンダラ・画面のテストと同じ）。
             if i > 0, path[i - 1].type == "panel", slotKeys[i] == nil, !Self.panelOpen(path[i - 1], in: outside) { return nil }
             let data = dataVisible(at: i, in: scope)

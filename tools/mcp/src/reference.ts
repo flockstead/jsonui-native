@@ -1,4 +1,4 @@
-// 画面を組む AI が読む、sdui-json-native の部品・アクション・関数・仕様・見本の参照（#1262）。MCP に触らない純粋な部分。
+// 画面を組む AI が読む、sdui-json-native の部品・アクション・関数・仕様・見本の参照。MCP に触らない純粋な部分。
 // 中身はリポジトリの正本（能力表 schema/capabilities.json・JSON Schema・仕様 docs/spec・エディタの部品の一覧とテンプレ・
 // 見本 tools/editor/samples）から毎回組み立て、ここに部品の説明を写して持たない（写すと正本とずれる）。
 
@@ -29,7 +29,7 @@ interface Capabilities {
   components: Array<{ type: string; props: string[]; since: string }>;
   actions: Array<{ type: string; params: string[]; example: Json; since: string }>;
   enums: Array<{ component?: string; action?: string; prop?: string; param?: string; values: Json[] }>;
-  additions: Array<{ component?: string; action?: string; prop?: string; param?: string; since: string; example?: Json; older?: string }>;
+  additions: Array<{ navigation?: string; component?: string; action?: string; prop?: string; param?: string; since: string; example?: Json; older?: string }>;
 }
 
 export interface ReferenceSources {
@@ -264,7 +264,7 @@ export function readExample(sources: ReferenceSources, name: string, pointer = "
 }
 
 /**
- * 画面のテストの見本を回すのに要るもの（#1543）。見本のテストはデータの契約の見本から始まる（無いと data を読む画面のテストが落ちる）。
+ * 画面のテストの見本を回すのに要るもの。見本のテストはデータの契約の見本から始まる（無いと data を読む画面のテストが落ちる）。
  * 部品の束のある組は束も渡す。テストでないものは null。
  */
 export function testsNote(sources: ReferenceSources, name: string): string | null {
@@ -467,7 +467,7 @@ function actionRule(defs: JsonObject, type: string): Json {
 }
 
 /**
- * props の外（ノードの直下）に書くキー（`async` の `source`・`content` など）と、表の行が無い部品の説明の節の書き出し（#1431）。
+ * props の外（ノードの直下）に書くキー（`async` の `source`・`content` など）と、表の行が無い部品の説明の節の書き出し。
  * props を持たない部品（`async`）は、props が空で表の行も無く、何を書けばよいかがスキーマの決まりにしか出なかった。
  */
 /** specText の長さの上限（文字）。 */
@@ -495,7 +495,7 @@ function nodeKeysOf(sources: ReferenceSources, defs: JsonObject, type: string, p
 }
 
 /**
- * ノードに書けるイベント（#1458）。スキーマは `^on[A-Z]` で受けるだけで部品ごとの違いを持たないので、仕様の節から書き写した表にする。
+ * ノードに書けるイベント。スキーマは `^on[A-Z]` で受けるだけで部品ごとの違いを持たないので、仕様の節から書き写した表にする。
  * 名前はエディタの検査が知っている名前（`NODE_EVENTS`）と同じ（テストが突き合わせる）。
  */
 export const COMMON_EVENTS: ReadonlyArray<{ name: string; when: string }> = [
@@ -515,12 +515,13 @@ export const COMPONENT_EVENTS: Readonly<Record<string, ReadonlyArray<{ name: str
   datePicker: [ON_CHANGE],
   calendar: [ON_CHANGE],
   pager: [{ name: "onChange", when: "めくって止まったページが変わり、bind に番号を書いた後（14.3 節）" }],
-  list: [PULL, { name: "onEndReached", when: "末尾から endThreshold 個のどれかが描かれたとき（14.1 節）" }, { name: "onStartReached", when: "先頭から startThreshold 個のどれかが描かれたとき（14.1 節）" }],
+  list: [PULL, { name: "onEndReached", when: "末尾から endThreshold 個のどれかが描かれたとき（14.1 節）" }, { name: "onStartReached", when: "先頭から startThreshold 個のどれかが描かれたとき（14.1 節）" }, { name: "onReorder", when: "props.reorder で行を並べ替え、bind に新しい配列を書いた後（item は動かした項目、index は新しい番号。14.1 節）" }],
   grid: [PULL, { name: "onEndReached", when: "末尾から endThreshold 個のどれかが描かれたとき（14.1 節）" }, { name: "onStartReached", when: "先頭から startThreshold 個のどれかが描かれたとき（14.1 節）" }],
   scroll: [PULL],
   panel: [{ name: "onDismiss", when: "使う人が閉じたとき（外を押す・払う。13 節）" }],
   text: [{ name: "onLink", when: "format: markdown のリンクを押したとき（link で URL を読む）" }],
   markdown: [{ name: "onLink", when: "リンクを押したとき（link で URL を読む）" }],
+  html: [{ name: "onLink", when: "リンクを押したとき（link で URL を読む）" }],
   map: [{ name: "onPinTap", when: "ピンを押したとき（押したピンを読める）" }],
   table: [{ name: "onRowTap", when: "データの行を押したとき（item で JSON に書いた行、index で rows の中の番号を読める）" }],
   swipeCards: [{ name: "onSwipeLeft", when: "左へ払い切ったとき（item・index を読める。14.4 節）" }, { name: "onSwipeRight", when: "右へ払い切ったとき（14.4 節）" }],

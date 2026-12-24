@@ -7,7 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** 報告を手元に溜めるログ（#19）。Swift の `IssueLogTests` と同じ。 */
+/** 報告を手元に溜めるログ。Swift の `IssueLogTests` と同じ。 */
 class IssueLogTest {
     private fun issue(location: String, message: String = "bad", code: SduiIssue.Code = SduiIssue.Code.INVALID_PROP) =
         SduiIssue(code, location, message)

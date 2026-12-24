@@ -55,7 +55,7 @@ public data class SduiScreenExploreStep(
 
 /**
  * 画面ドキュメントの状態を、押す・アプリの返事を変えるの組で幅優先にたどり、どこかで報告・無いキーの読み・型の合わない演算が
- * 出ないかを確かめる（仕様 `docs/spec/screen-explore.md`、#1085）。描画はしない（[SduiScreenTest] と同じくコアだけ）。
+ * 出ないかを確かめる（仕様 `docs/spec/screen-explore.md`）。描画はしない（[SduiScreenTest] と同じくコアだけ）。
  */
 public object SduiScreenExplorer {
     /**
@@ -109,7 +109,7 @@ private class Exploration(
         val counts = HashMap<String, Int>()
         for (entry in nodes) for (name in listOfNotNull(entry.node.id, entry.scopedId)) counts[name] = (counts[name] ?: 0) + 1
         document.navigation?.let { nav ->
-            for (action in nav.actions) counts[action.id] = (counts[action.id] ?: 0) + 1
+            for (action in nav.buttons) counts[action.id] = (counts[action.id] ?: 0) + 1
             if (nav.search != null) counts[SEARCH] = (counts[SEARCH] ?: 0) + 1
         }
         buildMap {
@@ -318,10 +318,10 @@ private class Exploration(
             val input = ExploreInputs.of(entry.node.type, props, "${entry.location}.props", compared)
             skippedInputs.note(entry.node.id, entry.location, entry.node.type, props, input)
             if (input != null) {
-                // 入力部品は onChange を単独では起こさず、値を入れる手として起こす（入れたのと同じ値なら何も起きないので除く）。
+                // 入力部品は onChange を単独では起こさず、値を入れる手として起こす（今の表示と同じ値なら何も起きないので除く。描画と同じ判定）。
                 val current = store.value(input.bind)
                 for (value in input.values) {
-                    if (value.strictlyEquals(current)) continue
+                    if (ScreenTestInput.of(entry.node.type, props, entry.location, value, current) != ScreenTestInput.Write) continue
                     out += Operation(entry, INPUT, entry.node.events["onChange"], locals, value = value, bind = input.bind, free = entry.node.type in FREE_INPUT_TYPES)
                 }
             }
@@ -330,8 +330,12 @@ private class Exploration(
                 if (entry.node.type in ExploreInputs.INPUT_TYPES && event == "onChange") continue
                 // 表の onChange は見出しの並べ替えの後に走る。並べ替えは手にしないので、単独でも起こさない（screen-explore.md）。
                 if (entry.node.type == "table" && event == "onChange") continue
+                // 並べ替えは、行を動かす手としてだけ起こす（下）。
+                if (entry.node.type == "list" && event == "onReorder") continue
                 // menu を持つノードを押すとメニューが開き、onTap・onLongPress は走らない（screen-tests.md と同じ）。
                 if (entry.node.menu.isNotEmpty() && (event == "onTap" || event == "onLongPress")) continue
+                // 枠を押せない部品の onTap など、描画では走らないイベントは手にしない（screen-tests.md と同じ）。
+                if (ScreenTestEvents.isSilent(event, entry.node.type, props)) continue
                 // 文字の入力の確定（onSubmit）と欄を離れたとき（onBlur）も、入れた文字から state を書く。
                 val free = entry.node.type in FREE_INPUT_TYPES && (event == "onSubmit" || event == "onBlur")
                 if (entry.node.type == "swipeCards" && event in SWIPE_EVENTS) {
@@ -344,25 +348,27 @@ private class Exploration(
             if (entry.node.type == "swipeCards" && props["bind"].let { it != null && it != JsonValue.Null }) {
                 for (event in SWIPE_EVENTS) if (event !in entry.node.events) deckSwipe(entry, event, props, locals, store, snapshot)?.let { out += it }
             }
+            // 行を並べ替える手（仕様 14.1 節の reorder。onReorder が無くても、並びが変わるので起こす）。
+            Operation.reorder(entry, props, locals, store)?.let { out += it }
             // menu の項目を選ぶ手（仕様 13 節）。
             entry.node.menu.forEachIndexed { i, item -> out += Operation(entry, "menu.$i.onTap", item.onTap, locals, pick = i) }
-            // swipeCards は、払える（残りのカードがある）ときだけ押せるものに数える。
-            val canSwipe = (first until out.size).any { out[it].deck != null }
-            if (isUserOperable(entry.node, canSwipe) || swipes.isNotEmpty()) lastUserOperable++
+            // swipeCards は払える（残りのカードがある）とき、list は行を並べ替えられるときだけ、押せるものに数える。
+            val canMove = (first until out.size).any { out[it].deck != null || out[it].reorders }
+            if (isUserOperable(entry.node, canMove) || swipes.isNotEmpty()) lastUserOperable++
             out += swipes
         }
         // ナビゲーションのバーのボタンと検索欄（いつも出ていて押せる）。
         document.navigation?.let { nav ->
-            for (action in nav.actions) {
+            for (action in nav.buttons) {
                 lastUserOperable++
-                out += Operation(null, "onTap", action.onTap, emptyMap(), place = "navigation.actions.${action.index}", placeId = action.id)
+                out += Operation(null, "onTap", action.onTap, emptyMap(), place = action.location, placeId = action.id)
             }
             nav.search?.let { search ->
                 lastUserOperable++
                 val current = store.value(search.bind)
                 for (text in ExploreInputs.texts(compared)) {
                     val value = JsonValue.Str(text)
-                    if (value.strictlyEquals(current)) continue
+                    if (ScreenTestInput.search(value, current) != ScreenTestInput.Write) continue
                     out += Operation(null, INPUT, search.onChange, emptyMap(), value = value, bind = search.bind, place = SEARCH, free = true)
                 }
                 out += Operation(null, "onCancel", search.onCancel, emptyMap(), place = SEARCH)
@@ -376,7 +382,7 @@ private class Exploration(
             // 今の値（ページ送りの loadingMore・hasMore・moreError を含む）を土台に、status・value・error だけを替える。
             val base = current.objectValue.orEmpty()
             val failure = obj("message" to JsonValue.Str(FAILURE), "data" to JsonValue.Null)
-            // paging のあるデータソースは、続きの読み込み中・続きの失敗・続きのページも届ける（ExplorePaging、#1502）。
+            // paging のあるデータソースは、続きの読み込み中・続きの失敗・続きのページも届ける（ExplorePaging）。
             val paging = document.data[source]?.paging
             val candidates = listOf(
                 published(base, "loading", value, JsonValue.Null),
@@ -461,9 +467,9 @@ private class Exploration(
     private suspend fun step(snapshot: JsonValue, op: Operation, forced: List<Int>): StepOutcome {
         // ノードの data を隠した data は、call の先からも見える（11.1 節）。
         val nodeData = op.locals[SduiStore.DATA_SCOPE]
-        val store = restore(snapshot, nodeData ?: snapshot[SduiStore.DATA_SCOPE])
+        var store = restore(snapshot, nodeData ?: snapshot[SduiStore.DATA_SCOPE])
         val issues = mutableListOf<SduiIssue>()
-        // 画面のテストの実行器がこの手で報告する code の列と、issues のそれぞれのその中の位置（#1484）。
+        // 画面のテストの実行器がこの手で報告する code の列と、issues のそれぞれのその中の位置。
         val testCodes = mutableListOf<String>()
         val slots = mutableListOf<Int>()
         val report = { issue: SduiIssue ->
@@ -478,7 +484,7 @@ private class Exploration(
         val handler = ExploreHandler(chooser, results, onBack = { v ->
             if (returns.size < SduiScreenExplorer.MAX_RETURNS) returns.putIfAbsent(v.canonicalJson, v)
         }) { resultWritten += ExploreResults.stateWrites(it.onResult, document.actions) }
-        val runner = SduiActionRunner(
+        fun makeRunner(store: SduiStore) = SduiActionRunner(
             store = store,
             actions = document.actions,
             handler = handler,
@@ -501,8 +507,8 @@ private class Exploration(
                 rendererOnly()
                 SduiActionResult.Handled()
             },
-        )
-        runner.probe = SduiEvaluationProbe { notes += it }
+        ).also { it.probe = SduiEvaluationProbe { note -> notes += note } }
+        var runner = makeRunner(store)
         when {
             op.source != null -> op.value?.let { store.setData(it, op.source) }
             op.deck != null -> {
@@ -522,7 +528,14 @@ private class Exploration(
             }
             op.bind != null -> {
                 val at = op.at
-                val bindAt = if (op.entry != null) "$at.props.bind" else "$at.bind"
+                val bindAt = if (op.reorders) {
+                    "$at.props.reorder.bind"
+                } else if (op.entry != null) {
+                    "$at.props.bind"
+                } else {
+                    "$at.bind"
+                }
+                val event = if (op.reorders) op.event else "onChange"
                 val written = try {
                     op.value?.let { store.set(it, op.bind) }
                     true
@@ -534,11 +547,18 @@ private class Exploration(
                     report(SduiIssue(SduiIssue.Code.INVALID_PROP, bindAt, "cannot write the input: ${e.message}"))
                     false
                 }
-                if (written) op.list?.let { runner.run(it, "$at.onChange", op.locals) }
+                if (written) op.list?.let { runner.run(it, "$at.$event", op.locals) }
             }
             else -> op.list?.let { runner.run(it, "${op.at}.${op.event}", op.locals) }
         }
-        // 開いた画面が返した値で onResult を走らせる（画面のユニットテストの実行器と同じ順・場所・上限。#1483）。
+        // 開いた画面が返した値で onResult を走らせる（画面のユニットテストの実行器と同じ順・場所・上限）。
+        // onResult は画面の data で走る（送ったノードの data は、call の先からも見えない。仕様 1.5 節・11.1 節）。
+        if (nodeData != null && handler.delivered.isNotEmpty()) {
+            val current = LinkedHashMap(snapshot.objectValue.orEmpty())
+            current["state"] = store.value(JsonPath(listOf("state")))
+            store = restore(JsonValue.Object(current))
+            runner = makeRunner(store)
+        }
         var delivered = 0
         while (++delivered <= MAX_RESULTS_PER_STEP) {
             val (onResult, result) = handler.delivered.removeFirstOrNull() ?: break
@@ -629,15 +649,15 @@ private class Exploration(
 
     /** 人が押す・入れるノードか（`neverOperable` で見るもの：`onTap`・`onLongPress`・`onSubmit` を持つか、入力部品）。 */
     private fun isTappable(node: SduiNode): Boolean =
-        node.type in ExploreInputs.INPUT_TYPES || USER_EVENTS.any { it in node.events && !(node.menu.isNotEmpty() && it != "onSubmit") }
+        node.type in ExploreInputs.INPUT_TYPES || USER_EVENTS.any { it in node.events && ScreenTestEvents.runs(it, node.type) && !(node.menu.isNotEmpty() && it != "onSubmit") }
 
     /**
      * 押せるものに数えるノードか（`deadEnd` で見るもの：[isTappable] に、メニュー・地図のピン・払える `swipeCards` を足す）。
-     * `swipeCards` は払う向きのイベントを持つかでなく、今払える（[canSwipe]：残りのカードがあり、払う手がある）かで数える。
+     * `swipeCards` は払う向きのイベントを持つかでなく、今払えるか・行を並べ替えられるか（[canMove]：その手がある）で数える。
      */
-    private fun isUserOperable(node: SduiNode, canSwipe: Boolean): Boolean =
-        isTappable(node) || node.menu.isNotEmpty() || canSwipe ||
-            OTHER_USER_EVENTS.any { it in node.events && !(node.type == "swipeCards" && it in SWIPE_EVENTS) }
+    private fun isUserOperable(node: SduiNode, canMove: Boolean): Boolean =
+        isTappable(node) || node.menu.isNotEmpty() || canMove ||
+            OTHER_USER_EVENTS.any { it in node.events && ScreenTestEvents.runs(it, node.type) && !(node.type == "swipeCards" && it in SWIPE_EVENTS) }
 
     /** `props.disabled` を定数の `true` で書いた（押せないことを見せる見本など、わざと押せなくした）ノードか。 */
     private fun isFixedDisabled(node: SduiNode): Boolean =
@@ -760,6 +780,8 @@ private class Exploration(
             steps += when {
                 op.deck != null ->
                     obj("swipe" to obj("id" to JsonValue.Str(id), "direction" to JsonValue.Str(if (op.event == "onSwipeLeft") "left" else "right")))
+                op.reorders ->
+                    obj("reorder" to obj("id" to JsonValue.Str(id), "from" to JsonValue.Number(0.0), "to" to JsonValue.Number(1.0)))
                 op.side != null && pick != null ->
                     obj("swipeAction" to obj("id" to JsonValue.Str(id), "side" to JsonValue.Str(op.side), "item" to pick))
                 pick != null -> obj("menu" to obj("id" to JsonValue.Str(id), "item" to pick))

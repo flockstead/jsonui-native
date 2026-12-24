@@ -1,0 +1,408 @@
+{
+  "description": "端末で画面を描き、式を評価する場所ごとに、読める値をまとめて比べる。レンダラが場所ごとに正しい範囲（一時スコープ・ノードの data・画面の data）を渡しているかを見る（#1833）。両 OS のレンダラのテストが読む。env・fetch（request をそのまま返す）で document を描き、custom アクション（name と params）と、アプリの部品 probe の評価済みの props（name は props）を集め、並び順を問わずに expect と比べる。場所を足したら 1 行足す",
+  "document": {
+    "state": {
+      "v": "状態",
+      "rows": [
+        "あ",
+        "い"
+      ]
+    },
+    "data": {
+      "s": {
+        "request": "画面❤️"
+      }
+    },
+    "actions": {
+      "named": [
+        {
+          "type": "custom",
+          "name": "call",
+          "params": {
+            "item": "${item}",
+            "index": "${index}",
+            "args": "${args.v}",
+            "screen": "${data.s.value}",
+            "node": "${data.n.value}",
+            "state": "${state.v}",
+            "env": "${env.v}"
+          }
+        }
+      ]
+    },
+    "components": {
+      "part": {
+        "args": {
+          "v": null
+        },
+        "body": {
+          "type": "text",
+          "props": {
+            "text": "x"
+          },
+          "onAppear": {
+            "type": "custom",
+            "name": "component",
+            "params": {
+              "item": "${item}",
+              "index": "${index}",
+              "args": "${args.v}",
+              "screen": "${data.s.value}",
+              "node": "${data.n.value}",
+              "state": "${state.v}",
+              "env": "${env.v}"
+            }
+          }
+        }
+      }
+    },
+    "body": {
+      "type": "column",
+      "children": [
+        {
+          "type": "column",
+          "data": {
+            "n": {
+              "request": "外が"
+            }
+          },
+          "visible": "${data.s.status == 'success'}",
+          "onAppear": {
+            "type": "custom",
+            "name": "own",
+            "params": {
+              "item": "${item}",
+              "index": "${index}",
+              "args": "${args.v}",
+              "screen": "${data.s.value}",
+              "node": "${data.n.value}",
+              "state": "${state.v}",
+              "env": "${env.v}"
+            }
+          },
+          "children": [
+            {
+              "type": "text",
+              "visible": "${data.s.status == 'success' && data.n.status == 'success'}",
+              "props": {
+                "text": "x"
+              },
+              "onAppear": {
+                "type": "custom",
+                "name": "child",
+                "params": {
+                  "item": "${item}",
+                  "index": "${index}",
+                  "args": "${args.v}",
+                  "screen": "${data.s.value}",
+                  "node": "${data.n.value}",
+                  "state": "${state.v}",
+                  "env": "${env.v}"
+                }
+              }
+            },
+            {
+              "type": "probe",
+              "visible": "${data.s.status == 'success' && data.n.status == 'success'}",
+              "props": {
+                "item": "${item}",
+                "index": "${index}",
+                "args": "${args.v}",
+                "screen": "${data.s.value}",
+                "node": "${data.n.value}",
+                "state": "${state.v}",
+                "env": "${env.v}"
+              }
+            },
+            {
+              "type": "text",
+              "visible": "${data.s.status == 'success' && data.n.status == 'success'}",
+              "props": {
+                "text": "x"
+              },
+              "onAppear": {
+                "type": "call",
+                "name": "named"
+              }
+            },
+            {
+              "type": "text",
+              "visible": "${data.s.status == 'success' && data.n.status == 'success'}",
+              "props": {
+                "text": "x"
+              },
+              "onAppear": {
+                "type": "request",
+                "request": {
+                  "node": "${data.n.value}"
+                },
+                "onSuccess": [
+                  {
+                    "type": "custom",
+                    "name": "onSuccess",
+                    "params": {
+                      "item": "${item}",
+                      "index": "${index}",
+                      "args": "${args.v}",
+                      "screen": "${data.s.value}",
+                      "node": "${data.n.value}",
+                      "state": "${state.v}",
+                      "env": "${env.v}",
+                      "result": "${result.node}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "@component/part",
+              "visible": "${data.s.status == 'success' && data.n.status == 'success'}",
+              "args": {
+                "v": "${data.n.value}"
+              }
+            },
+            {
+              "type": "column",
+              "visible": "${data.s.status == 'success' && data.n.status == 'success'}",
+              "data": {
+                "s": {
+                  "request": "内 ${data.s.value}"
+                }
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "visible": "${data.s.status == 'success'}",
+                  "props": {
+                    "text": "x"
+                  },
+                  "onAppear": {
+                    "type": "custom",
+                    "name": "hidden",
+                    "params": {
+                      "item": "${item}",
+                      "index": "${index}",
+                      "args": "${args.v}",
+                      "screen": "${data.s.value}",
+                      "node": "${data.n.value}",
+                      "state": "${state.v}",
+                      "env": "${env.v}"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "list",
+              "visible": "${data.s.status == 'success' && data.n.status == 'success'}",
+              "props": {
+                "items": "${state.rows}",
+                "height": 80
+              },
+              "template": {
+                "type": "column",
+                "data": {
+                  "n": {
+                    "request": "${item} ${data.n.value}"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "行"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "visible": "${data.n.status == 'success'}",
+                    "props": {
+                      "text": "x"
+                    },
+                    "onAppear": {
+                      "type": "custom",
+                      "name": "row",
+                      "params": {
+                        "item": "${item}",
+                        "index": "${index}",
+                        "args": "${args.v}",
+                        "screen": "${data.s.value}",
+                        "node": "${data.n.value}",
+                        "state": "${state.v}",
+                        "env": "${env.v}"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "row",
+              "visible": "${data.s.status == 'success' && data.n.status == 'success'}",
+              "props": {
+                "items": "${state.rows}"
+              },
+              "template": {
+                "type": "text",
+                "props": {
+                  "text": "x"
+                },
+                "onAppear": {
+                  "type": "custom",
+                  "name": "repeat",
+                  "params": {
+                    "item": "${item}",
+                    "index": "${index}",
+                    "args": "${args.v}",
+                    "screen": "${data.s.value}",
+                    "node": "${data.n.value}",
+                    "state": "${state.v}",
+                    "env": "${env.v}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "env": {
+    "v": "環境"
+  },
+  "expect": [
+    {
+      "name": "own",
+      "params": {
+        "item": null,
+        "index": null,
+        "args": null,
+        "screen": "画面❤️",
+        "node": null,
+        "state": "状態",
+        "env": "環境"
+      }
+    },
+    {
+      "name": "child",
+      "params": {
+        "item": null,
+        "index": null,
+        "args": null,
+        "screen": "画面❤️",
+        "node": "外が",
+        "state": "状態",
+        "env": "環境"
+      }
+    },
+    {
+      "name": "props",
+      "params": {
+        "item": null,
+        "index": null,
+        "args": null,
+        "screen": "画面❤️",
+        "node": "外が",
+        "state": "状態",
+        "env": "環境"
+      }
+    },
+    {
+      "name": "call",
+      "params": {
+        "item": null,
+        "index": null,
+        "args": null,
+        "screen": "画面❤️",
+        "node": "外が",
+        "state": "状態",
+        "env": "環境"
+      }
+    },
+    {
+      "name": "onSuccess",
+      "params": {
+        "item": null,
+        "index": null,
+        "args": null,
+        "screen": "画面❤️",
+        "node": "外が",
+        "state": "状態",
+        "env": "環境",
+        "result": "外が"
+      }
+    },
+    {
+      "name": "component",
+      "params": {
+        "item": null,
+        "index": null,
+        "args": "外が",
+        "screen": "画面❤️",
+        "node": "外が",
+        "state": "状態",
+        "env": "環境"
+      }
+    },
+    {
+      "name": "hidden",
+      "params": {
+        "item": null,
+        "index": null,
+        "args": null,
+        "screen": "内 画面❤️",
+        "node": "外が",
+        "state": "状態",
+        "env": "環境"
+      }
+    },
+    {
+      "name": "row",
+      "params": {
+        "item": "あ",
+        "index": 0,
+        "args": null,
+        "screen": "画面❤️",
+        "node": "あ 外が",
+        "state": "状態",
+        "env": "環境"
+      }
+    },
+    {
+      "name": "row",
+      "params": {
+        "item": "い",
+        "index": 1,
+        "args": null,
+        "screen": "画面❤️",
+        "node": "い 外が",
+        "state": "状態",
+        "env": "環境"
+      }
+    },
+    {
+      "name": "repeat",
+      "params": {
+        "item": "あ",
+        "index": 0,
+        "args": null,
+        "screen": "画面❤️",
+        "node": "外が",
+        "state": "状態",
+        "env": "環境"
+      }
+    },
+    {
+      "name": "repeat",
+      "params": {
+        "item": "い",
+        "index": 1,
+        "args": null,
+        "screen": "画面❤️",
+        "node": "外が",
+        "state": "状態",
+        "env": "環境"
+      }
+    }
+  ]
+}

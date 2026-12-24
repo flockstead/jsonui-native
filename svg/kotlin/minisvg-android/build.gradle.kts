@@ -54,7 +54,7 @@ tasks.withType<Test>().configureEach {
     }
 }
 
-// io.github.ryusei1026:minisvg-android:<VERSION_NAME>。sdui-json-native-compose-svg が使うので、いっしょに mavenLocal に出す（#23）。
+// io.github.ryusei1026:minisvg-android:<VERSION_NAME>。sdui-json-native-compose-svg が使うので、いっしょに mavenLocal に出す。
 afterEvaluate {
     publishing {
         publications {

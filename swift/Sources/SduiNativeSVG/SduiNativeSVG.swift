@@ -4,7 +4,7 @@ import MiniSVG
 import CoreGraphics
 #endif
 
-/// SVG の画像を描く（#679）。ライブラリは画像を取得しないので、アプリの画像ローダー（`.sduiImageProvider`）が取得したバイト列を渡す。
+/// SVG の画像を描く。ライブラリは画像を取得しないので、アプリの画像ローダー（`.sduiImageProvider`）が取得したバイト列を渡す。
 ///
 /// ```swift
 /// if SduiNativeSVG.isSVG(data), let image = SduiNativeSVG.decode(data, scale: displayScale) {

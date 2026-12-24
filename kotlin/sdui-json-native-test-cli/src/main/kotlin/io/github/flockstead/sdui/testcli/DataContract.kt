@@ -5,7 +5,7 @@ import io.github.flockstead.sdui.core.document.SduiDocument
 import java.text.Normalizer
 
 /**
- * データの契約（`schema/data-contract.schema.json`。#1070）の見本の応答を、テストの `given.data` の既定にする。
+ * データの契約（`schema/data-contract.schema.json`）の見本の応答を、テストの `given.data` の既定にする。
  *
  * 画面の `data` のデータソースのうち、`request` が契約の `match` に当たり、テストの `given.data` に書いていないものを
  * `{"status": "success", "value": <見本>}` で始める（読み込みが済んだ画面から確かめる）。`given.data` に書いたものはそのまま。

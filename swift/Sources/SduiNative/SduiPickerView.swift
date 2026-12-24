@@ -29,7 +29,7 @@ struct SduiPickerView: View {
             HStack(spacing: 8) {
                 SwiftUI.Text(verbatim: current?.label ?? picker.placeholder)
                     .sduiTextStyle(textStyle)
-                    // 配置の検査（テストで記録係を入れたときだけ）：中の文字が 1 行に収まらず切れていないか（#1075）。
+                    // 配置の検査（テストで記録係を入れたときだけ）：中の文字が 1 行に収まらず切れていないか。
                     .modifier(SduiTextFitProbe(
                         enabled: true, singleLine: true,
                         measured: SwiftUI.Text(verbatim: current?.label ?? picker.placeholder).sduiTextStyle(textStyle)
@@ -41,6 +41,8 @@ struct SduiPickerView: View {
                 Image(systemName: "chevron.up.chevron.down")
                     .imageScale(.small)
                     .foregroundStyle(.secondary)
+                    // 飾りなので読み上げない（SF Symbols の絵は、放っておくと名前を読む）。
+                    .accessibilityHidden(true)
             }
             .contentShape(Rectangle())
         }

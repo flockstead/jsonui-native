@@ -64,7 +64,7 @@ test("読めない式は null", () => {
 
 // 両実装と同じ共有の表（schema/samples/expressions）を、見本の評価器で回す（式の長さ・木の高さ・再帰の上限の境界を含む）。
 // 値は報告なしの resolve と、報告を出す resolveReporting の両方で比べ、
-// 報告（issues）は resolveReporting で両実装と同じ code・場所になることを確かめる（画面のテストの実行器が使う。#1067）。
+// 報告（issues）は resolveReporting で両実装と同じ code・場所になることを確かめる（画面のテストの実行器が使う）。
 const TABLE_DIR = new URL("../../../schema/samples/expressions/", import.meta.url);
 const TABLES = readdirSync(TABLE_DIR)
   .filter((f) => f.endsWith(".json"))

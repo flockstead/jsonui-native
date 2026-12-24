@@ -60,7 +60,7 @@ internal class ExploreNode(
                 val first = items?.firstOrNull() ?: return null
                 locals = locals + mapOf("item" to first, "index" to JsonValue.Number(0.0))
             }
-            // async の中は、今の data.<source> で描くスロット（14.2 節）の中だけが出ている（#1503）。
+            // async の中は、今の data.<source> で描くスロット（14.2 節）の中だけが出ている。
             if (i > 0 && path[i - 1].type == "async") {
                 // ノードの data はたどらないので決めない（どのスロットの中も出ているものとして見る）。
                 val hidden = path[i - 1].fields["source"]?.stringValue in nodeData[i - 1]
@@ -68,7 +68,7 @@ internal class ExploreNode(
                 if (drawn != null && slotKeys[i] != drawn) return null
             }
             val outside = if (locals.isEmpty()) scope else scope.adding(locals)
-            // panel の中身は bind が true の間だけ描く（13 節。null・bool 以外は閉じている。#1534）。
+            // panel の中身は bind が true の間だけ描く（13 節。null・bool 以外は閉じている）。
             // bind は部品の args も足したスコープで評価する（レンダラ・画面のテストと同じ）。
             if (i > 0 && path[i - 1].type == "panel" && slotKeys[i] == null && !panelOpen(path[i - 1], outside)) return null
             val data = dataVisibleAt(i, scope)

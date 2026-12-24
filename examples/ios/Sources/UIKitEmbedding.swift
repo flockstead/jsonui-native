@@ -2,7 +2,7 @@ import SduiNative
 import SwiftUI
 import UIKit
 
-/// 既存の UIKit のアプリに、sdui-json-native の画面を 1 つだけ入れる形の見本（#893。ガイドは `docs/guide/coexistence.md`）。
+/// 既存の UIKit のアプリに、sdui-json-native の画面を 1 つだけ入れる形の見本（ガイドは `docs/guide/coexistence.md`）。
 ///
 /// アプリの画面（`CampaignHostViewController`）は `UINavigationController` の最初の画面で、ボタンで JSON の画面
 /// （同梱の `embedded-campaign.json`。Android の `EmbeddedCampaignFragment` と同じ JSON）を `UIHostingController` で積む。

@@ -14,6 +14,8 @@ struct SduiQRCodeView: View {
     let qrCode: SduiComponent.QRCode
     /// 幅か高さを共通のスタイル（`width`・`height`・`aspectRatio`）で決めているか。
     let sized: Bool
+    /// 大きさを決めていないときの大きさ（既定の大きさを上限に収めたもの）。
+    let defaultSize: CGSize
     @Environment(\.displayScale) private var displayScale
 
     var body: some View {
@@ -44,7 +46,7 @@ struct SduiQRCodeView: View {
             }
             context.fill(path, with: .color(color))
         }
-        .modifier(SduiQRCodeFrame(sized: sized))
+        .modifier(SduiQRCodeFrame(sized: sized, size: defaultSize))
         .accessibilityHidden(true)
     }
 }
@@ -52,12 +54,13 @@ struct SduiQRCodeView: View {
 /// 大きさを書かなければ既定の正方形、書けば枠に収まる正方形にする。
 private struct SduiQRCodeFrame: ViewModifier {
     let sized: Bool
+    let size: CGSize
 
     func body(content: Content) -> some View {
         if sized {
             content.aspectRatio(1, contentMode: .fit)
         } else {
-            content.frame(width: SduiComponent.QRCode.defaultSize, height: SduiComponent.QRCode.defaultSize)
+            content.frame(width: size.width, height: size.height)
         }
     }
 }

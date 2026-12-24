@@ -36,7 +36,7 @@ public sealed interface SduiComponent {
     }
 
     /**
-     * Markdown の文字（仕様 13.7 節）。[blocks] を縦に [spacing] あけて並べる。リンクを押すとノードの `onLink` を、
+     * Markdown の文字（仕様 13.7 節）と、HTML の文字（`html`。13.7.1 節）。[blocks] を縦に [spacing] あけて並べる。リンクを押すとノードの `onLink` を、
      * 一時スコープ `link` に URL の文字列を入れて実行する。
      */
     public data class Markdown(
@@ -148,16 +148,18 @@ public sealed interface SduiComponent {
         val disabled: Boolean,
     ) : SduiComponent
 
-    /** 子を縦に並べる。 */
-    public data class Column(
+    /** 子を縦に並べる。ノードに `template` があれば、子の代わりに [entries] の数だけ `template` を並べる（仕様 13 節「並びの繰り返し」）。 */
+    public data class Column @JvmOverloads constructor(
         /** 子と子の間隔（pt / dp）。 */
         val spacing: Double,
         /** 子の横方向の揃え。既定は `START`。 */
         val alignment: SduiAlignment,
+        /** 繰り返す項目（`items`・`key`。[Row.MAX_ITEMS] 個まで）。既定は空。 */
+        val entries: kotlin.collections.List<SduiListEntry> = emptyList(),
     ) : SduiComponent
 
-    /** 子を横に並べる。 */
-    public data class Row(
+    /** 子を横に並べる。ノードに `template` があれば、子の代わりに [entries] の数だけ `template` を並べる（仕様 13 節「並びの繰り返し」）。 */
+    public data class Row @JvmOverloads constructor(
         /** 子と子の間隔（pt / dp）。 */
         val spacing: Double,
         /** 子の縦方向の揃え（`START` は上、`END` は下）。[wrap] なら行の中での揃え。既定は `CENTER`。 */
@@ -166,10 +168,32 @@ public sealed interface SduiComponent {
         val wrap: Boolean = false,
         /** [wrap] のときの行と行の間（pt / dp）。既定は 0。 */
         val lineSpacing: Double = 0.0,
-    ) : SduiComponent
+        /** 繰り返す項目（`items`・`key`。[MAX_ITEMS] 個まで）。既定は空。 */
+        val entries: kotlin.collections.List<SduiListEntry> = emptyList(),
+        /** [wrap] のときの 1 列の最小の幅（pt / dp。1 以上）。あれば、子を同じ幅の列に並べる（[SduiFlowLayout.columns]）。 */
+        val minColumnWidth: Double? = null,
+        /** [wrap] のときの、行の幅の中での行の寄せ方（`START` は書き始めの側。[minColumnWidth] があれば効かない）。既定は `START`。 */
+        val lineAlignment: SduiAlignment = SduiAlignment.START,
+    ) : SduiComponent {
+        public companion object {
+            /** `row`・`column` が繰り返す項目の数の上限（スクロールせずに全部を描くので、`list` より小さい）。超えた分は描かない。 */
+            public const val MAX_ITEMS: Int = 100
+        }
+    }
 
     /** 子を重ねる（後の子が手前）。[alignment] の既定は `TOP_START`。 */
     public data class Stack(val alignment: SduiStackAlignment) : SduiComponent
+
+    /** 子のうち、[axis] の向きに中身の大きさのまま入る最初の 1 つだけを描く（どれも入らなければ最後の子。仕様 13 節）。 */
+    public data class FirstFit(val axis: SduiAxis) : SduiComponent {
+        public companion object {
+            /** 重ねられる `firstFit` の段数（自分を含む）。これより深いものは測らず、最後の子を描いて報告する。 */
+            public const val MAX_DEPTH: Int = 4
+
+            /** [MAX_DEPTH] を超えたときの報告の文。 */
+            public const val TOO_DEEP: String = "firstFit is nested more than $MAX_DEPTH levels; the last child is drawn without measuring"
+        }
+    }
 
     /** `column` / `row` の中で残りの場所を埋める空き。[minLength] は最小の長さ（pt / dp）で、既定は 0。 */
     public data class Spacer(val minLength: Double = 0.0) : SduiComponent
@@ -242,8 +266,8 @@ public sealed interface SduiComponent {
         public val weekdayNames: kotlin.collections.List<String> get() = calendarWeekdayNames(this)
         public fun title(month: SduiCalendarMonth): String = calendarTitle(this, month)
         public fun accessibilityLabel(day: SduiDate): String = calendarSpoken(this, day)
-        public val previousMonthLabel: String get() = if (language == SduiDateFormat.Language.JA) "前の月" else "Previous month"
-        public val nextMonthLabel: String get() = if (language == SduiDateFormat.Language.JA) "次の月" else "Next month"
+        public val previousMonthLabel: String get() = SduiDateWords.of(language).previousMonth
+        public val nextMonthLabel: String get() = SduiDateWords.of(language).nextMonth
 
         public companion object {
             /** `disabledDates`・`labels` に書ける日の数の上限。 */
@@ -495,6 +519,8 @@ public sealed interface SduiComponent {
         val scrollState: SduiScrollStateBinding? = null,
         /** 並べ始める端（仕様 14.1 節）。`BOTTOM` は縦の `list` だけ（横では `TOP`）。 */
         val anchor: SduiListAnchor = SduiListAnchor.TOP,
+        /** 行を指で並べ替える（仕様 14.1 節）。`null` なら並べ替えられない。見出しで区切らない縦の `list` だけ。 */
+        val reorder: SduiListReorder? = null,
     ) : SduiComponent {
         internal companion object {
             /** 項目の数の上限。超えた分は描かずに報告する。 */
@@ -503,15 +529,17 @@ public sealed interface SduiComponent {
     }
 
     /** 項目を格子に並べる（縦にスクロール）。見えている項目だけを描く。 */
-    public data class Grid(
+    public data class Grid @JvmOverloads constructor(
         /** 描く項目。 */
         val entries: kotlin.collections.List<SduiListEntry> = emptyList(),
-        /** 列の数（1〜12）。 */
+        /** 列の数（1〜12）。[minColumnWidth] があれば、幅が決まらない所だけで使う。 */
         val columns: Int = 2,
         /** 項目と項目の間隔（縦横とも。pt / dp）。 */
         val spacing: Double = 0.0,
         /** スクロールの様子を書く先（仕様 13 節）。`null` なら書かない。 */
         val scrollState: SduiScrollStateBinding? = null,
+        /** 1 列の最小の幅（pt / dp。1 以上）。あれば、列の数を幅から決める（[SduiFlowLayout.columns]）。 */
+        val minColumnWidth: Double? = null,
     ) : SduiComponent {
         internal companion object {
             const val MAX_COLUMNS: Int = 12

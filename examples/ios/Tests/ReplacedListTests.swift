@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 import XCTest
 
-/// 読むデータソースの 1 ページ目が別の `request` の結果に替わったら、`list`・`grid` を先頭に戻す（仕様 14.1 節。#768）。
+/// 読むデータソースの 1 ページ目が別の `request` の結果に替わったら、`list`・`grid` を先頭に戻す（仕様 14.1 節）。
 /// 同じ `request` の取り直しでは位置を変えない。Android は `SduiReplacedListTest` が同じ形の JSON で見る。
 /// 押す代わりに、開いたときのアクション列で 下へ → 読み直す → 並べ替える と進め、各段の後にアプリのハンドラ（`track`）が待つ間に枠を読む。
 @MainActor

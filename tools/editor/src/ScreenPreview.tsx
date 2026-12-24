@@ -8,7 +8,7 @@ import { isAppComponent, partInfo } from "./catalog.ts";
 import { slotLabel } from "./component-labels.ts";
 import { blankTexts } from "./blank-component.ts";
 import { isUnchosenMedia, SAMPLE_IMAGE } from "./sample-media.ts";
-import { cloneElement, createContext, useContext, useMemo, useRef, useState, type CSSProperties, type DragEvent, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode } from "react";
+import { cloneElement, createContext, Fragment, useContext, useMemo, useRef, useState, type CSSProperties, type DragEvent, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode } from "react";
 import { PagerDots } from "./PagerDots.tsx";
 import { isObject, type Json, type JsonObject } from "./json.ts";
 import { MAX_SCAN_DEPTH } from "./board.ts";
@@ -32,40 +32,51 @@ import {
   styleOf,
   spansOf,
   inlineSpanStyle,
-  markdownPreview,
-  markdownHeadingSize,
   SWITCH,
   M3_SWITCH,
+  clipHeightOf,
   textStyleOf,
   withButtonDefaults,
   type Platform,
   type PartAttributes,
+  sizeLimitsOf,
 } from "./preview-style.ts";
+import { gridColumns, wrapStyle } from "./preview-columns.ts";
 import { startDrag, type DropHint } from "./dnd.ts";
 import { ICON_PATHS } from "./icons.generated.ts";
 import { PreviewNavBar } from "./PreviewNavBar.tsx";
 import { VideoView } from "./VideoPreview.tsx";
 import { MapPreview } from "./MapPreview.tsx";
+import { cssOf, FirstFit } from "./FirstFit.tsx";
 import { FitText } from "./FitText.tsx";
 import { minimumScaleOf } from "./preview-fit.ts";
 import { CalendarPreview } from "./CalendarPreview.tsx";
 import { BarcodeView, QRCodeView } from "./CodePreview.tsx";
 import { TableView } from "./TablePreview.tsx";
 import { ChartView } from "./ChartPreview.tsx";
-import { nodeAt, rootOf, samePath, type Path } from "./tree.ts";
-import { clickTarget } from "./select.ts";
+import { isInside, nodeAt, repeatsTemplate, rootOf, samePath, type Path } from "./tree.ts";
+import { clickTarget, dragTarget } from "./select.ts";
 import { componentViewArgs } from "./component-edit.ts";
 import { embedText, readStatePath, resolve, type Scope } from "./sample.ts";
-import { readsNow, visibleAtSomeTime } from "./any-time.ts";
-import { dependsOnPendingData } from "./pending-visible.ts";
+import { isHidden } from "./hidden-visible.ts";
+import { readsNow, replacedNow, visibleAtSomeTime } from "./any-time.ts";
+import { hiddenByPeriod } from "./period.ts";
+import { dependsOnPendingData, UNKNOWN_ENV } from "./pending-visible.ts";
+import { stateToShow } from "./state-to-show.ts";
 import { asyncSlotOf, friendlyDataLabel, markedSampleText, pendingValue, readsInlineMarks, SAMPLE_ITEM, sampleParts, withChosenStates, withDataSources, type ChosenDataState, type SamplePart } from "./sample-data.ts";
 import { useChosenStates, type ChosenStates } from "./chosen-states.ts";
+import { HtmlBlocks } from "./HtmlPreview.tsx";
+import { MarkdownBlocks } from "./MarkdownBlocks.tsx";
+import { NO_TURNS, TextScaleContext, TurnsContext, waitsTurn } from "./preview-context.ts";
+import { waitingTurn } from "./take-turns.ts";
+import { scaledText, textScaleOf } from "./viewer-phone.ts";
 import { inlineMarkdown } from "./inline-markdown.ts";
+import { arrangedOf, type Arranged } from "./preview-repeat.ts";
 import { sectionStarts } from "./preview-sections.ts";
 import { componentName, componentsOf, componentTable, expandForPreview, layoutShape } from "./components.ts";
 import { badge, chip, ProgressView, SliderView, SkeletonView, ConfettiView, ImageView } from "./PreviewLeaves.tsx";
 import { BottomAnchoredList, StatusBar, BottomBar, ScrollPort, useOverflowsBottom, OverflowNotice, LinkHandle } from "./PreviewChrome.tsx";
-import { withinScroll, keepMainSize, followWidth, followsWidth, childUnbounded, grow, fill, expands, stackCell, propsOf, childrenOf, sizedBySlot, slotFrame, type Axis, type Unbounded } from "./preview-layout.tsx";
+import { withinScroll, keepMainSize, followWidth, followsWidth, childUnbounded, grow, fill, expands, fitFrame, stackCell, propsOf, childrenOf, sizedBySlot, slotFrame, type Axis, type Unbounded } from "./preview-layout.tsx";
 
 /** 部品を押して選べるときの、選んでいる部品と選ぶ関数。 */
 interface Selection {
@@ -86,8 +97,9 @@ const EDGE_SHADOW = { top: "0 -3px 0 #2b6cff", bottom: "0 3px 0 #2b6cff", left: 
 
 const SelectionContext = createContext<Selection | null>(null);
 
-/** エディタのキャンバスで「日時で見る」を選んでいない（env.now で決まる visible は、どれかの時刻で出るなら出す。any-time.ts）。 */
-const AnyTimeContext = createContext(false);
+/** エディタのキャンバスで「日時で見る」を選んでいない（env.now で決まる visible は、どれかの時刻で出るなら出す。any-time.ts）。
+ * 値は、それでも描かない部品（同じ枠の別の部品と入れ替わりで、今は出ないもの）の場所。日時を選んでいれば null。 */
+const AnyTimeContext = createContext<ReadonlySet<string> | null>(null);
 
 /** エディタを開いた時刻（キャンバスの式の env.now。描くたびに変わらないよう 1 回だけ決める）。 */
 const OPENED_AT = Date.now();
@@ -98,7 +110,7 @@ const PlatformContext = createContext<Platform>("ios");
 const ScopeContext = createContext<Scope>({});
 
 /** テーマの色（`@color/<名前>` → 色）。式で書いた見た目の値は評価した後に置き換える（文書の写しの置き換えは字面の値だけ）。 */
-/** 右の欄の async の「描く見た目」で選んだデータソースの見せ方（画面の式全体に見せる。#1528・#1625）。絵の道具では null。 */
+/** 右の欄の async の「描く見た目」で選んだデータソースの見せ方（画面の式全体に見せる）。絵の道具では null。 */
 const ChosenStatesContext = createContext<{ chosen: ChosenStates } | null>(null);
 
 const ThemeColorsContext = createContext<ReadonlyMap<string, string>>(new Map());
@@ -116,13 +128,13 @@ interface Components {
 const ComponentsContext = createContext<Components>({ table: {}, library: {}, stack: [] });
 
 /**
- * 見本で描く部品の束の部品（名前 → 定義）。画面の `components` に無い `@component/名前` をここから探す（配信の部品の束、#757）。
+ * 見本で描く部品の束の部品（名前 → 定義）。画面の `components` に無い `@component/名前` をここから探す（配信の部品の束）。
  * エディタが配信から読んで渡す。
  */
 export const ComponentLibraryContext = createContext<JsonObject>({});
 /**
  * 1 枚の絵に撮る描画（MCP サーバの render_sdui_screen、preview-page.tsx）か。絵では、async の取得の札・点線の枠のような
- * 編集のための印を描かない（中身に重なって絵の確かめを邪魔する。#1545）。
+ * 編集のための印を描かない（中身に重なって絵の確かめを邪魔する）。
  */
 export const PictureContext = createContext(false);
 
@@ -131,7 +143,7 @@ const MAX_SAMPLE_ITEMS = 20;
 
 /**
  * list などの 2 つ目からの項目（押せない写し）の何段の中か（0 は写しの外）。写しの中の list・grid も項目を全部描き（外の 2 つ目からの項目の中の
- * list が 1 行に縮まないように、#1500）、写しの 2 段目からの中の list・grid だけ 1 項目にする（入れ子の list で、描く数が 20 の段数乗に増えないように）。
+ * list が 1 行に縮まないように）、写しの 2 段目からの中の list・grid だけ 1 項目にする（入れ子の list で、描く数が 20 の段数乗に増えないように）。
  */
 const GhostContext = createContext(0);
 
@@ -146,11 +158,13 @@ function Parts({ parts }: { parts: readonly SamplePart[] }): ReactNode {
     part.kind === "text" ? (
       part.text
     ) : part.kind === "data" ? (
-      <span key={i} style={chip} title={`届いた ${part.label} の中身を出す`}>
+      <span key={i} style={chip} title={`アプリで表示するときに「${friendlyDataLabel(part.label)}」が入る`}>
         {friendlyDataLabel(part.label)}
       </span>
     ) : (
-      `‹${part.name}›`
+      <span key={i} style={chip} title={`アプリで表示するときに「${friendlyDataLabel(part.name)}」が入る`}>
+        {friendlyDataLabel(part.name)}
+      </span>
     ),
   );
 }
@@ -164,6 +178,8 @@ function Node({ value: written, depth, path, axis, follows = false }: { value: J
   const outer = useContext(ScopeContext);
   const unbounded = useContext(UnboundedContext);
   const components = useContext(ComponentsContext);
+  const texts = useContext(TextScaleContext);
+  const turns = useContext(TurnsContext);
   // 部品の使い方（仕様 1.6 節）は、部品の body を args の見本の値で描く。中は押しても部品の使い方を選ぶ（中は部品の定義で直す）。
   const name = isObject(written) ? componentName(written.type) : null;
   // 画面の部品に無ければ束の部品（束の部品の中では table も束）。
@@ -178,27 +194,39 @@ function Node({ value: written, depth, path, axis, follows = false }: { value: J
   // ノードに書いた data（11.1 節）は、そのノードの中から見える。
   const chosenStates = useContext(ChosenStatesContext)?.chosen ?? {};
   const scope = isObject(value) && isObject(value.data) ? { ...base, data: withChosenStates(withDataSources(base.data, value.data), chosenStates) ?? null } : base;
+  const scale = isObject(value) && isObject(value.props) ? textScaleOf(resolve(value.props.textScaling, base), texts.scale, texts.full) : texts.scale;
   // visible（10 節）は null・false だけが偽。偽なら描かない（選んでいるときだけ薄く出す）。
   // 取得したデータで決まる visible は、取得の前は決められないので出しておく（どちらの見た目も編集できるように）。
+  // アプリが渡す値（env の最近見た商品・カートの数・ログインなど）で決まる visible も、端末でないと決められないので出しておく。
   // そのノードの data は子孫からだけ見えるので、自分の visible・props は外側の範囲で評価する。部品の visible は使う側に書いたもの。
   // アプリの時計（env.now）で決まる visible（公開期間など）も、「日時で見る」で日時を選ぶまでは決めずに出しておく。
-  const anyTime = useContext(AnyTimeContext);
+  // 日時を選んだら、データの条件が付いていても、期間の外の部品は出さない（period.ts）。
+  const replaced = useContext(AnyTimeContext);
+  const anyTime = replaced !== null;
+  const now = isObject(outer.env) ? outer.env.now : undefined;
   const visible =
     isObject(written) && written.visible !== undefined
-      ? pendingValue(written.visible, outer) !== null || dependsOnPendingData(written.visible, outer)
-        ? true
-        : anyTime && readsNow(written.visible)
-          ? visibleAtSomeTime(written.visible, outer)
-          : resolve(written.visible, outer)
+      ? isHidden(written.visible) || (!anyTime && typeof now === "number" && hiddenByPeriod(written.visible, now)) || (replaced !== null && replaced.size > 0 && replaced.has(JSON.stringify(path)) && !(selection?.selected && isInside(selection.selected, path)))
+        ? false
+        : waitsTurn(turns, path)
+          ? false
+          : pendingValue(written.visible, outer) !== null || dependsOnPendingData(written.visible, outer)
+          ? true
+          : anyTime && readsNow(written.visible)
+            ? visibleAtSomeTime(written.visible, outer)
+            : resolve(written.visible, outer)
       : true;
   const hidden = visible === null || visible === false;
   const selected = selection !== null && ((selection.selected !== null && samePath(selection.selected, path)) || selection.others.some((other) => samePath(other, path)));
   if (hidden && !selected) return null;
+  // 使う側から見える env の印（UNKNOWN_ENV）は、エディタのキャンバスだけにある。
+  const chosenChild = selection?.selected && selection.selected.length > path.length && isInside(selection.selected, path) ? selection.selected[path.length] : undefined;
+  const childTurns = isObject(value) && Array.isArray(value.children) && outer[UNKNOWN_ENV] === true ? waitingTurn(value.children, scope, chosenChild?.slot === "children" ? (chosenChild.index ?? null) : null) : NO_TURNS;
   const rendered =
     name !== null && expanded === null ? (
       <div style={placeholder}>{`コンポーネント「${name}」を描けません（消されたか、自分の中に自分を入れています）`}</div>
     ) : (
-      renderNode(value, depth, path, selection !== null && expanded === null, platform, axis, base, colors, (child) => layoutShape(child, expanded === null ? components.table : source, components.library, scope))
+      renderNode(value, depth, path, selection !== null && expanded === null, platform, axis, base, colors, scale, (child) => [...childTurns].some((i) => isObject(value) && Array.isArray(value.children) && value.children[i] === child) ? null : layoutShape(child, expanded === null ? components.table : source, components.library, scope), childUnbounded(value, unbounded, axis).horizontal)
     );
   // 大きさの決め方は、端末と同じく式を評価した値で見る。
   const sizes = withSampledSizes(value, base);
@@ -208,7 +236,9 @@ function Node({ value: written, depth, path, axis, follows = false }: { value: J
   const inner = childUnbounded(sizes, unbounded, axis);
   const scoped = (node: ReactElement) => {
     const bounded = inner === unbounded ? node : <UnboundedContext.Provider value={inner}>{node}</UnboundedContext.Provider>;
-    const withScope = scope === outer ? bounded : <ScopeContext.Provider value={scope}>{bounded}</ScopeContext.Provider>;
+    const withTurns = childTurns.size === 0 ? bounded : <TurnsContext.Provider value={{ parent: path, hidden: childTurns }}>{bounded}</TurnsContext.Provider>;
+    const withScale = scale === texts.scale ? withTurns : <TextScaleContext.Provider value={{ scale, full: texts.full }}>{withTurns}</TextScaleContext.Provider>;
+    const withScope = scope === outer ? withScale : <ScopeContext.Provider value={scope}>{withScale}</ScopeContext.Provider>;
     if (expanded === null) return withScope;
     // 部品の中の Node は選べない（パスが画面の木を指さない）。押すと外の部品の使い方が選ばれる。
     return (
@@ -257,7 +287,7 @@ function Node({ value: written, depth, path, axis, follows = false }: { value: J
           onDragStart: (event: DragEvent) => {
             // 内側の部品をつかんだら、外側の部品はつかまない。つかむのは、押したら選ばれる部品（Figma と同じ）。
             event.stopPropagation();
-            const target = clickTarget(path, selection.selected, event.metaKey || event.ctrlKey ? "deep" : "click", selection.root);
+            const target = dragTarget(path, selection.selected, event.metaKey || event.ctrlKey ? "deep" : "click", selection.root, selection.others);
             if (target.length === 0) return event.preventDefault();
             const element = event.currentTarget.ownerDocument.querySelector(`[data-path='${JSON.stringify(target)}']`);
             if (element !== null && element !== event.currentTarget) event.dataTransfer.setDragImage(element, 8, 8);
@@ -272,7 +302,7 @@ function Node({ value: written, depth, path, axis, follows = false }: { value: J
 /** picker・datePicker の見出しの文字：残りを取り、1 行に収めて末尾を … で切る。 */
 const oneLine: CSSProperties = { flex: "1 1 0", minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
 
-/** [shape] は親が子の大きさで並べ方を決めるときに見る子の形（部品の使い方は body の形。components.ts の layoutShape）。 */
+/** [shape] は親が子の大きさで並べ方を決めるときに見る子の形（部品の使い方は body の形。components.ts の layoutShape）。[unboundedWidth] は横に上限の無い所か（wrap の row を折り返さない）。 */
 function renderNode(
   value: Json | undefined,
   depth: number,
@@ -282,7 +312,9 @@ function renderNode(
   axis: Axis,
   scope: Scope,
   colors: ReadonlyMap<string, string>,
+  scale: number,
   shape: (child: Json) => Json,
+  unboundedWidth: boolean,
 ): ReactElement | null {
   // 文字の `${式}` は見本の値で埋めて出す（preview-style.ts の sampleText）。
   const say = (v: Json | undefined): ReactNode => (typeof v === "string" && v.includes("${") ? <Parts parts={sampleParts(v, scope)} /> : sampleText(v, scope));
@@ -292,12 +324,23 @@ function renderNode(
   if (depth > MAX_SCAN_DEPTH) return <div style={placeholder}>入れ子が深すぎて描けない</div>;
   const look = LOOKS[platform];
   const raw = sampledProps(propsOf(value), scope, colors);
-  const p = value.type === "button" ? withButtonDefaults(raw, platform) : raw;
-  const style = { ...styleOf(p), ...fill(axis, p) };
+  const p = scaledText(value.type === "button" ? withButtonDefaults(raw, platform) : raw, scale);
+  // 下限・上限は、fill の「縮んでよい」（minWidth: 0）より強い。
+  const style = { ...styleOf(p), ...fill(axis, p), ...sizeLimitsOf(p) };
   // 1 行に限る文字は、値を埋めた後に描く文字で切り方を決める（preview-style.ts の singleLine）。
   const spanList = value.type === "text" ? spansOf(p) : null;
   const line = value.type === "text" ? (spanList !== null ? spanList.map((span) => sampleText(span.text, scope)).join("") : sampleText(p.text, scope)) : value.type === "button" ? sampleText(p.title, scope) : undefined;
   const text = textStyleOf(p, line);
+  // row・column に並べるもの（子か、項目の数だけ繰り返した template。仕様 13 節「並びの繰り返し」）。
+  const lay = (list: readonly Arranged[], draw: (child: Json, at: Path, index: number) => ReactElement | null) =>
+    list.map(({ child, step, locals, copy }, i) => (
+      <ArrangedChild key={i} locals={locals} copy={copy}>
+        {draw(child, [...path, step], i)}
+      </ArrangedChild>
+    ));
+  const arranged = value.type === "row" || value.type === "column" ? arrangedOf(value, p, scope) : [];
+  // 並べ方を決めるときに見る、並べるものの形。繰り返しは、shape が項目ごとの子に開く。
+  const shapes = repeatsTemplate(value) ? childrenOf(shape(value) as JsonObject) : childrenOf(value).map(shape);
   const kids = (list: Json[], childAxis: Axis) =>
     list.map((child, i) => <Node key={i} value={child} depth={depth + 1} path={[...path, { slot: "children", index: i }]} axis={childAxis} />);
   const sub = (name: string) =>
@@ -327,7 +370,7 @@ function renderNode(
         spansOf(p)?.map((span) => ({ node: say(span.text), style: span.style })) ??
         (readsInlineMarks(p, scope) ? inlineMarkdown(markedSampleText(p.text, scope)).map((s) => ({ node: s.text, style: inlineSpanStyle(s, p) })) : null);
       return (
-        <FitText factor={minimumScaleOf(p)} style={{ ...style, ...text, ...(spans === null ? {} : { textDecoration: undefined }) }}>
+        <FitText factor={minimumScaleOf(p)} clip={clipHeightOf(p)} style={{ ...style, ...text, ...(spans === null ? {} : { textDecoration: undefined }) }}>
           {spans === null
             ? say(p.text)
             : spans.map((span, i) => (
@@ -338,52 +381,26 @@ function renderNode(
         </FitText>
       );
     }
-    case "markdown": {
-      // かたまりの分け方だけをなぞる（13.7 節。強調・リンクの記号は外す）。
-      const gap = px(p.spacing) ?? 12;
-      const code = color(p.codeBackground) ?? "rgba(118, 118, 128, 0.12)";
-      // コードのかたまりは、ノードの大きさより 2 小さく（下限 1。13.7 節）。
-      const codeSize = Math.max(1, (typeof text.fontSize === "number" ? text.fontSize : 17) - 2);
+    case "markdown":
       return (
-        <div style={{ ...style, ...text, display: "flex", flexDirection: "column", gap, ...grow(axis, p), whiteSpace: "pre-wrap" }}>
-          {markdownPreview(sampleText(p.text, scope)).map((block, i) => {
-            switch (block.kind) {
-              case "paragraph":
-                return <div key={i}>{block.text}</div>;
-              case "heading":
-                return (
-                  <div key={i} role="heading" aria-level={block.level} style={{ fontSize: markdownHeadingSize(block.level), fontWeight: block.level <= 2 ? 700 : 600 }}>
-                    {block.text}
-                  </div>
-                );
-              case "list":
-                return (
-                  <div key={i} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                    {block.items.map((item, j) => (
-                      <div key={j} style={{ display: "flex", gap: 6, alignItems: "baseline" }}>
-                        <span>{block.markers[j]}</span>
-                        <span>{item}</span>
-                      </div>
-                    ))}
-                  </div>
-                );
-              case "code":
-                return (
-                  <div key={i} style={{ fontFamily: "ui-monospace, monospace", fontSize: codeSize, background: code, borderRadius: 8, padding: 12 }}>
-                    {block.text}
-                  </div>
-                );
-              case "divider":
-                return <div key={i} style={{ height: 1, background: CANVAS_DIVIDER }} />;
-            }
-          })}
+        // 文字の線は部分ごとに付ける（inlineSpanStyle）。枠にも付けると二重になる。
+        <div style={{ ...style, ...text, textDecoration: undefined, display: "flex", flexDirection: "column", gap: px(p.spacing) ?? 12, ...grow(axis, p), whiteSpace: "pre-wrap" }}>
+          <MarkdownBlocks text={sampleText(p.text, scope)} props={p} fontSize={typeof text.fontSize === "number" ? text.fontSize : 17} scale={scale} />
         </div>
       );
-    }
+    case "html":
+      return (
+        <div style={{ ...style, ...text, display: "flex", flexDirection: "column", gap: px(p.spacing) ?? 12, ...grow(axis, p), whiteSpace: "pre-wrap" }}>
+          <HtmlBlocks text={sampleText(p.text, scope)} props={p} fontSize={typeof text.fontSize === "number" ? text.fontSize : 17} scale={scale} />
+        </div>
+      );
     case "image":
       return <ImageView url={resolve(p.url, scope)} unchosen={isUnchosenMedia(p.url) || resolve(p.url, scope) === SAMPLE_IMAGE} pending={pendingValue(p.url, scope)} contentMode={p.contentMode} alt={p.alt} style={style} />;
     case "video": {
       const poster = resolve(p.poster, scope);
+      // 取得した動画（写真と入れ替わりで出すことが多い）は、黒い四角でなく「まだ届いていない」絵にする。
+      const pending = pendingValue(p.poster, scope) ?? ((poster ?? null) === null ? pendingValue(p.url, scope) : null);
+      if (pending !== null) return <ImageView url={null} pending={pending} pendingLabel="写真・動画" contentMode={p.contentMode} alt={p.alt} style={style} />;
       return (
         <VideoView
           style={style}
@@ -408,7 +425,7 @@ function renderNode(
     }
     case "button":
       return (
-        <FitText factor={minimumScaleOf(p)} style={{ ...style, ...text, ...disabled }}>
+        <FitText factor={minimumScaleOf(p)} clip={clipHeightOf(p)} style={{ ...style, ...text, ...disabled }}>
           {say(p.title)}
         </FitText>
       );
@@ -418,8 +435,7 @@ function renderNode(
         return (
           <div
             style={{
-              display: "flex",
-              flexWrap: "wrap",
+              ...wrapStyle(p, unboundedWidth),
               columnGap: gap,
               rowGap: px(p.lineSpacing) ?? 0,
               alignItems: alignItemsOf("row", p.alignment),
@@ -429,18 +445,14 @@ function renderNode(
               ...style,
             }}
           >
-            {childrenOf(value).map((child, i) =>
-              isObject(child) && child.type === "spacer" ? null : (
-                <Node key={i} value={child} depth={depth + 1} path={[...path, { slot: "children", index: i }]} axis={null} />
-              ),
-            )}
+            {lay(arranged, (child, at) => (isObject(child) && child.type === "spacer" ? null : <Node value={child} depth={depth + 1} path={at} axis={null} />))}
           </div>
         );
       }
       return (
-        <div style={{ display: "flex", flexDirection: value.type, gap, alignItems: alignItemsOf(value.type, p.alignment), minWidth: 0, ...expands(value.type, p, childrenOf(value).map(shape), axis), ...style }}>
-          {kids(childrenOf(value), value.type)}
-          {editing && path.length === 0 && childrenOf(value).length === 0 && (
+        <div style={{ display: "flex", flexDirection: value.type, gap, alignItems: alignItemsOf(value.type, p.alignment), minWidth: 0, ...expands(value.type, p, shapes, axis), ...style }}>
+          {lay(arranged, (child, at) => <Node value={child} depth={depth + 1} path={at} axis="row" />)}
+          {editing && path.length === 0 && !repeatsTemplate(value) && childrenOf(value).length === 0 && (
             <div style={{ ...tag, margin: 8, pointerEvents: "none" }}>空の画面。部品をここへドラッグして置く</div>
           )}
         </div>
@@ -449,13 +461,9 @@ function renderNode(
       // row の直接の子で幅の無い column は、幅が親に従う子に幅を決めさせない（13 節）。
       const content = axis === "row" && p.width === undefined && p.aspectRatio === undefined;
       return (
-        <div style={{ display: "flex", flexDirection: value.type, gap, alignItems: alignItemsOf(value.type, p.alignment), minWidth: 0, ...expands(value.type, p, childrenOf(value).map(shape), axis), ...style }}>
-          {content
-            ? childrenOf(value).map((child, i) => (
-                <Node key={i} value={child} depth={depth + 1} path={[...path, { slot: "children", index: i }]} axis="column" follows={followsWidth(shape(child))} />
-              ))
-            : kids(childrenOf(value), value.type)}
-          {editing && path.length === 0 && childrenOf(value).length === 0 && (
+        <div style={{ display: "flex", flexDirection: value.type, gap, alignItems: alignItemsOf(value.type, p.alignment), minWidth: 0, ...expands(value.type, p, shapes, axis), ...style }}>
+          {lay(arranged, (child, at, i) => <Node value={child} depth={depth + 1} path={at} axis="column" follows={content && followsWidth(shapes[i] ?? null)} />)}
+          {editing && path.length === 0 && !repeatsTemplate(value) && childrenOf(value).length === 0 && (
             <div style={{ ...tag, margin: 8, pointerEvents: "none" }}>空の画面。部品をここへドラッグして置く</div>
           )}
         </div>
@@ -473,6 +481,26 @@ function renderNode(
           ))}
         </div>
       );
+    case "firstFit": {
+      // 子は、測る向きと交わる向きに並べる column / row に 1 つだけ置いたのと同じに描く（13 節）。
+      const vertical = p.axis === "vertical";
+      const line = vertical ? "row" : "column";
+      return (
+        <FirstFitView
+          path={path}
+          vertical={vertical}
+          frames={childrenOf(value).map((child) => cssOf(fitFrame(line, p, shape(child), axis)))}
+          style={{ display: "flex", flexDirection: line, alignItems: "flex-start", minWidth: 0, maxWidth: "100%", ...style }}
+        >
+          {childrenOf(value).map((child, i) => (
+            <Fragment key={i}>
+              <Node value={child} depth={depth + 1} path={[...path, { slot: "children", index: i }]} axis={line} />
+              <i hidden data-fit-end="" />
+            </Fragment>
+          ))}
+        </FirstFitView>
+      );
+    }
     case "scroll": {
       const horizontal = p.axis === "horizontal";
       // column の中の横・row の中の縦は、残りを分け合わずに中身の大きさを取り、交わる向きに広がる（13 節）。
@@ -564,7 +592,7 @@ function renderNode(
       }
       {
         // スイッチ。tint は入れたときの地の色（iOS は既定の緑、Android は Material 3 の primary）。Android は Material 3 の形
-        // （枠付きの地に小さいつまみ、入れると大きいつまみ）で描く（#1404）。
+        // （枠付きの地に小さいつまみ、入れると大きいつまみ）で描く。
         const on = bound === true;
         if (platform === "android") {
           const tint = color(p.tint) ?? M3_SWITCH.on;
@@ -640,12 +668,29 @@ function renderNode(
   }
 }
 
+/** row・column に並べる 1 つ。繰り返した項目には item・index を見せ、2 つ目からは押せない写しにする（並びの箱を増やさないように、枠は display: contents）。 */
+function ArrangedChild({ locals, copy, children }: { locals: JsonObject | null; copy: boolean; children: ReactNode }): ReactElement {
+  const inner = useContext(ScopeContext);
+  const ghost = useContext(GhostContext);
+  if (locals === null) return <>{children}</>;
+  const cell = <ScopeContext.Provider value={{ ...inner, ...locals }}>{children}</ScopeContext.Provider>;
+  if (!copy) return cell;
+  return (
+    <SelectionContext.Provider value={null}>
+      <GhostContext.Provider value={ghost + 1}>
+        <div style={{ display: "contents", pointerEvents: "none" }}>{cell}</div>
+      </GhostContext.Provider>
+    </SelectionContext.Provider>
+  );
+}
+
 /**
  * items が配列の list・grid・pager。項目ごとに template を item・index で描く（14.1・14.3 節）。
  * 1 つ目の項目だけが選べる・置ける本物の template で、2 つ目からは押せない写し（パスが同じなので選ぶ印が重ならないように）。
  * 項目が無ければ empty を描く。pager は今のページ（点を押したらそのページ、無ければ bind の値、それも無ければ 0）だけを描き、点を重ねる。
  */
 function Collection({ node, props, items, pending = null, depth, path, axis, style, scope, ...rest }: { node: JsonObject; props: JsonObject; items: Json[]; pending?: string | null; depth: number; path: Path; axis: Axis; style: CSSProperties; scope: Scope } & PartAttributes): ReactElement {
+  const unboundedWidth = childUnbounded(node, useContext(UnboundedContext), axis).horizontal;
   const ghost = useContext(GhostContext);
   const editing = useContext(SelectionContext) !== null;
   // ページ送りの点を押して見ているページ（JSON には書かない）。
@@ -654,7 +699,7 @@ function Collection({ node, props, items, pending = null, depth, path, axis, sty
   const inner = useContext(ScopeContext);
   const gap = px(props.spacing) ?? 0;
   // 取得したデータの項目を、見本の項目で並べているときの札。
-  const mark = pending !== null && <span style={badge} title={`${pending} を読み込んで並べる`}>{`${friendlyDataLabel(pending)}（見本）`}</span>;
+  const mark = pending !== null && <span style={badge} title={`アプリで表示するときに「${friendlyDataLabel(pending)}」を並べる`}>{`${friendlyDataLabel(pending)}（見本）`}</span>;
   const horizontal = node.type === "list" && props.axis === "horizontal";
   const frame: CSSProperties = { overflow: "hidden", position: "relative", ...grow(axis, props), ...style };
   // 横の list の項目は縮めない（はみ出した分は枠で切る。実機では横にスクロールする）。
@@ -758,12 +803,11 @@ function Collection({ node, props, items, pending = null, depth, path, axis, sty
     );
   };
   const shown = [edge("header"), ...Array.from({ length: limit }, (_, i) => [starts?.has(i) ? heading(i) : null, item(i, i !== real)]).flat(), edge("footer")];
-  // 自分でスクロールする縦の list・grid の印。MCP の絵の道具が pages で送る（枠は切るだけなので、送るのは scrollTop で）。描かなかった項目の数も添える（#1507）。
+  // 自分でスクロールする縦の list・grid の印。MCP の絵の道具が pages で送る（枠は切るだけなので、送るのは scrollTop で）。描かなかった項目の数も添える。
   const scrolls = { "data-sdui-scroll": "vertical", "data-sdui-shown": String(limit), "data-sdui-more": String(items.length - limit) };
   if (node.type === "grid") {
-    const columns = typeof props.columns === "number" && Number.isInteger(props.columns) && props.columns >= 1 && props.columns <= 12 ? props.columns : 2;
     return (
-      <div {...scrolls} {...rest} style={{ display: "grid", gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gap, alignContent: "start", alignItems: "start", ...frame }}>
+      <div {...scrolls} {...rest} style={{ display: "grid", gridTemplateColumns: gridColumns(props, unboundedWidth), gap, alignContent: "start", alignItems: "start", ...frame }}>
         {shown}
         {mark}
       </div>
@@ -792,7 +836,7 @@ type AsyncSlot = (typeof ASYNC_SLOTS)[number][0];
 /**
  * async。取得した後の見た目（content）を描き、取得したデータの所であることを点線の枠で示す。
  * 編集できる画面では、右の欄（async を選んだとき）の切り替えで読み込み中・失敗の見た目も描ける（中の部品を選んでいれば、その見た目を
- * 描く）。キャンバスの上には切り替え・札を置かない（中身に重なって邪魔なため。#1625）。
+ * 描く）。キャンバスの上には切り替え・札を置かない（中身に重なって邪魔なため）。
  */
 function Async({ node, depth, path, axis, style, editing, ...rest }: { node: JsonObject; depth: number; path: Path; axis: Axis; style: CSSProperties; editing: boolean } & HTMLAttributes<HTMLDivElement>): ReactElement {
   const selection = useContext(SelectionContext);
@@ -848,6 +892,10 @@ export interface CanvasLook {
   /** 「日時で見る」で選んだ日時（エポックからのミリ秒）。あれば式の env.now に入れて描く。null（エディタで選んでいない）なら、
    * env.now で決まる visible はどれかの時刻で出るなら出す。書かない（MCP の絵など）なら今までどおり env.now は無いものとして描く。 */
   now?: number | null;
+  /** 文字を何倍にして描くか（スマホの「文字の大きさ」の設定。viewer-phone.ts）。書かなければ 1。 */
+  text?: number;
+  /** 画面の枠の大きさ（viewer-phone.ts）。書かなければ標準。 */
+  frame?: { width: number; height: number };
 }
 
 const DEFAULT_CANVAS: CanvasLook = { scheme: "light", colors: new Map() };
@@ -857,6 +905,15 @@ const DEFAULT_CANVAS: CanvasLook = { scheme: "light", colors: new Map() };
  * `onSelect` を渡すと、部品を押して選べる（選んでいる部品に枠を付ける）。パスは根（body）から数える。
  * `hint` で置く場所の印を、`dragScreen` で部品のドラッグを足す（編集できる画面だけ）。
  */
+/** firstFit の箱。選んでいる部品のある候補は、入らなくても見せる（隠れたままでは直せない）。 */
+function FirstFitView({ path, vertical, ...rest }: { path: Path; vertical: boolean; frames: Array<Record<string, string>>; children: ReactNode; style: CSSProperties; [attribute: string]: unknown }): ReactElement {
+  const selected = useContext(SelectionContext)?.selected ?? null;
+  const unbounded = useContext(UnboundedContext);
+  const step = selected !== null && selected.length > path.length && samePath(selected.slice(0, path.length), path) ? selected[path.length] : undefined;
+  const forced = step?.slot === "children" && "index" in step && typeof step.index === "number" ? step.index : null;
+  return <FirstFit {...rest} horizontal={!vertical} unbounded={vertical ? unbounded.vertical : unbounded.horizontal} forced={forced} />;
+}
+
 /** パネルの開いた形。選ぶ印・タップしたときの処理など、外から足された属性は覆い（いちばん外の箱）に付ける。 */
 function PanelView({
   path,
@@ -934,10 +991,13 @@ export function ScreenPreview({
   onEditText,
   env = null,
   bare = false,
+  fragment = false,
 }: {
   document: Json | null;
-  /** 上の帯を描かない（アプリが帯なしで全体に重ねる起動画面。#1709）。 */
+  /** 上の帯を描かない（アプリが帯なしで全体に重ねる起動画面）。 */
   bare?: boolean;
+  /** 画面でなく部品 1 つの見本として、端末の上下の帯・はみ出しの注意なしで描く。 */
+  fragment?: boolean;
   selected?: Path | null;
   /** 一緒に選んでいる部品。 */
   others?: readonly Path[];
@@ -961,7 +1021,7 @@ export function ScreenPreview({
   const safeArea = useRef<HTMLDivElement>(null);
   // テーマの色を置き換えた写しを描く（選ぶ・置く場所のパスは同じ。保存する JSON は変えない）。
   const shown = useMemo(() => (document === null ? null : withThemeColors(document, canvas.colors)), [document, canvas.colors]);
-  // 描くデータソースの見せ方は、右の欄の async の「描く見た目」で選ぶ（画面ごと。#1625）。
+  // 描くデータソースの見せ方は、右の欄の async の「描く見た目」で選ぶ（画面ごと）。
   const chosen = useChosenStates(onSelect === undefined ? null : dragScreen);
   const chosenStates = useMemo(() => ({ chosen }), [chosen]);
   const written = useContext(ComponentLibraryContext);
@@ -971,32 +1031,36 @@ export function ScreenPreview({
     const replaced = withThemeColors({ components: written }, canvas.colors);
     return isObject(replaced) && isObject(replaced.components) ? replaced.components : written;
   }, [written, canvas.colors]);
+  const textScale = useMemo(() => ({ scale: canvas.text ?? 1, full: canvas.text ?? 1 }), [canvas.text]);
   const overflows = useOverflowsBottom(safeArea, shown);
-  if (document === null || shown === null) return <div style={{ padding: 16, color: "#888" }}>下書きが無い</div>;
+  const replaced = useMemo(() => replacedNow(isObject(shown) && "body" in shown ? (shown.body ?? null) : shown, OPENED_AT), [shown]);
+  if (document === null || shown === null) return <div style={{ padding: 16, color: "#888" }}>中身を読めていません</div>;
   const body = isObject(shown) && "body" in shown ? shown.body : shown;
   const palette = CANVAS_COLORS[canvas.scheme][platform];
   // 部品の中身の写し（component-edit.ts）なら、args に宣言した既定値を見本として入れる。
   const args = componentViewArgs(document);
-  const scope: Scope = {
+  const plain: Scope = {
     state: isObject(shown) && shown.state !== undefined ? shown.state : null,
     data: (isObject(shown) ? withChosenStates(withDataSources(undefined, shown.data), chosen) : undefined) ?? null,
     ...(args === undefined ? {} : { args }),
     // エディタで日時を選んでいなければ、開いた時刻で描く（残り時間が「終了しました」にならないように。visible は AnyTimeContext で別に決める）。
-    ...(env !== null ? { env } : canvas.now === undefined ? {} : { env: { now: canvas.now ?? OPENED_AT } }),
+    ...(env !== null ? { env } : canvas.now === undefined ? {} : { env: { now: canvas.now ?? OPENED_AT }, [UNKNOWN_ENV]: true }),
   };
+  // エディタで選んでいる部品が state しだいで隠れていれば（タブの 2 つ目の中身など）、それが出る様子で描く。
+  const scope: Scope = onSelect === undefined ? plain : { ...plain, state: stateToShow(body ?? null, selected, plain) };
   const found = rootOf(document);
   const target = selected === null || found === null ? null : nodeAt(found.node, selected);
   const content = (
     <div ref={container} data-platform={platform} style={{ position: "relative", height: "100%", display: "flex", flexDirection: "column", fontFamily: LOOKS[platform].fontFamily, color: palette.foreground, background: palette.background, colorScheme: canvas.scheme, ["--sdui-fg" as string]: palette.foreground, ["--sdui-divider" as string]: palette.divider, WebkitFontSmoothing: "antialiased" } as CSSProperties}>
-      <StatusBar platform={platform} />
-      {!bare && <PreviewNavBar document={shown} platform={platform} scope={scope} />}
+      {!fragment && <StatusBar platform={platform} />}
+      {!bare && !fragment && <PreviewNavBar document={shown} platform={platform} scope={scope} />}
       {/* 安全な領域。body はこの左上から置く（アプリの画面と同じ）。 */}
       <div ref={safeArea} style={{ flex: "1 1 0", minHeight: 0, display: "flex", flexDirection: "column", alignItems: "flex-start", overflow: "hidden" }}>
         <Node value={body} depth={0} path={[]} axis={null} />
       </div>
       {/* はみ出しの注意は、安全な領域の下の端に重ねる（切る箱の中に置くと、はみ出した中身と一緒に測ってしまう）。 */}
-      {overflows && <OverflowNotice onWrap={onWrapInScroll} />}
-      <BottomBar platform={platform} />
+      {overflows && !fragment && <OverflowNotice onWrap={onWrapInScroll} />}
+      {!fragment && <BottomBar platform={platform} />}
       {onSelect !== undefined && dragScreen !== null && selected !== null && others.length === 0 && target !== null && linkable(target) && (
         <LinkHandle container={container} path={selected} screen={dragScreen} version={document} platform={platform} />
       )}
@@ -1005,15 +1069,17 @@ export function ScreenPreview({
   return (
     <PlatformContext.Provider value={platform}>
       <ThemeColorsContext.Provider value={canvas.colors}>
+      <TextScaleContext.Provider value={textScale}>
       <ScopeContext.Provider value={scope}>
       <ChosenStatesContext.Provider value={onSelect === undefined ? null : chosenStates}>
       <ComponentsContext.Provider value={{ table: componentsOf(shown), library, stack: [] }}>
-      <AnyTimeContext.Provider value={env === null && canvas.now === null}>
+      <AnyTimeContext.Provider value={env === null && canvas.now === null ? replaced : null}>
         {onSelect === undefined ? content : <SelectionContext.Provider value={{ selected, others, onSelect, hint, dragScreen, root: found?.node ?? null, onEditText }}>{content}</SelectionContext.Provider>}
       </AnyTimeContext.Provider>
       </ComponentsContext.Provider>
       </ChosenStatesContext.Provider>
       </ScopeContext.Provider>
+      </TextScaleContext.Provider>
       </ThemeColorsContext.Provider>
     </PlatformContext.Provider>
   );

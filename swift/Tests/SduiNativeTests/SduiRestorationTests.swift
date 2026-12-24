@@ -4,7 +4,7 @@ import SwiftUI
 import XCTest
 @testable import SduiNative
 
-/// `restorationID` で保存した state を戻す（仕様 2.1 節、#78）。SceneStorage はテストで作り直せないので、判定と戻す処理を見る。
+/// `restorationID` で保存した state を戻す（仕様 2.1 節）。SceneStorage はテストで作り直せないので、判定と戻す処理を見る。
 @MainActor
 final class SduiRestorationTests: XCTestCase {
     private typealias Host = SduiRestorationHost<EmptyView>

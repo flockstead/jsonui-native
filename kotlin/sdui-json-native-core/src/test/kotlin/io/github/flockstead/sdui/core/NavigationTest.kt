@@ -74,8 +74,13 @@ class NavigationTest {
     }
 
     private fun describe(bar: SduiNavigationBar): JsonValue = JsonValue.Object(
-        // 検索欄は、あるときだけ search を足す（無い行の期待値は書かない）。
+        // 左のボタン・題の画像・検索欄は、あるときだけ足す（無い行の期待値は書かない）。
         listOfNotNull(
+            bar.leadingItems.takeIf { it.isNotEmpty() }?.let { items -> "leadingItems" to JsonValue.Array(items.map(::describe)) },
+            bar.titleImage?.let { image ->
+                "titleImage" to JsonValue.Object(mapOf("url" to JsonValue.Str(image.url), "aspectRatio" to JsonValue.Number(image.aspectRatio)))
+            },
+            if (bar.centersTitle) "centersTitle" to JsonValue.Bool(true) else null,
             bar.search?.let { s ->
                 "search" to JsonValue.Object(
                     mapOf(
@@ -96,20 +101,18 @@ class NavigationTest {
             "titleDisplay" to JsonValue.Str(bar.titleDisplay.rawValue),
             "appearance" to JsonValue.Str(bar.appearance.rawValue),
             "paintsStatusBarBand" to JsonValue.Bool(bar.paintsStatusBarBand),
-            "items" to JsonValue.Array(
-                bar.items.map { item ->
-                    JsonValue.Object(
-                        mapOf(
-                            "id" to JsonValue.Str(item.id),
-                            "label" to JsonValue.Str(item.label),
-                            "icon" to (item.icon?.let { JsonValue.Str(it) } ?: JsonValue.Null),
-                            "onTap" to JsonValue.Str(SduiDocument.outlineList(item.onTap)),
-                            "onTapLocation" to JsonValue.Str(item.onTapLocation),
-                            // バッジは、出すときだけ badge を足す（無い行の期待値は書かない）。
-                        ) + listOfNotNull(item.badge?.let { "badge" to JsonValue.Str(it) }),
-                    )
-                },
-            ),
+            "items" to JsonValue.Array(bar.items.map(::describe)),
         ),
+    )
+
+    private fun describe(item: SduiNavigationBar.Item): JsonValue = JsonValue.Object(
+        mapOf(
+            "id" to JsonValue.Str(item.id),
+            "label" to JsonValue.Str(item.label),
+            "icon" to (item.icon?.let { JsonValue.Str(it) } ?: JsonValue.Null),
+            "onTap" to JsonValue.Str(SduiDocument.outlineList(item.onTap)),
+            "onTapLocation" to JsonValue.Str(item.onTapLocation),
+            // バッジは、出すときだけ badge を足す（無い行の期待値は書かない）。
+        ) + listOfNotNull(item.badge?.let { "badge" to JsonValue.Str(it) }),
     )
 }

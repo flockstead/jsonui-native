@@ -27,7 +27,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isFinite
 import androidx.compose.ui.unit.isSpecified
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.flockstead.sdui.core.JsonPath
@@ -76,6 +78,8 @@ public fun SduiView(
 ) {
     val settings = settingsWithReporter()
     val owner = LocalViewModelStoreOwner.current
+    // 上に開いたモーダルに覆われて外れるだけのときは、消えたことにしない（仕様 1.1 節）。
+    val latestCover by rememberUpdatedState(LocalSduiScreenCover.current)
     // 呼び出しの場所ごとの鍵（回転・履歴に戻ったとき・プロセスの作り直しの後も同じ鍵が戻る）。
     val key = rememberSaveable { MODEL_KEY_PREFIX + UUID.randomUUID() }
     val registry = LocalSaveableStateRegistry.current
@@ -99,7 +103,12 @@ public fun SduiView(
                 saved = true
                 key
             }
-            onDispose { holder.release(key, retained, saved = { saved }, done = { entry?.unregister() }) }
+            latestCover?.resume(key)
+            onDispose {
+                // モーダルに覆われて外れるなら、戻らずに画面が消えたときの後始末を預ける（仕様 1.1 節）。
+                latestCover?.takeIf { it.covers }?.hold(key, SduiScreenCover.Held({ retained.leaveCovered() }, { holder.discard(key, retained) }))
+                holder.release(key, retained, saved = { saved }, done = { entry?.unregister() })
+            }
         }
         retained
     } else {
@@ -142,11 +151,59 @@ public fun SduiView(
     }
 
     val activity = LocalContext.current.findActivity()
-    LaunchedEffect(model) { model.observe(changingConfigurations = { activity?.isChangingConfigurations == true }) }
+    DisposableEffect(model) {
+        model.attached = true
+        onDispose { model.attached = false }
+    }
+    // 別の Activity の下・アプリが裏にいる間は、refreshInterval で取得し直さない（仕様 11.3 節）。モーダルに覆われてコンポジションから
+    // 外れた画面も取得し直すので、画面でなく Activity のライフサイクルを見て、覆われている間も見続ける。
+    val lifecycle = ((activity as? LifecycleOwner) ?: LocalLifecycleOwner.current).lifecycle
+    DisposableEffect(model, lifecycle) {
+        model.followForeground(lifecycle)
+        onDispose { if (latestCover?.covers != true) model.unfollowForeground() }
+    }
+    // 残しているだけで見えていない画面（選んでいないタブ）は、購読とデータソースを止める（見えたら続きから。仕様 11 節）。
+    val hidden = LocalSduiScreenVisibility.current == SduiScreenVisibility.HIDDEN
+    LaunchedEffect(model, hidden) {
+        if (!hidden) model.observe(staysShown = { activity?.isChangingConfigurations == true || latestCover?.covers == true })
+    }
     LaunchedEffect(model, env) { model.updateEnv(env) }
     // env の変化は Store に流し込むだけにし、中身は描き直さない（読むノードだけが描き直す。仕様 2.2 節）。中身をここに書くと、
     // アプリが env を変えるたびに文脈（SduiRenderContext）が作り直され、画面ごと描き直す。中身は env を受け取らないので飛ばせる。
     SduiScreenContent(document, model, modifier)
+}
+
+/**
+ * 画面が見えていてアプリが前面にいる（STARTED）間だけ、`env.now` を進め（仕様 5.4 節）、動画を再生する（仕様 13 節。上に別の画面が
+ * 乗っている間も止める）。`focus`・`scrollTo`・`swipeCard` は、前面かによらず、選んでいないタブでない間だけ動かす。見え方が変わったときに画面の中身を描き直さないよう、読むのをここに閉じ込める。
+ */
+@Composable
+private fun SduiScreenActivity(model: SduiScreenModel) {
+    val visibility = LocalSduiScreenVisibility.current
+    if (visibility == SduiScreenVisibility.HIDDEN) return
+    val clock = rememberCoroutineScope()
+    // focus・scrollTo・swipeCard アクション（仕様 9 節）は、見えている間だけ動かす（応答を待つ間に別のタブへ移ったら、見えない欄に
+    // 入力を始めず、見えない並び・カードも動かさない）。次の描画を待つための、この画面の描画の時計をモデルの表に入れる。
+    DisposableEffect(model, clock) {
+        model.focusTargets.frames = clock
+        model.scrollTargets.frames = clock
+        model.swipeTargets.frames = clock
+        onDispose {
+            if (model.focusTargets.frames === clock) model.focusTargets.frames = null
+            if (model.scrollTargets.frames === clock) model.scrollTargets.frames = null
+            if (model.swipeTargets.frames === clock) model.swipeTargets.frames = null
+        }
+    }
+    LifecycleStartEffect(model) {
+        // 前の repeatOnLifecycle と同じく、始まりの流れの中ですぐ 1 回目の値を書く（戻った直後の 1 コマを古い値で描かない）。
+        val ticking = clock.launch(start = CoroutineStart.UNDISPATCHED) { model.tickNow() }
+        onStopOrDispose { ticking.cancel() }
+    }
+    if (visibility == SduiScreenVisibility.OVERLAID) return
+    LifecycleStartEffect(model) {
+        model.videos.setActive(true)
+        onStopOrDispose { model.videos.setActive(false) }
+    }
 }
 
 /** [SduiView] の中身（同じドキュメント・同じモデルなら、`env` を変えても描き直さない）。 */
@@ -155,17 +212,8 @@ private fun SduiScreenContent(document: SduiDocument, model: SduiScreenModel, mo
     val settings = settingsWithReporter()
     val report = settings.issueReporter
     val activity = LocalContext.current.findActivity()
-    // 画面が出ていてアプリが前面にいる（STARTED）間だけ、env.now を進め（仕様 5.4 節）、動画を再生する（仕様 13 節）。
-    val clock = rememberCoroutineScope()
-    LifecycleStartEffect(model) {
-        model.videos.setActive(true)
-        // 前の repeatOnLifecycle と同じく、始まりの流れの中ですぐ 1 回目の値を書く（戻った直後の 1 コマを古い値で描かない）。
-        val ticking = clock.launch(start = CoroutineStart.UNDISPATCHED) { model.tickNow() }
-        onStopOrDispose {
-            ticking.cancel()
-            model.videos.setActive(false)
-        }
-    }
+    val latestCover by rememberUpdatedState(LocalSduiScreenCover.current)
+    SduiScreenActivity(model)
     LaunchedEffect(model, report) {
         if (report != null && model.takeParseIssues()) document.issues.forEach(report)
     }
@@ -174,19 +222,7 @@ private fun SduiScreenContent(document: SduiDocument, model: SduiScreenModel, mo
     model.revision
     // 子より前に覚える（子は覚えた値と同じか新しい値で描く）。SideEffect に移すと、子を描いてから覚えるまでの書き込みを見逃す。
     model.markDrawn()
-    // reload は、その場所から見える data の範囲で引く（仕様 11.1 節）。
-    // scrollTo（仕様 9 節）が次の描画を待つための、この画面の描画の時計。描いている間だけモデルの表に入れる。
-    val frames = rememberCoroutineScope()
-    DisposableEffect(model, frames) {
-        model.scrollTargets.frames = frames
-        model.swipeTargets.frames = frames
-        model.focusTargets.frames = frames
-        onDispose {
-            if (model.scrollTargets.frames === frames) model.scrollTargets.frames = null
-            if (model.swipeTargets.frames === frames) model.swipeTargets.frames = null
-            if (model.focusTargets.frames === frames) model.focusTargets.frames = null
-        }
-    }
+    // 式と reload は、その場所から見える data の範囲で引く（仕様 11.1 節）。
     val makeRunner = remember(model, settings.functions, report, settings.dataFetcher, settings.strings) {
         { dataScope: SduiDataScope ->
             SduiActionRunner(
@@ -202,7 +238,7 @@ private fun SduiScreenContent(document: SduiDocument, model: SduiScreenModel, mo
                 focus = { id -> model.focusTargets.focus(id) },
                 scroll = { request -> model.scrollTargets.scroll(request) },
                 swipe = { target, direction -> model.swipeTargets.swipe(target, direction) },
-            )
+            ).scoped(dataScope)
         }
     }
     val screenData = remember { SduiDataScope() }
@@ -227,7 +263,13 @@ private fun SduiScreenContent(document: SduiDocument, model: SduiScreenModel, mo
         dataScope = screenData,
         makeScope = { model.store.scope(functions, it, strings) },
         makeRunner = makeRunner,
-        changingConfigurations = { activity?.isChangingConfigurations == true },
+        staysShown = {
+            when {
+                activity?.isChangingConfigurations == true -> true
+                latestCover?.covers == true -> true.also { model.settleCovered() }
+                else -> false
+            }
+        },
     )
     PublishNavigationBar(document, model, runner, context)
     ReceiveNavigationResults(model, runner)
@@ -263,7 +305,7 @@ private fun SduiScreenContent(document: SduiDocument, model: SduiScreenModel, mo
  * 画面の `navigation` を評価して、[LocalSduiNavigationBarState] に書き込む（仕様 1.4 節。渡されていなければ何もしない）。
  * 描き直すたびに評価する（評価の誤りはそのたびに描画の報告に流す）。`SduiScreenContent` が `revision` で描き直されたときと、
  * `state`・画面の `data`・`env`（どのキーでも）が変わったとき（[SduiRenderContext.refreshing] が合図を読む）に評価し直す。
- * ボタンが押されたら、この画面のモデルで `onTap` を `navigation.actions.<添字>.onTap` の場所として実行する（ゲートも同じ場所ごと）。
+ * ボタンが押されたら、この画面のモデルで `onTap` を `navigation.actions.<添字>.onTap`（左は `leadingActions`）の場所として実行する（ゲートも同じ場所ごと）。
  */
 @Composable
 private fun PublishNavigationBar(document: SduiDocument, model: SduiScreenModel, runner: SduiActionRunner, context: SduiRenderContext) {
@@ -308,7 +350,9 @@ private fun PublishNavigationBar(document: SduiDocument, model: SduiScreenModel,
             },
         )
     }
-    SideEffect { state.publish(owner, bar, if (bar?.search != null) searchHandlers else null, onTap) }
+    SideEffect {
+        state.publish(owner, bar, model.contentId, if (bar?.search != null) searchHandlers else null, context.imageProvider, onTap)
+    }
     DisposableEffect(state, owner) { onDispose { state.clear(owner) } }
 }
 

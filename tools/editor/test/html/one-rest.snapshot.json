@@ -130,7 +130,10 @@
             "font-weight": "400",
             "list-style-type": "disc"
            },
-           "children": []
+           "children": [],
+           "written": {
+            "width": "fixed"
+           }
           }
          ]
         },
@@ -249,7 +252,10 @@
             "font-weight": "400",
             "list-style-type": "disc"
            },
-           "children": []
+           "children": [],
+           "written": {
+            "width": "fixed"
+           }
           },
           {
            "tag": "span",
@@ -339,7 +345,10 @@
       }
      ]
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "div",
@@ -438,7 +447,10 @@
        "text": "短い",
        "textWidth": 24.28
       }
-     ]
+     ],
+     "written": {
+      "width": "ratio"
+     }
     },
     {
      "tag": "div",
@@ -514,9 +526,15 @@
        "text": "短い",
        "textWidth": 24.28
       }
-     ]
+     ],
+     "written": {
+      "width": "ratio"
+     }
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   }
  ],
  "viewportWidth": 390,

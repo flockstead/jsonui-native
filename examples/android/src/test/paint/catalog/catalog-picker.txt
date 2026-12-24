@@ -22,13 +22,10 @@ text "選択肢" @56,15 66x33 size=22 weight=400 family=FontFamily.SansSerif col
 text "選択肢から 1 つ" @16,76 90x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
 text "M（350ml）" @92,119 222x25 size=17 color=#000000 align=Left lines=1
 text "サイズ" @32,120 44x22 size=15 color=#3A3A3A align=Left lines=1
-text "▾" @322,120 6x23 size=17 color=#000000 align=Left lines=1
 text "選ぶ" @136,155 178x25 size=17 color=#000000 align=Left lines=1
 text "受け取る店舗" @32,157 88x22 size=15 color=#3A3A3A align=Left lines=1
-text "▾" @322,157 6x23 size=17 color=#000000 align=Left lines=1
 text "これだけ" @107,192 207x25 size=17 color=#000000 align=Left lines=1
 text "選べない" @32,193 59x22 size=15 color=#8A7E72 align=Left lines=1
-text "▾" @322,193 6x23 size=17 color=#000000 align=Left lines=1
 text "{ \"type\": \"picker\", \"props\": { \"bind\": \"…" @26,249 308x42 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=3
 text "まだ選んでいない（state が null）ときは placeholder を出…" @16,307 328x36 size=12 color=#8A7E72 align=Left lines=2
 text "値を読む" @16,367 51x19 size=13 weight=600 color=#8A7E72 align=Left lines=1

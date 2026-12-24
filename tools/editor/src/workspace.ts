@@ -7,9 +7,11 @@
 //   送るときは、編集の元にした下書きのハッシュを If-Match に付ける。ほかで保存されていたら（412）上書きせず、
 //   その画面の自動保存を止めて知らせる（読み込み直すまで）。
 
-import type { Json, JsonObject } from "./json.ts";
+import { componentsOf } from "./components.ts";
+import { headingNode } from "./hiding-header.ts";
+import { jsonText, type Json, type JsonObject } from "./json.ts";
 import { innerPath, unitPath } from "./margin-box.ts";
-import { placeNew } from "./placing.ts";
+import { placeNew, withStack, type Clock } from "./placing.ts";
 import { insertAt, moveNode, nodeAt, removeAt, rootOf, samePath, withRoot, type DocumentForm, type Drop, type Path } from "./tree.ts";
 
 /** 画面の名前 → 画面ドキュメント（下書きが無い・読めない画面は null）。 */
@@ -64,6 +66,13 @@ export function selectedPaths(selection: Selection): Path[] {
   return selection !== null && selection.kind === "part" ? [...(selection.others ?? []), selection.path] : [];
 }
 
+/** いくつかの部品を選ぶ（最後のものが主）。1 つも無ければ画面を選ぶ。 */
+export function partsSelection(screen: string, paths: readonly Path[]): NonNullable<Selection> {
+  const last = paths[paths.length - 1];
+  if (last === undefined) return { kind: "screen", screen };
+  return paths.length === 1 ? { kind: "part", screen, path: last } : { kind: "part", screen, path: last, others: paths.slice(0, -1) };
+}
+
 /**
  * 木が変わったあと（取り消し・やり直しなど）、もう無い部品を選びから外す。
  * 最後に押した部品が無くなったら、残った中の最後を主にする。1 つも残らなければ画面を選ぶ。変わらなければ同じものを返す。
@@ -85,7 +94,7 @@ export function pruneSelection(selection: Selection, root: Json | null): Selecti
  */
 export function blankScreen(title: string): Json {
   // 足した部品の間が空くように、間を持つ column に並べる。左右の余白は部品が持つ（バナーや商品の棚は画面の端まで使う）。
-  const heading = { type: "text", props: { text: title, fontSize: 24, fontWeight: "bold", padding: { horizontal: 16, top: 16 } } };
+  const heading = headingNode(title);
   return {
     version: 1,
     state: {},
@@ -104,6 +113,19 @@ export function newScreenNames(input: string, existing: Iterable<string>, base =
   const text = input.trim();
   if (/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(text)) return { name: text, title: text };
   return { name: nextScreenName(existing, base), title: text === "" ? NEW_SCREEN_TITLE : text };
+}
+
+/** 自動で付けた名前を、ほかの人が先に使っていたときに試す回数。 */
+const FREE_NAME_TRIES = 20;
+
+/**
+ * newScreenNames と同じに決め、自動で付けた名前がほかの人の作った画面（`used` が true）なら次の番号にする。
+ * 打った名前はそのまま返す（使えないことは呼ぶ側が言う）。`used` が true を返した名前は、次の `existing` に入れておく。
+ */
+export async function freeScreenNames(input: string, existing: () => Iterable<string>, base: string, used: (name: string) => Promise<boolean>): Promise<{ name: string; title: string }> {
+  let names = newScreenNames(input, existing(), base);
+  for (let i = 0; i < FREE_NAME_TRIES && names.name !== input.trim() && (await used(names.name)); i++) names = newScreenNames(input, existing(), base);
+  return names;
 }
 
 /** 新しい画面の名前の候補（`screen2` のように、まだ無い名前）。 */
@@ -133,17 +155,21 @@ export type DragPayload = { kind: "new"; type: string } | { kind: "move"; screen
  * 運んだものを、画面 `screen` の `drop` に置く。別の画面の部品なら、元の画面から外して移す（2 つの画面を 1 回で変える）。
  * 置けなければ null（自分の中へ・根を動かす・読めない画面など）。
  */
-export function dropPart(docs: Docs, payload: DragPayload, screen: string, drop: Drop, library: JsonObject = {}): { docs: Docs; path: Path } | null {
+export function dropPart(docs: Docs, payload: DragPayload, screen: string, drop: Drop, library: JsonObject = {}, clock?: Clock): { docs: Docs; path: Path } | null {
   if (drop === null) return null;
   const found = screenRoot(docs, screen);
   if (found === null) return null;
   const { document } = found;
   if (payload.kind === "new") {
-    const placed = placeNew(found.node, drop, payload.type, docs.values(), library);
+    const placed = placeNew(found.node, drop, payload.type, docs.values(), { ...library, ...componentsOf(found.document) }, clock);
     return placed === null ? null : { docs: withDoc(docs, screen, withRoot(document, found.form, placed.root)), path: placed.path };
   }
+  // 空の箱・一覧の下へ動かしたときも、新しく置くときと同じく縦に並べる枠にする。
+  const ready = withStack(found.node, drop);
+  if (ready === null) return null;
+  const { root: opened, drop: to } = ready;
   if (payload.screen === screen) {
-    const moved = moveNode(found.node, unitPath(found.node, payload.path), drop.parent, drop.slot, drop.index);
+    const moved = moveNode(opened, unitPath(found.node, payload.path), to.parent, to.slot, to.index);
     // 同じ位置に戻すだけの移動は、取り消しの段にしない。
     if (moved === null || JSON.stringify(moved.root) === JSON.stringify(found.node)) return null;
     return { docs: withDoc(docs, screen, withRoot(document, found.form, moved.root)), path: innerPath(moved.root, moved.path) };
@@ -157,7 +183,7 @@ export function dropPart(docs: Docs, payload: DragPayload, screen: string, drop:
   if (unit[unit.length - 1]?.index === undefined) return null;
   const node = nodeAt(from.node, unit);
   const removed = node === null ? null : removeAt(from.node, unit);
-  const placed = node === null ? null : insertAt(found.node, drop.parent, drop.slot, drop.index, structuredClone(node));
+  const placed = node === null ? null : insertAt(opened, to.parent, to.slot, to.index, structuredClone(node));
   if (removed === null || placed === null) return null;
   const next = withDoc(withDoc(docs, payload.screen, withRoot(from.document, from.form, removed.root)), screen, withRoot(document, found.form, placed.root));
   return { docs: next, path: innerPath(placed.root, placed.path) };
@@ -171,13 +197,28 @@ export type SaveStatus =
   | { kind: "pending" }
   | { kind: "saving" }
   /** 送れなかった（次に変えたときに、もう一度送る）。 */
-  | { kind: "failed"; message: string }
+  /** retrying は、待って自動で送り直すか（通信が切れたなど）。 */
+  | { kind: "failed"; message: string; retrying?: boolean }
   /** ほかで保存されていた（読み込み直すまで送らない）。 */
   | { kind: "conflict" }
+  /** 開いたときに読めなかった（読めるまで直せず、送らない）。 */
+  | { kind: "unread" }
   /** スキーマに合わないので送らない（直したら送る）。 */
   | { kind: "invalid"; count: number };
 
-export type SendResult = { ok: true; draftHash: string } | { ok: false; status: number; message: string };
+/** 送れなかった画面の、人が何かしないと直らない理由（ログイン切れなど。同じ理由は 1 つに）。無ければ null。 */
+export function stoppedReason(statuses: ReadonlyMap<string, SaveStatus>): string | null {
+  const reasons = new Set([...statuses.values()].flatMap((status) => (status.kind === "failed" && status.retrying !== true ? [status.message] : [])));
+  return reasons.size === 0 ? null : [...reasons].join("／");
+}
+
+/** 一時的な失敗の後、下書きを送り直すまでの時間（テーマ・アプリ全体の設定と同じ）。続けて失敗したら倍ずつ延ばす。 */
+export const SAVE_RETRY_MS = 5000;
+/** 延ばす上限。 */
+export const SAVE_RETRY_MAX_MS = 60_000;
+
+/** 下書きを送った結果。`base` は 412 のとき、答えが届かなかった自分の保存が元の版より後に入っていたときの、その中身とハッシュ（合わせる元にする）。 */
+export type SendResult = { ok: true; draftHash: string } | { ok: false; status: number; message: string; base?: { text: string; hash: string } };
 
 export interface DraftSaverOptions {
   /** 下書きを送る。`baseHash` が null なら If-Match を付けない（新しい画面）。 */
@@ -186,6 +227,18 @@ export interface DraftSaverOptions {
   problems(document: Json): number;
   /** 画面の保存の様子が変わったとき。 */
   onStatus(name: string, status: SaveStatus): void;
+  /** 通信が切れた・サーバの一時的な失敗の後に、`ms` 待って `run` を呼ぶ（渡さなければ、自分では送り直さない）。 */
+  retryLater?(run: () => void, ms: number): void;
+}
+
+/** 待てば直ることがある失敗か（届かない・時間切れ・混んでいる・サーバの失敗）。中身や権限の失敗は、送り直しても同じ。 */
+export function isTemporaryFailure(status: number): boolean {
+  return status === 0 || status === 408 || status === 429 || status >= 500;
+}
+
+/** 開いたときに読めなかった画面の名前。 */
+export function unreadScreens(statuses: ReadonlyMap<string, SaveStatus>): string[] {
+  return [...statuses].filter(([, status]) => status.kind === "unread").map(([name]) => name);
 }
 
 interface Saved {
@@ -197,6 +250,8 @@ interface Saved {
   conflict: boolean;
   /** 送れなかった中身（同じ中身は送り直さない。変われば送る）。 */
   failed: string | null;
+  /** 送った答えが届かず、サーバの中身が text のままか分からない（元の中身に取り消しても、送って確かめる）。 */
+  unsure?: boolean;
 }
 
 /** 読み込んだ画面 1 つ（`reset` に渡す）。 */
@@ -216,6 +271,14 @@ export class DraftSaver {
   private saved = new Map<string, Saved>();
   private latest: Docs = new Map();
   private inFlight = false;
+  /** 送り直しを頼んであるか（失敗が重なっても 1 つだけ）。 */
+  private retrying = false;
+  /** 続けて一時的に失敗した回数（保存できたら 0 に戻す）。 */
+  private misses = 0;
+  /** 今送っている画面。 */
+  private sending: string | null = null;
+  /** 一時的な失敗で送れなかった画面（待って送り直すのはこれだけ）。 */
+  private readonly temporary = new Set<string>();
   /** 読み込み直した回数。送っている間に読み込み直したら、その応答は捨てる（新しく読んだ中身を古い中身で上書きしない）。 */
   private generation = 0;
   /** 最後に知らせた様子（保存済みに戻ったときに知らせ直すため）。 */
@@ -230,17 +293,44 @@ export class DraftSaver {
   reset(screens: readonly LoadedScreen[]): void {
     this.generation += 1;
     this.inFlight = false;
+    this.sending = null;
     this.saved = new Map(
-      screens.map((s) => [s.name, { text: s.document === null ? null : JSON.stringify(s.document), hash: s.hash, conflict: s.blocked === true, failed: null }]),
+      screens.map((s) => [s.name, { text: s.document === null ? null : jsonText(s.document), hash: s.hash, conflict: s.blocked === true, failed: null }]),
     );
     this.latest = new Map(screens.map((s) => [s.name, s.document]));
     this.reported.clear();
-    for (const s of screens) if (s.blocked) this.report(s.name, { kind: "conflict" });
+    this.temporary.clear();
+    for (const s of screens) if (s.blocked) this.report(s.name, { kind: "unread" });
   }
 
   /** サーバから読み込んだ（または保存できた）中身とハッシュを覚える（衝突も解く）。 */
   remember(name: string, document: Json | null, hash: string | null): void {
-    this.saved.set(name, { text: document === null ? null : JSON.stringify(document), hash, conflict: false, failed: null });
+    this.saved.set(name, { text: document === null ? null : jsonText(document), hash, conflict: false, failed: null });
+  }
+
+  /** 最後に保存できた（読み込んだ）中身の文字列。まだ保存していない・知らない画面は null。 */
+  baseText(name: string): string | null {
+    return this.saved.get(name)?.text ?? null;
+  }
+
+  /** 最後に保存できた（読み込んだ）版のハッシュ。 */
+  baseHash(name: string): string | null {
+    return this.saved.get(name)?.hash ?? null;
+  }
+
+  /** ほかで保存されて、送るのを止めているか。 */
+  conflicted(name: string): boolean {
+    return this.saved.get(name)?.conflict === true;
+  }
+
+  /**
+   * 止めていた画面を、サーバの今の版 [server] から続ける。[next] はこれからの中身（合わせたもの。違えば次の update で送る）。
+   * 手元の表も一緒に替える（替える前の中身を、新しいハッシュで送って上書きしない）。
+   */
+  settle(name: string, server: Json | null, hash: string | null, next: Json | null): void {
+    this.remember(name, server, hash);
+    this.latest = withDoc(this.latest, name, next);
+    this.report(name, { kind: "saved" });
   }
 
   /** まだサーバに無い画面として覚える（最初の保存は If-Match を付けない）。 */
@@ -249,7 +339,7 @@ export class DraftSaver {
   }
 
   /**
-   * 埋め込みで親が画面の組を差し替えたとき、まだ覚えていない画面を新しい画面として覚える（#1715）。
+   * 埋め込みで親が画面の組を差し替えたとき、まだ覚えていない画面を新しい画面として覚える。
    * 覚えていない画面は送らないので、これが無いと親が足した画面（店の新しい画面のページ・AI の道具が足した画面）が保存されない。
    * 下書きの無い画面（null）は覚えない。覚えた名前を返す。
    */
@@ -269,7 +359,7 @@ export class DraftSaver {
     for (const [name, document] of docs) {
       const saved = this.saved.get(name);
       if (document === null || saved === undefined) continue;
-      if (saved.text !== JSON.stringify(document)) names.push(name);
+      if (saved.unsure === true || saved.text !== jsonText(document)) names.push(name);
     }
     return names;
   }
@@ -278,7 +368,7 @@ export class DraftSaver {
   savedHash(name: string, document: Json | null | undefined): string | null {
     const saved = this.saved.get(name);
     if (saved === undefined || document === undefined || document === null) return null;
-    return saved.text === JSON.stringify(document) ? saved.hash : null;
+    return saved.text === jsonText(document) && saved.unsure !== true ? saved.hash : null;
   }
 
   /**
@@ -318,20 +408,59 @@ export class DraftSaver {
       if (!dirty.has(name)) {
         if (saved.failed !== null) this.saved.set(name, { ...saved, failed: null });
         const last = this.reported.get(name);
-        if (last !== undefined && last !== "saved" && last !== "conflict" && !(this.inFlight && last === "saving")) this.report(name, { kind: "saved" });
+        if (last !== undefined && last !== "saved" && last !== "conflict" && last !== "unread" && !(this.inFlight && last === "saving")) this.report(name, { kind: "saved" });
         continue;
       }
       if (saved.conflict) continue;
-      const text = JSON.stringify(document);
+      const text = jsonText(document);
       if (saved.failed === text) continue;
       // 送れなかった中身から変わったら、送れなかった印を外す（間に変更があったので、元の中身に戻しても送り直す。
-      // 外さないと、戻したときに何も知らせ直さず「保存できない」のまま残る。#509）。
+      // 外さないと、戻したときに何も知らせ直さず「保存できない」のまま残る）。
       if (saved.failed !== null) this.saved.set(name, { ...saved, failed: null });
       const count = this.options.problems(document);
       if (count > 0) this.report(name, { kind: "invalid", count });
       else if (!(this.inFlight && this.reported.get(name) === "saving")) this.report(name, { kind: "pending" });
     }
     return this.flush();
+  }
+
+  /** 送れなかったものも、もう一度送る（人がやり直したとき。`names` を渡せばその画面だけ）。 */
+  retry(docs: Docs = this.latest, names?: ReadonlySet<string>): Promise<void> {
+    for (const [name, saved] of this.saved) if (saved.failed !== null && names?.has(name) !== false) this.saved.set(name, { ...saved, failed: null });
+    return this.update(docs);
+  }
+
+  private scheduleRetry(): void {
+    if (this.retrying || this.options.retryLater === undefined) return;
+    this.retrying = true;
+    this.options.retryLater(() => {
+      this.retrying = false;
+      const names = new Set(this.temporary);
+      this.temporary.clear();
+      if (names.size > 0) void this.retry(this.latest, names);
+    }, Math.min(SAVE_RETRY_MS * 2 ** this.misses, SAVE_RETRY_MAX_MS));
+    this.misses += 1;
+  }
+
+  /**
+   * [document]（今の中身）に、サーバとまだそろっていない分があるか（変更・送っている最中・答えが届かなかった・止めている）。
+   * あれば、ほかの人の版に置き換えない。送っている間に取り消して元の中身に見えていても、置き換えると後から届く答えと食い違う。
+   */
+  touched(name: string, document: Json | null | undefined): boolean {
+    const saved = this.saved.get(name);
+    if (saved === undefined || document === undefined || document === null) return true;
+    return saved.conflict || saved.unsure === true || this.sending === name || saved.text !== jsonText(document);
+  }
+
+  /** 止めた画面を、いったん「送れなかった」に戻して後で送り直す（合わせるための読み込みが、通信で失敗したとき）。 */
+  postpone(name: string, message: string): void {
+    const saved = this.saved.get(name);
+    const document = this.latest.get(name);
+    if (saved === undefined || !saved.conflict || document === undefined || document === null) return;
+    this.saved.set(name, { ...saved, conflict: false, failed: jsonText(document) });
+    this.report(name, { kind: "failed", message, retrying: true });
+    this.temporary.add(name);
+    this.scheduleRetry();
   }
 
   /** 送っている最中か、まだ送れていない変更（送れない画面の変更も含む）があるか。閉じる・読み込み直す前の確かめに使う。 */
@@ -343,7 +472,7 @@ export class DraftSaver {
     const saved = this.saved.get(name);
     const document = this.latest.get(name);
     if (saved === undefined || saved.conflict || document === undefined || document === null) return false;
-    if (saved.failed === JSON.stringify(document)) return false;
+    if (saved.failed === jsonText(document)) return false;
     return this.options.problems(document) === 0;
   }
 
@@ -353,9 +482,10 @@ export class DraftSaver {
       if (name === undefined) return;
       const document = this.latest.get(name) as Json;
       const saved = this.saved.get(name) as Saved;
-      const text = JSON.stringify(document);
+      const text = jsonText(document);
       const generation = this.generation;
       this.inFlight = true;
+      this.sending = name;
       this.report(name, { kind: "saving" });
       let result: SendResult;
       try {
@@ -366,22 +496,29 @@ export class DraftSaver {
       // 送っている間に読み込み直したら、この応答は捨てる（読み込み直した側が続きを送る）。
       if (generation !== this.generation) return;
       this.inFlight = false;
+      this.sending = null;
       // 送っている間に忘れた（消した）画面の応答は捨てる（覚え直さない・知らせない）。
       if (!this.saved.has(name)) continue;
       if (result.ok) {
+        this.misses = 0;
         this.saved.set(name, { text, hash: result.draftHash, conflict: false, failed: null });
         // 送っている間にまた変わっていれば、今の中身で決める（送れるなら続けて送る、スキーマに合わなければ送れない）。
         this.report(name, this.statusNow(name));
       } else if (result.status === 412) {
-        this.saved.set(name, { ...saved, conflict: true });
+        this.saved.set(name, { ...saved, ...result.base, conflict: true, unsure: false });
         this.report(name, { kind: "conflict" });
       } else {
-        // 同じ中身では送り直さない（同じ失敗を繰り返さない）。次に変えたら送る。ほかの画面は続けて送る。
+        // 同じ中身は続けて送らない（同じ失敗を繰り返さない）。次に変えたら送る。一時的な失敗なら少し待って送り直す。ほかの画面は続けて送る。
         const current = this.latest.get(name);
-        const changed = current !== undefined && current !== null && JSON.stringify(current) !== text;
-        // 送っている間に変わっていたら、今の中身で決める（保存済みに戻した・スキーマに合わない・送り直す。#509）。
-        this.saved.set(name, { ...saved, failed: changed ? null : text });
-        this.report(name, changed ? this.statusNow(name) : { kind: "failed", message: result.message });
+        const changed = current !== undefined && current !== null && jsonText(current) !== text;
+        // 送っている間に変わっていたら、今の中身で決める（保存済みに戻した・スキーマに合わない・送り直す）。
+        this.saved.set(name, { ...saved, failed: changed ? null : text, unsure: saved.unsure === true || isTemporaryFailure(result.status) });
+        this.report(name, changed ? this.statusNow(name) : { kind: "failed", message: result.message, retrying: isTemporaryFailure(result.status) });
+        // ログイン切れも、間をあけて送り直す（ログインし直すか、埋め込んだ親が新しいトークンを出せば通る。戻ってきたことに気づけないことがある）。
+        if (!changed && (isTemporaryFailure(result.status) || result.status === 401)) {
+          this.temporary.add(name);
+          this.scheduleRetry();
+        }
       }
     }
   }

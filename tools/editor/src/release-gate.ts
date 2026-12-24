@@ -1,4 +1,4 @@
-// 公開の前の検査をまとめて呼ぶ入口（#1753）。スキーマ・公開の前の検査（release-check.ts）・画面のテスト・状態をたどる検査を、
+// 公開の前の検査をまとめて呼ぶ入口。スキーマ・公開の前の検査（release-check.ts）・画面のテスト・状態をたどる検査を、
 // 1 回の呼び出しで決まった順に回し、見つけたものを同じ形で返す。ブラウザにも Node にも依存しない（配信のサーバからも呼べる）。
 //
 // - スキーマの検査の関数は呼ぶ側が渡す（ブラウザ・Node は validate.ts の createReleaseValidators。Workers では実行中に関数を
@@ -17,6 +17,7 @@ import { parseAppCapabilities } from "./release-app.ts";
 import { checkRelease, type CheckIssue, type CheckScreen } from "./release-check.ts";
 import { parseDataContract } from "./release-data.ts";
 import { isUncertainFinding } from "./release-explore.ts";
+import { checkBranchValues } from "./release-branch-values.ts";
 import { checkSchema, documentLabel, type NamedDocument } from "./release-schema.ts";
 import { checkThemeDefaults, mergeThemes } from "./release-theme.ts";
 import { parseScreenDocument } from "./screen-doc.ts";
@@ -107,6 +108,8 @@ export async function checkForRelease(input: GateInput, options: GateOptions): P
   const screenIssues = checkSchema(options.validators, screens, [], [], []);
   const sharedIssues = checkSchema(options.validators, [], apps, libraries, themes);
   for (const issue of [...screenIssues, ...sharedIssues]) issues.push({ stage: "schema", kind: "schema", ...issue });
+  // 式の分かれ道の文字の誤りは、端末が既定値で描くだけなので、テストと状態をたどる検査は止めない（invalid に入れない）。
+  for (const issue of checkBranchValues(options.validators, screens, apps, libraries)) issues.push({ stage: "schema", kind: "schema", ...issue });
   const invalid = new Set(screenIssues.map((issue) => issue.screen));
   const broken = new Set(sharedIssues.map((issue) => issue.screen));
 

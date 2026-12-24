@@ -90,7 +90,7 @@ class SduiNestedScrollTest {
         assertTrue("高さ 200 の list が項目を全部並べた（${items.size}）", items.size in 1 until 40)
     }
 
-    /** 自分でスクロールする縦の `list` の行の中の縦の `scroll` は、スクロールせずに中身の高さで並べる（iOS も同じ。#1471）。 */
+    /** 自分でスクロールする縦の `list` の行の中の縦の `scroll` は、スクロールせずに中身の高さで並べる（iOS も同じ）。 */
     @Test
     fun aScrollInsideAListRowLaysOutFlat() {
         val frames = render(

@@ -4,7 +4,7 @@ extension SduiComponent {
     /// `column` / `row`（並べる向き [axis]）の中で、ほかの子を測った残りを分け合うか（主軸の `fill`・`spacer` など）。
     ///
     /// 主軸に固定の大きさがあれば分け合わない。`spacer`・中身のある `list`・`grid`・`pager`・`swipeCards`・`scroll` は分け合い、
-    /// 入力系と `divider`・`markdown`・`marquee`・バーの `progress`・円でない `skeleton` は `row` の中で分け合い、`column` の中では
+    /// 入力系と `divider`・`markdown`・`html`・`marquee`・バーの `progress`・円でない `skeleton` は `row` の中で分け合い、`column` の中では
     /// `height` が `fill` のときに分け合う。`column` の中の `height` の無い `pager` に `aspectRatio` があれば、比で高さが決まるので分け合わない
     /// （14.3 節）。それ以外は主軸の大きさが `fill` のときだけ。交わる向きの `scroll`（`column` の中の横・`row` の中の縦）は主軸が `fill` のときだけ。
     ///
@@ -12,7 +12,7 @@ extension SduiComponent {
     ///   - mainUnbounded: 親の主軸の大きさに上限が無い（外側の `scroll` の向き）。`scroll`・`list`・`grid`・`marquee` と、空の並びの
     ///     `empty` による分け合いは、上限が無ければ中身の大きさを取る（Compose が使う。SwiftUI の並べ方は上限の無い向きでは
     ///     分け合う子も中身の大きさで測るので、`false` を渡す）。
-    ///   - emptyFills: 項目の無い `list`・`grid`・`pager` で、`empty` の主軸が `fill` か（主軸の大きさが無いときだけ呼ぶ。#554）。
+    ///   - emptyFills: 項目の無い `list`・`grid`・`pager` で、`empty` の主軸が `fill` か（主軸の大きさが無いときだけ呼ぶ）。
     package func stretches(
         style: SduiStyle, axis: SduiAxis, mainUnbounded: Bool = false, emptyFills: @autoclosure () -> Bool = false
     ) -> Bool {
@@ -45,10 +45,12 @@ extension SduiComponent {
 
     /// 交わる向きの長さの決まっていない `column` / `row`（並べる向き [axis]）の中で、交わる向き（`row` の中なら高さ）を
     /// ほかの子に合わせるか（仕様 13 節の「交わる向きをほかの子に合わせる子」）。交わる向きの長さが親に従うもの（項目のある
-    /// `list`・`grid`・`pager`・`swipeCards`、`scroll`、交わる向きが `fill` の子）で、交わる向きの固定の長さと `aspectRatio` の無いもの。
+    /// `list`・`grid`・`pager`・`swipeCards`、`scroll`、交わる向きが `fill` の子）で、交わる向きの固定の長さ・上限（`maxHeight` / `maxWidth`）と `aspectRatio` の無いもの。
     /// 親がそういう並べ方かは呼ぶ側が確かめる。
     package func followsCrossAxis(style: SduiStyle, axis: SduiAxis) -> Bool {
         guard style.aspectRatio == nil else { return false }
+        // 上限があれば、ほかの子に合わせず、上限までの自分の大きさを取る（仕様 12 節）。
+        guard (axis == .horizontal ? style.maxHeight : style.maxWidth) == nil else { return false }
         let cross = axis == .horizontal ? style.height : style.width
         if cross == .fill { return true }
         // 固定の長さ（と今後増えうる指定）があれば、それを取る。

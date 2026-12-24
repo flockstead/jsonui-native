@@ -1,5 +1,7 @@
 # 導入ガイド
 
+日本語 | [English](getting-started.en.md)
+
 sdui-json-native で、サーバから受け取った画面の JSON を SwiftUI / Jetpack Compose で描くまでの手順です。
 JSON の書き方は [入門](writing-screens.md) と [仕様](../spec/schema-v1.md)、サンプルは [`schema/samples/documents/`](../../schema/samples/documents/) にあります。
 
@@ -11,7 +13,7 @@ Xcode のプロジェクトでは、File > Add Package Dependencies… に `http
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/flockstead/sdui-json-native.git", from: "0.2.0"),
+    .package(url: "https://github.com/flockstead/sdui-json-native.git", from: "0.3.0"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [.product(name: "SduiNative", package: "sdui-json-native")]),
@@ -27,7 +29,7 @@ Maven Central から取ります。
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("io.github.ryusei1026:sdui-json-native-compose:0.2.0")
+    implementation("io.github.ryusei1026:sdui-json-native-compose:0.3.0")
 }
 ```
 
@@ -162,6 +164,8 @@ SduiConfiguration(dataFetcher = remember(api) { ApiFetcher(api) }) {
 
 ## 3. アプリが渡すもの
 
+この節の全部を 1 つの画面にまとめたコードは [1 画面の完成形](complete-example.md) にあります。先に動かしてから読んでも構いません。
+
 ライブラリは HTTP を叩かず、画面遷移もしません。取得・遷移・画像の読み込みは、アプリが実装を渡します。iOS はビューの修飾子で、Android は `SduiConfiguration` で渡します（入れ子にすると、渡さなかったものは外側から引き継ぎます）。
 
 | 役割 | iOS | Android |
@@ -176,6 +180,8 @@ SduiConfiguration(dataFetcher = remember(api) { ApiFetcher(api) }) {
 | `image` を描く | `.sduiImageProvider(_:)` | `imageProvider =` |
 | `async` の既定の読み込み中・エラーの表示 | `.sduiAsyncPlaceholder(_:)` | `asyncPlaceholder =` |
 | 式から呼べるアプリの関数 | `.sduiFunctions(_:)` | `functions =` |
+| `icon`・`button` で使うアプリのアイコン（組み込みに無い名前） | `.sduiIcons(_:)` | `icons =` |
+| 下のタブのアイコンの画像（骨格の `iconImage`。URL から絵を取って返す） | `.sduiTabIconLoader(_:)` | `tabIconLoader =` |
 | 組み込みでない `type` | `.sduiComponents(_:)` | `components =`（[カスタムコンポーネント](custom-components.md)） |
 
 iOS で設定をまとめて 1 つの値にしたいときは `SduiConfiguration` を作り、`.sduiConfiguration(_:)` で渡します（Android の `SduiConfiguration` と同じ項目。`nil` の項目は外側のものを使い、`components`・`fonts`・`icons` は外側に足します）。既存のアプリに画面を 1 つずつ入れるときに便利です（[既存のアプリとの共存](coexistence.md)）。
@@ -192,6 +198,38 @@ Kotlin の例で使う型は、次のパッケージにあります（Swift は 
 | `io.github.flockstead.sdui.core.action` | `SduiDataFetcher`・`SduiActionHandler`・`SduiActionResult`・`SduiError` |
 | `io.github.flockstead.sdui.core.component` | `SduiContentMode` |
 | `io.github.flockstead.sdui.core.style` | `SduiTheme`・`SduiColor` |
+
+### 文字の大きさの設定
+
+文字は、OS の「文字の大きさ」の設定に合わせて拡大します。画面の一部だけ止める・上限を付けるなら、その部品に `textScaling` を書きます（中の部品の文字にも効きます）。
+
+```json
+{ "type": "row", "props": { "height": 32, "textScaling": "fixed" }, "children": [ … ] }
+{ "type": "column", "props": { "textScaling": 1.3 }, "children": [ … ] }
+```
+
+今のアプリが拡大に対応していないなどで画面の全部を止めたいときは、`SduiView` を包んで OS の標準の方法で固定します。大きな文字が要る利用者がいるので、止めるのは移行の間だけにし、上限を付けるほうをおすすめします。
+
+```swift
+SduiView(document: document)
+    .dynamicTypeSize(.large)            // 拡大しない。上限を付けるなら ...DynamicTypeSize.xxLarge
+```
+
+```kotlin
+val density = LocalDensity.current
+CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1f)) {
+    SduiView(document)                  // 上限を付けるなら minOf(density.fontScale, 1.3f)
+}
+```
+
+Android の `panel`・`picker` の一覧・`menu`・シートの画面は別の窓に描くので、`LocalDensity` では止まりません。アプリ全体で止めるなら、Activity の設定を固定します。
+
+```kotlin
+override fun attachBaseContext(base: Context) {
+    val configuration = Configuration(base.resources.configuration).apply { fontScale = 1f }
+    super.attachBaseContext(base.createConfigurationContext(configuration))
+}
+```
 
 ### データの取得（fetcher）
 

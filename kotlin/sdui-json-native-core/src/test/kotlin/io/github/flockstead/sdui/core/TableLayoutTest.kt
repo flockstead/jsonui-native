@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.test.fail
 
-/** 共有の表 `schema/samples/table/columns.json`・`frozen.json`・`cells.json`。Swift 側（`TableLayoutTests`）と同じ表・同じ判定。 */
+/** 共有の表 `schema/samples/table/columns.json`・`frozen.json`・`words.json`・`cells.json`。Swift 側（`TableLayoutTests`）と同じ表・同じ判定。 */
 class TableLayoutTest {
     @Test
     fun columnWidthsMatchTheSharedTable() {
@@ -27,9 +27,29 @@ class TableLayoutTest {
             val natural = c["natural"]?.arrayValue?.map { it.numberValue ?: Double.NaN } ?: fail("$name: natural")
             val fixed = c["fixed"]?.arrayValue?.map { it.numberValue } ?: fail("$name: fixed")
             val expect = c["expect"]?.arrayValue?.mapNotNull { it.numberValue } ?: fail("$name: expect")
-            val widths = SduiTableLayout.columnWidths(natural, fixed, c["available"]?.numberValue)
+            val available = c["available"]?.numberValue
+            // words（途中で折り返せない語の幅）のある行は、語の幅を守る方で確かめる。
+            val words = c["words"]?.arrayValue?.map { it.numberValue ?: Double.NaN }
+            val widths = if (words != null) {
+                SduiTableLayout.columnWidths(natural, words, fixed, available)
+            } else {
+                SduiTableLayout.columnWidths(natural, fixed, available)
+            }
             assertEquals(expect.size, widths.size, name)
             expect.zip(widths).forEach { (e, a) -> assertEquals(e, a, 0.001, name) }
+            // 語が無ければ、語の幅を守る方も同じ幅になる。
+            if (words == null) assertEquals(widths, SduiTableLayout.columnWidths(natural, emptyList(), fixed, available), name)
+        }
+    }
+
+    @Test
+    fun keepsOneLineMatchesTheSharedTable() {
+        val table = JsonValue.parse(File(Samples.root, "table/words.json").readBytes())
+        val cases = table["cases"]?.arrayValue ?: fail("cases are missing")
+        assertTrue(cases.size >= 10)
+        for (c in cases) {
+            val text = c["text"]?.stringValue ?: fail("text is missing")
+            assertEquals(c["expect"], JsonValue.Bool(SduiTableCellAppearance(text).keepsOneLine), text)
         }
     }
 

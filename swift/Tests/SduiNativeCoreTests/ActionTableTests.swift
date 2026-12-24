@@ -108,6 +108,19 @@ func withTimeout<T: Sendable>(_ seconds: Double = 5, _ body: @escaping @MainActo
     }
 }
 
+/// 表の `data`（画面の data）と `layers`（外側から順のノードの data）を Store に入れ、いちばん内側から見える範囲を返す。
+@MainActor
+private func dataScope(_ c: JsonValue, in store: SduiStore) -> SduiDataScope {
+    for (key, value) in c["data"]?.objectValue ?? [:] { store.setData(value, for: key) }
+    var scope = SduiDataScope()
+    for (i, layer) in (c["layers"]?.arrayValue ?? []).enumerated() {
+        let values = layer.objectValue ?? [:]
+        for (key, value) in values { store.setData(value, for: key, owner: "layer\(i)") }
+        scope = scope.entering(owner: "layer\(i)", names: values.keys)
+    }
+    return scope
+}
+
 final class ActionTableTests: XCTestCase {
     @MainActor
     func testActionTables() async throws {
@@ -175,6 +188,7 @@ final class ActionTableTests: XCTestCase {
                         }
                     }
                 )
+                .scoped(to: dataScope(c, in: store))
                 let locals = c["locals"]?.objectValue ?? [:]
                 let finished = await withTimeout { await runner.run(list, at: "run", locals: locals) }
                 let outcome = try XCTUnwrap(finished, "\(name): timed out")
@@ -196,13 +210,15 @@ final class ActionTableTests: XCTestCase {
     }
 }
 
-/// 表の calls に書く `scrollTo` の中身（`to` は top・bottom、キーは `key`）。
+/// 表の calls に書く `scrollTo` の中身（`to` は top・bottom、キーは `key`、真ん中に合わせるなら `align`）。
 func scrollDescription(_ request: SduiScrollRequest) -> JsonValue {
     var fields: [String: JsonValue] = ["target": .string(request.target), "animated": .bool(request.animated)]
     switch request.position {
     case .top: fields["to"] = "top"
     case .bottom: fields["to"] = "bottom"
-    case let .key(key): fields["key"] = .string(key)
+    case let .key(key, align):
+        fields["key"] = .string(key)
+        if align == .center { fields["align"] = "center" }
     }
     return .object(fields)
 }

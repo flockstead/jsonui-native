@@ -1,4 +1,4 @@
-// 公開の前の検査のうち、読み上げで名前の無い押せる部品（src/release-a11y.ts、#1258）。
+// 公開の前の検査のうち、読み上げで名前の無い押せる部品（src/release-a11y.ts）。
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Json } from "../src/json.ts";
@@ -75,4 +75,14 @@ test("公開の前の検査の組に入る", () => {
     issues.filter((i) => i.kind === "a11y").map((i) => `${i.screen} ${i.path}`),
     ["home /body/children/0"],
   );
+});
+
+test("題の画像は navigation の title が要る（バーを隠した画面は見ない）", () => {
+  const titleImage = { url: "https://cdn.example.com/logo.png", aspectRatio: 4 };
+  const bar = (navigation: object) => found({ navigation, body: { type: "column" } });
+  assert.deepEqual(bar({ titleImage }), ["/navigation/titleImage"]);
+  assert.deepEqual(bar({ titleImage, title: "" }), ["/navigation/titleImage"]);
+  assert.deepEqual(bar({ titleImage, title: "みどり書店" }), []);
+  assert.deepEqual(bar({ titleImage, bar: "hidden" }), []);
+  assert.deepEqual(bar({ titleImage: null }), []);
 });

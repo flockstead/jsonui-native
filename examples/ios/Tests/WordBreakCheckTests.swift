@@ -40,4 +40,17 @@ final class WordBreakCheckTests: XCTestCase {
         XCTAssertFalse(WordBreakCheck.isBroken(label: "low medium", frame: CGRect(x: 0, y: 0, width: width * 0.5, height: font.lineHeight * 2)))
         XCTAssertFalse(WordBreakCheck.isBroken(label: "bottomEnd", frame: .zero))
     }
+
+    /// 表のセルは、行の高さまで伸びた要素でも、余白と 1 行の文字が入る幅なら通し、入らない幅なら崩れとする。
+    func testTallCellsOfATableAreJudgedByTheirWidth() {
+        let font = UIFont.systemFont(ofSize: 24)
+        let width = ("180g" as NSString).size(withAttributes: [.font: font]).width + 24
+        let table = WordBreakCheck.TableText(bounds: CGRect(x: 0, y: 0, width: 326, height: 400), fontSize: 24, padding: 24)
+        func broken(_ width: CGFloat, table: WordBreakCheck.TableText?) -> Bool {
+            WordBreakCheck.isBroken(label: "180g", frame: CGRect(x: 0, y: 0, width: width, height: font.lineHeight * 2.8), table: table)
+        }
+        XCTAssertTrue(broken(width, table: nil))
+        XCTAssertFalse(broken(width, table: table))
+        XCTAssertTrue(broken(width - 1, table: table))
+    }
 }

@@ -126,6 +126,76 @@ class SduiScrollToTest {
         assertEquals(320f - 60f, left("行 19"), 0.5f)
     }
 
+    /** align: center は、枠（幅 320 か、ボタンの下の高さ）の真ん中に合わせる。端の近くは端で止まる。 */
+    private fun centered(content: String, target: String, near: String, label: (Int) -> String, middle: Int, horizontal: Boolean, rtl: Boolean = false) {
+        fun to(key: Int, animated: Boolean) =
+            """{"type":"scrollTo","target":"$target","key":"$near$key","align":"center","animated":$animated}"""
+        render(content, listOf("中" to to(middle, true), "即" to to(middle + 1, false), "頭" to to(0, true)), rtl = rtl)
+        // 文字の節点の枠は行（60）の始まりの側に寄るので、始まりの側の端で比べる。
+        fun start(i: Int) = when {
+            !horizontal -> top(label(i))
+            rtl -> 320f - right(label(i))
+            else -> left(label(i))
+        }
+        val first = start(0)
+        val viewport = if (horizontal) 320f else 300f - first
+        val wanted = (if (horizontal) 0f else first) + (viewport - 60f) / 2
+        tap("中")
+        assertEquals(wanted, start(middle), 1f)
+        tap("即")
+        assertEquals(wanted, start(middle + 1), 1f)
+        tap("頭")
+        assertEquals(first, start(0), 1f)
+    }
+
+    @Test
+    fun centerPutsAScrollChildInTheMiddle() = centered(scroll(), "s", "r", { "行 $it" }, 9, horizontal = false)
+
+    @Test
+    fun centerPutsAHorizontalScrollChildInTheMiddle() = centered(scroll(axis = "horizontal"), "s", "r", { "行 $it" }, 9, horizontal = true)
+
+    @Test
+    fun centerPutsAHorizontalScrollChildInTheMiddleFromTheRight() =
+        centered(scroll(axis = "horizontal"), "s", "r", { "行 $it" }, 9, horizontal = true, rtl = true)
+
+    @Test
+    fun centerPutsAStickyScrollChildInTheMiddle() = centered(scroll(sticky = true), "s", "r", { "行 $it" }, 12, horizontal = false)
+
+    /** 貼り付いている見出し（行 5）そのものを指しても、本来の位置を真ん中に合わせる。 */
+    @Test
+    fun centerPutsAPinnedHeaderInTheMiddle() {
+        render(
+            scroll(sticky = true),
+            listOf(
+                "下へ" to """{"type":"scrollTo","target":"s","to":"bottom","animated":false}""",
+                "中" to """{"type":"scrollTo","target":"s","key":"r5","align":"center"}""",
+            ),
+        )
+        val frame = top("行 0")
+        tap("下へ")
+        assertEquals(frame, top("行 5"), 1f)
+        tap("中")
+        assertEquals(frame + (300f - frame - 60f) / 2, top("行 5"), 1f)
+        assertEquals(top("行 5") + 60f, top("行 6"), 1f)
+    }
+
+    @Test
+    fun centerPutsAListItemInTheMiddle() = centered(list(), "l", "", { "項目 $it" }, 30, horizontal = false)
+
+    @Test
+    fun centerPutsAHorizontalListItemInTheMiddle() = centered(list(axis = "horizontal"), "l", "", { "項目 $it" }, 30, horizontal = true)
+
+    @Test
+    fun centerPutsAGridItemInTheMiddle() = centered(list(type = "grid"), "l", "", { "項目 $it" }, 30, horizontal = false)
+
+    @Test
+    fun centerCountsThePaddingOfAList() {
+        render(list(padding = 20), listOf("中" to """{"type":"scrollTo","target":"l","key":30,"align":"center"}"""))
+        val frame = top("項目 0") - 20f
+        tap("中")
+        assertEquals(frame + (300f - frame - 60f) / 2, top("項目 30"), 1f)
+    }
+
     @Test
     fun aStickyScrollMovesToTheChildAndToTheBottom() {
         render(
@@ -187,6 +257,28 @@ class SduiScrollToTest {
         // 3 つ目は動かした。
         assertEquals(300f - 60f, top("行 19"), 0.5f)
         assertTrue(!shown("行 0") || top("行 0") < 0f)
+    }
+
+    /** `firstFit` が選ばなかった並びへの scrollTo は、報告せずに何もしない。選んだ並びに無いキー・`visible` が偽の並びは報告する。 */
+    @Test
+    fun aListNotDrawnByFirstFitIsNotReported() {
+        fun fit(width: Int, id: String) = """{"type":"firstFit","props":{"axis":"horizontal","width":"fill"},"children":[
+            {"type":"spacer","props":{"width":$width,"height":10}},
+            {"type":"list","id":"$id","props":{"axis":"horizontal","height":10,"items":[{"id":0}],"key":"id"},
+             "template":{"type":"text","props":{"text":"a"}}}]}"""
+        render(
+            """{"type":"column","children":[${fit(100, "wide")}, ${fit(1000, "narrow")},
+                {"type":"list","id":"off","visible":false,"props":{"items":[{"id":0}],"key":"id"},"template":{"type":"text","props":{"text":"b"}}}]}""",
+            listOf(
+                "動かす" to """[{"type":"scrollTo","target":"wide","key":0},{"type":"scrollTo","target":"off","to":"top"},
+                    {"type":"scrollTo","target":"narrow","key":0},{"type":"scrollTo","target":"narrow","key":9},{"type":"scrollTo","target":"nope","to":"top"}]""",
+            ),
+        )
+        tap("動かす")
+        assertEquals(
+            listOf(1, 3, 4).map { "actionNotHandled@body.children.0.children.0.onTap.$it" },
+            issues.map { it.key },
+        )
     }
 
     /** 下へ動かした後でも、key の子の位置は中身の先頭から測る（今のスクロールの量を二重に足さない）。 */
@@ -374,7 +466,7 @@ class SduiScrollToTest {
     }
 
     /**
-     * 見えている子が 1 つだけ（枠より高い子）の縦の scroll でも、次の子へ動きを付けて動かす（#1579。描いている項目どうしの
+     * 見えている子が 1 つだけ（枠より高い子）の縦の scroll でも、次の子へ動きを付けて動かす（描いている項目どうしの
      * 位置の差が無くても、その項目の大きさから次の子までの距離が分かる）。途中のコマで行き先の手前にいて、終わりに上端に着く。
      */
     @Test
@@ -405,7 +497,7 @@ class SduiScrollToTest {
     }
 
     /**
-     * 上に大きな子（写真など）があり、行き先がまだ描かれていない縦の scroll でも、行き先を通り過ぎてから跳ね戻らない（#1619。
+     * 上に大きな子（写真など）があり、行き先がまだ描かれていない縦の scroll でも、行き先を通り過ぎてから跳ね戻らない（
      * 大きな子の大きさで間の子を見積もると遠すぎ、下の段まで行き過ぎていた）。行き先が描かれた後のどのコマでも、行き先は止まる
      * 位置（上端）より上へ行かない。
      */

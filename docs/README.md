@@ -8,6 +8,7 @@
 
 - [仕組み（描画の流れと動的な値）](guide/how-it-works.md)
 - [導入ガイド](guide/getting-started.md)
+- [1 画面の完成形](guide/complete-example.md)
 - [画面の JSON の書き方（入門）](guide/writing-screens.md)
 - [取り込み方と版](guide/installation.md)
 - [カスタムコンポーネント](guide/custom-components.md)

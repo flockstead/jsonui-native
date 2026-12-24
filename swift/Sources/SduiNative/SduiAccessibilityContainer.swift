@@ -1,6 +1,6 @@
 import SduiNativeCore
 
-/// 背景のある枠を読み上げの入れ物（`accessibilityElement(children: .contain)`）にするかを決める（#472）。
+/// 背景のある枠を読み上げの入れ物（`accessibilityElement(children: .contain)`）にするかを決める。
 ///
 /// SwiftUI は、背景（色・グラデーション・すりガラス）のある枠の中に読み上げの要素が 1 つだけあると、その要素の範囲を背景の枠
 /// いっぱいに広げる（ボタンを囲むカードで、ボタンの範囲がカード全体になる）。入れ物にすると、中の要素は自分の大きさのまま。

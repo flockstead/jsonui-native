@@ -10,7 +10,7 @@ import io.github.flockstead.sdui.core.style.SduiStyle
 import io.github.flockstead.sdui.core.style.SduiTextStyle
 
 /**
- * 描いた各ノードの配置を集める記録係（見本の画面の配置の検査。#1075）。[SduiLayoutRecording] の中で描いた [SduiView] が、
+ * 描いた各ノードの配置を集める記録係（見本の画面の配置の検査）。[SduiLayoutRecording] の中で描いた [SduiView] が、
  * 置いたノードごとに 1 つずつ [Frame] を残す（同じノードを置き直したら最後のもの。描かなくなったノードは消す）。
  *
  * テストのためのもので、アプリの描画には使わない（記録係が無ければ何も測らない）。SwiftUI は同じ名前の `SduiLayoutRecorder`
@@ -41,22 +41,22 @@ public class SduiLayoutRecorder {
     ) {
         /**
          * 塗りの色（`props.background` の 1 色。テーマ・見た目の明暗を通した後）。書いていない・グラデーションなら `null`
-         * （塗った部品が地に溶けていないかの検査。#1107）。
+         * （塗った部品が地に溶けていないかの検査）。
          */
         public var background: SduiColor? = null
 
         /**
          * レンダラが解いたこのノードのスタイル（名前付きのスタイル・テーマ・部品ごとの直し・値の動きを通した後。list・grid の
          * padding をスクロールの内側へ移すといった、枠に掛ける前の付け替えは含まない）。描画の記録（部品が使った塗り・角丸・余白などを
-         * 文字で書き出して比べる検査。#1107）が読む。
+         * 文字で書き出して比べる検査）が読む。
          */
         public var style: SduiStyle? = null
 
-        /** レンダラがこのノードの文字に使う見た目（名前付きのスタイル・テーマを通した後。描画の記録が読む。#1107）。 */
+        /** レンダラがこのノードの文字に使う見た目（名前付きのスタイル・テーマを通した後。描画の記録が読む）。 */
         public var textStyle: SduiTextStyle? = null
 
         /**
-         * 評価した `props`（名前付きのスタイルを重ねた後）。揃え・大きさの指定と描いた枠を比べる検査（#1075）が読む。
+         * 評価した `props`（名前付きのスタイルを重ねた後）。揃え・大きさの指定と描いた枠を比べる検査が読む。
          */
         public var props: Map<String, JsonValue> = emptyMap()
 

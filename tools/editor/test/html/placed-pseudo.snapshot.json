@@ -88,7 +88,10 @@
      "text": "+",
      "children": []
     }
-   ]
+   ],
+   "written": {
+    "width": "ratio"
+   }
   },
   {
    "tag": "button",
@@ -157,7 +160,10 @@
      "text": "+",
      "children": []
     }
-   ]
+   ],
+   "written": {
+    "width": "ratio"
+   }
   },
   {
    "tag": "p",

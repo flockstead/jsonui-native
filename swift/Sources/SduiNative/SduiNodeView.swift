@@ -7,10 +7,16 @@ import SwiftUI
 struct TransitionAnimation: ViewModifier {
     let node: SduiNode
     let scope: SduiScope
+    /// `row`・`column` が繰り返す項目。
+    let entries: [SduiListEntry]
 
     func body(content: Content) -> some View {
         if let animation = node.firstChildTransitionAnimation {
-            content.animation(animation, value: node.transitioningVisibilities(in: scope))
+            if node.repeatsTemplate {
+                content.animation(animation, value: node.hiddenTransitioningItems(in: scope, entries: entries))
+            } else {
+                content.animation(animation, value: node.transitioningVisibilities(in: scope))
+            }
         } else {
             content
         }
@@ -53,6 +59,11 @@ struct SduiRenderContext {
     /// 画面ごと描き直した回の番号（`SduiView` が描くたびに進める）。同じ番号の文脈を受け取った子は、親だけが描き直しても
     /// 描き直さない（`SduiNodeView` の `==`。`state`・`env.now`・画面の `data` を読む子は自分の合図で描き直す。仕様 2.2 節）。
     var generation = 0
+    /// `firstFit` が入るかを測っている向き（仕様 13 節）。この向きに上限なしで測られた `column` / `row` は、分け合う子を、いちばん長い子の
+    /// 長さで数える。中身をその向きに上限なしで並べるもの（同じ向きに動く `scroll` など）の中では外す（描くときの長さを変えない）。
+    var fitAxes: Set<SduiAxis> = []
+    /// 外側に重なった `firstFit` の数（``SduiComponent/FirstFit/maxDepth`` を超えたら測らない）。
+    var fitDepth = 0
 
     /// `owner` のノードの `data`（名前 `names`）に入った、子孫に渡すもの。
     @MainActor
@@ -70,7 +81,7 @@ extension SduiNodeView: @preconcurrency Equatable {
     /// body を評価し直さない）。ノードは画面の中の場所で決まる（同じモデルのドキュメントは変わらない）ので、木を中まで比べない。
     /// 一時スコープ（`item`・部品の `args`）はコードポイントの並びで比べる（`==` は NFC と NFD を同じとみなす）。
     static func == (a: SduiNodeView, b: SduiNodeView) -> Bool {
-        a.context.model === b.context.model && a.context.generation == b.context.generation
+        a.context.model === b.context.model && a.context.generation == b.context.generation && a.context.fitAxes == b.context.fitAxes
             && a.location.unicodeScalars.elementsEqual(b.location.unicodeScalars) && a.itemKeys == b.itemKeys
             && a.parentAxis == b.parentAxis && a.parentHugsCross == b.parentHugsCross && a.parentIsRow == b.parentIsRow
             && a.enteredComponent == b.enteredComponent && a.liveRefreshed == b.liveRefreshed
@@ -178,7 +189,7 @@ struct SduiNodeView: View {
         let props = node.resolvedProps(in: scope, location: propsLocation, theme: context.theme, report: report)
         let component = SduiComponent.resolve(
             type: node.type, props: props, location: propsLocation, theme: context.theme, report: report,
-            entrySlot: context.model.listEntries.slot(type: node.type, location: location, itemKeys: itemKeys)
+            entrySlot: context.model.listEntries.slot(node: node, location: location, itemKeys: itemKeys)
         )
         if case let .unknown(type) = component, context.components.builder(for: type) == nil {
             // 登録の無い未知の type は何も描かず、イベント（onAppear を含む）も実行しない。
@@ -193,7 +204,7 @@ struct SduiNodeView: View {
             // ノードの data は初めて描くときに作り、出たら読む（onAppear の列より先。仕様 11.1 節）。
             let _ = prepareData()
             // 子孫に渡すもの（data を持てばその段を足す）。子ごとに作り直さないよう、ここで 1 回だけ作る。
-            let inner = node.data.isEmpty ? context : context.entering(owner: owner, names: node.data.keys)
+            let inner = (node.data.isEmpty ? context : context.entering(owner: owner, names: node.data.keys)).fitting(inside: component)
             // text は、広い枠の中で文字のかたまりを textAlign の向きに寄せる（仕様 12 節）。報告は content の側で出す。
             let textAlign: SduiTextAlign? = {
                 guard case .text = component else { return nil }
@@ -201,7 +212,7 @@ struct SduiNodeView: View {
             }()
             let isPager: Bool = { if case .pager = component { return true } else { return false } }()
             // 項目も empty も無い pager は何も描かず場所も取らない（Compose と同じ）。比の枠は自前の Layout なので空でも枠ができる。
-            // 比を外すと View が無くなって onAppear・onExpire が走らないので、大きさ 0・並べ方の外の View として残す（#1752）。
+            // 比を外すと View が無くなって onAppear・onExpire が走らないので、大きさ 0・並べ方の外の View として残す。
             let vanishes: Bool = {
                 guard case let .pager(pager) = component else { return false }
                 return style.aspectRatio != nil && pager.entries.isEmpty && node.slots["empty"] == nil
@@ -212,24 +223,28 @@ struct SduiNodeView: View {
                 var outer = style
                 if component.padsInsideScroll { outer.padding = nil }
                 if vanishes {
+                    outer = outer.withoutLimits
                     outer.width = .fixed(0)
                     outer.height = .fixed(0)
                 }
                 return outer
             }()
+            let writesTextScaling = SduiTextScaling.mayBeWritten(node: node, props: props, theme: context.theme)
             if case let .panel(panel) = component {
                 // パネルは置いた場所で大きさを取らず、スタイル・押す操作・読み上げは重ねて出す中身の側に掛ける（仕様 13 節）。
-                panelNode(panel, style: style, propsLocation: propsLocation, inner: inner)
+                panelNode(panel, style: style, writesTextScaling: writesTextScaling, propsLocation: propsLocation, inner: inner)
             } else {
                 content(component, style: style, props: props, propsLocation: propsLocation, inner: inner)
                     // 固定の大きさの向きは、中身には上限がある（外側の scroll の中でも、中の scroll・list・grid は自分でスクロールする。仕様 13 節）。
                     .environment(\.sduiUnboundedAxes, unscrolledAxes(style))
                     .sduiStyle(
                         framed, alignment: component.contentAlignment(textAlign: textAlign),
-                        // 背景を持ちうる枠を読み上げの入れ物にする（ノードの定義で決める。#472）。
+                        // 背景を持ちうる枠を読み上げの入れ物にする（ノードの定義で決める）。
                         containsAccessibility: containsAccessibility(component),
                         // 交わる向きをほかの子に合わせるなら、padding を含めた外枠をその長さちょうどにする（仕様 13 節）。
-                        followsCross: followsCross(component, style: style) ? parentAxis : nil
+                        followsCross: followsCross(component, style: style) ? parentAxis : nil,
+                        // 何も描かない並びは包まない（包むと大きさ 0 の子として並びの間隔を取る。Compose は何も置かない）。
+                        limits: !isButton && SduiStyle.writesLimits(props) && !drawsNothing(component)
                     )
                     // 使えない入力は、背景・枠線を含めて全体を薄くする（仕様 13.1 節。button と同じ。Compose と同じ形）。
                     .opacity(component.dimsWhenDisabled ? 0.4 : 1)
@@ -248,7 +263,7 @@ struct SduiNodeView: View {
                     ))
                     // 長押しを持つノードの子孫には、そのことを伝える（入れ子では内側だけが走るように。仕様 13 節）。
                     .environment(\.sduiInsideLongPress, insideLongPress || pressPlan(component).longPress)
-                    // 読み上げをまとめる・役割を足すノードの子孫は、読み上げの入れ物にしない（#472）。
+                    // 読み上げをまとめる・役割を足すノードの子孫は、読み上げの入れ物にしない。
                     .environment(\.sduiAccessibilityGrouped, SduiAccessibilityContainer.groupsDescendants(
                         definesAccessibility: SduiAccessibilityContainer.definesAccessibility(props: node.propsBinding),
                         pressable: pressPlan(component).framePressable, hasMenu: !node.menu.isEmpty, insideGroup: accessibilityGrouped
@@ -261,19 +276,21 @@ struct SduiNodeView: View {
                         isButton: isButton || !node.menu.isEmpty || { if case .progress = component { return true } else { return false } }(),
                         isImage: node.menu.isEmpty && { switch component { case .image, .icon: return true; default: return false } }()
                     )
-                    // 読み上げの操作で onTap を走らせる（読み上げの指定より外。#1254）。
+                    // 読み上げの操作で onTap を走らせる（読み上げの指定より外）。
                     .modifier(SduiTapAccessibilityAction(plan: pressPlan(component), tap: { fire("onTap") }))
                     // スタイルの値が変わったときの動き（仕様 12 節）。
                     .sduiAnimation(style)
                     // 描く位置のずらし（仕様 12 節）。押す操作・読み上げ・animation より外（一緒に動き、animation では動かさない）。
                     .modifier(SduiOffsetModifier(offset: style.offset))
                     // 子の出入りで、周りの子と自分の背景・枠の大きさも動かす（仕様 1.1 節）。
-                    .modifier(TransitionAnimation(node: node, scope: childScope(inner)))
+                    .modifier(TransitionAnimation(node: node, scope: childScope(inner), entries: Self.repeatedEntries(component)))
                     // 初めて見える範囲に入ったときの動き（仕様 1.1 節「出現の動き」）。レイアウトのテストが測る枠より内側に掛ける。
                     // 書いたノードにだけ掛ける（書いていないノードに状態・環境の購読を作らない。Compose と同じ方針）。
                     .modifier(SduiAppearIfNeeded(appear: node.appear, key: owner, model: context.model))
+                    // 文字の拡大の指定（仕様 12 節の textScaling）。自分の文字と子孫に効くよう、中身とスタイルより外に掛ける。
+                    .modifier(SduiTextScalingIfNeeded(writes: writesTextScaling, scaling: style.textScaling))
                     .background { if !vanishes, let id = node.id { SduiFrameProbe(id: id) } }
-                    // 配置の検査の記録（テストで記録係を入れたときだけ。#1075）。
+                    // 配置の検査の記録（テストで記録係を入れたときだけ）。
                     .background {
                         SduiLayoutProbe(
                             location: location, itemKeys: itemKeys, type: node.type, id: node.id, props: props,
@@ -298,6 +315,7 @@ struct SduiNodeView: View {
                     .layoutValue(key: SduiStretchKey.self, value: component.stretches(
                         style: style, parentAxis: parentAxis, emptyFills: emptySlotFills(component, inner: inner)
                     ))
+                    .layoutValue(key: SduiStretchLimitKey.self, value: style.maxLength(parentAxis) ?? .infinity)
                     .modifier(SduiPagerFlow(isPager: isPager, vanishes: vanishes))
                     // 交わる向きの大きさをほかの子に合わせるか（交わる向きの長さの無い SduiLinearLayout が読む）。
                     .layoutValue(key: SduiCrossFollowKey.self, value: followsCross(component, style: style))
@@ -331,31 +349,38 @@ struct SduiNodeView: View {
             SduiContainerFrame(alignment: component.contentAlignment(), parentAxis: parentAxis) {
                 SduiLinearLayout(
                     axis: .vertical, spacing: column.spacing, crossAlignment: Alignment(horizontal: column.alignment.horizontal, vertical: .top),
-                    hugsCross: hugs
-                ) { children(axis: .vertical, hugsCross: hugs, inner: inner) }
+                    hugsCross: hugs, sharesEvenly: inner.fitAxes.contains(.vertical),
+                    mainUnbounded: unscrolledAxes(style).contains(.vertical)
+                ) { children(axis: .vertical, hugsCross: hugs, entries: column.entries, inner: inner) }
             }
         case let .row(row) where row.wrap:
+            // 横に上限の無い所では列に並べない（SwiftUI は、上限なしで測った長さをそのまま提案して並べ直すので、測ったときと違う列になる）。
+            let minColumnWidth = unscrolledAxes(style).contains(.horizontal) ? nil : row.minColumnWidth
             // 折り返しの並び（仕様 13 節）。子は重ねる並べ方と同じに測り（fill は行の幅いっぱい）、spacer は描かない。
             SduiContainerFrame(alignment: component.contentAlignment(), parentAxis: parentAxis) {
-                SduiWrapLayout(spacing: row.spacing, lineSpacing: row.lineSpacing, alignment: row.alignment) {
-                    ForEach(node.children.indices.filter { !node.children[$0].type.unicodeScalars.elementsEqual("spacer".unicodeScalars) }, id: \.self) {
-                        child($0, axis: nil, inner: inner)
-                    }
+                SduiWrapLayout(
+                    spacing: row.spacing, lineSpacing: row.lineSpacing, alignment: row.alignment, lineAlignment: row.lineAlignment,
+                    minColumnWidth: minColumnWidth.map { CGFloat($0) }
+                ) {
+                    children(axis: nil, skipsSpacers: true, entries: row.entries, inner: inner)
                 }
             }
         case let .row(row):
             SduiContainerFrame(alignment: component.contentAlignment(), parentAxis: parentAxis) {
                 SduiLinearLayout(
                     axis: .horizontal, spacing: row.spacing, crossAlignment: Alignment(horizontal: .leading, vertical: row.alignment.vertical),
-                    hugsCross: style.height == nil && style.aspectRatio == nil
+                    hugsCross: style.height == nil && style.aspectRatio == nil, sharesEvenly: inner.fitAxes.contains(.horizontal),
+                    mainUnbounded: unscrolledAxes(style).contains(.horizontal)
                 ) {
-                    children(axis: .horizontal, hugsCross: style.height == nil && style.aspectRatio == nil, inRow: true, inner: inner)
+                    children(axis: .horizontal, hugsCross: style.height == nil && style.aspectRatio == nil, inRow: true, entries: row.entries, inner: inner)
                 }
             }
         case let .stack(stack):
             SduiContainerFrame(alignment: component.contentAlignment(), parentAxis: parentAxis) {
                 ZStack(alignment: stack.alignment.alignment) { children(axis: nil, inner: inner) }
             }
+        case let .firstFit(fit):
+            SduiContainerFrame(alignment: component.contentAlignment(), parentAxis: parentAxis) { firstFitContent(fit, style: style, inner: inner) }
         case let .spacer(spacer):
             spacerContent(spacer)
         case let .scroll(scroll):
@@ -371,18 +396,31 @@ struct SduiNodeView: View {
             SduiSkeletonView(
                 skeleton: skeleton,
                 sizedHeight: style.height != nil || style.aspectRatio != nil,
-                sized: style.width != nil || style.height != nil || style.aspectRatio != nil
+                sized: style.width != nil || style.height != nil || style.aspectRatio != nil,
+                rectHeight: style.fitted(SduiComponent.Skeleton.rectHeight, .vertical),
+                circleSize: CGSize(
+                    width: style.fitted(SduiComponent.Skeleton.circleSize, .horizontal),
+                    height: style.fitted(SduiComponent.Skeleton.circleSize, .vertical)
+                )
             )
         case let .qrCode(qrCode):
-            SduiQRCodeView(qrCode: qrCode, sized: style.width != nil || style.height != nil || style.aspectRatio != nil)
+            SduiQRCodeView(
+                qrCode: qrCode, sized: style.width != nil || style.height != nil || style.aspectRatio != nil,
+                defaultSize: CGSize(
+                    width: style.fitted(SduiComponent.QRCode.defaultSize, .horizontal), height: style.fitted(SduiComponent.QRCode.defaultSize, .vertical)
+                )
+            )
         case let .barcode(barcode):
             SduiBarcodeView(
-                barcode: barcode, sizedWidth: style.width != nil || style.aspectRatio != nil, sizedHeight: style.height != nil || style.aspectRatio != nil
+                barcode: barcode, sizedWidth: style.width != nil || style.aspectRatio != nil, sizedHeight: style.height != nil || style.aspectRatio != nil,
+                defaultSize: CGSize(
+                    width: style.fitted(SduiComponent.Barcode.defaultWidth, .horizontal), height: style.fitted(SduiComponent.Barcode.defaultHeight, .vertical)
+                )
             )
         case let .table(table):
             tableContent(table, props: props, propsLocation: propsLocation)
         case let .chart(chart):
-            SduiChartView(chart: chart, sizedHeight: style.height != nil || style.aspectRatio != nil)
+            SduiChartView(chart: chart, sizedHeight: style.height != nil || style.aspectRatio != nil, defaultHeight: style.fitted(SduiComponent.Chart.defaultHeight, .vertical))
         case let .confetti(confetti):
             SduiConfettiView(
                 confetti: confetti, sizedWidth: style.width != nil || style.aspectRatio != nil, sizedHeight: style.height != nil || style.aspectRatio != nil
@@ -390,7 +428,8 @@ struct SduiNodeView: View {
         case let .marquee(marquee):
             SduiMarqueeView(marquee: marquee) {
                 SduiLinearLayout(
-                    axis: .horizontal, spacing: marquee.spacing, crossAlignment: Alignment(horizontal: .leading, vertical: marquee.alignment.vertical)
+                    axis: .horizontal, spacing: marquee.spacing, crossAlignment: Alignment(horizontal: .leading, vertical: marquee.alignment.vertical),
+                    mainUnbounded: true
                 ) { children(axis: .horizontal, inner: inner) }
                 // 中身は横に上限なしで測る（`scroll` の横の中と同じ。同じ向きの scroll はスクロールさせずに並べる）。
                 .environment(\.sduiScrollingAxes, scrollingAxes.union([.horizontal]))
@@ -428,8 +467,39 @@ struct SduiNodeView: View {
 
     /// 子を順に描く。子の View の型は再帰するので AnyView で包む。[axis] は子を並べる向き（`stack` は nil）。
     /// [hugsCross] は、並べ方の交わる向きの長さが決まっていないか（``parentHugsCross``）。[inRow] は並べ方が `row` か（``parentIsRow``）。
-    func children(axis: SduiAxis?, hugsCross: Bool = false, inRow: Bool = false, inner: SduiRenderContext) -> some View {
-        ForEach(node.children.indices, id: \.self) { index in child(index, axis: axis, hugsCross: hugsCross, inRow: inRow, inner: inner) }
+    /// `template` を繰り返す `row`・`column`（仕様 13 節「並びの繰り返し」）では、子の代わりに `template` を [entries] の数だけ、項目の
+    /// `item`・`index` を足して描く（描画の状態は項目のキーで引き継ぐ）。[skipsSpacers] なら `spacer` を描かない（折り返しの並び）。
+    @ViewBuilder
+    func children(
+        axis: SduiAxis?, hugsCross: Bool = false, inRow: Bool = false, skipsSpacers: Bool = false, entries: [SduiListEntry] = [],
+        inner: SduiRenderContext
+    ) -> some View {
+        if node.repeatsTemplate, let template = node.slots["template"] {
+            if !(skipsSpacers && Self.isSpacer(template)) {
+                ForEach(entries) { entry in
+                    arranged(
+                        template, location: "\(location).template", locals: locals.merging(entry.locals) { _, inner in inner },
+                        itemKeys: itemKeys + [entry.key], axis: axis, hugsCross: hugsCross, inRow: inRow, inner: inner
+                    )
+                }
+            }
+        } else {
+            ForEach(node.children.indices.filter { !(skipsSpacers && Self.isSpacer(node.children[$0])) }, id: \.self) { index in
+                child(index, axis: axis, hugsCross: hugsCross, inRow: inRow, inner: inner)
+            }
+        }
+    }
+
+    private static func repeatedEntries(_ component: SduiComponent) -> [SduiListEntry] {
+        switch component {
+        case let .row(row): row.entries
+        case let .column(column): column.entries
+        default: []
+        }
+    }
+
+    private static func isSpacer(_ node: SduiNode) -> Bool {
+        node.type.unicodeScalars.elementsEqual("spacer".unicodeScalars)
     }
 
     /// 交わる向きをほかの子に合わせるか（親がそれを許す並べ方のときだけ。仕様 13 節）。
@@ -440,19 +510,29 @@ struct SduiNodeView: View {
     /// [index] 番目の子を描く。
     /// 不変条件: [index] は `node.children` の添字（`children` の `indices` と、`children` から作った `SduiScrollSection` だけが渡す）。
     func child(_ index: Int, axis: SduiAxis?, hugsCross: Bool = false, inRow: Bool = false, inner: SduiRenderContext) -> some View {
-        let child = node.children[index]
+        arranged(
+            node.children[index], location: "\(location).children.\(index)", locals: locals, itemKeys: itemKeys,
+            axis: axis, hugsCross: hugsCross, inRow: inRow, inner: inner
+        )
+    }
+
+    /// 場所 [location] の子 [child] を、並べ方の中の 1 つとして描く。
+    private func arranged(
+        _ child: SduiNode, location: String, locals: [String: JsonValue], itemKeys: [String],
+        axis: SduiAxis?, hugsCross: Bool, inRow: Bool, inner: SduiRenderContext
+    ) -> some View {
         // 親だけが描き直したとき（子の visible・sticky が読む state が変わった）は、子を描き直さない（`Equatable` の `==`。仕様 2.2 節）。
         // EquatableView では包まない（包むと、描かない子も並びの 1 つになり、レイアウトの値も親に届かない）。
         return AnyView(SduiNodeView(
-            node: child, location: "\(location).children.\(index)", locals: locals, itemKeys: itemKeys, context: inner,
+            node: child, location: location, locals: locals, itemKeys: itemKeys, context: inner,
             parentAxis: axis, parentHugsCross: hugsCross, parentIsRow: inRow
         ))
         // 子ごとの長さ・速さで出入りさせる（周りの子は TransitionAnimation が最初の子の動きで動かす）。
-        .modifier(ChildTransitionAnimation(child: child, scope: childScope(inner)))
+        .modifier(ChildTransitionAnimation(child: child, scope: childScope(inner, locals: locals)))
     }
 
     /// 項目の無い `list`・`grid`・`pager` の `empty` が、親の並べる向き（[parentAxis]）に `fill` か（仕様 14.1 節）。
-    /// 真なら、主軸の大きさの無い空の並びは残りを分け合う（`empty` を親の並びに直に置いたときと同じ大きさ。#554）。
+    /// 真なら、主軸の大きさの無い空の並びは残りを分け合う（`empty` を親の並びに直に置いたときと同じ大きさ）。
     /// `empty` の `visible`・`props` は子を描くときと同じ範囲で評価する（部品なら `args` を評価して差し替える）。
     /// `panel`（開閉によらず並べ方の外）・隠れた `empty` は場所を取らないので偽。報告は `empty` を描くときに出すので、ここでは出さない
     /// （Compose の `emptySlotFills` と同じ）。
@@ -479,7 +559,9 @@ struct SduiNodeView: View {
     }
 
     /// 子が式を評価するスコープ（子の SduiNodeView の body と同じ）。
-    func childScope(_ inner: SduiRenderContext) -> SduiScope {
+    /// [locals] は子に見せる一時スコープ（書かなければこのノードのもの）。
+    func childScope(_ inner: SduiRenderContext, locals: [String: JsonValue]? = nil) -> SduiScope {
+        let locals = locals ?? self.locals
         let base = inner.refreshing(env: refreshEnv, state: refreshState, data: refreshData).scope
         return locals.isEmpty ? base : base.adding(locals)
     }

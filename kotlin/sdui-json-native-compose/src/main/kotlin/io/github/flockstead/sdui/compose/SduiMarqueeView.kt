@@ -33,7 +33,8 @@ internal fun SduiMarqueeView(marquee: SduiComponent.Marquee, modifier: Modifier,
         Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
     }
     val elapsedNanos = remember { mutableLongStateOf(0L) }
-    if (!reduceMotion) {
+    // 大きさを測るだけの写し（firstFit）は描かないので、流さない。
+    if (!reduceMotion && !LocalSduiMeasureOnly.current) {
         LaunchedEffect(Unit) {
             val start = withInfiniteAnimationFrameNanos { it }
             while (true) {

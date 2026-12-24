@@ -22,7 +22,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * `env.now` だけが進んだときは、`env.now` を読むノードだけを描き直す（仕様 5.4 節。#368。SwiftUI の `SduiNowRedrawTests` と同じ項目）。
+ * `env.now` だけが進んだときは、`env.now` を読むノードだけを描き直す（仕様 5.4 節。SwiftUI の `SduiNowRedrawTests` と同じ項目）。
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])

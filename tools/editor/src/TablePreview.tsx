@@ -1,9 +1,10 @@
-// 表（table）のエディタの見た目。セルの見た目（塗りの重ね方・色と太さのどれが勝つか）は端末の `Table.lines()` と同じ決め方。端末の並べ方（仕様 13 節「表」）に近い HTML の表で描く（近似：列の幅はブラウザの表の自動の決め方で、
-// 端末の比例と 48 の下限ではない。`@space/` のトークンや上限を超える `width` は使わない）。
+// 表（table）のエディタの見た目。セルの見た目（塗りの重ね方・色と太さのどれが勝つか）は端末の `Table.lines()` と同じ決め方。HTML の表で描き、列の幅は端末と同じ決め方（table-widths.ts。
+// `@space/` のトークンや上限を超える `width` は使わない）。横に流す表（frozenColumns）だけは、ブラウザの表の決め方の近似。
 import type { CSSProperties, ReactElement } from "react";
 import { ICON_PATHS } from "./icons.generated.ts";
 import { isObject, type Json } from "./json.ts";
 import { CANVAS_DIVIDER, color, paddingOf, type PartAttributes } from "./preview-style.ts";
+import { useColumnWidths } from "./table-measure.ts";
 import { readTableSort, tableSortOrder } from "./table-sort.ts";
 
 /** 見出しの行・縞の行の塗りの既定（端末と同じ）。 */
@@ -117,11 +118,13 @@ function fillsCss(fills: string[]): string | undefined {
 }
 
 /**
- * 表（`table`）。幅は親いっぱい（`grow` と `style`）、列の幅は HTML の表の自動の決め方（中身の幅に比べて分ける。端末に近い）。
+ * 表（`table`）。幅は親いっぱい（`grow` と `style`）、列の幅は測った中身の幅から決める（table-measure.ts）。
  * セルは文字で、ノードの文字の見た目（`text`）を使い、見出しは semibold。
  */
 export function TableView({ props: p, text, style, grow, bound, ...rest }: { props: Record<string, Json | undefined>; text: CSSProperties; style: CSSProperties; grow: CSSProperties; bound?: Json } & PartAttributes): ReactElement | null {
   const columns = columnsOf(p.columns);
+  const flows = typeof p.frozenColumns === "number" && p.frozenColumns > 0 && columns.length > 1;
+  const { box, table, widths } = useColumnWidths(!flows, columns.map((c) => c.width), JSON.stringify([p, text]));
   if (columns.length === 0) return null;
   const written = rowsOf(p.rows, columns);
   // bind があれば、その先の {column, descending} で並べ替えて描く（端末と同じ。見出しは押せない見本の絵）。
@@ -168,8 +171,15 @@ export function TableView({ props: p, text, style, grow, bound, ...rest }: { pro
     return at;
   };
   return (
-    <div {...rest} style={{ ...grow, ...style, flexShrink: 0, ...(frozen > 0 ? { overflowX: "auto" } : {}) }}>
-      <table style={{ width: frozen > 0 ? "max-content" : "100%", minWidth: "100%", borderCollapse: "collapse", borderSpacing: 0, whiteSpace: frozen > 0 ? "nowrap" : undefined }}>
+    <div {...rest} ref={box} style={{ position: "relative", ...grow, ...style, flexShrink: 0, ...(frozen > 0 ? { overflowX: "auto" } : {}) }}>
+      <table ref={table} style={{ width: frozen > 0 ? "max-content" : widths === null ? "100%" : widths.reduce((sum, width) => sum + width, 0), minWidth: widths === null ? "100%" : undefined, tableLayout: widths === null ? undefined : "fixed", borderCollapse: "collapse", borderSpacing: 0, whiteSpace: frozen > 0 ? "nowrap" : undefined }}>
+        {widths !== null && (
+          <colgroup>
+            {widths.map((width, i) => (
+              <col key={i} style={{ width }} />
+            ))}
+          </colgroup>
+        )}
         <tbody>
           {lines.map((l, r) => (
             <tr key={r}>
@@ -195,7 +205,7 @@ export function TableView({ props: p, text, style, grow, bound, ...rest }: { pro
                       textDecoration: cell?.textDecoration === "strikethrough" ? "line-through" : cell?.textDecoration === "underline" ? "underline" : cell?.textDecoration === "none" ? "none" : text.textDecoration,
                       textAlign: c.align === "center" ? "center" : c.align === "end" ? "end" : "start",
                       verticalAlign: "middle",
-                      width: c.width,
+                      width: widths === null ? c.width : undefined,
                       ...pad,
                       borderBottom: grid !== "none" && r < lines.length - 1 ? `1px solid ${line}` : undefined,
                       borderInlineEnd: (grid === "all" && i < columns.length - 1) || (frozen > 0 && i === frozen - 1) ? `1px solid ${line}` : undefined,

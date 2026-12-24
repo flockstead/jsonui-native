@@ -2,7 +2,9 @@
 // 仕様（docs/spec/schema-v1.md の 12・13 節）の既定値と、組み込みのボタンの既定（15.2 節）に合わせ、iOS と Android を切り替えて描く。
 // 見た目の正は実機。テーマ（トークン・名前付きのスタイル）はエディタでは解かないので、その値は指定なしとして描く。式は見本の値で描く（sample.ts）。
 
-import type { InlineSpan } from "./inline-markdown.ts";
+import type { HtmlSpan } from "./html-text.ts";
+import { minimumScaleOf } from "./preview-fit.ts";
+import { inlineMarkdown, type InlineSpan } from "./inline-markdown.ts";
 import type { CSSProperties, HTMLAttributes } from "react";
 import { isObject, type Json, type JsonObject } from "./json.ts";
 import type { Scope } from "./sample.ts";
@@ -268,6 +270,15 @@ export function ratioOf(props: JsonObject): number | undefined {
   return typeof ratio === "number" && ratio > 0 && ratio <= 1000 ? ratio : undefined;
 }
 
+/**
+ * 12 節の幅・高さの下限と上限。下限が上限より大きければ下限が勝つのは CSS も同じ。残りを分け合う子の上限で余った長さは、
+ * 端末では使わずに残す（CSS はほかの分け合う子に配る）。下限は、端末では親が使わせてよい大きさまで（CSS は親からはみ出す）。
+ * どちらも見本の描画の既知の差。
+ */
+export function sizeLimitsOf(props: JsonObject): CSSProperties {
+  return defined({ minWidth: px(props.minWidth), maxWidth: px(props.maxWidth), minHeight: px(props.minHeight), maxHeight: px(props.maxHeight) });
+}
+
 /** `height` が無く、`aspectRatio` で高さが決まるか（縦に並べる親の中の `pager`。14.3 節）。 */
 export function ratioSizesHeight(props: JsonObject): boolean {
   return (props.height === undefined || props.height === null) && ratioOf(props) !== undefined;
@@ -308,6 +319,7 @@ export function styleOf(props: JsonObject): CSSProperties {
     ...paddingOf(props.padding),
     width: props.width === "fill" ? "100%" : px(props.width),
     height: props.height === "fill" ? "100%" : px(props.height),
+    ...sizeLimitsOf(props),
     aspectRatio: ratioOf(props),
     background: layeredBackground(props),
     backdropFilter: glass === undefined ? undefined : "blur(20px) saturate(180%)",
@@ -425,9 +437,23 @@ export function textStyleOf(props: JsonObject, line?: string): CSSProperties {
     lineHeight: NATURAL_LINE_HEIGHT,
     whiteSpace: "pre-wrap",
     overflowWrap: "anywhere",
-    ...(maxLines === 1 && singleLine(line) ? { whiteSpace: "pre", overflow: "hidden", textOverflow: "ellipsis", ...(fixedWidth(props.width) ? {} : { maxWidth: "100%", minWidth: 0 }) } : maxLines !== undefined ? { display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: maxLines, overflow: "hidden" } : {}),
+    // … なしで切る文字は、折り返しをそのままにして内側の枠（clipHeightOf）で行の数を切る。
+    ...(clipHeightOf(props) !== undefined ? { ...(fixedWidth(props.width) ? {} : { maxWidth: "100%", minWidth: 0 }) } : maxLines === 1 && singleLine(line) ? { whiteSpace: "pre", overflow: "hidden", textOverflow: "ellipsis", ...(fixedWidth(props.width) ? {} : { maxWidth: "100%", minWidth: 0 }) } : maxLines !== undefined ? { display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: maxLines, overflow: "hidden" } : {}),
     ...textDetailsOf(props),
   };
+}
+
+/**
+ * `textOverflow: "clip"`（12 節）で見せる高さ（内側の枠の maxHeight）。`maxLines` 行ぶんと、数で決めた `height` に丸ごと入る行の
+ * 小さいほう（1 行は出す）。… で切る・行の数も高さも決めていない・縮める指定が効くなら `undefined`。
+ */
+export function clipHeightOf(props: JsonObject): string | undefined {
+  const lines = props.maxLines;
+  if (props.textOverflow !== "clip" || minimumScaleOf(props) !== undefined) return undefined;
+  const limit = typeof lines === "number" && Number.isInteger(lines) && lines >= 1 && lines <= 1000 ? `${lines}lh` : undefined;
+  if (typeof props.height !== "number") return limit;
+  const whole = "max(1lh, round(down, 100%, 1lh))";
+  return limit === undefined ? whole : `min(${limit}, ${whole})`;
 }
 
 /** 部分（`text` の `spans`）の数の上限（13.6 節）。超えた分は描かない。 */
@@ -462,7 +488,7 @@ export function spansOf(props: JsonObject): { text: Json | undefined; style: CSS
  * `text` の `format: markdown`（13.6 節）で読んだ部分 1 つの見た目。リンクは `linkColor`（既定 #007AFF）、文の中のコードは等幅で
  * `codeBackground`（既定は薄い灰色）の塗り。線はノードの指定に部分の取り消し線を重ねる。
  */
-export function inlineSpanStyle(span: InlineSpan, props: JsonObject): CSSProperties {
+export function inlineSpanStyle(span: InlineSpan | HtmlSpan, props: JsonObject): CSSProperties {
   const base = isDecoration(props.textDecoration) ? props.textDecoration : undefined;
   return defined({
     fontWeight: span.bold ? 700 : undefined,
@@ -470,15 +496,15 @@ export function inlineSpanStyle(span: InlineSpan, props: JsonObject): CSSPropert
     color: span.link !== undefined ? (color(props.linkColor) ?? "#007AFF") : undefined,
     fontFamily: span.code ? fontFamilyOf("monospace") : undefined,
     backgroundColor: span.code ? (color(props.codeBackground) ?? "rgba(118, 118, 128, 0.12)") : undefined,
-    textDecoration: decorationOf(span.strike ? "strikethrough" : base),
+    textDecoration: decorationOf(span.strike ? "strikethrough" : "underline" in span && span.underline ? "underline" : base),
   });
 }
 
-/** `markdown` のかたまり（見本の表示用。13.7 節の決まりのうち、かたまりの分け方だけをなぞる）。 */
+/** `markdown` のかたまり（見本の表示用。13.7 節）。 */
 export type MarkdownPreviewBlock =
-  | { kind: "paragraph"; text: string }
-  | { kind: "heading"; level: number; text: string }
-  | { kind: "list"; markers: string[]; items: string[] }
+  | { kind: "paragraph"; spans: InlineSpan[] }
+  | { kind: "heading"; level: number; spans: InlineSpan[] }
+  | { kind: "list"; markers: string[]; items: InlineSpan[][] }
   | { kind: "code"; text: string }
   | { kind: "divider" };
 
@@ -491,8 +517,8 @@ export function markdownHeadingSize(level: number): number {
 export const MAX_MARKDOWN_LENGTH = 20_000;
 
 /**
- * `markdown` の文字を、見本に描くかたまりに分ける。端末の描き方（コアの `SduiMarkdown`）を簡単になぞったもので、
- * 強調・リンクの記号は外して文字だけにする（見た目の確かめは端末で行う）。入れ子・CommonMark の細かい決まりはなぞらない。
+ * `markdown` の文字を、見本に描くかたまりに分ける。端末の描き方（コアの `SduiMarkdown`）をなぞったもので、
+ * 共有の表（schema/samples/components/markdown.json）で同じ結果になることを確かめる。
  */
 export function markdownPreview(text: string): MarkdownPreviewBlock[] {
   const cps = Array.from(text);
@@ -504,9 +530,9 @@ export function markdownPreview(text: string): MarkdownPreviewBlock[] {
   // 箇条書きの後に空行があったか（その後の印の無い行は新しい段落）。
   let blankAfterItem = false;
   const flush = () => {
-    if (paragraph.length > 0) blocks.push({ kind: "paragraph", text: plainInline(paragraph.join("\n")) });
+    if (paragraph.length > 0) blocks.push({ kind: "paragraph", spans: inlineMarkdown(paragraph.join("\n")) });
     paragraph = [];
-    if (list !== null) blocks.push({ kind: "list", markers: list.markers, items: list.items.map(plainInline) });
+    if (list !== null) blocks.push({ kind: "list", markers: list.markers, items: list.items.map((item) => inlineMarkdown(item)) });
     list = null;
     blankAfterItem = false;
   };
@@ -531,7 +557,7 @@ export function markdownPreview(text: string): MarkdownPreviewBlock[] {
     const level = headingLevel(line);
     if (level > 0) {
       flush();
-      blocks.push({ kind: "heading", level, text: plainInline(headingText(line, level)) });
+      blocks.push({ kind: "heading", level, spans: inlineMarkdown(headingText(line, level)) });
       continue;
     }
     if (/^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/.test(line)) {
@@ -579,23 +605,6 @@ function headingText(line: string, level: number): string {
   if (end === 0) return "";
   if (end < body.length && (body[end - 1] === " " || body[end - 1] === "\t")) body = body.slice(0, end).trimEnd();
   return body;
-}
-
-/** 文の中の強調・リンクの記号を外す（見本の表示用）。コードと `\` の後の記号は、先に私用の文字の印に退避して守る。 */
-function plainInline(text: string): string {
-  const kept: string[] = [];
-  const keep = (s: string) => `\u{F0000}${kept.push(s) - 1}\u{F0001}`;
-  return text
-    .replace(/(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/g, (_, _ticks: string, body: string) => keep(body.replace(/\n/g, " ")))
-    .replace(/\\([!-/:-@[-`{-~])/g, (_, c: string) => keep(c))
-    .replace(/\[([^[\]]*)\]\([^()\s]*\)/g, "$1")
-    .replace(/<([a-zA-Z][a-zA-Z0-9+.-]{1,31}:[^\s<>]*)>/g, "$1")
-    // 閉じを探すのは 300 文字まで（閉じの無い開きが並んでも、長さに比例する時間で終える）。
-    .replace(/(\*\*|~~)(?=\S)([\s\S]{1,300}?)(?<=\S)\1/g, "$2")
-    .replace(/(?<![A-Za-z0-9])__(?=\S)([\s\S]{1,300}?)(?<=\S)__(?![A-Za-z0-9])/g, "$1")
-    .replace(/\*(?=\S)([\s\S]{1,300}?)(?<=\S)\*/g, "$1")
-    .replace(/(?<![A-Za-z0-9])_(?=\S)([\s\S]{1,300}?)(?<=\S)_(?![A-Za-z0-9])/g, "$1")
-    .replace(/\u{F0000}(\d+)\u{F0001}/gu, (_, n: string) => kept[Number(n)] ?? "");
 }
 
 /** 読める `textDecoration` か（読めない値は指定なしで、ノードの線のまま）。 */

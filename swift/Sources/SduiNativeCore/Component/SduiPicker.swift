@@ -55,7 +55,7 @@ extension SduiComponent {
             guard options.indices.contains(index) else { return nil }
             let value = options[index].value
             // `cond ? nil : value` と書かない。`JsonValue` は `ExpressibleByNilLiteral` なので、その `nil` は `.null` と読まれ、
-            // 「null を書く」になる（#523）。
+            // 「null を書く」になる。
             if value.strictlyEquals(current) { return nil }
             return value
         }

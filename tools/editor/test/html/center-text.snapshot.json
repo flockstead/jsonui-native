@@ -68,7 +68,10 @@
       "font-weight": "700",
       "list-style-type": "disc"
      },
-     "children": []
+     "children": [],
+     "written": {
+      "width": "ratio"
+     }
     },
     {
      "tag": "p",
@@ -227,7 +230,10 @@
       }
      ]
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "div",
@@ -278,7 +284,10 @@
       "font-weight": "700",
       "list-style-type": "disc"
      },
-     "children": []
+     "children": [],
+     "written": {
+      "width": "ratio"
+     }
     },
     {
      "tag": "p",
@@ -301,7 +310,8 @@
       "font-size": "11px",
       "font-weight": "700",
       "text-align": "center",
-      "list-style-type": "disc"
+      "list-style-type": "disc",
+      "max-width": "80px"
      },
      "children": [
       {
@@ -356,7 +366,10 @@
       }
      ]
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   }
  ],
  "viewportWidth": 390,

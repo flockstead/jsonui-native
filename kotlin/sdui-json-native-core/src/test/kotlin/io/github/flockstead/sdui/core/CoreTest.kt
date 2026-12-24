@@ -132,6 +132,14 @@ class JsonPathTest {
             assertFailsWith<JsonPathException> { v.setting(num(0), JsonPath.of("n", "x")) },
         )
     }
+
+    /** 書けなかったときの説明は、両方の実装で同じ文言（報告にそのまま入る）。Swift は `testWriteErrorMessages`。 */
+    @Test
+    fun writeErrorMessages() {
+        assertEquals("not a container at 'state.n'", JsonPathException.NotAContainer(JsonPath.of("state", "n")).message)
+        assertEquals("index out of range at 'items.3'", JsonPathException.IndexOutOfRange(JsonPath.of("items", "3")).message)
+        assertEquals("'env.locale' is read-only", SduiStoreException.ReadOnly(JsonPath.of("env", "locale")).message)
+    }
 }
 
 class ExpressionTest {
@@ -262,7 +270,7 @@ class StoreTest {
         assertEquals(finite + nan, ids)
     }
 
-    /** ±Infinity・null が混ざっても、有限でない数どうしを大小で比べず、元の並びのまま後ろに置く（#446。比べ方が推移的でないと落ちた）。 */
+    /** ±Infinity・null が混ざっても、有限でない数どうしを大小で比べず、元の並びのまま後ろに置く（比べ方が推移的でないと落ちた）。 */
     @Test
     fun sortByKeepsInfinitiesInOriginalOrder() {
         val keys = listOf(num(Double.NEGATIVE_INFINITY), JsonValue.Null, num(Double.POSITIVE_INFINITY))
@@ -273,7 +281,7 @@ class StoreTest {
         }
     }
 
-    /** NaN（表には書けない。アプリの値から入る）と比べると、< <= > >= はどれも false（#445。Kotlin は NaN を最大としていた）。 */
+    /** NaN（表には書けない。アプリの値から入る）と比べると、< <= > >= はどれも false（Kotlin は NaN を最大としていた）。 */
     @Test
     fun comparisonsWithNaNAreFalse() {
         val state = JsonValue.Object(mapOf("n" to num(Double.NaN), "one" to num(1.0)))

@@ -56,7 +56,7 @@ public class SduiScope(
 ) {
     /**
      * 評価の間に「黙って `null`・`false` にしたもの」（無いキーを読んだ・型の合わない演算）を受け取る先。画面の状態をたどる検査
-     * （`SduiScreenExplorer`、#1085）だけが付ける。描画では付けない（報告にはしない。`??` で受けるのがふつうの書き方なので）。
+     * （`SduiScreenExplorer`）だけが付ける。描画では付けない（報告にはしない。`??` で受けるのがふつうの書き方なので）。
      */
     internal var probe: SduiEvaluationProbe? = null
         private set

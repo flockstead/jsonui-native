@@ -1,5 +1,5 @@
 {
-  "description": "アクション列の実行。run を場所 run のアクション列として実行し、終わったときの state・アプリへの呼び出し・報告を比べる。handler はアプリのハンドラの返事（キーは type。custom は custom:名前。{handled: 値} / {failed: 文言, data: 値（無ければ null）} / それ以外は notHandled）。reload はデータソースの取り直しの返事（handler と同じ形。キーが無ければ取り直しの仕組みなし）。scroll は画面のスクロールの返事（handler と同じ形。キーが無ければ画面なし。calls は scrollTo {target, to か key, animated}）。swipe は画面の重ねたカードを払う操作の返事（handler と同じ形。キーが無ければ画面なし。calls は swipeCard {target, direction}）。fetch は Fetcher の返事を順に並べたもの（{ok: 値} / {fail: 文言, data: 値} は SduiError / {throw: 文言} はそれ以外のエラー。キーが無ければ Fetcher なし）。locals は外側の一時スコープ。strings は t() の文言の表。calls は「type と正規化した JSON」の形。parseIssues は run を読んだときの報告（無ければ報告なし。issues は実行の報告）。取り消しは両実装の API が違う（Swift は .cancelled、Kotlin は例外）ので、この表では比べない。 focus はレンダラの入力欄のフォーカスの移し替えの返事（{accept: [移せる id の列]}。null（外す）はいつも移せる。キーが無ければ仕組みなし）。",
+  "description": "アクション列の実行。run を場所 run のアクション列として実行し、終わったときの state・アプリへの呼び出し・報告を比べる。handler はアプリのハンドラの返事（キーは type。custom は custom:名前。{handled: 値} / {failed: 文言, data: 値（無ければ null）} / それ以外は notHandled）。reload はデータソースの取り直しの返事（handler と同じ形。キーが無ければ取り直しの仕組みなし）。scroll は画面のスクロールの返事（handler と同じ形。キーが無ければ画面なし。calls は scrollTo {target, to か key, animated}）。swipe は画面の重ねたカードを払う操作の返事（handler と同じ形。キーが無ければ画面なし。calls は swipeCard {target, direction}）。fetch は Fetcher の返事を順に並べたもの（{ok: 値} / {fail: 文言, data: 値} は SduiError / {throw: 文言} はそれ以外のエラー。キーが無ければ Fetcher なし）。locals は外側の一時スコープ。strings は t() の文言の表。calls は「type と正規化した JSON」の形。parseIssues は run を読んだときの報告（無ければ報告なし。issues は実行の報告）。取り消しは両実装の API が違う（Swift は .cancelled、Kotlin は例外）ので、この表では比べない。 focus はレンダラの入力欄のフォーカスの移し替えの返事（{accept: [移せる id の列]}。null（外す）はいつも移せる。キーが無ければ仕組みなし）。 data は画面の data（data.<名前> の値）、layers はその外側から順のノードの data（名前 → 値。仕様 11.1 節）で、いちばん内側の子孫のイベントとして実行する（無ければ画面の data だけ）。",
   "cases": [
     {
       "name": "steps run in order and see earlier writes",
@@ -8382,6 +8382,40 @@
       }
     },
     {
+      "name": "scrollTo passes align center to the screen (start is the default and is not written here)",
+      "locals": {
+        "item": {
+          "id": "春夏❤️"
+        }
+      },
+      "run": [
+        {
+          "type": "scrollTo",
+          "target": "tabs",
+          "key": "${item.id}",
+          "align": "center"
+        },
+        {
+          "type": "scrollTo",
+          "target": "tabs",
+          "key": 3,
+          "align": "start",
+          "animated": false
+        }
+      ],
+      "scroll": {
+        "handled": null
+      },
+      "expect": {
+        "outcome": "completed",
+        "state": {},
+        "calls": [
+          "scrollTo {\"align\":\"center\",\"animated\":true,\"key\":\"春夏❤️\",\"target\":\"tabs\"}",
+          "scrollTo {\"animated\":false,\"key\":\"3\",\"target\":\"tabs\"}"
+        ]
+      }
+    },
+    {
       "name": "scrollTo with a key that is not a string or a number is reported and skipped",
       "run": [
         {
@@ -11231,6 +11265,188 @@
           "actionNotHandled@run.3",
           "actionNotHandled@run.4",
           "actionNotHandled@run.5"
+        ]
+      }
+    },
+    {
+      "name": "a node's data is visible to its descendants' actions (spec 11.1)",
+      "data": {
+        "user": {
+          "status": "success",
+          "value": "たろう",
+          "error": null
+        }
+      },
+      "layers": [
+        {
+          "fav": {
+            "status": "success",
+            "value": {
+              "isFavorite": true,
+              "メモ": "が❤️"
+            },
+            "error": null
+          }
+        }
+      ],
+      "state": {},
+      "handler": {
+        "custom:toggle": {
+          "handled": null
+        }
+      },
+      "run": [
+        {
+          "type": "custom",
+          "name": "toggle",
+          "params": {
+            "now": "${data.fav.value.isFavorite}",
+            "memo": "${data.fav.value['メモ']}",
+            "user": "${data.user.value}"
+          }
+        },
+        {
+          "type": "if",
+          "condition": "${data.fav.value.isFavorite}",
+          "then": [
+            {
+              "type": "setState",
+              "path": "${data.fav.status}",
+              "value": "${length(data.fav.value['メモ'])}"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "outcome": "completed",
+        "state": {
+          "success": 4
+        },
+        "calls": [
+          "custom {\"name\":\"toggle\",\"params\":{\"memo\":\"が❤️\",\"now\":true,\"user\":\"たろう\"}}"
+        ]
+      }
+    },
+    {
+      "name": "the inner node's data hides the outer and the screen's, also while it is loading",
+      "data": {
+        "a": {
+          "status": "success",
+          "value": "画面の a",
+          "error": null
+        },
+        "b": {
+          "status": "success",
+          "value": "画面の b",
+          "error": null
+        },
+        "c": {
+          "status": "success",
+          "value": "画面の c",
+          "error": null
+        }
+      },
+      "layers": [
+        {
+          "a": {
+            "status": "success",
+            "value": "外の a",
+            "error": null
+          },
+          "b": {
+            "status": "success",
+            "value": "外の b",
+            "error": null
+          }
+        },
+        {
+          "a": {
+            "status": "loading",
+            "value": null,
+            "error": null
+          }
+        }
+      ],
+      "state": {},
+      "run": [
+        {
+          "type": "setState",
+          "path": "seen",
+          "value": [
+            "${data.a.value}",
+            "${data.a.status}",
+            "${data.b.value}",
+            "${data.c.value}"
+          ]
+        }
+      ],
+      "expect": {
+        "outcome": "completed",
+        "state": {
+          "seen": [
+            null,
+            "loading",
+            "外の b",
+            "画面の c"
+          ]
+        }
+      }
+    },
+    {
+      "name": "a called action, a request and its onSuccess see the node's data of the caller",
+      "layers": [
+        {
+          "item": {
+            "status": "success",
+            "value": {
+              "id": "p-1"
+            },
+            "error": null
+          }
+        }
+      ],
+      "state": {},
+      "actions": {
+        "save": [
+          {
+            "type": "request",
+            "request": {
+              "id": "${data.item.value.id}",
+              "n": "${args.n}"
+            },
+            "onSuccess": [
+              {
+                "type": "setState",
+                "path": "saved",
+                "value": "${data.item.value.id}: ${result.ok}"
+              }
+            ]
+          }
+        ]
+      },
+      "fetch": [
+        {
+          "ok": {
+            "ok": "はい"
+          }
+        }
+      ],
+      "run": [
+        {
+          "type": "call",
+          "name": "save",
+          "args": {
+            "n": "${data.item.value.id}"
+          }
+        }
+      ],
+      "expect": {
+        "outcome": "completed",
+        "state": {
+          "saved": "p-1: はい"
+        },
+        "calls": [
+          "fetch {\"id\":\"p-1\",\"n\":\"p-1\"}"
         ]
       }
     }

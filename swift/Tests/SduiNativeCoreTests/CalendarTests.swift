@@ -61,6 +61,7 @@ final class CalendarTests: XCTestCase {
                 actual = [
                     "weekdays": .array(calendar.weekdayNames.map(JsonValue.string)), "title": .string(calendar.title(of: try month("month"))),
                     "spoken": .string(calendar.accessibilityLabel(of: try day("day"))),
+                    "previous": .string(calendar.previousMonthLabel), "next": .string(calendar.nextMonthLabel),
                 ]
             default:
                 XCTFail("\(name): unknown fn")

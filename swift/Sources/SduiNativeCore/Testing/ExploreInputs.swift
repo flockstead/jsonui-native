@@ -47,7 +47,7 @@ enum ExploreInputs {
             bind = b
             values = c.options.prefix(maxOptions).map(\.value)
         case let .slider(c):
-            // 範囲の slider（`{lower, upper}` を書く）は入れない。
+            // 範囲の slider（`[下限, 上限]` を書く）は入れない。
             guard !c.isRange, let b = c.bind else { return nil }
             bind = b
             values = distinct([.number(c.min), .number(c.max)])

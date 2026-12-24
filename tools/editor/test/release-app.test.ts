@@ -1,4 +1,4 @@
-// アプリの能力宣言（src/release-app.ts、#1069）。宣言に無い custom・params・props・関数の引数の数・env のキーを知らせる。
+// アプリの能力宣言（src/release-app.ts）。宣言に無い custom・params・props・関数の引数の数・env のキーを知らせる。
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";

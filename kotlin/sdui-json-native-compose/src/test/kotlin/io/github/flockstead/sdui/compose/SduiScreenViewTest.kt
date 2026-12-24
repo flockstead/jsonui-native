@@ -1,6 +1,7 @@
 package io.github.flockstead.sdui.compose
 
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -122,6 +123,26 @@ class SduiScreenViewTest {
         assertEquals(2, calls)
     }
 
+    /** 選んでいないタブ（残しているだけ）から戻ったら、出し直したときと同じく、失敗していた取得をやり直す（iOS と同じ）。 */
+    @Test
+    fun comingBackFromAnotherTabFetchesAgainAfterAFailure() {
+        var calls = 0
+        val fetcher = SduiDataFetcher { if (++calls == 1) throw SduiError("offline") else network }
+        var visibility by mutableStateOf(SduiScreenVisibility.SHOWN)
+        rule.setContent {
+            SduiConfiguration(dataFetcher = fetcher, asyncPlaceholder = { phase, _ -> BasicText("phase=${phase.rawValue}") }) {
+                CompositionLocalProvider(LocalSduiScreenVisibility provides visibility) { SduiScreenView(request) }
+            }
+        }
+        rule.waitUntil(2_000) { shown("phase=error") }
+        visibility = SduiScreenVisibility.HIDDEN
+        rule.waitForIdle()
+        assertEquals(1, calls)
+        visibility = SduiScreenVisibility.SHOWN
+        rule.waitUntil(2_000) { shown("取得 か\u3099 ❤️") }
+        assertEquals(2, calls)
+    }
+
     /** `async` の既定の表示の `retry` は、その `source` のデータソースを読み直す。 */
     @Test
     fun asyncRetryReloadsTheSource() {
@@ -176,7 +197,7 @@ class SduiScreenViewTest {
     }
 
     /**
-     * 言語を切り替えたら、その言語のリクエストで取り直して描き直す（#1626）。言語はリクエストと `env.locale` に入れる。
+     * 言語を切り替えたら、その言語のリクエストで取り直して描き直す。言語はリクエストと `env.locale` に入れる。
      * キャッシュの鍵もリクエストなので、前の言語の版を出さない。戻したときは前の言語の版を出す。
      */
     @Test

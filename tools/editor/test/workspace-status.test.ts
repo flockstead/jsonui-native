@@ -47,19 +47,47 @@ test("送っている間にスキーマに合わない中身に変わったら�
   assert.deepEqual(h.statuses.at(-1), ["home", "invalid"]);
 });
 
-test("送っている間に保存済みの中身に戻したら、送れなかったと返っても「保存済み」（送っていない変更は無い）", async () => {
+test("送っている間に保存済みの中身に戻したら、断られても「保存済み」（送っていない変更は無い）", async () => {
   const h = harness();
   h.saver.remember("home", doc("a"), "h1");
   void h.saver.update(new Map([["home", doc("b")]]));
   assert.deepEqual(h.statuses.at(-1), ["home", "saving"]);
   // 送っている間に取り消して、保存済みの中身に戻した。
   void h.saver.update(new Map([["home", doc("a")]]));
-  await h.answer({ ok: false, status: 500, message: "boom" });
+  await h.answer({ ok: false, status: 400, message: "boom" });
   assert.equal(h.waiting.length, 0);
   assert.deepEqual(h.saver.dirty(), []);
   assert.equal(h.saver.hasUnsaved, false);
   // 今の中身は保存済みと同じ。「送れなかった」のままだと、上の帯が「保存できない画面がある: home」のまま残る。
   assert.deepEqual(h.statuses.at(-1), ["home", "saved"]);
+});
+
+test("答えが届かなかった保存の後に元へ戻したら、サーバに残っていないかを送って確かめるまで「保存済み」と言わない", async () => {
+  const h = harness();
+  h.saver.remember("home", doc("a"), "h1");
+  void h.saver.update(new Map([["home", doc("b")]]));
+  assert.equal(h.saver.touched("home", doc("a")), true, "送っている間は、元に戻していても、ほかの人の版に替えない");
+  void h.saver.update(new Map([["home", doc("a")]]));
+  await h.answer({ ok: false, status: 0, message: "切れた" });
+  assert.equal(h.waiting.length, 1);
+  assert.equal(h.saver.savedHash("home", doc("a")), null);
+  assert.equal(h.saver.touched("home", doc("a")), true);
+  await h.answer({ ok: true, draftHash: "h3" });
+  assert.deepEqual(h.statuses.at(-1), ["home", "saved"]);
+  assert.equal(h.saver.savedHash("home", doc("a")), "h3");
+  assert.equal(h.saver.touched("home", doc("a")), false);
+});
+
+test("止まった画面を合わせるための読み込みが通信で失敗したら、止めたままにせず後で送り直す", async () => {
+  const h = harness();
+  h.saver.remember("home", doc("a"), "h1");
+  void h.saver.update(new Map([["home", doc("b")]]));
+  await h.answer({ ok: false, status: 412, message: "ほか" });
+  h.saver.postpone("home", "切れた");
+  assert.deepEqual(h.statuses.at(-1), ["home", "failed"]);
+  assert.equal(h.saver.conflicted("home"), false);
+  void h.saver.retry();
+  assert.equal(h.waiting.length, 1);
 });
 
 test("スキーマに合わない中身から、前に送れなかった中身に戻したら、「スキーマに合わない」のままにしない", async () => {

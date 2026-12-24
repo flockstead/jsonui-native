@@ -17,6 +17,8 @@ struct SduiSpanText: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.sduiFonts) private var fonts
+    /// 並べ替えのできる行などが、子孫を 1 つの読み上げの要素にまとめているか。
+    @Environment(\.sduiAccessibilityCombined) private var combined
 
     /// リンクの部分に付ける URL の頭。押されたら、後ろの番号の部分の `link` を `onLink` に渡す。
     private static let scheme = "sdui-span"
@@ -31,6 +33,7 @@ struct SduiSpanText: View {
                 onLink?(link)
                 return .handled
             })
+            .modifier(SduiGroupedLinks(links: SduiTextSpan.links(in: spans), onLink: combined ? onLink : nil))
     }
 
     private func segment(at index: Int) -> SwiftUI.Text {
@@ -48,6 +51,26 @@ struct SduiSpanText: View {
             // ノードの線を、この部分だけ消せるように、どの部分にも線の有無を書く。
             .underline(resolved.textDecoration == .underline)
             .strikethrough(resolved.textDecoration == .strikethrough)
+    }
+}
+
+/// まとめた要素の中では、SwiftUI は文字のリンクを読み上げから選べなくする（ボタンだけを操作として残す）ので、リンクを操作の一覧に
+/// 載せる（仕様 13 節）。Compose はリンクを別の要素のまま残すので要らない。
+private struct SduiGroupedLinks: ViewModifier {
+    let links: [SduiTextSpan.Link]
+    let onLink: ((JsonValue) -> Void)?
+
+    func body(content: Content) -> some View {
+        // 分かれ方はノードの定義と置き場所で決まり、式の値では変わらない（文字が作り直されない）。
+        if let onLink {
+            content.accessibilityActions {
+                ForEach(links.indices, id: \.self) { index in
+                    Button { onLink(links[index].value) } label: { SwiftUI.Text(verbatim: links[index].name) }
+                }
+            }
+        } else {
+            content
+        }
     }
 }
 #endif

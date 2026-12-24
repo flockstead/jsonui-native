@@ -17,7 +17,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
- * 画面のモデルを、画面の履歴（`ViewModelStoreOwner`。Navigation Compose なら `NavBackStackEntry`）に置く入れ物（#63）。
+ * 画面のモデルを、画面の履歴（`ViewModelStoreOwner`。Navigation Compose なら `NavBackStackEntry`）に置く入れ物。
  * 持ち主ごとに 1 つで、`SduiView` の呼び出しの場所（保存される鍵）ごとにモデルを持つ。
  *
  * 上に画面を積んで `SduiView` がコンポジションから外れても（外れるときに状態が保存されたら）、`state` と実行中の
@@ -56,6 +56,13 @@ internal class SduiModelHolder : ViewModel() {
                 model.dispose()
             }
         }
+    }
+
+    /** 外れている [key] の場所が、もう戻らない（覆われたまま履歴から消えた）。モデルを捨てる。 */
+    fun discard(key: String, model: SduiScreenModel) {
+        if (models[key] !== model) return
+        models.remove(key)
+        model.dispose()
     }
 
     override fun onCleared() {

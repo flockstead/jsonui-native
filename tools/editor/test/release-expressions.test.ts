@@ -1,4 +1,4 @@
-// 公開の前の式の検査（src/release-expressions.ts、#1065）。読めない式・知らない関数・引数の数の違いを、能力表で見つける。
+// 公開の前の式の検査（src/release-expressions.ts）。読めない式・知らない関数・引数の数の違いを、能力表で見つける。
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -102,13 +102,13 @@ test("画面の中の式を場所付きで集め、公開の前の検査に出�
     "function /body/children/1/onTap/0/value",
     "expression /body/children/2/props/text",
   ]);
-  const issues = checkRelease([screen("home", doc)], { tabs: [{ id: "h", route: "home", title: "${t()}" }] }, { checkRoutes: false });
+  const issues = checkRelease([screen("home", doc)], { tabs: [{ id: "h", route: "home", label: "${t()}" }] }, { checkRoutes: false });
   assert.deepEqual(issues.filter((i) => i.kind === "function" || i.kind === "expression").map((i) => `${i.kind} ${i.screen ?? "(app)"} ${i.path}`), [
     "function home /body/children/0/props/text",
     "expression home /body/children/0/props/text",
     "function home /body/children/1/onTap/0/value",
     "expression home /body/children/2/props/text",
-    "function (app) /tabs/0/title",
+    "function (app) /tabs/0/label",
   ]);
 });
 

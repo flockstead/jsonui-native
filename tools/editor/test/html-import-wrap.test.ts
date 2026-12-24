@@ -1,4 +1,4 @@
-// 折り返す横並び（flex-wrap: wrap）を、折り返す row（wrap）に写すテスト（#788）。
+// 折り返す横並び（flex-wrap: wrap）を、折り返す row（wrap）に写すテスト。
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { htmlToDocument, type SnapshotBox } from "../src/html-import.ts";
@@ -108,15 +108,12 @@ test("幅いっぱい（FILL）の子は、行の幅より狭ければ描いた�
   }
 });
 
-test("折り返す row にしない並び（揃え・伸びる子・1 行・nowrap・逆向き）は、今までどおり", () => {
-  for (const style of [{ "justify-content": "center" }, { "justify-content": "space-between" }, { "flex-wrap": "wrap-reverse" }, { "flex-wrap": "nowrap" }, { "flex-direction": "column" }]) {
+test("折り返す row にしない並び（両端に配る・伸びる子・縦積み・nowrap・逆向き）は、今までどおり", () => {
+  for (const style of [{ "justify-content": "space-between" }, { "justify-content": "space-evenly" }, { "flex-wrap": "wrap-reverse" }, { "flex-wrap": "nowrap" }, { "flex-direction": "column" }]) {
     assert.equal(wrapRows(htmlToDocument(body([tags(style)])).document).length, 0, JSON.stringify(style));
   }
   const grow = chips.map((c, i) => (i === 0 ? { ...c, style: { ...c.style, "flex-grow": "1" } } : c));
   assert.equal(wrapRows(htmlToDocument(body([tags({}, grow)])).document).length, 0);
-  // 1 行に収まる（折り返していない）なら、ふつうの横並び。
-  const one = [chip(16, 0, 90), chip(114, 0, 120)];
-  assert.equal(wrapRows(htmlToDocument(body([tags({}, one)])).document).length, 0);
   // 1 つずつ縦に積んだだけ（どの行にも 1 つ）なら、縦に積む。
   const stacked = [chip(16, 0, 300), chip(16, 36, 300)];
   assert.equal(wrapRows(htmlToDocument(body([tags({}, stacked)])).document).length, 0);

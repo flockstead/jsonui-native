@@ -4,6 +4,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import io.github.flockstead.sdui.core.JsonPath
 import io.github.flockstead.sdui.core.JsonPathException
 import io.github.flockstead.sdui.core.JsonValue
@@ -17,6 +19,7 @@ import io.github.flockstead.sdui.core.action.SduiChainActivity
 import io.github.flockstead.sdui.core.action.SduiDataFetcher
 import io.github.flockstead.sdui.core.action.SduiEndReachedGate
 import io.github.flockstead.sdui.core.action.SduiEventGate
+import io.github.flockstead.sdui.core.component.SduiHiddenScrollTargets
 import io.github.flockstead.sdui.core.component.SduiListEntryCache
 import io.github.flockstead.sdui.core.data.SduiDataScope
 import io.github.flockstead.sdui.core.data.SduiDataSources
@@ -36,6 +39,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.UUID
 
 /**
  * 1 画面の Store と、イベントの実行を持つ。Compose の再コンポーズの仕組みはこの型の中に閉じ込める（設計 10.3 節）。
@@ -72,6 +76,9 @@ internal class SduiScreenModel(
     /** 作ったときのデータソースのためのアプリの設定。 */
     services: SduiDataServices = SduiDataServices(),
 ) {
+    /** この画面の中身の印。中身を作り直すと替わる（別の画面から戻った・回転したときはモデルが残るので同じ）。 */
+    val contentId: String = UUID.randomUUID().toString()
+
     /** 画面を閉じても取り消さない列（`onDisappear`。仕様 1.1 節）。閉じた画面の計測（`track`）を最後まで送るため。 */
     private val lastingScope = CoroutineScope(parent.coroutineContext.minusKey(Job) + SupervisorJob())
 
@@ -98,7 +105,7 @@ internal class SduiScreenModel(
     val appeared: MutableSet<String> = mutableSetOf()
 
     /** `scrollTo` が動かせる、画面の中の並び（仕様 9 節）。並びは描いている間だけ入る。回転の後も続く列が、作り直した画面の並びを引く。 */
-    val scrollTargets: SduiScrollTargets = SduiScrollTargets()
+    val scrollTargets: SduiScrollTargets = SduiScrollTargets { SduiHiddenScrollTargets.contains(document.body, it) }
 
     /** `swipeCard` で払える、画面の重ねたカード。 */
     val swipeTargets: SduiSwipeTargets = SduiSwipeTargets()
@@ -143,6 +150,12 @@ internal class SduiScreenModel(
         dataSources?.onReplaced = { name -> dataResets.advance(listOf(name)) }
     }
 
+    /** `refreshInterval` の取得し直しを止めているか（[followForeground]。後から作るノードのデータソースにも渡す）。 */
+    private var refreshPaused = false
+
+    /** 前面にいるかを見るのをやめる関数（見ていなければ `null`）。 */
+    private var stopFollowing: (() -> Unit)? = null
+
     /** ノードに書いた `data` のデータソース（持ち主のノードごと。初めて描くときに作り、作り直さない。仕様 11.1 節）。 */
     private val nodeDataSources = HashMap<String, Pair<SduiDataSources, Map<String, JsonValue>>>()
 
@@ -159,7 +172,7 @@ internal class SduiScreenModel(
     fun sizeMemory(owner: String): SduiSizeKindMemory = sizeMemories.getOrPut(owner) { SduiSizeKindMemory() }
 
     /**
-     * 構成の変更で外れた、`onAppear`・`onDisappear` を書いたノードと、その `onDisappear`（無ければ `null`）。新しいコンポジションで
+     * 構成の変更・上に開いたモーダルで外れた、`onAppear`・`onDisappear` を書いたノードと、その `onDisappear`（無ければ `null`）。新しいコンポジションで
      * 出直したら取り除き（`onAppear` を飛ばす）、出直さなければ最初のフレームの後に `onDisappear` を走らせる（仕様 1.1 節）。
      */
     private val pausedAppearances = LinkedHashMap<String, (() -> Unit)?>()
@@ -207,15 +220,15 @@ internal class SduiScreenModel(
 
     /**
      * 画面が出ている間、Store の変化で描き直し、データソースを読む。呼んだコルーチンが取り消されるまで返らない。
-     * 取り消されたとき [changingConfigurations] が true なら（回転などでコンポジションを作り直す）、データソースを止めない
-     * （iOS では回転で画面は消えないので、取得中の読み込みや待っている `reload` をそのまま続ける）。
+     * 取り消されたとき [staysShown] が true なら（回転などでコンポジションを作り直す・上に開いたモーダルに覆われた）、データソースを止めない
+     * （iOS ではどちらでも画面は消えないので、取得中の読み込みや待っている `reload` をそのまま続ける）。
      */
-    suspend fun observe(changingConfigurations: () -> Boolean = { false }) {
+    suspend fun observe(staysShown: () -> Boolean = { false }) {
         try {
             observeStore()
         } finally {
             // 画面から外れた（呼んだコルーチンが取り消された）。取得と購読を止める。
-            if (!changingConfigurations()) dataSources?.stop()
+            if (!staysShown()) dataSources?.stop()
         }
     }
 
@@ -406,6 +419,7 @@ internal class SduiScreenModel(
             location = location,
             strings = dataStrings,
         )
+        created.refreshPaused = refreshPaused
         nodeDataSources[owner] = created to locals
         if (owner in shownNodeData) created.start()
     }
@@ -424,7 +438,7 @@ internal class SduiScreenModel(
         nodeDataSources[owner]?.first?.stop()
     }
 
-    /** [owner] のノードが構成の変更で外れた。取得は続け、新しいコンポジションで出直さなければ止める。 */
+    /** [owner] のノードが構成の変更・上に開いたモーダルで外れた。取得は続け、新しいコンポジションで出直さなければ止める。 */
     fun pauseNodeData(owner: String) {
         if (owner in shownNodeData) pausedNodeData += owner
     }
@@ -433,7 +447,7 @@ internal class SduiScreenModel(
         for (owner in pausedNodeData.toList()) stopNodeData(owner)
     }
 
-    /** [owner] のノード（`onAppear`・`onDisappear` を書いたもの）が構成の変更で外れた。[disappear] はその `onDisappear`。 */
+    /** [owner] のノード（`onAppear`・`onDisappear` を書いたもの）が構成の変更・上に開いたモーダルで外れた。[disappear] はその `onDisappear`。 */
     fun pauseAppearance(owner: String, disappear: (() -> Unit)?) {
         pausedAppearances[owner] = disappear
     }
@@ -443,6 +457,33 @@ internal class SduiScreenModel(
         if (!pausedAppearances.containsKey(owner)) return false
         pausedAppearances.remove(owner)
         return true
+    }
+
+    /** この画面の `SduiView` がコンポジションにあるか。 */
+    var attached: Boolean = false
+    private var settling = false
+
+    /**
+     * 上のモーダルに覆われるために外れたとみなして預かった。画面ごと外れたのか、ノードだけが消えたのか（モーダルが開く動きの間に
+     * `visible` が偽になったなど）は、外れる処理が終わるまで分からないので、次の順番で見て、画面が残っていれば消えたことにする。
+     */
+    fun settleCovered() {
+        if (settling) return
+        settling = true
+        scope.launch {
+            settling = false
+            if (attached) {
+                stopPausedNodeData()
+                disappearPaused()
+            }
+        }
+    }
+
+    /** 覆われて外れている間に、履歴の表示ごと外れた。預かったノードを消えたことにし、データソースを止める（`state` は残す）。 */
+    fun leaveCovered() {
+        dataSources?.stop()
+        stopPausedNodeData()
+        disappearPaused()
     }
 
     /** 作り直しの後に出直さなかったノードの `onDisappear` を走らせる。 */
@@ -474,6 +515,9 @@ internal class SduiScreenModel(
 
     /** 実行中の列とタイマーを取り消す。以後の列は始まらない。 */
     fun dispose() {
+        unfollowForeground()
+        // 覆われて外れたまま（回転・モーダル）もう戻らないなら、ここで消えたことにする（onDisappear の列は取り消さない）。
+        disappearPaused()
         // 待っている reload を返してから取り消す（SduiDataSources の決まり）。
         dataSources?.stop()
         nodeDataSources.values.forEach { it.first.stop() }
@@ -560,6 +604,34 @@ internal class SduiScreenModel(
     fun updateEnv(env: JsonValue) {
         appEnv = env
         store.updateEnv(SduiNowClock.env(env, document.readsNow, wallClock()))
+    }
+
+    /**
+     * [lifecycle]（画面の Activity）が前面（STARTED 以上）にいない間は、`refreshInterval` の取得し直しを止める（仕様 11.3 節）。
+     * 前に見ていたものは外す。[unfollowForeground] か [dispose]、Activity が捨てられるまで見続ける。
+     */
+    fun followForeground(lifecycle: Lifecycle) {
+        unfollowForeground()
+        val observer = LifecycleEventObserver { source, event ->
+            pauseRefresh(!source.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
+            // 覆われたまま回転すると、出直すまで付け替わらない。捨てた Activity を握り続けないよう、ここで外す。
+            if (event == Lifecycle.Event.ON_DESTROY) unfollowForeground()
+        }
+        pauseRefresh(!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
+        lifecycle.addObserver(observer)
+        stopFollowing = { lifecycle.removeObserver(observer) }
+    }
+
+    /** 前面にいるかを見るのをやめる（止めたかどうかは、次に [followForeground] を呼ぶまでそのまま）。 */
+    fun unfollowForeground() {
+        stopFollowing?.invoke()
+        stopFollowing = null
+    }
+
+    private fun pauseRefresh(paused: Boolean) {
+        refreshPaused = paused
+        dataSources?.refreshPaused = paused
+        nodeDataSources.values.toList().forEach { it.first.refreshPaused = paused }
     }
 
     /**

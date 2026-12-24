@@ -1,11 +1,11 @@
-// 公開の前の検査のうち、並べ方の決まりで必ず見えなくなる置き方を見つける純粋な関数（release-check.ts から呼ぶ。#1336）。
+// 公開の前の検査のうち、並べ方の決まりで必ず見えなくなる置き方を見つける純粋な関数（release-check.ts から呼ぶ）。
 //
 // 仕様 13 節の「交わる向きをほかの子に合わせる子」は、`height` の無い `row` の高さを決めない。そういう子（`scroll`（どちらの向きでも）・
 // `list`・`grid`・`pager`・`swipeCards`、`height` が `fill` の子。どれも `height` と `aspectRatio` の無いもの）だけの row は、
 // 高さが 0 になって何も見えない。スキーマには合うので、両 OS で黙って消える（並べ替えの札の横の scroll を row で包んだ、など）。
 // 名前付きのスタイル（`style`）で大きさが決まりうるものは見ない（見落とす側に倒す）。
 //
-// `stack` の角・端に寄せて `offset` でずらした子（写真に重ねた番号の札・バッジなど）も見る（#1523）。
+// `stack` の角・端に寄せて `offset` でずらした子（写真に重ねた番号の札・バッジなど）も見る。
 // - 角（`topStart` など）に寄せた子の `offset` が、片方の向きは親の外へ、もう片方は内へずれている（`bottomStart` で `{x: -6, y: -6}`）。
 //   角からのずれが揃わず、片側だけ親の枠からはみ出して浮いて見える（写真に地があると目立つ）。両方内側か両方外側にそろえる。
 // - 角丸（`cornerRadius`）・ぼかし（`blur`）のある `stack` の子を、寄せた端から外へずらしている。`stack` が中身を自分の枠で切り抜くので
@@ -31,7 +31,7 @@ function propsOf(node: JsonObject): JsonObject {
 function follows(child: Json): boolean {
   if (!isObject(child) || typeof child.type !== "string") return false;
   const props = propsOf(child);
-  if (props.style != null || props.aspectRatio != null) return false;
+  if (props.style != null || props.aspectRatio != null || props.maxHeight != null) return false;
   if (props.height === "fill") return true;
   if (props.height != null) return false;
   return FOLLOWER_TYPES.has(child.type);
@@ -104,12 +104,15 @@ export function checkLayout(document: Json): LayoutIssue[] {
   walkDocument(document, {
     node: (node, path) => {
       checkOverlays(node, path, issues);
-      if (node.type !== "row" || !Array.isArray(node.children)) return;
+      if (node.type !== "row") return;
+      // template を繰り返す row は、子の代わりに template を見る。
+      const arranged = isObject(node.template) ? [node.template] : node.children;
+      if (!Array.isArray(arranged)) return;
       const props = propsOf(node);
       // props の null は書かないのと同じ（== null で見る）。
       if (props.height != null || props.aspectRatio != null || props.style != null) return;
       // panel は場所を取らないので、高さを決める子に数えない。
-      const placed = node.children.filter((child) => !(isObject(child) && child.type === "panel"));
+      const placed = arranged.filter((child) => !(isObject(child) && child.type === "panel"));
       if (placed.length === 0 || !placed.every(follows)) return;
       const kinds = [...new Set(placed.map((child) => (child as JsonObject).type as string))].join("・");
       issues.push({

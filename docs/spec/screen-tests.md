@@ -45,22 +45,57 @@
 | --- | --- |
 | `{"tap": id}` | `id` のノードの `onTap` を実行し、終わるまで待つ |
 | `{"event": {"id": id, "name": イベント}}` | `id` のノードの任意のイベント（`onAppear` など）を実行する |
-| `{"input": {"id": id, "value": 値}}` | 入力部品に値を入れたのと同じ: 評価した `props.bind` の先に値をそのまま書き（部品ごとの値の変換はしない）、`onChange` を実行する。書けないパスなら書かずに `invalidProp` を報告する。描画で選べない日は入らないので手順の失敗にする：`calendar` の `"YYYY-MM-DD"` が押せない日（`min`〜`max` の外・`disabledDates`）、範囲の `calendar` の `{start, end}` のどちらかが押せない日・終わりが始まりより前・間に `disabledDates` がある、`datePicker` の `"YYYY-MM-DD"` が `min`〜`max` の外（日付として読めない値はそのまま書く） |
-| `{"swipe": {"id": id, "direction": "left" か "right"}}` | `swipeCards`（14.4 節）のいちばん上のカードを払い切ったのと同じ: いちばん上の番号を `bind` の値から 14.4 節の決まりで決め（整数でない値は `invalidProp` を報告して 0）、`bind` が無ければ実行器の中で持つ番号（ノードと項目の番号ごと、0 から）を使う。次の番号を `bind`（か実行器の中）に書いてから、払ったカードの `item`・`index` で `onSwipeLeft` / `onSwipeRight` を実行する（無ければ何もしない）。残りのカードが無い・`swipeCards` でない・`direction` が違うときは手順の失敗。`bind` が読めないパスなら `invalidProp` を報告して、`bind` が無いときと同じく実行器の中の番号で払う（レンダラと同じ）。`bind` に書けない（途中が配列・文字列など）なら `invalidProp` を報告し、払わなかったことにする（アクションを実行しない） |
+| `{"input": {"id": id, "value": 値}}` | 入力部品に値を入れたのと同じ: 評価した `props.bind` の先に値をそのまま書き、`onChange` を実行する。書けないパスなら書かずに `invalidProp` を報告する。描画で入らない値は手順の失敗、今の表示と同じ値は何もしない（下の「入らない値」）。選べない日は：`calendar` の `"YYYY-MM-DD"` が押せない日（`min`〜`max` の外・`disabledDates`）、範囲の `calendar` の `{start, end}` のどちらかが押せない日・終わりが始まりより前・間に `disabledDates` がある、`datePicker` の `"YYYY-MM-DD"` が日付を選ぶ部品で選べる範囲（`min`〜`max` を 1582-10-15〜9999-12-31 に収めたもの）の外（日付として読めない値はそのまま書く） |
+| `{"swipe": {"id": id, "direction": "left" か "right"}}` | `swipeCards`（14.4 節）のいちばん上のカードを払い切ったのと同じ: いちばん上の番号を `bind` の値から 14.4 節の決まりで決め（整数でない値は `invalidProp` を報告して 0）、`bind` が無ければ実行器の中で持つ番号（ノードと項目の番号ごと、0 から）を使う。<br>・次の番号を `bind`（か実行器の中）に書いてから、払ったカードの `item`・`index` で `onSwipeLeft` / `onSwipeRight` を実行する（無ければ何もしない）。<br>・残りのカードが無い・`swipeCards` でない・`direction` が違うときは手順の失敗。<br>・`bind` が読めないパスなら `invalidProp` を報告して、`bind` が無いときと同じく実行器の中の番号で払う（レンダラと同じ）。<br>・`bind` に書けない（途中が配列・文字列など）なら `invalidProp` を報告し、払わなかったことにする（アクションを実行しない） |
 | `{"menu": {"id": id, "item": 番号}}` | `button`・`icon` の `menu`（13 節）を開いて、`item` 番目（0 から。読めない項目を読み飛ばして詰めた番号）の項目を選んだのと同じ: その項目の `onTap` を、ノードと同じスコープ（項目の中なら `item`・`index`）で実行する。`menu` が無い・番号の項目が無い・`item` が 0 以上の整数でないときは手順の失敗 |
 | `{"swipeAction": {"id": id, "side": "leading" か "trailing", "item": 番号}}` | 一覧の行を払って出したボタン（14.1 節の `swipeActions`）の `side` 側の `item` 番目（読めないボタンを読み飛ばして詰めた番号）を押したのと同じ: その `onTap` を行の `item`・`index` で実行する。部品を使う行は、使う側に書いた `swipeActions` を使う側のスコープ（部品の `args` は入れない）で実行する。行（縦の `list` の `template` のルート。`list` の `axis` は `list` 自身のスコープで評価し、`horizontal` なら払えない）でない・`swipeActions` が無い・番号のボタンが無い・`side` か `item` が違うときは手順の失敗 |
+| `{"reorder": {"id": id, "from": 番号, "to": 番号}}` | 縦の `list` の行を長押しして動かし、離したのと同じ（14.1 節の `reorder`。番号は 0 から）: `from` 番の行を `to` 番へ動かした配列を `reorder.bind` に書いてから、動かした項目を `item`、新しい番号を `index` にして `onReorder` を実行する（無ければ書くだけ）。<br>・`from` と `to` が同じなら、書かず `onReorder` も実行しない。<br>・行を並べ替えられない `list`（`reorder` が無い・読めない、横、`section` で区切る、`items` が `bind` と同じ配列でない）・`props.disabled` が `true` の `list`（描画は見ないが、ほかの手順とそろえる）・番号の行が無い・番号が 0 以上の整数でないときは手順の失敗。<br>・同じ向きの `scroll` の中の `list`（描画では動かせない）は見分けない（公開の前の検査が知らせる） |
 | `{"data": {名前: 値}}` | データソースの値を差し替える（応答が届いた・変わった） |
 | `{"env": 値}` | `env` を差し替える |
 | `{"expect": {…}}` | 下の確かめ |
 
 ノードは `id` で指す（`body` から子・スロットをたどる）。同じ `id` が 2 つ以上ある（本文とバーをまたいでも）ものは指せない（指したら手順・確かめの失敗）。無い `id` を指した失敗の文言には、近い `id`（`/` の前の頭と同じ・最後の区切りが同じ・小文字にしてコードポイントで 2 つ以内の書き換えで同じになるもの）を辞書の順に 3 つまで添える（表 `schema/samples/screen-test-ids/near.json`）。部品（1.6 節）を使うノードは使う側の `id` で指し、部品の中のノードは中の `id` で指す。部品の中の式は描画と同じく `args` で評価する。
 
-- **同じ部品を 2 回以上使う画面**では、中のノードの `id` が重なって指せないので、囲む部品の使う側の `id` を外側から `/` でつないだ名前で指す（`"card-a/fav"`、部品の中の部品なら `"shelf/first/fav"`）。使う側の `id` は、展開したノードの `id`（1.6 節。使う側に書いていなければ部品の中身のルートの `id`）で、どちらも無い使う側は飛ばしてつなぐ。部品の中のノードは、そのままの `id` とつないだ名前の両方で引ける（そのままの `id` が 1 つだけなら今までどおり指せる）。つないだ名前も重なれば指せない。そのままの `id`（`"card-a/fav"` という `id` のノード）とつないだ名前がぶつかったら、重なったとみなす。項目の番号はいちばん後ろに付ける（部品の中の list なら `"tags/tag[1]"`、list の `template` が部品なら `"c/fav[1]"`）。中身のルートそのもの（スイッチ 1 つの部品など）は、使う側の `id` がルートの `id` になるので、使う側の `id` だけで指す（`{"type": "@component/prefToggle", "id": "push-sale"}` の中身のルートの toggle は `"push-sale"` で指す。`"push-sale/toggle"` は無い）。
+- **同じ部品を 2 回以上使う画面**では、中のノードの `id` が重なって指せないので、囲む部品の使う側の `id` を外側から `/` でつないだ名前で指す（`"card-a/fav"`、部品の中の部品なら `"shelf/first/fav"`）。
+  - 使う側の `id` は、展開したノードの `id`（1.6 節。使う側に書いていなければ部品の中身のルートの `id`）で、どちらも無い使う側は飛ばしてつなぐ。
+  - 部品の中のノードは、そのままの `id` とつないだ名前の両方で引ける（そのままの `id` が 1 つだけなら今までどおり指せる）。つないだ名前も重なれば指せない。そのままの `id`（`"card-a/fav"` という `id` のノード）とつないだ名前がぶつかったら、重なったとみなす。
+  - 項目の番号はいちばん後ろに付ける（部品の中の list なら `"tags/tag[1]"`、list の `template` が部品なら `"c/fav[1]"`）。
+  - 中身のルートそのもの（スイッチ 1 つの部品など）は、使う側の `id` がルートの `id` になるので、使う側の `id` だけで指す（`{"type": "@component/prefToggle", "id": "push-sale"}` の中身のルートの toggle は `"push-sale"` で指す。`"push-sale/toggle"` は無い）。
 
-- **項目の中のノード**（`list`・`grid`・`pager`・`swipeCards` の `template` の中）は、`id` の後ろに項目の番号（0 から）を付けて `"plus[1]"` のように指す。項目の中の項目は外側から順に `"tag[1][0]"`。持ち主の `items` を評価し、その番号の要素を `item`、番号を `index` にして中を評価する（描画と同じ）。番号の数は、ノードを囲む項目の段の数と同じでなければ失敗。番号の無い `"plus"`、項目の外のノードに番号を付けたもの、`0` で始まる番号（`[01]`）も失敗（`[01]` などはそのままの `id` として引き、無ければ失敗）。番号の項目が無い（`items` が配列でない・数より大きい。32 ビットの整数に収まらない番号も）ときは「出ていない」とみなす（`hidden` は通り、`tap` などは失敗、`text` は失敗）。そのままの文字の `id`（`"a[0]"` という `id` のノード）があれば、そちらを先に引く（項目の中の `[数字]` で終わる `id` は指せないので付けない）。`list` の `sectionHeader` の中は番号では指さず、項目の外として（`item` 無しで）評価する。
-- **ナビゲーションのバー**（1.4 節）のボタンは `navigation.actions` に書いた `id` で、検索欄は `navigation.search` で指す。バーは `navigation.bar` が `hidden` でなければいつも出ていて押せる（`visible` は通り、`hidden` は失敗）。`hidden` の画面ではバーを描かないので出ていない（`tap` などは失敗）。ボタンは `tap`（`onTap`）、検索欄は `input`（`bind` に書いて `onChange`）と `event` の `onSubmit`・`onCancel`。`text` はボタンの評価した `label`、検索欄は `bind` の値を、本文のノードと同じく評価したままの値で比べる（`null` は `null`）。
+- **項目の中のノード**（`list`・`grid`・`pager`・`swipeCards` の `template` の中）は、`id` の後ろに項目の番号（0 から）を付けて `"plus[1]"` のように指す。
+  - 項目の中の項目は外側から順に `"tag[1][0]"`。
+  - 持ち主の `items` を評価し、その番号の要素を `item`、番号を `index` にして中を評価する（描画と同じ）。
+  - 番号の数は、ノードを囲む項目の段の数と同じでなければ失敗。
+  - 番号の無い `"plus"`、項目の外のノードに番号を付けたもの、`0` で始まる番号（`[01]`）も失敗（`[01]` などはそのままの `id` として引き、無ければ失敗）。
+  - 番号の項目が無い（`items` が配列でない・数より大きい。32 ビットの整数に収まらない番号も）ときは「出ていない」とみなす（`hidden` は通り、`tap` などは失敗、`text` は失敗）。そのままの文字の `id`（`"a[0]"` という `id` のノード）があれば、そちらを先に引く（項目の中の `[数字]` で終わる `id` は指せないので付けない）。
+  - `list` の `sectionHeader` の中は番号では指さず、項目の外として（`item` 無しで）評価する。
+- **ナビゲーションのバー**（1.4 節）のボタンは `navigation.actions`・`navigation.leadingActions` に書いた `id` で（左右で重なった `id` は `actions` のもの）、検索欄は `navigation.search` で指す。
+  - バーは `navigation.bar` が `hidden` でなければいつも出ていて押せる（`visible` は通り、`hidden` は失敗）。
+  - `hidden` の画面ではバーを描かないので出ていない（`tap` などは失敗）。
+  - ボタンは `tap`（`onTap`）、検索欄は `input`（`bind` に書いて `onChange`）と `event` の `onSubmit`・`onCancel`。
+  - `text` はボタンの評価した `label`、検索欄は `bind` の値を、本文のノードと同じく評価したままの値で比べる（`null` は `null`）。
 
 `tap`・`event`・`input`・`swipe`・`menu`・`swipeAction` は、ノードが出ていない（自分か先祖の `visible` が偽）とき・描いていないスロット（`async` の選ばれていないスロット・項目のある並びの `empty`）の中にあるときと、`props.disabled` が `true` のとき（`swipeAction` は除く。行を払うボタンは描画でも行の `disabled` を見ない）は実行せず、手順の失敗にする。項目のある `menu` を持つノードの `onTap`・`onLongPress`（`tap`・`event`）も、描画で走らないので手順の失敗（項目は `menu` の手順で選ぶ）。
+
+**走らないイベント**: ノードに書いてあっても描画では走らないイベントを `tap`・`event` で起こそうとしたら、実行せずに手順の失敗にする（テストが緑でも端末では何も起きない、を防ぐ）。props は評価した値で見る。
+
+- 部品が違うもの。`onTap`・`onLongPress` は `button`・`text`・`image`・`icon`・`column`・`row`・`stack`、`onChange` は入力部品と `pager`・`table`・`panel`、`onSubmit`・`onBlur` は `textField`、`onRefresh` は `list`・`grid`・`scroll`、`onEndReached`・`onStartReached` は `list`・`grid`、`onReorder` は `list`、`onDismiss` は `panel`、`onLink` は `text`・`markdown`・`html`、`onPinTap` は `map`、`onRowTap` は `table`、`onSwipeLeft`・`onSwipeRight` は `swipeCards` だけで走る。ほかのイベントはどの部品でも走る。
+- `zoomable` の `image` の `onTap`・`onLongPress`、横の `list`・`scroll` の `onRefresh`、`reorder` が無い・効かない（横・見出しで区切る）`list` の `onReorder`、`bind` が無い（読めない）部品の `onChange`・`onSubmit`・`onBlur`・`onDismiss`（使えない・開かない）、`sortable` の列の無い `table` の `onChange`、確定キーが改行を入れる `textField`（複数行で `submitLabel` が無い）の `onSubmit`。
+- `event` の `onReorder` は、配列を動かさずにアクション列だけを走らせる（`item`・`index` は無い）。行を動かした後を確かめるときは、`reorder` の手順を使う。
+- 外の `scroll` に入れて効かなくなった `list`・`scroll` の `onRefresh` のように、先祖で決まるものは見ない（公開前の検査が知らせる）。
+- アプリのカスタムコンポーネントは自分でイベントを走らせるので、どのイベントも起こせる。
+
+**入らない値**: 描画の入力部品に入らない値を `input` で入れようとしたら、書かずに手順の失敗にする。描画と同じコアの判定で、評価した props を見て決める。
+
+- `textField`：文字列でない値と、今の表示から `maxLength`（コードポイントで数える）を超えて増える文字。`submitLabel` のある複数行の欄では、今の表示に改行を 1 つ足しただけの文字も（確定キーは改行を入れず `onSubmit` になる。`onSubmit` は `event` で起こす）。
+- 検索欄（`navigation.search`）：文字列でない値。
+- `toggle`：`true` / `false` でない値。
+- `picker`：`options` のどの値とも同じでない（型も含めて）値。
+- `slider`：つまみの止まる位置（`min`〜`max` の刻み）でない値。範囲の `slider` は `[下限, 上限]` で、下限が上限以下・どちらも止まる位置のものだけが入る。
+- `pager`：ページの番号（0〜ページの数 - 1 の整数）でない値。
+- `calendar`・`datePicker`：選べない日（表の `input` の行）。日付として読めない値はそのまま書く。
+- 今の表示と同じ値（`bind` の値が無くて初めの位置に出ている `slider` に、その位置の数を入れるときも）は、描画でも動きが無いので、書かず `onChange` も実行しない（失敗にはしない）。
+- アプリのカスタムコンポーネントは、どの値もそのまま書く。
 
 ### `expect`（確かめ）
 
@@ -104,7 +139,9 @@ java -jar sdui-test.jar <画面のフォルダ> <テストのフォルダ> [--js
 - イベントのゲート（`concurrency`・`debounceMs`）。手順は 1 つずつ終わるまで待つ。
 - ノードの `data`・`reloadOn`・`refreshInterval` の取得、`onAppear`・締め切りのイベントの自動の実行（`event` の手順で明示して走らせる）。`env.now` も自動では進まない（`env` の手順で書く）。
 - `scrollTo`・`focus`・`swipeCard` はレンダラが受け持つので、`actionNotHandled` の報告になる。
-- `navigate`（`root` を除く）に空でない `onResult` があり、`given.actions` の `navigate` の返事が `{"handled": 値}` で値が `null` でなければ、その値を開いた画面が `back` の `result` で返した値とみなし、その手順の後に `onResult` を一時スコープの `result` に値を入れて走らせる（報告の場所は描画と同じ `onResult`。返事を配列で書けば `navigate` が来るたびに順に使う）。返事が無い・`handled` が `null`・失敗なら走らせない（`result` の無い `back`・戻る操作で閉じたのと同じ）。`onResult` の中の `navigate` が結果を返し続けても、1 つの手順で 16 回走らせたら残りを捨てて手順の失敗にする。
+- `navigate`（`root` を除く）に空でない `onResult` があり、`given.actions` の `navigate` の返事が `{"handled": 値}` で値が `null` でなければ、その値を開いた画面が `back` の `result` で返した値とみなし、その手順の後に `onResult` を一時スコープの `result` に値を入れて走らせる（報告の場所は描画と同じ `onResult`。返事を配列で書けば `navigate` が来るたびに順に使う）。
+  - 返事が無い・`handled` が `null`・失敗なら走らせない（`result` の無い `back`・戻る操作で閉じたのと同じ）。
+  - `onResult` の中の `navigate` が結果を返し続けても、1 つの手順で 16 回走らせたら残りを捨てて手順の失敗にする。
 - `reload`・`loadMore` は取得をせず、アプリに渡ったアクションと同じく `actions` に `{"type": "reload", "source": <名前>}`（`loadMore` も同じ形）で記録する。返事は `given.actions` の同じ `type`（`"reload": {"failed": "…"}` など。書かなければ成功）で、データソースの値は変わらない（読み直した後の様子は `data` の手順で書く）。
 - `visible` は `visible` の式と、描画と同じスロットの出し分け（`async` の `content`・`loading`・`error` は `data.<source>` で選んだもの（14.2 節の `SduiAsyncPhase.of`）だけ、`list`・`grid`・`pager`・`swipeCards` の `empty` は項目が無いとき（`swipeCards` は `bind` の番号が項目の数に届いたときも）だけ、`panel` の中身は `bind` が `true` の間だけ出ている）を見る。`bind` の無い `swipeCards` の払い終え、`pager` の見えるページは見ない。出ていないノードは押せない（手順の失敗）。
 - `issues` はアクションの実行と式の評価で出た報告だけ（パースの報告は `SduiDocument.issues` で見る）。

@@ -150,7 +150,15 @@ public enum SduiScrollTo: Sendable, Hashable {
     /// 末尾（横の並びでは書く向きの終わりの側。左から右の言語では右端）。
     case bottom
     /// `scroll` のすぐ中の子の `id`、`list`・`grid` の項目のキー（`key` で引いた値）。`${}` を書ける。
-    case key(JsonValue)
+    case key(JsonValue, align: SduiScrollAlign = .start)
+}
+
+/// `scrollTo` の `key` の先を、並びの枠のどこに合わせるか（`align`）。Kotlin の `SduiScrollAlign` と同じ。
+public enum SduiScrollAlign: String, Sendable, Hashable {
+    /// 並びの先頭の側（既定）。
+    case start
+    /// 並びの枠の真ん中。端まで動ききる項目は、端で止まる。
+    case center
 }
 
 /// `alert` のボタン。
@@ -483,19 +491,28 @@ extension SduiAction {
     }
 
     /// `scrollTo` を読む。`target` は空でない文字列。行き先は `to`（`top`・`bottom`）か `key` のどちらか 1 つ。
-    /// `animated` は bool（省略・`null` は `true`）。
+    /// `animated` は bool（省略・`null` は `true`）。`align` は `start`・`center`（省略・`null` は `start`。`key` のときだけ効く）。
     private static func parseScrollTo(
         _ f: [String: JsonValue], invalid: (String) -> SduiAction?
     ) -> SduiAction? {
         guard let target = f["target"]?.stringValue, !target.isEmpty else { return invalid("scrollTo needs 'target'") }
         let to = f["to"] ?? .null
         let key = f["key"] ?? .null
+        var align = SduiScrollAlign.start
+        switch f["align"] ?? .null {
+        case .null: break
+        case let value:
+            guard let parsed = value.stringValue.flatMap(SduiScrollAlign.init(rawValue:)) else {
+                return invalid("scrollTo 'align' must be 'start' or 'center'")
+            }
+            align = parsed
+        }
         let destination: SduiScrollTo
         switch (to, key) {
         case (.null, .null):
             return invalid("scrollTo needs 'to' or 'key'")
         case (.null, _):
-            destination = .key(key)
+            destination = .key(key, align: align)
         case (.string("top"), .null):
             destination = .top
         case (.string("bottom"), .null):

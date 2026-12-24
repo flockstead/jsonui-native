@@ -6,7 +6,7 @@ import io.github.flockstead.sdui.core.document.SduiDataSource
 import io.github.flockstead.sdui.core.valueAt
 
 /**
- * 状態をたどる検査（[SduiScreenExplorer]）の、`paging` のあるデータソースの応答の候補（仕様 `docs/spec/screen-explore.md`、#1502）。
+ * 状態をたどる検査（[SduiScreenExplorer]）の、`paging` のあるデータソースの応答の候補（仕様 `docs/spec/screen-explore.md`）。
  * `data.<名前>` に出す `loadingMore`・`hasMore`・`moreError` を、ライブラリの決まり（仕様 11.2 節）どおりに作る。Swift の `ExplorePaging` と同じ。
  */
 internal object ExplorePaging {

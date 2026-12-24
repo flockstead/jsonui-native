@@ -14,6 +14,8 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from date_words import WORDS, language
+
 OUT = Path(__file__).resolve().parents[1] / "samples" / "expressions" / "time.json"
 MAX_MILLIS = 1e15
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
@@ -139,28 +141,25 @@ def relative(time, now, tag=None):
     a, b = millis(time), millis(now)
     if a is None or b is None:
         return None
-    primary = re.split(r"[-_]", tag or "", maxsplit=1)[0]
-    lang = "ja" if "".join(c.lower() if "A" <= c <= "Z" else c for c in primary) == "ja" else "en"
+    words = WORDS[language(tag or "") or "en"]
     diff = a - b
     future = diff > 0
     t = math.floor(abs(diff) / 1000)
     if t < 60:
-        return ("まもなく" if future else "たった今") if lang == "ja" else ("in a moment" if future else "just now")
+        return words["now"][1 if future else 0]
     days = t // 86400
     if t < 3600:
-        n, ja, en = t // 60, "分", "minute"
+        n, unit = t // 60, 0
     elif t < 86400:
-        n, ja, en = t // 3600, "時間", "hour"
+        n, unit = t // 3600, 1
     elif days < 30:
-        n, ja, en = days, "日", "day"
+        n, unit = days, 2
     elif days < 365:
-        n, ja, en = days // 30, "か月", "month"
+        n, unit = days // 30, 3
     else:
-        n, ja, en = days // 365, "年", "year"
-    if lang == "ja":
-        return f"{n}{ja}{'後' if future else '前'}"
-    unit = en if n == 1 else en + "s"
-    return f"in {n} {unit}" if future else f"{n} {unit} ago"
+        n, unit = days // 365, 4
+    before, after = words["future" if future else "past"]
+    return f"{before}{n}{words['units'][unit][0 if n == 1 else 1]}{after}"
 
 
 def num(v):
@@ -230,11 +229,14 @@ for offset in [0, -1, -30_000, -59_999, -MIN, -3 * MIN, -(HOUR - 1000), -HOUR, -
     expr = "state.now" if offset == 0 else f"state.now - {-offset}" if offset < 0 else f"state.now + {offset}"
     case(f"${{relativeTime({expr}, state.now, 'ja')}}", relative(NOW + offset, NOW, "ja"))
     case(f"${{relativeTime({expr}, state.now, 'en')}}", relative(NOW + offset, NOW, "en"))
+    for tag in ("zh-Hant", "zh-Hans", "ko"):
+        case(f"${{relativeTime({expr}, state.now, '{tag}')}}", relative(NOW + offset, NOW, tag))
 case("${relativeTime(state.postedAt, state.now, env.locale)}", relative(SCOPE["state"]["postedAt"], NOW, "ja-JP"))
 case("${relativeTime(state.postedAt, '2026-11-23T10:00:00Z')}", relative(SCOPE["state"]["postedAt"], "2026-11-23T10:00:00Z"))
 case("${relativeTime(state.now - 120000, state.now, 'fr')}", relative(NOW - 120000, NOW, "fr"))
 case("${relativeTime(state.now - 120000, state.now, null)}", relative(NOW - 120000, NOW))
 case("${relativeTime(state.now - 120000, state.now, 'JA_jp')}", relative(NOW - 120000, NOW, "JA_jp"))
+case("${relativeTime(state.now - 120000, state.now, 'zh_HK')}", relative(NOW - 120000, NOW, "zh_HK"))
 case("${relativeTime(-state.cap, state.cap, 'ja')}", relative(-1e15, 1e15, "ja"))
 case("${relativeTime(state.now + 59999.9, state.now)}", relative(NOW + 59999.9, NOW))
 case("${relativeTime(state.now - 60000.5, state.now)}", relative(NOW - 60000.5, NOW))

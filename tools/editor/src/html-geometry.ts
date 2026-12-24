@@ -13,7 +13,7 @@ export function withScheme(url: string): string {
 }
 
 /**
- * 相対の URL（`/images/a.jpg`・`img/a.png`・`?v=1`）を、ページの URL `base`（http・https）から絶対 URL にする（#814）。
+ * 相対の URL（`/images/a.jpg`・`img/a.png`・`?v=1`）を、ページの URL `base`（http・https）から絶対 URL にする。
  * scheme の付いた URL・`#…` だけのリンク（ページの中への移動）・空はそのまま。`base` が無い・読めないときもそのまま（呼ぶ側が捨てて知らせる）。
  */
 export function absoluteUrl(url: string, base: string | undefined): string {
@@ -114,7 +114,7 @@ export function outside(box: Rect, area: Rect): boolean {
 }
 
 /**
- * 横に並べる枠の中の、中身に合わせる幅（HUG）の子に、幅いっぱい（FILL）の孫があれば直す（#680）。仕様では、横並びの中の HUG の枠の
+ * 横に並べる枠の中の、中身に合わせる幅（HUG）の子に、幅いっぱい（FILL）の孫があれば直す。仕様では、横並びの中の HUG の枠の
  * 幅いっぱいの孫は、ほかの子に合わせる側になるか（column）、主軸の残りを全部取る（row）。どちらも端末（iOS・Android）では、ロゴの画像が
  * 幅 0 で消えたり、隣の部品が細い列に押し込まれて 1 字ずつ縦に並んだりする（Web のプレビューは CSS の 100% で描くので崩れない）。
  * - 幅いっぱいの孫の中に文字があるなら、子を幅いっぱいにする（文字の列は残りの幅に広がって折り返すのが元の形）。ただし描いたときに
@@ -127,7 +127,7 @@ export function settleFills(frame: FigmaNode, layout?: RowLayout): void {
   const vertical = frame.layoutMode === "VERTICAL";
   /** この直しの前から残りを取る子（伸びる・縮められた・枠いっぱいの子）。 */
   const filled0 = (frame.children ?? []).some((k) => k.layoutSizingHorizontal === "FILL");
-  /** 横並びで、中に文字の「幅いっぱい」を持つ中身なりの子のうち、残りを取る子（#848）。 */
+  /** 横並びで、中に文字の「幅いっぱい」を持つ中身なりの子のうち、残りを取る子。 */
   const rest = vertical ? new Set<FigmaNode>() : restTakers(frame, layout, filled0);
   for (const child of frame.children ?? []) {
     // 横並びの中で描いた幅に決めた札でも、中身なりに縮んだ 1 行の文字の札なら中身なりにする（折り返す横並びのフッターのリンク）。
@@ -158,7 +158,7 @@ export function settleFills(frame: FigmaNode, layout?: RowLayout): void {
       // 描いた幅に決めると、端末・プレビューの字がブラウザより少し広いだけで 1 行の文字が折れる（「ブラックフライ / デー」）。
       if (frame.counterAxisAlignItems === "CENTER" && centeredText(child)) continue;
       // 縦に積む枠の中で枠より狭く描いた子（align-items: center で中身なりに縮んだカード、inline-block のボタン、width を決めた箱）は、
-      // 描いた幅に決める（#821）。中身なりのままだと、中の「幅いっぱい」の子が端末で使える幅まで広がり、子が枠いっぱいに伸びる。
+      // 描いた幅に決める。中身なりのままだと、中の「幅いっぱい」の子が端末で使える幅まで広がり、子が枠いっぱいに伸びる。
       // 一括変換の 30 ページでは、こうした子のほとんどは左右の margin でなく、子・祖先の幅の決め方で狭かった。
       child.layoutSizingHorizontal = "FIXED";
       continue;
@@ -175,7 +175,7 @@ export function settleFills(frame: FigmaNode, layout?: RowLayout): void {
 }
 
 /**
- * 横並びの中で、中に文字の「幅いっぱい」を持つ中身なりの子のうち、残りを取る子（#848）。端末では、こうした子はどれも残りを分け合うので、
+ * 横並びの中で、中に文字の「幅いっぱい」を持つ中身なりの子のうち、残りを取る子。端末では、こうした子はどれも残りを分け合うので、
  * 2 つ以上を残りを取る幅にすると、いいねの数とアイコンの組と著者名の組のように描いた幅の違う子が等分に広がり、中身がずれる。
  * - ほかの子がもとから残りを取る（伸びる・縮められた・枠いっぱい）か、描いたときに残りを取っていない（`takesRest`）なら、どれも取らない
  * - 描いた幅がそろう子か、どれも CSS で伸びる子（flex-grow）なら、等分の列なのでみな取る
@@ -246,7 +246,7 @@ function takesRest(frame: FigmaNode, layout: RowLayout | undefined): boolean {
 
 /**
  * 中身に合わせる枠の中で、幅いっぱいに伸びる子孫。中身に合わせる枠を通り抜けて探す（孫より深い所の幅いっぱいも、端末では
- * 間の枠ごと横並びの残りの幅を全部取るので。#703）。幅を決めた枠の中は、その枠の幅で止まるので探さない。
+ * 間の枠ごと横並びの残りの幅を全部取るので）。幅を決めた枠の中は、その枠の幅で止まるので探さない。
  */
 export function fillsInside(node: FigmaNode): FigmaNode[] {
   return (node.children ?? []).flatMap((k) => (k.layoutSizingHorizontal === "FILL" ? [k] : k.layoutSizingHorizontal === "HUG" ? fillsInside(k) : []));
@@ -413,7 +413,7 @@ function hasText(node: FigmaNode): boolean {
 
 /**
  * 横に並ぶ子を、左右に重なるものごとにまとめる（左から順）。CSS のグリッドで 2 行にまたがる左の枠と、右に縦に積んだ 2 つ（見出しと一覧）
- * のような形は、1 行に見えても右の 2 つが同じ列にある。まとめずに横に並べると、右の 2 つが横に並んで幅が足りなくなる（#680）。
+ * のような形は、1 行に見えても右の 2 つが同じ列にある。まとめずに横に並べると、右の 2 つが横に並んで幅が足りなくなる。
  */
 export function columnsOf<T extends { box: Rect }>(items: readonly T[]): T[][] {
   const sorted = [...items].sort((a, b) => a.box.x - b.box.x);
@@ -435,7 +435,7 @@ export function columnsOf<T extends { box: Rect }>(items: readonly T[]): T[][] {
 
 /**
  * 重ねる層が何も描かない枠か（子も塗りも線も影も無い column・row・stack）。取り込めない飾り（CSS のグラデーションの網など）を包んでいた
- * absolute の枠は、描いたときの高さだけを持つ空の枠になり、端末で中身が縮むとその高さの空白が残る（#680）。
+ * absolute の枠は、描いたときの高さだけを持つ空の枠になり、端末で中身が縮むとその高さの空白が残る。
  */
 export function emptyLayer(node: unknown): boolean {
   if (node === null || typeof node !== "object") return false;

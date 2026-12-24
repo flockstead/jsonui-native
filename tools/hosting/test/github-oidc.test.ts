@@ -5,7 +5,7 @@ import { createGithubOidcVerifier, GITHUB_OIDC_ISSUER } from "../src/github-oidc
 import { Store } from "../src/store.ts";
 import { createTestDatabase } from "./sqlite-d1.ts";
 
-// D1 の書き出し（#720）を取りに来る GitHub Actions の OIDC トークンの検証。
+// D1 の書き出しを取りに来る GitHub Actions の OIDC トークンの検証。
 
 const NOW = Date.UTC(2026, 11, 6, 6, 0, 0);
 const seconds = NOW / 1000;

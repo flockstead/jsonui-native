@@ -16,7 +16,7 @@ final class AlignCheckTests: XCTestCase {
     }
 
     func testAMarkWhoseContentSitsAtTheTopIsReported() {
-        // #707：column の alignment: center は横だけ。中身が上に寄る（ずれ 7.5pt）。
+        // column の alignment: center は横だけ。中身が上に寄る（ずれ 7.5pt）。
         let found = AlignCheck.check(mark("column", childTop: 50))
         XCTAssertEqual(found.count, 1)
         XCTAssertTrue(found.first?.hasPrefix("真ん中のずれ: column(body.children.0)") == true, "\(found)")
@@ -47,7 +47,7 @@ final class AlignCheckTests: XCTestCase {
     }
 
     func testPaintedSiblingsOfDifferentHeightsInARowAreReported() {
-        // #714：時間のチップのうち 1 つだけ背が高い。
+        // 時間のチップのうち 1 つだけ背が高い。
         let found = AlignCheck.check([root, row, chip(0, 45), chip(1, 45), chip(2, 65)])
         XCTAssertEqual(found.count, 1)
         XCTAssertTrue(found.first?.hasPrefix("高さの不揃い: row(body.children.0) に並べた column 3 個の高さが 45〜65pt") == true, "\(found)")
@@ -81,7 +81,7 @@ final class AlignCheckTests: XCTestCase {
         )
     }
 
-    /// 押し縮められたアイコン（#1199）。1pt までの不足は許す。
+    /// 押し縮められたアイコン。1pt までの不足は許す。
     func testSqueezedIconIsReported() {
         func icon(_ width: CGFloat, _ height: CGFloat = 20, size: Double? = 20) -> AlignCheck.Node {
             AlignCheck.Node(location: "body.children.1", type: "icon", bounds: CGRect(x: 10, y: 10, width: width, height: height), iconSize: size)

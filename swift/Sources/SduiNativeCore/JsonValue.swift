@@ -80,7 +80,7 @@ extension JsonValue {
         try parse(bytes: Array(string.utf8))
     }
 
-    /// 深い入れ子は大きいスタックのスレッドで読む（呼んだスレッドのスタックが小さくても落ちないように。#449）。
+    /// 深い入れ子は大きいスタックのスレッドで読む（呼んだスレッドのスタックが小さくても落ちないように）。
     static func parse(bytes: [UInt8]) throws -> JsonValue {
         let deep = SduiDeepStack.jsonDepth(bytes) > SduiDeepStack.shallowJSONDepth
         return try SduiDeepStack.runThrowing(deep: deep) { try JsonParser.parse(bytes) }
@@ -96,7 +96,7 @@ extension JsonValue {
         }
     }
 
-    /// 深い入れ子は大きいスタックのスレッドで書き出す（#469）。`depth` は `SduiDeepStack.descend` の段数。
+    /// 深い入れ子は大きいスタックのスレッドで書き出す。`depth` は `SduiDeepStack.descend` の段数。
     private func writeCanonical(to out: inout String, depth: Int?) throws {
         switch self {
         case .null: out += "null"
@@ -246,7 +246,7 @@ extension Dictionary where Key == String {
     /// sdui-json-native ではキーを正規化しません（Kotlin と同じ結果にするため）。
     func exactValue(forKey key: String) -> Value? {
         // 結合文字の長い並びの文字列は、ハッシュ（正規化する）に通すと並びの長さの 2 乗の時間かかるので、端から比べる。
-        // パースしたキーはそういう並びを持たないので、ふつうは見つからない（#544）。
+        // パースしたキーはそういう並びを持たないので、ふつうは見つからない。
         if JsonKeyLimits.exceedsCombiningRun(key) {
             return first(where: { $0.key.unicodeScalars.elementsEqual(key.unicodeScalars) })?.value
         }

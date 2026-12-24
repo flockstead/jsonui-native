@@ -74,18 +74,23 @@ struct SduiTextFieldView: View {
 
     var body: some View {
         #if os(iOS)
-        // iOS は変換中を見るために UITextField（複数行は UITextView）を包む（#60）。表示は包んだ欄が持つ。
-        if field.isMultiline {
-            SduiUIKitTextView(
-                field: field, current: current, latest: latest, textStyle: textStyle, focus: focus, commit: commit, submit: submit,
-                blur: blur, origin: origin
-            )
-        } else {
-            SduiUIKitTextField(
-                field: field, current: current, latest: latest, textStyle: textStyle, focus: focus, commit: commit, submit: submit,
-                blur: blur, origin: origin
-            )
+        // iOS は変換中を見るために UITextField（複数行は UITextView）を包む。表示は包んだ欄が持つ。
+        Group {
+            if field.isMultiline {
+                SduiUIKitTextView(
+                    field: field, current: current, latest: latest, textStyle: textStyle, focus: focus, commit: commit, submit: submit,
+                    blur: blur, origin: origin
+                )
+            } else {
+                SduiUIKitTextField(
+                    field: field, current: current, latest: latest, textStyle: textStyle, focus: focus, commit: commit, submit: submit,
+                    blur: blur, origin: origin
+                )
+            }
         }
+        // SwiftUI は、包んだ UIControl の isEnabled を環境の isEnabled で上書きする。欄の中で決めた「使えない」が消えないよう、
+        // 環境のほうも使えなくする。
+        .disabled(field.disabled || field.bind == nil)
         #else
         swiftUIField
         #endif

@@ -174,7 +174,7 @@ public object SduiValueSerializer : KSerializer<JsonValue> {
     }
 
     override fun deserialize(decoder: Decoder): JsonValue =
-        // 有限でない数（`1e400`）・数として読めない引用なしの値があれば、値を丸ごと null にせず失敗にする（JsonValue.parse・書く側と同じ。#570）。
+        // 有限でない数（`1e400`）・数として読めない引用なしの値があれば、値を丸ごと null にせず失敗にする（JsonValue.parse・書く側と同じ）。
         decoder.decodeSerializableValue(JsonElement.serializer()).toJsonValue() ?: throw SerializationException("the value has a number that cannot be read")
 }
 

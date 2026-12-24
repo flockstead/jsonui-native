@@ -24,7 +24,7 @@ import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 
 /**
- * 煙テスト：見本の画面（`tools/editor/samples`）の画面を、公開画面の一覧から 1 つずつ開いて戻る（#1143）。
+ * 煙テスト：見本の画面（`tools/editor/samples`）の画面を、公開画面の一覧から 1 つずつ開いて戻る。
  * 開いて落ちない（プロセスが死なない・止まらない）こと、画面を読めることを見る。見た目・操作は見ない（スクショのテストと端末のテストが見る）。
  *
  * apksim（Android CLI の、エミュレータを使わずに最新の Android のフレームワークを Mac の上で動かす機能）で回す

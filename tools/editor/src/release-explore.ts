@@ -3,6 +3,8 @@
 
 import { isObject, type Json, type JsonObject } from "./json.ts";
 import { parseScreenDocument, ScreenDocumentError, type ScreenDocument, type ScreenNode } from "./screen-doc.ts";
+import { hiddenByLostData } from "./lost-condition.ts";
+import { placeLabel } from "./place-label.ts";
 import { exploreScreens } from "./explore-screens.ts";
 import type { ExploreFinding, ExploreResult, ExploreStep } from "./explore.ts";
 
@@ -11,6 +13,8 @@ export interface ExploreNotice {
   readonly screen: string;
   readonly text: string;
   readonly detail: string;
+  /** 直す部品の場所（JSON Pointer。コンポーネントの中なら、それを置いた所）。 */
+  readonly at: string;
 }
 
 /** 知らせと、たどり切れなかった画面（時間切れ・大きすぎて途中でやめた。名前の並び）。 */
@@ -160,9 +164,9 @@ function stepText(doc: ScreenDocument | null, step: ExploreStep): string {
     return `データ「${name}」が届いた`;
   }
   if (step.location.startsWith("navigation.search")) return step.event === "input" ? `検索欄に入れた${suffix}` : `検索した${suffix}`;
-  if (step.location.startsWith("navigation.actions")) {
-    const index = Number(step.location.split(".")[2]);
-    const label = visibleText(doc?.navigation?.actions.find((a) => a.index === index)?.label);
+  if (/^navigation\.(actions|leadingActions)\./.test(step.location)) {
+    const place = step.location.split(".").slice(0, 3).join(".");
+    const label = visibleText(doc?.navigation?.actions.find((a) => a.place === place)?.label);
     return `上のバーの${label === null ? "ボタン" : `「${label}」`}をタップした${suffix}`;
   }
   const label = nodeLabel(doc, step.location);
@@ -251,14 +255,20 @@ export async function exploreRelease(
       if (!(error instanceof ScreenDocumentError)) throw error;
     }
     const seen = new Set<string>();
+    const json = screens.get(outcome.name) ?? null;
     for (const finding of outcome.result.findings) {
+      // 出す条件が原因なら、その部品を公開の窓が別に知らせる（release-plain.ts）。「押せません」を重ねて言わない。
+      if (finding.kind === "neverOperable" && json !== null && hiddenByLostData(json, finding.location)) continue;
       // エディタにはデータの見本が無い。
       if (isUncertainFinding(doc, finding, false)) continue;
-      const text = findingText(doc, finding);
+      const at = `/${finding.location.replaceAll(".", "/")}`;
+      const place = json === null ? null : placeLabel(json, at);
+      // コンポーネントの中の部品は、置いたコンポーネントの呼び名で言う（中の部品の名前では、どれか分からない）。
+      const text = finding.kind === "neverOperable" && place?.startsWith("◆") === true ? `${place}が、どんなときも押せません（出てこないか、押せないままです）。` : findingText(doc, finding);
       if (seen.has(text)) continue;
       if (seen.size >= MAX_PER_SCREEN) break;
       seen.add(text);
-      notices.push({ screen: outcome.name, text, detail: `${finding.kind} ${finding.code}（${finding.location}）` });
+      notices.push({ screen: outcome.name, text, detail: `${finding.kind} ${finding.code}（${finding.location}）`, at });
     }
   }
   return { notices, unchecked };

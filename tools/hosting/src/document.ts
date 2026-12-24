@@ -16,7 +16,7 @@ export const MAX_APP_BYTES = 16 * 1024;
 export const MAX_COMPONENT_LIBRARY_BYTES = MAX_DOCUMENT_BYTES;
 /** 1 つの画面のテスト（`_tests.<画面名>`）の本文の大きさの上限。画面と同じだけ許す。 */
 export const MAX_SCREEN_TESTS_BYTES = MAX_DOCUMENT_BYTES;
-/** 1 つの言語の訳の表（`_translations.<言語タグ>`。#1626）の大きさの上限。全部の画面・骨格・部品の束の訳をまとめて持つ。 */
+/** 1 つの言語の訳の表（`_translations.<言語タグ>`）の大きさの上限。全部の画面・骨格・部品の束の訳をまとめて持つ。 */
 export const MAX_TRANSLATIONS_BYTES = 1024 * 1024;
 /** 1 つの画面に置けるテストの数。 */
 export const MAX_SCREEN_TESTS = 200;
@@ -39,7 +39,7 @@ export type CheckedDocument =
   | { ok: true; body: string; hash: string; version: number; minLibrary: string }
   | { ok: false; status: 400 | 413 | 422; code: string; message: string; problems?: Problem[] };
 
-/** 中身を読めるライブラリの一番古い版（能力表の since の最大。エディタの release-library.ts と同じ計算。#1068）。 */
+/** 中身を読めるライブラリの一番古い版（能力表の since の最大。エディタの release-library.ts と同じ計算）。 */
 function minLibraryOf(value: unknown): string {
   return requiredLibrary(value as EditorJson).version;
 }
@@ -177,7 +177,7 @@ export async function checkDocument(text: string): Promise<CheckedDocument> {
 }
 
 /**
- * 受け取った画面のテスト（sdui-test.jar が読むファイルの形 `{"screen": <画面名>, "tests": [テスト…]}`。#1159）を検査し、
+ * 受け取った画面のテスト（sdui-test.jar が読むファイルの形 `{"screen": <画面名>, "tests": [テスト…]}`）を検査し、
  * 保存する形にする。`screen` は札の画面名と同じでなければ断る。テストの中身（手順・確かめ）は実行器（エディタ・jar）が
  * 読めないものを失敗として知らせるので、ここではテストがオブジェクトで `steps` が配列であることだけを見る。
  * テストはアプリに配らないので、要るライブラリの版は最初の版とする。版は 1。
@@ -206,8 +206,8 @@ export async function checkScreenTests(text: string, screen: string): Promise<Ch
 }
 
 /**
- * 訳の表（#1626。エディタの翻訳の画面が書く）を確かめる。形は
- * `{"version": 1, "entries": {<元の札>: {<JSON Pointer>: {"source": 原文, "text": 訳, "owner"?: 部品}}}}`。
+ * 訳の表（エディタの翻訳の画面が書く）を確かめる。形は
+ * `{"version": 1, "entries": {<元の札>: {<JSON Pointer>: {"source": 原文, "text": 訳, "owner"?: 部品, "shape"?: 場合によって変わる文の式の骨組み}}}}`。
  * 配らないので中身の意味は見ず、形と大きさだけを見る。
  */
 export async function checkTranslations(text: string): Promise<CheckedDocument> {
@@ -228,8 +228,9 @@ export async function checkTranslations(text: string): Promise<CheckedDocument> 
       const where = `${at}/${escapePointer(pointer)}`;
       if (!isObject(record) || typeof record.source !== "string" || typeof record.text !== "string") return invalid(where, '{"source": 文字列, "text": 文字列} でない');
       if (record.owner !== undefined && typeof record.owner !== "string") return invalid(`${where}/owner`, "文字列でない");
-      const unknown = Object.keys(record).find((key) => key !== "source" && key !== "text" && key !== "owner");
-      if (unknown !== undefined) return invalid(`${where}/${escapePointer(unknown)}`, "知らないキー（source・text・owner だけ）");
+      if (record.shape !== undefined && typeof record.shape !== "string") return invalid(`${where}/shape`, "文字列でない");
+      const unknown = Object.keys(record).find((key) => key !== "source" && key !== "text" && key !== "owner" && key !== "shape");
+      if (unknown !== undefined) return invalid(`${where}/${escapePointer(unknown)}`, "知らないキー（source・text・owner・shape だけ）");
     }
   }
   const body = JSON.stringify(parsed);

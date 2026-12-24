@@ -27,8 +27,8 @@ import org.robolectric.annotation.Config
  *
  * 枠は 320×300。上端から list を置き、その下にボタン「先頭へ」（動きなしの `scrollTo`）と、読み足したかの文字を置く。項目の高さは 60。
  * `onStartReached` は 1 回だけ、`id` が -10〜-1 の 10 項目を前に足す。
- * 頭（`header`、高さ 40）があるときも、頭の次に見えていた項目の位置を保つ（頭は上の枠の外へ出る。SwiftUI と同じ。#761）。
- * `grid`（3 列）でも同じ（#807）。
+ * 頭（`header`、高さ 40）があるときも、頭の次に見えていた項目の位置を保つ（頭は上の枠の外へ出る。SwiftUI と同じ）。
+ * `grid`（3 列）でも同じ。
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w360dp-h640dp-mdpi")
@@ -133,7 +133,7 @@ class SduiKeepPositionTest {
     @Test
     fun prependingWhileTheGridHeaderShowsKeepsTheItemBelowIt() {
         render("top", header = true, columns = 3)
-        // 頭と項目 0 の行が見えて、前に 10 項目を足した。項目 0 は頭の下の位置（40）のまま、頭は上へ押し出される（#807）。
+        // 頭と項目 0 の行が見えて、前に 10 項目を足した。項目 0 は頭の下の位置（40）のまま、頭は上へ押し出される。
         assertTrue(shown("読んだ"))
         assertEquals(40f, top("項目 0"), 1f)
         assertEquals(top("項目 0"), top("項目 -1"), 1f)

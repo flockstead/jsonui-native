@@ -124,3 +124,15 @@ test("コンポーネントの中（ノードの data）で取得するデータ
     assert.match(found[0]?.detail ?? "", /undefinedRead data\.items?（body\.children\.1\./);
   }
 });
+
+test("画面に無いデータの条件で隠れた部品は「押せません」と重ねて言わず、上限にも数えない。コンポーネントは置いた物の呼び名で言う", async () => {
+  const never = (title: string): Json => ({ type: "button", props: { title }, visible: "${state.on}", onTap: [{ type: "navigate", route: "a" }] });
+  const button = (title: string): Json => ({ type: "button", props: { title }, onTap: [{ type: "navigate", route: "a" }] });
+  const notices = await run({
+    s: { state: { on: false }, body: { type: "column", children: [{ type: "column", visible: "${data.sale.value.on == true}", children: ["1", "2", "3", "4", "5"].map(button) }, never("冬 🎄")] } },
+  });
+  assert.deepEqual(notices.map((n) => [n.text, n.at]), [["「冬 🎄」が、どんなときも押せません（出てこないか、押せないままです）。", "/body/children/1"]]);
+  const library = { promoBanner: { args: { title: "" }, body: { type: "column", children: [button("見る")] } } };
+  const placed = await exploreRelease(["s"], new Map([["s", { state: { on: false }, body: { type: "column", children: [{ type: "@component/promoBanner", args: { title: "春" }, visible: "${state.on}" }] } }]]), library);
+  assert.match(placed.notices[0]?.text ?? "", /^◆ お知らせのバナー「春」が、どんなときも押せません/);
+});

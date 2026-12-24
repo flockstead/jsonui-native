@@ -1,4 +1,4 @@
-// HTML の取り込みで、リンクにした押せるノードに読み上げの名前を付ける（#1263）。
+// HTML の取り込みで、リンクにした押せるノードに読み上げの名前を付ける。
 //
 // アイコンだけのリンク（メニュー・カート・検索）や、見えないように切った「読み上げ専用の文字」だけのリンクは、そのまま写すと
 // 読み上げで「ボタン」としか読まない（公開の前の検査 release-a11y.ts が知らせる）。a の aria-label・title、無ければ中の文字
@@ -29,7 +29,7 @@ export function nameLink(out: Record<string, unknown>, label: string | undefined
 }
 
 /**
- * 画像（img）の alt を、書き出した image の alt に写す（#1517）。文字の無い「画像だけのリンク」（バナー・商品の写真）は、
+ * 画像（img）の alt を、書き出した image の alt に写す。文字の無い「画像だけのリンク」（バナー・商品の写真）は、
  * a の label が空になるので、画像の alt が無いと読み上げで「ボタン」としか読まない。空の alt（飾りの画像）は写さない。
  */
 export function nameImage(out: Record<string, unknown>, alt: string | undefined): void {

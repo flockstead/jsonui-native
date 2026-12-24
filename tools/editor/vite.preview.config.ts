@@ -1,4 +1,4 @@
-// MCP サーバが絵を撮るページ（src/preview-page.tsx）を、1 つのスクリプト dist-preview/preview.js にまとめる（#1262）。
+// MCP サーバが絵を撮るページ（src/preview-page.tsx）を、1 つのスクリプト dist-preview/preview.js にまとめる。
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 

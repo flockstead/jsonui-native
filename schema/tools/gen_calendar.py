@@ -6,12 +6,16 @@
 
 期待値は仕様から決めて、下の Python（datetime は先発グレゴリオ暦）で数えている。
 
-    python3 schema/tools/gen_calendar.py
+    python3 schema/tools/gen_calendar.py           # 書き出す
+    python3 schema/tools/gen_calendar.py --check   # 表と合うかを確かめる（CI）
 """
 import calendar as pycal
 import datetime
 import json
 import os
+import sys
+
+from date_words import WORDS
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "samples")
 NFD_GA = "が"
@@ -98,6 +102,9 @@ case("labels: 1000 labels (cap)", {"bind": "d", "labels": LABELS_1000}, labels=L
 case("weekStart: an unknown day is reported and Sunday is used", {"bind": "d", "weekStart": "saturday"}, issues=["weekStart"])
 case("weekStart: names are case sensitive", {"bind": "d", "weekStart": "Monday"}, issues=["weekStart"])
 case("locale: en_US is en, JA is ja", {"bind": "d", "locale": "JA"}, locale="ja")
+case("locale: zh_TW is zh-Hant", {"bind": "d", "locale": "zh_TW"}, locale="zh-Hant")
+case("locale: zh-CN is zh-Hans", {"bind": "d", "locale": "zh-CN"}, locale="zh-Hans")
+case("locale: ko-KR is ko", {"bind": "d", "locale": "ko-KR"}, locale="ko")
 case("locale: an unsupported language is reported and en is used", {"bind": "d", "locale": "fr"}, issues=["locale"])
 case("today: not a date is reported", {"bind": "d", "today": 20261205}, issues=["today"])
 case("range: not a bool is reported", {"bind": "d", "range": "yes"}, issues=["range"])
@@ -135,7 +142,7 @@ class Cal:
         self.max = parse(props.get("max"))
         self.disabled_dates = {parse(x) for x in props.get("disabledDates", [])}
         self.week_start = 1 if props.get("weekStart") == "monday" else 0
-        self.ja = props.get("locale") == "ja"
+        self.words = WORDS[props.get("locale", "en")]
         self.today = parse(props.get("today"))
         self.disabled = props.get("disabled", False)
         self.labels = props.get("labels", {})
@@ -209,11 +216,6 @@ class Cal:
         cells = [None] * blanks + list(range(1, pycal.monthrange(year, month)[1] + 1))
         cells += [None] * ((7 - len(cells) % 7) % 7)
         return [cells[i:i + 7] for i in range(0, len(cells), 7)]
-
-
-EN_WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-JA_WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"]
-EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
 
 def ym(m):
@@ -379,15 +381,15 @@ for name, props, month, delta in [
 def names(props, month, day):
     c = Cal(props)
     order = [(c.week_start + i) % 7 for i in range(7)]
-    weekdays = [JA_WEEKDAYS[i] if c.ja else EN_WEEKDAYS[i][:3] for i in order]
-    title = f"{month[0]}年{month[1]}月" if c.ja else f"{EN_MONTHS[month[1] - 1]} {month[0]}"
+    weekdays = [c.words["headers"][i] for i in order]
+    title = c.words["title"].format(y=month[0], M=c.words["longMonths"][month[1] - 1])
     d = parse(day)
     wd = (d.weekday() + 1) % 7
-    spoken = f"{d.year}年{d.month}月{d.day}日({JA_WEEKDAYS[wd]})" if c.ja else f"{EN_WEEKDAYS[wd]}, {EN_MONTHS[d.month - 1]} {d.day}, {d.year}"
+    spoken = c.words["spoken"].format(y=d.year, M=c.words["longMonths"][d.month - 1], d=d.day, E=c.words["longDays"][wd], e=c.words["days"][wd])
     label = c.labels.get(day)
     if label not in (None, ""):
         spoken += f", {label}"
-    return {"weekdays": weekdays, "title": title, "spoken": spoken}
+    return {"weekdays": weekdays, "title": title, "spoken": spoken, "previous": c.words["moves"][0], "next": c.words["moves"][1]}
 
 
 for name, props, month, day in [
@@ -395,6 +397,10 @@ for name, props, month, day in [
     ("en from Monday", {"weekStart": "monday"}, (2026, 12), "2026-12-07"),
     ("ja from Sunday", {"locale": "ja"}, (2026, 12), "2026-12-05"),
     ("ja from Monday", {"locale": "ja", "weekStart": "monday"}, (2027, 1), "2027-01-01"),
+    ("zh-Hant from Sunday", {"locale": "zh-Hant"}, (2026, 12), "2026-12-05"),
+    ("zh-Hant from Monday", {"locale": "zh-Hant", "weekStart": "monday"}, (2027, 1), "2027-01-01"),
+    ("zh-Hans from Sunday", {"locale": "zh-Hans"}, (2026, 12), "2026-12-05"),
+    ("ko from Sunday", {"locale": "ko"}, (2026, 12), "2026-12-05"),
     ("a label follows the spoken day", {"locale": "ja", "labels": {"2026-12-05": "¥12,000"}}, (2026, 12), "2026-12-05"),
     ("an empty label is not spoken", {"labels": {"2026-12-05": ""}}, (2026, 12), "2026-12-05"),
     ("emoji and NFD labels are spoken as they are", {"labels": {"2026-12-05": "🍎 " + NFD_GA}}, (2026, 12), "2026-12-05"),
@@ -406,14 +412,20 @@ behavior = {
     "description": "calendar の振る舞い（仕様 13.1 節）。fn ごとに: selection は bind の値 → 選んでいる日 {start, end}（null は無し。"
                    "issues は場所を bind として報告）、selectable は押せるか、select は押したときに書く値（null は書かない）、mark は升目の印、"
                    "weeks は month の升目（週ごとに 7 つ、日の数、月の外は null）、opening は初めに出す月（deviceToday は端末の今日）、"
-                   "move は month から delta か月送った月（送れなければ null）、names は曜日の見出し・month の見出し・day の読み上げ。"
+                   "move は month から delta か月送った月（送れなければ null）、names は曜日の見出し・month の見出し・day の読み上げ・前の月と次の月へ送るボタンの読み上げ。"
                    "props は calendar の props（bind は書かない。読むときに d を足す）",
     "cases": rows,
 }
 
 for path, doc in [("components/calendar.json", components), ("calendar/behavior.json", behavior)]:
     full = os.path.join(ROOT, path)
+    text = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
+    if sys.argv[1:] == ["--check"]:
+        with open(full, encoding="utf-8") as f:
+            if f.read() != text:
+                sys.exit(f"{path} is out of date: run python3 schema/tools/gen_calendar.py")
+        print(f"{path} ok ({len(doc['cases'])} cases)")
+        continue
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, "w", encoding="utf-8") as f:
-        json.dump(doc, f, ensure_ascii=False, indent=2)
-        f.write("\n")
+        f.write(text)

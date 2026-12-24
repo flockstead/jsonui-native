@@ -1,7 +1,7 @@
-// キャンバスの見本の描画で、式で書いた見た目の props を見本の値で評価する（preview-props.ts、#1356）。
+// キャンバスの見本の描画で、式で書いた見た目の props を見本の値で評価する（preview-props.ts）。
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { sampledProps } from "../src/preview-props.ts";
+import { sampledProps, withSampledShape } from "../src/preview-props.ts";
 
 const colors = new Map([["ink", "#161616"]]);
 
@@ -28,4 +28,10 @@ test("入れ子の値の式も見本の値で評価する（border.color・配�
   assert.deepEqual(sampledProps(props, { state: { bad: true }, args: { r: 4 } }, colors), { border: { width: 2, color: "#C8302B" }, shadow: [{ radius: 4 }], text: "${state.bad}" });
   const plain = { border: { width: 1, color: "#000" } };
   assert.equal(sampledProps(plain, { state: {} }, colors), plain);
+});
+
+test("template を繰り返す row は、項目ごとに評価した子の形に開く", () => {
+  const row = { type: "row", props: { items: "${state.ws}" }, template: { type: "text", props: { text: "x", width: "${item}" } } };
+  const shape = withSampledShape({ type: "row", children: [row] }, { state: { ws: ["fill", 40] } }) as { children: { children: { props: { width: unknown } }[] }[] };
+  assert.deepEqual(shape.children[0]?.children.map((child) => child.props.width), ["fill", 40]);
 });

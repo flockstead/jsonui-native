@@ -1,8 +1,10 @@
-// キャンバスの見本の描画で、式で書いた見た目の props を見本の値で評価する（#1356）。React に触らない。
+// キャンバスの見本の描画で、式で書いた見た目の props を見本の値で評価する。React に触らない。
 
 import { isObject, type Json, type JsonObject } from "./json.ts";
 import { resolve, type Scope } from "./sample.ts";
 import { pendingValue } from "./sample-data.ts";
+import { repeatedLocals } from "./preview-repeat.ts";
+import { repeatsTemplate } from "./tree.ts";
 import { withThemeColors } from "./theme.ts";
 
 /** 見本の値で評価しない（字面の `${式}` を目印付きで描く）文字の props。 */
@@ -31,7 +33,7 @@ const MAX_DEPTH = 32;
 
 /**
  * 1 つの値の式を見本の値で評価した写し。オブジェクト・配列の中の値も評価する（`"border": {"color": "${…}"}`。両実装も props の
- * 入れ子の `${}` を評価する。#1424）。置き換えるものが無ければ同じ値を返す。
+ * 入れ子の `${}` を評価する）。置き換えるものが無ければ同じ値を返す。
  */
 function sampledValue(written: Json, scope: Scope, colors: ReadonlyMap<string, string>, depth: number): Json {
   if (typeof written === "string") {
@@ -61,12 +63,12 @@ function sampledValue(written: Json, scope: Scope, colors: ReadonlyMap<string, s
   return out ?? written;
 }
 
-/** 大きさの決め方（`fill`・固定の長さ・比）を決める props。 */
-const SIZE_PROPS = ["width", "height", "aspectRatio"];
+/** 大きさの決め方（`fill`・固定の長さ・下限と上限・比）を決める props。 */
+const SIZE_PROPS = ["width", "height", "minWidth", "maxWidth", "minHeight", "maxHeight", "aspectRatio"];
 const NO_COLORS: ReadonlyMap<string, string> = new Map();
 
 /**
- * 大きさの props を見本の値で評価した写し（端末は評価してから大きさを決めるので、`"height": "${80}"` も固定の高さ。#1762）。
+ * 大きさの props を見本の値で評価した写し（端末は評価してから大きさを決めるので、`"height": "${80}"` も固定の高さ）。
  * 取得したデータで決まる値はそのまま。置き換えるものが無ければ同じ値を返す。
  */
 export function withSampledSizes(node: Json | undefined, scope: Scope): Json | undefined {
@@ -93,6 +95,12 @@ export function withSampledShape(node: Json, scope: Scope, depth = 0): Json {
   const own = withSampledSizes(node, scope) as Json;
   if (!isObject(own) || depth >= MAX_DEPTH) return own;
   let out = own;
+  // template を繰り返す row・column は、項目ごとに評価した子を並べた形にする（仕様 13 節「並びの繰り返し」）。
+  if (repeatsTemplate(own)) {
+    const { template, ...rest } = own;
+    const props = isObject(own.props) ? own.props : {};
+    return { ...rest, children: repeatedLocals(props, scope).map((locals) => withSampledShape(template as Json, { ...scope, ...locals }, depth + 1)) };
+  }
   if (Array.isArray(own.children)) {
     const children = own.children.map((child) => withSampledShape(child, scope, depth + 1));
     if (children.some((child, i) => child !== (own.children as Json[])[i])) out = { ...out, children };

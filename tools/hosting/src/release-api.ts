@@ -1,4 +1,4 @@
-// リリース（#719）の管理 API の判定。応答は { status, body } で返し、HTTP の形は api.ts が作る。
+// リリースの管理 API の判定。応答は { status, body } で返し、HTTP の形は api.ts が作る。
 //
 //   GET  /v1/admin/releases                 新しい順のリリース（50 件まで）
 //   GET  /v1/admin/releases/<id>            1 件
@@ -20,7 +20,7 @@ const NAME = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 const HASH = /^[0-9a-f]{64}$/;
 const ID = /^[A-Za-z0-9_-]{8,64}$/;
 
-/** 札の種類。`tests` は画面のテスト（name は画面名。#1159）、`locale` は言語の版（name は `<元の札>@<言語タグ>`。元の札は画面名・`_app.<アプリ名>`・`_components.<束の名前>`。#1626）。 */
+/** 札の種類。`tests` は画面のテスト（name は画面名）、`locale` は言語の版（name は `<元の札>@<言語タグ>`。元の札は画面名・`_app.<アプリ名>`・`_components.<束の名前>`）。 */
 export type ReleaseKind = "screen" | "theme" | "app" | "components" | "namedTheme" | "tests" | "locale";
 
 /** API に出すリリースの札（札の名前を、種類と名前に分けて返す）。 */

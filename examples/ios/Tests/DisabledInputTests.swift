@@ -36,6 +36,22 @@ final class DisabledInputTests: XCTestCase {
         }
     }
 
+    /// 使えない `textField`（`disabled`・`bind` が無い）は、載せた後も OS の欄が使えないまま（指でもキーボードでも打てない）。
+    func testDisabledTextFieldStaysDisabled() throws {
+        let window = try show("""
+        {"version": 1, "state": {"v": ""},
+         "body": {"type": "column", "children": [
+           {"type": "textField", "props": {"bind": "v", "placeholder": "使える"}},
+           {"type": "textField", "props": {"bind": "v", "placeholder": "使えない", "disabled": true}},
+           {"type": "textField", "props": {"placeholder": "bind なし"}}
+         ]}}
+        """)
+        defer { hide(window) }
+        func fields(_ view: UIView) -> [UITextField] { ((view as? UITextField).map { [$0] } ?? []) + view.subviews.flatMap(fields) }
+        let enabled = Dictionary(fields(window).map { ($0.placeholder ?? "", $0.isEnabled) }) { first, _ in first }
+        XCTAssertEqual(enabled, ["使える": true, "使えない": false, "bind なし": false])
+    }
+
     /// 背景がはっきり塗られたと言える画素の数（`padding` 20 の帯だけで、2 倍の絵でこれより十分多い）。
     private static let enough = 400
 
@@ -57,19 +73,8 @@ final class DisabledInputTests: XCTestCase {
             "props": {\(props), "bind": "v", "disabled": \(disabled), "width": "fill", "background": "#FF0000", "padding": 20}}
          ]}}
         """
-        let document = try SduiDocument.parse(Data(json.utf8))
-        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else {
-            throw XCTSkip("窓の場面が無い（テストはアプリの中で回す）")
-        }
-        let window = UIWindow(windowScene: scene)
-        window.overrideUserInterfaceStyle = .light
-        window.rootViewController = UIHostingController(rootView: SduiView(document: document))
-        window.makeKeyAndVisible()
-        defer {
-            window.isHidden = true
-            window.rootViewController = nil
-        }
-        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        let window = try show(json)
+        defer { hide(window) }
         guard let pixels = ScreenshotFile.pixels(ScreenshotFile.capture(window)) else {
             XCTFail("窓を絵にできない")
             return (0, 0)
@@ -83,5 +88,24 @@ final class DisabledInputTests: XCTestCase {
             if abs(g - 153) <= 6, abs(b - 153) <= 6 { pale += 1 }
         }
         return (red, pale)
+    }
+
+    /// 画面を窓に出し、描き終わるまで待つ。
+    private func show(_ json: String) throws -> UIWindow {
+        let document = try SduiDocument.parse(Data(json.utf8))
+        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else {
+            throw XCTSkip("窓の場面が無い（テストはアプリの中で回す）")
+        }
+        let window = UIWindow(windowScene: scene)
+        window.overrideUserInterfaceStyle = .light
+        window.rootViewController = UIHostingController(rootView: SduiView(document: document))
+        window.makeKeyAndVisible()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        return window
+    }
+
+    private func hide(_ window: UIWindow) {
+        window.isHidden = true
+        window.rootViewController = nil
     }
 }

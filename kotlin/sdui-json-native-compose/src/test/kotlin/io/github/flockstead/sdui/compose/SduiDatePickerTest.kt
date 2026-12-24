@@ -47,6 +47,8 @@ class SduiDatePickerTest {
         rule.setContent {
             SduiConfiguration(issueReporter = { issues += it }) { SduiView(document) }
         }
+        // 開く印は飾りなので読み上げない。
+        rule.onNodeWithText("▾", useUnmergedTree = true).assertDoesNotExist()
         rule.onNodeWithText("2026-11-21").performClick()
         rule.waitForIdle()
         val dialog = ShadowDialog.getLatestDialog() as DatePickerDialog
@@ -102,6 +104,8 @@ class SduiDatePickerTest {
             ]}}""",
         )
         rule.setContent { SduiView(document) }
+        // 開く印は飾りなので読み上げない。
+        rule.onNodeWithText("▾", useUnmergedTree = true).assertDoesNotExist()
         rule.onNodeWithText("2026-11-21").performClick()
         rule.waitForIdle()
         val dialog = ShadowDialog.getLatestDialog() as DatePickerDialog
@@ -119,6 +123,8 @@ class SduiDatePickerTest {
         rule.setContent {
             SduiConfiguration(theme = SduiTheme(appearance = appearance)) { SduiView(document) }
         }
+        // 開く印は飾りなので読み上げない。
+        rule.onNodeWithText("▾", useUnmergedTree = true).assertDoesNotExist()
         rule.onNodeWithText("2026-11-21").performClick()
         rule.waitForIdle()
         val dialog = ShadowDialog.getLatestDialog() as DatePickerDialog

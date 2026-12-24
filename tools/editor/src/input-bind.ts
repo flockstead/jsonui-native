@@ -6,7 +6,7 @@ import { isObject, type Json, type JsonObject } from "./json.ts";
 const INPUTS: ReadonlySet<string> = new Set(["textField", "toggle", "picker", "datePicker", "calendar", "slider"]);
 
 /** エディタが付けた名前（tree.ts の newNode）。人が決めた名前は、わざと同じにしていることがあるので変えない。 */
-const AUTO = /^(form\.(?:textField|toggle|picker|datePicker|calendar|slider)|ui\.panel|tab)(\d*)$/;
+const AUTO = /^(form\.(?:textField|toggle|picker|datePicker|calendar|slider)|ui\.panel|tab|faq)(\d*)$/;
 
 /** 式の中の `state.<パス>` を読む所（`state.tab.x` のような、その中を読むものも）。`tab2` は別の物。 */
 const readerOf = (path: string, flags = "") => new RegExp(`(?<![\\w.])state\\.${path.replaceAll(".", "\\.")}(?!\\w)`, flags);
@@ -26,6 +26,19 @@ function placesIn(value: Json, inputsOnly = false, found = new Set<string>()): S
   return found;
 }
 
+/** [value] の中で、タブ・押すと開く質問の組がまるごと入っているもの（書き先と、それで出し分ける中身の両方がある）の名前。 */
+function wholeTabs(value: Json): string[] {
+  const conditions: string[] = [];
+  const visit = (node: Json): void => {
+    if (Array.isArray(node)) return node.forEach(visit);
+    if (!isObject(node)) return;
+    if (typeof node.visible === "string") conditions.push(node.visible);
+    for (const child of Object.values(node)) visit(child as Json);
+  };
+  visit(value);
+  return [...placesIn(value)].filter((place) => /^(?:tab|faq)\d*$/.test(place) && conditions.some((visible) => readerOf(place).test(visible)));
+}
+
 /** 名前を付け替えた写し（`bind`・`path` と、式の中の `state.<名前>`）。 */
 function renamed(value: Json, names: ReadonlyMap<string, string>, key = ""): Json {
   if (typeof value === "string") {
@@ -40,7 +53,7 @@ function renamed(value: Json, names: ReadonlyMap<string, string>, key = ""): Jso
 
 /**
  * [root] に足す部品 [added] の、エディタが付けた置き場所の名前を、[root] で使っていない名前にした写し（重ならなければそのまま返す）。
- * [inputsOnly] なら入力の値だけ（複製・貼り付け。タブのボタンを 1 つ複製したときに、別のタブの組にしない）。
+ * [inputsOnly] なら入力の値だけ（複製・貼り付け。タブのボタンを 1 つ複製したときに、別のタブの組にしない。中身ごと複製した組は、別々に切り替わるようにする）。
  * [components] は一緒に出るコンポーネントの定義（画面のものと店の共通のもの）。中の入力も画面の置き場所に書くので、名前を避ける。
  */
 export function withOwnBinds(root: Json, added: JsonObject, { inputsOnly = false, components = [] }: { inputsOnly?: boolean; components?: readonly Json[] } = {}): JsonObject {
@@ -48,7 +61,7 @@ export function withOwnBinds(root: Json, added: JsonObject, { inputsOnly = false
   for (const table of components) placesIn(table, false, taken);
   const names = new Map<string, string>();
   const own = placesIn(added);
-  for (const place of placesIn(added, inputsOnly)) {
+  for (const place of new Set([...placesIn(added, inputsOnly), ...(inputsOnly ? wholeTabs(added) : [])])) {
     const base = AUTO.exec(place)?.[1];
     if (base === undefined || !taken.has(place)) continue;
     let n = 2;

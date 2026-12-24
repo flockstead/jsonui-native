@@ -2,12 +2,14 @@ package io.github.flockstead.sdui.compose.navigation
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -22,9 +24,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -68,7 +72,8 @@ public enum class SduiNavigationIcon {
  * - `bar: hidden` の画面では何も描かない（バーが受け持っていた状態バーの分の余白は、アプリが受け持つ）。
  * - タイトルは `title`。画面ドキュメントに `navigation` が無いとき（[SduiNavigationBarState.bar] が `null`）だけ [fallbackTitle] を出す。
  * - 左端は [navigationIcon]。`back: hidden` の画面では出さない（OS の戻る操作は止めない）。押すと [onNavigationIcon]（アクションは実行しない）。
- * - 右側は `actions` を並びどおりにボタンで描き、押すとその画面の `onTap` を実行する。`icon` を引ければアイコン（アプリの絵か
+ * - `titleImage`: 題の代わりの画像を、画面の `imageProvider` で真ん中に描く（Material 3 の中央寄せのバー。`imageProvider` が無ければ題の文字）。
+ * - 左端のボタンの後ろに `leadingActions`、右側は `actions` を並びどおりにボタンで描き、押すとその画面の `onTap` を実行する。`icon` を引ければアイコン（アプリの絵か
  *   同梱の Material Symbols。`icon` の部品と同じ引き方）で描き、`label` を読み上げの名前にする。`icon` が無い・引けないなら文字で描く。
  *
  * @param containerColor バーの背景。指定が無ければ、[SduiTabHost] の中では骨格の `navigationBar` の背景（仕様 18 節）、
@@ -104,8 +109,16 @@ public fun SduiTopAppBar(
     val background = container.copy(alpha = container.alpha * opacity)
     val title = if (bar == null) fallbackTitle else bar.title
     val icon = if (bar?.back == SduiNavigation.Back.HIDDEN) SduiNavigationIcon.NONE else navigationIcon
-    val titleSlot: @Composable () -> Unit = { if (title != null) Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-    val navigationSlot: @Composable () -> Unit = {
+    val titleSlot: @Composable () -> Unit = {
+        when {
+            state.showsTitleImage -> state.TitleImage()
+            title != null -> Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+    // 名前は正規化せず、コードポイントの並びで引く（`icon` の部品・タブと同じ。仕様 13.5 節）。
+    val iconOf = sduiIconLookup()
+    val leading = bar?.leadingItems.orEmpty()
+    val backSlot: @Composable () -> Unit = {
         when (icon) {
             SduiNavigationIcon.NONE -> Unit
             SduiNavigationIcon.BACK -> IconButton(onClick = onNavigationIcon) {
@@ -116,27 +129,20 @@ public fun SduiTopAppBar(
             }
         }
     }
-    // 名前は正規化せず、コードポイントの並びで引く（`icon` の部品・タブと同じ。仕様 13.5 節）。
-    val iconOf = sduiIconLookup()
+    // 左のボタンは、戻る・閉じるボタンの後ろに並べる。
+    val navigationSlot: @Composable () -> Unit = if (leading.isEmpty()) {
+        backSlot
+    } else {
+        {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                backSlot()
+                leading.forEach { item -> key(item.id) { BarItem(item, item.icon?.let(iconOf), content) { state.tap(item) } } }
+            }
+        }
+    }
     val actionsSlot: @Composable RowScope.() -> Unit = {
         bar?.items?.forEach { item ->
-            key(item.id) {
-                val vector = item.icon?.let(iconOf)
-                if (vector != null) {
-                    IconButton(onClick = { state.tap(item) }) {
-                        ItemBadge(item.badge) { Icon(vector, contentDescription = item.label, tint = content) }
-                    }
-                } else {
-                    TextButton(onClick = { state.tap(item) }, colors = ButtonDefaults.textButtonColors(contentColor = content)) {
-                        // 文字のボタンは、バッジを文字の後ろに並べる（文字に重ねると読めず、ボタンの形で切れる。SwiftUI と同じ）。
-                        Text(item.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        item.badge?.let { badge ->
-                            Spacer(Modifier.width(4.dp))
-                            if (badge.isEmpty()) Badge() else Badge { Text(badge, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                        }
-                    }
-                }
-            }
+            key(item.id) { BarItem(item, item.icon?.let(iconOf), content) { state.tap(item) } }
         }
     }
     val colors = TopAppBarDefaults.topAppBarColors(
@@ -154,6 +160,25 @@ public fun SduiTopAppBar(
         Column(modifier) {
             TitleRow(bar, Modifier, titleSlot, navigationSlot, actionsSlot, colors)
             SduiTopAppBarSearch(state, search, background)
+        }
+    }
+}
+
+/** バーのボタン 1 つ（左右とも同じ描き方）。[vector] を引ければアイコン、無ければ文字で描く。 */
+@Composable
+private fun BarItem(item: SduiNavigationBar.Item, vector: ImageVector?, content: Color, onClick: () -> Unit) {
+    if (vector != null) {
+        IconButton(onClick = onClick) {
+            ItemBadge(item.badge) { Icon(vector, contentDescription = item.label, tint = content) }
+        }
+    } else {
+        TextButton(onClick = onClick, colors = ButtonDefaults.textButtonColors(contentColor = content)) {
+            // 文字のボタンは、バッジを文字の後ろに並べる（文字に重ねると読めず、ボタンの形で切れる。SwiftUI と同じ）。
+            Text(item.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            item.badge?.let { badge ->
+                Spacer(Modifier.width(4.dp))
+                if (badge.isEmpty()) Badge() else Badge { Text(badge, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            }
         }
     }
 }
@@ -187,6 +212,9 @@ private fun TitleRow(
             colors = colors,
             scrollBehavior = scroll,
         )
+    } else if (bar?.centersTitle == true) {
+        // 題の画像は iOS と同じくバーの真ん中に置く（Material 3 の中央寄せのバー。画像を出せずに題の文字になっても動かさない）。
+        CenterAlignedTopAppBar(title = titleSlot, modifier = modifier, navigationIcon = navigationSlot, actions = actionsSlot, colors = colors)
     } else {
         TopAppBar(title = titleSlot, modifier = modifier, navigationIcon = navigationSlot, actions = actionsSlot, colors = colors)
     }

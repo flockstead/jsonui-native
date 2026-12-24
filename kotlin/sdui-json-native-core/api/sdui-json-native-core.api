@@ -394,6 +394,7 @@ public final class io/github/flockstead/sdui/core/action/SduiActionRunner {
 	public synthetic fun <init> (Lio/github/flockstead/sdui/core/SduiStore;Ljava/util/Map;Lio/github/flockstead/sdui/core/action/SduiActionHandler;Lio/github/flockstead/sdui/core/action/SduiDataFetcher;Lio/github/flockstead/sdui/core/expression/SduiFunctions;Lkotlin/jvm/functions/Function1;Lio/github/flockstead/sdui/core/expression/SduiStrings;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun run (Lio/github/flockstead/sdui/core/document/SduiActionList;Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun run$default (Lio/github/flockstead/sdui/core/action/SduiActionRunner;Lio/github/flockstead/sdui/core/document/SduiActionList;Ljava/lang/String;Ljava/util/Map;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun scoped (Lio/github/flockstead/sdui/core/data/SduiDataScope;)Lio/github/flockstead/sdui/core/action/SduiActionRunner;
 }
 
 public final class io/github/flockstead/sdui/core/action/SduiChainActivity {
@@ -617,11 +618,14 @@ public final class io/github/flockstead/sdui/core/action/SduiScrollRequest$Posit
 }
 
 public final class io/github/flockstead/sdui/core/action/SduiScrollRequest$Position$Key : io/github/flockstead/sdui/core/action/SduiScrollRequest$Position {
-	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Lio/github/flockstead/sdui/core/document/SduiScrollAlign;)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/flockstead/sdui/core/document/SduiScrollAlign;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;)Lio/github/flockstead/sdui/core/action/SduiScrollRequest$Position$Key;
-	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/action/SduiScrollRequest$Position$Key;Ljava/lang/String;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/action/SduiScrollRequest$Position$Key;
+	public final fun component2 ()Lio/github/flockstead/sdui/core/document/SduiScrollAlign;
+	public final fun copy (Ljava/lang/String;Lio/github/flockstead/sdui/core/document/SduiScrollAlign;)Lio/github/flockstead/sdui/core/action/SduiScrollRequest$Position$Key;
+	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/action/SduiScrollRequest$Position$Key;Ljava/lang/String;Lio/github/flockstead/sdui/core/document/SduiScrollAlign;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/action/SduiScrollRequest$Position$Key;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAlign ()Lio/github/flockstead/sdui/core/document/SduiScrollAlign;
 	public final fun getKey ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -1114,12 +1118,16 @@ public final class io/github/flockstead/sdui/core/component/SduiComponent$Chart$
 
 public final class io/github/flockstead/sdui/core/component/SduiComponent$Column : io/github/flockstead/sdui/core/component/SduiComponent {
 	public fun <init> (DLio/github/flockstead/sdui/core/component/SduiAlignment;)V
+	public fun <init> (DLio/github/flockstead/sdui/core/component/SduiAlignment;Ljava/util/List;)V
+	public synthetic fun <init> (DLio/github/flockstead/sdui/core/component/SduiAlignment;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()D
 	public final fun component2 ()Lio/github/flockstead/sdui/core/component/SduiAlignment;
-	public final fun copy (DLio/github/flockstead/sdui/core/component/SduiAlignment;)Lio/github/flockstead/sdui/core/component/SduiComponent$Column;
-	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/component/SduiComponent$Column;DLio/github/flockstead/sdui/core/component/SduiAlignment;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/component/SduiComponent$Column;
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (DLio/github/flockstead/sdui/core/component/SduiAlignment;Ljava/util/List;)Lio/github/flockstead/sdui/core/component/SduiComponent$Column;
+	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/component/SduiComponent$Column;DLio/github/flockstead/sdui/core/component/SduiAlignment;Ljava/util/List;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/component/SduiComponent$Column;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAlignment ()Lio/github/flockstead/sdui/core/component/SduiAlignment;
+	public final fun getEntries ()Ljava/util/List;
 	public final fun getSpacing ()D
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -1207,19 +1215,42 @@ public final class io/github/flockstead/sdui/core/component/SduiComponent$Divide
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class io/github/flockstead/sdui/core/component/SduiComponent$FirstFit : io/github/flockstead/sdui/core/component/SduiComponent {
+	public static final field Companion Lio/github/flockstead/sdui/core/component/SduiComponent$FirstFit$Companion;
+	public static final field MAX_DEPTH I
+	public static final field TOO_DEEP Ljava/lang/String;
+	public fun <init> (Lio/github/flockstead/sdui/core/component/SduiAxis;)V
+	public final fun component1 ()Lio/github/flockstead/sdui/core/component/SduiAxis;
+	public final fun copy (Lio/github/flockstead/sdui/core/component/SduiAxis;)Lio/github/flockstead/sdui/core/component/SduiComponent$FirstFit;
+	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/component/SduiComponent$FirstFit;Lio/github/flockstead/sdui/core/component/SduiAxis;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/component/SduiComponent$FirstFit;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAxis ()Lio/github/flockstead/sdui/core/component/SduiAxis;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/flockstead/sdui/core/component/SduiComponent$FirstFit$Companion {
+}
+
 public final class io/github/flockstead/sdui/core/component/SduiComponent$Grid : io/github/flockstead/sdui/core/component/SduiComponent {
 	public fun <init> ()V
+	public fun <init> (Ljava/util/List;)V
+	public fun <init> (Ljava/util/List;I)V
+	public fun <init> (Ljava/util/List;ID)V
 	public fun <init> (Ljava/util/List;IDLio/github/flockstead/sdui/core/component/SduiScrollStateBinding;)V
-	public synthetic fun <init> (Ljava/util/List;IDLio/github/flockstead/sdui/core/component/SduiScrollStateBinding;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/util/List;IDLio/github/flockstead/sdui/core/component/SduiScrollStateBinding;Ljava/lang/Double;)V
+	public synthetic fun <init> (Ljava/util/List;IDLio/github/flockstead/sdui/core/component/SduiScrollStateBinding;Ljava/lang/Double;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/util/List;
 	public final fun component2 ()I
 	public final fun component3 ()D
 	public final fun component4 ()Lio/github/flockstead/sdui/core/component/SduiScrollStateBinding;
-	public final fun copy (Ljava/util/List;IDLio/github/flockstead/sdui/core/component/SduiScrollStateBinding;)Lio/github/flockstead/sdui/core/component/SduiComponent$Grid;
-	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/component/SduiComponent$Grid;Ljava/util/List;IDLio/github/flockstead/sdui/core/component/SduiScrollStateBinding;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/component/SduiComponent$Grid;
+	public final fun component5 ()Ljava/lang/Double;
+	public final fun copy (Ljava/util/List;IDLio/github/flockstead/sdui/core/component/SduiScrollStateBinding;Ljava/lang/Double;)Lio/github/flockstead/sdui/core/component/SduiComponent$Grid;
+	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/component/SduiComponent$Grid;Ljava/util/List;IDLio/github/flockstead/sdui/core/component/SduiScrollStateBinding;Ljava/lang/Double;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/component/SduiComponent$Grid;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getColumns ()I
 	public final fun getEntries ()Ljava/util/List;
+	public final fun getMinColumnWidth ()Ljava/lang/Double;
 	public final fun getScrollState ()Lio/github/flockstead/sdui/core/component/SduiScrollStateBinding;
 	public final fun getSpacing ()D
 	public fun hashCode ()I
@@ -1277,19 +1308,22 @@ public final class io/github/flockstead/sdui/core/component/SduiComponent$List :
 	public fun <init> (Ljava/util/List;Lio/github/flockstead/sdui/core/component/SduiAxis;DLjava/util/List;)V
 	public fun <init> (Ljava/util/List;Lio/github/flockstead/sdui/core/component/SduiAxis;DLjava/util/List;Lio/github/flockstead/sdui/core/component/SduiScrollStateBinding;)V
 	public fun <init> (Ljava/util/List;Lio/github/flockstead/sdui/core/component/SduiAxis;DLjava/util/List;Lio/github/flockstead/sdui/core/component/SduiScrollStateBinding;Lio/github/flockstead/sdui/core/component/SduiListAnchor;)V
-	public synthetic fun <init> (Ljava/util/List;Lio/github/flockstead/sdui/core/component/SduiAxis;DLjava/util/List;Lio/github/flockstead/sdui/core/component/SduiScrollStateBinding;Lio/github/flockstead/sdui/core/component/SduiListAnchor;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/util/List;Lio/github/flockstead/sdui/core/component/SduiAxis;DLjava/util/List;Lio/github/flockstead/sdui/core/component/SduiScrollStateBinding;Lio/github/flockstead/sdui/core/component/SduiListAnchor;Lio/github/flockstead/sdui/core/component/SduiListReorder;)V
+	public synthetic fun <init> (Ljava/util/List;Lio/github/flockstead/sdui/core/component/SduiAxis;DLjava/util/List;Lio/github/flockstead/sdui/core/component/SduiScrollStateBinding;Lio/github/flockstead/sdui/core/component/SduiListAnchor;Lio/github/flockstead/sdui/core/component/SduiListReorder;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/util/List;
 	public final fun component2 ()Lio/github/flockstead/sdui/core/component/SduiAxis;
 	public final fun component3 ()D
 	public final fun component4 ()Ljava/util/List;
 	public final fun component5 ()Lio/github/flockstead/sdui/core/component/SduiScrollStateBinding;
 	public final fun component6 ()Lio/github/flockstead/sdui/core/component/SduiListAnchor;
-	public final fun copy (Ljava/util/List;Lio/github/flockstead/sdui/core/component/SduiAxis;DLjava/util/List;Lio/github/flockstead/sdui/core/component/SduiScrollStateBinding;Lio/github/flockstead/sdui/core/component/SduiListAnchor;)Lio/github/flockstead/sdui/core/component/SduiComponent$List;
-	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/component/SduiComponent$List;Ljava/util/List;Lio/github/flockstead/sdui/core/component/SduiAxis;DLjava/util/List;Lio/github/flockstead/sdui/core/component/SduiScrollStateBinding;Lio/github/flockstead/sdui/core/component/SduiListAnchor;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/component/SduiComponent$List;
+	public final fun component7 ()Lio/github/flockstead/sdui/core/component/SduiListReorder;
+	public final fun copy (Ljava/util/List;Lio/github/flockstead/sdui/core/component/SduiAxis;DLjava/util/List;Lio/github/flockstead/sdui/core/component/SduiScrollStateBinding;Lio/github/flockstead/sdui/core/component/SduiListAnchor;Lio/github/flockstead/sdui/core/component/SduiListReorder;)Lio/github/flockstead/sdui/core/component/SduiComponent$List;
+	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/component/SduiComponent$List;Ljava/util/List;Lio/github/flockstead/sdui/core/component/SduiAxis;DLjava/util/List;Lio/github/flockstead/sdui/core/component/SduiScrollStateBinding;Lio/github/flockstead/sdui/core/component/SduiListAnchor;Lio/github/flockstead/sdui/core/component/SduiListReorder;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/component/SduiComponent$List;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAnchor ()Lio/github/flockstead/sdui/core/component/SduiListAnchor;
 	public final fun getAxis ()Lio/github/flockstead/sdui/core/component/SduiAxis;
 	public final fun getEntries ()Ljava/util/List;
+	public final fun getReorder ()Lio/github/flockstead/sdui/core/component/SduiListReorder;
 	public final fun getScrollState ()Lio/github/flockstead/sdui/core/component/SduiScrollStateBinding;
 	public final fun getSections ()Ljava/util/List;
 	public final fun getSpacing ()D
@@ -1498,21 +1532,37 @@ public final class io/github/flockstead/sdui/core/component/SduiComponent$QRCode
 }
 
 public final class io/github/flockstead/sdui/core/component/SduiComponent$Row : io/github/flockstead/sdui/core/component/SduiComponent {
+	public static final field Companion Lio/github/flockstead/sdui/core/component/SduiComponent$Row$Companion;
+	public static final field MAX_ITEMS I
+	public fun <init> (DLio/github/flockstead/sdui/core/component/SduiAlignment;)V
+	public fun <init> (DLio/github/flockstead/sdui/core/component/SduiAlignment;Z)V
 	public fun <init> (DLio/github/flockstead/sdui/core/component/SduiAlignment;ZD)V
-	public synthetic fun <init> (DLio/github/flockstead/sdui/core/component/SduiAlignment;ZDILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (DLio/github/flockstead/sdui/core/component/SduiAlignment;ZDLjava/util/List;)V
+	public fun <init> (DLio/github/flockstead/sdui/core/component/SduiAlignment;ZDLjava/util/List;Ljava/lang/Double;)V
+	public fun <init> (DLio/github/flockstead/sdui/core/component/SduiAlignment;ZDLjava/util/List;Ljava/lang/Double;Lio/github/flockstead/sdui/core/component/SduiAlignment;)V
+	public synthetic fun <init> (DLio/github/flockstead/sdui/core/component/SduiAlignment;ZDLjava/util/List;Ljava/lang/Double;Lio/github/flockstead/sdui/core/component/SduiAlignment;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()D
 	public final fun component2 ()Lio/github/flockstead/sdui/core/component/SduiAlignment;
 	public final fun component3 ()Z
 	public final fun component4 ()D
-	public final fun copy (DLio/github/flockstead/sdui/core/component/SduiAlignment;ZD)Lio/github/flockstead/sdui/core/component/SduiComponent$Row;
-	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/component/SduiComponent$Row;DLio/github/flockstead/sdui/core/component/SduiAlignment;ZDILjava/lang/Object;)Lio/github/flockstead/sdui/core/component/SduiComponent$Row;
+	public final fun component5 ()Ljava/util/List;
+	public final fun component6 ()Ljava/lang/Double;
+	public final fun component7 ()Lio/github/flockstead/sdui/core/component/SduiAlignment;
+	public final fun copy (DLio/github/flockstead/sdui/core/component/SduiAlignment;ZDLjava/util/List;Ljava/lang/Double;Lio/github/flockstead/sdui/core/component/SduiAlignment;)Lio/github/flockstead/sdui/core/component/SduiComponent$Row;
+	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/component/SduiComponent$Row;DLio/github/flockstead/sdui/core/component/SduiAlignment;ZDLjava/util/List;Ljava/lang/Double;Lio/github/flockstead/sdui/core/component/SduiAlignment;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/component/SduiComponent$Row;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAlignment ()Lio/github/flockstead/sdui/core/component/SduiAlignment;
+	public final fun getEntries ()Ljava/util/List;
+	public final fun getLineAlignment ()Lio/github/flockstead/sdui/core/component/SduiAlignment;
 	public final fun getLineSpacing ()D
+	public final fun getMinColumnWidth ()Ljava/lang/Double;
 	public final fun getSpacing ()D
 	public final fun getWrap ()Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/flockstead/sdui/core/component/SduiComponent$Row$Companion {
 }
 
 public final class io/github/flockstead/sdui/core/component/SduiComponent$Scroll : io/github/flockstead/sdui/core/component/SduiComponent {
@@ -1935,6 +1985,9 @@ public final class io/github/flockstead/sdui/core/component/SduiDateFormat$Langu
 	public static final field Companion Lio/github/flockstead/sdui/core/component/SduiDateFormat$Language$Companion;
 	public static final field EN Lio/github/flockstead/sdui/core/component/SduiDateFormat$Language;
 	public static final field JA Lio/github/flockstead/sdui/core/component/SduiDateFormat$Language;
+	public static final field KO Lio/github/flockstead/sdui/core/component/SduiDateFormat$Language;
+	public static final field ZH_HANS Lio/github/flockstead/sdui/core/component/SduiDateFormat$Language;
+	public static final field ZH_HANT Lio/github/flockstead/sdui/core/component/SduiDateFormat$Language;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public final fun getRawValue ()Ljava/lang/String;
 	public static fun valueOf (Ljava/lang/String;)Lio/github/flockstead/sdui/core/component/SduiDateFormat$Language;
@@ -1950,9 +2003,29 @@ public final class io/github/flockstead/sdui/core/component/SduiDateFormatKt {
 }
 
 public final class io/github/flockstead/sdui/core/component/SduiFlowLayout {
+	public static final field COLUMN_TOLERANCE D
 	public static final field INSTANCE Lio/github/flockstead/sdui/core/component/SduiFlowLayout;
+	public static final field MINIMUM_COLUMN_WIDTH D
 	public static final field TOLERANCE D
+	public final fun columns (Ljava/lang/Double;DDLjava/lang/Integer;)Lio/github/flockstead/sdui/core/component/SduiFlowLayout$Columns;
+	public static synthetic fun columns$default (Lio/github/flockstead/sdui/core/component/SduiFlowLayout;Ljava/lang/Double;DDLjava/lang/Integer;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/component/SduiFlowLayout$Columns;
 	public final fun place (Ljava/util/List;Ljava/lang/Double;DDLio/github/flockstead/sdui/core/component/SduiAlignment;)Lio/github/flockstead/sdui/core/component/SduiFlowLayout$Placement;
+	public final fun place (Ljava/util/List;Ljava/lang/Double;DDLio/github/flockstead/sdui/core/component/SduiAlignment;Lio/github/flockstead/sdui/core/component/SduiAlignment;)Lio/github/flockstead/sdui/core/component/SduiFlowLayout$Placement;
+	public final fun place (Ljava/util/List;Ljava/lang/Double;DDLio/github/flockstead/sdui/core/component/SduiAlignment;Lio/github/flockstead/sdui/core/component/SduiAlignment;Lio/github/flockstead/sdui/core/component/SduiFlowLayout$Columns;)Lio/github/flockstead/sdui/core/component/SduiFlowLayout$Placement;
+	public static synthetic fun place$default (Lio/github/flockstead/sdui/core/component/SduiFlowLayout;Ljava/util/List;Ljava/lang/Double;DDLio/github/flockstead/sdui/core/component/SduiAlignment;Lio/github/flockstead/sdui/core/component/SduiAlignment;Lio/github/flockstead/sdui/core/component/SduiFlowLayout$Columns;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/component/SduiFlowLayout$Placement;
+}
+
+public final class io/github/flockstead/sdui/core/component/SduiFlowLayout$Columns {
+	public fun <init> (ID)V
+	public final fun component1 ()I
+	public final fun component2 ()D
+	public final fun copy (ID)Lio/github/flockstead/sdui/core/component/SduiFlowLayout$Columns;
+	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/component/SduiFlowLayout$Columns;IDILjava/lang/Object;)Lio/github/flockstead/sdui/core/component/SduiFlowLayout$Columns;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCount ()I
+	public final fun getWidth ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class io/github/flockstead/sdui/core/component/SduiFlowLayout$Placement {
@@ -1998,6 +2071,22 @@ public final class io/github/flockstead/sdui/core/component/SduiFlowLayout$Size 
 
 public final class io/github/flockstead/sdui/core/component/SduiFlowLayoutKt {
 	public static final fun layoutStyle (Lio/github/flockstead/sdui/core/component/SduiComponent;Lio/github/flockstead/sdui/core/style/SduiStyle;)Lio/github/flockstead/sdui/core/style/SduiStyle;
+}
+
+public final class io/github/flockstead/sdui/core/component/SduiHiddenScrollTargets {
+	public static final field INSTANCE Lio/github/flockstead/sdui/core/component/SduiHiddenScrollTargets;
+	public final fun contains (Lio/github/flockstead/sdui/core/document/SduiNode;Ljava/lang/String;)Z
+}
+
+public final class io/github/flockstead/sdui/core/component/SduiHtmlTableLayout {
+	public static final field HORIZONTAL_PADDING D
+	public static final field INSTANCE Lio/github/flockstead/sdui/core/component/SduiHtmlTableLayout;
+	public static final field MAX_CONTENT_WIDTH D
+	public static final field MIN_READABLE_WIDTH D
+	public static final field VERTICAL_PADDING D
+	public final fun columnWidths (Lio/github/flockstead/sdui/core/component/SduiMarkdownBlock$Table;Ljava/util/List;Ljava/lang/Double;)Ljava/util/List;
+	public final fun readableWidth (Lio/github/flockstead/sdui/core/component/SduiMarkdownBlock$Table;Ljava/util/List;)D
+	public final fun rowHeights (Lio/github/flockstead/sdui/core/component/SduiMarkdownBlock$Table;Ljava/util/List;)Ljava/util/List;
 }
 
 public final class io/github/flockstead/sdui/core/component/SduiIconKt {
@@ -2114,6 +2203,7 @@ public final class io/github/flockstead/sdui/core/component/SduiListEntry {
 public final class io/github/flockstead/sdui/core/component/SduiListEntryCache {
 	public static final field Companion Lio/github/flockstead/sdui/core/component/SduiListEntryCache$Companion;
 	public fun <init> ()V
+	public final fun slot (Lio/github/flockstead/sdui/core/document/SduiNode;Ljava/lang/String;Ljava/util/List;)Lio/github/flockstead/sdui/core/component/SduiListEntryCache$Slot;
 	public final fun slot (Ljava/lang/String;)Lio/github/flockstead/sdui/core/component/SduiListEntryCache$Slot;
 	public final fun slot (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)Lio/github/flockstead/sdui/core/component/SduiListEntryCache$Slot;
 }
@@ -2123,6 +2213,45 @@ public final class io/github/flockstead/sdui/core/component/SduiListEntryCache$C
 }
 
 public final class io/github/flockstead/sdui/core/component/SduiListEntryCache$Slot {
+}
+
+public final class io/github/flockstead/sdui/core/component/SduiListReorder {
+	public static final field Companion Lio/github/flockstead/sdui/core/component/SduiListReorder$Companion;
+	public fun <init> (Lio/github/flockstead/sdui/core/JsonPath;Lio/github/flockstead/sdui/core/component/SduiDateFormat$Language;)V
+	public synthetic fun <init> (Lio/github/flockstead/sdui/core/JsonPath;Lio/github/flockstead/sdui/core/component/SduiDateFormat$Language;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/flockstead/sdui/core/JsonPath;
+	public final fun component2 ()Lio/github/flockstead/sdui/core/component/SduiDateFormat$Language;
+	public final fun copy (Lio/github/flockstead/sdui/core/JsonPath;Lio/github/flockstead/sdui/core/component/SduiDateFormat$Language;)Lio/github/flockstead/sdui/core/component/SduiListReorder;
+	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/component/SduiListReorder;Lio/github/flockstead/sdui/core/JsonPath;Lio/github/flockstead/sdui/core/component/SduiDateFormat$Language;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/component/SduiListReorder;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBind ()Lio/github/flockstead/sdui/core/JsonPath;
+	public final fun getLanguage ()Lio/github/flockstead/sdui/core/component/SduiDateFormat$Language;
+	public final fun getMoveDownLabel ()Ljava/lang/String;
+	public final fun getMoveUpLabel ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/flockstead/sdui/core/component/SduiListReorder$Companion {
+	public final fun edgeSpeed (DDDD)D
+	public final fun mismatched (Lio/github/flockstead/sdui/core/JsonValue;Ljava/util/List;)Z
+	public final fun moved (Lio/github/flockstead/sdui/core/JsonValue;Ljava/util/List;II)Lio/github/flockstead/sdui/core/JsonValue;
+	public final fun target (IDDLjava/util/List;)I
+}
+
+public final class io/github/flockstead/sdui/core/component/SduiListReorder$Row {
+	public fun <init> (IDD)V
+	public final fun component1 ()I
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun copy (IDD)Lio/github/flockstead/sdui/core/component/SduiListReorder$Row;
+	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/component/SduiListReorder$Row;IDDILjava/lang/Object;)Lio/github/flockstead/sdui/core/component/SduiListReorder$Row;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEnd ()D
+	public final fun getIndex ()I
+	public final fun getStart ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class io/github/flockstead/sdui/core/component/SduiListSection {
@@ -2252,6 +2381,50 @@ public final class io/github/flockstead/sdui/core/component/SduiMarkdownBlock$He
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class io/github/flockstead/sdui/core/component/SduiMarkdownBlock$Image : io/github/flockstead/sdui/core/component/SduiMarkdownBlock {
+	public static final field Companion Lio/github/flockstead/sdui/core/component/SduiMarkdownBlock$Image$Companion;
+	public static final field DEFAULT_ASPECT_RATIO D
+	public static final field MAX_ASPECT_RATIO D
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Integer;
+	public final fun component4 ()Ljava/lang/Integer;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;)Lio/github/flockstead/sdui/core/component/SduiMarkdownBlock$Image;
+	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/component/SduiMarkdownBlock$Image;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/component/SduiMarkdownBlock$Image;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAlt ()Ljava/lang/String;
+	public final fun getAspectRatio ()D
+	public final fun getHeight ()Ljava/lang/Integer;
+	public final fun getLink ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+	public final fun getWidth ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/flockstead/sdui/core/component/SduiMarkdownBlock$Image$Companion {
+}
+
+public final class io/github/flockstead/sdui/core/component/SduiMarkdownBlock$Indented : io/github/flockstead/sdui/core/component/SduiMarkdownBlock {
+	public static final field Companion Lio/github/flockstead/sdui/core/component/SduiMarkdownBlock$Indented$Companion;
+	public static final field WIDTH D
+	public fun <init> (ILio/github/flockstead/sdui/core/component/SduiMarkdownBlock;)V
+	public final fun component1 ()I
+	public final fun component2 ()Lio/github/flockstead/sdui/core/component/SduiMarkdownBlock;
+	public final fun copy (ILio/github/flockstead/sdui/core/component/SduiMarkdownBlock;)Lio/github/flockstead/sdui/core/component/SduiMarkdownBlock$Indented;
+	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/component/SduiMarkdownBlock$Indented;ILio/github/flockstead/sdui/core/component/SduiMarkdownBlock;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/component/SduiMarkdownBlock$Indented;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBlock ()Lio/github/flockstead/sdui/core/component/SduiMarkdownBlock;
+	public final fun getLevel ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/flockstead/sdui/core/component/SduiMarkdownBlock$Indented$Companion {
+}
+
 public final class io/github/flockstead/sdui/core/component/SduiMarkdownBlock$ListBlock : io/github/flockstead/sdui/core/component/SduiMarkdownBlock {
 	public fun <init> (ZJLjava/util/List;)V
 	public final fun component1 ()Z
@@ -2274,6 +2447,46 @@ public final class io/github/flockstead/sdui/core/component/SduiMarkdownBlock$Pa
 	public final fun copy (Ljava/util/List;)Lio/github/flockstead/sdui/core/component/SduiMarkdownBlock$Paragraph;
 	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/component/SduiMarkdownBlock$Paragraph;Ljava/util/List;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/component/SduiMarkdownBlock$Paragraph;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSpans ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/flockstead/sdui/core/component/SduiMarkdownBlock$Table : io/github/flockstead/sdui/core/component/SduiMarkdownBlock {
+	public fun <init> (IILjava/util/List;)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (IILjava/util/List;)Lio/github/flockstead/sdui/core/component/SduiMarkdownBlock$Table;
+	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/component/SduiMarkdownBlock$Table;IILjava/util/List;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/component/SduiMarkdownBlock$Table;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCells ()Ljava/util/List;
+	public final fun getColumnCount ()I
+	public final fun getRowCount ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/flockstead/sdui/core/component/SduiMarkdownBlock$Table$Cell {
+	public fun <init> (IIIIZLio/github/flockstead/sdui/core/component/SduiAlignment;Ljava/util/List;)V
+	public synthetic fun <init> (IIIIZLio/github/flockstead/sdui/core/component/SduiAlignment;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun component5 ()Z
+	public final fun component6 ()Lio/github/flockstead/sdui/core/component/SduiAlignment;
+	public final fun component7 ()Ljava/util/List;
+	public final fun copy (IIIIZLio/github/flockstead/sdui/core/component/SduiAlignment;Ljava/util/List;)Lio/github/flockstead/sdui/core/component/SduiMarkdownBlock$Table$Cell;
+	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/component/SduiMarkdownBlock$Table$Cell;IIIIZLio/github/flockstead/sdui/core/component/SduiAlignment;Ljava/util/List;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/component/SduiMarkdownBlock$Table$Cell;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAlign ()Lio/github/flockstead/sdui/core/component/SduiAlignment;
+	public final fun getColumn ()I
+	public final fun getColumnSpan ()I
+	public final fun getHeader ()Z
+	public final fun getKeepsOneLine ()Z
+	public final fun getRow ()I
+	public final fun getRowSpan ()I
 	public final fun getSpans ()Ljava/util/List;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -2648,6 +2861,7 @@ public final class io/github/flockstead/sdui/core/component/SduiTableCellAppeara
 	public static final field Companion Lio/github/flockstead/sdui/core/component/SduiTableCellAppearance$Companion;
 	public static final field ICON_SCALE D
 	public static final field ICON_SPACING D
+	public static final field MAX_WORD_LENGTH I
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lio/github/flockstead/sdui/core/style/SduiColor;Ljava/lang/Integer;Lio/github/flockstead/sdui/core/style/SduiTextDecoration;Ljava/lang/String;Z)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lio/github/flockstead/sdui/core/style/SduiColor;Ljava/lang/Integer;Lio/github/flockstead/sdui/core/style/SduiTextDecoration;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
@@ -2667,6 +2881,7 @@ public final class io/github/flockstead/sdui/core/component/SduiTableCellAppeara
 	public final fun getFontWeight ()Ljava/lang/Integer;
 	public final fun getHeader ()Z
 	public final fun getIcon ()Ljava/lang/String;
+	public final fun getKeepsOneLine ()Z
 	public final fun getText ()Ljava/lang/String;
 	public final fun getTextDecoration ()Lio/github/flockstead/sdui/core/style/SduiTextDecoration;
 	public fun hashCode ()I
@@ -2718,6 +2933,7 @@ public final class io/github/flockstead/sdui/core/component/SduiTableLayout {
 	public static final field INSTANCE Lio/github/flockstead/sdui/core/component/SduiTableLayout;
 	public static final field MIN_COLUMN_WIDTH D
 	public final fun columnWidths (Ljava/util/List;Ljava/util/List;Ljava/lang/Double;)Ljava/util/List;
+	public final fun columnWidths (Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/lang/Double;)Ljava/util/List;
 	public final fun frozenColumns (Ljava/util/List;Ljava/lang/Double;I)Ljava/lang/Integer;
 	public final fun frozenWidth (Ljava/util/List;I)D
 }
@@ -3100,9 +3316,11 @@ public final class io/github/flockstead/sdui/core/data/SduiDataSources {
 	public fun <init> (Lio/github/flockstead/sdui/core/SduiStore;Ljava/util/Map;Lkotlin/jvm/functions/Function0;Lkotlinx/coroutines/CoroutineScope;Lio/github/flockstead/sdui/core/expression/SduiFunctions;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lio/github/flockstead/sdui/core/data/SduiDataScope;Ljava/util/Map;Ljava/lang/String;Lio/github/flockstead/sdui/core/expression/SduiStrings;)V
 	public synthetic fun <init> (Lio/github/flockstead/sdui/core/SduiStore;Ljava/util/Map;Lkotlin/jvm/functions/Function0;Lkotlinx/coroutines/CoroutineScope;Lio/github/flockstead/sdui/core/expression/SduiFunctions;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lio/github/flockstead/sdui/core/data/SduiDataScope;Ljava/util/Map;Ljava/lang/String;Lio/github/flockstead/sdui/core/expression/SduiStrings;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getOnReplaced ()Lkotlin/jvm/functions/Function1;
+	public final fun getRefreshPaused ()Z
 	public final fun loadMore (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun reload (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun setOnReplaced (Lkotlin/jvm/functions/Function1;)V
+	public final fun setRefreshPaused (Z)V
 	public final fun start ()V
 	public final fun stop ()V
 }
@@ -3522,8 +3740,10 @@ public final class io/github/flockstead/sdui/core/document/SduiAppDocument$Tab {
 	public final fun component4 ()Ljava/lang/String;
 	public final fun component5 ()Ljava/lang/String;
 	public final fun component6 ()Lio/github/flockstead/sdui/core/JsonValue;
+	public final fun component9 ()Lio/github/flockstead/sdui/core/document/SduiAppIconImage;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getIcon ()Ljava/lang/String;
+	public final fun getIconImage ()Lio/github/flockstead/sdui/core/document/SduiAppIconImage;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getParams ()Lio/github/flockstead/sdui/core/JsonValue;
 	public final fun getRoute ()Ljava/lang/String;
@@ -3544,6 +3764,17 @@ public final class io/github/flockstead/sdui/core/document/SduiAppDocumentExcept
 public final class io/github/flockstead/sdui/core/document/SduiAppDocumentException$RootIsNotAnObject : io/github/flockstead/sdui/core/document/SduiAppDocumentException {
 	public static final field INSTANCE Lio/github/flockstead/sdui/core/document/SduiAppDocumentException$RootIsNotAnObject;
 	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/flockstead/sdui/core/document/SduiAppIconImage {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSelectedUrl ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+	public final fun getUrls ()Ljava/util/List;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -3580,15 +3811,20 @@ public final class io/github/flockstead/sdui/core/document/SduiAppTab {
 	public final fun component5 ()Ljava/lang/String;
 	public final fun component6 ()Lio/github/flockstead/sdui/core/JsonValue;
 	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Lio/github/flockstead/sdui/core/document/SduiAppIconImage;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBadge ()Ljava/lang/String;
 	public final fun getIcon ()Ljava/lang/String;
+	public final fun getIconImage ()Lio/github/flockstead/sdui/core/document/SduiAppIconImage;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getLabel ()Ljava/lang/String;
+	public final fun getLocation ()Ljava/lang/String;
 	public final fun getParams ()Lio/github/flockstead/sdui/core/JsonValue;
 	public final fun getRoute ()Ljava/lang/String;
 	public final fun getSelectedIcon ()Ljava/lang/String;
 	public fun hashCode ()I
+	public final fun iconImageUrl (ZLkotlin/jvm/functions/Function1;)Ljava/lang/String;
 	public final fun iconName (ZLkotlin/jvm/functions/Function1;)Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
 }
@@ -3967,6 +4203,8 @@ public final class io/github/flockstead/sdui/core/document/SduiNavigation$TitleD
 
 public final class io/github/flockstead/sdui/core/document/SduiNavigationBar {
 	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/util/List;
+	public final fun component11 ()Z
 	public final fun component2 ()Lio/github/flockstead/sdui/core/document/SduiNavigation$Bar;
 	public final fun component3 ()Lio/github/flockstead/sdui/core/document/SduiNavigation$Back;
 	public final fun component4 ()Ljava/util/List;
@@ -3974,16 +4212,20 @@ public final class io/github/flockstead/sdui/core/document/SduiNavigationBar {
 	public final fun component6 ()Lio/github/flockstead/sdui/core/style/SduiAppearance;
 	public final fun component7 ()Lio/github/flockstead/sdui/core/document/SduiNavigation$TitleDisplay;
 	public final fun component8 ()Lio/github/flockstead/sdui/core/document/SduiNavigationBar$Search;
+	public final fun component9 ()Lio/github/flockstead/sdui/core/document/SduiNavigationBar$TitleImage;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAppearance ()Lio/github/flockstead/sdui/core/style/SduiAppearance;
 	public final fun getBack ()Lio/github/flockstead/sdui/core/document/SduiNavigation$Back;
 	public final fun getBar ()Lio/github/flockstead/sdui/core/document/SduiNavigation$Bar;
 	public final fun getBarStyle ()Lio/github/flockstead/sdui/core/document/SduiNavigation$BarStyle;
+	public final fun getCentersTitle ()Z
 	public final fun getItems ()Ljava/util/List;
+	public final fun getLeadingItems ()Ljava/util/List;
 	public final fun getPaintsStatusBarBand ()Z
 	public final fun getSearch ()Lio/github/flockstead/sdui/core/document/SduiNavigationBar$Search;
 	public final fun getTitle ()Ljava/lang/String;
 	public final fun getTitleDisplay ()Lio/github/flockstead/sdui/core/document/SduiNavigation$TitleDisplay;
+	public final fun getTitleImage ()Lio/github/flockstead/sdui/core/document/SduiNavigationBar$TitleImage;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -4029,6 +4271,21 @@ public final class io/github/flockstead/sdui/core/document/SduiNavigationBar$Sea
 public final class io/github/flockstead/sdui/core/document/SduiNavigationBar$Search$Companion {
 	public final fun edit (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 	public final fun text (Lio/github/flockstead/sdui/core/JsonValue;)Ljava/lang/String;
+}
+
+public final class io/github/flockstead/sdui/core/document/SduiNavigationBar$TitleImage {
+	public static final field Companion Lio/github/flockstead/sdui/core/document/SduiNavigationBar$TitleImage$Companion;
+	public static final field MAX_HEIGHT D
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()D
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAspectRatio ()D
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/flockstead/sdui/core/document/SduiNavigationBar$TitleImage$Companion {
 }
 
 public final class io/github/flockstead/sdui/core/document/SduiNavigationStack {
@@ -4169,6 +4426,7 @@ public final class io/github/flockstead/sdui/core/document/SduiNode {
 	public final fun getProps ()Lio/github/flockstead/sdui/core/JsonValue;
 	public final fun getPropsBinding ()Lio/github/flockstead/sdui/core/expression/SduiBinding;
 	public final fun getReadsNow ()Z
+	public final fun getRepeatsTemplate ()Z
 	public final fun getScrollEffect ()Lio/github/flockstead/sdui/core/document/SduiScrollEffect;
 	public final fun getSlots ()Ljava/util/Map;
 	public final fun getStateReads ()Lio/github/flockstead/sdui/core/document/SduiStateReads;
@@ -4397,6 +4655,14 @@ public final class io/github/flockstead/sdui/core/document/SduiScreenLoader$Snap
 	public final fun getSource ()Lio/github/flockstead/sdui/core/document/SduiScreenLoadState$Source;
 }
 
+public final class io/github/flockstead/sdui/core/document/SduiScrollAlign : java/lang/Enum {
+	public static final field CENTER Lio/github/flockstead/sdui/core/document/SduiScrollAlign;
+	public static final field START Lio/github/flockstead/sdui/core/document/SduiScrollAlign;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/flockstead/sdui/core/document/SduiScrollAlign;
+	public static fun values ()[Lio/github/flockstead/sdui/core/document/SduiScrollAlign;
+}
+
 public final class io/github/flockstead/sdui/core/document/SduiScrollEffect {
 	public static final field Companion Lio/github/flockstead/sdui/core/document/SduiScrollEffect$Companion;
 	public final fun component1 ()Z
@@ -4444,11 +4710,14 @@ public final class io/github/flockstead/sdui/core/document/SduiScrollTo$Bottom :
 }
 
 public final class io/github/flockstead/sdui/core/document/SduiScrollTo$Key : io/github/flockstead/sdui/core/document/SduiScrollTo {
-	public fun <init> (Lio/github/flockstead/sdui/core/JsonValue;)V
+	public fun <init> (Lio/github/flockstead/sdui/core/JsonValue;Lio/github/flockstead/sdui/core/document/SduiScrollAlign;)V
+	public synthetic fun <init> (Lio/github/flockstead/sdui/core/JsonValue;Lio/github/flockstead/sdui/core/document/SduiScrollAlign;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lio/github/flockstead/sdui/core/JsonValue;
-	public final fun copy (Lio/github/flockstead/sdui/core/JsonValue;)Lio/github/flockstead/sdui/core/document/SduiScrollTo$Key;
-	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/document/SduiScrollTo$Key;Lio/github/flockstead/sdui/core/JsonValue;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/document/SduiScrollTo$Key;
+	public final fun component2 ()Lio/github/flockstead/sdui/core/document/SduiScrollAlign;
+	public final fun copy (Lio/github/flockstead/sdui/core/JsonValue;Lio/github/flockstead/sdui/core/document/SduiScrollAlign;)Lio/github/flockstead/sdui/core/document/SduiScrollTo$Key;
+	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/document/SduiScrollTo$Key;Lio/github/flockstead/sdui/core/JsonValue;Lio/github/flockstead/sdui/core/document/SduiScrollAlign;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/document/SduiScrollTo$Key;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAlign ()Lio/github/flockstead/sdui/core/document/SduiScrollAlign;
 	public final fun getValue ()Lio/github/flockstead/sdui/core/JsonValue;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -5187,8 +5456,8 @@ public final class io/github/flockstead/sdui/core/style/SduiStyle {
 	public static final field Companion Lio/github/flockstead/sdui/core/style/SduiStyle$Companion;
 	public static final field MAX_STYLE_REFERENCES I
 	public fun <init> ()V
-	public fun <init> (Lio/github/flockstead/sdui/core/style/SduiEdgeInsets;Lio/github/flockstead/sdui/core/style/SduiSize;Lio/github/flockstead/sdui/core/style/SduiSize;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiColor;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiBorder;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiShadow;Lio/github/flockstead/sdui/core/style/SduiGradient;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiMaterial;Lio/github/flockstead/sdui/core/style/SduiAnimation;Lio/github/flockstead/sdui/core/style/SduiSafeAreaEdges;Lio/github/flockstead/sdui/core/style/SduiSafeAreaEdges;Lio/github/flockstead/sdui/core/style/SduiCornerRadii;Lio/github/flockstead/sdui/core/style/SduiOffset;)V
-	public synthetic fun <init> (Lio/github/flockstead/sdui/core/style/SduiEdgeInsets;Lio/github/flockstead/sdui/core/style/SduiSize;Lio/github/flockstead/sdui/core/style/SduiSize;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiColor;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiBorder;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiShadow;Lio/github/flockstead/sdui/core/style/SduiGradient;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiMaterial;Lio/github/flockstead/sdui/core/style/SduiAnimation;Lio/github/flockstead/sdui/core/style/SduiSafeAreaEdges;Lio/github/flockstead/sdui/core/style/SduiSafeAreaEdges;Lio/github/flockstead/sdui/core/style/SduiCornerRadii;Lio/github/flockstead/sdui/core/style/SduiOffset;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lio/github/flockstead/sdui/core/style/SduiEdgeInsets;Lio/github/flockstead/sdui/core/style/SduiSize;Lio/github/flockstead/sdui/core/style/SduiSize;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiColor;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiBorder;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiShadow;Lio/github/flockstead/sdui/core/style/SduiGradient;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiMaterial;Lio/github/flockstead/sdui/core/style/SduiAnimation;Lio/github/flockstead/sdui/core/style/SduiSafeAreaEdges;Lio/github/flockstead/sdui/core/style/SduiSafeAreaEdges;Lio/github/flockstead/sdui/core/style/SduiCornerRadii;Lio/github/flockstead/sdui/core/style/SduiOffset;Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiTextScaling;)V
+	public synthetic fun <init> (Lio/github/flockstead/sdui/core/style/SduiEdgeInsets;Lio/github/flockstead/sdui/core/style/SduiSize;Lio/github/flockstead/sdui/core/style/SduiSize;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiColor;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiBorder;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiShadow;Lio/github/flockstead/sdui/core/style/SduiGradient;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiMaterial;Lio/github/flockstead/sdui/core/style/SduiAnimation;Lio/github/flockstead/sdui/core/style/SduiSafeAreaEdges;Lio/github/flockstead/sdui/core/style/SduiSafeAreaEdges;Lio/github/flockstead/sdui/core/style/SduiCornerRadii;Lio/github/flockstead/sdui/core/style/SduiOffset;Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiTextScaling;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lio/github/flockstead/sdui/core/style/SduiEdgeInsets;
 	public final fun component10 ()Lio/github/flockstead/sdui/core/style/SduiGradient;
 	public final fun component11 ()Ljava/lang/Double;
@@ -5198,7 +5467,12 @@ public final class io/github/flockstead/sdui/core/style/SduiStyle {
 	public final fun component15 ()Lio/github/flockstead/sdui/core/style/SduiSafeAreaEdges;
 	public final fun component16 ()Lio/github/flockstead/sdui/core/style/SduiCornerRadii;
 	public final fun component17 ()Lio/github/flockstead/sdui/core/style/SduiOffset;
+	public final fun component18 ()Ljava/lang/Double;
+	public final fun component19 ()Ljava/lang/Double;
 	public final fun component2 ()Lio/github/flockstead/sdui/core/style/SduiSize;
+	public final fun component20 ()Ljava/lang/Double;
+	public final fun component21 ()Ljava/lang/Double;
+	public final fun component22 ()Lio/github/flockstead/sdui/core/style/SduiTextScaling;
 	public final fun component3 ()Lio/github/flockstead/sdui/core/style/SduiSize;
 	public final fun component4 ()Ljava/lang/Double;
 	public final fun component5 ()Lio/github/flockstead/sdui/core/style/SduiColor;
@@ -5206,8 +5480,8 @@ public final class io/github/flockstead/sdui/core/style/SduiStyle {
 	public final fun component7 ()Lio/github/flockstead/sdui/core/style/SduiBorder;
 	public final fun component8 ()Ljava/lang/Double;
 	public final fun component9 ()Lio/github/flockstead/sdui/core/style/SduiShadow;
-	public final fun copy (Lio/github/flockstead/sdui/core/style/SduiEdgeInsets;Lio/github/flockstead/sdui/core/style/SduiSize;Lio/github/flockstead/sdui/core/style/SduiSize;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiColor;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiBorder;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiShadow;Lio/github/flockstead/sdui/core/style/SduiGradient;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiMaterial;Lio/github/flockstead/sdui/core/style/SduiAnimation;Lio/github/flockstead/sdui/core/style/SduiSafeAreaEdges;Lio/github/flockstead/sdui/core/style/SduiSafeAreaEdges;Lio/github/flockstead/sdui/core/style/SduiCornerRadii;Lio/github/flockstead/sdui/core/style/SduiOffset;)Lio/github/flockstead/sdui/core/style/SduiStyle;
-	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/style/SduiStyle;Lio/github/flockstead/sdui/core/style/SduiEdgeInsets;Lio/github/flockstead/sdui/core/style/SduiSize;Lio/github/flockstead/sdui/core/style/SduiSize;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiColor;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiBorder;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiShadow;Lio/github/flockstead/sdui/core/style/SduiGradient;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiMaterial;Lio/github/flockstead/sdui/core/style/SduiAnimation;Lio/github/flockstead/sdui/core/style/SduiSafeAreaEdges;Lio/github/flockstead/sdui/core/style/SduiSafeAreaEdges;Lio/github/flockstead/sdui/core/style/SduiCornerRadii;Lio/github/flockstead/sdui/core/style/SduiOffset;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/style/SduiStyle;
+	public final fun copy (Lio/github/flockstead/sdui/core/style/SduiEdgeInsets;Lio/github/flockstead/sdui/core/style/SduiSize;Lio/github/flockstead/sdui/core/style/SduiSize;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiColor;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiBorder;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiShadow;Lio/github/flockstead/sdui/core/style/SduiGradient;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiMaterial;Lio/github/flockstead/sdui/core/style/SduiAnimation;Lio/github/flockstead/sdui/core/style/SduiSafeAreaEdges;Lio/github/flockstead/sdui/core/style/SduiSafeAreaEdges;Lio/github/flockstead/sdui/core/style/SduiCornerRadii;Lio/github/flockstead/sdui/core/style/SduiOffset;Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiTextScaling;)Lio/github/flockstead/sdui/core/style/SduiStyle;
+	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/style/SduiStyle;Lio/github/flockstead/sdui/core/style/SduiEdgeInsets;Lio/github/flockstead/sdui/core/style/SduiSize;Lio/github/flockstead/sdui/core/style/SduiSize;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiColor;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiBorder;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiShadow;Lio/github/flockstead/sdui/core/style/SduiGradient;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiMaterial;Lio/github/flockstead/sdui/core/style/SduiAnimation;Lio/github/flockstead/sdui/core/style/SduiSafeAreaEdges;Lio/github/flockstead/sdui/core/style/SduiSafeAreaEdges;Lio/github/flockstead/sdui/core/style/SduiCornerRadii;Lio/github/flockstead/sdui/core/style/SduiOffset;Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiTextScaling;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/style/SduiStyle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAnimation ()Lio/github/flockstead/sdui/core/style/SduiAnimation;
 	public final fun getAspectRatio ()Ljava/lang/Double;
@@ -5223,10 +5497,15 @@ public final class io/github/flockstead/sdui/core/style/SduiStyle {
 	public final fun getHeight ()Lio/github/flockstead/sdui/core/style/SduiSize;
 	public final fun getIgnoresSafeArea ()Lio/github/flockstead/sdui/core/style/SduiSafeAreaEdges;
 	public final fun getMaterial ()Lio/github/flockstead/sdui/core/style/SduiMaterial;
+	public final fun getMaxHeight ()Ljava/lang/Double;
+	public final fun getMaxWidth ()Ljava/lang/Double;
+	public final fun getMinHeight ()Ljava/lang/Double;
+	public final fun getMinWidth ()Ljava/lang/Double;
 	public final fun getOffset ()Lio/github/flockstead/sdui/core/style/SduiOffset;
 	public final fun getOpacity ()Ljava/lang/Double;
 	public final fun getPadding ()Lio/github/flockstead/sdui/core/style/SduiEdgeInsets;
 	public final fun getShadow ()Lio/github/flockstead/sdui/core/style/SduiShadow;
+	public final fun getTextScaling ()Lio/github/flockstead/sdui/core/style/SduiTextScaling;
 	public final fun getWidth ()Lio/github/flockstead/sdui/core/style/SduiSize;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -5258,15 +5537,62 @@ public final class io/github/flockstead/sdui/core/style/SduiTextDecoration : jav
 	public static fun values ()[Lio/github/flockstead/sdui/core/style/SduiTextDecoration;
 }
 
+public final class io/github/flockstead/sdui/core/style/SduiTextOverflow : java/lang/Enum {
+	public static final field CLIP Lio/github/flockstead/sdui/core/style/SduiTextOverflow;
+	public static final field ELLIPSIS Lio/github/flockstead/sdui/core/style/SduiTextOverflow;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getRawValue ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/flockstead/sdui/core/style/SduiTextOverflow;
+	public static fun values ()[Lio/github/flockstead/sdui/core/style/SduiTextOverflow;
+}
+
+public abstract interface class io/github/flockstead/sdui/core/style/SduiTextScaling {
+	public static final field Companion Lio/github/flockstead/sdui/core/style/SduiTextScaling$Companion;
+	public static final field KEY Ljava/lang/String;
+	public static final field MAX_SCALE D
+}
+
+public final class io/github/flockstead/sdui/core/style/SduiTextScaling$Companion {
+	public static final field KEY Ljava/lang/String;
+	public static final field MAX_SCALE D
+	public final fun parse (Lio/github/flockstead/sdui/core/JsonValue;)Lio/github/flockstead/sdui/core/style/SduiTextScaling;
+}
+
+public final class io/github/flockstead/sdui/core/style/SduiTextScaling$Fixed : io/github/flockstead/sdui/core/style/SduiTextScaling {
+	public static final field INSTANCE Lio/github/flockstead/sdui/core/style/SduiTextScaling$Fixed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/flockstead/sdui/core/style/SduiTextScaling$System : io/github/flockstead/sdui/core/style/SduiTextScaling {
+	public static final field INSTANCE Lio/github/flockstead/sdui/core/style/SduiTextScaling$System;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/flockstead/sdui/core/style/SduiTextScaling$UpTo : io/github/flockstead/sdui/core/style/SduiTextScaling {
+	public fun <init> (D)V
+	public final fun component1 ()D
+	public final fun copy (D)Lio/github/flockstead/sdui/core/style/SduiTextScaling$UpTo;
+	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/style/SduiTextScaling$UpTo;DILjava/lang/Object;)Lio/github/flockstead/sdui/core/style/SduiTextScaling$UpTo;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getScale ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class io/github/flockstead/sdui/core/style/SduiTextStyle {
 	public static final field Companion Lio/github/flockstead/sdui/core/style/SduiTextStyle$Companion;
 	public fun <init> ()V
-	public fun <init> (Ljava/lang/Double;Ljava/lang/Integer;Lio/github/flockstead/sdui/core/style/SduiColor;Lio/github/flockstead/sdui/core/style/SduiTextAlign;Ljava/lang/Integer;Lio/github/flockstead/sdui/core/style/SduiFontFamily;Ljava/lang/Boolean;Ljava/lang/Double;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiTextDecoration;Lio/github/flockstead/sdui/core/style/SduiGradient;Ljava/lang/Double;)V
-	public synthetic fun <init> (Ljava/lang/Double;Ljava/lang/Integer;Lio/github/flockstead/sdui/core/style/SduiColor;Lio/github/flockstead/sdui/core/style/SduiTextAlign;Ljava/lang/Integer;Lio/github/flockstead/sdui/core/style/SduiFontFamily;Ljava/lang/Boolean;Ljava/lang/Double;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiTextDecoration;Lio/github/flockstead/sdui/core/style/SduiGradient;Ljava/lang/Double;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/Double;Ljava/lang/Integer;Lio/github/flockstead/sdui/core/style/SduiColor;Lio/github/flockstead/sdui/core/style/SduiTextAlign;Ljava/lang/Integer;Lio/github/flockstead/sdui/core/style/SduiFontFamily;Ljava/lang/Boolean;Ljava/lang/Double;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiTextDecoration;Lio/github/flockstead/sdui/core/style/SduiGradient;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiTextOverflow;)V
+	public synthetic fun <init> (Ljava/lang/Double;Ljava/lang/Integer;Lio/github/flockstead/sdui/core/style/SduiColor;Lio/github/flockstead/sdui/core/style/SduiTextAlign;Ljava/lang/Integer;Lio/github/flockstead/sdui/core/style/SduiFontFamily;Ljava/lang/Boolean;Ljava/lang/Double;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiTextDecoration;Lio/github/flockstead/sdui/core/style/SduiGradient;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiTextOverflow;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/Double;
 	public final fun component10 ()Lio/github/flockstead/sdui/core/style/SduiTextDecoration;
 	public final fun component11 ()Lio/github/flockstead/sdui/core/style/SduiGradient;
 	public final fun component12 ()Ljava/lang/Double;
+	public final fun component13 ()Lio/github/flockstead/sdui/core/style/SduiTextOverflow;
 	public final fun component2 ()Ljava/lang/Integer;
 	public final fun component3 ()Lio/github/flockstead/sdui/core/style/SduiColor;
 	public final fun component4 ()Lio/github/flockstead/sdui/core/style/SduiTextAlign;
@@ -5275,9 +5601,10 @@ public final class io/github/flockstead/sdui/core/style/SduiTextStyle {
 	public final fun component7 ()Ljava/lang/Boolean;
 	public final fun component8 ()Ljava/lang/Double;
 	public final fun component9 ()Ljava/lang/Double;
-	public final fun copy (Ljava/lang/Double;Ljava/lang/Integer;Lio/github/flockstead/sdui/core/style/SduiColor;Lio/github/flockstead/sdui/core/style/SduiTextAlign;Ljava/lang/Integer;Lio/github/flockstead/sdui/core/style/SduiFontFamily;Ljava/lang/Boolean;Ljava/lang/Double;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiTextDecoration;Lio/github/flockstead/sdui/core/style/SduiGradient;Ljava/lang/Double;)Lio/github/flockstead/sdui/core/style/SduiTextStyle;
-	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/style/SduiTextStyle;Ljava/lang/Double;Ljava/lang/Integer;Lio/github/flockstead/sdui/core/style/SduiColor;Lio/github/flockstead/sdui/core/style/SduiTextAlign;Ljava/lang/Integer;Lio/github/flockstead/sdui/core/style/SduiFontFamily;Ljava/lang/Boolean;Ljava/lang/Double;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiTextDecoration;Lio/github/flockstead/sdui/core/style/SduiGradient;Ljava/lang/Double;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/style/SduiTextStyle;
+	public final fun copy (Ljava/lang/Double;Ljava/lang/Integer;Lio/github/flockstead/sdui/core/style/SduiColor;Lio/github/flockstead/sdui/core/style/SduiTextAlign;Ljava/lang/Integer;Lio/github/flockstead/sdui/core/style/SduiFontFamily;Ljava/lang/Boolean;Ljava/lang/Double;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiTextDecoration;Lio/github/flockstead/sdui/core/style/SduiGradient;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiTextOverflow;)Lio/github/flockstead/sdui/core/style/SduiTextStyle;
+	public static synthetic fun copy$default (Lio/github/flockstead/sdui/core/style/SduiTextStyle;Ljava/lang/Double;Ljava/lang/Integer;Lio/github/flockstead/sdui/core/style/SduiColor;Lio/github/flockstead/sdui/core/style/SduiTextAlign;Ljava/lang/Integer;Lio/github/flockstead/sdui/core/style/SduiFontFamily;Ljava/lang/Boolean;Ljava/lang/Double;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiTextDecoration;Lio/github/flockstead/sdui/core/style/SduiGradient;Ljava/lang/Double;Lio/github/flockstead/sdui/core/style/SduiTextOverflow;ILjava/lang/Object;)Lio/github/flockstead/sdui/core/style/SduiTextStyle;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClipsOverflow ()Z
 	public final fun getColor ()Lio/github/flockstead/sdui/core/style/SduiColor;
 	public final fun getColorGradient ()Lio/github/flockstead/sdui/core/style/SduiGradient;
 	public final fun getFontFamily ()Lio/github/flockstead/sdui/core/style/SduiFontFamily;
@@ -5290,6 +5617,7 @@ public final class io/github/flockstead/sdui/core/style/SduiTextStyle {
 	public final fun getMinimumScaleFactor ()Ljava/lang/Double;
 	public final fun getTextAlign ()Lio/github/flockstead/sdui/core/style/SduiTextAlign;
 	public final fun getTextDecoration ()Lio/github/flockstead/sdui/core/style/SduiTextDecoration;
+	public final fun getTextOverflow ()Lio/github/flockstead/sdui/core/style/SduiTextOverflow;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

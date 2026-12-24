@@ -5,7 +5,8 @@
 // 余白で打ち消せないはみ出し（端まで広げた画像・色の帯など、わざと親の余白へ出したもの）は触らない。
 import type { SnapshotBox } from "./html-snapshot-types.ts";
 import { extent } from "./html-geometry.ts";
-import { border, px } from "./html-style.ts";
+import { border, innerWidth, px } from "./html-style.ts";
+import { centeredByMargins } from "./html-min-size.ts";
 import { trimBleedPadding } from "./html-bleed.ts";
 import { liftBleedingScrolls } from "./html-bleed-scroll.ts";
 
@@ -218,8 +219,8 @@ export function marginInsets(box: SnapshotBox, kids: readonly SnapshotBox[], mar
   let left = Math.min(...areas.map((r) => r.x)) - contentEdge(box, "left");
   let right = contentEdge(box, "right") - Math.max(...areas.map((r) => r.x + r.width));
   if (marginsRead) {
-    left = Math.min(left, ...flow.map((kid) => marginLimit(kid, "left")));
-    right = Math.min(right, ...flow.map((kid) => marginLimit(kid, "right")));
+    left = Math.min(left, ...flow.map((kid) => marginLimit(kid, "left", innerWidth(box))));
+    right = Math.min(right, ...flow.map((kid) => marginLimit(kid, "right", innerWidth(box))));
   }
   if (lone) right = Math.min(right, Math.max(0, px(flow[0]!.style["margin-right"]) ?? 0));
   return { left: left > SLACK ? Math.round(left) : 0, right: right > SLACK ? Math.round(right) : 0 };
@@ -238,7 +239,9 @@ export function readsMargins(root: SnapshotBox): boolean {
 }
 
 /** `marginInsets` の空きの上限：margin があればその値、margin の無い 1 行の切り取らない文字なら 0（中身なりの幅で狭い）、それ以外は上限なし。 */
-function marginLimit(kid: SnapshotBox, side: Side): number {
+function marginLimit(kid: SnapshotBox, side: Side, room: number): number {
+  // 幅の上限（max-width）で決まり真ん中に置いた箱の左右は、余白でなく使わなかった残り（html-limits.ts が上限と揃えで書く）。
+  if (centeredByMargins(kid, room)) return 0;
   const margin = px(kid.style[`margin-${side}`]);
   if (margin !== undefined) return Math.max(0, margin);
   // 切り取る文字（overflow・省略）は幅を決めて置いているので数えない。

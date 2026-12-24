@@ -146,7 +146,7 @@ extension EnvironmentValues {
     }
 
     /// 前もって組んだ子が、スクロールの枠（バーの裏を含む）と重なっているか（``SduiPrebuiltScrollContent``。外では真）。
-    /// `LazyVStack` が組む子と同じ範囲で、配置の検査の記録はこれが真の子だけを測る（#1046）。
+    /// `LazyVStack` が組む子と同じ範囲で、配置の検査の記録はこれが真の子だけを測る。
     var sduiRowInBounds: Bool {
         get { self[SduiRowInBoundsKey.self] }
         set { self[SduiRowInBoundsKey.self] = newValue }
@@ -168,7 +168,7 @@ private struct SduiScrollBoundsKey: EnvironmentKey {
 }
 
 /// 描かれていて（`onAppear` から `onDisappear` の間）、かつ ``EnvironmentValues/sduiRowShown`` が真の間を「出ている」とみなし、
-/// 出たら `appear`、出なくなったら `disappear` を呼ぶ（組むことと見えることを分ける。#1046）。
+/// 出たら `appear`、出なくなったら `disappear` を呼ぶ（組むことと見えることを分ける）。
 struct SduiShownLifecycle: ViewModifier {
     let appear: () -> Void
     let disappear: () -> Void

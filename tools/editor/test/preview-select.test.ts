@@ -23,6 +23,21 @@ function selectable(body: Json): string[] {
   return [...html.matchAll(/data-path="([^"]*)"/g)].map((match) => (match[1] as string).replaceAll("&quot;", '"'));
 }
 
+test("row・column の template を項目の数だけ描き、選べるのは 1 つだけ", () => {
+  const draw = (body: Json) => renderToStaticMarkup(createElement(ScreenPreview, { document: { version: 1, state: { colors: ["赤", "青❤️"] }, body }, onSelect: () => undefined }));
+  const template: Json = { type: "text", props: { text: "${index}:${item}" } };
+  for (const props of [{ items: "${state.colors}" }, { items: "${state.colors}", wrap: true }] as Json[]) {
+    for (const type of ["row", "column"]) {
+      const body: Json = { type, props, template };
+      const html = draw(body);
+      assert.ok(html.includes("0:赤") && html.includes("1:青❤️"), html);
+      assert.equal(selectable({ type, props: { items: ["赤", "青"] }, template }).filter((path) => path.includes("template")).length, 1);
+    }
+  }
+  const empty = draw({ type: "row", props: { items: [] }, template });
+  assert.ok(!empty.includes("0:"));
+});
+
 const first = JSON.stringify([{ slot: "children", index: 0 }]);
 
 test("どの部品も、キャンバスで押して選べる（絵のいちばん外に選ぶ印が付く）", () => {

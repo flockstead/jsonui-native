@@ -34,9 +34,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * 下のタブ（仕様 18 節）を、押して確かめる（#237）。タブの選び方・履歴の規則はコアの表（`SduiTabNavigation`）で確かめるので、
+ * 下のタブ（仕様 18 節）を、押して確かめる。タブの選び方・履歴の規則はコアの表（`SduiTabNavigation`）で確かめるので、
  * ここでは画面を残すか・戻る操作がどのタブに効くかという、描き方でしか分からないところを見る。
- * 2026-11-23 に実機で見つかった「タブを切り替えるたびに読み込み中が出る」（#233）を、エミュレータなしで捕まえる。
+ * 2026-11-23 に実機で見つかった「タブを切り替えるたびに読み込み中が出る」を、エミュレータなしで捕まえる。
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "en")
@@ -170,7 +170,7 @@ class SduiTabHostTest {
 
     /**
      * 最初に選ぶタブでないタブ（B）では、積んだ画面があれば戻る操作でそれを閉じ（B のまま）、最初の画面で戻ると最初に選ぶタブ（A）に
-     * 移る（Material の決まり。#234）。A の積んだ画面と B の履歴はそのまま残る。
+     * 移る（Material の決まり）。A の積んだ画面と B の履歴はそのまま残る。
      */
     @Test
     fun backOnAnotherTabsFirstScreenSelectsTheStartTab() {
@@ -241,7 +241,7 @@ class SduiTabHostTest {
     }
 
     /**
-     * フェードスルーの途中に透けて見える下地は、タブのバーの背景で塗る（#316。窓の既定の明るい色を見せない）。
+     * フェードスルーの途中に透けて見える下地は、タブのバーの背景で塗る（窓の既定の明るい色を見せない）。
      * 前のタブが薄れ終えた後、選んだタブはまだ小さいので、タブの所の左上の隅には下地だけが見える。
      */
     @Test
@@ -273,7 +273,7 @@ class SduiTabHostTest {
     }
 
     /**
-     * root でタブを移った同じアクション列の続きの navigate は、移った先（選んでいるタブ）に積む（18.1 節。#1238。完了のモーダルの
+     * root でタブを移った同じアクション列の続きの navigate は、移った先（選んでいるタブ）に積む（18.1 節。完了のモーダルの
      * 「注文の履歴を見る」＝ root でマイページ → 注文の履歴）。送った画面のタブの navigator からでも同じ。Swift の
      * `SduiTabHostTests.testNavigateAfterRootSwitchGoesToTheSelectedTab` と同じ。
      */

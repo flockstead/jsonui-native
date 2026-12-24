@@ -1,9 +1,9 @@
-// 画面ドキュメントが使う能力から「この JSON に要るライブラリの版」を出す純粋な関数（#1068）。
+// 画面ドキュメントが使う能力から「この JSON に要るライブラリの版」を出す純粋な関数。
 //
 // 能力表 schema/capabilities.json の since（その能力が入ったライブラリの版）を、画面が使うものについて集め、最大を取る。
 // - 部品の type・アクションの type・組み込みの関数（式の中の呼び出し）。
 // - 追加（additions）: type より細かい能力。props のキー（component "*" は共通の見た目）、値の形（shape）、アクションのパラメータ、
-//   列挙の値（value）。仕様 17 節の「版を上げずに足したもの」。
+//   列挙の値（value）、画面のバー（navigation）のキー。仕様 17 節の「版を上げずに足したもの」。
 // 古いライブラリは、知らないものを読み飛ばす・報告して既定で描く・アプリに渡す（17 節）ので、画面は落ちずに黙って崩れる。
 // 配信（tools/hosting）は公開のときにこの版を記録し、古いライブラリのアプリには読める版を返す。
 //
@@ -22,8 +22,12 @@ export interface Addition {
   action?: string;
   prop?: string;
   param?: string;
+  /** 画面のバー（ドキュメントの navigation）のキー。 */
+  navigation?: string;
   value?: string;
   shape?: "object" | "array" | "string" | "number";
+  /** 値が言語のタグのとき、先頭の言語（`zh`・`ko`）がこの中にあれば当たる（`zh-TW` のような地域・文字付きも。大文字小文字は区別しない）。 */
+  languages?: string[];
   since: string;
   older?: string;
 }
@@ -87,7 +91,8 @@ const shapeOf = (value: Json): Addition["shape"] | null =>
 const matches = (addition: Addition, value: Json): boolean =>
   value !== null &&
   !(Array.isArray(value) && value.length === 0) &&
-  (addition.value === undefined || value === addition.value) && (addition.shape === undefined || shapeOf(value) === addition.shape);
+  (addition.value === undefined || value === addition.value) && (addition.shape === undefined || shapeOf(value) === addition.shape) &&
+  (addition.languages === undefined || (typeof value === "string" && addition.languages.includes((value.split(/[-_]/)[0] ?? "").toLowerCase())));
 
 /** 画面ドキュメント（か骨格）に要るライブラリの版と、それを決めた能力。 */
 export function requiredLibrary(document: Json, table: LibraryTable = DEFAULT_TABLE): LibraryRequirement {
@@ -103,10 +108,19 @@ export function requiredLibrary(document: Json, table: LibraryTable = DEFAULT_TA
     needs.push(older === undefined ? { path, feature, since } : { path, feature, since, older });
   };
   const additionFeature = (a: Addition): string =>
-    a.component !== undefined
-      ? `prop:${a.component}.${a.prop}${a.value !== undefined ? `=${a.value}` : ""}${a.shape !== undefined ? `(${a.shape})` : ""}`
-      : `action:${a.action}.${a.param}${a.value !== undefined ? `=${a.value}` : ""}${a.shape !== undefined ? `(${a.shape})` : ""}`;
+    a.navigation !== undefined
+      ? `navigation:${a.navigation}`
+      : a.component !== undefined
+      ? `prop:${a.component}.${a.prop}${a.value !== undefined ? `=${a.value}` : ""}${a.shape !== undefined ? `(${a.shape})` : ""}${a.languages !== undefined ? `(${a.languages.join("・")})` : ""}`
+      : `action:${a.action}.${a.param}${a.value !== undefined ? `=${a.value}` : ""}${a.shape !== undefined ? `(${a.shape})` : ""}${a.languages !== undefined ? `(${a.languages.join("・")})` : ""}`;
 
+  if (isObject(document) && isObject(document.navigation)) {
+    for (const a of ADDITIONS) {
+      if (a.navigation === undefined) continue;
+      const value = document.navigation[a.navigation];
+      if (value !== undefined && matches(a, value)) need(`/navigation/${pointerKey(a.navigation)}`, additionFeature(a), a.since, a.older);
+    }
+  }
   walkDocument(document, {
     node: (node, path) => {
       const type = node.type as string;

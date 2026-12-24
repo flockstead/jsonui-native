@@ -59,6 +59,39 @@ final class SduiRendererTests: XCTestCase {
         XCTAssertNotNil(renderer.cgImage)
     }
 
+    /// 次の描画を待つ間に列が取り消されたら、並びを動かさない（取り消されていなければ動かす）。
+    @MainActor
+    func testScrollDoesNotMoveAfterCancellation() async {
+        let targets = SduiScrollTargets()
+        var moved = 0
+        targets.register("s", token: UUID()) { _, _ in moved += 1; return true }
+        let request = SduiScrollRequest(target: "s", position: .top, animated: false)
+        let cancelled = Task { @MainActor in await targets.scroll(request) }
+        cancelled.cancel()
+        _ = await cancelled.value
+        XCTAssertEqual(moved, 0)
+        let result = await targets.scroll(request)
+        XCTAssertEqual(result, .handled())
+        XCTAssertEqual(moved, 1)
+    }
+
+    /// 出ていない並びでも、`firstFit` の下にあるなら報告しない。出ている並びに行き先が無いときは、いつも報告する。
+    @MainActor
+    func testScrollToAListNotChosenByFirstFitIsNotReported() throws {
+        let document = try SduiDocument.parse(Data("""
+        {"type": "column", "children": [{"type": "firstFit", "children": [{"type": "row"}, {"type": "scroll", "id": "tabs"}]}, {"type": "scroll", "id": "off", "visible": false}]}
+        """.utf8))
+        let targets = SduiScreenModel(document: document, env: .object([:])).scrollTargets
+        func scroll(_ target: String) -> SduiActionResult {
+            targets.scrollNow(SduiScrollRequest(target: target, position: .top, animated: false))
+        }
+        XCTAssertEqual(scroll("tabs"), .handled())
+        XCTAssertEqual(scroll("off"), .notHandled)
+        XCTAssertEqual(scroll("nope"), .notHandled)
+        targets.register("tabs", token: UUID()) { _, _ in false }
+        XCTAssertEqual(scroll("tabs"), .notHandled)
+    }
+
     /// `scrollTo` の並びの表: 後に入った同じ id の並びを動かし、それが消えたら先のものに戻る。id は Unicode スカラーで比べる。
     @MainActor
     func testScrollTargetsKeepTheLatestEntry() {
@@ -405,7 +438,7 @@ final class SduiRendererTests: XCTestCase {
         XCTAssertTrue(buffer.insert(SduiIssue(.invalidProp, at: "body.props.color", "y")))
     }
 
-    /// debounceMs 付きの onEndReached を、前の列の実行中に期限で捨てたら、その列が終わったときに読み直す（#607。仕様 14.1 節）。
+    /// debounceMs 付きの onEndReached を、前の列の実行中に期限で捨てたら、その列が終わったときに読み直す（仕様 14.1 節）。
     func testDebouncedEndReachedDroppedAtTheDeadlineIsRetried() async throws {
         let document = try SduiDocument.parse(#"""
         {"state":{"n":0},"body":{"type":"list","onEndReached":{"do":[

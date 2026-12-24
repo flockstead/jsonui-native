@@ -41,7 +41,9 @@ internal fun SduiComponent.followsCrossAxis(style: SduiStyle, slot: SduiChildSlo
  */
 internal fun SduiNode.mayHaveCrossFollowers(axis: SduiAxis, theme: SduiTheme?): Boolean {
     val crossKey = if (axis == SduiAxis.HORIZONTAL) "height" else "width"
-    return children.any { child ->
+    // `template` を繰り返す並びは、子の代わりに `template` を見る。
+    val arranged = if (repeatsTemplate) listOfNotNull(slots["template"]) else children
+    return arranged.any { child ->
         val props = (child.props as? JsonValue.Object)?.fields.orEmpty()
         child.type in CROSS_FOLLOWER_TYPES || theme?.defaults?.get(child.type)?.isNotEmpty() == true ||
             props["style"] != null || props[crossKey].let { it != null && it !is JsonValue.Number }
@@ -55,17 +57,21 @@ private val CROSS_FOLLOWER_TYPES = setOf("list", "grid", "pager", "swipeCards", 
  * 合わせる子で分け合わないものは、主軸の固定の長さ（[length]）を並べる順の場所で取っておき、後で測る。固定の長さも無ければ
  * 中身の主軸の長さにする（ほかの分け合わない子のすぐ後に測る）。
  */
-private data class HuggingChild(val weighted: Boolean = false, val follows: Boolean = false, val length: Dp? = null)
+internal data class HuggingChild(val weighted: Boolean = false, val follows: Boolean = false, val length: Dp? = null, val capped: Boolean = false)
 
-private data class HuggingChildModifier(val weighted: Boolean, val follows: Boolean, val length: Dp?) : ParentDataModifier {
+private data class HuggingChildModifier(val weighted: Boolean, val follows: Boolean, val length: Dp?, val capped: Boolean = false) : ParentDataModifier {
     override fun Density.modifyParentData(parentData: Any?): Any {
         val current = parentData as? HuggingChild ?: HuggingChild()
-        return HuggingChild(current.weighted || weighted, current.follows || follows, length ?: current.length)
+        return HuggingChild(current.weighted || weighted, current.follows || follows, length ?: current.length, current.capped || capped)
     }
 }
 
-/** [SduiHuggingLinear] の中で、ほかの子を測った残りを分け合う（`Row`・`Column` の `Modifier.weight(1f)` と同じ）。 */
-internal fun Modifier.huggingWeight(): Modifier = then(HuggingChildModifier(weighted = true, follows = false, length = null))
+/**
+ * [SduiHuggingLinear] の中で、ほかの子を測った残りを分け合う（`Row`・`Column` の `Modifier.weight(1f)` と同じ）。
+ * [capped] なら、分けた長さより短くてよい（`weight(1f, fill = false)` と同じ。`maxWidth` / `maxHeight` のある子）。
+ */
+internal fun Modifier.huggingWeight(capped: Boolean = false): Modifier =
+    then(HuggingChildModifier(weighted = true, follows = false, length = null, capped = capped))
 
 /**
  * [SduiHuggingLinear] の中で、交わる向きをほかの子の最大に合わせ、並べ方の交わる向きの長さには数えない。[length] は主軸の
@@ -75,7 +81,7 @@ internal fun Modifier.huggingFollow(length: Dp?): Modifier = then(HuggingChildMo
 
 /**
  * 交わる向きの長さが決まっていない `row`（[axis] が横。揃えは [verticalAlignment]）・`column`（縦。[horizontalAlignment]）で、子に [followsCrossAxis] のものがありうるときの並べ方
- * （仕様 13 節。#489・#492）。
+ * （仕様 13 節）。
  *
  * それ以外は `Row`・`Column`（`spacedBy(spacing)` と交わる向きの揃え）と同じに並べる。分け合わない子を前から順に残りの長さで測り、
  * 分け合う子（[huggingWeight]）に最後の残りを等分する。違うのは、交わる向きを合わせる子（[huggingFollow]）を、ほかの子の
@@ -89,9 +95,9 @@ internal fun Modifier.huggingFollow(length: Dp?): Modifier = then(HuggingChildMo
  *   固有の大きさ（intrinsics）で見積もって残りから引き、分け合う子を測った後に、ほかの子の交わる向きの最大で測る（SwiftUI と同じ
  *   長さになる）。中に `LazyColumn`・`BoxWithConstraints`（`SubcomposeLayout`）があって固有の大きさを出せないとき・合わせない
  *   分け合う子が無いときは、分け合わない子をすべて測った後、分け合う子より先に、それまでの交わる向きの最大で測る。前者のときは、分け合う子の
- *   交わる向きも固有の大きさで見積もって最大に入れる（主軸は中身の長さの子が何も取らないとした等分。#539）。分け合う子が実際に
+ *   交わる向きも固有の大きさで見積もって最大に入れる（主軸は中身の長さの子が何も取らないとした等分）。分け合う子が実際に
  *   取った交わる向きが見積もりと違えば（`aspectRatio` の子・文字の折り返しなど、主軸の長さで変わるもの）、それを覚えてもう 1 度
- *   測る（最初の 1 回だけ見積もりの長さで描く。#626）。分け合う子が固有の大きさを出せず、測った長さも変わり続けるときだけ、
+ *   測る（最初の 1 回だけ見積もりの長さで描く）。分け合う子が固有の大きさを出せず、測った長さも変わり続けるときだけ、
  *   SwiftUI の長さと違いうる（既知の差）。
  *
  * `Row`・`Column` と違う所（どちらも SwiftUI の `SduiLinearLayout` と同じ）:
@@ -159,13 +165,13 @@ internal fun SduiHuggingLinear(
         }
         // 先に測った中身の長さの合わせる子の交わる向き（並べ方の交わる向きの長さに入れ、はみ出させない）。
         var earlyCross = 0
-        // 中身の長さの子を、分け合う子の見積もりで先に測ったか（そうなら、分け合う子が実際に取った長さを覚える。#626）。
+        // 中身の長さの子を、分け合う子の見積もりで先に測ったか（そうなら、分け合う子が実際に取った長さを覚える）。
         val estimated = turns == null && contentSized.isNotEmpty()
         if (estimated) {
-            // 合わせない分け合う子の交わる向きも、固有の大きさで見積もって入れる（まだ測れないため。#539）。主軸は、中身の長さの
+            // 合わせない分け合う子の交わる向きも、固有の大きさで見積もって入れる（まだ測れないため）。主軸は、中身の長さの
             // 子が何も取らないとしたときの等分で見積もる。見積もれない子（中に LazyColumn など）は数えない。見積もりが実際より
             // 長いこと（aspectRatio の子など、幅が広いほど高い子）があるので、並べ方の交わる向きの長さにも入れる。
-            // 前の測りで分け合う子が実際に取った交わる向きがあれば、見積もりの代わりにそれを使う（#626）。
+            // 前の測りで分け合う子が実際に取った交わる向きがあれば、見積もりの代わりにそれを使う。
             val measured = placeables.maxOfOrNull { it?.let(::cross) ?: 0 } ?: 0
             val sharing = hint.crossFor(constraints)
                 ?: sharingCross(measurables, marks, used, totalGap, if (bounded) mainMax else mainMin, horizontal)
@@ -194,11 +200,11 @@ internal fun SduiHuggingLinear(
             }
         }
         weighted.filterNot { marks[it].follows }.forEach { index ->
-            placeables[index] = measurables[index].measure(constraints(shares[index], shares[index], 0, crossMax))
+            placeables[index] = measurables[index].measure(constraints(if (marks[index].capped) 0 else shares[index], shares[index], 0, crossMax))
         }
         if (estimated && !isLookingAhead) {
             // 先に測った中身の長さの子の交わる向きは、分け合う子の見積もりで決めた。分け合う子が実際に取った交わる向きと違えば
-            // 覚えておき、もう 1 度測ってそろえる（SwiftUI が測り直すのと同じ長さになる。最初の 1 回だけ見積もりの長さで描く。#626）。
+            // 覚えておき、もう 1 度測ってそろえる（SwiftUI が測り直すのと同じ長さになる。最初の 1 回だけ見積もりの長さで描く）。
             val actual = weighted.filterNot { marks[it].follows }.maxOfOrNull { index -> placeables[index]?.let(::cross) ?: 0 } ?: 0
             val measuredOthers = measurables.indices.filterNot { marks[it].follows || marks[it].weighted }
                 .maxOfOrNull { index -> placeables[index]?.let(::cross) ?: 0 } ?: 0
@@ -216,7 +222,7 @@ internal fun SduiHuggingLinear(
                 measurable.measure(constraints(0, turn, follow, follow))
             } else {
                 val length = if (mark.weighted) shares[index] else reserved[index]
-                measurable.measure(constraints(length, length, follow, follow))
+                measurable.measure(constraints(if (mark.capped) 0 else length, length, follow, follow))
             }
         }
         val contentMain = placeables.sumOf { it?.let(::main) ?: 0 } + totalGap

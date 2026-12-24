@@ -2298,7 +2298,7 @@
       }
     },
     {
-      "name": "textField は空・日本語・絵文字と上限ちょうどの文字。maxLength を超える候補（テスト＝3 文字）は入れない",
+      "name": "textField は空・日本語・絵文字と上限ちょうどの文字。maxLength を超える候補（テスト＝3 文字）と、今の表示と同じ文字（null の欄の空）は入れない",
       "screen": {
         "body": {
           "type": "column",
@@ -2336,7 +2336,7 @@
                 "location": "body.children.0",
                 "event": "input",
                 "outcomes": [],
-                "value": ""
+                "value": "❤️"
               }
             ],
             "test": {
@@ -2345,13 +2345,13 @@
                 {
                   "input": {
                     "id": "q",
-                    "value": ""
+                    "value": "❤️"
                   }
                 },
                 {
                   "expect": {
                     "state": {
-                      "q": ""
+                      "q": "❤️"
                     }
                   }
                 }
@@ -2940,6 +2940,104 @@
               }
             ],
             "test": null
+          }
+        ],
+        "states": 2,
+        "truncated": false,
+        "truncatedBy": [],
+        "notExplored": [],
+        "returns": []
+      }
+    },
+    {
+      "name": "描画で走らないイベントは手にしない（scroll の onTap、改行する入力欄の onSubmit）。押せるものにも数えない（出ない scroll の onTap は neverOperable でなく、scroll だけが残れば deadEnd）",
+      "screen": {
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "button",
+              "id": "go",
+              "props": {
+                "title": "go"
+              },
+              "onTap": [
+                {
+                  "type": "setState",
+                  "path": "done",
+                  "value": true
+                }
+              ],
+              "visible": "${!state.done}"
+            },
+            {
+              "type": "scroll",
+              "id": "area",
+              "children": [],
+              "onTap": [
+                {
+                  "type": "setState",
+                  "path": "bad",
+                  "value": {}
+                }
+              ]
+            },
+            {
+              "type": "scroll",
+              "id": "gone",
+              "visible": "${state.done == null}",
+              "children": [],
+              "onTap": [
+                {
+                  "type": "back"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "name",
+              "props": {
+                "text": "${state.bad.name}"
+              }
+            }
+          ]
+        },
+        "state": {
+          "done": false,
+          "bad": null
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "kind": "deadEnd",
+            "code": "",
+            "location": "body",
+            "steps": [
+              {
+                "node": "go",
+                "location": "body.children.0",
+                "event": "onTap",
+                "outcomes": [],
+                "value": null
+              }
+            ],
+            "test": {
+              "name": "この手順の後に押せるものが無くなる。押せるはずのノードを expect の visible・enabled に足す",
+              "steps": [
+                {
+                  "tap": "go"
+                },
+                {
+                  "expect": {
+                    "state": {
+                      "done": true,
+                      "bad": null
+                    }
+                  }
+                }
+              ]
+            }
           }
         ],
         "states": 2,
@@ -8941,6 +9039,616 @@
           }
         ],
         "states": 1,
+        "truncated": false,
+        "truncatedBy": [],
+        "notExplored": [],
+        "returns": []
+      }
+    },
+    {
+      "name": "navigate の onResult は画面の data で走る。送ったノードの data は、onResult の列にも call の先にも見えない",
+      "screen": {
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "column",
+              "data": {
+                "n": {
+                  "request": {
+                    "endpoint": "n"
+                  },
+                  "initial": {
+                    "a": 1
+                  }
+                }
+              },
+              "children": [
+                {
+                  "type": "button",
+                  "id": "open",
+                  "props": {
+                    "title": "open"
+                  },
+                  "onTap": [
+                    {
+                      "type": "navigate",
+                      "route": "pick",
+                      "onResult": [
+                        {
+                          "type": "setState",
+                          "path": "after",
+                          "value": "${data.n.value.a}"
+                        },
+                        {
+                          "type": "call",
+                          "name": "save"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "actions": {
+          "save": [
+            {
+              "type": "setState",
+              "path": "saved",
+              "value": "${data.n.value.a}"
+            }
+          ]
+        },
+        "state": {
+          "after": null,
+          "saved": null
+        }
+      },
+      "results": {
+        "pick": [
+          1
+        ]
+      },
+      "expect": {
+        "findings": [
+          {
+            "kind": "undefinedRead",
+            "code": "data.n",
+            "location": "actions.save.0.value",
+            "steps": [
+              {
+                "node": "open",
+                "location": "body.children.0.children.0",
+                "event": "onTap",
+                "outcomes": [
+                  "result"
+                ],
+                "value": null
+              }
+            ],
+            "test": {
+              "name": "data.n を読む（actions.save.0.value）のは確かめない。直した後の表示を expect に足す",
+              "given": {
+                "actions": {
+                  "navigate": [
+                    {
+                      "handled": 1
+                    }
+                  ]
+                }
+              },
+              "steps": [
+                {
+                  "tap": "open"
+                },
+                {
+                  "expect": {
+                    "state": {
+                      "after": null,
+                      "saved": null
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "undefinedRead",
+            "code": "data.n",
+            "location": "onResult.0.value",
+            "steps": [
+              {
+                "node": "open",
+                "location": "body.children.0.children.0",
+                "event": "onTap",
+                "outcomes": [
+                  "result"
+                ],
+                "value": null
+              }
+            ],
+            "test": {
+              "name": "data.n を読む（onResult.0.value）のは確かめない。直した後の表示を expect に足す",
+              "given": {
+                "actions": {
+                  "navigate": [
+                    {
+                      "handled": 1
+                    }
+                  ]
+                }
+              },
+              "steps": [
+                {
+                  "tap": "open"
+                },
+                {
+                  "expect": {
+                    "state": {
+                      "after": null,
+                      "saved": null
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "states": 1,
+        "truncated": false,
+        "truncatedBy": [],
+        "notExplored": [],
+        "returns": []
+      }
+    },
+    {
+      "name": "バーの左のボタン（leadingActions）は、右（actions）の後にたどる。同じ誤りに届くのが両方なら、右の手順を出す",
+      "screen": {
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "text",
+              "id": "r",
+              "props": {
+                "text": "${state.result.n}"
+              },
+              "visible": "${state.done}"
+            },
+            {
+              "type": "text",
+              "id": "s",
+              "props": {
+                "text": "${state.menu.n}"
+              },
+              "visible": "${state.open}"
+            }
+          ]
+        },
+        "navigation": {
+          "leadingActions": [
+            {
+              "id": "menu",
+              "label": "メニュー",
+              "onTap": [
+                {
+                  "type": "setState",
+                  "path": "done",
+                  "value": true
+                },
+                {
+                  "type": "setState",
+                  "path": "open",
+                  "value": true
+                }
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "id": "save",
+              "label": "保存",
+              "onTap": [
+                {
+                  "type": "setState",
+                  "path": "done",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        },
+        "state": {
+          "done": false,
+          "open": false
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "kind": "undefinedRead",
+            "code": "state.result",
+            "location": "body.children.0.props.text",
+            "steps": [
+              {
+                "node": "save",
+                "location": "navigation.actions.0",
+                "event": "onTap",
+                "outcomes": [],
+                "value": null
+              }
+            ],
+            "test": null
+          },
+          {
+            "kind": "undefinedRead",
+            "code": "state.menu",
+            "location": "body.children.1.props.text",
+            "steps": [
+              {
+                "node": "menu",
+                "location": "navigation.leadingActions.0",
+                "event": "onTap",
+                "outcomes": [],
+                "value": null
+              }
+            ],
+            "test": null
+          }
+        ],
+        "states": 3,
+        "truncated": false,
+        "truncatedBy": [],
+        "notExplored": [],
+        "returns": []
+      }
+    },
+    {
+      "name": "並べ替えられる list は、1 行目を 2 行目の後ろへ動かす手を起こす（bind に書いてから、動かした項目の item・index で onReorder）。テストでは reorder の手順に書く",
+      "screen": {
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "list",
+              "id": "rows",
+              "props": {
+                "items": "${state.rows}",
+                "reorder": {
+                  "bind": "rows"
+                }
+              },
+              "template": {
+                "type": "text",
+                "id": "row",
+                "props": {
+                  "text": "${item.n}"
+                }
+              },
+              "onReorder": [
+                {
+                  "type": "setState",
+                  "path": "moved",
+                  "value": "${item}"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "who",
+              "props": {
+                "text": "${state.moved.name}"
+              }
+            }
+          ]
+        },
+        "state": {
+          "rows": [
+            {
+              "n": "a"
+            },
+            {
+              "n": "b"
+            }
+          ],
+          "moved": null
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "kind": "undefinedRead",
+            "code": "state.moved.name",
+            "location": "body.children.1.props.text",
+            "steps": [
+              {
+                "node": "rows",
+                "location": "body.children.0",
+                "event": "onReorder",
+                "outcomes": [],
+                "value": null
+              }
+            ],
+            "test": {
+              "name": "state.moved.name を読む（body.children.1.props.text）のは確かめない。直した後の表示を expect に足す",
+              "steps": [
+                {
+                  "reorder": {
+                    "id": "rows",
+                    "from": 0,
+                    "to": 1
+                  }
+                },
+                {
+                  "expect": {
+                    "state": {
+                      "rows": [
+                        {
+                          "n": "b"
+                        },
+                        {
+                          "n": "a"
+                        }
+                      ],
+                      "moved": {
+                        "n": "a"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "states": 3,
+        "truncated": false,
+        "truncatedBy": [],
+        "notExplored": [],
+        "returns": []
+      }
+    },
+    {
+      "name": "並べ替えの手は onReorder が無くても起こし（並びが変わる）、押せるものに数える。1 行・items が bind と別の並び・横の list では起こさない",
+      "screen": {
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "list",
+              "id": "rows",
+              "props": {
+                "items": "${state.rows}",
+                "reorder": {
+                  "bind": "rows"
+                }
+              },
+              "template": {
+                "type": "text",
+                "id": "row",
+                "props": {
+                  "text": "${item}"
+                }
+              }
+            },
+            {
+              "type": "list",
+              "id": "one",
+              "props": {
+                "items": "${state.one}",
+                "reorder": {
+                  "bind": "one"
+                }
+              },
+              "template": {
+                "type": "text",
+                "id": "one-row",
+                "props": {
+                  "text": "${item}"
+                }
+              },
+              "onReorder": [
+                {
+                  "type": "setState",
+                  "path": "bad",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "type": "list",
+              "id": "filtered",
+              "props": {
+                "items": "${append(state.rows, 'z')}",
+                "reorder": {
+                  "bind": "rows"
+                }
+              },
+              "template": {
+                "type": "text",
+                "id": "filtered-row",
+                "props": {
+                  "text": "${item}"
+                }
+              },
+              "onReorder": [
+                {
+                  "type": "setState",
+                  "path": "bad",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "type": "list",
+              "id": "side",
+              "props": {
+                "items": "${state.rows}",
+                "axis": "horizontal",
+                "reorder": {
+                  "bind": "rows"
+                }
+              },
+              "template": {
+                "type": "text",
+                "id": "side-row",
+                "props": {
+                  "text": "${item}"
+                }
+              },
+              "onReorder": [
+                {
+                  "type": "setState",
+                  "path": "bad",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "type": "button",
+              "id": "go",
+              "props": {
+                "title": "go"
+              },
+              "onTap": [
+                {
+                  "type": "setState",
+                  "path": "gone",
+                  "value": true
+                }
+              ],
+              "visible": "${state.gone != true}"
+            }
+          ]
+        },
+        "state": {
+          "rows": [
+            "a",
+            "b",
+            "c"
+          ],
+          "one": [
+            "x"
+          ]
+        }
+      },
+      "expect": {
+        "findings": [],
+        "states": 4,
+        "truncated": false,
+        "truncatedBy": [],
+        "notExplored": [],
+        "returns": []
+      }
+    },
+    {
+      "name": "項目の中の list の並べ替えは、テストで 1 件目の項目の番号を付けて指す。並びを見て押せなくなるボタンは neverOperable にしない（たどるのは 1 通りの並びだけ）",
+      "screen": {
+        "body": {
+          "type": "column",
+          "children": [
+            {
+              "type": "list",
+              "id": "outer",
+              "props": {
+                "items": "${state.groups}"
+              },
+              "template": {
+                "type": "list",
+                "id": "in",
+                "props": {
+                  "items": "${state.rows}",
+                  "reorder": {
+                    "bind": "rows"
+                  }
+                },
+                "template": {
+                  "type": "text",
+                  "id": "row",
+                  "props": {
+                    "text": "${item}"
+                  }
+                },
+                "onReorder": [
+                  {
+                    "type": "setState",
+                    "path": "last",
+                    "value": "${state.missing.name}"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "button",
+              "id": "last",
+              "props": {
+                "title": "last"
+              },
+              "onTap": [],
+              "disabled": "${state.rows[0] != 'c'}"
+            }
+          ]
+        },
+        "state": {
+          "groups": [
+            1,
+            2
+          ],
+          "rows": [
+            "a",
+            "b",
+            "c"
+          ],
+          "last": null
+        }
+      },
+      "expect": {
+        "findings": [
+          {
+            "kind": "undefinedRead",
+            "code": "state.missing",
+            "location": "body.children.0.template.onReorder.0.value",
+            "steps": [
+              {
+                "node": "in",
+                "location": "body.children.0.template",
+                "event": "onReorder",
+                "outcomes": [],
+                "value": null
+              }
+            ],
+            "test": {
+              "name": "state.missing を読む（body.children.0.template.onReorder.0.value）のは確かめない。直した後の表示を expect に足す",
+              "steps": [
+                {
+                  "reorder": {
+                    "id": "in[0]",
+                    "from": 0,
+                    "to": 1
+                  }
+                },
+                {
+                  "expect": {
+                    "state": {
+                      "groups": [
+                        1,
+                        2
+                      ],
+                      "rows": [
+                        "b",
+                        "a",
+                        "c"
+                      ],
+                      "last": null
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "states": 2,
         "truncated": false,
         "truncatedBy": [],
         "notExplored": [],

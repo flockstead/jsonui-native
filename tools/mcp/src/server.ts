@@ -1,4 +1,4 @@
-// HTML の取り込みの MCP サーバ（#1038）。標準入出力で話す。標準出力は MCP の通信だけに使い、ログは標準エラーへ。
+// HTML の取り込みの MCP サーバ。標準入出力で話す。標準出力は MCP の通信だけに使い、ログは標準エラーへ。
 // 使い方は tools/mcp/README.md。
 
 import { readFileSync } from "node:fs";

@@ -23,7 +23,7 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * Canvas で描く部品（`chart`・`barcode`・`qrCode`）を共通のスタイル（`width`・`height`・`aspectRatio`）で大きくしたとき、
  * 絵が枠いっぱいに広がって描かれること。スタイルの大きさの枠は中身の最小の制約をゆるめる（`wrapContentSize`）ので、Canvas が
- * 広がらないと高さか幅が 0 になり、外枠（描画の記録・配置の検査が見るもの）は正しいまま何も描かれない（#1691。`confetti` の同じ崩れは
+ * 広がらないと高さか幅が 0 になり、外枠（描画の記録・配置の検査が見るもの）は正しいまま何も描かれない（`confetti` の同じ崩れは
  * [SduiConfettiTest]）。ここでは絵の中の画素を読み、枠の下の端の帯に色があるかを見る。
  */
 @RunWith(RobolectricTestRunner::class)

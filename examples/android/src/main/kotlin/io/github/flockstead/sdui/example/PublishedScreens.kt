@@ -166,7 +166,7 @@ fun PublishedScreen(name: String, params: JsonValue = JsonValue.Null, theme: Sdu
     }
 }
 
-/** 読み込んで描いている公開画面の印（端末の煙テストが、開けたかを見る。#1143）。 */
+/** 読み込んで描いている公開画面の印（端末の煙テストが、開けたかを見る）。 */
 internal fun publishedScreenTag(name: String): String = "published:$name"
 
 /** 取得を待つ間の表示。文字ではなく、画面の中央に OS 標準のくるくるを出す（iOS の見本の `ProgressView` と同じ）。 */

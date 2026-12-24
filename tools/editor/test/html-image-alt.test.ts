@@ -1,4 +1,4 @@
-// 画像の alt を image の alt に写す（html-a11y.ts の nameImage、#1517）。実在のページを一括で取り込んで、文字の無い「画像だけのリンク」
+// 画像の alt を image の alt に写す（html-a11y.ts の nameImage）。実在のページを一括で取り込んで、文字の無い「画像だけのリンク」
 // （バナー・商品の写真）が、img に alt があるのに読み上げの名前の無い押せる部品として公開の前の検査に出ていたもの。
 import assert from "node:assert/strict";
 import { test } from "node:test";

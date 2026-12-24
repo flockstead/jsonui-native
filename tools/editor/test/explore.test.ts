@@ -37,7 +37,7 @@ test("共有の表 schema/samples/screen-explore を全部回し、出したテ�
       const want = canonicalJson(c.expect as Json);
       const got = canonicalJson(actual as unknown as Json);
       if (want !== got) failures.push(`${name}\n  want ${want}\n  got  ${got}`);
-      // 出したテストは手順を走らせられる。報告を確かめるテスト（expect.issues）は、直す前のこの画面では報告の確かめだけで落ちる（#1484）。
+      // 出したテストは手順を走らせられる。報告を確かめるテスト（expect.issues）は、直す前のこの画面では報告の確かめだけで落ちる。
       for (const f of result.findings) {
         if (f.test === null) continue;
         const replay = await runScreenTest(doc, f.test);

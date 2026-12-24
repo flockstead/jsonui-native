@@ -284,7 +284,10 @@
       }
      ]
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "div",
@@ -331,7 +334,10 @@
      },
      "children": [],
      "text": "ヘルプ",
-     "textWidth": 33.78
+     "textWidth": 33.78,
+     "written": {
+      "width": "ratio"
+     }
     },
     {
      "tag": "span",
@@ -357,7 +363,10 @@
      "text": "+",
      "textWidth": 6.44
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "div",
@@ -430,7 +439,10 @@
      "text": "右の札",
      "textWidth": 33.27
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "div",
@@ -479,7 +491,10 @@
      },
      "children": [],
      "text": "新着",
-     "textWidth": 11
+     "textWidth": 11,
+     "written": {
+      "width": "fixed"
+     }
     },
     {
      "tag": "span",
@@ -578,7 +593,10 @@
      "text": "★★",
      "textWidth": 23
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   }
  ],
  "viewportWidth": 390,

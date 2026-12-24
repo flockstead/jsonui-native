@@ -9,8 +9,8 @@ public struct SduiScrollRequest: Sendable, Hashable {
         case top
         /// 末尾（横の並びでは書く向きの終わりの側。左から右の言語では右端）。
         case bottom
-        /// キー。`key` を評価した文字列（数値は `JsonNumberFormat.canonical` の形）。
-        case key(String)
+        /// キー。`key` を評価した文字列（数値は `JsonNumberFormat.canonical` の形）と、枠のどこに合わせるか。
+        case key(String, align: SduiScrollAlign = .start)
     }
 
     /// 動かす `scroll`・`list`・`grid` の `id`。

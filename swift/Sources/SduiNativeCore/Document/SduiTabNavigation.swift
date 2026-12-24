@@ -122,7 +122,7 @@ public struct SduiTabNavigation: Sendable, Hashable {
         let root = roots[index]
         let stack = stacks[index]
         // `params` を渡していない（`null`）か空（`{}`。JSON の `navigate` で `params` を書かないとパーサーが `{}` にする）なら、
-        // 最初の画面に戻る（作り直さない。18.1 節。#521）。
+        // 最初の画面に戻る（作り直さない。18.1 節）。
         let given = params.objectValue?.isEmpty == true ? JsonValue.null : params
         if given == .null, let first = stack.entries.first, sameText(first.route, root.route),
            sameText(first.params.canonicalJSON, root.params.canonicalJSON) {

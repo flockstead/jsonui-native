@@ -27,23 +27,33 @@ public class SduiDateFormat private constructor(
     public enum class Language(public val rawValue: String) {
         EN("en"),
         JA("ja"),
+
+        /** 中国語（繁体字）。 */
+        ZH_HANT("zh-Hant"),
+
+        /** 中国語（簡体字）。 */
+        ZH_HANS("zh-Hans"),
+        KO("ko"),
         ;
 
         public companion object {
             /**
-             * 言語のタグ（`"ja"`・`"ja-JP"`・`"en_US"` など）の最初の部分を、ASCII の大文字小文字を区別せずに読みます。
+             * 言語のタグ（`"ja"`・`"ja-JP"`・`"en_US"`・`"zh-TW"` など）を、ASCII の大文字小文字を区別せずに読みます。見るのは
+             * 最初の部分で、中国語だけは 2 つ目の部分も見ます（`Hant`・`TW`・`HK`・`MO` なら繁体字、ほか・無ければ簡体字）。
              * 対応していない言語・空の文字列は `null`。
              */
             public fun of(tag: String): Language? {
-                val primary = StringBuilder()
-                for (c in tag) {
-                    if (c == '-' || c == '_') break
-                    // ASCII の大文字だけを小文字にする（端末のロケールに左右されないように）。
-                    primary.append(if (c in 'A'..'Z') c + ('a' - 'A') else c)
-                }
-                val text = primary.toString()
-                return entries.firstOrNull { it.rawValue == text }
+                val parts = tag.split('-', '_', limit = 3).map(::lowercaseAscii)
+                val primary = parts[0]
+                if (primary == "zh") return if (parts.getOrNull(1) in TRADITIONAL) ZH_HANT else ZH_HANS
+                return entries.firstOrNull { it.rawValue == primary }
             }
+
+            private val TRADITIONAL = setOf("hant", "tw", "hk", "mo")
+
+            // ASCII の大文字だけを小文字にする（端末のロケールに左右されないように）。
+            private fun lowercaseAscii(text: String): String =
+                buildString { for (c in text) append(if (c in 'A'..'Z') c + ('a' - 'A') else c) }
         }
     }
 
@@ -72,39 +82,25 @@ public class SduiDateFormat private constructor(
     /** 日付と時刻（[hour] は 0〜23、[minute]・[second] は 0〜59）を書式どおりの文字列にします。 */
     internal fun format(date: SduiDate, hour: Int, minute: Int, second: Int): String {
         val out = StringBuilder()
+        val words = SduiDateWords.of(language)
+        // 月は 1〜12、曜日は 0〜6（SduiDate の不変条件）なので、言葉の添字は配列の中に収まる。
         for (token in tokens) {
             when (token) {
                 is Token.Literal -> out.append(token.text)
                 // `yy` は下 2 桁。ほかは count 桁まで 0 を詰める（`y` は詰めない）。
                 is Token.Year -> out.append(if (token.count == 2) pad(date.year % 100, 2) else pad(date.year, token.count))
-                is Token.Month -> out.append(if (token.count <= 2) pad(date.month, token.count) else monthName(date.month, token.count == 4))
+                is Token.Month -> out.append(if (token.count <= 2) pad(date.month, token.count) else (if (token.count == 4) words.longMonths else words.months)[date.month - 1])
                 is Token.Day -> out.append(pad(date.day, token.count))
-                is Token.Weekday -> out.append(weekdayName(date.weekday, token.count == 4))
+                is Token.Weekday -> out.append((if (token.count == 4) words.longWeekdays else words.weekdays)[date.weekday])
                 is Token.Hour24 -> out.append(pad(hour, token.count))
                 // 12 時間制は 0 時・12 時を 12 と書く。
                 is Token.Hour12 -> out.append(pad(if (hour % 12 == 0) 12 else hour % 12, token.count))
                 is Token.Minute -> out.append(pad(minute, token.count))
                 is Token.Second -> out.append(pad(second, token.count))
-                Token.DayPeriod -> out.append(
-                    when (language) {
-                        Language.EN -> if (hour < 12) "AM" else "PM"
-                        Language.JA -> if (hour < 12) "午前" else "午後"
-                    },
-                )
+                Token.DayPeriod -> out.append(if (hour < 12) words.am else words.pm)
             }
         }
         return out.toString()
-    }
-
-    // 月は 1〜12、曜日は 0〜6（SduiDate の不変条件）なので、添字は配列の中に収まる。
-    private fun monthName(month: Int, long: Boolean): String = when (language) {
-        Language.EN -> EN_MONTHS[month - 1].let { if (long) it else it.take(3) }
-        Language.JA -> "${month}月"
-    }
-
-    private fun weekdayName(weekday: Int, long: Boolean): String = when (language) {
-        Language.EN -> EN_WEEKDAYS[weekday].let { if (long) it else it.take(3) }
-        Language.JA -> if (long) JA_WEEKDAYS[weekday] + "曜日" else JA_WEEKDAYS[weekday]
     }
 
     override fun equals(other: Any?): Boolean = other is SduiDateFormat && pattern == other.pattern && language == other.language
@@ -114,12 +110,6 @@ public class SduiDateFormat private constructor(
     override fun toString(): String = "SduiDateFormat($pattern, ${language.rawValue})"
 
     public companion object {
-        private val EN_MONTHS = listOf(
-            "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December",
-        )
-        private val EN_WEEKDAYS = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
-        private val JA_WEEKDAYS = listOf("日", "月", "火", "水", "木", "金", "土")
-
         private fun pad(n: Int, width: Int): String = n.toString().padStart(width, '0')
 
         /** 書式の文字列を読みます。使えない英字・字数（`MMMMM` など）・閉じていない `'`・空の文字列は `null`。 */

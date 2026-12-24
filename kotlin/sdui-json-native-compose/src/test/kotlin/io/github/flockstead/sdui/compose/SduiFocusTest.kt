@@ -155,7 +155,7 @@ class SduiFocusTest {
         rule.onAllNodes(isFocused()).assertCountEquals(0)
     }
 
-    /** 確定キーは onSubmit を実行して、フォーカスを外す（キーボードを下げる。仕様 13.1 節。#846）。前のボタンは上と同じ理由。 */
+    /** 確定キーは onSubmit を実行して、フォーカスを外す（キーボードを下げる。仕様 13.1 節）。前のボタンは上と同じ理由。 */
     @Test
     fun theSubmitKeyRunsOnSubmitAndClearsTheFocus() {
         show(
@@ -205,7 +205,7 @@ class SduiFocusTest {
     }
 
     /**
-     * フォーカスが外れたら onBlur を実行する（仕様 13.1 節。#1427）。ほかの欄を押して移ったとき、確定キーで外したとき（onSubmit の後）、
+     * フォーカスが外れたら onBlur を実行する（仕様 13.1 節）。ほかの欄を押して移ったとき、確定キーで外したとき（onSubmit の後）、
      * onSubmit の `focus` で次の欄へ移ったとき（移った後に前の欄の onBlur）。フォーカスを持たないままでは実行しない。
      */
     @Test

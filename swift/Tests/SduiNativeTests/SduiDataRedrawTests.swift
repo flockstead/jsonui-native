@@ -234,6 +234,40 @@ final class SduiDataRedrawTests: XCTestCase {
         #endif
     }
 
+    /// 子孫のイベントの式からも、ノードの data が見える（仕様 11.1 節）。
+    func testDescendantEventsReadTheNodeData() async throws {
+        #if os(macOS)
+        let document = try SduiDocument.parse(#"""
+        {"body":{"type":"column","data":{"detail":{"request":{"path":"detail"}}},"children":[
+          {"type":"trigger","props":{"label":"${data.detail.value}"},
+           "onTap":[{"type":"setState","path":"seen","value":"${data.detail.value}"}]},
+          {"type":"probe","props":{"label":"${state.seen}"}}]}}
+        """#)
+        let seen = Box<[String]>([])
+        let trigger = Box<SduiCustomNode?>(nil)
+        var components = SduiComponents()
+        components.register("probe") { node in
+            seen.value.append(node.props.string("label") ?? "nil")
+            return AnyView(Color.clear.frame(width: 1, height: 1))
+        }
+        components.register("trigger") { node in
+            trigger.value = node
+            return AnyView(Color.clear.frame(width: 1, height: 1))
+        }
+        let view = SduiView(document: document).sduiComponents(components).sduiDataFetcher(PathCountingFetcher())
+        let hosting = NSHostingView(rootView: AnyView(view))
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 320, height: 480), styleMask: [.titled], backing: .buffered, defer: false)
+        // close() で窓を解放させない（ARC が持つ窓を二重に解放して落ちる）。
+        window.isReleasedWhenClosed = false
+        window.contentView = hosting
+        window.orderFront(nil)
+        defer { window.close() }
+        try await waitUntil { trigger.value?.props.string("label") == "detail 1❤️" }
+        trigger.value?.fire("onTap")
+        try await waitUntil({ seen.value.contains("detail 1❤️") }, "seen=\(seen.value)")
+        #endif
+    }
+
     /// 条件が満たされるまで待つ。2 秒で時間切れにする（待ち続けるテストは壊れた実装で止まるだけになる）。
     private func waitUntil(_ condition: @MainActor () -> Bool, _ detail: @autoclosure @MainActor () -> String = "") async throws {
         let deadline = ContinuousClock.now + .seconds(2)

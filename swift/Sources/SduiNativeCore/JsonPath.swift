@@ -62,11 +62,19 @@ public struct JsonPath: Sendable, Hashable, CustomStringConvertible {
 }
 
 /// パスへの書き込みに失敗した理由。
-public enum JsonPathError: Error, Sendable, Equatable {
+public enum JsonPathError: Error, Sendable, Equatable, CustomStringConvertible {
     /// 途中の値がオブジェクトでも配列でもない（`a.b` で `a` が数値など）。
     case notAContainer(at: JsonPath)
     /// 配列の添字が範囲外、または添字として読めない。
     case indexOutOfRange(at: JsonPath)
+
+    /// 報告に入れる説明（Kotlin の `JsonPathException` と同じ文言）。
+    public var description: String {
+        switch self {
+        case let .notAContainer(at): return "not a container at '\(at)'"
+        case let .indexOutOfRange(at): return "index out of range at '\(at)'"
+        }
+    }
 }
 
 extension JsonValue {

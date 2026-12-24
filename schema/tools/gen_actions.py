@@ -387,7 +387,7 @@ cases.append({
     "run": ss("s.x", 1),
     "expect": {"outcome": "failed", "state": {"s": "文字列"}, "issues": ["actionFailed@run"]},
 })
-# path の `${}` は実行の直前に評価し、埋め込みの文字列をドット区切りのパスとして読む（#197）。
+# path の `${}` は実行の直前に評価し、埋め込みの文字列をドット区切りのパスとして読む。
 cases.append({
     "name": "setState path with ${} writes the item's own key",
     "state": {"liked": {"p1": True}},

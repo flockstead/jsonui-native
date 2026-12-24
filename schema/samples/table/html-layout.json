@@ -1,0 +1,890 @@
+{
+  "description": "html の表の列の幅と行の高さ（仕様 13.7.1 節）。widths・heights は cells と同じ並びの、測ったマスの大きさ（\"nan\" は NaN、足りない分は測っていない）。available が null なら上限なし。text は、途中で折り返さない語かの判定に使う。scrolls は、列の幅の和が available を超えて横にスクロールする幅か（上限なしなら null）",
+  "widths": [
+    {
+      "name": "extra width is shared in proportion to the content",
+      "table": {
+        "columnCount": 2,
+        "rowCount": 1,
+        "cells": [
+          {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 0,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          }
+        ]
+      },
+      "widths": [
+        60,
+        40
+      ],
+      "available": 200,
+      "expect": [
+        120,
+        80
+      ],
+      "scrolls": false
+    },
+    {
+      "name": "an exact fit",
+      "table": {
+        "columnCount": 2,
+        "rowCount": 1,
+        "cells": [
+          {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 0,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          }
+        ]
+      },
+      "widths": [
+        60,
+        40
+      ],
+      "available": 100,
+      "expect": [
+        60,
+        40
+      ],
+      "scrolls": false
+    },
+    {
+      "name": "the wide column wraps",
+      "table": {
+        "columnCount": 2,
+        "rowCount": 1,
+        "cells": [
+          {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 0,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          }
+        ]
+      },
+      "widths": [
+        60,
+        900
+      ],
+      "available": 300,
+      "expect": [
+        60,
+        240
+      ],
+      "scrolls": false
+    },
+    {
+      "name": "the smallest width where every column is readable",
+      "table": {
+        "columnCount": 2,
+        "rowCount": 1,
+        "cells": [
+          {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 0,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          }
+        ]
+      },
+      "widths": [
+        300,
+        900
+      ],
+      "available": 192,
+      "expect": [
+        96,
+        96
+      ],
+      "scrolls": false
+    },
+    {
+      "name": "a little less scrolls, with the columns at most 240 wide",
+      "table": {
+        "columnCount": 2,
+        "rowCount": 1,
+        "cells": [
+          {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 0,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          }
+        ]
+      },
+      "widths": [
+        200,
+        900
+      ],
+      "available": 191,
+      "expect": [
+        200,
+        240
+      ],
+      "scrolls": true
+    },
+    {
+      "name": "no limit",
+      "table": {
+        "columnCount": 2,
+        "rowCount": 1,
+        "cells": [
+          {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 0,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          }
+        ]
+      },
+      "widths": [
+        60,
+        900
+      ],
+      "available": null,
+      "expect": [
+        60,
+        240
+      ],
+      "scrolls": null
+    },
+    {
+      "name": "a column narrower than 96 needs only its content",
+      "table": {
+        "columnCount": 4,
+        "rowCount": 1,
+        "cells": [
+          {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 0,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 0,
+            "column": 2,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 0,
+            "column": 3,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          }
+        ]
+      },
+      "widths": [
+        50,
+        50,
+        50,
+        300
+      ],
+      "available": 246,
+      "expect": [
+        50,
+        50,
+        50,
+        96
+      ],
+      "scrolls": false
+    },
+    {
+      "name": "many columns scroll",
+      "table": {
+        "columnCount": 4,
+        "rowCount": 1,
+        "cells": [
+          {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 0,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 0,
+            "column": 2,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 0,
+            "column": 3,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          }
+        ]
+      },
+      "widths": [
+        120,
+        120,
+        120,
+        300
+      ],
+      "available": 343,
+      "expect": [
+        120,
+        120,
+        120,
+        240
+      ],
+      "scrolls": true
+    },
+    {
+      "name": "a word that does not break is kept, and counts as readable",
+      "table": {
+        "columnCount": 2,
+        "rowCount": 1,
+        "cells": [
+          {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "¥123,456"
+          },
+          {
+            "row": 0,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          }
+        ]
+      },
+      "widths": [
+        150,
+        900
+      ],
+      "available": 246,
+      "expect": [
+        150,
+        96
+      ],
+      "scrolls": false
+    },
+    {
+      "name": "one less for the word scrolls",
+      "table": {
+        "columnCount": 2,
+        "rowCount": 1,
+        "cells": [
+          {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "¥123,456"
+          },
+          {
+            "row": 0,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          }
+        ]
+      },
+      "widths": [
+        150,
+        900
+      ],
+      "available": 245,
+      "expect": [
+        150,
+        240
+      ],
+      "scrolls": true
+    },
+    {
+      "name": "a word wider than 240 is not cut when scrolling",
+      "table": {
+        "columnCount": 2,
+        "rowCount": 1,
+        "cells": [
+          {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "123456789012"
+          },
+          {
+            "row": 0,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          }
+        ]
+      },
+      "widths": [
+        400,
+        900
+      ],
+      "available": 343,
+      "expect": [
+        400,
+        240
+      ],
+      "scrolls": true
+    },
+    {
+      "name": "a merged cell inside the columns adds nothing",
+      "table": {
+        "columnCount": 2,
+        "rowCount": 2,
+        "cells": [
+          {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 2,
+            "text": "あいう"
+          },
+          {
+            "row": 1,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 1,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          }
+        ]
+      },
+      "widths": [
+        90,
+        60,
+        40
+      ],
+      "available": 100,
+      "expect": [
+        60,
+        40
+      ],
+      "scrolls": false
+    },
+    {
+      "name": "a merged cell spreads what is short evenly",
+      "table": {
+        "columnCount": 2,
+        "rowCount": 2,
+        "cells": [
+          {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 2,
+            "text": "あいう"
+          },
+          {
+            "row": 1,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 1,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          }
+        ]
+      },
+      "widths": [
+        160,
+        60,
+        40
+      ],
+      "available": 160,
+      "expect": [
+        90,
+        70
+      ],
+      "scrolls": false
+    },
+    {
+      "name": "a merged cell counts up to 240",
+      "table": {
+        "columnCount": 2,
+        "rowCount": 2,
+        "cells": [
+          {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 2,
+            "text": "あいう"
+          },
+          {
+            "row": 1,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 1,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          }
+        ]
+      },
+      "widths": [
+        2000,
+        60,
+        40
+      ],
+      "available": 240,
+      "expect": [
+        130,
+        110
+      ],
+      "scrolls": false
+    },
+    {
+      "name": "merged cells go from the fewest columns, whatever their order",
+      "table": {
+        "columnCount": 3,
+        "rowCount": 3,
+        "cells": [
+          {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 3,
+            "text": "あいう"
+          },
+          {
+            "row": 1,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 2,
+            "text": "あいう"
+          },
+          {
+            "row": 1,
+            "column": 2,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 2,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 2,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 2,
+            "column": 2,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          }
+        ]
+      },
+      "widths": [
+        180,
+        100,
+        20,
+        20,
+        20,
+        20
+      ],
+      "available": 180,
+      "expect": [
+        70,
+        70,
+        40
+      ],
+      "scrolls": false
+    },
+    {
+      "name": "a word in a merged cell is not kept",
+      "table": {
+        "columnCount": 2,
+        "rowCount": 2,
+        "cells": [
+          {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 2,
+            "text": "123456789012"
+          },
+          {
+            "row": 1,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 1,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          }
+        ]
+      },
+      "widths": [
+        150,
+        10,
+        10
+      ],
+      "available": null,
+      "expect": [
+        75,
+        75
+      ],
+      "scrolls": null
+    },
+    {
+      "name": "cells that were not measured are 0 wide",
+      "table": {
+        "columnCount": 2,
+        "rowCount": 1,
+        "cells": [
+          {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 0,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          }
+        ]
+      },
+      "widths": [
+        60
+      ],
+      "available": 100,
+      "expect": [
+        100,
+        0
+      ],
+      "scrolls": false
+    },
+    {
+      "name": "not a number is 0",
+      "table": {
+        "columnCount": 2,
+        "rowCount": 1,
+        "cells": [
+          {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 0,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          }
+        ]
+      },
+      "widths": [
+        "nan",
+        40
+      ],
+      "available": 80,
+      "expect": [
+        0,
+        80
+      ],
+      "scrolls": false
+    }
+  ],
+  "heights": [
+    {
+      "name": "the tallest cell of each row",
+      "table": {
+        "columnCount": 2,
+        "rowCount": 2,
+        "cells": [
+          {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 0,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 1,
+            "column": 0,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 1,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          }
+        ]
+      },
+      "heights": [
+        20,
+        40,
+        30,
+        10
+      ],
+      "expect": [
+        40,
+        30
+      ]
+    },
+    {
+      "name": "a cell over two rows spreads what is short evenly",
+      "table": {
+        "columnCount": 2,
+        "rowCount": 2,
+        "cells": [
+          {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 2,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 0,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 1,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          }
+        ]
+      },
+      "heights": [
+        100,
+        20,
+        40
+      ],
+      "expect": [
+        40,
+        60
+      ]
+    },
+    {
+      "name": "a cell over two rows that fits adds nothing",
+      "table": {
+        "columnCount": 2,
+        "rowCount": 2,
+        "cells": [
+          {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 2,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 0,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 1,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          }
+        ]
+      },
+      "heights": [
+        60,
+        20,
+        40
+      ],
+      "expect": [
+        20,
+        40
+      ]
+    },
+    {
+      "name": "cells over fewer rows go first",
+      "table": {
+        "columnCount": 3,
+        "rowCount": 3,
+        "cells": [
+          {
+            "row": 0,
+            "column": 0,
+            "rowSpan": 3,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 0,
+            "column": 1,
+            "rowSpan": 2,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 0,
+            "column": 2,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 1,
+            "column": 2,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 2,
+            "column": 1,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          },
+          {
+            "row": 2,
+            "column": 2,
+            "rowSpan": 1,
+            "columnSpan": 1,
+            "text": "あいう"
+          }
+        ]
+      },
+      "heights": [
+        90,
+        60,
+        10,
+        10,
+        15,
+        15
+      ],
+      "expect": [
+        35,
+        35,
+        20
+      ]
+    }
+  ]
+}

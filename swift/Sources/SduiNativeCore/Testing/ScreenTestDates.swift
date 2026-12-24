@@ -1,7 +1,7 @@
-/// 画面のテストの `input` で、描画では選べない日を入れようとしていれば、その日（文言用）を返す（仕様 `docs/spec/screen-tests.md`、#1479）。
+/// 画面のテストの `input` で、描画では選べない日を入れようとしていれば、その日（文言用）を返す（仕様 `docs/spec/screen-tests.md`）。
 /// - `calendar`（1 日）：`"YYYY-MM-DD"` の値が押せない日（`min`〜`max` の外・`disabledDates`）。
 /// - `calendar`（範囲）：`{start, end}` の始まり・終わりのどちらかが押せない日、終わりが始まりより前、間に `disabledDates` がある。
-/// - `datePicker`：`"YYYY-MM-DD"` の値が `min`〜`max` の外。
+/// - `datePicker`：`"YYYY-MM-DD"` の値が 日付を選ぶ部品で選べる範囲（`pickableRange`）の外。
 /// 日付として読めない値・ほかの部品は見ない（値は変換せずにそのまま書く）。Kotlin の `unselectableDate` と同じ。
 func unselectableDate(type: String, props: [String: JsonValue], location: String, value: JsonValue) -> String? {
     guard type == "calendar" || type == "datePicker" else { return nil }
@@ -22,10 +22,8 @@ func unselectableDate(type: String, props: [String: JsonValue], location: String
         }
         return nil
     case let .datePicker(c):
-        guard let d = day(value) else { return nil }
-        if let min = c.min, d < min { return d.description }
-        if let max = c.max, d > max { return d.description }
-        return nil
+        guard let d = day(value), !c.pickableRange.contains(d) else { return nil }
+        return d.description
     default:
         return nil
     }

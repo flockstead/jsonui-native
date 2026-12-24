@@ -88,7 +88,10 @@
        },
        "children": [],
        "href": "https://example.com/search",
-       "label": "検索"
+       "label": "検索",
+       "written": {
+        "width": "fixed"
+       }
       }
      ]
     },
@@ -137,7 +140,10 @@
        },
        "children": [],
        "href": "https://example.com/account",
-       "label": "アカウント"
+       "label": "アカウント",
+       "written": {
+        "width": "fixed"
+       }
       }
      ]
     },
@@ -186,11 +192,17 @@
        },
        "children": [],
        "href": "https://example.com/cart",
-       "label": "カート"
+       "label": "カート",
+       "written": {
+        "width": "fixed"
+       }
       }
      ]
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "div",
@@ -315,7 +327,10 @@
      "text": "$641",
      "textWidth": 35.59
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   }
  ],
  "viewportWidth": 390,

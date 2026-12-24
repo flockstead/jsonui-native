@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 import kotlin.test.fail
 
 /**
- * 画面のユニットテストの実行器（`SduiScreenTest`、#1066）を、共有の表 `schema/samples/screen-tests/` で確かめる。
+ * 画面のユニットテストの実行器（`SduiScreenTest`）を、共有の表 `schema/samples/screen-tests/` で確かめる。
  * 失敗は手順の番号・確かめ・先で比べる（文言は比べない）。Swift 側（`ScreenTestTableTests`）と同じ表・同じ判定。
  */
 class ScreenTestTableTest {

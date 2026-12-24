@@ -40,7 +40,23 @@ test("タブのテンプレを 2 つ置くと別々に切り替わる。タブ�
   assert.equal(/"path":"tab"|state\.tab\b/.test(second), false);
   assert.match(second, /"path":"tab2"/);
   assert.match(second, /state\.tab2 \?\? 'all'/);
-  assert.deepEqual(withOwnBinds(column(tabs), tabs, { inputsOnly: true }), tabs);
+  const one = ((tabs.children as JsonObject[])[0]?.children as JsonObject[])[1] as JsonObject;
+  assert.deepEqual(withOwnBinds(column(tabs), one, { inputsOnly: true }), one);
+  // 中身ごとまるごと複製した組は、別々に切り替わる。
+  assert.match(JSON.stringify(withOwnBinds(column(tabs), tabs, { inputsOnly: true })), /"path":"tab2"/);
+});
+
+test("押すと開く質問は、2 つ置いても 1 組を複製しても、別々に開く", () => {
+  const faq = newNode("template:faq");
+  assert.deepEqual(binds(faq), ["faq", "faq2", "faq3"]);
+  const second = withOwnBinds(column(faq), newNode("template:faq"));
+  assert.deepEqual(binds(second), ["faq4", "faq5", "faq6"]);
+  assert.doesNotMatch(JSON.stringify(second), /state\.faq[23]?\b/);
+  const copied = duplicateAt(faq, [{ slot: "children", index: 0 }])?.root as JsonObject;
+  assert.deepEqual(binds(copied), ["faq", "faq4", "faq2", "faq3"]);
+  assert.equal([...JSON.stringify((copied.children as Json[])[1]).matchAll(/state\.faq4\b/g)].length, 4);
+  // 答えだけの複製は、同じ質問の答えのまま。
+  assert.match(JSON.stringify(duplicateAt(faq, [{ slot: "children", index: 0 }, { slot: "children", index: 1 }])?.root), /(?:state\.faq == true.*){4}/);
 });
 
 test("入れた値を誰も読まない入力", () => {

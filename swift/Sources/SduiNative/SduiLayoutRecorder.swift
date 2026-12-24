@@ -3,7 +3,7 @@ import Foundation
 import SduiNativeCore
 import SwiftUI
 
-/// 描いた各ノードの配置を集める記録係（見本の画面の配置の検査。#1075。Compose の `SduiLayoutRecorder` と同じ役目）。
+/// 描いた各ノードの配置を集める記録係（見本の画面の配置の検査。Compose の `SduiLayoutRecorder` と同じ役目）。
 /// ``View/sduiLayoutRecording(_:)`` を付けた中で描いた ``SduiView`` が、置いたノードごとに 1 つずつ ``Frame`` を残す
 /// （同じノードを置き直したら最後のもの。描かなくなったノードは消す）。
 ///
@@ -33,21 +33,21 @@ public final class SduiLayoutRecorder {
         /// `maxLines` を書いていない `text` が、置いた枠に収まらず切れているか（測っていなければ nil）。
         public let truncated: Bool?
         /// JSON に書いた文字の色（`props.color`。テーマ・見た目の明暗を通した後の sRGB）。書いていない・グラデーションなら nil
-        /// （文字が地に溶けていないかの検査。#1107。Compose は描いた文字の配置から色を読むので持たない）。
+        /// （文字が地に溶けていないかの検査。Compose は描いた文字の配置から色を読むので持たない）。
         public var textColor: SduiColor?
         /// 塗りの色（`props.background` の 1 色。テーマ・見た目の明暗を通した後）。書いていない・グラデーションなら nil
-        /// （塗った印が地に溶けていないかの検査。#1107）。
+        /// （塗った印が地に溶けていないかの検査）。
         public var background: SduiColor?
         /// 行数を決めていない文字が、1 行で描いた幅が置いた幅に収まらず、次の行へ折り返しているか（測っていなければ nil。
-        /// 短い札・ボタンの文字が幅を取られて「受け取 / る」と割れた崩れの検査。#1075）。
+        /// 短い札・ボタンの文字が幅を取られて「受け取 / る」と割れた崩れの検査）。
         public var wrapped: Bool?
         /// レンダラが解いたこのノードのスタイル（名前付きのスタイル・テーマ・部品ごとの直しを通した後。値の動きは SwiftUI が描くときに掛ける。list・grid の
         /// padding をスクロールの内側へ移す・button のスタイルをラベルに掛けるといった、枠に掛ける前の付け替えは含まない）。
-        /// 描画の記録（部品が使った塗り・角丸・余白などを文字で書き出して比べる検査。#1107。Compose と同じ）が読む。
+        /// 描画の記録（部品が使った塗り・角丸・余白などを文字で書き出して比べる検査。Compose と同じ）が読む。
         public var style: SduiStyle?
-        /// レンダラがこのノードの文字に使う見た目（名前付きのスタイル・テーマを通した後。描画の記録が読む。#1107）。
+        /// レンダラがこのノードの文字に使う見た目（名前付きのスタイル・テーマを通した後。描画の記録が読む）。
         public var textStyle: SduiTextStyle?
-        /// 評価した `props`（名前付きのスタイルを重ねた後）。揃え・大きさの指定と描いた枠を比べる検査（#1075）が読む。
+        /// 評価した `props`（名前付きのスタイルを重ねた後）。揃え・大きさの指定と描いた枠を比べる検査が読む。
         public var props: [String: JsonValue] = [:]
 
         public init(
@@ -88,7 +88,7 @@ public final class SduiLayoutRecorder {
 
         /// 置いた枠に収まらず切れているか。行数を決めていない文字は、置いた幅＋1 で測った高さと、親が置くときに出した幅で
         /// 測った高さの小さい方で見る。文字は与えた幅で改行の位置が変わり、置いた枠の幅（行のいちばん長い幅）で測り直すと
-        /// 行が増えることがある（#1112。日本語と英字が混ざる説明文が、幅 370 で 3 行・幅 349.67 だったのに、幅 350.67 では
+        /// 行が増えることがある（日本語と英字が混ざる説明文が、幅 370 で 3 行・幅 349.67 だったのに、幅 350.67 では
         /// 4 行になった）。Lazy の並びの中は置く提案が途中の値のことがあるので、片方だけでは決めない。縁・丸めのゆらぎ（1pt 未満）は
         /// 切れとみなさない。
         var truncated: Bool {
@@ -155,7 +155,7 @@ public final class SduiLayoutRecorder {
 }
 
 extension View {
-    /// この中で描いた ``SduiView`` のノードの配置を `recorder` に集める（テスト用。#1075）。
+    /// この中で描いた ``SduiView`` のノードの配置を `recorder` に集める（テスト用）。
     public func sduiLayoutRecording(_ recorder: SduiLayoutRecorder) -> some View {
         environment(\.sduiLayoutRecorder, recorder)
     }
@@ -182,11 +182,11 @@ struct SduiLayoutProbe: View {
     let props: [String: JsonValue]
     let propsLocation: String
     let theme: SduiTheme?
-    /// レンダラがこのノードに掛けたスタイル（描画の記録。#1107）。
+    /// レンダラがこのノードに掛けたスタイル（描画の記録）。
     var style: SduiStyle? = nil
     @Environment(\.sduiLayoutRecorder) private var recorder
     /// 前もって組んだだけでスクロールの枠の外にある行（``SduiPrebuiltScrollContent``）の中では測らない。`LazyVStack` が組まない行と
-    /// 同じに、記録に残さず、枠から出たら消す（`if` が外れて `onDisappear` が走る）。毎フレーム組んだ行の全部を測ると重い（#1046）。
+    /// 同じに、記録に残さず、枠から出たら消す（`if` が外れて `onDisappear` が走る）。毎フレーム組んだ行の全部を測ると重い。
     @Environment(\.sduiRowInBounds) private var shown
     /// このプローブの印（``SduiLayoutRecorder/forget(location:itemKeys:probe:)`` が、後から記録したプローブの枠を消さないように）。
     @State private var probe = UUID()
@@ -241,7 +241,7 @@ struct SduiTextFitProbe<Measured: View>: ViewModifier {
     let measured: Measured
     @Environment(\.sduiLayoutRecorder) private var recorder
     @Environment(\.sduiLayoutOwner) private var environmentOwner
-    /// 前もって組んだだけでスクロールの枠の外にある行の中では測らない（``SduiLayoutProbe`` と同じ。#1046）。中身の形は変えず、
+    /// 前もって組んだだけでスクロールの枠の外にある行の中では測らない（``SduiLayoutProbe`` と同じ）。中身の形は変えず、
     /// 測る所だけを外す（枠に入ったときに文字を作り直さないように）。
     @Environment(\.sduiRowInBounds) private var shown
 
@@ -342,7 +342,7 @@ extension SduiLayoutRecorder.Frame {
         return frame
     }
 
-    /// 枠に掛けたスタイルを [style]、文字の見た目を [textStyle] にしたもの（描画の記録。#1107）。
+    /// 枠に掛けたスタイルを [style]、文字の見た目を [textStyle] にしたもの（描画の記録）。
     func painted(style: SduiStyle?, textStyle: SduiTextStyle?) -> Self {
         var frame = self
         frame.style = style

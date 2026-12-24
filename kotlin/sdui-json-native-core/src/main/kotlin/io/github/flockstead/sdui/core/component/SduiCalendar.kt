@@ -164,19 +164,19 @@ internal fun calendarWeeks(c: SduiComponent.Calendar, month: SduiCalendarMonth):
     return cells.chunked(7)
 }
 
-/** [SduiComponent.Calendar.weekdayNames]。2023-01-01 は日曜。 */
+/** [SduiComponent.Calendar.weekdayNames]。 */
 internal fun calendarWeekdayNames(c: SduiComponent.Calendar): List<String> {
-    val format = fixedFormat("E", c.language)
-    return (0 until 7).map { format.format(SduiDate.valid(2023, 1, 1 + (it + c.weekStart.weekday) % 7)) }
+    val names = SduiDateWords.of(c.language).calendarWeekdays
+    return (0 until 7).map { names[(it + c.weekStart.weekday) % 7] }
 }
 
 /** [SduiComponent.Calendar.title]（`en` は `December 2026`、`ja` は `2026年12月`）。 */
 internal fun calendarTitle(c: SduiComponent.Calendar, month: SduiCalendarMonth): String =
-    fixedFormat(if (c.language == SduiDateFormat.Language.JA) "y年M月" else "MMMM y", c.language).format(SduiDate.valid(month.year, month.month, 1))
+    fixedFormat(SduiDateWords.of(c.language).titlePattern, c.language).format(SduiDate.valid(month.year, month.month, 1))
 
 /** [SduiComponent.Calendar.accessibilityLabel]（`en` は `Saturday, December 5, 2026`、`ja` は `2026年12月5日(土)`。`labels` の文字を後ろに続ける）。 */
 internal fun calendarSpoken(c: SduiComponent.Calendar, day: SduiDate): String {
-    val name = fixedFormat(if (c.language == SduiDateFormat.Language.JA) "y年M月d日(E)" else "EEEE, MMMM d, y", c.language).format(day)
+    val name = fixedFormat(SduiDateWords.of(c.language).spokenPattern, c.language).format(day)
     val label = c.labels[day]
     return if (label.isNullOrEmpty()) name else "$name, $label"
 }

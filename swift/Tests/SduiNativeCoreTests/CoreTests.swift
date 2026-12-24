@@ -121,6 +121,13 @@ final class JsonPathTests: XCTestCase {
             XCTAssertEqual(e as? JsonPathError, .notAContainer(at: JsonPath(["n"])))
         }
     }
+
+    /// 書けなかったときの説明は、両方の実装で同じ文言（報告にそのまま入る）。Kotlin は `CoreTest.writeErrorMessages`。
+    func testWriteErrorMessages() {
+        XCTAssertEqual("\(JsonPathError.notAContainer(at: JsonPath(["state", "n"])))", "not a container at 'state.n'")
+        XCTAssertEqual("\(JsonPathError.indexOutOfRange(at: JsonPath(["items", "3"])))", "index out of range at 'items.3'")
+        XCTAssertEqual("\(SduiStoreError.readOnly(JsonPath(["env", "locale"])))", "'env.locale' is read-only")
+    }
 }
 
 final class ExpressionTests: XCTestCase {
@@ -295,7 +302,7 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(ids, finite + nan)
     }
 
-    /// ±Infinity・null が混ざっても、有限でない数どうしを大小で比べず、元の並びのまま後ろに置く（#446。比べ方が推移的でないと並びが崩れた）。
+    /// ±Infinity・null が混ざっても、有限でない数どうしを大小で比べず、元の並びのまま後ろに置く（比べ方が推移的でないと並びが崩れた）。
     func testSortByKeepsInfinitiesInOriginalOrder() throws {
         let keys: [JsonValue] = [.number(-.infinity), .null, .number(.infinity)]
         var rows: [JsonValue] = []
@@ -309,7 +316,7 @@ final class StoreTests: XCTestCase {
         }
     }
 
-    /// NaN（表には書けない。アプリの値から入る）と比べると、< <= > >= はどれも false（#445。Swift は <= と >= が true だった）。
+    /// NaN（表には書けない。アプリの値から入る）と比べると、< <= > >= はどれも false（Swift は <= と >= が true だった）。
     func testComparisonsWithNaNAreFalse() throws {
         let scope = SduiScope(values: ["state": .object(["n": .number(.nan), "one": .number(1)])])
         for op in ["<", "<=", ">", ">="] {

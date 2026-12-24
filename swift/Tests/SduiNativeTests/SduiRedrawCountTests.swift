@@ -5,7 +5,7 @@ import XCTest
 @testable import SduiNative
 @testable import SduiNativeCore
 
-/// 1 回の操作で評価し直す部品の数を数える（#18。Compose の `SduiRedrawCountTest` と同じ画面・同じ操作）。
+/// 1 回の操作で評価し直す部品の数を数える（Compose の `SduiRedrawCountTest` と同じ画面・同じ操作）。
 ///
 /// 56 個の部品がある画面で、`state` の 1 つのキー・画面の `data` の 1 つ・ノードの `data` の 1 つ・アプリが渡す `env` の 1 つを
 /// 変えたときに、それを読む部品だけを評価し直すことを確かめ、数を出す（`redraw-count` の行）。

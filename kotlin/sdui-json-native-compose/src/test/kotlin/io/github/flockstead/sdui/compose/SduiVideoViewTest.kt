@@ -7,6 +7,7 @@ import android.os.Looper
 import android.view.Choreographer
 import android.view.View
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,7 +33,7 @@ import java.time.Duration
 import kotlin.coroutines.CoroutineContext
 
 /**
- * `video` のビューとアプリの動画のプロバイダのつなぎ（仕様 13 節、#433）。偽のプロバイダが受け取る [SduiVideoState] を見る。
+ * `video` のビューとアプリの動画のプロバイダのつなぎ（仕様 13 節）。偽のプロバイダが受け取る [SduiVideoState] を見る。
  *
  * `createComposeRule` は効果の文脈に `InfiniteAnimationPolicy` を置く（スクショのテストと同じく、プロバイダを描かない）ので、
  * ふつうの Activity に `ComposeView` を置いて描き、メインの Looper を 16 ミリ秒ずつ進める。
@@ -58,6 +59,7 @@ class SduiVideoViewTest {
     /** 今プロバイダが描いている動画（URL の末尾）。 */
     private val drawn = mutableSetOf<String>()
     private var showA by mutableStateOf(true)
+    private var screen by mutableStateOf(SduiScreenVisibility.SHOWN)
     private var controller: ActivityController<ComponentActivity>? = null
     private var view: View? = null
 
@@ -122,7 +124,9 @@ class SduiVideoViewTest {
                     },
                     issueReporter = { issues += it },
                 ) {
-                    SduiView(shown, env = JsonValue.Object(mapOf("showA" to JsonValue.Bool(showA))))
+                    CompositionLocalProvider(LocalSduiScreenVisibility provides screen) {
+                        SduiView(shown, env = JsonValue.Object(mapOf("showA" to JsonValue.Bool(showA))))
+                    }
                 }
             }
         }
@@ -167,6 +171,19 @@ class SduiVideoViewTest {
     }
 
     @Test
+    fun aScreenOnTopOrAnotherTabStops() {
+        show()
+        for (away in listOf(SduiScreenVisibility.OVERLAID, SduiScreenVisibility.HIDDEN)) {
+            screen = SduiScreenVisibility.SHOWN
+            awaitUntil("a を再生する（$away の前）") { states["a.mp4"]?.shouldPlay == true }
+            screen = away
+            awaitUntil("$away では止める") { playing().values.none { it } }
+        }
+        screen = SduiScreenVisibility.SHOWN
+        awaitUntil("戻ったら a をまた再生する") { states["a.mp4"]?.shouldPlay == true }
+    }
+
+    @Test
     fun noLongerDrawingTheVideoHandsPlaybackToTheNextOne() {
         show()
         awaitUntil("a を再生する") { states["a.mp4"]?.shouldPlay == true }
@@ -196,7 +213,7 @@ class SduiVideoViewTest {
     @Test
     fun onlyVideosOnScreenArePrepared() {
         show(farDocument())
-        // 画面の外の far は描くが、読み込ませない（#618）。
+        // 画面の外の far は描くが、読み込ませない。
         awaitUntil("near だけを読み込む") {
             "far.mp4" in drawn && states["near.mp4"]?.shouldPrepare == true && states["far.mp4"]?.shouldPrepare == false
         }
@@ -206,7 +223,7 @@ class SduiVideoViewTest {
 
     @Test
     fun onlyVideosOnScreenArePreparedInTheTallestScroll() {
-        // 長さの上限ちょうどの 10000 の下でも、窓の中の near だけを読み込む（#636。上限を超えた 20000 は読めない値になる）。
+        // 長さの上限ちょうどの 10000 の下でも、窓の中の near だけを読み込む（上限を超えた 20000 は読めない値になる）。
         show(farDocument(gap = 10_000))
         awaitUntil("near だけを読み込む（高さ 10000）") {
             "far.mp4" in drawn && states["near.mp4"]?.shouldPrepare == true && states["far.mp4"]?.shouldPrepare == false

@@ -1,4 +1,4 @@
-// 見本の絵を撮るとき、データソースに契約の見本の応答を入れる（#1262）。エディタの見本の描画は取得をしないので、
+// 見本の絵を撮るとき、データソースに契約の見本の応答を入れる。エディタの見本の描画は取得をしないので、
 // 取得した値の所は目印になる。データの契約（schema/data-contract.schema.json）を渡されたら、request が契約に当たる
 // データソースの initial（取得前の value。仕様 11 節）に見本の応答を入れた写しを描き、本物に近い絵にする。
 
@@ -57,7 +57,7 @@ const DATA_STATUSES = new Set(["idle", "loading", "success", "error"]);
 
 /**
  * 画面の data とノードの data のうち [states] に名前のあるデータソースを、その取得の様子（`{status, value, error}`。画面のテストの
- * given.data と同じ形）で描く写し（#1457）。async は status と value で読み込み中・失敗・中身を選ぶ（14.2 節）。
+ * given.data と同じ形）で描く写し。async は status と value で読み込み中・失敗・中身を選ぶ（14.2 節）。
  * value を書かなければ、success は今の initial（契約の見本など）のまま、ほかは null（読み込み中・失敗のスロットが出る）。
  * 使った名前・宣言に無い名前・読めない様子を返す。
  */
@@ -96,7 +96,7 @@ export function withDataStates(document: Json, states: JsonObject): { document: 
 }
 
 /**
- * 画面の state（初めの値）に [values] を 1 段目のキーごとに重ねた写し。完了・エラーなど、操作の後の様子を絵で確かめるのに使う（#1372）。
+ * 画面の state（初めの値）に [values] を 1 段目のキーごとに重ねた写し。完了・エラーなど、操作の後の様子を絵で確かめるのに使う。
  * 画面の state に無いキーも足す（足したキーは added で返す）。
  */
 export function withStateValues(document: Json, values: JsonObject): { document: Json; added: string[] } {
@@ -130,7 +130,7 @@ function onlyStateSteps(list: Json | undefined, depth = 0): Json {
 
 /**
  * 画面が見えたときに走る onAppear のうち、state を書くもの（setState と、その if・call）を、データの見本と env の値で 1 回ずつ当てた写し
- * （#1401）。読んだ設定を state に写して切り替えに出す画面を、写した後の様子で描く。取得・遷移・アプリのアクションは走らせない。
+ * 。読んだ設定を state に写して切り替えに出す画面を、写した後の様子で描く。取得・遷移・アプリのアクションは走らせない。
  * 画面の本体（body）の、list・grid などの項目の外のノードだけを、文書の順に当てる。書いたキー（state の 1 段目）を返す。
  */
 export async function withAppearState(document: Json, env: Json | null): Promise<{ document: Json; written: string[]; errors: string[] }> {

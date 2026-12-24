@@ -2,7 +2,7 @@ import XCTest
 @testable import SduiNative
 @testable import SduiNativeCore
 
-/// 貼り付く子のある縦の `scroll` で `scrollTo` の止める位置を決める純粋な関数（``SduiStickyStop``）のテスト（#470）。
+/// 貼り付く子のある縦の `scroll` で `scrollTo` の止める位置を決める純粋な関数（``SduiStickyStop``）のテスト。
 final class SduiStickyStopTests: XCTestCase {
     /// 0: 見出しの無いかたまりの子、1: 見出し（子 2・3）、4: 子の無い見出し、5: 見出し（子 6）。
     private let sections = [
@@ -21,19 +21,31 @@ final class SduiStickyStopTests: XCTestCase {
         XCTAssertEqual(stop(5), SduiStickyStop(index: 6, offset: 60))
     }
 
+    /// 見出しを枠の真ん中に: 最初の子の印を、真ん中から見出しの高さの半分だけ下に止める。後に子が無ければ見出しそのもの（nil）。
+    func testCenteredHeaderPutsTheFirstRowBelowTheMiddle() {
+        func centered(_ header: Int, heights: [Int: Double] = [1: 40, 5: 50]) -> SduiStickyStop? {
+            SduiStickyStop.centered(header: header, sections: sections, viewport: 300, headerHeights: heights)
+        }
+        XCTAssertEqual(centered(1), SduiStickyStop(index: 2, offset: 170))
+        XCTAssertEqual(centered(5, heights: [1: 40]), SduiStickyStop(index: 6, offset: 170))
+        XCTAssertEqual(centered(1, heights: [:]), SduiStickyStop(index: 2, offset: 150))
+        XCTAssertNil(centered(4))
+        XCTAssertNil(centered(0))
+    }
+
     func testRowStopsBelowItsHeader() {
         XCTAssertEqual(stop(2), SduiStickyStop(index: 2, offset: 50))
         XCTAssertEqual(stop(3), SduiStickyStop(index: 3, offset: 50))
         XCTAssertEqual(stop(6), SduiStickyStop(index: 6, offset: 60))
     }
 
-    /// 子の無い見出しも、`stickyInset` だけ手前に止める（見出しの高さは足さない。仕様 9 節。Compose と同じ。#529）。
+    /// 子の無い見出しも、`stickyInset` だけ手前に止める（見出しの高さは足さない。仕様 9 節。Compose と同じ）。
     func testHeaderWithoutRowsStopsAtInset() {
         XCTAssertEqual(stop(4), SduiStickyStop(index: 4, offset: 10))
         XCTAssertEqual(stop(4, inset: 0), SduiStickyStop(index: 4, offset: 0))
     }
 
-    /// 子の無い見出しへ動かした後、見出しが固定のヘッダー（高さ `stickyInset`）の裏に隠れない（#529）。止めた位置のとき、
+    /// 子の無い見出しへ動かした後、見出しが固定のヘッダー（高さ `stickyInset`）の裏に隠れない。止めた位置のとき、
     /// OS の並びは見出し 4 を `stop.offset`、すぐ下の見出し 5 を `stop.offset + 30` に置く。コアの `stickyShifts` で見出し 4 を
     /// 描く位置を求めると、固定のヘッダーの下端より下にある。
     func testHeaderWithoutRowsIsDrawnBelowTheFixedHeaderAfterScrollingToIt() {

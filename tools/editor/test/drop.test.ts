@@ -53,3 +53,16 @@ test("重ねる枠は最後に足す", () => {
   const stackBoxes: PartBox[] = [{ path: [], rect: r(0, 0, 300, 600) }, { path: at(0), rect: r(0, 0, 300, 600) }, { path: at(1), rect: r(0, 0, 100, 40) }];
   assert.deepEqual(nearestDrop(stack, stackBoxes, 10, 10)?.target, { parent: [], slot: "children", index: 2 });
 });
+
+test("新しい画面（スクロールの中に縦の枠 1 つ）の下の空いた所に落とすと、枠の中の最後に入れる", () => {
+  const page = (props: JsonObject, extra: JsonObject = {}, more: JsonObject[] = []): JsonObject => ({ type: "scroll", children: [{ type: "column", props, children: [t("見出し"), t("本文🎍")], ...extra }, ...more] });
+  const rects: PartBox[] = [{ path: [], rect: r(0, 0, 300, 600) }, { path: at(0), rect: r(0, 0, 300, 100) }, { path: at(0, 0), rect: r(0, 0, 300, 40) }, { path: at(0, 1), rect: r(0, 50, 300, 90) }];
+  const plain = { spacing: 12, padding: { bottom: 24 }, width: "fill" };
+  assert.deepEqual(nearestDrop(page(plain), rects, 150, 400), { target: { parent: at(0), slot: "children", index: 2 }, hint: { path: at(0, 1), edge: "bottom" } });
+  assert.deepEqual(nearestDrop(page(plain), rects, 150, 3)?.target, { parent: at(0), slot: "children", index: 0 });
+  // 色や動きの付いた枠・ほかにも並ぶ物がある・その枠を動かしているときは、枠の外。
+  assert.deepEqual(nearestDrop(page({ ...plain, background: "#fff" }), rects, 150, 400)?.target.parent, []);
+  assert.deepEqual(nearestDrop(page(plain, { onTap: [] }), rects, 150, 400)?.target.parent, []);
+  assert.deepEqual(nearestDrop(page(plain, {}, [t("後")]), rects, 150, 400)?.target.parent, []);
+  assert.deepEqual(nearestDrop(page(plain), rects, 150, 400, at(0))?.target.parent, []);
+});

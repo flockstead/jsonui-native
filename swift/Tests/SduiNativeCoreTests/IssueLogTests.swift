@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import SduiNativeCore
 
-/// 報告を手元に溜めるログ（#19）。Kotlin の `IssueLogTest` と同じ。
+/// 報告を手元に溜めるログ。Kotlin の `IssueLogTest` と同じ。
 final class IssueLogTests: XCTestCase {
     private func issue(_ location: String, _ message: String = "bad", _ code: SduiIssue.Code = .invalidProp) -> SduiIssue {
         SduiIssue(code, at: location, message)

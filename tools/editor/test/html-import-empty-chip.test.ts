@@ -24,7 +24,7 @@ test("文字の無い札は描いた大きさのまま（余白だけの箱に�
   const found = chips(htmlToDocument(page("")).document.body as unknown as Node);
   assert.equal(found.length, 4);
   for (const c of found) {
-    assert.equal(c.props?.width, 77, JSON.stringify(c.props));
+    assert.equal(c.props?.width, "fill", "等分に伸びる子（flex-grow）は、描いた幅でなく残りを等分する");
     assert.equal(c.props?.height, 25, JSON.stringify(c.props));
   }
 });

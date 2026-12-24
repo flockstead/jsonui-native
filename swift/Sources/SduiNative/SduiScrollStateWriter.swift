@@ -61,7 +61,7 @@ final class SduiScrollStateTracker: ObservableObject {
     var restTop: CGFloat = 0
     var restBottom: CGFloat = 0
     var viewportHeight: CGFloat = 0
-    /// スクロールの実の形から測った、動いた量と動かせる最大（iOS 18 以降。``SduiScrollExtent``）。あれば安全領域より先に使う（#471）。
+    /// スクロールの実の形から測った、動いた量と動かせる最大（iOS 18 以降。``SduiScrollExtent``）。あれば安全領域より先に使う。
     /// 最初に実の形が届くまで（と、見えている高さが 0 の間）は `nil` で、安全領域から推す今までの式で測る。
     var scroll: SduiScrollExtent? {
         didSet { if oldValue != scroll { remeasure() } }
@@ -170,7 +170,7 @@ struct SduiScrollExtent: Equatable {
 
     /// スクロールの実の形（iOS 18 以降の `ScrollGeometry` の値）から決める。`contentOffset` は中身の上の余白の分だけ負から始まり、
     /// 見えている高さ `visibleHeight`（`visibleRect` の高さ。バーの下まで敷いた分を含む）から余白を除いた所まで中身を動かせる。
-    /// `containerSize` はバーの下まで敷いた分を含まないことがあるので使わない（#471）。
+    /// `containerSize` はバーの下まで敷いた分を含まないことがあるので使わない。
     /// 見えている高さが 0 以下（まだ置かれていない）なら `nil`（安全領域から推す今までの式に任せる）。
     static func from(
         contentOffset: Double, contentHeight: Double, insetTop: Double, insetBottom: Double, visibleHeight: Double
@@ -224,7 +224,7 @@ struct SduiScrollStateModifier: ViewModifier {
 
 /// 縦の `ScrollView` そのものに付ける（``View/sduiScrollStateGeometry()``）。iOS 18 以降は、動いた量と動かせる最大を
 /// スクロールの実の形（`ScrollGeometry`）から測る。安全領域は、スクロールが中身の余白にするとは限らない（バーの下まで敷いた
-/// スクロールでは、枠の外に余白が付く）ので、それから推すと末尾まで動かしても末尾と分からなかった（#471）。
+/// スクロールでは、枠の外に余白が付く）ので、それから推すと末尾まで動かしても末尾と分からなかった。
 /// `scrollEdge`（``SduiScrollEdgeReporter``）と同じく ScrollView に直接付ける（外に付けると、中の縦の `list`・`scroll` の
 /// 値で上書きされうる）。測り手は ``SduiScrollStateModifier`` が渡す（`scrollState` の無いスクロールでは `nil`）。
 struct SduiScrollStateGeometry: ViewModifier {

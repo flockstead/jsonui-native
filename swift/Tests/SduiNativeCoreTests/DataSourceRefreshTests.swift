@@ -143,6 +143,40 @@ final class DataSourceRefreshTests: XCTestCase {
         clock.fireAll()
     }
 
+    /// 前面にいない間は取得し直さない。戻ったら、前の取得が終わった時から測った残りを待つ。`reload` は止めず、その終わりから測る。
+    @MainActor
+    func testPausedSourcesDoNotRefreshUntilResumed() async {
+        let store = SduiStore()
+        let clock = ManualRefreshClock()
+        let fetcher = RefreshFetcher(failAt: [])
+        let data = sources(fetcher, store: store, clock: clock)
+        data.start()
+        await waitUntil("the first wait") { clock.sleeps.count == 1 }
+        clock.time = 10
+        data.refreshPaused = true
+        XCTAssertEqual(data.refreshWaitingCount, 0)
+        data.refreshPaused = false
+        await waitUntil("the rest of the wait") { clock.sleeps.count == 2 }
+        XCTAssertEqual(clock.sleeps.last, 20)
+        data.refreshPaused = true
+        clock.time = 40
+        _ = await data.reload("s")
+        XCTAssertEqual(fetcher.requests, 2)
+        XCTAssertEqual(data.refreshWaitingCount, 0)
+        clock.time = 100
+        data.refreshPaused = false
+        await waitUntil("the overdue wait") { clock.sleeps.count == 3 }
+        XCTAssertEqual(clock.sleeps.last, 0)
+        clock.fire()
+        await waitUntil("the refresh") { fetcher.requests == 3 }
+        data.stop()
+        // 消えている間に前面に戻っても待たない。
+        data.refreshPaused = true
+        data.refreshPaused = false
+        XCTAssertEqual(data.refreshWaitingCount, 0)
+        clock.fireAll()
+    }
+
     /// `reload` で読み直したら、その終わりから測り直す（前の待ちは捨てる）。
     @MainActor
     func testReloadRestartsTheWait() async {

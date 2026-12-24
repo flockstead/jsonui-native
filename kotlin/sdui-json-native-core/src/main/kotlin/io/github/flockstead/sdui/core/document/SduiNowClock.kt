@@ -56,7 +56,7 @@ public object SduiNowClock {
             node.fields.values.any(::containsReader) ||
             node.componentArgs?.binding?.readsNow() == true
         if (own) return true
-        // 空の並びは empty の主軸の大きさで残りを分け合うかを決めるので、empty の props・部品の args も見る（仕様 14.1 節。#554）。
+        // 空の並びは empty の主軸の大きさで残りを分け合うかを決めるので、empty の props・部品の args も見る（仕様 14.1 節）。
         val empty = node.slots["empty"]
         if (empty != null && (empty.propsBinding.readsNow() || empty.componentArgs?.binding?.readsNow() == true)) return true
         val placed = node.children.asSequence() + node.slots.values.asSequence()

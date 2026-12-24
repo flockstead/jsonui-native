@@ -1,4 +1,4 @@
-// 中央に寄せる列の中の、中央揃えの 1 行の文字だけの包みは、描いた幅に決めない（#856）。決めると、端末・プレビューの字が
+// 中央に寄せる列の中の、中央揃えの 1 行の文字だけの包みは、描いた幅に決めない。決めると、端末・プレビューの字が
 // ブラウザより少し広いだけで「ブラックフライ / デー」と折れる。test/html/center-text.html を Chromium で描いた結果で確かめる。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -21,7 +21,8 @@ test("地の色のある札は、今までどおり描いた幅に決める", ()
   assert.equal(typeof tag.props?.width, "number");
 });
 
-test("何行にも折り返す文字の包みは、今までどおり描いた幅に決める（伸ばすと折り返す所が変わる）", () => {
+test("何行にも折り返す文字の包みは、幅の上限（max-width）を書く（中身なりに伸ばすと折り返す所が変わる）", () => {
   const lines = withText(longCard!, "短い");
-  assert.equal(typeof lines.props?.width, "number");
+  assert.equal(lines.props?.width, "fill");
+  assert.equal(lines.props?.maxWidth, 80);
 });

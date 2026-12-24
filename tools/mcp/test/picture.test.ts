@@ -167,7 +167,7 @@ test("道具に渡した env・state で描き、env を渡さずに env を読�
   assert.notDeepEqual(early.png, done.png, "state を重ねると出し分けが変わる");
   assert.match(done.text, /state に重ねたキー: done・extra/);
   assert.match(done.text, /足して描いた）: extra/);
-  // テーマに無いトークンは描画では指定なしになるので、notes で知らせる（#1506）。
+  // テーマに無いトークンは描画では指定なしになるので、notes で知らせる。
   const themed = await shoot({ theme: { colors: { brand: "#FF0000" } }, screen: { version: 1, body: { type: "text", props: { text: "あ", color: "@color/brnd" } } } });
   assert.match(themed.text, /テーマ: \/body\/props\/color .*brnd.*brand/);
   assert.doesNotMatch((await shoot({ theme: { colors: { brand: "#FF0000" } } })).text, /テーマ:/);

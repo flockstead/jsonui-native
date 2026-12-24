@@ -1,4 +1,4 @@
-// カルーセル（点の付いたスライド）を pager に写す（#784）。実在のページの一括変換で、transform で送る帯のスライドが全部横の scroll に
+// カルーセル（点の付いたスライド）を pager に写す。実在のページの一括変換で、transform で送る帯のスライドが全部横の scroll に
 // 並び、ページ送りの点が丸の列として残っていたもの。
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -101,7 +101,7 @@ test("findSlides・isDots の境目", () => {
   assert.equal(isDots(box({ children: [box({ children: [dot(8), dot(8)] })] })), true, "点を包む枠が 1 段");
 });
 
-/** 高さ 40 の帯に、行（高さ `rowHeight`）を縦に並べて `shift` 行ぶん上へ送ったところ（#785）。 */
+/** 高さ 40 の帯に、行（高さ `rowHeight`）を縦に並べて `shift` 行ぶん上へ送ったところ。 */
 function ticker(messages: string[], options: { rowHeight?: number; shift?: number; overflow?: string } = {}): SnapshotBox {
   const { rowHeight = 40, shift = 1, overflow = "hidden" } = options;
   const rows = messages.map((m, i) => {

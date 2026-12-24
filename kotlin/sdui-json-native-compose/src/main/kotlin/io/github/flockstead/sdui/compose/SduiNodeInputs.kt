@@ -258,7 +258,7 @@ internal fun PickerNode(
 
 /**
  * 列が、ほかの欄へフォーカスを移す `focus`（`id` が `null` でないもの）を持つか。`if` の枝・`request` と `custom` の
- * `onSuccess`・`onFailure`・`finally` の中も見る（確定キーでキーボードを下げずに移すかを決める。仕様 13.1 節。#846）。
+ * `onSuccess`・`onFailure`・`finally` の中も見る（確定キーでキーボードを下げずに移すかを決める。仕様 13.1 節）。
  * 後で人が押す `alert` のボタン・戻ってきたときの `onResult` は見ない。
  */
 internal fun SduiActionList.movesFocus(): Boolean = (steps + finally).any { it.movesFocus() }

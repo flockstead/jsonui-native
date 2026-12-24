@@ -1,15 +1,12 @@
 // 日付と時刻の整形（仕様 5.4 節の formatDate）。コアの SduiDateFunctions・SduiDateFormat と同じ規則で、見本の評価器が使う。
 // 端末のロケール・タイムゾーンは使わない（Date も使わない。暦の計算は下の整数の式だけ）。
+import { DATE_WORDS, dateLanguage, type DateLanguage } from "./date-words.ts";
 import type { Json } from "./json.ts";
 
-const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const EN_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const JA_DAYS = ["日", "月", "火", "水", "木", "金", "土"];
 /** 書式の字ごとの、続けて書ける数の上限。 */
 const LIMITS: Readonly<Record<string, number>> = { y: 4, M: 4, d: 2, E: 4, H: 2, h: 2, m: 2, s: 2, a: 1 };
 const MOMENT = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?(Z|[+-]\d{2}:\d{2})?)?$/;
 
-type Lang = "en" | "ja";
 type Token = { kind: "lit"; text: string } | { kind: string; count: number };
 export interface Civil {
   year: number;
@@ -26,10 +23,10 @@ export function formatDate(args: readonly Json[]): Json {
   let date: Civil | null = moment.date;
   let minutes = moment.minutes;
   const { second, offset: own } = moment;
-  let lang: Lang = "en";
+  let lang: DateLanguage = "en";
   if (args.length >= 3 && tag !== null) {
     if (typeof tag !== "string") return null;
-    lang = language(tag);
+    lang = dateLanguage(tag);
   }
   if (args.length === 4 && zone !== null) {
     if (typeof zone !== "string") return null;
@@ -76,12 +73,6 @@ function offset(zone: string): number | null {
   const m = /^([+-])(\d{2}):(\d{2})$/.exec(zone);
   if (m === null || Number(m[2]) > 23 || Number(m[3]) > 59) return null;
   return (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3]));
-}
-
-/** 言語のタグの最初の部分（ASCII の大文字だけを小文字にして比べる）。ja・en 以外は en。 */
-export function language(tag: string): "en" | "ja" {
-  const primary = (tag.split(/[-_]/, 1)[0] ?? "").replace(/[A-Z]/g, (c) => c.toLowerCase());
-  return primary === "ja" ? "ja" : "en";
 }
 
 function civil(year: number, month: number, day: number): Civil | null {
@@ -166,11 +157,10 @@ function parse(pattern: string): Token[] | null {
 
 const pad = (n: number, width: number) => String(n).padStart(width, "0");
 
-function render(tokens: readonly Token[], date: Civil, hour: number, minute: number, second: number, lang: Lang): string {
+function render(tokens: readonly Token[], date: Civil, hour: number, minute: number, second: number, lang: DateLanguage): string {
   // 曜日（0 が日曜）。1970-01-01 は木曜。
   const weekday = (((daysFrom(date) + 4) % 7) + 7) % 7;
-  const month = EN_MONTHS[date.month - 1] ?? "";
-  const dayName = EN_DAYS[weekday] ?? "";
+  const words = DATE_WORDS[lang];
   return tokens
     .map((t) => {
       if ("text" in t) return t.text;
@@ -179,11 +169,11 @@ function render(tokens: readonly Token[], date: Civil, hour: number, minute: num
         case "y":
           return n === 2 ? pad(date.year % 100, 2) : pad(date.year, n);
         case "M":
-          return n <= 2 ? pad(date.month, n) : lang === "ja" ? `${date.month}月` : n === 4 ? month : month.slice(0, 3);
+          return n <= 2 ? pad(date.month, n) : ((n === 4 ? words.longMonths : words.months)[date.month - 1] ?? "");
         case "d":
           return pad(date.day, n);
         case "E":
-          return lang === "ja" ? (JA_DAYS[weekday] ?? "") + (n === 4 ? "曜日" : "") : n === 4 ? dayName : dayName.slice(0, 3);
+          return (n === 4 ? words.longWeekdays : words.weekdays)[weekday] ?? "";
         case "H":
           return pad(hour, n);
         case "h":
@@ -193,7 +183,7 @@ function render(tokens: readonly Token[], date: Civil, hour: number, minute: num
         case "s":
           return pad(second, n);
         default:
-          return lang === "ja" ? (hour < 12 ? "午前" : "午後") : hour < 12 ? "AM" : "PM";
+          return words.half[hour < 12 ? 0 : 1];
       }
     })
     .join("");

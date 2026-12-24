@@ -203,6 +203,14 @@ public struct SduiStyle: Sendable, Hashable {
     public var width: SduiSize?
     /// 高さ。`nil` なら中身の大きさ。
     public var height: SduiSize?
+    /// 幅の下限（余白を含む）。`width` が数のときは、読むときに幅へ当て終わっているので `nil`（上限・高さも同じ）。
+    public var minWidth: Double?
+    /// 幅の上限（余白を含む）。`minWidth` より小さくはならない（下限が勝つ）。
+    public var maxWidth: Double?
+    /// 高さの下限（余白を含む）。
+    public var minHeight: Double?
+    /// 高さの上限（余白を含む）。`minHeight` より小さくはならない（下限が勝つ）。
+    public var maxHeight: Double?
     /// 幅 ÷ 高さ。
     public var aspectRatio: Double?
     /// 背景の色。`backgroundGradient` と同時には値を持たない。
@@ -239,6 +247,8 @@ public struct SduiStyle: Sendable, Hashable {
     public var ignoresSafeArea: SduiSafeAreaEdges?
     /// 塗り（`background`・`material`）だけを、安全領域を無視して状態バー・バーの下まで広げる辺。中身と枠は動かさない。
     public var backgroundIgnoresSafeArea: SduiSafeAreaEdges?
+    /// 利用者の文字の大きさの設定に、どこまで従うか。このノードと子孫の文字に効く。`nil` なら外側のノードの指定のまま。
+    public var textScaling: SduiTextScaling?
 
     public init() {}
 
@@ -255,8 +265,12 @@ public struct SduiStyle: Sendable, Hashable {
         let reader = PropReader(props: props, location: location, theme: theme, report: report)
         var style = SduiStyle()
         style.padding = reader.padding("padding")
-        style.width = reader.size("width")
-        style.height = reader.size("height")
+        (style.width, style.minWidth, style.maxWidth) = limited(
+            reader.size("width"), min: reader.length("minWidth"), max: reader.length("maxWidth")
+        )
+        (style.height, style.minHeight, style.maxHeight) = limited(
+            reader.size("height"), min: reader.length("minHeight"), max: reader.length("maxHeight")
+        )
         style.aspectRatio = reader.number("aspectRatio", "a number greater than 0 and up to 1000") { $0 > 0 && $0 <= maxAspectRatio }
         (style.background, style.backgroundGradient) = reader.background("background")
         // 数（トークン）は cornerRadius に、角ごとのオブジェクトは corners に入れる（どちらか一方だけ）。
@@ -275,7 +289,15 @@ public struct SduiStyle: Sendable, Hashable {
         style.material = reader.material("material")
         style.ignoresSafeArea = reader.safeAreaEdges("ignoresSafeArea")
         style.backgroundIgnoresSafeArea = reader.safeAreaEdges("backgroundIgnoresSafeArea")
+        style.textScaling = reader.read(SduiTextScaling.key, "system, fixed or a number from 1 to 10") { SduiTextScaling.parse($0) }
         return style
+    }
+
+    /// 1 つの向きの大きさと、その下限・上限。下限が上限より大きければ下限が勝つ。数の大きさには当て終えて、下限・上限を外す（仕様 12 節）。
+    private static func limited(_ size: SduiSize?, min lower: Double?, max upper: Double?) -> (SduiSize?, Double?, Double?) {
+        let upper = upper.map { Swift.max($0, lower ?? 0) }
+        guard case let .fixed(value) = size else { return (size, lower, upper) }
+        return (.fixed(Swift.max(Swift.min(value, upper ?? value), lower ?? 0)), nil, nil)
     }
 }
 
@@ -307,6 +329,8 @@ public struct SduiTextStyle: Sendable, Hashable {
     public var maxLines: Int?
     /// `maxLines` の行に入りきらないとき、字の大きさをこの割合まで縮める（0 より大きく 1 以下）。`maxLines` が無ければ使わない。
     public var minimumScaleFactor: Double?
+    /// 入りきらない文字の切り方。指定が無ければ `ellipsis`。描くときは `clipsOverflow` を見る。
+    public var textOverflow: SduiTextOverflow?
     /// 書体。指定が無ければプラットフォームの標準。
     public var fontFamily: SduiFontFamily?
     /// 斜体にするか。
@@ -317,6 +341,11 @@ public struct SduiTextStyle: Sendable, Hashable {
     public var letterSpacing: Double?
     /// 文字の線。
     public var textDecoration: SduiTextDecoration?
+
+    /// 入りきらない文字を `…` なしで切るか。縮める指定（`minimumScaleFactor`）が効いているときは、縮めた後の末尾を `…` にする（仕様 12 節）。
+    public var clipsOverflow: Bool {
+        textOverflow == .clip && (maxLines == nil || (minimumScaleFactor ?? 1) >= 1)
+    }
 
     public init() {}
 
@@ -352,6 +381,11 @@ public struct SduiTextStyle: Sendable, Hashable {
             return Int(n)
         }
         style.minimumScaleFactor = reader.number("minimumScaleFactor", "a number greater than 0 and up to 1") { $0 > 0 && $0 <= 1 }
+        style.textOverflow = reader.read("textOverflow", "ellipsis or clip") { value in
+            value.stringValue.flatMap { name in
+                SduiTextOverflow.allCases.first { $0.rawValue.unicodeScalars.elementsEqual(name.unicodeScalars) }
+            }
+        }
         style.readFontDetails(reader)
         return style
     }

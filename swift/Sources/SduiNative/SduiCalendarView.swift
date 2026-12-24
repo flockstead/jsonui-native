@@ -133,7 +133,7 @@ struct SduiCalendarView: View {
                         .font(.system(size: labelSize))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
-                        // 升目の幅は 7 等分で決まるので、入りきらない値段は半分まで縮めて入れる（#1100。Android と同じ）。大きくした
+                        // 升目の幅は 7 等分で決まるので、入りきらない値段は半分まで縮めて入れる（Android と同じ）。大きくした
                         // 文字は、大きくする前に入っていた値段が切れないように、元の大きさの半分（5）まで縮める。
                         .minimumScaleFactor(min(0.5, 5 / labelSize))
                         .truncationMode(.tail)

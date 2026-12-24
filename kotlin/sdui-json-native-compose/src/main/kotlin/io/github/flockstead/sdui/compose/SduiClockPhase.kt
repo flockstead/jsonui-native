@@ -18,8 +18,10 @@ import androidx.compose.runtime.remember
 @Composable
 internal fun sduiClockPhase(periodMillis: Long): () -> Double {
     val millis = remember { mutableDoubleStateOf(0.0) }
+    // 大きさを測るだけの写し（firstFit）は描かないので、時計を回さない。
+    val measureOnly = LocalSduiMeasureOnly.current
     LaunchedEffect(periodMillis) {
-        while (true) {
+        while (!measureOnly) {
             withInfiniteAnimationFrameNanos { millis.doubleValue = sduiClockPhaseMillis(SystemClock.uptimeMillis(), periodMillis) }
         }
     }

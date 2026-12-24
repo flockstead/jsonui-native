@@ -22,7 +22,7 @@ android {
         versionCode = 1
         versionName = "1.0"
         buildConfigField("String", "PUBLISHED_BASE_URL", "\"$publishedBaseUrl\"")
-        // 端末のテスト（src/androidTest。エミュレータで本物のキーボード・窓の余白・指の操作・フレームの時間を見る。#1119）。
+        // 端末のテスト（src/androidTest。エミュレータで本物のキーボード・窓の余白・指の操作・フレームの時間を見る）。
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // map を Google の地図で描くときの API キー（-Psdui.mapsApiKey=… か環境変数 MAPS_API_KEY）。リポジトリには置かない。
         // 無ければ空のまま入れ、アプリは地図のプロバイダを渡さない（ライブラリの代わりの絵になる）。
@@ -43,7 +43,7 @@ android {
 
     buildTypes {
         // アプリの本番のビルドと同じく縮小（R8）を通す。CI の build が毎回作るので、ライブラリや依存を変えて R8 で止まるように
-        // なったら（足りないクラスなど）ここで分かる（#1777）。
+        // なったら（足りないクラスなど）ここで分かる。
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -73,9 +73,9 @@ android {
     }
 
     testOptions {
-        // Robolectric でスクショのテストを回す（#237）。テスト用の Activity をマニフェストから読む。
+        // Robolectric でスクショのテストを回す。テスト用の Activity をマニフェストから読む。
         unitTests.isIncludeAndroidResources = true
-        // 端末のテストを回すエミュレータ（Gradle Managed Devices。#1119）。`./gradlew :example-android:pixel6Api34DebugAndroidTest` で
+        // 端末のテストを回すエミュレータ（Gradle Managed Devices）。`./gradlew :example-android:pixel6Api34DebugAndroidTest` で
         // 作って起こし、終わったら止める。画面のキーボード（LatinIME）が要るので ATD ではなく AOSP の像を使う。
         // 手で確かめていたエミュレータ（docs/guide/performance.md の測った値）と同じ API 34・1080×2400 の Pixel 6。
         managedDevices {
@@ -114,11 +114,11 @@ dependencies {
     implementation(libs.compose.foundation)
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
-    // 既存の Fragment のアプリに sdui-json-native の画面を 1 つ入れる見本（EmbeddedCampaign。#893）。
+    // 既存の Fragment のアプリに sdui-json-native の画面を 1 つ入れる見本（EmbeddedCampaign）。
     implementation(libs.fragment.ktx)
     // 動く画像を、アプリが裏にいる間は止める（SampleImage）。
     implementation(libs.lifecycle.runtime.compose)
-    // 公開画面の一覧・テーマの取得を ViewModel に持つ（PublishedModel。#1050）。
+    // 公開画面の一覧・テーマの取得を ViewModel に持つ（PublishedModel）。
     implementation(libs.lifecycle.viewmodel.compose)
     // 画面の履歴と遷移のアニメーション（予測型の戻るジェスチャーを含む）。
     implementation(libs.navigation3.ui)
@@ -133,7 +133,7 @@ dependencies {
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
 
-    // 端末のテスト（エミュレータ。#1119）。
+    // 端末のテスト（エミュレータ）。
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.runner)
@@ -142,7 +142,7 @@ dependencies {
     androidTestImplementation(libs.androidx.test.espresso.core)
 }
 
-// スクショの期待画像（#237）。リポジトリに置き、PR で差分を見る。撮り直しは PR のラベル record-screenshots（CI が撮る）か
+// スクショの期待画像。リポジトリに置き、PR で差分を見る。撮り直しは PR のラベル record-screenshots（CI が撮る）か
 // ./gradlew :example-android:compareRoborazziDebug :example-android:recordRoborazziDebug -Proborazzi.cleanupOldScreenshots=true（許す差を超えた画像だけ書き換える）、
 // 比べるのは verifyRoborazziDebug（CI の Kotlin のジョブが回す）。比べて違ったときの画像は build/outputs/roborazzi に出る。
 roborazzi {
@@ -153,13 +153,13 @@ tasks.withType<Test>().configureEach {
     // 読み込み中のまま止まる画面があっても、CI の Mac を占有し続けない（いまは 48 枚で 1 分ほど）。
     timeout.set(Duration.ofMinutes(15))
     // 見本の画面（画面・骨格・テーマ）と、見本のアプリの取得係が返すデータを、テストから読む（コピーしない）。
-    // 部品カタログの描画の記録（#1107。PaintRecord）。撮り直しの run が書き換える。
+    // 部品カタログの描画の記録（PaintRecord）。撮り直しの run が書き換える。
     systemProperty("sdui.paintDir", file("src/test/paint").absolutePath)
     systemProperty("sdui.editorSamplesDir", rootProject.file("../tools/editor/samples").absolutePath)
     systemProperty("sdui.demoResponses", rootProject.file("../examples/shared/demo-responses.json").absolutePath)
     systemProperty("sdui.capabilities", rootProject.file("../examples/shared/capabilities.json").absolutePath)
     systemProperty("sdui.catalogPictures", rootProject.file("../examples/shared/catalog-pictures.json").absolutePath)
-    // 公開中の画面を配信から取って描く煙テスト（PublishedSmokeTest、#332）。-Psdui.publishedSmoke=true のときだけ回る
+    // 公開中の画面を配信から取って描く煙テスト（PublishedSmokeTest）。-Psdui.publishedSmoke=true のときだけ回る
     // （ネットワークに頼るので PR ごとには回さない）。回すときは配信の中身が変わりうるので、前の結果を使わない。
     val publishedSmoke = providers.gradleProperty("sdui.publishedSmoke").orNull == "true"
     systemProperty("sdui.publishedSmoke", publishedSmoke.toString())

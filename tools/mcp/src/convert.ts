@@ -1,4 +1,4 @@
-// ブラウザで読んだ箱の木を、画面ドキュメント・警告・検査の結果にまとめる（#1038）。ブラウザに触らない純粋な部分。
+// ブラウザで読んだ箱の木を、画面ドキュメント・警告・検査の結果にまとめる。ブラウザに触らない純粋な部分。
 // 写し方はエディタの HTML の取り込み（tools/editor/src/html-import.ts）をそのまま使い、ここに写し方を持たない。
 
 import { readFileSync } from "node:fs";
@@ -45,7 +45,7 @@ export interface ScreensCheck {
   checkIssues: CheckIssue[];
   /** 渡した能力宣言・データの契約・ライブラリの版を読めなかった所（読めた所だけで検査する）。 */
   optionErrors: Array<{ option: string; path: string; message: string }>;
-  /** 画面ごとに要るライブラリの版と、その版を決めた（その版で入った）能力を 5 つまで（画面が使う能力の一覧ではない。#1389）。 */
+  /** 画面ごとに要るライブラリの版と、その版を決めた（その版で入った）能力を 5 つまで（画面が使う能力の一覧ではない）。 */
   libraries: Record<string, { version: string; decidedBy: string[] }>;
   /** 確かめなかったこと（骨格が無い・開く所が組に無いので、画面に渡す値の渡し忘れを見ていない画面など）。 */
   notes: string[];
@@ -110,7 +110,7 @@ export function checkScreens(screens: Record<string, Json>, app: Json | null, op
     if (!isObject(options.theme)) optionErrors.push({ option: "theme", path: "", message: "テーマはオブジェクト（colors・spaces などを持つ）で渡す" });
     else for (const found of checkThemeDefaults(options.theme)) checkIssues.push({ screen: null, kind: "theme", ...found, path: `(テーマ)${found.path}` });
   }
-  // 画面に渡す値の渡し忘れは、骨格があり、開く所が組の中にある画面だけを見る。見なかった画面を知らせる（黙って飛ばさない。#1377）。
+  // 画面に渡す値の渡し忘れは、骨格があり、開く所が組の中にある画面だけを見る。見なかった画面を知らせる（黙って飛ばさない）。
   const notes: string[] = [];
   if (options.checkRoutes) {
     const reading = list.filter((s) => readsRoute(s.document)).map((s) => s.name);

@@ -131,7 +131,7 @@ public class SduiScreenLoader(
         val before = state.document
         val effects = transition(state)
         // 値の比べの決まり（strictlyEquals。数は値で比べる）で比べる。data class の `!=` は -0.0 と 0.0 を別とみなし、
-        // `0` が `-0` に変わっただけでビューを作り直していた（Swift と同じ。#545）。
+        // `0` が `-0` に変わっただけでビューを作り直していた（Swift と同じ）。
         val after = state.document
         val same = if (after == null || before == null) after == before else after.strictlyEquals(before)
         if (!same) {

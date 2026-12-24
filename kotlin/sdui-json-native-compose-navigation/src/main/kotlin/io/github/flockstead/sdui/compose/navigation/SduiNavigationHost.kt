@@ -33,10 +33,12 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -54,10 +56,14 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import io.github.flockstead.sdui.compose.LocalSduiNavigationBarState
 import io.github.flockstead.sdui.compose.LocalSduiNavigationResults
+import io.github.flockstead.sdui.compose.LocalSduiScreenCover
+import io.github.flockstead.sdui.compose.LocalSduiScreenVisibility
 import io.github.flockstead.sdui.compose.SduiConfiguration
 import io.github.flockstead.sdui.compose.SduiFixedAppearance
 import io.github.flockstead.sdui.compose.SduiNavigationBarState
 import io.github.flockstead.sdui.compose.SduiNavigationResults
+import io.github.flockstead.sdui.compose.SduiScreenCover
+import io.github.flockstead.sdui.compose.SduiScreenVisibility
 import io.github.flockstead.sdui.compose.currentSduiActionHandler
 import io.github.flockstead.sdui.compose.currentSduiTheme
 import io.github.flockstead.sdui.compose.rememberSduiNavigationBarState
@@ -269,8 +275,26 @@ internal fun NavigationHostContent(
     showSheets: Boolean = true,
 ) {
     val handler = remember { SduiNavigationHandler(navigator, latestCanOpen, latestOuter, from = null, intercept) }
+    val outerCover = LocalSduiScreenCover.current
+    val covers = remember { ScreenCovers(stackOf, outerCover) }
     val context = remember(stackOf, navigator, topBar, screen, intercept, showSheets) {
-        LayerContext(stackOf, navigator, topBar, screen, latestCanOpen, latestOuter, intercept, showSheets)
+        LayerContext(stackOf, navigator, topBar, screen, latestCanOpen, latestOuter, intercept, showSheets, covers)
+    }
+    val ids = stackOf().entries.map { it.id }
+    SideEffect { covers.keep(ids) }
+    // 選んでいないタブでは、覆われた画面も消えたことにする（コンポジションに無いので LocalSduiScreenVisibility が届かない）。
+    // 描画の中で書く（この後に走る、ノードの外れる処理が読む）。描き直しの合図ではない、ただの印。
+    val hidden = LocalSduiScreenVisibility.current == SduiScreenVisibility.HIDDEN
+    covers.away = hidden
+    DisposableEffect(covers, hidden) {
+        if (hidden) covers.leave()
+        onDispose { }
+    }
+    DisposableEffect(covers) {
+        onDispose {
+            covers.away = true
+            covers.leave()
+        }
     }
     SduiConfiguration(actionHandler = handler) {
         NavigationLayer(stackOf().sheetLayers, modifier, context)
@@ -288,7 +312,39 @@ private class LayerContext(
     val intercept: SduiNavigateIntercept?,
     /** シートを出すか（選んでいないタブでは出さない）。 */
     val showSheets: Boolean,
+    val covers: ScreenCovers,
 )
+
+/**
+ * 画面ごとの [SduiScreenCover]。すぐ上がモーダルの間は、下の画面を消えたことにしない（iOS は描いたまま。仕様 1.1 節）。
+ * シートの下の画面は描いたままなので、ノードが外れたら本当に消えている（覆われているとみなさない）。
+ * ホストごと外れたら（回転を含む）、覆われた画面も消えたことにする（預かりを Activity の作り直しに持ち越さない）。
+ */
+private class ScreenCovers(private val stackOf: () -> SduiNavigationStack, private val outer: SduiScreenCover?) {
+    private val covers = HashMap<Long, SduiScreenCover>()
+
+    /** ホストごと外れた・選んでいないタブで見えていない（覆われているだけとはみなさない）。 */
+    var away = false
+
+    fun of(id: Long): SduiScreenCover = covers.getOrPut(id) {
+        SduiScreenCover(outer) {
+            if (away) return@SduiScreenCover false
+            val entries = Snapshot.withoutReadObservation { stackOf() }.entries
+            val at = entries.indexOfFirst { it.id == id }
+            at >= 0 && entries.getOrNull(at + 1)?.presentation is SduiPresentation.Modal
+        }
+    }
+
+    /** 履歴から消えた画面を片づける（覆われて外れたままの画面の `onDisappear` を走らせる）。 */
+    fun keep(ids: List<Long>) {
+        for (id in covers.keys - ids.toSet()) covers.remove(id)?.close()
+    }
+
+    /** [away] になった。預かった画面を消えたことにする（`state` は残る）。 */
+    fun leave() {
+        covers.values.forEach { it.leave() }
+    }
+}
 
 /**
  * シートごとの並び（[SduiNavigationStack.sheetLayers]。最初の並びが [layers] の先頭）の画面。先頭の並びを `NavDisplay` で描き、
@@ -345,6 +401,7 @@ private fun EntryContent(entry: SduiNavigationStack.Entry, context: LayerContext
             override fun take(): SduiNavigationStack.ResultDelivery? = navigator.takeResult(entry.id)
         }
     }
+    val cover = remember(entry.id) { context.covers.of(entry.id) }
     // 画面の navigation.appearance（仕様 1.4 節）。下の層のいちばん上の画面なら、ホストに伝える（ホストがバー・タブのバー・
     // 状態バーを含めた全体をその見た目にする。シートの中・選んでいないタブでは伝えない。画面の中身は SduiView が自分で固定する）。
     val sink = LocalSduiScreenAppearance.current
@@ -354,18 +411,33 @@ private fun EntryContent(entry: SduiNavigationStack.Entry, context: LayerContext
         if (top) SideEffect { sink.value = appearance }
     }
     // 不透明な背景を敷く（遷移の途中で下の画面が透けないように）。シートの中はシートの面と同じ色（中の画面の JSON を
-    // 取得している間も、取っ手・バーとの間に継ぎ目を出さない。#847）。
+    // 取得している間も、取っ手・バーとの間に継ぎ目を出さない）。
     BarAndContent(
         barState,
         Modifier.fillMaxSize().background(LocalSheetGround.current.takeOrElse { MaterialTheme.colorScheme.background }),
         bar = { context.topBar(entry, barState, icon) { navigator.close(entry.id) } },
     ) {
         SduiConfiguration(actionHandler = entryHandler) {
-            CompositionLocalProvider(LocalSduiNavigationBarState provides barState, LocalSduiNavigationResults provides results) {
-                context.screen(entry, navigator)
+            CompositionLocalProvider(LocalSduiNavigationBarState provides barState, LocalSduiNavigationResults provides results, LocalSduiScreenCover provides cover) {
+                EntryVisibility(entry.id, context) { context.screen(entry, navigator) }
             }
         }
     }
+}
+
+/** 上にシートが乗っている画面に、それを伝える（後ろに見えているので動かし続け、動画だけを止める）。 */
+@Composable
+private fun EntryVisibility(id: Long, context: LayerContext, content: @Composable () -> Unit) {
+    val outer = LocalSduiScreenVisibility.current
+    val overlaid by remember(id, context) {
+        derivedStateOf {
+            val entries = context.stackOf().entries
+            val at = entries.indexOfFirst { it.id == id }
+            at >= 0 && entries.drop(at + 1).any { it.modal }
+        }
+    }
+    val visibility = if (overlaid && outer == SduiScreenVisibility.SHOWN) SduiScreenVisibility.OVERLAID else outer
+    CompositionLocalProvider(LocalSduiScreenVisibility provides visibility, content = content)
 }
 
 /**
@@ -423,12 +495,12 @@ private fun SheetWindow(
             context.navigator.close(start.id)
             onDismissed()
         },
-        // 広げきってもシートの上端を状態バーの下で止める（取っ手・中身を状態バーに重ねない。#767）。
+        // 広げきってもシートの上端を状態バーの下で止める（取っ手・中身を状態バーに重ねない）。
         // 余白はシートの面の外側（色の無い所）に付くので、シートの面は状態バーの下から始まる。
         modifier = Modifier.windowInsetsPadding(WindowInsets.statusBars.only(WindowInsetsSides.Top)),
         sheetState = state,
         // シートの面（取っ手の帯と、下の余白）は、中の画面のバーと同じ色にする（骨格の navigationBar の背景、無ければテーマの背景。
-        // テーマの背景のままだと、骨格で白いバーを書いたアプリで、取っ手の帯だけ色が違って 2 段に見える。#778）。
+        // テーマの背景のままだと、骨格で白いバーを書いたアプリで、取っ手の帯だけ色が違って 2 段に見える）。
         containerColor = ground,
         // 中の画面のバーに、状態バーの分の余白を付けない（シートは上の余白で状態バーに届かない）。
         contentWindowInsets = { WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal) },

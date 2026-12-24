@@ -3,7 +3,7 @@ import Foundation
 import SduiNative
 import SduiNativeCore
 
-/// 文字が地に溶けていないかの検査（#1107。Android の `ContrastCheck` と同じ判定）。期待画像と比べずに、描いた絵の上で規則として見る。
+/// 文字が地に溶けていないかの検査（Android の `ContrastCheck` と同じ判定）。期待画像と比べずに、描いた絵の上で規則として見る。
 ///
 /// 文字のノードごとに、JSON に書いた文字の色（``SduiLayoutRecorder/Frame/textColor``。テーマ・明暗を通した後）と見分けられない
 /// 画素（濃さの比が ``minRatio`` に満たず、色も近い（各色の差が ``maxChannelDiff`` 以下）画素）が、その文字の見えている所の

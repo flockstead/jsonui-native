@@ -1,5 +1,29 @@
 import json, sys
 
+from gen_screen_tests_inputs import INPUT_CASES, REORDER
+
+HIT = [{"type": "toast", "message": "x"}]
+
+def EV(id, name):
+    return {"event": {"id": id, "name": name}}
+
+def SILENT(name, rows):
+    """(イベント, ノード, 走るか) の並びから、全部を順に起こし、走らないものだけが手順の失敗になる表を作る。"""
+    nodes = [{**node, "id": f"n{i}", event: HIT} for i, (event, node, _) in enumerate(rows)]
+    ran = sum(1 for row in rows if row[2])
+    return {
+        "name": name,
+        "screen": {"state": {"a": 0, "open": True, "sort": None}, "body": {"type": "column", "children": nodes}},
+        "test": {"steps": [EV(f"n{i}", row[0]) for i, row in enumerate(rows)] + [{"expect": {"actions": HIT * ran}}]},
+        "expect": {"failures": [{"step": i, "check": "step", "target": f"n{i}"} for i, row in enumerate(rows) if not row[2]]},
+    }
+
+def FIELD(props, runs=False):
+    return ("onSubmit", {"type": "textField", "props": {"bind": "a", **props}}, runs)
+
+def TABLE(columns, bind, runs):
+    return ("onChange", {"type": "table", "props": {"columns": columns, "rows": [], "bind": bind}}, runs)
+
 product = {
     "state": {"qty": 1, "notified": False},
     "body": {"type": "column", "children": [
@@ -134,41 +158,7 @@ cases = [
         ]},
         "expect": {"failures": []},
     },
-    {
-        "name": "calendar・datePicker の input は、描画で選べない日（範囲の外・disabledDates、範囲の間の選べない日）なら手順の失敗。日付でない値はそのまま書く（#1479）",
-        "screen": {"state": {"d": None, "r": None, "p": None, "n": 0},
-                   "body": {"type": "column", "children": [
-                       {"type": "calendar", "id": "d", "props": {"bind": "d", "min": "2026-12-17", "max": "2026-12-30", "disabledDates": ["2026-12-24"]},
-                        "onChange": [{"type": "setState", "path": "n", "value": "${state.n + 1}"}]},
-                       {"type": "calendar", "id": "r", "props": {"bind": "r", "range": True, "min": "2026-12-17", "max": "2026-12-30", "disabledDates": ["2026-12-24"]}},
-                       {"type": "datePicker", "id": "p", "props": {"bind": "p", "min": "2026-12-17", "max": "2026-12-30"}},
-                   ]}},
-        "test": {"steps": [
-            {"input": {"id": "d", "value": "2026-12-24"}},
-            {"input": {"id": "d", "value": "2026-12-16"}},
-            {"input": {"id": "d", "value": "2026-12-31"}},
-            {"input": {"id": "d", "value": "2026-12-17"}},
-            {"input": {"id": "d", "value": "2026-12-30"}},
-            {"expect": {"state": {"d": "2026-12-30", "n": 2}}},
-            {"input": {"id": "d", "value": "あした"}},
-            {"input": {"id": "r", "value": {"start": "2026-12-20", "end": "2026-12-26"}}},
-            {"input": {"id": "r", "value": {"start": "2026-12-26", "end": "2026-12-20"}}},
-            {"input": {"id": "r", "value": {"start": "2026-12-24", "end": None}}},
-            {"input": {"id": "r", "value": {"start": "2026-12-25", "end": "2026-12-30"}}},
-            {"input": {"id": "p", "value": "2026-12-31"}},
-            {"input": {"id": "p", "value": "2026-12-24"}},
-            {"expect": {"state": {"d": "あした", "r": {"start": "2026-12-25", "end": "2026-12-30"}, "p": "2026-12-24", "n": 3}}},
-        ]},
-        "expect": {"failures": [
-            {"step": 0, "check": "step", "target": "d"},
-            {"step": 1, "check": "step", "target": "d"},
-            {"step": 2, "check": "step", "target": "d"},
-            {"step": 7, "check": "step", "target": "r"},
-            {"step": 8, "check": "step", "target": "r"},
-            {"step": 9, "check": "step", "target": "r"},
-            {"step": 11, "check": "step", "target": "p"},
-        ]},
-    },
+    *INPUT_CASES,
     {
         "name": "navigate の handled（null でない値）は開いた画面が返した結果: 手順の後に onResult を result で走らせる。配列なら来るたびに順に（#1483）",
         "screen": PICKER,
@@ -528,6 +518,56 @@ extra = [
         ]},
     },
     {
+        "name": "描画で走らないイベントは起こさない（枠を押せない部品の onTap、改行する入力欄の onSubmit、bind の無い pager の onChange、拡大できる絵の onTap、横の list の onRefresh。手順の失敗）",
+        "screen": {"state": {"memo": "", "page": 0, "hide": True, "zoom": True}, "body": {"type": "column", "children": [
+            {"type": "scroll", "id": "area", "children": [], "onTap": HIT, "onRefresh": HIT, "onAppear": HIT},
+            {"type": "row", "id": "row", "children": [], "onTap": HIT, "onSubmit": HIT},
+            {"type": "textField", "id": "memo", "props": {"bind": "memo", "minRows": 2}, "onSubmit": HIT, "onBlur": HIT},
+            {"type": "textField", "id": "grow", "props": {"bind": "memo", "maxRows": 4, "submitLabel": "other"}, "onSubmit": HIT},
+            {"type": "textField", "id": "send", "props": {"bind": "memo", "maxRows": 4, "submitLabel": "send"}, "onSubmit": HIT},
+            {"type": "textField", "id": "pass", "props": {"bind": "memo", "maxRows": 4, "secure": "${state.hide}"}, "onSubmit": HIT},
+            {"type": "textField", "id": "one", "props": {"bind": "memo", "maxRows": 101}, "onSubmit": HIT},
+            {"type": "pager", "id": "free", "children": [], "onChange": HIT},
+            {"type": "pager", "id": "bound", "props": {"bind": "page"}, "children": [], "onChange": HIT},
+            {"type": "image", "id": "photo", "props": {"url": "a.png", "zoomable": "${state.zoom}"}, "onTap": HIT, "onLongPress": HIT},
+            {"type": "list", "id": "side", "props": {"items": [], "axis": "horizontal"}, "template": {"type": "spacer"}, "onRefresh": HIT, "onEndReached": HIT},
+            {"type": "ratingStars", "id": "custom", "onTap": HIT, "onSubmit": HIT},
+        ]}},
+        "test": {"steps": [
+            {"tap": "area"}, EV("area", "onRefresh"), EV("area", "onAppear"),
+            {"tap": "row"}, EV("row", "onSubmit"),
+            EV("memo", "onSubmit"), EV("memo", "onBlur"), EV("grow", "onSubmit"), EV("send", "onSubmit"), EV("pass", "onSubmit"), EV("one", "onSubmit"),
+            EV("free", "onChange"), EV("bound", "onChange"),
+            {"tap": "photo"}, EV("photo", "onLongPress"),
+            EV("side", "onRefresh"), EV("side", "onEndReached"),
+            {"tap": "custom"}, EV("custom", "onSubmit"),
+            {"expect": {"actions": [{"type": "toast", "message": "x"}] * 11}},
+        ]},
+        "expect": {"failures": [{"step": i, "check": "step", "target": t} for i, t in
+                                [(0, "area"), (4, "row"), (5, "memo"), (7, "grow"), (11, "free"), (13, "photo"), (14, "photo"), (15, "side")]]},
+    },
+    SILENT("描画で走らないイベントの境目：行数の上限・小数・型違い・大小の逆転、文字の \"true\"、submitLabel の null", [
+        FIELD({"maxRows": 100}), FIELD({"maxRows": 2.5}, True), FIELD({"maxRows": "4"}, True), FIELD({"minRows": 5, "maxRows": 2}), FIELD({"maxRows": 1}, True),
+        FIELD({"maxRows": 2, "secure": "true"}), FIELD({"maxRows": 2, "submitLabel": None}),
+        ("onTap", {"type": "image", "props": {"url": "a.png", "zoomable": "true"}}, True)]),
+    SILENT("描画で走らないイベントの境目：書く先（bind）の読めない部品は使えない・開かない。sortable の列の無い table", [
+        ("onSubmit", {"type": "textField", "props": {}}, False), ("onBlur", {"type": "textField", "props": {"bind": 1}}, False),
+        ("onChange", {"type": "textField", "props": {"bind": ""}}, False), ("onChange", {"type": "toggle", "props": {"bind": "a..b"}}, False),
+        ("onChange", {"type": "slider", "props": {"bind": "a"}}, True), ("onChange", {"type": "pager", "props": {"bind": None}, "children": []}, False),
+        ("onDismiss", {"type": "panel", "children": []}, False), ("onDismiss", {"type": "panel", "props": {"bind": "open"}, "children": []}, True),
+        ("onChange", {"type": "panel", "props": {"bind": "open"}, "children": []}, True),
+        TABLE([{"title": "x", "sortable": True}], None, False), TABLE([{"title": "x", "sortable": True}], "sort", True),
+        TABLE(["x", {"title": "y", "sortable": "true"}], "sort", False)]),
+    SILENT("描画で走らないイベント：並べ替えられない list の onReorder（reorder が無い・読めない、横、見出しで区切る）", REORDER),
+    SILENT("描画で走らないイベント：部品が違うもの、横の scroll の onRefresh", [
+        (e, {"type": t, "props": {"bind": "a"}, "children": []}, t == right)
+        for e, right in [("onDismiss", "panel"), ("onLink", "text"), ("onLink", "markdown"), ("onLink", "html"), ("onPinTap", "map"), ("onRowTap", "table"),
+                         ("onEndReached", "grid"), ("onStartReached", "list"), ("onBlur", "textField"), ("onLongPress", "column"),
+                         ("onDisappear", "row"), ("onTap", "stack")]
+        for t in ["row" if e == "onDisappear" else right] + (["video"] if e != "onDisappear" else [])
+    ] + [("onRefresh", {"type": "scroll", "props": {"axis": "horizontal"}, "children": []}, False),
+         ("onRefresh", {"type": "scroll", "children": []}, True), ("onTap", {"type": "row", "children": [{"type": "spacer"}]}, True)]),
+    {
         "name": "項目（template）の中の id は番号を付けずには指せない。2 つある id は指せない",
         "screen": {"state": {"items": [1, 2]}, "body": {"type": "column", "children": [
             {"type": "list", "props": {"items": "${state.items}"}, "template": {"type": "text", "id": "row", "props": {"text": "${item}"}}},
@@ -712,6 +752,24 @@ extra = [
         "expect": {"failures": [
             {"step": 6, "check": "step", "target": "save"},
             {"step": 7, "check": "hidden", "target": "save"},
+        ]},
+    },
+    {
+        "name": "ナビゲーションのバーのボタンは id で、左（leadingActions）も指す。左右で重なった id は右（actions）のもの",
+        "screen": {"state": {"n": 0},
+                   "navigation": {"actions": [{"id": "dup", "label": "右", "onTap": [{"type": "track", "name": "right"}]}],
+                                  "leadingActions": [{"id": "menu", "label": "メニュー ${state.n}", "onTap": [{"type": "setState", "path": "n", "value": "${state.n + 1}"}]},
+                                                     {"id": "dup", "label": "左", "onTap": [{"type": "track", "name": "left"}]}]},
+                   "body": {"type": "text", "id": "t", "props": {"text": "${state.n}"}}},
+        "test": {"steps": [
+            {"tap": "menu"},
+            {"tap": "dup"},
+            {"expect": {"visible": ["menu", "dup"], "enabled": ["menu"], "text": {"menu": "メニュー 1", "dup": "右", "t": "1"},
+                        "actions": [{"type": "track", "name": "right"}]}},
+            {"tap": "left"},
+        ]},
+        "expect": {"failures": [
+            {"step": 3, "check": "step", "target": "left"},
         ]},
     },
     {
@@ -936,11 +994,128 @@ extra = [
         ]},
         "expect": {"failures": [{"step": 1, "check": "step", "target": "close"}]},
     },
+    # 100 個が、描いて比べるテストの窓（幅 900）に入る文字の大きさにする。
+    {
+        "name": "row の template の項目は 100 個まで出る（101 個目は描かないので出ていない）",
+        "screen": {"state": {"xs": list(range(101))}, "body": {"type": "row", "props": {"items": "${state.xs}"},
+                   "template": {"type": "text", "id": "t", "props": {"text": "${item}", "fontSize": 5}, "onTap": [{"type": "setState", "path": "last", "value": "${index}"}]}}},
+        "test": {"steps": [
+            {"expect": {"visible": ["t[0]", "t[98]", "t[99]"], "hidden": ["t[100]"], "text": {"t[99]": "99"}}},
+            {"tap": "t[99]"},
+            {"expect": {"state": {"last": 99}, "visible": ["t[100]"]}},
+        ]},
+        "expect": {"failures": [{"step": 2, "check": "visible", "target": "t[100]"}]},
+    },
 ]
 cases.extend(extra)
 
+# 読めない props を渡して描画の側の決まりを確かめる事例。スキーマが断る場所を issues に書く（check_samples.py が見る）。題の始まり → 場所。
+# 行を指で並べ替える手順（schema-v1 14.1 節の reorder。描画と同じ判定 SduiListReorder を通す）
+ROW = {"type": "text", "props": {"text": "${item}"}}
+LOG = [{"type": "setState", "path": "log", "value": "${append(append(state.log, item), index)}"}]
+
+
+def rows(id, **extra):
+    props = {"items": "${state.rows}", "reorder": {"bind": "rows"}, **extra}
+    return {"type": "list", "id": id, "props": props, "template": ROW, "onReorder": LOG}
+
+
+cases += [
+    {
+        "name": "reorder: 縦の list の行を動かした配列を bind に 1 回書いてから、動かした項目の item・新しい番号の index で onReorder。元の場所なら何もしない。番号が無い・型が違うは手順の失敗",
+        "screen": {"state": {"rows": ["りんご", "か\u3099", "❤️", "🍌"], "log": []},
+                   "body": {"type": "column", "children": [
+                       rows("rows"),
+                       {"type": "list", "id": "quiet", "props": {"items": "${state.rows}", "reorder": {"bind": "rows"}}, "template": ROW}]}},
+        "test": {"steps": [
+            {"reorder": {"id": "rows", "from": 0, "to": 2}},
+            {"expect": {"state": {"rows": ["か\u3099", "❤️", "りんご", "🍌"], "log": ["りんご", 2]}}},
+            {"reorder": {"id": "rows", "from": 3, "to": 0}},
+            {"expect": {"state": {"rows": ["🍌", "か\u3099", "❤️", "りんご"], "log": ["りんご", 2, "🍌", 0]}}},
+            {"reorder": {"id": "rows", "from": 1, "to": 1}},
+            {"reorder": {"id": "quiet", "from": 2, "to": 3}},
+            {"expect": {"state": {"rows": ["🍌", "か\u3099", "りんご", "❤️"], "log": ["りんご", 2, "🍌", 0]}, "issues": []}},
+            {"reorder": {"id": "rows", "from": 0, "to": 4}},
+            {"reorder": {"id": "rows", "from": 4, "to": 4}},
+            {"reorder": {"id": "rows", "from": -1, "to": 0}},
+            {"reorder": {"id": "rows", "from": 0, "to": 1.5}},
+            {"reorder": {"id": "rows", "from": 0}},
+            {"reorder": "rows"},
+        ]},
+        "expect": {"failures": [
+            {"step": 7, "check": "step", "target": "rows"},
+            {"step": 8, "check": "step", "target": "rows"},
+            {"step": 9, "check": "step", "target": ""},
+            {"step": 10, "check": "step", "target": ""},
+            {"step": 11, "check": "step", "target": ""},
+            {"step": 12, "check": "step", "target": ""},
+        ]},
+    },
+    {
+        "name": "reorder: 並べ替えられない list は手順の失敗（reorder が無い・横・見出しで区切る・items が bind と別の並び・disabled・出ていない・list でない）",
+        "screen": {"state": {"rows": ["a", "b"], "log": []},
+                   "body": {"type": "column", "children": [
+                       {"type": "list", "id": "plain", "props": {"items": "${state.rows}"}, "template": ROW},
+                       rows("side", axis="horizontal"),
+                       rows("grouped", section="kind"),
+                       rows("filtered", items="${append(state.rows, 'z')}"),
+                       rows("off", disabled=True),
+                       {**rows("hidden"), "visible": False},
+                       {"type": "grid", "id": "grid", "props": {"items": "${state.rows}", "reorder": {"bind": "rows"}}, "template": ROW}]}},
+        "test": {"steps": [*({"reorder": {"id": id, "from": 0, "to": 1}} for id in ("plain", "side", "grouped", "filtered", "off", "hidden", "grid")),
+                           {"expect": {"state": {"rows": ["a", "b"], "log": []}, "issues": []}}]},
+        "expect": {"failures": [{"step": i, "check": "step", "target": id} for i, id in enumerate(("plain", "side", "grouped", "filtered", "off", "hidden", "grid"))]},
+    },
+    {
+        "name": "reorder: 項目の中の list は項目の番号で指す。onReorder の item・index は動かした行のもの（外の項目を隠す）",
+        "screen": {"state": {"groups": [["a"], ["b", "c"]], "rows": ["x", "y", "z"], "log": []},
+                   "body": {"type": "list", "props": {"items": "${state.groups}"}, "template": {"type": "column", "children": [
+                       rows("inner"),
+                       {"type": "text", "id": "outer", "props": {"text": "${index}"}}]}}},
+        "test": {"steps": [
+            {"reorder": {"id": "inner[1]", "from": 2, "to": 1}},
+            {"expect": {"state": {"rows": ["x", "z", "y"], "log": ["z", 1]}, "text": {"outer[1]": "1"}}},
+            {"reorder": {"id": "inner", "from": 0, "to": 1}},
+        ]},
+        "expect": {"failures": [{"step": 2, "check": "step", "target": "inner"}]},
+    },
+    {
+        "name": "reorder: 比べは厳密（正規等価の綴り・-0 と 0 が違えば手順の失敗）。読めない section・axis は無いのと同じ、読めない bind・reorder は並べ替えられない。配列の中の bind にも書く",
+        "screen": {"state": {"rows": ["a", "b"], "nfd": ["か\u3099", "x"], "zero": [-0.0, 1], "groups": [["p", "q"]], "log": []},
+                   "body": {"type": "column", "children": [
+                       {**rows("spelling", items=["が", "x"], reorder={"bind": "nfd"})},
+                       {**rows("zero", items=[0, 1], reorder={"bind": "zero"})},
+                       rows("deep", section=".".join(["a"] * 600)),
+                       rows("noBind", reorder={"bind": 3}),
+                       rows("badBind", reorder={"bind": "rows."}),
+                       rows("notObject", reorder="rows"),
+                       rows("emptySection", section=""),
+                       rows("badSection", section="a..b"),
+                       rows("numberSection", section=3),
+                       rows("badAxis", axis="diagonal"),
+                       {**rows("nested", items="${state.groups[0]}", reorder={"bind": "groups.0"})}]}},
+        "test": {"steps": [*({"reorder": {"id": id, "from": 0, "to": 1}} for id in (
+            "spelling", "zero", "deep", "noBind", "badBind", "notObject", "emptySection", "badSection", "numberSection", "badAxis", "nested")),
+            {"expect": {"state": {"rows": ["a", "b"], "groups": [["q", "p"]], "log": ["a", 1, "b", 1, "a", 1, "b", 1, "p", 1]}, "issues": []}}]},
+        "expect": {"failures": [{"step": i, "check": "step", "target": id} for i, id in enumerate(("spelling", "zero", "deep", "noBind", "badBind", "notObject"))]},
+    },
+]
+
+OFF_SCHEMA = {
+    "picker に入らない値": ["props.options.3.value@0", "props.options.4@0"],
+    "描画で走らないイベントは起こさない": ["props.submitLabel@3", "props.maxRows@6", "template@7", "template@8"],
+    "描画で走らないイベントの境目：行数": ["props.maxRows@1", "props.maxRows@2", "props.secure@5", "props.zoomable@7"],
+    "描画で走らないイベントの境目：書く先": ["props.bind@0", "props.bind@1", "props.bind@2", "props.bind@3", "template@5", "props@6", "props.bind@9", "props.columns.1.sortable@11"],
+    "描画で走らないイベント：並べ替えられない": ["props.reorder@2", "props.reorder@3", "props.reorder@4", "props.section@7"],
+    "描画で走らないイベント：部品が違うもの": [*(f"props.url@{i}" for i in (1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 22)), "props.columns@10", "template@12", "template@14"],
+    "reorder: 比べは厳密": ["props.reorder.bind@3", "props.reorder.bind@4", "props.reorder@5", "props.section@6", "props.section@7", "props.section@8", "props.axis@9"],
+}
+for prefix, places in OFF_SCHEMA.items():
+    [case] = [c for c in cases if c["name"].startswith(prefix)]
+    case["issues"] = [f"{'invalidNode' if place == 'template' else 'invalidProp'}@body.children.{n}.{place}" for place, n in (x.split("@") for x in places)]
+
 doc = {
-    "description": "画面ドキュメントのユニットテスト（docs/spec/screen-tests.md）の実行器の表。screen を読み、test を実行し、失敗を {step, check, target} で比べる（message は比べない）。生成は schema/tools/gen_screen_tests.py",
+    "description": "画面ドキュメントのユニットテスト（docs/spec/screen-tests.md）の実行器の表。screen を読み、test を実行し、失敗を {step, check, target} で比べる（message は比べない）。issues は、わざと読めない props を渡す事例で、スキーマが断る場所（実行器は読まない）。生成は schema/tools/gen_screen_tests.py",
     "cases": cases,
 }
 json.dump(doc, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False, indent=2)

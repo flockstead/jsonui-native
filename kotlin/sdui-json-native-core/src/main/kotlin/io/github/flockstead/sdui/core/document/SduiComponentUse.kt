@@ -179,8 +179,9 @@ internal class SduiComponentTable {
                 invalid(at, "a component must be an object with 'body'")
                 return null
             }
+            // argTypes（引数の種類の宣言）は道具（エディタ・公開前の検査）のためのもので、描画では読まない。
             for (key in f.keys.sorted()) {
-                if (key != "args" && key != "body") invalid("$at.$key", "unknown component key '$key'")
+                if (key != "args" && key != "argTypes" && key != "body") invalid("$at.$key", "unknown component key '$key'")
             }
             var args: Map<String, JsonValue> = emptyMap()
             f["args"]?.takeIf { it != JsonValue.Null }?.let { a ->

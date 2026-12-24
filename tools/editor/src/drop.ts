@@ -3,7 +3,7 @@
 // 部品の上かどうか・真ん中かどうかは問わない（決まった枠の中にしか落とせない、を無くす）。
 // 画面の表示から測った四角（画面の座標）を受け取るだけで、DOM・React に触れない（Node のテストで確かめる）。
 
-import type { Json } from "./json.ts";
+import { isObject, type Json } from "./json.ts";
 import { isMarginBox } from "./margin-box.ts";
 import { canInsert, hasChildren, isInside, nodeAt, type Drop, type Path } from "./tree.ts";
 
@@ -46,6 +46,22 @@ function axisOf(node: { type: string; props?: Json }): "x" | "y" | null {
   return "y";
 }
 
+/** 見た目も動きも付いていない、並べるだけの縦の枠に付く設定。 */
+const PLAIN_PROPS: ReadonlySet<string> = new Set(["spacing", "padding", "width", "alignment"]);
+
+/**
+ * 縦のスクロール [path] の中身が、並べるだけの縦の枠 1 つなら、その枠（新しい画面の形）。違えば null。
+ * 枠の下の空いた所に落とした部品を枠の外に置くと、枠の中の部品とあいだの幅がそろわず、押して足したときとも違う形になる。
+ */
+function onlyColumn(root: Json, path: Path): Path | null {
+  const node = nodeAt(root, path);
+  if (node?.type !== "scroll" || axisOf(node) !== "y" || !Array.isArray(node.children) || node.children.length !== 1) return null;
+  const inner = [...path, { slot: "children", index: 0 } as const];
+  const column = nodeAt(root, inner);
+  if (column?.type !== "column" || !Object.keys(column).every((key) => key === "type" || key === "id" || key === "props" || key === "children")) return null;
+  return Object.keys(isObject(column.props) ? column.props : {}).every((key) => PLAIN_PROPS.has(key)) ? inner : null;
+}
+
 /**
  * 画面の座標 (x, y) で放したときの置き場所。moving は動かしている部品（自分の中には入れない）。
  * 入れられる枠が 1 つも無ければ null。
@@ -63,6 +79,8 @@ export function nearestDrop(root: Json, boxes: readonly PartBox[], x: number, y:
     if (!usable([])) return null;
     parent = [];
   }
+  const column = onlyColumn(root, parent);
+  if (column !== null && usable(column)) parent = column;
   const node = nodeAt(root, parent);
   if (node === null || !hasChildren(node.type)) return null;
   const depth = parent.length;

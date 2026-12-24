@@ -1,0 +1,706 @@
+{
+  "description": "scrollTo の target の並びが画面に出ていないとき、firstFit の下にあるか（true なら報告せずに何もしない。仕様 9 節）。",
+  "cases": [
+    {
+      "name": "firstFit の子の list",
+      "body": {
+        "type": "firstFit",
+        "children": [
+          {
+            "type": "row",
+            "children": []
+          },
+          {
+            "type": "list",
+            "id": "tabs",
+            "props": {
+              "items": [
+                1
+              ]
+            },
+            "template": {
+              "type": "text",
+              "props": {
+                "text": "項目"
+              }
+            }
+          }
+        ]
+      },
+      "target": "tabs",
+      "expect": true
+    },
+    {
+      "name": "firstFit の子の中の深い所の scroll",
+      "body": {
+        "type": "firstFit",
+        "children": [
+          {
+            "type": "row",
+            "children": []
+          },
+          {
+            "type": "column",
+            "children": [
+              {
+                "type": "column",
+                "children": [
+                  {
+                    "type": "scroll",
+                    "id": "tabs",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "target": "tabs",
+      "expect": true
+    },
+    {
+      "name": "firstFit の外の list",
+      "body": {
+        "type": "column",
+        "children": [
+          {
+            "type": "firstFit",
+            "children": [
+              {
+                "type": "row",
+                "children": []
+              },
+              {
+                "type": "row",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "id": "tabs",
+            "props": {
+              "items": [
+                1
+              ]
+            },
+            "template": {
+              "type": "text",
+              "props": {
+                "text": "項目"
+              }
+            }
+          }
+        ]
+      },
+      "target": "tabs",
+      "expect": false
+    },
+    {
+      "name": "visible を書いた list",
+      "body": {
+        "type": "column",
+        "children": [
+          {
+            "type": "list",
+            "id": "tabs",
+            "props": {
+              "items": [
+                1
+              ]
+            },
+            "template": {
+              "type": "text",
+              "props": {
+                "text": "項目"
+              }
+            },
+            "visible": "${state.show}"
+          }
+        ]
+      },
+      "target": "tabs",
+      "expect": false
+    },
+    {
+      "name": "visible を書いた column の中の grid",
+      "body": {
+        "type": "column",
+        "children": [
+          {
+            "type": "column",
+            "children": [
+              {
+                "type": "grid",
+                "id": "tabs",
+                "props": {
+                  "items": [
+                    1
+                  ]
+                },
+                "template": {
+                  "type": "text",
+                  "props": {
+                    "text": "項目"
+                  }
+                }
+              }
+            ],
+            "visible": "${state.show}"
+          }
+        ]
+      },
+      "target": "tabs",
+      "expect": false
+    },
+    {
+      "name": "並びの隣のノードの visible は関わらない",
+      "body": {
+        "type": "column",
+        "children": [
+          {
+            "type": "text",
+            "visible": "${state.show}",
+            "props": {
+              "text": "a"
+            }
+          },
+          {
+            "type": "list",
+            "id": "tabs",
+            "props": {
+              "items": [
+                1
+              ]
+            },
+            "template": {
+              "type": "text",
+              "props": {
+                "text": "項目"
+              }
+            }
+          }
+        ]
+      },
+      "target": "tabs",
+      "expect": false
+    },
+    {
+      "name": "何も囲まない list",
+      "body": {
+        "type": "column",
+        "children": [
+          {
+            "type": "list",
+            "id": "tabs",
+            "props": {
+              "items": [
+                1
+              ]
+            },
+            "template": {
+              "type": "text",
+              "props": {
+                "text": "項目"
+              }
+            }
+          }
+        ]
+      },
+      "target": "tabs",
+      "expect": false
+    },
+    {
+      "name": "無い id",
+      "body": {
+        "type": "firstFit",
+        "children": [
+          {
+            "type": "row",
+            "children": []
+          },
+          {
+            "type": "list",
+            "id": "tabs",
+            "props": {
+              "items": [
+                1
+              ]
+            },
+            "template": {
+              "type": "text",
+              "props": {
+                "text": "項目"
+              }
+            }
+          }
+        ]
+      },
+      "target": "tab",
+      "expect": false
+    },
+    {
+      "name": "空の id",
+      "body": {
+        "type": "firstFit",
+        "children": [
+          {
+            "type": "row",
+            "children": []
+          },
+          {
+            "type": "list",
+            "id": "tabs",
+            "props": {
+              "items": [
+                1
+              ]
+            },
+            "template": {
+              "type": "text",
+              "props": {
+                "text": "項目"
+              }
+            }
+          }
+        ]
+      },
+      "target": "",
+      "expect": false
+    },
+    {
+      "name": "並びでないノードの id",
+      "body": {
+        "type": "firstFit",
+        "children": [
+          {
+            "type": "row",
+            "children": []
+          },
+          {
+            "type": "text",
+            "id": "tabs",
+            "props": {
+              "text": "a"
+            }
+          }
+        ]
+      },
+      "target": "tabs",
+      "expect": false
+    },
+    {
+      "name": "template の中の firstFit の子",
+      "body": {
+        "type": "list",
+        "props": {
+          "items": [
+            1
+          ]
+        },
+        "template": {
+          "type": "firstFit",
+          "children": [
+            {
+              "type": "row",
+              "children": []
+            },
+            {
+              "type": "list",
+              "id": "tabs",
+              "props": {
+                "items": [
+                  1
+                ]
+              },
+              "template": {
+                "type": "text",
+                "props": {
+                  "text": "項目"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "target": "tabs",
+      "expect": true
+    },
+    {
+      "name": "visible を書いた list の template の中",
+      "body": {
+        "type": "list",
+        "visible": "${state.show}",
+        "props": {
+          "items": [
+            1
+          ]
+        },
+        "template": {
+          "type": "list",
+          "id": "inner",
+          "props": {
+            "items": [
+              1
+            ]
+          },
+          "template": {
+            "type": "text",
+            "props": {
+              "text": "項目"
+            }
+          }
+        }
+      },
+      "target": "inner",
+      "expect": false
+    },
+    {
+      "name": "同じ id が 2 つ、片方だけ firstFit の中",
+      "body": {
+        "type": "column",
+        "children": [
+          {
+            "type": "firstFit",
+            "children": [
+              {
+                "type": "row",
+                "children": []
+              },
+              {
+                "type": "list",
+                "id": "tabs",
+                "props": {
+                  "items": [
+                    1
+                  ]
+                },
+                "template": {
+                  "type": "text",
+                  "props": {
+                    "text": "項目"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "id": "tabs",
+            "props": {
+              "items": [
+                1
+              ]
+            },
+            "template": {
+              "type": "text",
+              "props": {
+                "text": "項目"
+              }
+            }
+          }
+        ]
+      },
+      "target": "tabs",
+      "expect": true
+    },
+    {
+      "name": "日本語・結合文字の id（NFD）は同じ並びだけ",
+      "body": {
+        "type": "firstFit",
+        "children": [
+          {
+            "type": "row",
+            "children": []
+          },
+          {
+            "type": "list",
+            "id": "が",
+            "props": {
+              "items": [
+                1
+              ]
+            },
+            "template": {
+              "type": "text",
+              "props": {
+                "text": "項目"
+              }
+            }
+          }
+        ]
+      },
+      "target": "が",
+      "expect": true
+    },
+    {
+      "name": "NFC で指すと別の id",
+      "body": {
+        "type": "firstFit",
+        "children": [
+          {
+            "type": "row",
+            "children": []
+          },
+          {
+            "type": "list",
+            "id": "が",
+            "props": {
+              "items": [
+                1
+              ]
+            },
+            "template": {
+              "type": "text",
+              "props": {
+                "text": "項目"
+              }
+            }
+          }
+        ]
+      },
+      "target": "が",
+      "expect": false
+    },
+    {
+      "name": "異体字セレクタ付きの絵文字の id",
+      "body": {
+        "type": "firstFit",
+        "children": [
+          {
+            "type": "row",
+            "children": []
+          },
+          {
+            "type": "list",
+            "id": "❤️",
+            "props": {
+              "items": [
+                1
+              ]
+            },
+            "template": {
+              "type": "text",
+              "props": {
+                "text": "項目"
+              }
+            }
+          }
+        ]
+      },
+      "target": "❤️",
+      "expect": true
+    },
+    {
+      "name": "異体字セレクタの無い絵文字は別の id",
+      "body": {
+        "type": "firstFit",
+        "children": [
+          {
+            "type": "row",
+            "children": []
+          },
+          {
+            "type": "list",
+            "id": "❤️",
+            "props": {
+              "items": [
+                1
+              ]
+            },
+            "template": {
+              "type": "text",
+              "props": {
+                "text": "項目"
+              }
+            }
+          }
+        ]
+      },
+      "target": "❤",
+      "expect": false
+    },
+    {
+      "name": "firstFit の子の grid",
+      "body": {
+        "type": "firstFit",
+        "children": [
+          {
+            "type": "row",
+            "children": []
+          },
+          {
+            "type": "grid",
+            "id": "tabs",
+            "props": {
+              "items": [
+                1
+              ]
+            },
+            "template": {
+              "type": "text",
+              "props": {
+                "text": "項目"
+              }
+            }
+          }
+        ]
+      },
+      "target": "tabs",
+      "expect": true
+    },
+    {
+      "name": "根の list",
+      "body": {
+        "type": "list",
+        "id": "tabs",
+        "props": {
+          "items": [
+            1
+          ]
+        },
+        "template": {
+          "type": "text",
+          "props": {
+            "text": "項目"
+          }
+        }
+      },
+      "target": "tabs",
+      "expect": false
+    },
+    {
+      "name": "firstFit 自身の id は並びでない",
+      "body": {
+        "type": "firstFit",
+        "id": "tabs",
+        "children": [
+          {
+            "type": "row",
+            "children": []
+          }
+        ]
+      },
+      "target": "tabs",
+      "expect": false
+    },
+    {
+      "name": "入れ子の firstFit",
+      "body": {
+        "type": "firstFit",
+        "children": [
+          {
+            "type": "row",
+            "children": []
+          },
+          {
+            "type": "firstFit",
+            "children": [
+              {
+                "type": "row",
+                "children": []
+              },
+              {
+                "type": "list",
+                "id": "tabs",
+                "props": {
+                  "items": [
+                    1
+                  ]
+                },
+                "template": {
+                  "type": "text",
+                  "props": {
+                    "text": "項目"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "target": "tabs",
+      "expect": true
+    },
+    {
+      "name": "firstFit の中の list の empty の中",
+      "body": {
+        "type": "firstFit",
+        "children": [
+          {
+            "type": "row",
+            "children": []
+          },
+          {
+            "type": "list",
+            "id": "outer",
+            "props": {
+              "items": [
+                1
+              ]
+            },
+            "template": {
+              "type": "text",
+              "props": {
+                "text": "項目"
+              }
+            },
+            "empty": {
+              "type": "column",
+              "children": [
+                {
+                  "type": "grid",
+                  "id": "tabs",
+                  "props": {
+                    "items": [
+                      1
+                    ]
+                  },
+                  "template": {
+                    "type": "text",
+                    "props": {
+                      "text": "項目"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "target": "tabs",
+      "expect": true
+    },
+    {
+      "name": "firstFit の子の visible が偽でも報告しない",
+      "body": {
+        "type": "firstFit",
+        "children": [
+          {
+            "type": "row",
+            "children": []
+          },
+          {
+            "type": "list",
+            "id": "tabs",
+            "props": {
+              "items": [
+                1
+              ]
+            },
+            "template": {
+              "type": "text",
+              "props": {
+                "text": "項目"
+              }
+            },
+            "visible": false
+          }
+        ]
+      },
+      "target": "tabs",
+      "expect": true
+    }
+  ]
+}

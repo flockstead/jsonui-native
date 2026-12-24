@@ -9,7 +9,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import io.github.flockstead.sdui.compose.SduiLayoutRecorder
 
 /**
- * 見本の画面の配置の検査（#1075）。スクショの絵に頼らず、描いた後のノードの枠（[SduiLayoutRecorder]）と文字の配置で崩れを見つける。
+ * 見本の画面の配置の検査。スクショの絵に頼らず、描いた後のノードの枠（[SduiLayoutRecorder]）と文字の配置で崩れを見つける。
  *
  * - 重なり：`text` どうしの枠が重なる（#763 の順位と NEW の札）。重ねて見せる部品（swipeCards・pager）の中どうし、
  *   パネルの中と外、スクロールする中身とその上に重ねた固定の物（浮いたボタンなど）は見ない。

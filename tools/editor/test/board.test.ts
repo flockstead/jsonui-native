@@ -319,7 +319,9 @@ test("読み込み: 一覧が取れない・形が違うときは error（投げ
 });
 
 test("読み込み: 0 件は空の ready", { timeout: 5000 }, async () => {
-  assert.deepEqual(await loadBoard(source({ screens: [] }, () => ok({}))), { kind: "ready", screens: [], positions: new Map(), failures: [] });
+  assert.deepEqual(await loadBoard(source({ screens: [] }, () => ok({}))), { kind: "ready", screens: [], positions: new Map(), failures: [], updated: new Map() });
+  const dated = await loadBoard(source({ screens: [{ name: "a", updatedAt: "2026-12-23T00:00:00Z" }, { name: "b", updatedAt: 3 }] }, () => ok({ draft: {} })));
+  assert.deepEqual(dated.kind === "ready" && [...dated.updated], [["a", "2026-12-23T00:00:00Z"], ["b", ""]]);
 });
 
 test("読み込み: 一覧の順を保ち、取れない・投げる・形が違う画面は中を null にして知らせる。名前の読めない行は飛ばす", { timeout: 5000 }, async () => {
@@ -351,7 +353,7 @@ test("読み込み: 一覧の順を保ち、取れない・投げる・形が違
     result.screens.map((s) => s.draftHash ?? null),
     ["h-a", null, null, null, null],
   );
-  assert.deepEqual([...result.failures].sort(), ["b: HTTP 500", "c: つながらない", "d: 応答の形が違う", "一覧の 1 件は名前が読めないので飛ばした"].sort());
+  assert.deepEqual([...result.failures].sort(), ["画面「b」を読めませんでした：HTTP 500", "画面「c」を読めませんでした：つながらない", "画面「d」を読めませんでした：サーバの答えの形が違います", "画面の一覧のうち 1 件は、名前を読めないので出していません"].sort());
   // 取れなかった画面には印を付ける（下書きの無い画面 e と分ける。印のある画面は自動保存で上書きしない）。
   assert.deepEqual(
     result.screens.map((s) => s.failed === true),
@@ -393,7 +395,7 @@ test("読み込み: 保存済みの位置を一緒に返す。位置が取れな
   if (without.kind === "ready") {
     assert.equal(without.positions.size, 0);
     assert.equal(without.screens.length, 1);
-    assert.deepEqual(without.failures, ["枠の位置: HTTP 500"]);
+    assert.deepEqual(without.failures, ["画面の枠の位置を読めませんでした：HTTP 500"]);
   }
 });
 

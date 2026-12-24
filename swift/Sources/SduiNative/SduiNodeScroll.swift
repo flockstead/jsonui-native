@@ -11,6 +11,12 @@ extension SduiNodeView {
             // 同じ向きの scroll の中では、スクロールさせずに並べるだけ（Compose と同じ）。ScrollView が無いので、
             // 枠より大きい子のはみ出しはここで切る（仕様 13 節。スクロールの向きは中身の大きさなので切れない）。
             scrollContent(scroll, inner: inner).clipped()
+        } else if component.hugsCrossAxis(style: style, parentAxis: parentAxis),
+                  let limit = style.maxLength(scroll.axis == .vertical ? .horizontal : .vertical) {
+            // 中身の大きさを取るが、交わる向きに上限がある。上限を超える中身は、上限で折り返す・切る（fixedSize は上限を見ない）。
+            SduiCrossIdealFrame(axis: scroll.axis, limit: style.fitted(Double(limit), scroll.axis == .vertical ? .horizontal : .vertical)) {
+                scrollView(scroll, inner: inner, unbounded: unscrolledAxes(style), measuresContent: true)
+            }
         } else if component.hugsCrossAxis(style: style, parentAxis: parentAxis) {
             // column の中の横・row の中の縦で主軸の長さが無ければ、中身の大きさを取る（仕様 13 節。提案された残りに広がらない）。
             // 中身の大きさを取らない scroll には fixedSize を掛けない（掛けない形を main と同じに保ち、描き方を変えない）。
@@ -24,7 +30,7 @@ extension SduiNodeView {
 
     /// 外側の `scroll`・`marquee` が並べていて、このノード（スタイル [style]）の中でも大きさに上限の無い向き。この向きに動く
     /// `scroll`・`list`・`grid` は自分ではスクロールせずに並べる（外の scroll が動く）。間か自分にその向きの固定の大きさ
-    /// （`width`・`height`・`aspectRatio`）があれば上限があるので、自分でスクロールする（仕様 13 節。Compose は測る制約の上限で決める）。
+    /// （`width`・`height`・`aspectRatio`）か上限（`maxWidth`・`maxHeight`）があれば上限があるので、自分でスクロールする（仕様 13 節。Compose は測る制約の上限で決める）。
     func unscrolledAxes(_ style: SduiStyle) -> Set<SduiAxis> {
         unboundedAxes.subtracting(style.boundedAxes)
     }
@@ -43,8 +49,8 @@ extension SduiNodeView {
         // 貼り付く子（sticky）は、自分でスクロールする縦の scroll だけで効かせる（仕様 1.1 節）。縦は貼り付く子が無くても
         // かたまりが 1 つあり、LazyVStack で見えている子だけを描く（仕様 13 節）。ただし中身の幅を取る縦は、貼り付く子が無ければ
         // 全部描く（見えていない子の幅を測れない）。
-        // 外側の横の scroll の中（幅に上限が無い）も、中身の幅を取るので同じ。
-        let measures = measuresContent || scrollingAxes.contains(.horizontal)
+        // 外側の横の scroll の中（幅に上限が無い）も、中身の幅を取るので同じ。`firstFit` が縦に入るかを測る候補も、中身の高さを測るので同じ。
+        let measures = measuresContent || scrollingAxes.contains(.horizontal) || context.fitAxes.contains(.vertical)
         let eager = scroll.axis != .vertical || (measures && !node.children.contains { $0.sticky != nil })
         let sections = eager ? [] : SduiScrollSection.sections(of: node.children, in: childScope(inner), report: context.report)
         // 上に重ねた固定のヘッダーの高さ（stickyInset）。貼り付く位置・scrollTo で止める位置・節の線をこれだけ下げる（仕様 13 節）。
@@ -62,7 +68,7 @@ extension SduiNodeView {
             return sink
         }
         let effects = scrollEffects(scroll, inner: inner)
-        // 貼り付く子が無ければ、子を順に組んで持ち続ける（見えている子だけを描く代わりに、止まっている間に先を組む。#1046）。
+        // 貼り付く子が無ければ、子を順に組んで持ち続ける（見えている子だけを描く代わりに、止まっている間に先を組む）。
         let prebuilds = !sections.isEmpty && sections.allSatisfy { $0.header == nil }
         return SduiStickyStopsReader { stops in ScrollViewReader { proxy in
             ScrollView(scroll.axis == .horizontal ? .horizontal : .vertical, showsIndicators: scroll.showsIndicators) {
@@ -147,6 +153,7 @@ extension SduiNodeView {
         _ index: Int, axis: SduiAxis, inner: SduiRenderContext, inset: CGFloat = 0, effects: SduiScrollEffectPlan? = nil
     ) -> some View {
         measuredChild(index, axis: axis, inner: inner, effects: effects)
+            .modifier(SduiScrollAnchorModifier(owner: owner, kind: .body(index)))
             .padding(.top, inset)
             .modifier(SduiScrollAnchorModifier(owner: owner, kind: .child(index)))
             .padding(.top, -inset)
@@ -178,35 +185,48 @@ extension SduiNodeView {
         prebuild: ((Int, @escaping @MainActor (CGFloat?) -> Void) -> Bool)? = nil
     ) -> Bool {
         var kind: SduiScrollAnchor.Kind
+        var centered = false
         switch position {
         case .top: kind = .top
         case .bottom: kind = .bottom
-        case let .key(key):
+        case let .key(key, align):
             guard let index = SduiScrollRequest.childIndex(of: key, in: node.children) else { return false }
             let shown = node.children[index].visible?.evaluate(in: scope, report: context.report).isTruthy ?? true
             guard shown else { return true }
             kind = .child(index)
+            centered = align == .center
         }
         var anchor: UnitPoint?
         let requested = kind
-        if case let .child(index) = kind, let stops {
+        if centered, case let .child(index) = kind {
+            // 子そのものの枠を、枠全体の真ん中に合わせる（stickyInset・見出しの高さは見ない。Compose と同じ）。
+            if sections.contains(where: { $0.header == index }) {
+                // 貼り付いている見出しの枠は本当の位置でないので、すぐ後の子の印から決める（``SduiStickyStops/centered(header:sections:)``）。
+                let target = stops?.centered(header: index, sections: sections)
+                kind = .child(target?.index ?? index)
+                anchor = target?.anchor ?? .center
+            } else {
+                kind = .body(index)
+                anchor = .center
+            }
+        } else if case let .child(index) = kind, let stops {
             let target = stops.target(of: index, sections: sections, inset: inset)
             kind = .child(target.index)
             anchor = target.anchor
         }
         // 子を順に組む `scroll` では、行き先の子（末尾なら全部）とその下の 1 画面分を先に組ませ、組んで描いた後に動かす
-        // （組んでいない子には印が無く、下の子が無いと中身の端で止まる。#1046）。
+        // （組んでいない子には印が無く、下の子が無いと中身の端で止まる）。
         let target: Int?
         switch kind {
         case .bottom: target = node.children.count - 1
-        case let .child(index): target = index
+        case let .child(index), let .body(index): target = index
         default: target = nil
         }
-        if let target, let prebuild, prebuild(target, { [kind, anchor] height in
+        if let target, let prebuild, prebuild(target, { [kind, anchor, centered] height in
             // 止める位置（`anchor`）は見えている枠の高さで決まるので、組み終えた今の値で出し直す（初めの描画では枠がまだ測れていない）。
             // この `scroll` には子の前の印の行が無く、印は子そのものなので、子の高さで出す。
             var at = anchor
-            if case let .child(index) = requested, let stops {
+            if !centered, case let .child(index) = requested, let stops {
                 let stop = SduiStickyStop.target(of: index, sections: sections, inset: Double(inset), headerHeights: [:])
                 let y = SduiStickyStop.anchorY(
                     offset: stop.offset, viewport: Double(stops.viewport), height: height.map { Double($0) } ?? SduiStickyStop.markerHeight
@@ -257,5 +277,30 @@ extension SduiNodeView {
 struct SduiScrollEffectPlan {
     let space: String
     let stretchIndex: Int?
+}
+
+/// `scroll` の動く向き [axis] と交わる向きを、中身の理想の長さと [limit] の小さい方にする。
+private struct SduiCrossIdealFrame: Layout {
+    let axis: SduiAxis
+    let limit: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let child = subviews.first else { return .zero }
+        return child.sizeThatFits(inner(proposal, child: child))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let child = subviews.first else { return }
+        child.place(at: bounds.origin, anchor: .topLeading, proposal: inner(proposal, child: child))
+    }
+
+    private func inner(_ proposal: ProposedViewSize, child: LayoutSubview) -> ProposedViewSize {
+        if axis == .vertical {
+            let ideal = child.sizeThatFits(ProposedViewSize(width: nil, height: proposal.height)).width
+            return ProposedViewSize(width: min(ideal, limit), height: proposal.height)
+        }
+        let ideal = child.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)).height
+        return ProposedViewSize(width: proposal.width, height: min(ideal, limit))
+    }
 }
 #endif

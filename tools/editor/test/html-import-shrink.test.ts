@@ -1,4 +1,4 @@
-// 空きの無い横並びで縮められた「…」の文字を、描いた幅でなく残りを取る幅にする（#841）。
+// 空きの無い横並びで縮められた「…」の文字を、描いた幅でなく残りを取る幅にする。
 // test/html/shrink.html を Chromium で描いた結果（shrink.snapshot.json。描き直しは scripts/html-snapshots.ts）で確かめる。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

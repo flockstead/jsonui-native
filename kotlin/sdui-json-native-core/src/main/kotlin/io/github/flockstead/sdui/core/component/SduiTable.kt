@@ -66,6 +66,27 @@ public data class SduiTableCellAppearance(
     /** 見出しのセル（見出しの行と `rowHeader` の 1 列目）。読み上げで見出しとして読む。 */
     val header: Boolean = false,
 ) {
+    /**
+     * 途中で折り返すと読みにくいセルか（表の列を、このセルの幅より狭くしないようにする。[SduiTableLayout.columnWidths]）。
+     * 数・サイズ・価格のような短い 1 つの語（コードポイント [MAX_WORD_LENGTH] 個まで。空白・日本語・絵文字・途中の `-`・`/`・`?`・`&` を
+     * 含まない）と、文字の無いセル（アイコンだけ）。折り返せる所はどれも語の切れ目として読めるので、含むセルは長い文と同じに縮める。
+     * 長い語（メールアドレス・ID など）は、守ると隣の文の列が潰れるので数えない。表は `schema/samples/table/words.json`。
+     */
+    public val keepsOneLine: Boolean
+        get() {
+            val codes = text.codePoints().toArray()
+            if (codes.size > MAX_WORD_LENGTH) return false
+            return codes.withIndex().all { (index, code) ->
+                when (code) {
+                    0x2D -> index == 0 // 負の数・割引（-10%）の頭
+                    0x26, 0x2F, 0x3F, 0xAD -> false // & / ? とソフトハイフン
+                    // 欧文・キリル文字・結合文字、折り返さない -、’、通貨、−
+                    in 0x21..0x7E, in 0xA0..0x52F, 0x2011, 0x2019, in 0x20A0..0x20CF, 0x2212 -> true
+                    else -> false
+                }
+            }
+        }
+
     /** アイコンの大きさの比と、アイコンと文字の間。 */
     public companion object {
         /** セルのアイコンの大きさの、セルの文字の大きさに対する比。 */
@@ -73,6 +94,9 @@ public data class SduiTableCellAppearance(
 
         /** アイコンと文字の間（pt / dp）。 */
         public const val ICON_SPACING: Double = 4.0
+
+        /** 途中で折り返さないように幅を守る語の長さの上限（コードポイントの数。[keepsOneLine]）。 */
+        public const val MAX_WORD_LENGTH: Int = 12
     }
 }
 
@@ -195,19 +219,70 @@ public object SduiTableLayout {
         }
         // 縮める。広い列から細くする（Swift の columnWidths と同じ）: 中身の幅の狭い順に見て、残りを残りの列で等分した幅（上限）に
         // 収まる列は中身の幅のまま、収まらない列はどれも上限の幅。どの列も min(中身の幅, MIN_COLUMN_WIDTH) より細くしない。
-        val order = autos.sortedWith(compareBy({ naturals[it] }, { it }))
-        var budget = room
-        for ((k, i) in order.withIndex()) {
-            val cap = budget / (order.size - k)
-            if (naturals[i] <= cap) {
-                widths[i] = naturals[i]
-                budget -= naturals[i]
-            } else {
-                for (j in order.subList(k, order.size)) widths[j] = maxOf(cap, minOf(naturals[j], MIN_COLUMN_WIDTH))
-                break
+        for ((i, width) in narrowed(autos, naturals, room)) widths[i] = maxOf(width, minOf(naturals[i], MIN_COLUMN_WIDTH))
+        return widths
+    }
+
+    /**
+     * 途中で折り返せない語の幅を守る列の幅。[columnWidths]（語を渡さない方）で決めた幅が、その列の語（[words]）より狭くなるときは、
+     * その列を語の幅まで広げ、足した分だけほかの列を細くする（いちばん大きい文字で「180g」が「180 / g」に割れるのを防ぐ）。
+     * 語の幅が全部は入らなければ、広い語の列から順にあきらめて（下限を 48 に戻して）、入る語だけを守る。
+     *
+     * [words] は列ごとの、途中で折り返せないセル（[SduiTableCellAppearance.keepsOneLine]）を 1 行で描いた幅のうち最も広いもの（セルの余白を
+     * 含む。無い列は 0。中身の幅より広い値は中身の幅とみなす）。Swift の `columnWidths(natural:words:fixed:available:)` と同じ。
+     */
+    public fun columnWidths(natural: List<Double>, words: List<Double>, fixed: List<Double?>, available: Double?): List<Double> {
+        val widths = columnWidths(natural, fixed, available).toMutableList()
+        if (available == null || !available.isFinite()) return widths
+
+        fun clean(v: Double): Double = if (v.isFinite() && v > 0) v else 0.0
+        val naturals = widths.indices.map { natural.getOrNull(it)?.let(::clean) ?: 0.0 }
+        val floors = widths.indices.map { minOf(naturals[it], maxOf(MIN_COLUMN_WIDTH, words.getOrNull(it)?.let(::clean) ?: 0.0)) }
+            .toMutableList()
+        var rest = widths.indices.filter { fixed.getOrNull(it) == null }
+        if (rest.none { widths[it] < floors[it] }) return widths
+        var budget = maxOf(clean(available) - fixed.sumOf { it?.let(::clean) ?: 0.0 }, 0.0)
+        // 語の幅が入りきらない間、いちばん広い語の列（同じ幅なら前の列）からあきらめる。1 回ごとに 1 列減るので、列の数で止まる。
+        // 許す差は、足す順の誤差だけで「入らない」に落とさないため。
+        val kept = rest.filter { floors[it] > minOf(naturals[it], MIN_COLUMN_WIDTH) }.toMutableList()
+        while (rest.sumOf { floors[it] } > budget + 1e-6) {
+            val widest = kept.maxByOrNull { floors[it] } ?: return widths
+            floors[widest] = minOf(naturals[widest], MIN_COLUMN_WIDTH)
+            kept.remove(widest)
+        }
+        // 語の幅に届かない列を語の幅に決め、残りの列で残りの幅を分け直す。1 回ごとに列が減るので、列の数で止まる。
+        while (rest.isNotEmpty()) {
+            val shares = narrowed(rest, naturals, budget)
+            for ((i, width) in shares) widths[i] = width
+            val short = rest.filter { widths[it] < floors[it] }
+            if (short.isEmpty()) break
+            for (i in short) {
+                widths[i] = floors[i]
+                budget -= floors[i]
             }
+            rest = rest - short.toSet()
         }
         return widths
+    }
+
+    /**
+     * 列 [columns] を広い列から細くして [budget] に収めた幅（中身の幅の狭い順に見て、残りを等分した幅に収まる列は中身の幅、
+     * 収まらない列はどれも等分の幅）。
+     */
+    private fun narrowed(columns: List<Int>, naturals: List<Double>, budget: Double): Map<Int, Double> {
+        val order = columns.sortedWith(compareBy({ naturals[it] }, { it }))
+        val out = mutableMapOf<Int, Double>()
+        var left = budget
+        for ((k, i) in order.withIndex()) {
+            val cap = left / (order.size - k)
+            if (naturals[i] > cap) {
+                for (j in order.subList(k, order.size)) out[j] = cap
+                break
+            }
+            out[i] = naturals[i]
+            left -= naturals[i]
+        }
+        return out
     }
 }
 

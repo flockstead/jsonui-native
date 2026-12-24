@@ -10,7 +10,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** `scroll` の中の入れ物の大きさの指定が付いたり消えたりしても、中身の状態は作り直さない（SwiftUI と同じ。#1757）。 */
+/** `scroll` の中の入れ物の大きさの指定が付いたり消えたりしても、中身の状態は作り直さない（SwiftUI と同じ）。 */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class SduiBoundedAxesTest {

@@ -16,7 +16,8 @@ extension SduiNodeView {
             refresh: refreshAction(axis: list.axis),
             endReached: endReachedAction(props: props, propsLocation: propsLocation),
             startReached: endReachedAction(props: props, propsLocation: propsLocation, edge: .start),
-            anchor: list.anchor
+            anchor: list.anchor,
+            reorder: reorderAction(list, propsLocation: propsLocation)
         )
     }
 
@@ -25,7 +26,7 @@ extension SduiNodeView {
     func gridContent(_ grid: SduiComponent.Grid, style: SduiStyle, props: [String: JsonValue], propsLocation: String, inner: SduiRenderContext) -> some View {
         SduiCollectionView(
             node: node, location: location, locals: locals, itemKeys: itemKeys, context: inner,
-            entries: grid.entries, layout: .grid(columns: grid.columns, spacing: grid.spacing),
+            entries: grid.entries, layout: .grid(columns: grid.columns, minColumnWidth: grid.minColumnWidth, spacing: grid.spacing),
             contentPadding: style.padding?.swiftUI ?? EdgeInsets(),
             scrollState: unscrolledAxes(style).contains(.vertical) ? nil : scrollStateSink(grid.scrollState),
             refresh: refreshAction(axis: .vertical),
@@ -86,7 +87,7 @@ extension SduiNodeView {
             // 状態ごとに別のビューにする（content に替わったら onAppear が実行され、loading 側の状態は引き継がない。Compose と同じ）。
             // 枠の大きさを決めるスタイル（``SduiStyle/ownsFrame``）の無い async は自分の枠を持たず、中身は async の親の並びに
             // 直に置いたように大きさを決める（仕様 14.2 節）。背景・枠線などの見た目だけのスタイルも同じで、見た目は外側の
-            // sduiStyle が中身の外枠に描く（#573）。親の向きを渡し、fill の中身がほかの子を測った残りを分け合うようにする（#561）。
+            // sduiStyle が中身の外枠に描く。親の向きを渡し、fill の中身がほかの子を測った残りを分け合うようにする。
             // Compose の SduiAsyncView と同じく、交わる向きを合わせる並べ方は渡さない。
             // 枠の大きさを決めるスタイルのある async は自分の枠を持つので、向きを渡さず ZStack で包む（Compose の Box(modifier) に当たる）。
             // 包まないと、中身の並べ方の値（SduiStretchKey など。内側が勝つ）が async 自身の値を上書きし、

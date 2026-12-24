@@ -62,7 +62,7 @@ tasks.withType<Test>().configureEach {
     }
 }
 
-// io.github.ryusei1026:sdui-json-native-compose-map:<VERSION_NAME>。mavenLocal・Maven Central に出す（#10）（#23）。
+// io.github.ryusei1026:sdui-json-native-compose-map:<VERSION_NAME>。mavenLocal・Maven Central に出す。
 afterEvaluate {
     publishing {
         publications {

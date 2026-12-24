@@ -27,7 +27,7 @@ import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
 
 /**
- * 上のバーを隠した画面の状態バーの帯（仕様 1.4 節。#370）。ホストが [SduiSafeArea.extendsRootBackground] で渡した帯を、
+ * 上のバーを隠した画面の状態バーの帯（仕様 1.4 節）。ホストが [SduiSafeArea.extendsRootBackground] で渡した帯を、
  * ルートの背景で塗り、`ignoresSafeArea: top` のノードは帯まで広げる。密度 1 で描くので px = dp。
  */
 @RunWith(RobolectricTestRunner::class)

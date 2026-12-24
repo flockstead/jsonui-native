@@ -3,6 +3,7 @@
 // Figma の API には触らない（Node のテストで確かめる）。
 
 import type { SduiDocument, SduiNode } from "../../../schema/types/sdui.d.ts";
+import { placeInMinimum } from "./layout-minimum.ts";
 import type { FigmaNode, FigmaPaint, FigmaBoundLengths } from "./layout-tree.ts";
 
 /** 変換の設定。 */
@@ -35,7 +36,7 @@ export interface ConvertResult {
 }
 
 type Props = Record<string, unknown>;
-interface OutNode {
+export interface OutNode {
   type: string;
   props?: Props;
   children?: OutNode[];
@@ -58,7 +59,7 @@ const MAX_JSON_DEPTH = 512;
 
 /**
  * 子をたどる Figma の木の深さの上限。枠 1 段で出力の JSON は 2 段以上深くなるので、これより深い所はどのみち読めない。
- * 再帰で呼び出しの深さを使い切らないための止め（#532）。
+ * 再帰で呼び出しの深さを使い切らないための止め。
  */
 const MAX_TREE_DEPTH = MAX_JSON_DEPTH / 2;
 
@@ -69,7 +70,7 @@ const TOO_DEEP = `入れ子が深すぎて（JSON の ${MAX_JSON_DEPTH} 段を�
  * 対応表に書かなくても変換する組み込みの部品と、Figma のプロパティから書ける props（仕様の 13 節・13.1 節）。
  * `list` などのスロットを持つもの、`text`・`image` のように Figma のノードから直接作るものは入れない。
  * 値は props の名前 → 値の型と、必須かどうか（無いと仕様どおりに描けないもの）と、文字列の値の決まり（列挙・日付・パス・色。
- * スキーマの `$defs/<type>Props` と同じ。合わなければ props に合わないものとして中身を展開する。#530）。
+ * スキーマの `$defs/<type>Props` と同じ。合わなければ props に合わないものとして中身を展開する）。
  */
 type PropSpec = { kind: "string" | "boolean"; required?: true; fits?: (value: string) => boolean };
 const S: PropSpec = { kind: "string" };
@@ -109,7 +110,7 @@ const BUILTIN_PROPS: ReadonlyMap<string, ReadonlyMap<string, PropSpec>> = new Ma
       disabled: B,
       // y・M・d・E の並びと、'…' で囲んだ文字と、英字でない文字（スキーマの datePickerProps.format）。
       format: pattern(/^(?:[^A-Za-z']|y{1,4}(?!y)|M{1,4}(?!M)|d{1,2}(?!d)|E{1,4}(?!E)|'(?:[^']|'')*'(?!'))+$/),
-      locale: pattern(/^(?:[Ee][Nn]|[Jj][Aa])(?![^_-])/),
+      locale: pattern(/^(?:[Ee][Nn]|[Jj][Aa]|[Kk][Oo]|[Zz][Hh])(?![^_-])/),
     },
     map: { interactive: B, alt: S },
     calendar: {
@@ -118,7 +119,7 @@ const BUILTIN_PROPS: ReadonlyMap<string, ReadonlyMap<string, PropSpec>> = new Ma
       min: DATE,
       max: DATE,
       weekStart: oneOf("sunday", "monday"),
-      locale: pattern(/^(?:[Ee][Nn]|[Jj][Aa])(?![^_-])/),
+      locale: pattern(/^(?:[Ee][Nn]|[Jj][Aa]|[Kk][Oo]|[Zz][Hh])(?![^_-])/),
       today: DATE,
       disabled: B,
       tint: COLOR,
@@ -158,6 +159,9 @@ const BUILTIN_BY_NAME: ReadonlyMap<string, string> = new Map(
   ]),
 );
 
+/** 幅・高さの下限と上限（FigmaNode と style で同じ名前）。 */
+const LIMITS = ["minWidth", "maxWidth", "minHeight", "maxHeight"] as const;
+
 /**
  * どのコンポーネントにも書けるスタイルのキー（仕様の 12 節・15.1 節）。
  * コンポーネントのプロパティがこの名前だと、長さ・色として読まれて報告になるので書き出さない。
@@ -166,6 +170,10 @@ const STYLE_KEYS: ReadonlySet<string> = new Set([
   "padding",
   "width",
   "height",
+  "minWidth",
+  "maxWidth",
+  "minHeight",
+  "maxHeight",
   "aspectRatio",
   "background",
   "cornerRadius",
@@ -183,13 +191,15 @@ const STYLE_KEYS: ReadonlySet<string> = new Set([
   "textAlign",
   "maxLines",
   "minimumScaleFactor",
+  "textOverflow",
+  "textScaling",
   "fontFamily",
   "italic",
   "lineHeight",
   "letterSpacing",
   "textDecoration",
   "style",
-  // 安全領域・読み上げ（仕様 12 節・12.1 節）。値の決まりがあるので、プロパティの値をそのまま書かない（#531）。
+  // 安全領域・読み上げ（仕様 12 節・12.1 節）。値の決まりがあるので、プロパティの値をそのまま書かない。
   "ignoresSafeArea",
   "backgroundIgnoresSafeArea",
   "accessibilityLabel",
@@ -215,7 +225,7 @@ export function convert(root: FigmaNode, options: ConvertOptions = {}): ConvertR
   const converter = new Converter(options);
   let body = converter.node(root, { path: [root.name], parent: "free", root: true });
   if (body !== null) {
-    // ドキュメント → body で 2 段。読めない深さの所は落とす（#532）。
+    // ドキュメント → body で 2 段。読めない深さの所は落とす。
     const fitted = fitDepth(body, 2);
     if (fitted.cut) converter.warnTooDeep([root.name]);
     body = fitted.node;
@@ -318,7 +328,7 @@ class Converter {
     } else if (node.textDecorationCustom === true && node.textDecoration !== "NONE") {
       this.warn(ctx.path, "下線・取り消し線の形（波線・点線）・色・太さ・位置は書き出せないので、文字色の実線にした");
     }
-    // 文字の線（縁取り）は仕様に無い（#536）。
+    // 文字の線（縁取り）は仕様に無い。
     if (node.type === "TEXT" && (node.strokes === null || (node.strokes ?? []).some((p) => p.visible !== false))) {
       this.warn(ctx.path, "文字の縁取り（線）は書き出せないので飛ばした");
     }
@@ -374,6 +384,9 @@ class Converter {
       props.wrap = true;
       const lineSpacing = this.length(node.counterAxisSpacing, node.bound?.counterAxisSpacing, "space", ctx, "counterAxisSpacing");
       if (lineSpacing !== undefined && lineSpacing !== 0) props.lineSpacing = lineSpacing;
+      if (node.minColumnWidth !== undefined) props.minColumnWidth = node.minColumnWidth;
+      else if (node.primaryAxisAlignItems === "CENTER") props.lineAlignment = "center";
+      else if (node.primaryAxisAlignItems === "MAX") props.lineAlignment = "end";
     }
     const padding = this.padding(node, ctx);
     if (padding !== undefined) props.padding = padding;
@@ -397,24 +410,25 @@ class Converter {
     if (alignment !== (type === "column" ? "start" : "center")) props.alignment = alignment;
 
     // 折り返す並びの中の Fill の子は、端末では 1 行を占める（Figma では行の残りを分け合う）。描いた幅に決めて知らせる。
-    const fills = wraps ? (node.children ?? []).filter((c) => c.layoutSizingHorizontal === "FILL") : [];
+    // 同じ幅の列に並べるとき（minColumnWidth）は、列の幅いっぱいになるのでそのまま。
+    const fills = wraps && node.minColumnWidth === undefined ? (node.children ?? []).filter((c) => c.layoutSizingHorizontal === "FILL") : [];
     if (fills.length > 0) this.warn(ctx.path, "折り返す並びの中の Fill の子は、描いた幅に決めた（行の残りを分け合う並べ方は無い）");
     const source = fills.length > 0 ? { ...node, children: (node.children ?? []).map((c) => (fills.includes(c) ? { ...c, layoutSizingHorizontal: "FIXED" as const } : c)) } : node;
     const children = this.children(source, ctx, type);
-    // 折り返す並びは書き始めに寄せる（spacer を描かないので、主軸の揃えを spacer で書けない）。
-    if (wraps && (node.primaryAxisAlignItems ?? "MIN") !== "MIN") {
-      this.warn(ctx.path, "折り返す並びは主軸の揃えを書けないので、先頭に寄せた");
+    // 行の寄せ方は lineAlignment で書いた。両端・等間隔に配る揃えは書けない（折り返す並びは spacer を描かない）。
+    if (wraps && distributes) {
+      this.warn(ctx.path, "折り返す並びは両端・等間隔の揃えを書けないので、先頭に寄せた");
     }
     const arranged = wraps ? children : this.arrange(node, ctx, type, children, props, scrollAxis);
     if (Object.keys(props).length > 0) out.props = props;
     if (arranged.length > 0) out.children = arranged;
-    return out;
+    return wraps ? out : placeInMinimum(out, node, type);
   }
 
   /**
    * 主軸の揃え（中央・末尾・両端・等間隔）を spacer で表す。spacer と子の間に間隔が入らないよう、`props.spacing` を動かすことがある。
    * `SPACE_AROUND`（両端の空きが子の間の半分）は等分の spacer では書けないので、`SPACE_EVENLY` として書いて警告する。
-   * 知らない値は先頭に寄せて警告する（#534）。
+   * 知らない値は先頭に寄せて警告する。
    */
   private arrange(
     node: FigmaNode,
@@ -540,7 +554,7 @@ class Converter {
     const align = props.textAlign;
     if ((align !== "center" && align !== "end") || props.width === undefined) return out;
     const frame: Props = { alignment: align };
-    for (const key of ["width", "height"] as const) {
+    for (const key of ["width", "height", ...LIMITS] as const) {
       if (props[key] !== undefined) {
         frame[key] = props[key];
         delete props[key];
@@ -641,7 +655,7 @@ class Converter {
       props.set(name, typeof value === "string" ? literal(value) : value);
     }
     if (usesComponent) {
-      // 使うノードに書けるのは type・args・id などだけで、props は読まれない（仕様 1.6 節。#531）。大きさ・不透明度は包む枠に書く。
+      // 使うノードに書けるのは type・args・id などだけで、props は読まれない（仕様 1.6 節）。大きさ・不透明度は包む枠に書く。
       const use: OutNode & { args?: Record<string, unknown> } = { type: mapped };
       if (props.size > 0) use.args = Object.fromEntries(props);
       const wrapper: OutNode = { type: "stack" };
@@ -654,7 +668,7 @@ class Converter {
     const out: OutNode = { type: mapped };
     if (props.size > 0) out.props = Object.fromEntries(props);
     this.size(out, node, ctx);
-    // レイヤーの不透明度（無効の見た目など）は部品にしても落とさない（#536）。
+    // レイヤーの不透明度（無効の見た目など）は部品にしても落とさない。
     this.opacity(out, node);
     return out;
   }
@@ -694,7 +708,7 @@ class Converter {
   }
 
   private size(out: OutNode, node: FigmaNode, ctx: Context): void {
-    // 画面として書き出す一番外は、端末の大きさを書かずに画面いっぱいにする。省くと中身の大きさになる（仕様 12 節。#535）。
+    // 画面として書き出す一番外は、端末の大きさを書かずに画面いっぱいにする。省くと中身の大きさになる（仕様 12 節）。
     // scroll で包むときは、wrapInScroll が scroll に移す。
     if (ctx.root && this.screen) {
       setProp(out, "width", "fill");
@@ -715,6 +729,10 @@ class Converter {
       } else if (sizing === "FIXED" || (sizing === undefined && node.type !== "TEXT")) {
         setProp(out, key, this.clamp(value, ctx));
       }
+    }
+    for (const key of LIMITS) {
+      const value = node[key];
+      if (value !== undefined && value > 0) setProp(out, key, this.clamp(value, ctx));
     }
   }
 
@@ -860,7 +878,7 @@ const TEXT_DECORATIONS: ReadonlyMap<string, string> = new Map([
   ["STRIKETHROUGH", "strikethrough"],
 ]);
 
-/** 透明の色。Figma で塗りの無い（見えない）線・文字に書き、sdui-json-native の既定の色で見えるようにしない（#536）。 */
+/** 透明の色。Figma で塗りの無い（見えない）線・文字に書き、sdui-json-native の既定の色で見えるようにしない。 */
 const TRANSPARENT = "#00000000";
 
 /** 塗りの並びが読めて、見える塗りが 1 枚も無いか（空・全部 `visible: false`）。並びが無い・混ざっている（null）ときは false。 */
@@ -900,7 +918,7 @@ function wrapInScroll(out: OutNode, axis: Axis): OutNode {
   const inner: OutNode = { ...out, props: { ...out.props } };
   const scrollProps: Props = {};
   if (axis === "horizontal") scrollProps.axis = "horizontal";
-  for (const key of ["width", "height", "background", "border", "cornerRadius", "opacity"] as const) {
+  for (const key of ["width", "height", ...LIMITS, "background", "border", "cornerRadius", "opacity"] as const) {
     const value = inner.props?.[key];
     if (value !== undefined) {
       scrollProps[key] = value;
@@ -917,7 +935,7 @@ function wrapInScroll(out: OutNode, axis: Axis): OutNode {
 
 /**
  * Figma のコンポーネントのプロパティ名から、末尾の「#123:4」（文字・真偽値のプロパティに付く、同じ名前を見分ける ID）だけを落とす。
- * バリアントの名前は ID 無しで届くので、`# of tabs`・`No#1` のような `#` はそのまま残す（#537）。
+ * バリアントの名前は ID 無しで届くので、`# of tabs`・`No#1` のような `#` はそのまま残す。
  */
 function propertyName(key: string): string {
   return key.replace(/#\d+:\d+$/, "");

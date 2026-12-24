@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import type { Json } from "../src/json.ts";
 import { test } from "node:test";
 import {
   addTag,
@@ -135,7 +136,7 @@ test("アーカイブの前に知らせる: 配信中と、部品の束を使っ
     ["card", "shop"],
     ["hero", "other"],
   ]);
-  const screens = new Map<string, unknown>([
+  const screens = new Map<string, Json | null>([
     ["home", { body: { type: "column", children: [{ type: "@component/badge" }] } }],
     ["detail", { body: { type: "@component/hero" } }],
     // 画面の components に同じ名前があれば、束の部品ではない。
@@ -144,13 +145,31 @@ test("アーカイブの前に知らせる: 配信中と、部品の束を使っ
     ["cart", { body: { type: "@component/card" } }],
   ]);
   const library = item("shop", {}, { kind: "library" });
-  assert.deepEqual(archiveWarnings(library, owners, screens, new Set(["old"])), ["次の画面が使っています: cart、home"]);
+  assert.deepEqual(archiveWarnings(library, owners, screens, new Set(["old"])), ["「cart」「home」で使っています。"]);
   assert.deepEqual(archiveWarnings(item("unused", {}, { kind: "library" }), owners, screens, new Set()), []);
   const live = archiveWarnings(item("home", {}, { published: true }), owners, screens, new Set());
   assert.equal(live.length, 1);
-  assert.match(live[0] ?? "", /配信中/);
+  assert.match(live[0] ?? "", /公開中.*出たまま/);
   assert.deepEqual(archiveWarnings(item("draft"), owners, screens, new Set()), []);
   assert.deepEqual([...libraryComponentsUsedBy(screens.get("own"))], []);
+});
+
+test("画面をアーカイブする前に、そこへ移る入口が残っている画面を題で知らせる", () => {
+  const go = [{ type: "navigate", route: "sale" }];
+  const screens = new Map<string, Json | null>([
+    ["home", { version: 1, navigation: { title: "ホーム🏠" }, body: { type: "@component/banner", args: { to: "sale" } } }],
+    ["old", { version: 1, body: { type: "text", onTap: go } }],
+    ["sale", { version: 1, body: { type: "text", onTap: go } }],
+    ["broken", null],
+  ]);
+  const library = { banner: { args: { to: "" }, body: { type: "text", onTap: [{ type: "navigate", route: "${args.to}" }] } } };
+  const warnings = archiveWarnings(item("sale"), new Map(), screens, new Set(["old"]), library);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0] ?? "", /^「ホーム🏠」に、この画面を開く所が残っています/);
+  assert.deepEqual(archiveWarnings(item("home"), new Map(), screens, new Set(), library), []);
+  const app = { tabs: [{ label: "セール", route: "sale" }, { label: "ホーム", route: "home" }], links: [{ pattern: "/sale", route: "sale" }] };
+  assert.match(archiveWarnings(item("sale"), new Map(), screens, new Set(["old"]), library, app)[0] ?? "", /^下のタブ「セール」、URL「\/sale」、「ホーム🏠」に、この画面を開く所が残っています/);
+  assert.match(archiveWarnings(item("sale"), new Map(), screens, new Set(["old", "home"]), library, app)[0] ?? "", /^下のタブ「セール」、URL「\/sale」に、/);
 });
 
 test("札の名前: 部品の束は頭に _components. を付ける", () => {

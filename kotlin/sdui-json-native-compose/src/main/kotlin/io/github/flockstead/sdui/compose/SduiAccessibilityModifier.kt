@@ -40,7 +40,10 @@ internal fun Modifier.sduiAccessibility(
     val label = accessibility.label
     if (label != null) {
         // 子孫と合わせて 1 つにし、子孫の文字の代わりにラベルを読む。
-        return clearAndSetSemantics {
+        // 押せるノードは 1 つの読み上げの要素として区切る。区切らないと、押せる祖先（`onTap` を付けたカードなど）の読み上げに
+        // 溶けて、中のボタンだけを選べず、押せもしない（`clickable` が付ける区切りは、下の clearAndSetSemantics が消す）。
+        val base = if (button != null || framePressable) semantics(mergeDescendants = true) {} else this
+        return base.clearAndSetSemantics {
             contentDescription = label
             if (heading) heading()
             if (selected) this.selected = true

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { EMPTY_TABLE, withTranslation } from "../../editor/src/translate.ts";
 import { createApi } from "../src/api.ts";
 import { exportFiles, exportDump } from "../src/export.ts";
 import { Store } from "../src/store.ts";
@@ -217,4 +218,15 @@ test("訳の表は下書きだけを持ち、配らず、書き出しに入る",
 
   const files = exportFiles(await exportDump(store));
   assert.ok(files.some((file) => file.path === "translations/en.draft.json"));
+});
+
+test("エディタが作る訳の表は、場合によって変わる文の一部の訳があっても保存できる", async () => {
+  const { call } = setup();
+  const document = { version: 1, body: { type: "button", props: { label: "${state.done ? 'カートに入っています' : 'カートで使う'}" } } };
+  const table = withTranslation(EMPTY_TABLE, { base: "coupons", kind: "screen", document }, "カートで使う", "Use in cart");
+  assert.match(JSON.stringify(table), /"shape":/);
+  const saved = await call("PUT", "/v1/admin/translations/en/draft", { body: JSON.stringify(table), headers: { "If-None-Match": "*" } });
+  assert.equal(saved.status, 200, await saved.clone().text());
+  const bad = '{"version": 1, "entries": {"home": {"/x#0": {"source": "a", "text": "b", "shape": 1}}}}';
+  assert.equal((await call("PUT", "/v1/admin/translations/fr/draft", { body: bad })).status, 422);
 });

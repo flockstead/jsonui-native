@@ -3,7 +3,7 @@ plugins {
     `maven-publish`
 }
 
-// SVG の画像を Bitmap に描く部品（#679）。sdui-json-native-compose は画像を取得・デコードせず（アプリの imageProvider が受け持つ）、
+// SVG の画像を Bitmap に描く部品。sdui-json-native-compose は画像を取得・デコードせず（アプリの imageProvider が受け持つ）、
 // SVG の読み込みにも依存しない。SVG の画像を出したいアプリだけがこれを入れ、自分の画像ローダーで取得したバイト列を
 // SduiSvg.decode に渡す。読むのも描くのも同じリポジトリの MiniSVG（svg/。外部のライブラリに依存しない）。SVG の中の外部の参照
 // （<image href> など）は取りに行かない。
@@ -56,7 +56,7 @@ tasks.withType<Test>().configureEach {
     }
 }
 
-// io.github.ryusei1026:sdui-json-native-compose-svg:<VERSION_NAME>。mavenLocal・Maven Central に出す（#10）（#23）。
+// io.github.ryusei1026:sdui-json-native-compose-svg:<VERSION_NAME>。mavenLocal・Maven Central に出す。
 afterEvaluate {
     publishing {
         publications {

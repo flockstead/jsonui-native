@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 import XCTest
 
-/// `textField` からフォーカスが外れたら `onBlur` を実行する（仕様 13.1 節。#1427）。ほかの欄へ移ったとき、確定キーで外したとき
+/// `textField` からフォーカスが外れたら `onBlur` を実行する（仕様 13.1 節）。ほかの欄へ移ったとき、確定キーで外したとき
 /// （`onSubmit` の後）、`onSubmit` の `focus` で次の欄へ移ったとき（移った後に前の欄の `onBlur`）。Android は `SduiFocusTest` が同じ形で見る。
 @MainActor
 final class TextFieldBlurTests: XCTestCase {

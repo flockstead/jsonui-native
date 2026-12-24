@@ -16,8 +16,9 @@
 // かたまりが 2 つ以上の組だけを見る。
 // 全部のかたまりが一緒に出る値は「すべて」の選択（絞り込みの「すべて」）とみなし、矛盾にしない。
 // 式が関数・計算・大小の比較を含む兄弟（範囲を決めきれない）と、組み合わせが MAX_COMBINATIONS を超える組は見ない。
-// 先祖（親を含む）の visible が組と同じ値だけを読むなら、先祖が出ない組み合わせ（兄弟ごと出ない）は数えない（#1359）。
+// 先祖（親を含む）の visible が組と同じ値だけを読むなら、先祖が出ない組み合わせ（兄弟ごと出ない）は数えない。
 
+import { isHidden, shownOf } from "./hidden-visible.ts";
 import { isObject, type Json } from "./json.ts";
 import { evaluate, segments } from "./sample.ts";
 import { conditionTerms, type ConditionTerms } from "./expression-reads.ts";
@@ -44,6 +45,8 @@ interface Branch {
   index: number;
   source: string;
   terms: ConditionTerms;
+  /** エディタで隠してある枝。もとの条件で取りこぼしを数え（隠すのはわざとなので知らせない）、一緒に出る枝には数えない。 */
+  hidden?: boolean;
 }
 
 const pointerKey = (key: string): string => key.replace(/~/g, "~0").replace(/\//g, "~1");
@@ -51,7 +54,8 @@ const pointerKey = (key: string): string => key.replace(/~/g, "~0").replace(/\//
 /** visible が 1 つの `${式}` だけなら、その式。 */
 function visibleSource(node: Json): string | null {
   if (!isObject(node) || typeof node.visible !== "string") return null;
-  const parts = segments(node.visible);
+  const shown = shownOf(node.visible);
+  const parts = typeof shown === "string" ? segments(shown) : [];
   const only = parts[0];
   return parts.length === 1 && only !== undefined && only.kind === "expression" ? only.source : null;
 }
@@ -160,12 +164,13 @@ function checkGroup(path: string, branches: readonly Branch[], closed: ReadonlyM
   rows.forEach((row, r) => {
     const shown = switching.filter((u) => u.shown[r] === true);
     if (shown.length === 0) gaps.push(describe(row.assignment, domains));
-    else if (shown.length > 1 && shown.length < switching.length) overlaps.push(`${describe(row.assignment, domains)}（${shown.map((u) => `[${label(u)}]`).join(" と ")}）`);
+    const seen = shown.filter((u) => !u.members.every((b) => b.hidden === true));
+    if (seen.length > 1 && shown.length < switching.length) overlaps.push(`${describe(row.assignment, domains)}（${seen.map((u) => `[${label(u)}]`).join(" と ")}）`);
   });
   const which = switching.map(label).join("・");
   const examples = (list: string[]) => list.slice(0, MAX_EXAMPLES).join(" / ") + (list.length > MAX_EXAMPLES ? ` ほか ${list.length - MAX_EXAMPLES} 通り` : "");
   const issues: BranchIssue[] = [];
-  // 代わりでない兄弟（「確かめ中」の行と「地域を選ぶ」の欄など）で、どれも出ない値が意図どおりのこともある。直し方を添える（#1542）。
+  // 代わりでない兄弟（「確かめ中」の行と「地域を選ぶ」の欄など）で、どれも出ない値が意図どおりのこともある。直し方を添える。
   if (gaps.length > 0) {
     issues.push({
       path,
@@ -199,12 +204,12 @@ export function checkBranches(document: Json): BranchIssue[] {
         const terms = source === null ? null : conditionTerms(source);
         if (source === null || terms === null || terms.size === 0) return;
         const key = [...terms.keys()].sort().join("\n");
-        groups.set(key, [...(groups.get(key) ?? []), { index, source, terms }]);
+        groups.set(key, [...(groups.get(key) ?? []), { index, source, terms, hidden: isObject(child) && isHidden(child.visible) }]);
       });
       for (const [key, group] of groups) {
         if (group.length < 2) continue;
         // 組の読む値の一部だけを読む兄弟（読み込み中の `state.loading` と、失敗・中身の `!state.loading && state.loadFailed` など）も、
-        // 取りこぼしを埋めるので、取りこぼしはそれも合わせて数える（#1423）。矛盾は組だけで数える（新着の札と、新着かつ値下げの札は
+        // 取りこぼしを埋めるので、取りこぼしはそれも合わせて数える。矛盾は組だけで数える（新着の札と、新着かつ値下げの札は
         // 一緒に出てよい）。
         const names = new Set(key.split("\n"));
         const subsets = [...groups.entries()].filter(([other]) => other !== key && other.split("\n").every((name) => names.has(name))).flatMap(([, g]) => g);

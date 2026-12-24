@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -70,7 +71,8 @@ internal fun SduiPickerView(
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis,
             )
-            BasicText("▾", style = textStyle)
+            // 開く印は飾り（読み上げは「選んだ項目、プルダウン」。印の文字は読ませない）。
+            BasicText("▾", Modifier.clearAndSetSemantics {}, style = textStyle)
         }
         if (expanded && enabled) {
             val dark = isSystemInDarkTheme()
@@ -101,7 +103,12 @@ internal fun SduiPickerView(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            BasicText(if (index == selected) "✓" else "", Modifier.widthIn(min = 16.dp), style = menuText)
+                            // 選んでいることは selectable が読み上げるので、印の文字は読ませない。
+                            BasicText(
+                                if (index == selected) "✓" else "",
+                                Modifier.widthIn(min = 16.dp).clearAndSetSemantics {},
+                                style = menuText,
+                            )
                             BasicText(option.label, Modifier.weight(1f), style = menuText)
                         }
                     }

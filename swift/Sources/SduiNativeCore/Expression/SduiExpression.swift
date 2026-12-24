@@ -59,7 +59,7 @@ public struct SduiScope: Sendable {
     }
 
     /// 評価の間に「黙って `null`・`false` にしたもの」（無いキーを読んだ・型の合わない演算）を受け取る先。画面の状態をたどる検査
-    /// （`SduiScreenExplorer`、#1085）だけが付ける。描画では付けない（報告にはしない。`??` で受けるのがふつうの書き方なので）。
+    /// （`SduiScreenExplorer`）だけが付ける。描画では付けない（報告にはしない。`??` で受けるのがふつうの書き方なので）。
     private(set) var probe: SduiEvaluationProbe?
 
     /// `probe` を付けた同じスコープ。
@@ -360,7 +360,7 @@ struct Evaluator {
         guard args.count == 2, case let .string(text) = args[0], case let .string(source) = args[1] else {
             return .null
         }
-        // 長いパターンは組み立て（size・emit）と照合が再帰で深くなるので、大きいスタックのスレッドで行う（#449）。
+        // 長いパターンは組み立て（size・emit）と照合が再帰で深くなるので、大きいスタックのスレッドで行う。
         let deep = source.unicodeScalars.count > SduiPattern.shallowLength
         let budget = matchBudget
         let outcome = SduiDeepStack.run(deep: deep) { () -> PatternOutcome in
@@ -508,7 +508,7 @@ extension JsonValue {
         SduiDeepStack.walk(fallback: false) { try strictlyEquals(other, depth: $0) }
     }
 
-    /// 深い入れ子は大きいスタックのスレッドで比べる（呼んだスレッドのスタックが小さくても落ちないように。#469）。
+    /// 深い入れ子は大きいスタックのスレッドで比べる（呼んだスレッドのスタックが小さくても落ちないように）。
     private func strictlyEquals(_ other: JsonValue, depth: Int?) throws -> Bool {
         switch (self, other) {
         case (.null, .null): return true

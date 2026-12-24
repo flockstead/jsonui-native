@@ -10,7 +10,7 @@ import java.io.File
 
 /**
  * 見本のアプリの能力宣言（`examples/shared/capabilities.json`。公開前の検査 `check-screens --capabilities` が読む）の `custom` が、
- * アプリの型 [DemoAction] と同じこと（#1069）。型に足して宣言を直し忘れると、ここで落ちる。
+ * アプリの型 [DemoAction] と同じこと。型に足して宣言を直し忘れると、ここで落ちる。
  */
 class CapabilitiesContractTest {
     @Test

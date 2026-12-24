@@ -15,7 +15,16 @@ public sealed interface SduiScrollTo {
     public data object Bottom : SduiScrollTo
 
     /** `scroll` のすぐ中の子の `id`、`list`・`grid` の項目のキー（`key` で引いた値）。`${}` を書ける。 */
-    public data class Key(val value: JsonValue) : SduiScrollTo
+    public data class Key(val value: JsonValue, val align: SduiScrollAlign = SduiScrollAlign.START) : SduiScrollTo
+}
+
+/** `scrollTo` の `key` の先を、並びの枠のどこに合わせるか（`align`）。Swift の `SduiScrollAlign` と同じ。 */
+public enum class SduiScrollAlign {
+    /** 並びの先頭の側（既定）。 */
+    START,
+
+    /** 並びの枠の真ん中。端まで動ききる項目は、端で止まる。 */
+    CENTER,
 }
 
 /**
@@ -354,15 +363,20 @@ public sealed interface SduiAction {
 
         /**
          * `scrollTo` を読む。`target` は空でない文字列。行き先は `to`（`top`・`bottom`）か `key` のどちらか 1 つ。
-         * `animated` は bool（省略・`null` は `true`）。
+         * `animated` は bool（省略・`null` は `true`）。`align` は `start`・`center`（省略・`null` は `start`。`key` のときだけ効く）。
          */
         private fun parseScrollTo(f: Map<String, JsonValue>, invalid: (String) -> SduiAction?): SduiAction? {
             val target = f["target"]?.stringValue?.takeIf { it.isNotEmpty() } ?: return invalid("scrollTo needs 'target'")
             val to = f["to"] ?: JsonValue.Null
             val key = f["key"] ?: JsonValue.Null
+            val align = when (f["align"] ?: JsonValue.Null) {
+                JsonValue.Null, JsonValue.Str("start") -> SduiScrollAlign.START
+                JsonValue.Str("center") -> SduiScrollAlign.CENTER
+                else -> return invalid("scrollTo 'align' must be 'start' or 'center'")
+            }
             val destination = when {
                 to == JsonValue.Null && key == JsonValue.Null -> return invalid("scrollTo needs 'to' or 'key'")
-                to == JsonValue.Null -> SduiScrollTo.Key(key)
+                to == JsonValue.Null -> SduiScrollTo.Key(key, align)
                 key != JsonValue.Null -> return invalid("scrollTo takes either 'to' or 'key', not both")
                 to == JsonValue.Str("top") -> SduiScrollTo.Top
                 to == JsonValue.Str("bottom") -> SduiScrollTo.Bottom

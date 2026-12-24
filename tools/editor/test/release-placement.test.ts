@@ -136,3 +136,20 @@ test("progress の絵より小さい width・height は縮まない（円は 40�
     "/body/children/2/props/height progress のバーは高さ 4 で描き、height: 2 で小さくしても縮まない（枠からはみ出して隣と重なる）",
   ]);
 });
+
+test("reorder は見出しで区切らない縦の list だけ。items と bind は同じ配列、key が要り、行の onLongPress とは重なる", () => {
+  const list = (props: object, row: object = {}) => ({ type: "list", props: { items: "${state.rows}", key: "id", reorder: { bind: "rows" }, ...props }, template: { type: "row", children: [], ...row } });
+  const paths = (...children: unknown[]) => checkPlacement({ body: { type: "column", children } } as Json).map((i) => i.path.replace("/body/children/", ""));
+  assert.deepEqual(paths(list({}), list({ items: "${ state.rows }" }), list({ reorder: null, axis: "horizontal" }), list({ axis: "${state.axis}" }), list({ items: "${state.tab == 'a' ? state.rows : []}" }), list({ section: "a..b" }), list({ items: "${state.a.rows}", reorder: { bind: "a.rows" } })), []);
+  assert.deepEqual(paths(
+    list({ axis: "horizontal" }),
+    list({ section: "date" }),
+    list({ items: "${state.others}" }),
+    list({ items: "${data.rows.value}" }),
+    list({ items: [1, 2] }),
+    list({ key: null }),
+    list({}, { onLongPress: tap }),
+  ), [
+    "0/props/reorder", "1/props/reorder", "2/props/reorder/bind", "3/props/reorder/bind", "4/props/reorder/bind", "5/props/reorder", "6/template/onLongPress",
+  ]);
+});

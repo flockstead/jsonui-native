@@ -56,7 +56,7 @@ public struct SduiDocument: Sendable {
     /// 読んだ JSON の値から、部品の束を使ってパースします。
     public static func parse(_ json: JsonValue, componentLibrary library: SduiComponentLibrary) throws -> SduiDocument {
         // 部品の木・式・バインディングを再帰で読むので、いつも大きいスタックのスレッドで読む（入れ子が上限の内側でも、
-        // 小さいスタックのスレッドで落ちた。#449）。画面を読むのは画面を開くときだけなので、スレッドを作る手間は小さい。
+        // 小さいスタックのスレッドで落ちた）。画面を読むのは画面を開くときだけなので、スレッドを作る手間は小さい。
         try SduiDeepStack.runThrowing(deep: true) { try parseOnThisThread(json, library: library) }
     }
 

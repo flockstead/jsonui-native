@@ -22,7 +22,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * 自動修正を切った `textField` は、IME に候補を出させない（`TYPE_TEXT_FLAG_NO_SUGGESTIONS`。仕様 13.1 節。#820）。
+ * 自動修正を切った `textField` は、IME に候補を出させない（`TYPE_TEXT_FLAG_NO_SUGGESTIONS`。仕様 13.1 節）。
  * 自動修正のある欄（文を打つ欄の既定）には付けない。欄を押して IME を始め、画面の View から入力の接続を作って `EditorInfo` を読む。
  */
 @RunWith(RobolectricTestRunner::class)

@@ -51,9 +51,9 @@ export function createJwtVerifier(config: JwtConfig, fetchKeys: FetchKeys, now: 
   let keys = new Map<string, CryptoKey>();
   /** 最後に取りに行った時刻（取りに行く間隔の下限に使う。取れなくても進める）。 */
   let attemptedAt = Number.NEGATIVE_INFINITY;
-  /** 最後に鍵が取れた時刻（鍵の古さに使う。取れたときだけ進める。#517）。 */
+  /** 最後に鍵が取れた時刻（鍵の古さに使う。取れたときだけ進める）。 */
   let loadedAt = Number.NEGATIVE_INFINITY;
-  /** 取っている最中の取得。その間に来た要求は同じ取得を待つ（取得は 1 回のまま。#516）。 */
+  /** 取っている最中の取得。その間に来た要求は同じ取得を待つ（取得は 1 回のまま）。 */
   let inflight: Promise<void> | null = null;
 
   async function load(): Promise<void> {

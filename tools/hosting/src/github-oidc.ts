@@ -1,5 +1,5 @@
 // GitHub Actions の OIDC トークン（ジョブが GitHub に頼んで作る、数分で切れる JWT）を Worker 自身で検証する。
-// D1 の書き出し（#720）を、Cloudflare の鍵を GitHub に置かずに取りに来させるため。鍵の代わりに「どのリポジトリの
+// D1 の書き出しを、Cloudflare の鍵を GitHub に置かずに取りに来させるため。鍵の代わりに「どのリポジトリの
 // どの workflow が、main で動いているか」を GitHub の署名で確かめる。
 
 import { createJwtVerifier, type FetchKeys } from "./jwt.ts";

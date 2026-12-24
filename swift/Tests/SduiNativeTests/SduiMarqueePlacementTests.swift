@@ -5,7 +5,7 @@ import XCTest
 @testable import SduiNative
 @testable import SduiNativeCore
 
-/// `marquee` が流れている間、中身を並べ直さないことを確かめる（#398）。
+/// `marquee` が流れている間、中身を並べ直さないことを確かめる。
 ///
 /// 中身を毎フレーム `.offset` で動かすと、中身の `column`・`row` が毎フレーム子を測り直して並べ直す（見本の `sale` では、
 /// 帯 2 本で 1 秒に約 2,700 回）。スクロールしながら帯が見えている間ずっと重くなり、引っかかりのもとになっていた。

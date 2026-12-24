@@ -37,7 +37,7 @@ final class SduiTabHostTests: XCTestCase {
         XCTAssertEqual(model.selected, 1)
     }
 
-    /// root でタブを移った同じアクション列の続きの navigate は、移った先（選んでいるタブ）に積む（18.1 節。#1238。完了のモーダルの
+    /// root でタブを移った同じアクション列の続きの navigate は、移った先（選んでいるタブ）に積む（18.1 節。完了のモーダルの
     /// 「注文の履歴を見る」＝ root でマイページ → 注文の履歴）。Kotlin の `SduiTabHostTest` と同じ。
     func testNavigateAfterRootSwitchGoesToTheSelectedTab() async throws {
         let model = try makeModel()

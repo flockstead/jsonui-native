@@ -36,7 +36,7 @@ final class PaintRecordTests: XCTestCase {
         XCTAssertEqual(PaintRecord.differences([line], [line]), [])
     }
 
-    /// 囲む list・grid の枠の外の項目は記録しない（SwiftUI が前もって作る項目の数が揺れるため。#1190）。かかる項目・項目の外は残す。
+    /// 囲む list・grid の枠の外の項目は記録しない（SwiftUI が前もって作る項目の数が揺れるため）。かかる項目・項目の外は残す。
     func testItemsOutsideLazyContainerAreLeftOut() {
         let list = PaintRecord.Placed(location: "body.children.1", itemKeys: [], bounds: CGRect(x: 0, y: 333, width: 402, height: 401))
         func item(_ key: String, y: CGFloat, location: String = "body.children.1.template") -> PaintRecord.Placed {

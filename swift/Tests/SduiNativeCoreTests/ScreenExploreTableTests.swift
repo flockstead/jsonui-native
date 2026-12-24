@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import SduiNativeCore
 
-/// 画面の状態をたどる検査（`SduiScreenExplorer`、#1085）を、共有の表 `schema/samples/screen-explore/` で確かめる。
+/// 画面の状態をたどる検査（`SduiScreenExplorer`）を、共有の表 `schema/samples/screen-explore/` で確かめる。
 /// 見つけたものは種類・コード・場所・手順・テストで比べる（文言は比べない）。Kotlin 側（`ScreenExploreTableTest`）と同じ表・同じ判定。
 final class ScreenExploreTableTests: XCTestCase {
     @MainActor
@@ -57,7 +57,7 @@ final class ScreenExploreTableTests: XCTestCase {
                     failures.append("\(name): findings \(actual.canonicalJSON) (\(result.findings.map(\.message))), expected \(want.canonicalJSON)")
                 }
                 // 出したテストは、画面のユニットテストの実行器でそのまま手順を走らせられる（手順の失敗が無い）。報告を確かめるテスト
-                // （expect.issues）は、直す前のこの画面では報告の確かめだけで落ちる（#1484）。Kotlin と同じ。
+                // （expect.issues）は、直す前のこの画面では報告の確かめだけで落ちる。Kotlin と同じ。
                 for f in result.findings {
                     guard let test = f.test else { continue }
                     guard let replay = await withTimeout(10, { await SduiScreenTest.run(document, test: test) }) else {
@@ -96,7 +96,7 @@ final class ScreenExploreTableTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(total, 10)
     }
 
-    /// `request` アクションの見本の当たり方（#1374）。表の行と同じ入力で、当たるものを書いた順・同じ値は 1 つで返す。
+    /// `request` アクションの見本の当たり方。表の行と同じ入力で、当たるものを書いた順・同じ値は 1 つで返す。
     func testRequestSamplesMatchInOrderWithoutDuplicates() throws {
         let requests = try JsonValue.parse("""
             [{"match":{"endpoint":"x.create"},"sample":{"receiptId":"RT-1"}},

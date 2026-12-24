@@ -8,6 +8,7 @@ import io.github.flockstead.sdui.core.SduiIssueReporter
 import io.github.flockstead.sdui.core.SduiStore
 import io.github.flockstead.sdui.core.SduiStoreException
 import io.github.flockstead.sdui.core.component.SduiSwipeDirection
+import io.github.flockstead.sdui.core.data.SduiDataScope
 import io.github.flockstead.sdui.core.document.SduiAction
 import io.github.flockstead.sdui.core.document.SduiActionList
 import io.github.flockstead.sdui.core.document.SduiScrollTo
@@ -78,6 +79,22 @@ public class SduiActionRunner(
 ) {
     /** 式の評価が黙って `null` にしたものを受け取る先（画面の状態をたどる検査だけが付ける。[SduiScope.probe]）。 */
     internal var probe: SduiEvaluationProbe? = null
+
+    /** 式から見えるノードの `data`（仕様 11.1 節）。[scoped] で替える。 */
+    private var dataScope: SduiDataScope = SduiDataScope()
+
+    /**
+     * 式から [data] の範囲（ノードに書いた `data`。仕様 11.1 節）が見える実行器を返します。この実行器は変えません。
+     *
+     * レンダラは、`data` を持つノードに入るたびに、その子孫のイベントをこの実行器で実行します。`reload`・`loadMore` の先は
+     * 作るときに渡した処理のままなので、同じ範囲で引くものを渡してください。
+     */
+    public fun scoped(data: SduiDataScope): SduiActionRunner {
+        val copy = SduiActionRunner(store, actions, handler, fetcher, functions, report, strings, reload, loadMore, scroll, focus, swipe)
+        copy.probe = probe
+        copy.dataScope = data
+        return copy
+    }
 
     /**
      * アクション列を実行します。
@@ -408,7 +425,7 @@ public class SduiActionRunner(
                     )
                     return SduiRunOutcome.COMPLETED
                 }
-                SduiScrollRequest.Position.Key(key)
+                SduiScrollRequest.Position.Key(key, to.align)
             }
         }
         val scroll = scroll ?: run {
@@ -556,7 +573,7 @@ public class SduiActionRunner(
         locals: Map<String, JsonValue>,
         report: SduiIssueReporter? = this.report,
     ): JsonValue {
-        val scope = store.scope(functions, strings = strings).probing(probe).adding(locals)
+        val scope = store.scope(functions, dataScope, strings).probing(probe).adding(locals)
         return SduiBinding.compile(value, location, report).evaluate(scope, report)
     }
 

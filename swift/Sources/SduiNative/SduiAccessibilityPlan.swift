@@ -1,6 +1,6 @@
 import SduiNativeCore
 
-/// 読み上げの指定を SwiftUI のどのモディファイアに置き換えるか（#109）。
+/// 読み上げの指定を SwiftUI のどのモディファイアに置き換えるか。
 ///
 /// `SduiAccessibilityModifier` の分岐をここに出し、SwiftUI の無い Linux でもテストできるようにする。
 /// 受け取るのは `SduiAccessibility.applied(toType:)` の結果（どれを使うかはコアが決める）。

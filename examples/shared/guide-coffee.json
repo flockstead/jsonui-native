@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "data": {
+    "product": { "request": { "endpoint": "product", "params": { "id": "${env.route.productId}" } } }
+  },
+  "body": {
+    "type": "async",
+    "source": "product",
+    "loading": { "type": "skeleton", "props": { "shape": "text", "lines": 3, "padding": 16 } },
+    "error": {
+      "type": "column",
+      "props": { "padding": 16, "spacing": 8 },
+      "children": [
+        { "type": "text", "props": { "text": "読み込めませんでした" } },
+        { "type": "button", "props": { "title": "もう一度" }, "onTap": { "type": "reload", "source": "product" } }
+      ]
+    },
+    "content": {
+      "type": "column",
+      "props": { "padding": 16, "spacing": 12, "width": "fill" },
+      "children": [
+        {
+          "type": "image",
+          "props": { "url": "${data.product.value.imageUrl}", "alt": "${data.product.value.name}", "contentMode": "fill", "width": "fill", "height": 200, "cornerRadius": 12 }
+        },
+        { "type": "text", "props": { "text": "${data.product.value.name}", "fontSize": 24, "fontWeight": "bold" } },
+        { "type": "text", "props": { "text": "${formatCurrency(data.product.value.price, 'JPY')}", "color": "@color/price" } },
+        {
+          "type": "button",
+          "props": { "title": "カートに入れる", "width": "fill" },
+          "onTap": {
+            "type": "request",
+            "request": { "endpoint": "cart.add", "params": { "id": "${data.product.value.id}" } },
+            "onSuccess": { "type": "toast", "message": "カートに入れました（${result.count} 点）" },
+            "onFailure": { "type": "toast", "message": "${result.error.message}" }
+          }
+        },
+        {
+          "type": "button",
+          "props": { "title": "レビューを見る", "style": "@style/link" },
+          "onTap": { "type": "navigate", "route": "reviews", "params": { "id": "${data.product.value.id}" } }
+        }
+      ]
+    }
+  }
+}

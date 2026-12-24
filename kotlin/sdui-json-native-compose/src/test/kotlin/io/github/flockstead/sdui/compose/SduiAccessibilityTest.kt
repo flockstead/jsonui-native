@@ -68,6 +68,37 @@ class SduiAccessibilityTest {
         rule.onNodeWithText("taps=1").assertExists()
     }
 
+    /**
+     * 押せるカードの中の、ラベルを付けた押せるアイコン・ボタンは、カードの読み上げに溶けずに別の要素として残り、それだけを押せる
+     * （仕様 12.1 節）。押せないアイコンのラベルは、カードの読み上げに入る。
+     */
+    @Test
+    fun aLabelledPressableInsideAPressableCardStaysSeparate() {
+        show(
+            """{"type": "column", "onTap": {"type": "setState", "path": "taps", "value": 100}, "children": [
+          {"type": "text", "props": {"text": "シャツ"}},
+          {"type": "icon", "props": {"name": "star", "accessibilityLabel": "新着"}},
+          {"type": "icon", "props": {"name": "heart", "accessibilityLabel": "お気に入りに足す"}, "onTap": $tap},
+          {"type": "button", "props": {"title": "×", "accessibilityLabel": "消す"}, "onTap": $tap},
+          {"type": "button", "props": {"title": "＋", "disabled": true, "accessibilityLabel": "増やす"}, "onTap": $tap}]}""",
+        )
+        val card = rule.onNodeWithText("シャツ")
+        card.assert(
+            SemanticsMatcher("the card reads only the label of the icon that is not pressable") {
+                it.config.getOrNull(SemanticsProperties.ContentDescription) == listOf("新着")
+            },
+        )
+        listOf("お気に入りに足す", "消す").forEachIndexed { index, label ->
+            val node = rule.onNodeWithContentDescription(label)
+            node.assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            node.performSemanticsAction(SemanticsActions.OnClick)
+            rule.onNodeWithText("taps=${index + 1}").assertExists()
+        }
+        rule.onNodeWithContentDescription("増やす").assertIsNotEnabled()
+        card.performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithText("taps=100").assertExists()
+    }
+
     @Test
     fun aHintWithoutALabelBecomesTheClickLabel() {
         show("""{"type": "button", "props": {"title": "送る", "accessibilityHint": "メッセージを送ります"}, "onTap": $tap}""")
@@ -133,7 +164,7 @@ class SduiAccessibilityTest {
         assertEquals(listOf("第 1 章", "はじめに"), node.fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text })
     }
 
-    /** 選択中はラベルで作り直しても、ラベルの無い押せる枠でも、button の操作を残したまま付く（#1318）。false は付けない。 */
+    /** 選択中はラベルで作り直しても、ラベルの無い押せる枠でも、button の操作を残したまま付く。false は付けない。 */
     @Test
     fun selectedMarksTheNodeAndKeepsTheButton() {
         show(

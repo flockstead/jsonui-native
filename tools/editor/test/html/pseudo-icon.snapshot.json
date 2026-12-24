@@ -74,6 +74,9 @@
      "icon": {
       "src": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M2 2h20v20H2z'/%3E%3C/svg%3E",
       "tint": "rgb(200, 0, 0)"
+     },
+     "written": {
+      "width": "fixed"
      }
     },
     {
@@ -100,6 +103,9 @@
      "children": [],
      "icon": {
       "src": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="
+     },
+     "written": {
+      "width": "fixed"
      }
     },
     {
@@ -123,7 +129,10 @@
       "font-style": "italic",
       "list-style-type": "disc"
      },
-     "children": []
+     "children": [],
+     "written": {
+      "width": "fixed"
+     }
     },
     {
      "tag": "button",
@@ -152,6 +161,9 @@
       "tint": "rgb(0, 0, 200)",
       "width": 20,
       "height": 20
+     },
+     "written": {
+      "width": "fixed"
      }
     },
     {
@@ -211,7 +223,10 @@
           "position": "absolute",
           "background-color": "rgb(0, 0, 0)"
          },
-         "children": []
+         "children": [],
+         "written": {
+          "width": "fixed"
+         }
         },
         {
          "tag": "span",
@@ -251,9 +266,15 @@
          },
          "children": []
         }
-       ]
+       ],
+       "written": {
+        "width": "fixed"
+       }
       }
-     ]
+     ],
+     "written": {
+      "width": "fixed"
+     }
     },
     {
      "tag": "span",
@@ -275,7 +296,10 @@
       "font-weight": "400",
       "list-style-type": "disc"
      },
-     "children": []
+     "children": [],
+     "written": {
+      "width": "fixed"
+     }
     },
     {
      "tag": "p",
@@ -330,6 +354,9 @@
      "icon": {
       "src": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 19 23'%3E%3Cpath fill='%23000' d='M1 6h17v16H1z'/%3E%3C/svg%3E",
       "tint": "rgb(255, 255, 255)"
+     },
+     "written": {
+      "width": "fixed"
      }
     }
    ]

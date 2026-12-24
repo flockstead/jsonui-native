@@ -1,4 +1,4 @@
-// HTML のページ（キャンペーンなどのランディングページ）を、画面ドキュメントのたたき台に変える（#343）。
+// HTML のページ（キャンペーンなどのランディングページ）を、画面ドキュメントのたたき台に変える。
 // ブラウザが描いた結果（html-snapshot.ts が読む、箱の位置と計算済みのスタイル）を Figma のノードの形に写し、
 // 枠の木の変換（tools/editor/src/layout-convert.ts）と警告をそのまま使う。出力は手で書いた JSON と同じ形。
 // 書き出せないもの（動画・iframe・フォーム・CSS の動きなど）は黙って落とさず、警告に出す。React にも DOM にも触れない。
@@ -47,6 +47,7 @@ import { FIT_SCALE, fitProps } from "./html-fit.ts";
 import { becomeField, fieldFrame, fieldLook } from "./html-field.ts";
 import { fontFamilyOf } from "./html-fonts.ts";
 import { hangs, inlineRun, keepRunWidth } from "./html-inline-run.ts";
+import { applyLimits, centerHeld, limitedCross, toLines } from "./html-limits.ts";
 import { shrunkBoxes } from "./html-shrink.ts";
 import { absorbNegativeMargins, marginInsets, readsMargins } from "./html-margins.ts";
 import { type Rect } from "./html-mapper-base.ts";
@@ -75,6 +76,7 @@ export function htmlToDocument(root: SnapshotBox, options: { baseUrl?: string; f
   // そのあと、負の margin の行と余白の列のように、差し引き 0 のはみ出しを親の中身へ収める（html-margins.ts）。
   const figma = mapper.root(absorbNegativeMargins(liftOverhangs(hoistAbsolutes(growZeroBoxes(stackGridCells(startAtVisibleSlide(dropFadedSlides(flowAbsoluteRows(cancelShifts(overlayPaddedContent(untabStrips(flattenSolidLayers(stackOverlapRows(applyScales(labelCheckboxes(root))))))))))))))));
   dropFilledGaps(figma, mapper.marginGaps); // 隣の子が残りを取るなら margin のすき間は要らない（html-row-margins.ts）
+  applyLimits(figma, mapper.limits); // 大きさの上下限・折り返しを、幅が変わっても同じ並びになる形に写す（html-limits.ts）
   for (const { path } of mapper.photos.values()) mapper.warnings.push({ path: path.join(" / "), message: "この要素の背景の画像は取り込めないので飛ばした（画像の部品で書く）" });
   const result = convert(figma, {
     screen: true,
@@ -85,7 +87,7 @@ export function htmlToDocument(root: SnapshotBox, options: { baseUrl?: string; f
   // Figma の変換の型（schema/types の生成物）は interface なので JsonObject に入らない。中身は JSON そのもの。
   const { version, body } = result.document as unknown as JsonObject;
   // ブラウザは、ページが color-scheme を書かなければ、入力欄などの既定の部品もライトで描く（地も白にしている。root）。
-  // 端末がダークだと、入力欄の文字・プレースホルダーが白い地の上で白っぽくなって読めないので、画面の見た目をライトに決める（#680）。
+  // 端末がダークだと、入力欄の文字・プレースホルダーが白い地の上で白っぽくなって読めないので、画面の見た目をライトに決める。
   const navigation: JsonObject = { appearance: "light" };
   // 開閉（details）の状態は画面の state に置く。
   const document: JsonObject = { version: version ?? 1, navigation, ...(Object.keys(mapper.state).length > 0 ? { state: mapper.state } : {}), body: body ?? null };
@@ -193,7 +195,7 @@ class Mapper extends OverlayMapper {
     return node;
   }
 
-  /** カウントダウン（#787）: 描いた数字が締め切りまでの残りと合えば、中の数字の文字を env.now からの残りの式にする。 */
+  /** カウントダウン: 描いた数字が締め切りまでの残りと合えば、中の数字の文字を env.now からの残りの式にする。 */
   private countdown(box: SnapshotBox, path: string[]): void {
     const found = countdown(box, this.capturedAt);
     if ("reason" in found) {
@@ -204,7 +206,7 @@ class Mapper extends OverlayMapper {
     this.warn(path, "カウントダウンを、締め切りまでの残りを env.now から出す式にした（数字は 1 秒ごとに進む。0 で止まり、終わった後の表示の切り替えは取り込めない）");
   }
 
-  /** タブ（#786）: 押すと組の state に自分の番号を書き、板は番号が合うときだけ出す。選ばれているタブの番号が state の初めの値。 */
+  /** タブ: 押すと組の state に自分の番号を書き、板は番号が合うときだけ出す。選ばれているタブの番号が state の初めの値。 */
   private tabs(box: SnapshotBox, node: FigmaNode, path: string[]): void {
     if (box.tab !== undefined) {
       const { group, index, selected } = box.tab;
@@ -492,7 +494,7 @@ class Mapper extends OverlayMapper {
    * インラインの svg を、SVG の data: URL の画像にする（全体を収めて描く）。`svg` が null なら url は呼ぶ側が書く（埋めた画像）。
    * アプリの画像の読み込みが data: URL（と SVG）を読む前提（見本のアプリは読む）。
    */
-  /** 背景の写真の層（#838）。img と同じに読み、contain は全体を入れる。 */
+  /** 背景の写真の層。img と同じに読み、contain は全体を入れる。 */
   private photoImage(box: SnapshotBox, path: string[], parent: SnapshotBox, mode: "fill" | "fit"): FigmaNode {
     const node = this.image(box, path, parent);
     if (mode === "fit") this.later(node, (out) => (out.props = { ...(out.props as JsonObject | undefined), contentMode: "fit" }));
@@ -500,7 +502,7 @@ class Mapper extends OverlayMapper {
   }
 
   /**
-   * 背景の写真（#838）を枠の後ろに敷く層にする。子の無い枠で写真が枠を埋めるなら、枠ごと image にして返す。
+   * 背景の写真を枠の後ろに敷く層にする。子の無い枠で写真が枠を埋めるなら、枠ごと image にして返す。
    * 写真の下の単色も写真の後ろの層にする（枠の塗りは写真より手前に描かれるので外す）。
    */
   private photoLayers(frame: FigmaNode, box: SnapshotBox, path: string[], parent: SnapshotBox, empty: boolean): FigmaNode | Array<{ box: SnapshotBox; node: FigmaNode; path: string[]; first: boolean; quiet: boolean }> | null {
@@ -520,7 +522,7 @@ class Mapper extends OverlayMapper {
 
   private embeddedImage(box: SnapshotBox, svg: string | null, parent: SnapshotBox): FigmaNode {
     const node: FigmaNode = { type: "RECTANGLE", name: box.name, width: box.width, height: box.height, fills: [{ type: "IMAGE" }] };
-    if (opacityOf(box.style) !== undefined) node.opacity = opacityOf(box.style); // img と同じく写す。透明（opacity: 0）の svg の地が写真と文字を覆っていた（#790）
+    if (opacityOf(box.style) !== undefined) node.opacity = opacityOf(box.style); // img と同じく写す。透明（opacity: 0）の svg の地が写真と文字を覆っていた
     this.size(node, box, parent, "FIXED");
     node.layoutSizingVertical = "FIXED";
     const url = svg === null ? null : svgDataUrl(svg);
@@ -536,72 +538,8 @@ class Mapper extends OverlayMapper {
 
   // ---- 子を並べる要素 ----
 
-  private frameOf(box: SnapshotBox, path: string[]): FigmaNode {
-    const style = box.style;
-    const edges = edgeLinesOf(style);
-    const frame: FigmaNode = {
-      type: "FRAME",
-      name: box.name,
-      width: box.width,
-      height: box.height,
-      // 上・下の辺だけの線は、枠の外の divider にする（html-edges.ts）ので、余白に線の太さを含めない。
-      paddingTop: (px(style["padding-top"]) ?? 0) + (edges?.top !== undefined ? 0 : border(style, "top")),
-      paddingRight: (px(style["padding-right"]) ?? 0) + border(style, "right"),
-      paddingBottom: (px(style["padding-bottom"]) ?? 0) + (edges?.bottom !== undefined ? 0 : border(style, "bottom")),
-      paddingLeft: (px(style["padding-left"]) ?? 0) + border(style, "left"),
-      fills: clipsText(style) ? [] : background(style, path, this),
-    };
-    this.round(frame, box);
-    // 枠を覆う写真（background-image: url(…)）は、子を並べる要素（container）が後ろに敷く層にする。上に重ねたグラデーションは枠の背景に書く。
-    const photo = clipsText(style) ? null : backgroundPhoto(style["background-image"], style["background-size"]);
-    if (photo !== null && !photo.ok) this.warn(path, `${photo.error}は取り込めないので飛ばした（画像の部品で書く）`);
-    else if (photo !== null) this.photos.set(frame, { photo: photo.value, path });
-    const image = photo === null ? style["background-image"] : photo.ok ? photo.value.gradient : undefined;
-    if (present(image) && !clipsText(style)) {
-      const sized = photo === null && style["background-size"] !== undefined && !style["background-size"].includes(",") && !/^(?:auto(?: auto)?|100% 100%|cover)$/.test(style["background-size"]);
-      const read: ReturnType<typeof parseGradient> = sized ? fail("大きさを決めた（繰り返す）背景") : parseGradient(image!, box.height > 0 ? box.width / box.height : 1, box, photo === null ? style["background-size"] : undefined);
-      if (!read.ok) {
-        this.warn(path, `${read.error}は取り込めないので飛ばした（background の linear・radial、または画像の部品で書く）`);
-      } else {
-        const gradient = read.value;
-        for (const note of gradient.notes) this.warn(path, note);
-        const under = parseColor(style["background-color"]);
-        if (under !== undefined && under.a > 0 && /rgba\([^)]*,\s*0?\.\d+\)|transparent/.test(gradient.layer ?? image!)) {
-          this.warn(path, "透ける色のあるグラデーションの下の単色は描けないので、グラデーションだけにした");
-        }
-        if (path.length === 1) this.warn(path, "画面の背景のグラデーションは、ページの長さでなく画面の高さに描く（スクロールしても動かない）");
-        // Figma のノードの塗りは単色だけなので、変換した後の枠の background に書く（下の単色より手前に描かれるので置き換える）。
-        this.later(frame, (out) => (out.props = { ...(out.props as JsonObject | undefined), background: gradient.background }));
-      }
-    }
-    const opacity = opacityOf(style);
-    if (opacity !== undefined) frame.opacity = opacity;
-    const shadow = shadowOf(style["box-shadow"]);
-    for (const note of shadow.notes) this.warn(path, note);
-    if (shadow.shadow !== null) this.later(frame, (out) => (out.props = { ...(out.props as JsonObject | undefined), shadow: shadow.shadow }));
-    else if (present(style["box-shadow"]) && shadow.notes.length === 0) frame.effects = 1;
-    const widths = (["top", "right", "bottom", "left"] as const).map((side) => border(style, side));
-    if (edges !== null) this.edges.set(frame, edges);
-    else if (widths.some((w) => w > 0)) {
-      const sides = (["top", "right", "bottom", "left"] as const).filter((side) => border(style, side) > 0);
-      if (sides.some((side) => (style[`border-${side}-style`] ?? "none") !== "solid")) {
-        this.warn(path, "実線でない枠線（点線・破線など）は取り込めないので、実線にした");
-      }
-      if (sides.some((side) => style[`border-${side}-color`] !== style[`border-${sides[0]!}-color`])) {
-        this.warn(path, "辺ごとに違う色の枠線は取り込めないので、1 つの色にした");
-      }
-      if (widths.every((w) => Math.abs(w - widths[0]!) < 0.01)) {
-        frame.strokes = paints(style[`border-${sides[0]!}-color`], path, this, "枠線");
-        frame.strokeWeight = widths[0]!;
-      } else {
-        this.warn(path, "辺ごとに違う枠線（片側だけの線など）は取り込めないので飛ばした（区切りは divider で書く）");
-      }
-    }
-    return frame;
-  }
-
   /**
-   * 動く部品を sdui-json-native の部品にする（#784・#785。見分けは html-carousel.ts）。カルーセル（枠と同じ幅のスライドが横に並ぶ）と、1 行ずつ縦に送る
+   * 動く部品を sdui-json-native の部品にする（見分けは html-carousel.ts）。カルーセル（枠と同じ幅のスライドが横に並ぶ）と、1 行ずつ縦に送る
    * お知らせの帯は pager、同じ中身を繰り返して横に流れる帯は marquee。子はそれぞれ変換し、変換した後に組み替える。
    * 子が 2 つ未満しか描けなければ null（ふつうの枠として写す）。
    */
@@ -754,7 +692,7 @@ class Mapper extends OverlayMapper {
     let rows: Array<Array<{ box: SnapshotBox; node: FigmaNode }>>;
     if (flex && box.style["flex-wrap"] !== "wrap" && box.style["flex-wrap"] !== "wrap-reverse") {
       // 折り返さない横並びの子は 1 行に並ぶので、上下に重なる。描いた位置で上下に分かれる子（負の margin・relative で
-      // 動かした見出しなど）は、横に並べると端末で隣の部品の幅を押し縮めるので、描いた位置のとおりに積む（#703）。
+      // 動かした見出しなど）は、横に並べると端末で隣の部品の幅を押し縮めるので、描いた位置のとおりに積む。
       rows = direction.startsWith("row") ? (splitRows(kids).length > 1 ? splitRows(kids) : [kids]) : kids.map((k) => [k]);
     } else {
       rows = splitRows(kids);
@@ -765,6 +703,7 @@ class Mapper extends OverlayMapper {
     if (wrapsAsRow(box, rows)) {
       // 折り返す横並び: 子を 1 つの折り返す row に流す（行は端末が決め直す）。
       toWrapRow(frame, box, rows);
+      toLines(frame, mainAlign(box.style["justify-content"]), frame.counterAxisSpacing ?? 0);
     } else if (rows.length <= 1 && kids.length > 1) {
       // 1 行に横に並ぶ。
       frame.layoutMode = "HORIZONTAL";
@@ -802,7 +741,8 @@ class Mapper extends OverlayMapper {
       // 左右に margin を取った何行もの文字は、余白を持つ枠で包む（真ん中に置く枠の中で中身なりになって折れ方が変わらないように）。
       // 左だけ・左右に margin を取った block（余白）も包む。子みなに共通の分は下で枠の余白にする（marginInsets）ので、その残りだけ。
       const shared = marginInsets(box, kids.map((k) => k.box), this.marginsRead);
-      frame.children = rows.map((row) => insetSides(row[0]!.box, insetGutter(row[0]!.box, insetMarginText(row[0]!.box, row[0]!.node, box), box, shared.left), box, shared));
+      const cross = limitedCross(kids.map((k) => k.box), box, crossAlign(kids.map((k) => k.box), box, "x"));
+      frame.children = rows.map((row) => centerHeld(row[0]!.box, row[0]!.node, box, cross !== "CENTER") ?? insetSides(row[0]!.box, insetGutter(row[0]!.box, insetMarginText(row[0]!.box, row[0]!.node, box), box, shared.left), box, shared));
       frame.itemSpacing = gapOf(rows.map((row) => row[0]!.box), "y");
       const gaps = verticalGaps(rows.map((row) => row[0]!.box));
       if (gaps.length > 0 && Math.max(...gaps) - Math.min(...gaps) > GAP_TOLERANCE) {
@@ -817,7 +757,7 @@ class Mapper extends OverlayMapper {
           return [gap, child];
         });
       }
-      frame.counterAxisAlignItems = crossAlign(kids.map((k) => k.box), box, "x");
+      frame.counterAxisAlignItems = cross;
       frame.primaryAxisAlignItems = flex && direction.startsWith("column") ? mainAlign(box.style["justify-content"], direction.endsWith("reverse")) : "MIN";
       // 表の行（tr）のように、横に並ぶ行を縦に積んで列がそろうなら、列の幅をそろえる。
       const lines = frame.children.map((child) => (child.layoutMode === "HORIZONTAL" ? (child.children ?? []) : []));
@@ -982,7 +922,7 @@ class Mapper extends OverlayMapper {
   /** 親の中の大きさの決め方。親の中身の幅いっぱいなら FILL、そうでなければ `otherwise`。 */
   private size(node: FigmaNode, box: SnapshotBox, parent: SnapshotBox, otherwise: FigmaSizing): void {
     const inner = innerWidth(parent);
-    // 空きの無い横並びで縮められた子（「…」に省略する文字など）は、残りを取る幅にする（#841）。
+    // 空きの無い横並びで縮められた子（「…」に省略する文字など）は、残りを取る幅にする。
     node.layoutSizingHorizontal = box.width >= inner - EPSILON || this.shrunk.has(box) ? "FILL" : otherwise;
     node.layoutSizingVertical = otherwise === "FIXED" ? "FIXED" : "HUG";
   }

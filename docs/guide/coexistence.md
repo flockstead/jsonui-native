@@ -78,7 +78,9 @@ class CampaignFragment : Fragment() {
 }
 ```
 
-- `state` は Fragment の ViewModelStore に置かれるので、回転や戻ったときにも残ります。iOS でプロセスの作り直しの後にも戻すには、`restorationID` を渡します。
+- `state` は Fragment の ViewModelStore に置かれるので、回転や戻ったときにも残ります。iOS でプロセスの作り直しの後にも戻すには、`restorationID` を渡します（`UIHostingController` で UIKit に載せた画面で、アプリが終わらされた後に戻るかは未確認です）。
+- Android で、1 つの Fragment・Activity に `ComposeView` を 2 つ以上置くときは、それぞれに別の `id` を付けます（XML に置くか `id = R.id.…`）。付けないと、2 つ目の画面の `state` は回転で初めに戻ります（Compose の決まり）。
+- Android で、Fragment を `hide` / `show` で切り替えるアプリ（下のタブなど）では、隠した画面も動き続けます。`onHiddenChanged` で覚えた値を見て、隠れている間は `LocalSduiScreenVisibility` に `SduiScreenVisibility.HIDDEN` を渡すと、`onDisappear` が走り、データの取得・動画・カウントダウンが止まります（`replace` で入れ替えるなら要りません）。
 - 行き先が sdui-json-native の画面でもアプリの画面でも、ハンドラが `navigate` の `route` を見てアプリの画面を開きます（下の「アプリのナビゲーションで移る」）。知らない `route` は `failed` にして落とさないでください。
 - sdui-json-native の画面の `back` もハンドラに届きます。`back` の `result`（[仕様 1.5 節](../spec/schema-v1.md)）は、そのまま開いた側のアプリの画面に渡せます（UIKit ならデリゲート・クロージャ、Android なら Fragment Result API など）。開いた側も sdui-json-native の画面で、`onResult` で受けたいときは、下の「開いた画面から結果を受け取る」を使います。
 - 画面の `navigation` のタイトルとボタンは、UIKit では何もしなくても `UINavigationController` のバーに出ます（`UIHostingController` の `navigationItem` に写ります）。Fragment・Activity では、`rememberSduiNavigationBarState()` で作った値を `LocalSduiNavigationBarState` で渡して受け、`SduiTopAppBar`（`sdui-json-native-compose-navigation`）に出します。動く見本は、見本アプリの一覧の「既存のアプリに入れる」（iOS は `examples/ios/Sources/UIKitEmbedding.swift`、Android は `examples/android/.../EmbeddedCampaign.kt`。同じ JSON の `examples/shared/embedded-campaign.json`）です。
@@ -200,9 +202,9 @@ is SduiAction.Navigate -> {
   }
   ```
 
-- ナビゲーションバー・ツールバー・タブバーはアプリのものを使います。画面ドキュメントに `navigation`（[仕様 1.4 節](../spec/schema-v1.md)）があれば、sdui-json-native の画面のタイトルと右側のボタンはそのバーに出ます。
+- ナビゲーションバー・ツールバー・タブバーはアプリのものを使います。画面ドキュメントに `navigation`（[仕様 1.4 節](../spec/schema-v1.md)）があれば、sdui-json-native の画面のタイトルと左右のボタンはそのバーに出ます。
   - iOS: `SduiView` が自分に `navigationTitle`・`toolbar` を付けるので、`NavigationStack` の中に置くだけで標準のバーに出ます。`navigation` の無い画面には何も付けないので、アプリが外から付けたものがそのまま出ます。`navigation` のある画面はタイトルを持ちます（`title` が無ければ空のタイトル）。macOS では何も付けません。
-  - Compose: 画面の中から外のバーを決める仕組みが無いので、`LocalSduiNavigationBarState` を渡さないと `navigation` は使われません（報告もしません）。`SduiNavigationBarState` を画面ごとに作って `LocalSduiNavigationBarState` で渡し、バーを描く側がその `bar` を読みます。Material 3 の TopAppBar で描くなら `sdui-json-native-compose-navigation` の `SduiTopAppBar` が使えます（左端の ← と × はアプリが履歴を見て `navigationIcon` で選びます）。
+  - Compose: 画面の中から外のバーを決める仕組みが無いので、`LocalSduiNavigationBarState` を渡さないと `navigation` は使われません（報告もしません）。`SduiNavigationBarState` を画面ごとに作って `LocalSduiNavigationBarState` で渡し、バーを描く側がその `bar` を読みます。Material 3 の TopAppBar で描くなら `sdui-json-native-compose-navigation` の `SduiTopAppBar` が使えます（左端の ← と × はアプリが履歴を見て `navigationIcon` で選びます）。バーを自分で描くなら、右のボタンは `bar.items`、左のボタンは `bar.leadingItems` を並べ、押されたら `tap(item)` を呼びます。題は、`showsTitleImage` が真なら `TitleImage()`、偽なら `bar.title` を描きます。
 
     ```kotlin
     val navigationBar = rememberSduiNavigationBarState()
@@ -214,7 +216,7 @@ is SduiAction.Navigate -> {
   - バーのボタンを押すと、その画面の `onTap` を画面のモデルで実行します（ハンドラに届くのは中の `navigate` などのアクションです）。戻る・閉じるはアプリの履歴の操作で、アクションは実行しません。
 - `presentation`（型は `SduiPresentation`）は `push`（既定）・`modal`・`sheet`・`root` のどれかです。`sheet` は下から出るシートで、止まれる高さ（`medium`・`large`）を値に持ちます。画面の移り方（`transition`）は `push`・`modal` が持ちます。`root` はログアウトのあとにホームへ戻すときなどに使い、開いているモーダルを閉じて履歴を消します（[仕様 1.3 節](../spec/schema-v1.md)）。ログアウトの処理そのものは、その前に `custom` でアプリに頼みます（`[{ "type": "custom", "name": "logout" }, { "type": "navigate", "route": "home", "presentation": "root" }]`）。
 - 行き先の名前はサーバの JSON が決めるので、知らない名前は `failed`（報告に流れる）にして、落とさないでください。
-- 上に画面を積んで戻ったとき、下の sdui-json-native の画面の `state` はそのまま残ります（iOS はビューの状態、Compose は画面の履歴の項目ごとの ViewModel）。プロセスが作り直された後にも戻すには、iOS は履歴の項目ごとに一意な `restorationID` を渡します。Compose は保存した状態から自動で戻ります。
+- 上に画面を積んで戻ったとき、下の sdui-json-native の画面の `state` はそのまま残ります（iOS はビューの状態、Compose は画面の履歴の項目ごとの ViewModel）。プロセスが作り直された後にも戻すには、iOS は履歴の項目ごとに一意な `restorationID` を渡します（`UIHostingController` で UIKit に載せた画面で戻るかは未確認です）。Compose は保存した状態から自動で戻ります。
 
 ## sdui-json-native の中にアプリの部品を出す
 

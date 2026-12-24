@@ -36,7 +36,7 @@ test("地とほとんど同じ色の文字・アイコンを、テーマの明�
     issues.map((i) => i.path),
     ["/body/children/0/props/color", "/body/children/2/props/color", "/body/children/3/props/color"],
   );
-  assert.match(issues[0]?.message ?? "", /@color\/separator が後ろの地とほとんど同じ.*明るいテーマ/);
+  assert.match(issues[0]?.message ?? "", /@color\/separator が後ろの地とほとんど同じで見えない（明るさの比/, "両方で見えない色は、どちらの見た目かを言わない");
   assert.match(issues[1]?.message ?? "", /暗いテーマ/);
   // appearance が light なら暗い色では比べない。
   assert.deepEqual(checkContrast(screen(column([text("@color/nightOnly")])), { ...(theme as object), appearance: "light" } as Json), []);

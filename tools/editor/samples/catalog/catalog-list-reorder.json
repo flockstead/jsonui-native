@@ -1,0 +1,237 @@
+{
+  "version": 1,
+  "navigation": {
+    "title": "行の並べ替え"
+  },
+  "state": {
+    "blocks": [
+      {
+        "id": "t1",
+        "name": "見出しの写真",
+        "note": "いちばん上に出る"
+      },
+      {
+        "id": "t2",
+        "name": "きょうのおすすめ ☕️",
+        "note": "3 つまで"
+      },
+      {
+        "id": "t3",
+        "name": "新着",
+        "note": "横に流れる棚"
+      },
+      {
+        "id": "t4",
+        "name": "特集 ❤️",
+        "note": "週に 1 回かえる"
+      },
+      {
+        "id": "t5",
+        "name": "最近見たもの",
+        "note": "無いときは出さない"
+      },
+      {
+        "id": "t6",
+        "name": "お知らせ",
+        "note": "いちばん下"
+      }
+    ],
+    "original": [
+      {
+        "id": "t1",
+        "name": "見出しの写真",
+        "note": "いちばん上に出る"
+      },
+      {
+        "id": "t2",
+        "name": "きょうのおすすめ ☕️",
+        "note": "3 つまで"
+      },
+      {
+        "id": "t3",
+        "name": "新着",
+        "note": "横に流れる棚"
+      },
+      {
+        "id": "t4",
+        "name": "特集 ❤️",
+        "note": "週に 1 回かえる"
+      },
+      {
+        "id": "t5",
+        "name": "最近見たもの",
+        "note": "無いときは出さない"
+      },
+      {
+        "id": "t6",
+        "name": "お知らせ",
+        "note": "いちばん下"
+      }
+    ],
+    "moved": ""
+  },
+  "body": {
+    "type": "column",
+    "props": {
+      "spacing": 8,
+      "width": "fill",
+      "height": "fill",
+      "background": "@color/background"
+    },
+    "children": [
+      {
+        "type": "column",
+        "props": {
+          "spacing": 4,
+          "width": "fill",
+          "padding": {
+            "horizontal": 16,
+            "top": 12
+          }
+        },
+        "children": [
+          {
+            "type": "text",
+            "props": {
+              "text": "画面の並び（行を長押しして動かす）",
+              "fontWeight": "semibold",
+              "fontSize": 13,
+              "color": "@color/textSecondary"
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "\"reorder\": { \"bind\": \"blocks\", \"locale\": \"ja\" }, \"onReorder\": …",
+              "fontSize": 12,
+              "fontFamily": "monospace",
+              "color": "@color/text",
+              "background": "@color/surfaceVariant",
+              "cornerRadius": 6,
+              "maxLines": 3,
+              "padding": {
+                "horizontal": 8,
+                "vertical": 4
+              }
+            }
+          },
+          {
+            "type": "text",
+            "props": {
+              "text": "離すと、新しい並びの配列を bind の state に書いてから onReorder が走ります。端まで動かすと一覧が流れます。読み上げでは、行の操作の一覧から「上へ移動」「下へ移動」を選べます。",
+              "maxLines": 5,
+              "fontSize": 13,
+              "color": "@color/textSecondary"
+            }
+          },
+          {
+            "type": "text",
+            "id": "moved",
+            "props": {
+              "text": "${state.moved == '' ? 'まだ動かしていません' : state.moved}",
+              "fontSize": 14,
+              "color": "@color/text",
+              "maxLines": 2
+            }
+          },
+          {
+            "type": "button",
+            "id": "restore",
+            "props": {
+              "title": "元に戻す"
+            },
+            "onTap": [
+              {
+                "type": "setState",
+                "path": "blocks",
+                "value": "${state.original}"
+              },
+              {
+                "type": "setState",
+                "path": "moved",
+                "value": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "list",
+        "id": "blocks",
+        "props": {
+          "items": "${state.blocks}",
+          "key": "id",
+          "spacing": 8,
+          "reorder": {
+            "bind": "blocks",
+            "locale": "ja"
+          },
+          "width": "fill",
+          "height": "fill",
+          "padding": {
+            "horizontal": 16,
+            "bottom": 16
+          }
+        },
+        "onReorder": {
+          "type": "setState",
+          "path": "moved",
+          "value": "「${item.name}」を ${index + 1} 番目へ"
+        },
+        "template": {
+          "type": "row",
+          "props": {
+            "spacing": 12,
+            "width": "fill",
+            "alignment": "center",
+            "background": "@color/surface",
+            "cornerRadius": 10,
+            "padding": {
+              "horizontal": 14,
+              "vertical": 12
+            }
+          },
+          "children": [
+            {
+              "type": "column",
+              "props": {
+                "spacing": 2,
+                "width": "fill"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "${item.name}",
+                    "fontSize": 15,
+                    "fontWeight": "semibold",
+                    "color": "@color/text",
+                    "maxLines": 1
+                  }
+                },
+                {
+                  "type": "text",
+                  "props": {
+                    "text": "${item.note}",
+                    "maxLines": 1,
+                    "fontSize": 13,
+                    "color": "@color/textSecondary"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "icon",
+              "props": {
+                "name": "menu",
+                "size": 18,
+                "color": "@color/textSecondary",
+                "accessibilityHidden": true
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

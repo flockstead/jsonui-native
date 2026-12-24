@@ -1,12 +1,12 @@
-// 版の正本（D1）を、Git に置けるファイルの並びに書き出す（#720）。書き出しは一方向で、Git から D1 へは取り込まない。
+// 版の正本（D1）を、Git に置けるファイルの並びに書き出す。書き出しは一方向で、Git から D1 へは取り込まない。
 //
 //   index.json                         札ごとの下書き・公開中のハッシュ・更新時刻・試す版と、新しい順のリリース
 //   screens/<名前>.draft.json          画面の下書き（.published.json は公開中。下書きと同じ版でも両方置く）
 //   theme.draft.json・theme.published.json
 //   apps/<名前>.draft.json・apps/<名前>.published.json
-//   screen-tests/<画面名>.draft.json・….published.json  画面のテスト（sdui-test.jar が読むファイルと同じ形。#1159）
-//   screen-locales/<元の札>@<言語タグ>.draft.json・….published.json  言語の版（#1626。元の札は画面名・_app.<アプリ名>・_components.<束の名前>）
-//   translations/<言語タグ>.draft.json  エディタの翻訳の画面の訳の表（#1626。公開しない）
+//   screen-tests/<画面名>.draft.json・….published.json  画面のテスト（sdui-test.jar が読むファイルと同じ形）
+//   screen-locales/<元の札>@<言語タグ>.draft.json・….published.json  言語の版（元の札は画面名・_app.<アプリ名>・_components.<束の名前>）
+//   translations/<言語タグ>.draft.json  エディタの翻訳の画面の訳の表（公開しない）
 //   board.json                         エディタのキャンバスの枠の位置
 //   meta.json                          エディタで画面・部品の束を整理する情報（タグ・公開期間・アーカイブ。#999）
 //

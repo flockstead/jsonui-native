@@ -1,9 +1,10 @@
-// HTML の取り込み（#717）で、ページの JS を動かして読むときの受け渡し。
+// HTML の取り込みで、ページの JS を動かして読むときの受け渡し。
 // JS を動かす枠は sandbox="allow-scripts" だけ（不透明なオリジン）なので、親から中の DOM は読めない。
 // ページの末尾に足した読み取りのスクリプトが箱の木を JSON にして postMessage で送り、親はそれを信用できない入力として検査する。
 // ページの JS は読み取りのスクリプトの結果も作り替えられるので、ここで形・大きさ・深さを確かめ、知っている項目だけを写す。
 // React にもブラウザにも触れない（テストは node で回す）。
 
+import type { ColumnsReader } from "./html-snapshot-columns.ts";
 import { SNAPSHOT_STYLES, type SnapshotBox, type SnapshotRun, type SnapshotStyle } from "./html-import.ts";
 import { isRecord } from "./json.ts";
 
@@ -87,8 +88,19 @@ function checkBox(value: unknown, depth: number, counter: { boxes: number }): Sn
     const v = value[key];
     if (typeof v === "string") box[key] = v;
   }
-  // 文字を描いた幅（中身なりの札か幅を決めた札かの見分け）。JS ありの取り込みで落としていた（#1042）。
+  // 文字を描いた幅（中身なりの札か幅を決めた札かの見分け）。JS ありの取り込みで落としていた。
   if (finite(value.textWidth) && value.textWidth >= 0) box.textWidth = value.textWidth;
+  if (isRecord(value.written)) {
+    const written: NonNullable<SnapshotBox["written"]> = {};
+    if (value.written.width === "fixed" || value.written.width === "ratio") written.width = value.written.width;
+    if (finite(value.written.centerLimit) && value.written.centerLimit > 0) written.centerLimit = value.written.centerLimit;
+    if (finite(value.written.minColumn) && value.written.minColumn >= 1) written.minColumn = value.written.minColumn;
+    if (Array.isArray(value.written.columnsAt)) {
+      const steps = value.written.columnsAt.slice(0, 20).flatMap((step) => (isRecord(step) && finite(step.width) && finite(step.count) && step.count >= 1 ? [{ width: step.width, count: Math.floor(step.count) }] : []));
+      if (steps.length > 0) written.columnsAt = steps;
+    }
+    box.written = written;
+  }
   // 疑似要素・mask で見せるアイコン（src は URL か data:、tint は色、大きさは px）。
   if (isRecord(value.icon) && typeof value.icon.src === "string") {
     const icon: NonNullable<SnapshotBox["icon"]> = { src: value.icon.src };
@@ -159,11 +171,12 @@ function checkBox(value: unknown, depth: number, counter: { boxes: number }): Sn
 /**
  * ページの末尾に足す読み取りのスクリプト（`<script>` の中身）。
  * 読み込みのあと `settleMs` 待って（ページの JS が中身を入れ終わるのを待つ）、画像を `imageMs` まで待ち、箱の木を JSON にして親へ送る。
- * `snapshot` は外の名前を使わない 1 つの関数（`snapshotBody`）。文字列にして埋め込む。
+ * `snapshot` は外の名前を使わない 1 つの関数（`snapshotBody`）、`columns` は grid の列の数の読み手（`readWiderColumns`）。どちらも文字列にして埋め込む。
  */
-export function snapshotScript(snapshot: (doc: Document, styles: readonly string[]) => unknown, nonce: string, settleMs: number, imageMs: number): string {
+export function snapshotScript(snapshot: (doc: Document, styles: readonly string[], columns: ColumnsReader) => unknown, columns: ColumnsReader, nonce: string, settleMs: number, imageMs: number): string {
   const source = `(() => {
   const snapshotBody = ${snapshot.toString()};
+  const readWiderColumns = ${columns.toString()};
   const styles = ${JSON.stringify(SNAPSHOT_STYLES)};
   const send = (payload) => parent.postMessage(Object.assign({ type: ${JSON.stringify(SNAPSHOT_MESSAGE_TYPE)}, nonce: ${JSON.stringify(nonce)} }, payload), "*");
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -173,7 +186,7 @@ export function snapshotScript(snapshot: (doc: Document, styles: readonly string
       const images = Array.from(document.images);
       for (const img of images) img.loading = "eager";
       await Promise.race([Promise.all(images.map((img) => (img.complete ? null : img.decode().catch(() => null)))), wait(${Math.max(0, Math.round(imageMs))})]);
-      send({ json: JSON.stringify(snapshotBody(document, styles)) });
+      send({ json: JSON.stringify(snapshotBody(document, styles, readWiderColumns)) });
     } catch (e) {
       send({ error: String(e) });
     }

@@ -65,6 +65,8 @@ public data class SduiAppDocument internal constructor(
         internal val badge: SduiBinding?,
         /** 元の JSON の添字（報告の場所に使う）。 */
         internal val index: Int,
+        /** アイコンの画像（`iconImage`）。`null` なら名前の絵だけ。 */
+        val iconImage: SduiAppIconImage?,
     )
 
     /** `route` がタブの最初の画面の `route` であるタブの添字（いくつもあれば先のもの）。無ければ `null`。 */
@@ -88,7 +90,7 @@ public data class SduiAppDocument internal constructor(
             val at = "tabs.${tab.index}"
             val label = labelText(tab.label.evaluate(scope, report), at, report)
             val badge = tab.badge?.let { badgeText(it.evaluate(scope, report), at, report) }
-            SduiAppTab(tab.id, label, tab.icon, tab.selectedIcon, tab.route, tab.params, badge)
+            SduiAppTab(tab.id, label, tab.icon, tab.selectedIcon, tab.route, tab.params, badge, at, tab.iconImage)
         }
 
     /** 評価したラベルの値を描く文字にする。配列・オブジェクトは報告して空文字。 */
@@ -128,7 +130,7 @@ public data class SduiAppDocument internal constructor(
         private val ROOT_KEYS = setOf("version", "tabs", "initialTab", "appearance", "theme", "tabBar", "navigationBar", "tabTransition", "links")
         private val TAB_BAR_KEYS = setOf("tint", "background")
         private val NAVIGATION_BAR_KEYS = setOf("background", "tint", "title")
-        private val TAB_KEYS = setOf("id", "label", "icon", "selectedIcon", "route", "params", "badge")
+        private val TAB_KEYS = setOf("id", "label", "icon", "selectedIcon", "iconImage", "route", "params", "badge")
 
         /** JSON の文字列からパースします。 */
         public fun parse(json: String): SduiAppDocument = parse(JsonValue.parse(json))
@@ -365,6 +367,7 @@ public data class SduiAppDocument internal constructor(
             if (id in seen) return invalid("$at.id", "duplicate tab id '$id'")
             val icon = parseIcon(f["icon"], "$at.icon", issues)
             val selectedIcon = parseIcon(f["selectedIcon"], "$at.selectedIcon", issues)
+            val iconImage = parseIconImage(f["iconImage"], "$at.iconImage", issues)
             val badge = when (val b = f["badge"]) {
                 null, JsonValue.Null -> null
                 is JsonValue.Str, is JsonValue.Number, is JsonValue.Bool -> SduiBinding.compile(b, "$at.badge") { issues += it }
@@ -374,7 +377,40 @@ public data class SduiAppDocument internal constructor(
                 }
             }
             val label = SduiBinding.compile(l, "$at.label") { issues += it }
-            return Tab(id, label, icon, selectedIcon, route, f["params"] ?: JsonValue.Null, badge, index)
+            return Tab(id, label, icon, selectedIcon, route, f["params"] ?: JsonValue.Null, badge, index, iconImage)
+        }
+
+        private val ICON_IMAGE_KEYS = setOf("url", "selectedUrl")
+
+        /** `iconImage`。無い・`null` なら `null`。形が違う・`url` が読めないときは報告して `null`（名前の絵で描く）。 */
+        private fun parseIconImage(
+            value: JsonValue?,
+            location: String,
+            issues: MutableList<SduiIssue>,
+        ): SduiAppIconImage? {
+            fun invalid(
+                at: String,
+                message: String,
+            ) {
+                issues += SduiIssue(SduiIssue.Code.INVALID_APP, at, message)
+            }
+            if (value == null || value == JsonValue.Null) return null
+            val f = (value as? JsonValue.Object)?.fields
+            if (f == null) {
+                invalid(location, "iconImage must be an object with 'url'")
+                return null
+            }
+            for (key in f.keys.sorted()) if (key !in ICON_IMAGE_KEYS) invalid("$location.$key", "unknown key '$key'")
+            val url = f["url"]?.stringValue
+            if (url.isNullOrEmpty()) {
+                invalid("$location.url", "iconImage needs a non-empty string 'url'")
+                return null
+            }
+            val selected = f["selectedUrl"]
+            if (selected == null || selected == JsonValue.Null) return SduiAppIconImage(url)
+            val selectedUrl = selected.stringValue?.takeIf { it.isNotEmpty() }
+            if (selectedUrl == null) invalid("$location.selectedUrl", "selectedUrl must be a non-empty string")
+            return SduiAppIconImage(url, selectedUrl)
         }
 
         private fun parseIcon(
@@ -412,7 +448,25 @@ public data class SduiAppTab internal constructor(
     val params: JsonValue,
     /** バッジ。`null` は出さない、空文字は印（点）だけ、それ以外はその文字。 */
     val badge: String?,
+    /** 骨格の中の場所（`tabs.<元の添字>`）。画像を取れなかったときの報告に使う。 */
+    val location: String,
+    /** アイコンの画像（書いていなければ `null`）。 */
+    val iconImage: SduiAppIconImage?,
 ) {
+    /**
+     * 描く画像の URL（仕様 18 節）。選んでいるときは `selectedUrl`、無い・まだ読めていないなら `url`。選んでいないときは `url`。
+     * 読めている画像が無ければ `null`（[iconName] の絵で描く）。[loaded] は、その URL の画像を読めているか。
+     */
+    public fun iconImageUrl(
+        selected: Boolean,
+        loaded: (String) -> Boolean,
+    ): String? {
+        val image = iconImage ?: return null
+        val selectedUrl = image.selectedUrl
+        if (selected && selectedUrl != null && loaded(selectedUrl)) return selectedUrl
+        return image.url.takeIf(loaded)
+    }
+
     /**
      * 描くアイコンの名前（仕様 18 節）。選んでいるときは [selectedIcon]、無ければ [icon] + `.fill`（[exists] がその絵を
      * 持つと言えば）、無ければ [icon]。選んでいないときは [icon]。`null` なら文字だけ。
@@ -428,6 +482,26 @@ public data class SduiAppTab internal constructor(
         val filled = "$base.fill"
         return if (exists(filled)) filled else base
     }
+}
+
+/**
+ * 下のタブのアイコンの画像（仕様 18 節の `iconImage`）。絵の形だけを使い、名前のアイコンと同じ色で塗る。
+ * Swift の `SduiAppIconImage` と同じ。
+ */
+public class SduiAppIconImage(
+    /** 画像の URL。 */
+    public val url: String,
+    /** 選んでいるときの画像の URL。`null` なら [url]。 */
+    public val selectedUrl: String? = null,
+) {
+    /** 取る画像の URL（同じものは 1 つにまとめる）。 */
+    public val urls: List<String> get() = listOfNotNull(url, selectedUrl).distinct()
+
+    override fun equals(other: Any?): Boolean = other is SduiAppIconImage && url == other.url && selectedUrl == other.selectedUrl
+
+    override fun hashCode(): Int = 31 * url.hashCode() + selectedUrl.hashCode()
+
+    override fun toString(): String = "SduiAppIconImage(url=$url, selectedUrl=$selectedUrl)"
 }
 
 /**

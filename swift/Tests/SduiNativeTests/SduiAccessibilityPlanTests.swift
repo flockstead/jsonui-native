@@ -73,7 +73,7 @@ final class SduiAccessibilityPlanTests: XCTestCase {
         )
     }
 
-    /// 選択中（#1318）。button はまとめ直さずに印を足し、ほかはまとめて印を足す。false・入力では足さない。Compose の `selectedMarksTheNodeAndKeepsTheButton` と同じ場合。
+    /// 選択中。button はまとめ直さずに印を足し、ほかはまとめて印を足す。false・入力では足さない。Compose の `selectedMarksTheNodeAndKeepsTheButton` と同じ場合。
     func testSelectedAddsTheTrait() {
         XCTAssertEqual(
             plan("button", SduiAccessibility(label: "星 5 つ", selected: true)),

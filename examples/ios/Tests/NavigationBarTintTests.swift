@@ -4,7 +4,7 @@ import SwiftUI
 import UIKit
 import XCTest
 
-/// 骨格の `navigationBar` の `tint`（バーのボタンの色）と `title`（題の文字の色。仕様 18 節、#1621）。`tint` はバーのボタンにだけ
+/// 骨格の `navigationBar` の `tint`（バーのボタンの色）と `title`（題の文字の色。仕様 18 節）。`tint` はバーのボタンにだけ
 /// 掛かり、画面の中のボタン・下のタブのバーには移らない。Compose の同じ確かめは `SduiAppBarContentTest`。
 @MainActor
 final class NavigationBarTintTests: XCTestCase {

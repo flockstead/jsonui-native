@@ -32,14 +32,14 @@ struct SduiMarqueeView<Content: View>: View {
                 .fixedSize(horizontal: true, vertical: false)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
                 // 描いた絵だけを動かす。`.offset` で動かすと、中身の column・row が毎フレーム子を測り直して並べ直し、帯が見えている
-                // 間ずっと重くなる（見本の sale で 1 秒に約 2,700 回。#398）。
+                // 間ずっと重くなる（見本の sale で 1 秒に約 2,700 回）。
                 .transformEffect(CGAffineTransform(translationX: offset(at: timeline.date), y: 0))
                 // min も書く（max だけでは、中身が帯より長いと帯が中身の幅に広がる）。上限なしの提案では中身の幅（Compose と同じ）。
                 .frame(minWidth: 0, maxWidth: .infinity, alignment: Alignment(horizontal: .leading, vertical: marquee.alignment.vertical))
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { frameWidth = $0 }
         .clipped()
-        // 出るたびに先頭から流し始める（Compose と同じ）。前もって組んだだけで見えていない間は止め（毎コマ描き直さない）、見えたときに先頭から流す（#1046）。
+        // 出るたびに先頭から流し始める（Compose と同じ）。前もって組んだだけで見えていない間は止め（毎コマ描き直さない）、見えたときに先頭から流す。
         .onAppear {
             start = Date()
             visible = true

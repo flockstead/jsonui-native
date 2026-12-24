@@ -19,6 +19,8 @@ struct Operation {
     var side: String? = nil
     /// swipeCards を払う手なら、その報告と `bind` の有無（`bind` に `value` を書いてから `list` を実行する）。
     var deck: DeckSwipe? = nil
+    /// `list` の行を並べ替える手（1 行目を 2 行目の後ろへ）か。`bind` に `value` を書いてから `list` を実行する。
+    var reorders = false
 
     /// 手の場所（ノード・バーのボタン・検索欄は場所、データの応答は `data.<名前>`）。
     var at: String { entry?.location ?? place ?? "data.\(source ?? "")" }
@@ -112,17 +114,17 @@ struct Trace {
     var overflow = false
 
     var step: SduiScreenExploreStep {
-        // swipeCards を払う手の value は bind に書く次の番号（探索の中のこと）なので、手順の表には出さない。Kotlin と同じ。
+        // swipeCards を払う手・行を並べ替える手の value は bind に書く値（探索の中のこと）なので、手順の表には出さない。Kotlin と同じ。
         SduiScreenExploreStep(
             node: op.entry?.node.id ?? op.placeId, location: op.at, event: op.event, outcomes: choices.filter { $0.arity > 1 || $0.kind != .navigate }.map(\.label),
-            value: op.deck != nil ? nil : op.value
+            value: op.deck != nil || op.reorders ? nil : op.value
         )
     }
 }
 
 /// `custom` は成功・失敗、`alert` はボタンのどれか・閉じる、ほかは処理した（返事 `null`）。`navigate` の `onResult` は `sink` に渡し、
 /// `root` でなく `onResult` を書いたものは、行き先の `results`（開いた画面が `back` で返す値の候補）のどれかを返した・結果なしを選ぶ
-/// （選んだ値と `onResult` は `sink` に積み、手の後に走らせる。画面のユニットテストの実行器と同じ。#1483）。どの `navigate` も選び方を
+/// （選んだ値と `onResult` は `sink` に積み、手の後に走らせる。画面のユニットテストの実行器と同じ）。どの `navigate` も選び方を
 /// 1 つ残す（テストの `given.actions` の `navigate` を呼ばれた順の列で書くため）。`back` が返す値（`null` でないもの）も `sink` に渡す。
 /// Kotlin と同じ。
 struct ExploreHandler: SduiActionHandler {
@@ -172,7 +174,7 @@ struct ExploreFetcher: SduiDataFetcher {
     }
 }
 
-/// 見つけたもの（テストの `name` と確かめ。#1484）。`stepIssueAt` は手の実行で出た報告の、手順の `testCodes` を並べた中の位置
+/// 見つけたもの（テストの `name` と確かめ）。`stepIssueAt` は手の実行で出た報告の、手順の `testCodes` を並べた中の位置
 /// （実行器も報告するので `expect.issues` で確かめられる）。Kotlin の `Check` と同じ。
 struct ExploreCheck {
     let kind: SduiScreenExploreFinding.Kind

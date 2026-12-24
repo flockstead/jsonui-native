@@ -16,7 +16,7 @@ internal object JsonKeys {
 
     /**
      * キーの結合文字の並びの上限（UAX #15 の Stream-Safe Text Format の 30 と同じ）。正規化は並べ替えの要る結合文字の並びに
-     * 長さの 2 乗の時間がかかるので、パースで長い並びのキーを断る（#544。Swift の `JsonKeyLimits` と同じ）。
+     * 長さの 2 乗の時間がかかるので、パースで長い並びのキーを断る（Swift の `JsonKeyLimits` と同じ）。
      */
     const val MAX_COMBINING_RUN: Int = 30
 

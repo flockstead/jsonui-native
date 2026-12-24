@@ -5,10 +5,10 @@ import io.github.flockstead.sdui.core.component.SduiComponent
 import io.github.flockstead.sdui.core.component.SduiDate
 
 /**
- * 画面のテストの `input` で、描画では選べない日を入れようとしていれば、その日（文言用）を返す（仕様 `docs/spec/screen-tests.md`、#1479）。
+ * 画面のテストの `input` で、描画では選べない日を入れようとしていれば、その日（文言用）を返す（仕様 `docs/spec/screen-tests.md`）。
  * - `calendar`（1 日）：`"YYYY-MM-DD"` の値が押せない日（`min`〜`max` の外・`disabledDates`）。
  * - `calendar`（範囲）：`{start, end}` の始まり・終わりのどちらかが押せない日、終わりが始まりより前、間に `disabledDates` がある。
- * - `datePicker`：`"YYYY-MM-DD"` の値が `min`〜`max` の外。
+ * - `datePicker`：`"YYYY-MM-DD"` の値が 日付を選ぶ部品で選べる範囲（`pickableRange`）の外。
  * 日付として読めない値・ほかの部品は見ない（値は変換せずにそのまま書く）。
  */
 internal fun unselectableDate(type: String, props: Map<String, JsonValue>, location: String, value: JsonValue): String? {
@@ -28,7 +28,7 @@ internal fun unselectableDate(type: String, props: Map<String, JsonValue>, locat
                 else -> null
             }
         }
-        is SduiComponent.DatePicker -> day(value)?.takeIf { d -> c.min?.let { d < it } == true || c.max?.let { d > it } == true }?.toString()
+        is SduiComponent.DatePicker -> day(value)?.takeIf { it !in c.pickableRange }?.toString()
         else -> null
     }
 }

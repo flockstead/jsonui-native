@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * 見本アプリの `alert`（[SampleAlertHost]）が、Material 3 のダイアログ・シートで出て、押したボタンの番号を返すか（#766）。
+ * 見本アプリの `alert`（[SampleAlertHost]）が、Material 3 のダイアログ・シートで出て、押したボタンの番号を返すか。
  * iOS は OS の alert を使うので対応するテストは無い。
  */
 @RunWith(RobolectricTestRunner::class)

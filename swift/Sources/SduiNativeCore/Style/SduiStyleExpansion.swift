@@ -3,8 +3,8 @@ extension SduiStyle {
     static let styleKey = "style"
     /// 名前付きのスタイルに書けるキー（12 節のスタイル）。
     static let styleKeys = [
-        "padding", "width", "height", "aspectRatio", "background", "cornerRadius", "border", "opacity", "shadow", "offset", "blur", "material", "ignoresSafeArea", "backgroundIgnoresSafeArea", "animation",
-        "typography", "fontSize", "fontWeight", "color", "textAlign", "maxLines", "minimumScaleFactor",
+        "padding", "width", "height", "minWidth", "maxWidth", "minHeight", "maxHeight", "aspectRatio", "background", "cornerRadius", "border", "opacity", "shadow", "offset", "blur", "material", "ignoresSafeArea", "backgroundIgnoresSafeArea", "animation",
+        "typography", "fontSize", "fontWeight", "color", "textAlign", "maxLines", "minimumScaleFactor", "textOverflow", "textScaling",
         "fontFamily", "italic", "lineHeight", "letterSpacing", "textDecoration",
     ]
     /// ノードか `props.style` に書くと、組み込みの既定の文字の大きさ・太さを重ねなくなる面の見た目のキー（仕様 15.2 節）。

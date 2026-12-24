@@ -34,6 +34,7 @@ import io.github.flockstead.sdui.core.component.SduiComponent
 import io.github.flockstead.sdui.core.component.SduiScrollSection
 import io.github.flockstead.sdui.core.component.SduiScrollSpy
 import io.github.flockstead.sdui.core.document.SduiNode
+import io.github.flockstead.sdui.core.document.SduiScrollAlign
 import io.github.flockstead.sdui.core.document.SduiScrollEffect
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -174,6 +175,7 @@ internal fun SduiScrollView(
             }
             // 指した子が出ていない（visible が偽）なら動かさない（SwiftUI と同じく、指した先はあるので報告しない）。
             if (index != null && !shown(index)) return@SduiScrollTarget true
+            val center = (position as? SduiScrollRequest.Position.Key)?.align == SduiScrollAlign.CENTER
             // 動かし始めるときに、節へなら着くまで section に行き先を書き、先頭・末尾へなら前の行き先を外す（仕様 13.8 節）。
             val startHold = { hold.start((position as? SduiScrollRequest.Position.Key)?.key, scope) }
             if (sticky.isNotEmpty()) {
@@ -193,7 +195,7 @@ internal fun SduiScrollView(
                         0
                     }
                     scope.launch {
-                        lazyState.sduiScrollTo(item, -stop, position == SduiScrollRequest.Position.Bottom, animated, echo, pinned = headers)
+                        lazyState.sduiScrollTo(item, -stop, position == SduiScrollRequest.Position.Bottom, animated, echo, pinned = headers, center = center)
                         // 先頭へ動かし終えたら、そこが上端（先頭の高さ 0 の子を飛ばした位置）。
                         if (position == SduiScrollRequest.Position.Top) top.record()
                     }
@@ -202,7 +204,9 @@ internal fun SduiScrollView(
                 // 中身の先頭の側からの位置が、そのままスクロールの量になる。まだ置かれていない子は動かさない。
                 // 縦なら stickyInset だけ手前で止める（上に重ねたヘッダーの裏に潜らない）。
                 val offset = index?.let {
-                    (placed.offset(it, scroll.axis, layoutDirection) ?: return@SduiScrollTarget true) - insetPx.roundToInt()
+                    val start = placed.offset(it, scroll.axis, layoutDirection) ?: return@SduiScrollTarget true
+                    // 真ん中に合わせるときは、枠全体の真ん中（stickyInset は見ない。SwiftUI と同じ）。
+                    start - if (center) (scrollState.viewportSize - (placed.size(it, scroll.axis) ?: 0)) / 2 else insetPx.roundToInt()
                 }
                 startHold()
                 scope.launch { scrollState.sduiScrollTo(position, offset, animated, echo) }
@@ -212,6 +216,7 @@ internal fun SduiScrollView(
         CompositionLocalProvider(
             LocalSduiUnboundedAxes provides scrolling,
             LocalSduiScrollingAxes provides LocalSduiScrollingAxes.current + scroll.axis,
+            LocalSduiFitAxes provides LocalSduiFitAxes.current - scroll.axis,
         ) {
             // 中身（スクロールで動く層）の座標を覚える。子の位置は、中身の中で測る（スクロールの量に依らない）。
             val content = Modifier.onPlaced { placed.content = it }

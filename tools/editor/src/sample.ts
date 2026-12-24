@@ -588,7 +588,7 @@ export interface EvaluationNote {
 }
 
 /**
- * 両実装と同じ報告を出して評価するときの付け足し（画面のテストの実行器が使う。#1067）。issues に報告の code を足す。
+ * 両実装と同じ報告を出して評価するときの付け足し（画面のテストの実行器が使う）。issues に報告の code を足す。
  * functions はアプリの関数、strings は `t()` の文言の引き方（無ければ空の表で、`t()` は missingString）。
  * これを渡すと、知らない関数は unknownFunction を報告する（見本の描画では渡さず、黙って null）。
  */
@@ -804,7 +804,7 @@ export function scopeReads<S extends string = "state" | "data">(
 }
 
 /**
- * 式が呼ぶ関数の名前と引数の数（公開前の検査が使う。#1065）。読めない式（構文の誤り・長さや入れ子の上限超え）は null。
+ * 式が呼ぶ関数の名前と引数の数（公開前の検査が使う）。読めない式（構文の誤り・長さや入れ子の上限超え）は null。
  * 評価はしないので、`a ? f(1) : g(2)` の両方の枝の呼び出しを返す。
  */
 export function expressionCalls(source: string): Array<{ name: string; args: number }> | null {
@@ -861,7 +861,7 @@ export function canParse(source: string): boolean {
 }
 
 /**
- * 読めない式の理由（公開前の検査の文言に使う。#1482）。読める式は null。
+ * 読めない式の理由（公開前の検査の文言に使う）。読める式は null。
  * code は両実装の報告の code（expressionSyntax・expressionTooDeep）か、長さの上限超えの `tooLong`。
  * offset は構文の誤りが見つかった所（UTF-16 の位置。式の終わりなら source.length）。
  */

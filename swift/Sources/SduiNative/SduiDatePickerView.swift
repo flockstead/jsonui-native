@@ -18,7 +18,7 @@ struct SduiDatePickerView: View {
             HStack(spacing: 8) {
                 SwiftUI.Text(verbatim: date.map(picker.display) ?? picker.placeholder)
                     .sduiTextStyle(textStyle)
-                    // 配置の検査（テストで記録係を入れたときだけ）：中の文字が 1 行に収まらず切れていないか（#1075）。
+                    // 配置の検査（テストで記録係を入れたときだけ）：中の文字が 1 行に収まらず切れていないか。
                     .modifier(SduiTextFitProbe(
                         enabled: true, singleLine: true,
                         measured: SwiftUI.Text(verbatim: date.map(picker.display) ?? picker.placeholder).sduiTextStyle(textStyle)
@@ -30,6 +30,8 @@ struct SduiDatePickerView: View {
                 Image(systemName: "calendar")
                     .imageScale(.small)
                     .foregroundStyle(.secondary)
+                    // 飾りなので読み上げない（SF Symbols の絵は、放っておくと名前を読む）。
+                    .accessibilityHidden(true)
             }
             .contentShape(Rectangle())
         }

@@ -7,7 +7,7 @@ import { entryView, parseReleaseInput } from "../src/release-api.ts";
 import { Store } from "../src/store.ts";
 import { createTestDatabase } from "./sqlite-d1.ts";
 
-// 画面のテスト（#1159）。札 `_tests.<画面名>` に、sdui-test.jar が読むファイルの形で置く。下書き・リリースでの公開・戻すは
+// 画面のテスト。札 `_tests.<画面名>` に、sdui-test.jar が読むファイルの形で置く。下書き・リリースでの公開・戻すは
 // 画面と同じ仕組みで、アプリには配らない（配信の API・manifest に出さない）。
 
 const ORIGIN = "https://hosting.example";

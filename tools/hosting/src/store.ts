@@ -26,13 +26,13 @@ export const APP_ENTRY_PREFIX = "_app.";
 export const COMPONENTS_ENTRY_PREFIX = "_components.";
 
 /**
- * 名前付きのテーマ（骨格の `theme` が指す。#758）を置く札の名前の頭。`_themes.<テーマの名前>`（名前は画面名と同じ形）。
+ * 名前付きのテーマ（骨格の `theme` が指す）を置く札の名前の頭。`_themes.<テーマの名前>`（名前は画面名と同じ形）。
  * 既定のテーマ `_theme`（`/v1/theme`）とは別の札で、骨格と同じく画面の一覧・manifest の画面には出ない。
  */
 export const THEMES_ENTRY_PREFIX = "_themes.";
 
 /**
- * 画面のユニットテスト（docs/spec/screen-tests.md。エディタの右の欄「テスト」で書く。#1159）を置く札の名前の頭。
+ * 画面のユニットテスト（docs/spec/screen-tests.md。エディタの右の欄「テスト」で書く）を置く札の名前の頭。
  * `_tests.<画面名>`。本文は sdui-test.jar が読むファイルと同じ `{"screen": <画面名>, "tests": [テスト…]}`。
  * アプリには配らない（配信の API・manifest に出さない。公開した版の本文は、ほかの札と同じくハッシュを知っていれば
  * `/v1/blobs/<ハッシュ>` で読めるが、ハッシュはどこにも出さない）。下書き・リリースでの公開・戻す・履歴は画面と同じ仕組みで持ち、
@@ -42,7 +42,7 @@ export const THEMES_ENTRY_PREFIX = "_themes.";
 export const TESTS_ENTRY_PREFIX = "_tests.";
 
 /**
- * 言語の版（#1626。仕様 16 節）を置く札の名前の頭。`_locale.<元の札>@<言語タグ>`（元の札は画面名・`_app.<アプリ名>`・
+ * 言語の版（仕様 16 節）を置く札の名前の頭。`_locale.<元の札>@<言語タグ>`（元の札は画面名・`_app.<アプリ名>`・
  * `_components.<束の名前>`。言語タグは形をそろえたもの。src/locale.ts・src/locale-entry.ts）。元の札と同じ名前で配信し、
  * `?locale=`・`Accept-Language` で選ぶ。下書き・公開・戻す・リリース・履歴・古いライブラリ向けの版は元の札と同じ仕組みで持ち、
  * 元の札を消すと言語の版の札も消える。段階的な公開（試す版）は元の画面だけが持つ。
@@ -55,7 +55,7 @@ export function localeEntryName(base: string, locale: string): string {
 }
 
 /**
- * 訳の表（#1626）を置く札の名前の頭。`_translations.<言語タグ>`。エディタの翻訳の画面が、訳した所ごとに訳したときの原文と訳を
+ * 訳の表を置く札の名前の頭。`_translations.<言語タグ>`。エディタの翻訳の画面が、訳した所ごとに訳したときの原文と訳を
  * 持ち、元の文が変わった訳（古い訳）を見分けるのに使う。アプリには配らず（配信の API・manifest に出さない）、公開もしない
  * （下書きだけ）。配る訳は言語の版の札が持つ。
  */
@@ -92,7 +92,7 @@ export interface NewBlob {
 
 export type ChangeResult = "ok" | "notFound" | "conflict";
 
-/** 画面の試す版（段階的な公開。#223）。 */
+/** 画面の試す版（段階的な公開）。 */
 export interface Rollout extends RolloutRule {
   hash: string;
   actor: string;
@@ -132,7 +132,7 @@ function toScreen(row: ScreenRow): Screen {
 
 export class Store {
   private readonly db: SqlDatabase;
-  /** リリース（いくつかの札をまとめて公開・戻す。#719）。 */
+  /** リリース（いくつかの札をまとめて公開・戻す）。 */
   readonly releases: ReleaseStore;
   /** エディタで札を整理する情報（タグ・公開期間・アーカイブ。#999）。 */
   readonly meta: MetaStore;
@@ -200,7 +200,7 @@ export class Store {
 
   /**
    * 公開中の部品の束の名前・ハッシュ・要るライブラリの版（本文は読まない）。古いライブラリのアプリに配る画面と束の
-   * 組み合わせを決めるのに使う（#1083）。
+   * 組み合わせを決めるのに使う。
    */
   async publishedComponentLibraries(): Promise<Array<{ name: string; hash: string; minLibrary: string | null }>> {
     const { results } = await this.db
@@ -270,7 +270,7 @@ export class Store {
 
   /**
    * 公開・巻き戻しで配信したことのある版を、新しい順に（同じ版は一番新しい 1 回だけ）。古いライブラリのアプリに読める版を
-   * 探すのに使う（#1068）。`limit` は探す版の数の上限。画面を消して作り直したなら、消した後の履歴だけを見る。
+   * 探すのに使う。`limit` は探す版の数の上限。画面を消して作り直したなら、消した後の履歴だけを見る。
    */
   async publishedVersions(name: string, limit = 50): Promise<Array<{ hash: string; minLibrary: string | null }>> {
     const { results } = await this.db
@@ -287,7 +287,7 @@ export class Store {
 
   /**
    * 新しい順の履歴。新しい `limit` 件に、それより前の公開・巻き戻しの新しい `limit` 件を足す（下書きの保存が続いても、
-   * 巻き戻しの行き先を知る道である公開・巻き戻しの行を押し出さない。#515）。
+   * 巻き戻しの行き先を知る道である公開・巻き戻しの行を押し出さない）。
    */
   async history(name: string, limit = 50): Promise<ScreenEvent[]> {
     const { results } = await this.db
@@ -423,7 +423,7 @@ export class Store {
    * 同じ名前で作り直すと、前の履歴が続けて見え、前に公開した版へも巻き戻せる。
    */
   async deleteScreen(name: string, expectedHash: string): Promise<ChangeResult> {
-    // 画面を消したら、その画面のテスト（#1159）と言語の版の札も消す（残すと、同じ名前で作り直した画面が前の画面のテストを引き継ぐ）。
+    // 画面を消したら、その画面のテストと言語の版の札も消す（残すと、同じ名前で作り直した画面が前の画面のテストを引き継ぐ）。
     // テストの中身と履歴は画面と同じく残る。
     const localePrefix = `${LOCALE_ENTRY_PREFIX}${name}@`;
     // 言語の版を持てる札（画面・骨格・部品の束）。
@@ -439,7 +439,7 @@ export class Store {
       ...(!hasLocales
         ? []
         : [
-            // 言語の版（#1626）も消す（同じ名前で作り直した札に、前の札の訳を出さない）。中身と履歴は残る。
+            // 言語の版も消す（同じ名前で作り直した札に、前の札の訳を出さない）。中身と履歴は残る。
             // 画面と同じく消した所までの履歴の最後を覚え、作り直した言語の版の古いライブラリ向けの版に前の版を選ばない。
             this.db
               .prepare(

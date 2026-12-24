@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import SduiNativeCore
 
-/// ライブラリ自身の見本の画面（`tools/editor/samples`）の画面のユニットテスト（`tools/editor/screen-tests`、#1125）を
+/// ライブラリ自身の見本の画面（`tools/editor/samples`）の画面のユニットテスト（`tools/editor/screen-tests`）を
 /// Swift のコアの実行器で回す。Kotlin は同じファイルを `sdui-test.jar` のコマンドで回す（`SampleScreenTestsTest`）。
 ///
 /// コマンドの `--data`（データの契約 `examples/shared/data-contract.json`）と `--component-library`（`<アプリ>.components.json`）と

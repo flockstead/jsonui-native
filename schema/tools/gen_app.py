@@ -20,8 +20,8 @@ def tab(i, **kw):
     base.update(kw)
     return base
 
-def resolved(id, label, route, icon=None, selectedIcon=None, params=None, badge=None):
-    return {"id": id, "label": label, "icon": icon, "selectedIcon": selectedIcon, "route": route, "params": params, "badge": badge}
+def resolved(id, label, route, icon=None, selectedIcon=None, params=None, badge=None, iconImage=None):
+    return {"id": id, "label": label, "icon": icon, "selectedIcon": selectedIcon, "iconImage": iconImage, "route": route, "params": params, "badge": badge}
 
 def badges_case(name, values, env=None):
     tabs = [tab(i, badge=v) for i, v in enumerate(values)]
@@ -149,6 +149,34 @@ case(
         resolved("a", "A", "a"), resolved("b", "B", "b"), resolved("c", "C", "c", selectedIcon="star.fill"), resolved("d", "D", "d"),
     ]},
     issues=["invalidApp@tabs.0.icon", "invalidApp@tabs.1.icon", "invalidApp@tabs.2.icon", "invalidApp@tabs.3.selectedIcon"],
+)
+case(
+    "icon images: url is required, selectedUrl is optional, broken parts are reported and ignored",
+    {"tabs": [
+        {"id": "a", "label": "A", "route": "a", "icon": "house", "iconImage": {"url": "https://example.com/a.png", "selectedUrl": "https://example.com/a-on.png"}},
+        {"id": "b", "label": "B", "route": "b", "iconImage": {"url": "https://example.com/b.png", "selectedUrl": None, "tint": "#fff"}},
+        {"id": "c", "label": "C", "route": "c", "icon": "star", "iconImage": {"url": "", "selectedUrl": "https://example.com/c.png"}},
+        {"id": "d", "label": "D", "route": "d", "iconImage": {"url": "https://example.com/絵❤️.png", "selectedUrl": ""}},
+        {"id": "e", "label": "E", "route": "e", "iconImage": "https://example.com/e.png"},
+    ]},
+    {"version": 1, "initialTab": 0, "tabs": [
+        resolved("a", "A", "a", icon="house", iconImage={"url": "https://example.com/a.png", "selectedUrl": "https://example.com/a-on.png"}),
+        resolved("b", "B", "b", iconImage={"url": "https://example.com/b.png", "selectedUrl": None}),
+        resolved("c", "C", "c", icon="star"),
+        resolved("d", "D", "d", iconImage={"url": "https://example.com/絵❤️.png", "selectedUrl": None}),
+        resolved("e", "E", "e"),
+    ]},
+    issues=["invalidApp@tabs.1.iconImage.tint", "invalidApp@tabs.2.iconImage.url", "invalidApp@tabs.3.iconImage.selectedUrl", "invalidApp@tabs.4.iconImage"],
+)
+case(
+    "icon image: null and missing are the same; url must be a string",
+    {"tabs": [
+        {"id": "a", "label": "A", "route": "a", "iconImage": None},
+        {"id": "b", "label": "B", "route": "b", "iconImage": {}},
+        {"id": "c", "label": "C", "route": "c", "iconImage": {"url": 1}},
+    ]},
+    {"version": 1, "initialTab": 0, "tabs": [resolved("a", "A", "a"), resolved("b", "B", "b"), resolved("c", "C", "c")]},
+    issues=["invalidApp@tabs.1.iconImage.url", "invalidApp@tabs.2.iconImage.url"],
 )
 case(
     "unknown keys are reported and ignored",
@@ -564,7 +592,7 @@ class Tabs:
                         target = i
                         break
             if target is not None:
-                # JSON で params を書かなかった navigate は {} で届く。書かなかったのと同じく、作り直さずに最初の画面へ戻る（#521）。
+                # JSON で params を書かなかった navigate は {} で届く。書かなかったのと同じく、作り直さずに最初の画面へ戻る。
                 if params == {}:
                     params = None
                 left = self.return_to_root(self.selected, None)

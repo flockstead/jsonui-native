@@ -8,7 +8,7 @@ import kotlin.test.fail
 import kotlin.time.measureTime
 
 /**
- * 結合文字の長い並び（並べ替えが要る順）を持つ入力でも、長さにほぼ比例する時間で終わること（Swift の `CombiningRunTests` と同じ入力。#544）。
+ * 結合文字の長い並び（並べ替えが要る順）を持つ入力でも、長さにほぼ比例する時間で終わること（Swift の `CombiningRunTests` と同じ入力）。
  *
  * パースは結合文字が 30 より多く続くキーを断る（仕様 7 節）。時間の上限は `MarkdownTest` と同じ緩い目安（2 秒）。
  */

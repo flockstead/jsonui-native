@@ -65,10 +65,10 @@ const NAME = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
  * それ以外（README など）は無視する。部品の束を先に（画面が使う部品を先に置く）、次に画面、画面のテスト、テーマ・骨格を後に並べる
  * （骨格のタブが指す画面・骨格が指すテーマを先に置く）。
  *
- * `testFiles` は画面のテストの置き場（tools/editor/screen-tests。#1172）のファイルで、`<アプリ>/<画面名>.json` が
+ * `testFiles` は画面のテストの置き場（tools/editor/screen-tests）のファイルで、`<アプリ>/<画面名>.json` が
  * 札 `_tests.<画面名>` になる。テストする画面が見本に無い・画面と違うアプリのフォルダに置いたものは問題にする。
  *
- * `localeFiles` は画面の言語の版の置き場（tools/editor/screen-locales。#1626）のファイルで、`<アプリ>/<画面名>@<言語タグ>.json` が
+ * `localeFiles` は画面の言語の版の置き場（tools/editor/screen-locales）のファイルで、`<アプリ>/<画面名>@<言語タグ>.json` が
  * 札 `_locale.<画面名>@<言語タグ>` になる（言語タグは形をそろえて書く）。画面が見本に無い・違うフォルダのものは問題にする。
  */
 export function collectSamples(

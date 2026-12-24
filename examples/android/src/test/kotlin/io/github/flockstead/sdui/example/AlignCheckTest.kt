@@ -25,7 +25,7 @@ class AlignCheckTest {
 
     @Test
     fun aMarkWhoseContentSitsAtTheTopIsReported() {
-        // #707：column の alignment: center は横だけ。中身が上に寄る（ずれ 15px＝7.5dp）。
+        // column の alignment: center は横だけ。中身が上に寄る（ずれ 15px＝7.5dp）。
         val found = AlignCheck.check(mark("column", childTop = 100f))
         assertEquals(1, found.size)
         assertTrue(found.single(), found.single().startsWith("真ん中のずれ: column(body.children.0)"))
@@ -57,7 +57,7 @@ class AlignCheckTest {
 
     @Test
     fun paintedSiblingsOfDifferentHeightsInARowAreReported() {
-        // #714：時間のチップのうち 1 つだけ背が高い。
+        // 時間のチップのうち 1 つだけ背が高い。
         val found = AlignCheck.check(listOf(root, row, chip(0, 90f), chip(1, 90f), chip(2, 130f)))
         assertEquals(1, found.size)
         assertTrue(found.single(), found.single().startsWith("高さの不揃い: row(body.children.0) に並べた column 3 個の高さが 90〜130px"))
@@ -91,7 +91,7 @@ class AlignCheckTest {
         assertEquals(emptyList<String>(), AlignCheck.check(listOf(root, grid, card("a", 0f, 0f, 400f), card("b", 360f, 0f, 440f, visible = false))))
     }
 
-    /** 押し縮められたアイコン（#1199）。size 20 を 2.0 倍で描くと 40px。1dp までの不足は許す。 */
+    /** 押し縮められたアイコン。size 20 を 2.0 倍で描くと 40px。1dp までの不足は許す。 */
     @Test
     fun squeezedIconIsReported() {
         fun icon(width: Float, height: Float = 40f, size: Double? = 20.0, visible: Boolean = true) = Rect(10f, 10f, 10f + width, 10f + height).let {

@@ -22,6 +22,23 @@ final class SduiSystemActionsTests: XCTestCase {
         }
     }
 
+    /// 続けて 3 回止まっていたら終わり。途中で動いたら数え直す（閉じ始める前の「止まっている」で決めない）。
+    func testSettlingNeedsThreeStillLooksInARow() {
+        var settling = SduiSettling()
+        let looks = [false, false, true, true, false, false, false].map { settling.look(moving: $0) }
+        XCTAssertEqual(looks, [nil, nil, nil, nil, nil, nil, true])
+    }
+
+    /// 40 回目まで動いていたらあきらめる。40 回目でちょうど 3 回続けば終わり。
+    func testSettlingGivesUpAtTheLimit() {
+        var moving = SduiSettling()
+        let looks = (1...40).map { _ in moving.look(moving: true) }
+        XCTAssertEqual(looks, Array(repeating: nil, count: 39) + [false])
+        var late = SduiSettling()
+        let last = (1...40).map { late.look(moving: $0 <= 37) }.last
+        XCTAssertEqual(last, true)
+    }
+
     /// アプリが処理したら、その返事をそのまま返す（OS の機能は使わない）。
     func testTheAppHandlerWins() async {
         let app = Recorder(answer: .failed(SduiError("no")))

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 見本のアプリで、画面を開く時間とスクロールの滑らかさを iOS シミュレータで測る（#18。Android は measure-android.sh）。
+# 見本のアプリで、画面を開く時間とスクロールの滑らかさを iOS シミュレータで測る（Android は measure-android.sh）。
 #
 # 使い方（リポジトリの直下で。macOS の bash 3.2 でも動く。CI では手動実行の only=ios-measure が scripts/ci-ios-measure.sh から回す）:
 #   scripts/measure-ios.sh [-n 回数] [-d シミュレータの UDID] [--no-build] [--keep] [--compare <ref>] [--derived <置き場>] [画面 ...]
@@ -15,7 +15,7 @@
 #   指で払うのとは違い、慣性の計算は入らない（描き直しと部品の作り直しの重さを見る）。
 # - 結果は中央値を Markdown の表で標準出力に出す。終わったら、作ったシミュレータは止めて消す（--keep で残す）。
 # - --compare <ref>（例 origin/main）で、その版も別の置き場（git worktree）でビルドし、別のバンドル ID（末尾 .base）で並べて入れて、
-#   1 巡ごとに交互に測る（シミュレータの値は Mac の負荷で ±10 ms/s ほど揺れるので、同じ負荷で比べる。#1046）。表は版ごとに行を出す。
+#   1 巡ごとに交互に測る（シミュレータの値は Mac の負荷で ±10 ms/s ほど揺れるので、同じ負荷で比べる）。表は版ごとに行を出す。
 # - --derived でビルドの置き場（既定 examples/ios/build/measure）を、環境変数 XCODEGEN で xcodegen の場所を変えられる（CI 用）。
 set -euo pipefail
 

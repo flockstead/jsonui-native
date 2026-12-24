@@ -1,4 +1,4 @@
-// HTML の取り込みで、アイコンだけのリンクに a の aria-label・title を読み上げの名前（accessibilityLabel）として写す（#1263）。
+// HTML の取り込みで、アイコンだけのリンクに a の aria-label・title を読み上げの名前（accessibilityLabel）として写す。
 // test/html/pseudo-icon.html・row-margin.html を Chromium で描いた結果（*.snapshot.json。描き直しは scripts/html-snapshots.ts）で確かめる。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

@@ -313,7 +313,10 @@
      },
      "children": [],
      "src": "https://example.com/images/stars.jpg",
-     "alt": "冬の星空"
+     "alt": "冬の星空",
+     "written": {
+      "width": "ratio"
+     }
     },
     {
      "tag": "details",
@@ -1272,7 +1275,10 @@
       "overflow-x": "clip",
       "overflow-y": "clip"
      },
-     "children": []
+     "children": [],
+     "written": {
+      "width": "ratio"
+     }
     },
     {
      "tag": "p",

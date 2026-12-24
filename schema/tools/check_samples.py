@@ -36,8 +36,8 @@ def validator(name):
 
 ROOT_VALIDATOR = jsonschema.Draft202012Validator(SCHEMA)
 PROPS = {
-    "text": "textProps", "markdown": "markdownProps", "image": "imageProps", "video": "videoProps", "icon": "iconProps", "button": "buttonProps", "column": "linearProps",
-    "row": "rowProps", "stack": "stackProps", "spacer": "spacerProps", "scroll": "scrollProps",
+    "text": "textProps", "markdown": "markdownProps", "html": "htmlProps", "image": "imageProps", "video": "videoProps", "icon": "iconProps", "button": "buttonProps", "column": "linearProps",
+    "row": "rowProps", "stack": "stackProps", "firstFit": "firstFitProps", "spacer": "spacerProps", "scroll": "scrollProps",
     "divider": "dividerProps", "progress": "progressProps", "skeleton": "skeletonProps", "marquee": "marqueeProps", "confetti": "confettiProps", "qrCode": "qrCodeProps", "barcode": "barcodeProps", "table": "tableProps", "chart": "chartProps", "list": "listProps", "grid": "gridProps", "textField": "textFieldProps",
     "toggle": "toggleProps", "panel": "panelProps", "picker": "pickerProps", "datePicker": "datePickerProps", "calendar": "calendarProps", "map": "mapProps", "slider": "sliderProps", "pager": "pagerProps", "swipeCards": "swipeCardsProps",
 }
@@ -103,6 +103,8 @@ RUNTIME_ONLY = {
     "qr-code.json: qrCode: an emoji that ends at 1274 bytes is too long at high": (QR_REASON, ["invalidProp@props.value"]),
     "markdown.json: markdown: cap+1 parts are joined into one plain part": (
         "部分の数は Markdown を読んでから決まる（仕様 13.7 節）", ["invalidProp@props.text"]),
+    "html.json: html: cap+1 parts are joined into one plain part": (
+        "部分の数は HTML を読んでから決まる（仕様 13.7.1 節）", ["invalidProp@props.text"]),
     "documents.json: transition: null の edge・duration・curve は既定値で報告しない。小数の長さはそのまま。transition は ${} を評価しない（仕様 1.1 節）": (TRANSITION_REASON, ["invalidNode@body.children.2.transition"]),
     "components.json: components に無い名前は報告して読み飛ばす。名前は正規化しない（NFD の「か + U+3099」と NFC の「が」は別）": (
         COMPONENT_REASON, ["invalidNode@body.children.0.type", "invalidNode@body.children.2.type", "invalidNode@body.children.4.type"]),
@@ -158,6 +160,7 @@ RUNTIME_ONLY = {
     "collections.json: list: the number 1 and the string \"1\" are the same key": (KEY_REASON, ["invalidProp@props.key"]),
     "collections.json: list: -0 and 0 are the same key": (KEY_REASON, ["invalidProp@props.key"]),
     "collections.json: list: 01 is an object key, not an index": (KEY_REASON, ["invalidProp@props.key"]),
+    "collections.json: row: duplicate and missing keys fall back to the index": (KEY_REASON, ["invalidProp@props.key"]),
     "collections.json: list: missing and duplicate keys are each reported once": (KEY_REASON, ["invalidProp@props.key"]),
     "style.json: theme: names and kinds are case-sensitive": (THEME_REASON, ["invalidProp@props.background"]),
     "styles.json: an unknown name is reported and skipped": (THEME_REASON, ["invalidProp@props.style.0"]),
@@ -209,6 +212,8 @@ SKIPPED = {
     "table/cells.json": "table のセルの見た目（行・列・セルの塗りの重ね方と、色・太さのどれが勝つか）の表（入力の props の読み方は components/table.json で検査する）",
     "table/sort.json": "table の並べ替え（行の値の比べ方・bind の値の読み方・押したあとに書く値）の表（JSON の入力が無い。props の読み方は components/table.json）",
     "table/frozen.json": "table の止める列（frozenColumns）でスクロールするか・何列止めるか（列の幅と使える幅の関数）の表（JSON の入力が無い。props の読み方は components/table.json）",
+    "table/words.json": "table のセルの文字を途中で折り返さないか（文字列の関数）の表（JSON の入力が無い。props の読み方は components/table.json）",
+    "table/html-layout.json": "html の表の列の幅と行の高さ（測ったマスの大きさと使える幅の関数）の表（JSON の入力が無い。text の読み方は components/html.json）",
     "table/columns.json": "table の列の幅の決め方（測ったセルの幅と使える幅の関数）の表（JSON の入力が無い。props の読み方は components/table.json）",
     "barcode/code128.json": "barcode の value を符号化した線の表（文字列からの計算。props の読み方は components/barcode.json）",
     "qr/codes.json": "qrCode の value を符号化した升目の表（文字列からの計算。props の読み方は components/qr-code.json）",
@@ -242,9 +247,11 @@ SKIPPED = {
     "state/snapshot-model-random.json": "Lean の模型（formal/snapshot）が決めた state の保存と復元の表（snapshot.json と同じ形）",
     "expressions/*.json": "式の評価の表（式の文字列と評価のスコープ）",
     "layout/aspect-fit.json": "aspectRatio の枠の大きさの表（比と親の長さの入力。JSON の画面の外）",
+    "layout/scroll-hidden.json": "scrollTo の target が firstFit の下にあるかの表（body と target の入力。JSON の画面の外）",
     "layout/scroll-spy-model-random.json": "Lean の模型（formal/scroll）が決めた scroll の section の表（scroll-spy.json と同じ形）",
     "layout/scroll-spy.json": "scroll の section を決める表（置かれた子の枠とスクロールの位置の入力。JSON の画面の外）",
     "lists/swipe.json": "一覧の行を横に払う操作の判定の表（指の動きと行の幅の入力。JSON の画面の外）",
+    "lists/reorder.json": "一覧の行を指で並べ替える判定の表（指と行の枠の入力。JSON の画面の外。props は ListReorderTest が読む）",
     "lists/end-reached-model-random.json": "Lean の模型（formal/scroll）が決めた一覧の末尾の判定の表（end-reached.json の cases と同じ形）",
     "lists/end-reached.json": "一覧の末尾の判定の表（描かれた・消えた項目の添字の列。props.endThreshold の行は下でかける）",
     "lists/bottom-anchor.json": "下から並べる一覧の判定の表（スクロールの位置と大きさの入力。JSON の画面の外）",
@@ -320,6 +327,9 @@ for path in sorted(glob.glob(os.path.join(ROOT, "samples", "documents", "*.json"
     rel = "documents/" + os.path.basename(path)
     check(rel, ROOT_VALIDATOR, checked_file(rel), [])
 
+# 式を評価する場所ごとに読める値の表の画面: 報告なしで読める。
+check("scopes/render.json", ROOT_VALIDATOR, checked_file("scopes/render.json")["document"], [])
+
 # レイアウトの表の画面: 報告なしで読める。
 def node_ids(node):
     if not isinstance(node, dict):
@@ -350,9 +360,9 @@ for key in ("nodes", "dataNodes"):
     for c in checked_file("screen/reads-model-random.json")[key]:
         check(f"reads-model-random ({key}): " + c["name"], ROOT_VALIDATOR, c["document"], c.get("issues", []))
 
-# 画面のユニットテストの表（docs/spec/screen-tests.md）の画面: スキーマに通る（テストの手順は実行時の値なのでかけない）。
+# 画面のユニットテストの表（docs/spec/screen-tests.md）の画面: スキーマに通る（issues の行はその場所を断る。テストの手順は実行時の値なのでかけない）。
 for c in checked_file("screen-tests/basic.json")["cases"]:
-    check("screen-tests: " + c["name"], ROOT_VALIDATOR, c["screen"], [])
+    check("screen-tests: " + c["name"], ROOT_VALIDATOR, c["screen"], c.get("issues", []))
 
 # 画面の状態をたどる検査の表（docs/spec/screen-explore.md）の画面: スキーマに通る。
 for c in checked_file("screen-explore/basic.json")["cases"]:
@@ -492,6 +502,11 @@ NAVIGATION_RUNTIME = {
     # ${ を含む文字列は式として通し（スキーマの unset）、名前の形かは評価した値で決まる。
     "閉じていない ${ のアイコンは構文エラーを報告し、文字のまま評価して名前の形でないので報告する": ["invalidNavigation@navigation.actions.0.icon"],
     # bind・placeholder の式の値は実行のときに決まる。
+    "左のボタン: id は左右を合わせて一意で、重なったら右（actions）を使う（正規化はしない）": [
+        "invalidNavigation@navigation.leadingActions.0.id", "invalidNavigation@navigation.leadingActions.3.id",
+    ],
+    "左のボタン: 文字の式がオブジェクトなら報告して空文字": ["invalidNavigation@navigation.leadingActions.0.label"],
+    "題の画像: url の式の値が文字列でなければ報告して画像無し": ["invalidNavigation@navigation.titleImage.url"],
     "検索欄: bind の値がオブジェクトなら報告して空": ["invalidNavigation@navigation.search.bind"],
     "検索欄: placeholder の式の値が配列なら報告して空": ["invalidNavigation@navigation.search.placeholder"],
     "検索欄: bind の値が配列なら報告して空": ["invalidNavigation@navigation.search.bind"],
@@ -678,7 +693,7 @@ for c in display_rows:
 if len(display_rows) < 50:
     failures.append(f"inputs/values.json: too few display rows ({len(display_rows)})")
 
-# 能力表 schema/capabilities.json の部品・アクションがスキーマと同じで、アクションの見本がスキーマを通ること（#1068）。
+# 能力表 schema/capabilities.json の部品・アクションがスキーマと同じで、アクションの見本がスキーマを通ること。
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_capabilities  # noqa: E402
 
@@ -696,11 +711,15 @@ failures += [f"capabilities.json: {w}" for w in gen_capabilities.check_additions
 _SHAPES = {"object": dict, "array": list, "string": str, "number": (int, float)}
 for _i, _item in enumerate(_capabilities.get("additions", [])):
     _example = _item.get("example")
-    _key = _item.get("param") if "action" in _item else _item.get("prop")
+    _key = _item.get("navigation") or (_item.get("param") if "action" in _item else _item.get("prop"))
     if not isinstance(_example, dict) or _key is None:
-        failures.append(f"capabilities.json: additions[{_i}] に example（オブジェクト）と prop か param が要る")
+        failures.append(f"capabilities.json: additions[{_i}] に example（オブジェクト）と prop か param か navigation が要る")
         continue
-    if "action" in _item:
+    if "navigation" in _item:
+        _doc = {"navigation": _example, "body": {"type": "column"}}
+        _owner_ok = True
+        _holder = _example
+    elif "action" in _item:
         _doc = {"body": {"type": "button", "props": {"title": "x"}, "onTap": [_example]}}
         _owner_ok = _example.get("type") == _item["action"]
         _holder = _example
@@ -719,7 +738,7 @@ for _i, _item in enumerate(_capabilities.get("additions", [])):
         failures.append(f"capabilities.json: additions[{_i}] の example がスキーマを通らない")
     counts["accepted"] += 1
 
-# アプリの能力宣言のスキーマ（#1069）。見本のアプリの宣言が通り、壊した宣言は通らないこと。
+# アプリの能力宣言のスキーマ。見本のアプリの宣言が通り、壊した宣言は通らないこと。
 _app_caps_schema = json.load(open(os.path.join(ROOT, "app-capabilities.schema.json"), encoding="utf-8"))
 jsonschema.Draft202012Validator.check_schema(_app_caps_schema)
 _app_caps = jsonschema.Draft202012Validator(_app_caps_schema)
@@ -737,7 +756,7 @@ for _bad in (
         failures.append(f"app-capabilities.schema.json: 壊した宣言 {_bad} が通る")
 counts["accepted"] += 1
 
-# データの契約のスキーマ（#1070）。見本の契約が通り、壊した契約は通らないこと。
+# データの契約のスキーマ。見本の契約が通り、壊した契約は通らないこと。
 _contract_schema = json.load(open(os.path.join(ROOT, "data-contract.schema.json"), encoding="utf-8"))
 jsonschema.Draft202012Validator.check_schema(_contract_schema)
 _contract = jsonschema.Draft202012Validator(_contract_schema)

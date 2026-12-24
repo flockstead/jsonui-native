@@ -96,9 +96,12 @@ public fun SduiScreenView(
     // 後に走るので、初めの start() に間に合わない）。描き直しの合図ではない、ただの参照の差し替え。
     entry.services.fetcher = settings.dataFetcher
     entry.services.report = settings.issueReporter
-    DisposableEffect(entry) {
-        entry.loader.start()
-        onDispose { entry.loader.stop() }
+    // 残しているだけで見えていない間（選んでいないタブ）は、表示から外れたことにする（仕様 1.1 節）。
+    if (LocalSduiScreenVisibility.current != SduiScreenVisibility.HIDDEN) {
+        DisposableEffect(entry) {
+            entry.loader.start()
+            onDispose { entry.loader.stop() }
+        }
     }
     val snapshot by entry.loader.snapshot.collectAsState()
     val document = snapshot.document

@@ -15,6 +15,8 @@ struct SduiBarcodeView: View {
     /// 幅・高さを共通のスタイル（`width`・`aspectRatio` / `height`・`aspectRatio`）で決めているか。
     let sizedWidth: Bool
     let sizedHeight: Bool
+    /// 大きさを決めていないときの大きさ（既定の大きさを上限に収めたもの）。
+    let defaultSize: CGSize
     @Environment(\.displayScale) private var displayScale
 
     var body: some View {
@@ -40,8 +42,8 @@ struct SduiBarcodeView: View {
             context.fill(path, with: .color(color))
         }
         .frame(
-            width: sizedWidth ? nil : SduiComponent.Barcode.defaultWidth,
-            height: sizedHeight ? nil : SduiComponent.Barcode.defaultHeight
+            width: sizedWidth ? nil : defaultSize.width,
+            height: sizedHeight ? nil : defaultSize.height
         )
         .accessibilityHidden(true)
     }

@@ -34,7 +34,7 @@ public struct SduiVideoState {
     /// 今再生するか。
     public let shouldPlay: Bool
     /// 今読み込んでおいてよいか（偽なら読み込み（取得・デコーダの用意）を始めず、読み込んだものは手放す。画面の外の動画。
-    /// ``shouldPlay`` が真なら必ず真。#618）。
+    /// ``shouldPlay`` が真なら必ず真）。
     public let shouldPrepare: Bool
     /// 利用者が再生の操作で再生した。
     public let userDidPlay: @MainActor () -> Void
@@ -73,6 +73,7 @@ final class SduiVideoCoordinator: ObservableObject {
     private var playback = SduiVideoPlayback().next(.active(false))
     private var shown = false
     private var foreground = true
+    private var overlaid = false
     /// この回に届いた見え方（同じ動画は最後のものだけ。コマの途中の揺れは拾わない）。並び順に意味は無い（まとめの中の見え方は
     /// 選ぶ順に効かない。こちらは消して末尾に足し、Kotlin は最初の位置のまま値を替える）。
     private var pending: [(id: String, event: SduiVideoPlayback.Event)] = []
@@ -114,13 +115,23 @@ final class SduiVideoCoordinator: ObservableObject {
     /// 画面が出た・隠れた（push した画面の下・別のタブ）。
     func setShown(_ shown: Bool) {
         self.shown = shown
-        send(.active(self.shown && foreground))
+        sendActive()
     }
 
     /// アプリが前面にいるか。
     func setForeground(_ foreground: Bool) {
         self.foreground = foreground
-        send(.active(shown && self.foreground))
+        sendActive()
+    }
+
+    /// 上にシート（`presentation: "modal"`・`"sheet"`）の画面が乗っているか。下の画面は出たままなので `onDisappear` は来ない。
+    func setOverlaid(_ overlaid: Bool) {
+        self.overlaid = overlaid
+        sendActive()
+    }
+
+    private func sendActive() {
+        send(.active(shown && foreground && !overlaid))
     }
 
     func isPlaying(_ id: String) -> Bool { Self.same(playing, id) }
@@ -134,6 +145,18 @@ final class SduiVideoCoordinator: ObservableObject {
         case let (a?, b?): a.unicodeScalars.elementsEqual(b.unicodeScalars)
         default: false
         }
+    }
+}
+
+/// 上にシートの画面が乗っているかを、画面の動画に知らせる（仕様 13 節）。変わったときに画面の body を走らせないよう、読むのをここに閉じ込める。
+struct SduiVideoOverlay: ViewModifier {
+    let videos: SduiVideoCoordinator
+    @Environment(\.sduiScreenOverlaid) private var overlaid
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { videos.setOverlaid(overlaid) }
+            .onChange(of: overlaid) { videos.setOverlaid($0) }
     }
 }
 

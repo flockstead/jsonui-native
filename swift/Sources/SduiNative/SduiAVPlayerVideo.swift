@@ -32,7 +32,7 @@ public struct SduiAVPlayerVideo: View {
             .opacity(model.showsVideo ? 1 : 0)
             .onAppear { model.update(state) }
             // 受け取った新しい値で従う（閉包が捕まえた `state` は 1 つ前の描画のもので、めくりの後のように描き直しが続かないと
-            // 古い `shouldPlay` のまま止まる。#1628）。
+            // 古い `shouldPlay` のまま止まる）。
             .onChange(of: Key(video: state.video, shouldPlay: state.shouldPlay, shouldPrepare: state.shouldPrepare)) { key in
                 model.update(key.state(calling: state))
             }

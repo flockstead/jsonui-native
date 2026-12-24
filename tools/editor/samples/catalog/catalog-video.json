@@ -53,11 +53,11 @@
                   {
                     "type": "video",
                     "props": {
-                      "url": "https://raw.githubusercontent.com/flockstead/sdui-json-native/0.2.0/docs/images/demo/ripple.mp4",
+                      "url": "https://raw.githubusercontent.com/flockstead/sdui-json-native/0.3.0/docs/images/demo/ripple.mp4",
                       "width": "fill",
                       "aspectRatio": 1.7778,
                       "cornerRadius": 8,
-                      "poster": "https://raw.githubusercontent.com/flockstead/sdui-json-native/0.2.0/docs/images/demo/ripple.jpg",
+                      "poster": "https://raw.githubusercontent.com/flockstead/sdui-json-native/0.3.0/docs/images/demo/ripple.jpg",
                       "autoplay": true,
                       "loop": true,
                       "controls": false,
@@ -132,11 +132,11 @@
                   {
                     "type": "video",
                     "props": {
-                      "url": "https://raw.githubusercontent.com/flockstead/sdui-json-native/0.2.0/docs/images/demo/ripple.mp4",
+                      "url": "https://raw.githubusercontent.com/flockstead/sdui-json-native/0.3.0/docs/images/demo/ripple.mp4",
                       "width": "fill",
                       "aspectRatio": 1.7778,
                       "cornerRadius": 8,
-                      "poster": "https://raw.githubusercontent.com/flockstead/sdui-json-native/0.2.0/docs/images/demo/ripple.jpg",
+                      "poster": "https://raw.githubusercontent.com/flockstead/sdui-json-native/0.3.0/docs/images/demo/ripple.jpg",
                       "contentMode": "fit",
                       "alt": "押して再生する波紋の動画"
                     }
@@ -199,7 +199,7 @@
                   {
                     "type": "video",
                     "props": {
-                      "url": "https://raw.githubusercontent.com/flockstead/sdui-json-native/0.2.0/docs/images/demo/ripple.mp4",
+                      "url": "https://raw.githubusercontent.com/flockstead/sdui-json-native/0.3.0/docs/images/demo/ripple.mp4",
                       "width": "fill",
                       "aspectRatio": 1.7778,
                       "cornerRadius": 8

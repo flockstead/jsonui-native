@@ -7,7 +7,7 @@
 - アクションは action の `type` ごとの決まりから、type とパラメータのキーと、検査を通る最小の見本（example）。
 - 列挙（enums）は、部品の props（共通の見た目は component "*"）とアクションのパラメータのうち、値を列挙で決めるもの。
 - `since`（その能力が入ったライブラリの版）は、今の表の値を残す。無ければ BASE_VERSION（最初の公開の版）。
-- 関数（functions）・exampleScope・追加（additions。type より細かい能力の since。props のキー・値の形・パラメータ・列挙の値）は手で書くので、
+- 関数（functions）・exampleScope・追加（additions。type より細かい能力の since。props のキー・値の形・パラメータ・列挙の値・navigation のキー）は手で書くので、
   そのまま残す。追加が指す部品・props・アクション・パラメータ・列挙の値がスキーマに無ければ落とす（--check も同じ）。
 """
 import json
@@ -92,17 +92,22 @@ def check_additions(schema, table):
     for e in table["enums"]:
         kind = "component" if "component" in e else "action"
         enums[(kind, e[kind], e.get("prop") or e.get("param"))] = e["values"]
+    navigation = set(defs["navigation"]["properties"].keys())
     out = []
     for i, item in enumerate(table.get("additions", [])):
         where = f"additions[{i}]"
         if not isinstance(item.get("since"), str) or not VERSION.fullmatch(item["since"]):
             out.append(f"{where}: since が x.y.z の版でない")
+        if "navigation" in item:
+            if item["navigation"] not in navigation:
+                out.append(f"{where}: navigation.{item['navigation']} がスキーマに無い")
+            continue
         if "component" in item:
             owner, key, known = item["component"], item.get("prop"), props
         elif "action" in item:
             owner, key, known = item["action"], item.get("param"), params
         else:
-            out.append(f"{where}: component か action が要る")
+            out.append(f"{where}: component か action か navigation が要る")
             continue
         if owner not in known or key not in known[owner]:
             out.append(f"{where}: {owner}.{key} がスキーマに無い")
@@ -112,6 +117,9 @@ def check_additions(schema, table):
             out.append(f"{where}: {owner}.{key} の列挙に {item['value']} が無い")
         if "shape" in item and item["shape"] not in ("object", "array", "string", "number"):
             out.append(f"{where}: shape は object・array・string・number のどれか")
+        langs = item.get("languages")
+        if langs is not None and not (isinstance(langs, list) and langs and all(isinstance(x, str) and re.fullmatch("[a-z]{2,3}", x) for x in langs)):
+            out.append(f"{where}: languages は小文字の言語の並び（zh・ko など）")
     return out
 
 

@@ -10,8 +10,10 @@ enum SampleScreens {
     /// 撮るときの `env.now`（2026-11-28T12:00:00+09:00）。今の時刻で進めると、カウントダウンの画面が撮るたびに変わる。Android の `SampleScreens.fixedNow` と同じ。
     static let fixedNow: Int64 = 1_795_834_800_000
 
-    /// リポジトリのいちばん上（このファイルは `examples/ios/Tests/` にある）。
-    static let repository = URL(fileURLWithPath: #filePath)
+    /// リポジトリのいちばん上。CI ではビルドとテストを別の場所のチェックアウトで行うので、台本が `SDUI_REPOSITORY` で渡す。
+    /// 渡されなければ、このファイル（`examples/ios/Tests/` にある）の場所から決める。
+    static let repository = ProcessInfo.processInfo.environment["SDUI_REPOSITORY"].map { URL(fileURLWithPath: $0, isDirectory: true) }
+        ?? URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
     static let samples = repository.appendingPathComponent("tools/editor/samples")
@@ -34,7 +36,7 @@ enum SampleScreens {
 
     /// 期待画像を撮り続ける画面か。部品カタログの `examples/shared/catalog-pictures.json` に書いた画面だけ（OS 標準の部品・絵の
     /// 中身・影・ぼかし・グラデーションなど、描画の記録 ``PaintRecord`` が書けない見た目を見せる画面）。ほかのカタログの画面と
-    /// アプリの見本は、記録と配置・色の検査で確かめる（#1107・#1075。Android の `SampleScreens.pictured` と同じ表）。
+    /// アプリの見本は、記録と配置・色の検査で確かめる（Android の `SampleScreens.pictured` と同じ表）。
     static func pictured(_ app: String, _ screen: String) throws -> Bool {
         guard app == "catalog" else { return false }
         let file = repository.appendingPathComponent("examples/shared/catalog-pictures.json")

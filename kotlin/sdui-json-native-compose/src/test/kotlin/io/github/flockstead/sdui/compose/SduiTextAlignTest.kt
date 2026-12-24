@@ -31,7 +31,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * `text` が文字より広い枠にあるとき、文字のかたまりを `textAlign` の向きに寄せる（仕様 12 節。#82）。
+ * `text` が文字より広い枠にあるとき、文字のかたまりを `textAlign` の向きに寄せる（仕様 12 節）。
  * 文字の大きさはフォントで変わるので共有の表には入れず、置き場所（左端・中央・右端）だけを確かめる。
  * Robolectric の既定の描画では文字の幅が仮の小さな値になるので、折り返しはここでは確かめない（両実装の読み合わせで確かめた）。
  */
@@ -83,7 +83,7 @@ class SduiTextAlignTest {
     }
 
     /**
-     * 行どうしの揃えは画面の向きで決め、段落の中身の向きでは決めない（#92）。`TextAlign.Start` のままだと、
+     * 行どうしの揃えは画面の向きで決め、段落の中身の向きでは決めない。`TextAlign.Start` のままだと、
      * 左から右の画面に置いた右から左の段落（ヘブライ語）だけ、行が右に揃う。
      */
     @Test
@@ -140,7 +140,7 @@ class SduiTextAlignTest {
         }
     }
 
-    /** 左から右の画面に置いた右から左の段落も、行は画面の先頭（左）に揃う（#92）。 */
+    /** 左から右の画面に置いた右から左の段落も、行は画面の先頭（左）に揃う。 */
     @Test
     fun rightToLeftParagraphsInALeftToRightLayoutAlignToTheLeft() {
         assertEquals(List(3) { TextAlign.Left }, lineAligns(LayoutDirection.Ltr))
@@ -153,7 +153,7 @@ class SduiTextAlignTest {
     }
 
     /**
-     * 空の textField のプレースホルダも、入力した文字と同じ幅で textAlign に揃う（iOS の UITextField と同じ。#96）。
+     * 空の textField のプレースホルダも、入力した文字と同じ幅で textAlign に揃う（iOS の UITextField と同じ）。
      * 前はプレースホルダが中身の幅しか取らず、`end` でも先頭に出ていた。
      */
     @Test

@@ -11,6 +11,7 @@ import { NODE_SLOTS, isAppComponent, isBuiltin } from "./catalog.ts";
 import { copyObject, isObject, put, type Json, type JsonObject } from "./json.ts";
 import { withOwnBinds } from "./input-bind.ts";
 import { SAMPLE_IMAGE } from "./sample-media.ts";
+import { shownWords } from "./shown-words.ts";
 import { templateNode } from "./templates.ts";
 
 export interface Step {
@@ -22,7 +23,7 @@ export interface Step {
 export type Path = readonly Step[];
 
 /** 子を `children` の配列に持つ組み込みのコンポーネント。アプリのカスタムコンポーネントも子を持てる（部品の使い方は持てない）。 */
-const CONTAINERS: ReadonlySet<string> = new Set(["column", "row", "stack", "scroll", "marquee", "panel"]);
+const CONTAINERS: ReadonlySet<string> = new Set(["column", "row", "stack", "firstFit", "scroll", "marquee", "panel"]);
 
 /** そのノードが `children` を持てるか。 */
 export function hasChildren(type: string): boolean {
@@ -32,6 +33,16 @@ export function hasChildren(type: string): boolean {
 /** そのノードが持てる、ノード 1 つの置き場所（list の template など）。 */
 export function nodeSlotsOf(type: string): readonly string[] {
   return isBuiltin(type) ? (NODE_SLOTS[type] ?? []) : [];
+}
+
+/** `template` を項目の数だけ繰り返す `row`・`column` か（`children` は描かない。仕様 13 節「並びの繰り返し」）。 */
+export function repeatsTemplate(node: JsonObject): boolean {
+  return (node.type === "row" || node.type === "column") && isNode(node.template);
+}
+
+/** [node] が使っている置き場所も含めた、ノード 1 つの置き場所（`row`・`column` の `template` は書いてあるときだけ）。 */
+export function slotsIn(node: JsonObject & { type: string }): readonly string[] {
+  return repeatsTemplate(node) ? ["template"] : nodeSlotsOf(node.type);
 }
 
 export function isNode(value: unknown): value is JsonObject & { type: string } {
@@ -52,6 +63,14 @@ export function placedNode(type: string): JsonObject {
   if (repeated !== undefined) return { type, ...structuredClone(repeated) };
   // 空の流れる帯は、何も流れず高さも無い。
   if (type === "marquee") return { ...node, children: [{ type: "text", props: { text: "ここにお知らせの文字を書くと、横に流れます", padding: { horizontal: 16, vertical: 8 } } }] };
+  // タブの中身は、写真などを続けて足しても同じタブの中に入るように、タブごとの縦の枠に入れる。
+  if (type === "template:segmentTabs" && Array.isArray(node.children)) {
+    return { ...node, children: node.children.map((child) => {
+      if (!isObject(child) || child.visible === undefined) return child;
+      const { visible, ...content } = child;
+      return { type: "column", props: { spacing: 12, width: "fill" }, visible, children: [content] };
+    }) };
+  }
   const starter = STARTERS[type];
   return starter !== undefined && isObject(node.props) ? { ...node, props: { ...node.props, ...structuredClone(starter) } } : node;
 }
@@ -98,6 +117,9 @@ const REPEATED: Readonly<Record<string, { props: JsonObject; template: JsonObjec
   swipeCards: { props: { items: photos(3), width: "fill", height: 420 }, template: PHOTO },
 };
 
+/** 置いたばかりの「読み込み」に書く取得データの名前（スキーマで空にできない）。 */
+export const NEW_SOURCE = "source";
+
 export function newNode(type: string): JsonObject {
   const template = templateNode(type);
   if (template !== null) return template;
@@ -106,6 +128,8 @@ export function newNode(type: string): JsonObject {
       return { type, props: { text: "テキスト" } };
     case "markdown":
       return { type, props: { text: "## 見出し\n\n本文の **太字** と [リンク](https://example.com)。\n\n- 箇条書き" } };
+    case "html":
+      return { type, props: { text: "<h2>見出し</h2><p>本文の <b>太字</b> と <a href=\"https://example.com\">リンク</a>。</p><ul><li>箇条書き</li></ul>" } };
     case "button":
       return { type, props: { title: "ボタン" } };
     case "image":
@@ -158,7 +182,7 @@ export function newNode(type: string): JsonObject {
     case "swipeCards":
       return { type, props: { items: "${items}" }, template: newNode("text") };
     case "async":
-      return { type, source: "source", content: newNode("text") };
+      return { type, source: NEW_SOURCE, content: newNode("text") };
   }
   return CONTAINERS.has(type) || isAppComponent(type) ? { type, children: [] } : { type };
 }
@@ -232,9 +256,10 @@ function labelOf(node: JsonObject): string {
     // グラフの label は、項目の名前を引くキー（見える文字ではない）。
     if (key === "label" && node.type === "chart") continue;
     const value = props[key];
-    if (typeof value === "string" && value.length > 0) return value;
+    if (typeof value === "string" && value.length > 0) return key === "text" ? shownWords(node.type, props.format, value) : value;
   }
-  return typeof node.id === "string" ? `#${node.id}` : "";
+  // 「この画面の中の場所へ移る」で自動で付けた名前（page-places.ts）は、見ても何か分からないので出さない。
+  return typeof node.id === "string" && !/^(?:page|place)[0-9]+$/.test(node.id) ? `#${node.id}` : "";
 }
 
 /** 木を上から順に平らにした行の一覧（読めないノードは飛ばす）。 */
@@ -243,7 +268,7 @@ export function treeRows(root: Json): TreeRow[] {
   const visit = (node: Json, path: Path, depth: number, slot: string | null): void => {
     if (!isNode(node) || depth > MAX_TREE_DEPTH) return;
     rows.push({ path, depth, type: node.type, slot, label: labelOf(node) });
-    for (const name of nodeSlotsOf(node.type)) {
+    for (const name of slotsIn(node)) {
       if (Object.hasOwn(node, name)) visit(node[name] as Json, [...path, { slot: name }], depth + 1, name);
     }
     if (Array.isArray(node.children)) {
@@ -326,8 +351,8 @@ export function extraOf(node: JsonObject & { type: string }): JsonObject {
 function structuralKeys(node: JsonObject & { type: string }): string[] {
   const empty = (value: unknown) => value === undefined || value === null;
   const keys: string[] = [];
-  if (hasChildren(node.type) && (empty(node.children) || (Array.isArray(node.children) && node.children.every(isNode)))) keys.push("children");
-  for (const slot of nodeSlotsOf(node.type)) if (empty(node[slot]) || isNode(node[slot])) keys.push(slot);
+  if (hasChildren(node.type) && !repeatsTemplate(node) && (empty(node.children) || (Array.isArray(node.children) && node.children.every(isNode)))) keys.push("children");
+  for (const slot of slotsIn(node)) if (empty(node[slot]) || isNode(node[slot])) keys.push(slot);
   return keys;
 }
 
@@ -335,7 +360,7 @@ function structuralKeys(node: JsonObject & { type: string }): string[] {
 export function canInsert(root: Json, parentPath: Path, slot: string): boolean {
   const parent = nodeAt(root, parentPath);
   if (parent === null) return false;
-  if (slot === "children") return hasChildren(parent.type) && (parent.children === undefined || parent.children === null || Array.isArray(parent.children));
+  if (slot === "children") return hasChildren(parent.type) && !repeatsTemplate(parent) && (parent.children === undefined || parent.children === null || Array.isArray(parent.children));
   return nodeSlotsOf(parent.type).includes(slot) && (parent[slot] === undefined || parent[slot] === null);
 }
 

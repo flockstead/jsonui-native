@@ -13,17 +13,28 @@ public struct SduiDateFormat: Sendable, Hashable {
     public enum Language: String, Sendable, CaseIterable {
         case en
         case ja
+        /// 中国語（繁体字）。
+        case zhHant = "zh-Hant"
+        /// 中国語（簡体字）。
+        case zhHans = "zh-Hans"
+        case ko
 
-        /// 言語のタグ（`"ja"`・`"ja-JP"`・`"en_US"` など）の最初の部分を、ASCII の大文字小文字を区別せずに読みます。
+        /// 言語のタグ（`"ja"`・`"ja-JP"`・`"en_US"`・`"zh-TW"` など）を、ASCII の大文字小文字を区別せずに読みます。見るのは
+        /// 最初の部分で、中国語だけは 2 つ目の部分も見ます（`Hant`・`TW`・`HK`・`MO` なら繁体字、ほか・無ければ簡体字）。
         /// 対応していない言語・空の文字列は `nil`。
         public static func of(tag: String) -> Language? {
-            var primary = ""
-            for scalar in tag.unicodeScalars {
-                if scalar == "-" || scalar == "_" { break }
+            // コードポイントの並びで比べる（`String` の `==` は正規等価で比べ、Kotlin と食い違うため）。
+            let parts = tag.unicodeScalars.split(maxSplits: 2, omittingEmptySubsequences: false) { $0 == "-" || $0 == "_" }.map { part in
                 // ASCII の大文字だけを小文字にする（端末のロケールに左右されないように）。
-                primary.unicodeScalars.append((0x41...0x5A).contains(scalar.value) ? Unicode.Scalar(UInt8(scalar.value + 0x20)) : scalar)
+                part.map { (0x41...0x5A).contains($0.value) ? $0.value + 0x20 : $0.value }
             }
-            return allCases.first { $0.rawValue.unicodeScalars.elementsEqual(primary.unicodeScalars) }
+            func matches(_ part: [UInt32], _ name: String) -> Bool { part.elementsEqual(name.unicodeScalars.map(\.value)) }
+            guard let primary = parts.first else { return nil }
+            if matches(primary, "zh") {
+                let traditional = parts.count > 1 && ["hant", "tw", "hk", "mo"].contains { matches(parts[1], $0) }
+                return traditional ? .zhHant : .zhHans
+            }
+            return allCases.first { matches(primary, $0.rawValue) }
         }
     }
 
@@ -138,6 +149,8 @@ public struct SduiDateFormat: Sendable, Hashable {
     /// 日付と時刻（`hour` は 0〜23、`minute`・`second` は 0〜59）を書式どおりの文字列にします。
     func format(_ date: SduiDate, hour: Int, minute: Int, second: Int) -> String {
         var out = ""
+        let words = SduiDateWords.of(language)
+        // 月は 1〜12、曜日は 0〜6（`SduiDate` の不変条件）なので、言葉の添字は配列の中に収まる。
         for token in tokens {
             switch token {
             case let .literal(s): out += s
@@ -147,20 +160,16 @@ public struct SduiDateFormat: Sendable, Hashable {
             case let .month(n):
                 switch n {
                 case 1, 2: out += Self.pad(date.month, n)
-                default: out += Self.monthName(date.month, long: n == 4, language: language)
+                default: out += (n == 4 ? words.longMonths : words.months)[date.month - 1]
                 }
             case let .day(n): out += Self.pad(date.day, n)
-            case let .weekday(n): out += Self.weekdayName(date.weekday, long: n == 4, language: language)
+            case let .weekday(n): out += (n == 4 ? words.longWeekdays : words.weekdays)[date.weekday]
             case let .hour24(n): out += Self.pad(hour, n)
             // 12 時間制は 0 時・12 時を 12 と書く。
             case let .hour12(n): out += Self.pad(hour % 12 == 0 ? 12 : hour % 12, n)
             case let .minute(n): out += Self.pad(minute, n)
             case let .second(n): out += Self.pad(second, n)
-            case .dayPeriod:
-                switch language {
-                case .en: out += hour < 12 ? "AM" : "PM"
-                case .ja: out += hour < 12 ? "午前" : "午後"
-                }
+            case .dayPeriod: out += hour < 12 ? words.am : words.pm
             }
         }
         return out
@@ -169,31 +178,6 @@ public struct SduiDateFormat: Sendable, Hashable {
     private static func pad(_ n: Int, _ width: Int) -> String {
         let s = String(n)
         return String(repeating: "0", count: Swift.max(0, width - s.count)) + s
-    }
-
-    private static let enMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-    private static let enWeekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-    private static let jaWeekdays = ["日", "月", "火", "水", "木", "金", "土"]
-
-    // 月は 1〜12、曜日は 0〜6（`SduiDate` の不変条件）なので、添字は配列の中に収まる。
-    private static func monthName(_ month: Int, long: Bool, language: Language) -> String {
-        switch language {
-        case .en:
-            let name = enMonths[month - 1]
-            return long ? name : String(name.prefix(3))
-        case .ja:
-            return "\(month)月"
-        }
-    }
-
-    private static func weekdayName(_ weekday: Int, long: Bool, language: Language) -> String {
-        switch language {
-        case .en:
-            let name = enWeekdays[weekday]
-            return long ? name : String(name.prefix(3))
-        case .ja:
-            return long ? jaWeekdays[weekday] + "曜日" : jaWeekdays[weekday]
-        }
     }
 }
 

@@ -114,7 +114,7 @@ internal fun rememberSduiScrollHold(): SduiScrollHold = remember { SduiScrollHol
  */
 @Composable
 internal fun SduiScrollStateEffect(sink: SduiScrollStateSink?, spy: SduiScrollSpySource? = null, offset: () -> Float) {
-    sink ?: return
+    if (sink == null || LocalSduiMeasureOnly.current) return
     val density = LocalDensity.current.density
     val current by rememberUpdatedState(sink)
     val measure by rememberUpdatedState(offset)

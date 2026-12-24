@@ -36,7 +36,7 @@ tasks.test {
     inputs.dir(rootProject.file("../schema/samples")).withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
-// io.github.ryusei1026:sdui-json-native-serialization:<VERSION_NAME>。mavenLocal・Maven Central に出す（#10）（sdui-json-native-core と同じ）。
+// io.github.ryusei1026:sdui-json-native-serialization:<VERSION_NAME>。mavenLocal・Maven Central に出す（sdui-json-native-core と同じ）。
 publishing {
     publications {
         create<MavenPublication>("release") {

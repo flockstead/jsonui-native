@@ -1,28 +1,55 @@
-// 折り返す横並び（display: flex と flex-wrap: wrap）を、sdui-json-native の折り返す row（wrap）に写す（#788）。
+// 折り返す横並び（display: flex と flex-wrap: wrap）を、sdui-json-native の折り返す row（wrap）に写す。
 // 純粋な関数（DOM に触らない）。行の分け方は端末が決め直すので、画面の幅が変わっても子が流れ直す。
 import type { FigmaCounterAlign, FigmaNode } from "./layout-tree.ts";
 import { bounds, crossAlign, fillsInside, gapOf, hugSingleLineTexts, mainAlign, singleLine, sortBy } from "./html-geometry.ts";
 import type { SnapshotBox } from "./html-snapshot-types.ts";
 import { innerWidth } from "./html-style.ts";
 
+/** 行に入るかの許し（SduiFlowLayout の tolerance と同じ）。 */
+const LINE_TOLERANCE = 0.5;
+
 type Kid = { box: SnapshotBox; node: FigmaNode };
 
 /**
  * 折り返す row に写せる並びか。flex の横並びで flex-wrap: wrap（wrap-reverse は行の順が逆なので外す）、
- * 描いたら 2 行以上に分かれ、どれかの行に 2 つ以上の子が並び、主軸の揃えが書き始め（折り返す row は spacer を描かず、揃えを書けない）。
- * 伸びる子（flex-grow）のある並び・幅のそろった子の並びは外す（今までどおり行ごとの枠に積む）。
+ * 描いたら 2 行以上に分かれ、どれかの行に 2 つ以上の子が並び、主軸の揃えが書き始め・真ん中・終わり（両端に配る揃えは、折り返す row では書けない）。
+ * 伸びる子（flex-grow）のある並び・幅のそろった子の並びは外す（今までどおり行ごとの枠に積む。伸びる子の最小の幅が書いてあれば、
+ * 後で html-columns.ts が同じ幅の列に書き直す）。
  */
 export function wrapsAsRow(box: SnapshotBox, rows: ReadonlyArray<ReadonlyArray<Kid>>): boolean {
   const flex = box.style.display === "flex" || box.style.display === "inline-flex";
   const direction = box.style["flex-direction"] ?? "row";
   if (!flex || direction !== "row" || box.style["flex-wrap"] !== "wrap") return false;
-  if (rows.length < 2 || !rows.some((row) => row.length > 1)) return false;
-  if (mainAlign(box.style["justify-content"]) !== "MIN") return false;
+  if (rows.length < 2) return false;
+  const align = mainAlign(box.style["justify-content"]);
+  if (align.startsWith("SPACE_")) return false;
   if (rows.some((row) => row.some((k) => (Number.parseFloat(k.box.style["flex-grow"] ?? "0") || 0) > 0))) return false;
   // 幅のそろった子の並び（calc(50% - 4px) の 2 列のカードなど）は、行ごとに等分に伸ばす今までの形のほうが、画面の幅が変わっても列の数を保つ
   // （描いた幅に決めて流すと、幅の狭い端末で 1 列に崩れる）。
   const all = rows.flat();
-  return !all.every((k) => Math.abs(k.box.width - all[0]!.box.width) < 1.5);
+  // どの子も px で幅を決めた並び（150px のカード）は、描いた幅で折り返すのがブラウザと同じ。1 行に 1 つずつに見える並びも、広い端末では横に並ぶ。
+  // 親いっぱいに縮んだ子（width: 600px; max-width: 100%）は、描いた幅に決めるとはみ出すので外す。
+  if (all.length > 1 && all.every((k) => k.box.written?.width === "fixed" && k.box.width < innerWidth(box) - 1.5)) return true;
+  if (!rows.some((row) => row.length > 1)) return false;
+  if (all.every((k) => Math.abs(k.box.width - all[0]!.box.width) < 1.5)) return false;
+  // 真ん中・終わりに寄せた並びは、行ごとに積んだ形でも描いたとおりに写せるので、折り返す所が変わるなら積んだ形のままにする。
+  return align === "MIN" || breaksAsDrawn(rows, innerWidth(box));
+}
+
+/** 折り返す row に流しても、描いた幅で同じ所で折り返すか。子の margin で間を空けた並びは、行の端の margin を数えない分、多く入ることがある。 */
+function breaksAsDrawn(rows: ReadonlyArray<ReadonlyArray<Kid>>, width: number): boolean {
+  const gap = itemGap(rows);
+  return rows.slice(1).every((row, i) => {
+    const before = rows[i]!;
+    const used = before.reduce((n, k) => n + k.box.width, 0) + gap * before.length;
+    return used + sortBy(row, "x")[0]!.box.width > width + LINE_TOLERANCE;
+  });
+}
+
+/** 子の間は、いちばん多く並ぶ行のすき間（1 つだけの行にはすき間が無い）。 */
+function itemGap(rows: ReadonlyArray<ReadonlyArray<Kid>>): number {
+  const widest = rows.reduce((a, b) => (b.length > a.length ? b : a));
+  return gapOf(sortBy(widest, "x").map((k) => k.box), "x");
 }
 
 /**
@@ -36,15 +63,13 @@ export function toWrapRow(frame: FigmaNode, box: SnapshotBox, rows: ReadonlyArra
   frame.layoutMode = "HORIZONTAL";
   frame.layoutWrap = "WRAP";
   frame.children = ordered.map((k) => k.node);
-  // 子の間は、いちばん多く並ぶ行のすき間（1 つだけの行にはすき間が無い）。
-  const widest = rows.reduce((a, b) => (b.length > a.length ? b : a));
-  frame.itemSpacing = gapOf(sortBy(widest, "x").map((k) => k.box), "x");
+  frame.itemSpacing = itemGap(rows);
   frame.counterAxisSpacing = gapOf(rows.map((row) => bounds(row.map((k) => k.box))), "y");
   frame.counterAxisAlignItems = lineAlign(rows);
   frame.primaryAxisAlignItems = "MIN";
   // 中身なり（HUG）・決まった幅の子はそのまま（タグの文字は端末の字の幅で測り直すので、字が少し広くても枠の中で折れない）。
   // 幅いっぱい（FILL）の子は、折り返す row では 1 行を占めるので、行の幅いっぱいに描いた子だけ残し、ほかは描いた幅に決める。
-  // 中に幅いっぱいの孫を持つ HUG の子も描いた幅に決める（HUG の中の fill は端末で崩れる。#680。行を占めさせると折り返しが変わる）。
+  // 中に幅いっぱいの孫を持つ HUG の子も描いた幅に決める（HUG の中の fill は端末で崩れる。行を占めさせると折り返しが変わる）。
   const inner = innerWidth(box);
   for (const k of ordered) {
     // 1 行の短い文字だけのタグは、文字を中身なりにしてタグも中身なりのまま残す（決めた幅だと字が少し広いだけで折れる）。

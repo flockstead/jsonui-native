@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * 骨格の `navigationBar` の `tint`（バーのボタンの色）と `title`（題の文字の色。仕様 18 節、#1621）。[SduiTabHost] の中の
+ * 骨格の `navigationBar` の `tint`（バーのボタンの色）と `title`（題の文字の色。仕様 18 節）。[SduiTabHost] の中の
  * [SduiTopAppBar] が使う。書かなければ今までどおりテーマの背景の上の色。
  */
 @RunWith(RobolectricTestRunner::class)

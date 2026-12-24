@@ -5,7 +5,7 @@ import { MAX_RELEASE_ENTRIES, MAX_RELEASE_NOTE, parseReleaseInput } from "../src
 import { Store } from "../src/store.ts";
 import { createTestDatabase } from "./sqlite-d1.ts";
 
-// リリース（#719）：いくつかの札（画面・テーマ・アプリの骨格）をまとめて公開し、まとめて戻す。
+// リリース：いくつかの札（画面・テーマ・アプリの骨格）をまとめて公開し、まとめて戻す。
 
 const ORIGIN = "https://hosting.example";
 const screen = (text: string) => JSON.stringify({ body: { type: "text", props: { text } } });

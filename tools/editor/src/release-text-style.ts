@@ -1,6 +1,6 @@
 // 公開の前の検査のうち、文字を出さない部品に書いた文字の見た目（仕様 12 節の SduiTextStyle）を見つける純粋な関数。
 //
-// 文字の見た目（fontSize・color・maxLines など）は、文字を出す部品（text・button・markdown・入力・選択）が自分の props から
+// 文字の見た目（fontSize・color・maxLines など）は、文字を出す部品（text・button・markdown・html・入力・選択）が自分の props から
 // 読むだけで、子へは受け継がない（両 OS とも）。column・image などに書いても何も変わらず、報告もしない。
 // 「囲む column に color を書けば中の文字の色が変わる」という書き違いを知らせる。
 // 部品が同じ名前の自分の props を持つもの（divider・progress の color など）は、能力表の部品の props で除く。
@@ -23,6 +23,7 @@ export const TEXT_STYLE_KEYS: readonly string[] = [
   "textAlign",
   "maxLines",
   "minimumScaleFactor",
+  "textOverflow",
   "fontFamily",
   "italic",
   "lineHeight",
@@ -35,6 +36,7 @@ export const NO_TEXT_COMPONENTS: ReadonlySet<string> = new Set([
   "column",
   "row",
   "stack",
+  "firstFit",
   "spacer",
   "scroll",
   "image",

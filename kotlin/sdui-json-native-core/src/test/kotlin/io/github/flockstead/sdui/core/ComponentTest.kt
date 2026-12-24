@@ -1,5 +1,6 @@
 package io.github.flockstead.sdui.core
 
+import io.github.flockstead.sdui.core.component.SduiAlignment
 import io.github.flockstead.sdui.core.component.SduiAsyncPhase
 import io.github.flockstead.sdui.core.component.SduiComponent
 import io.github.flockstead.sdui.core.component.SduiConfettiOrigin
@@ -140,6 +141,7 @@ class ComponentTest {
         fun path(p: JsonPath?): JsonValue = p?.let { JsonValue.Array(it.segments.map { s -> JsonValue.Str(s) }) } ?: JsonValue.Null
         fun entries(list: List<SduiListEntry>): JsonValue =
             JsonValue.Array(list.map { JsonValue.Object(mapOf("index" to JsonValue.Number(it.index.toDouble()), "key" to JsonValue.Str(it.key))) })
+        fun repeated(list: List<SduiListEntry>) = if (list.isEmpty()) emptyArray() else arrayOf("entries" to entries(list))
         fun num(n: Double?): JsonValue = n?.let { JsonValue.Number(it) } ?: JsonValue.Null
         fun obj(kind: String, vararg pairs: Pair<String, JsonValue>) =
             JsonValue.Object(mapOf("component" to JsonValue.Str(kind)) + pairs)
@@ -204,15 +206,25 @@ class ComponentTest {
                 *component.colorGradient?.let { g -> arrayOf("gradient" to JsonValue.Array(g.stops.map { str(it.color.toString()) })) }.orEmpty(),
             )
             is SduiComponent.Button -> obj("button", "title" to str(component.title), "disabled" to JsonValue.Bool(component.disabled))
-            is SduiComponent.Column -> obj("column", "spacing" to num(component.spacing), "alignment" to str(component.alignment.rawValue))
+            is SduiComponent.Column -> obj(
+                "column",
+                "spacing" to num(component.spacing),
+                "alignment" to str(component.alignment.rawValue),
+                *repeated(component.entries),
+            )
             is SduiComponent.Row -> obj(
                 "row",
                 "spacing" to num(component.spacing),
                 "alignment" to str(component.alignment.rawValue),
                 "wrap" to JsonValue.Bool(component.wrap),
                 "lineSpacing" to num(component.lineSpacing),
+                // 書いたときだけ足す（前からの行をそのまま読むため）。
+                *component.minColumnWidth?.let { arrayOf("minColumnWidth" to num(it)) }.orEmpty(),
+                *(if (component.lineAlignment == SduiAlignment.START) emptyArray() else arrayOf("lineAlignment" to str(component.lineAlignment.rawValue))),
+                *repeated(component.entries),
             )
             is SduiComponent.Stack -> obj("stack", "alignment" to str(component.alignment.rawValue))
+            is SduiComponent.FirstFit -> obj("firstFit", "axis" to str(component.axis.rawValue))
             is SduiComponent.Spacer -> obj("spacer", "minLength" to JsonValue.Number(component.minLength))
             is SduiComponent.Scroll -> obj("scroll", "axis" to str(component.axis.rawValue), "showsIndicators" to JsonValue.Bool(component.showsIndicators), "alignment" to str(component.alignment.rawValue), "stickyInset" to JsonValue.Number(component.stickyInset))
             is SduiComponent.Divider -> obj("divider", "thickness" to num(component.thickness), "color" to str(component.color?.toString()))
@@ -322,7 +334,13 @@ class ComponentTest {
                 "color" to str(component.color?.toString()),
             )
             is SduiComponent.List -> obj("list", "axis" to str(component.axis.rawValue), "anchor" to str(component.anchor.rawValue), "spacing" to num(component.spacing), "entries" to entries(component.entries))
-            is SduiComponent.Grid -> obj("grid", "columns" to num(component.columns.toDouble()), "spacing" to num(component.spacing), "entries" to entries(component.entries))
+            is SduiComponent.Grid -> obj(
+                "grid",
+                "columns" to num(component.columns.toDouble()),
+                "spacing" to num(component.spacing),
+                "entries" to entries(component.entries),
+                *component.minColumnWidth?.let { arrayOf("minColumnWidth" to num(it)) }.orEmpty(),
+            )
             is SduiComponent.Pager -> obj(
                 "pager",
                 "entries" to entries(component.entries),
@@ -429,6 +447,17 @@ class ComponentTest {
         return JsonValue.Object(fields)
     }
 
+    /** 上限の長さの壊れた HTML・長い箇条書きでも、長さに比例する時間で読み終える。 */
+    @Test
+    fun longHtmlIsReadInLinearTime() {
+        for (unit in listOf("<li>a", "<p>b", "<b><i>", "&", "</", "<a href='", "<svg>", "<table><td>", "</p>")) {
+            val props = mapOf("text" to JsonValue.Str("<ul><li>a" + unit.repeat(50_000 / unit.length)))
+            val start = System.nanoTime()
+            SduiComponent.resolve("html", props, "props", null, null)
+            assertTrue(System.nanoTime() - start < 5_000_000_000, unit)
+        }
+    }
+
     private fun describeBlock(block: SduiMarkdownBlock, codeBackground: SduiColor): JsonValue {
         fun spans(list: List<SduiTextSpan>) = JsonValue.Array(list.map { compactSpan(it, codeBackground) })
         fun obj(vararg pairs: Pair<String, JsonValue>) = JsonValue.Object(mapOf(*pairs))
@@ -447,6 +476,37 @@ class ComponentTest {
                 "language" to (block.language?.let { JsonValue.Str(it) } ?: JsonValue.Null),
             )
             SduiMarkdownBlock.Divider -> obj("type" to JsonValue.Str("divider"))
+            is SduiMarkdownBlock.Image -> obj(
+                "type" to JsonValue.Str("image"),
+                "url" to JsonValue.Str(block.url),
+                "alt" to (block.alt?.let { JsonValue.Str(it) } ?: JsonValue.Null),
+                "width" to (block.width?.let { JsonValue.Number(it.toDouble()) } ?: JsonValue.Null),
+                "height" to (block.height?.let { JsonValue.Number(it.toDouble()) } ?: JsonValue.Null),
+                "aspectRatio" to JsonValue.Number(block.aspectRatio),
+                "link" to (block.link?.let { JsonValue.Str(it) } ?: JsonValue.Null),
+            )
+            is SduiMarkdownBlock.Table -> obj(
+                "type" to JsonValue.Str("table"),
+                "columnCount" to JsonValue.Number(block.columnCount.toDouble()),
+                "rowCount" to JsonValue.Number(block.rowCount.toDouble()),
+                "cells" to JsonValue.Array(
+                    block.cells.map {
+                        obj(
+                            "row" to JsonValue.Number(it.row.toDouble()),
+                            "column" to JsonValue.Number(it.column.toDouble()),
+                            "rowSpan" to JsonValue.Number(it.rowSpan.toDouble()),
+                            "columnSpan" to JsonValue.Number(it.columnSpan.toDouble()),
+                            "header" to JsonValue.Bool(it.header),
+                            "align" to (it.align?.let { align -> JsonValue.Str(align.rawValue) } ?: JsonValue.Null),
+                            "spans" to spans(it.spans),
+                        )
+                    },
+                ),
+            )
+            is SduiMarkdownBlock.Indented -> {
+                val inner = describeBlock(block.block, codeBackground) as JsonValue.Object
+                JsonValue.Object(inner.fields + ("indent" to JsonValue.Number(block.level.toDouble())))
+            }
         }
     }
 

@@ -149,7 +149,8 @@ final class SduiComponentTable {
             issues.append(SduiIssue(.invalidNode, at: at, "a component must be an object with 'body'"))
             return nil
         }
-        for key in f.keys.sorted(by: JsonValue.utf16Less) where key != "args" && key != "body" {
+        // argTypes（引数の種類の宣言）は道具（エディタ・公開前の検査）のためのもので、描画では読まない。
+        for key in f.keys.sorted(by: JsonValue.utf16Less) where !["args", "argTypes", "body"].contains(key) {
             issues.append(SduiIssue(.invalidNode, at: "\(at).\(key)", "unknown component key '\(key)'"))
         }
         var args: [String: JsonValue] = [:]

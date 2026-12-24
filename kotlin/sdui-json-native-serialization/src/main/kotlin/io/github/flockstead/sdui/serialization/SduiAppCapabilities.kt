@@ -17,7 +17,7 @@ public class SduiFunctionArity(public val minArgs: Int, public val maxArgs: Int?
 }
 
 /**
- * アプリの能力宣言（`schema/app-capabilities.schema.json`。#1069）を、アプリの型と登録から作る・確かめる。
+ * アプリの能力宣言（`schema/app-capabilities.schema.json`）を、アプリの型と登録から作る・確かめる。
  *
  * 宣言は、公開前の検査（`check-screens --capabilities`）が読み、アプリが受けない `custom`・書き忘れた `params`・宣言に無い `env` の
  * キーなどを使う画面を知らせる。手で書くとアプリとずれるので、`custom`（[SduiAppAction] の型）とアプリの画面（[SduiAppRoute]

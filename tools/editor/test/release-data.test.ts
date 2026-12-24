@@ -1,4 +1,4 @@
-// データの契約（src/release-data.ts、#1070）。見本の応答に無いパスを読む式を知らせる。
+// データの契約（src/release-data.ts）。見本の応答に無いパスを読む式を知らせる。
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";

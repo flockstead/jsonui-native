@@ -5,7 +5,7 @@ import { exportBase, exportDump, exportFiles, exportSnapshot, isExportDump } fro
 import { Store } from "../src/store.ts";
 import { createTestDatabase } from "./sqlite-d1.ts";
 
-// 版の正本（D1）を Git に置くファイルに書き出す（#720）。
+// 版の正本（D1）を Git に置くファイルに書き出す。
 
 function setup() {
   const db = createTestDatabase();

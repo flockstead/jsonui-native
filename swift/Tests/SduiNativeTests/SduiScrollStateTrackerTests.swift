@@ -4,7 +4,7 @@ import SwiftUI
 import XCTest
 @testable import SduiNative
 
-/// `scrollState` の節（section）を、測った位置から決める ``SduiScrollStateTracker`` のテスト（#471）。
+/// `scrollState` の節（section）を、測った位置から決める ``SduiScrollStateTracker`` のテスト。
 /// 節 a（0〜400）・b（400〜1400）・c（1400〜1600。短く、末尾まで送っても上端に届かない）。上の余白 64・下の余白 83・
 /// 見えている高さ 800 なので、動かせる最大は 1600 + 147 − 800 = 947。
 @MainActor
@@ -65,7 +65,7 @@ final class SduiScrollStateTrackerTests: XCTestCase {
     }
 
     func testGeometryPicksLastSectionAtTheEnd() {
-        // 末尾まで送ると、上端に届かない最後の節 c を選ぶ（#471。安全領域から推すと末尾と分からず b のままだった）。
+        // 末尾まで送ると、上端に届かない最後の節 c を選ぶ（安全領域から推すと末尾と分からず b のままだった）。
         XCTAssertEqual(section(at: maxOffset, .geometry), "c")
     }
 

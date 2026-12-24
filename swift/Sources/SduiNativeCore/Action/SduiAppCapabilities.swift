@@ -1,7 +1,7 @@
 import Foundation
 
-/// アプリの能力宣言（`schema/app-capabilities.schema.json`。#1069）が、アプリの型（``SduiAppAction``・``SduiAppRoute``）と
-/// 合っているかを確かめる（Kotlin の `SduiAppCapabilities.differences` に当たる。#1081）。
+/// アプリの能力宣言（`schema/app-capabilities.schema.json`）が、アプリの型（``SduiAppAction``・``SduiAppRoute``）と
+/// 合っているかを確かめる（Kotlin の `SduiAppCapabilities.differences` に当たる）。
 ///
 /// 宣言は公開前の検査（`check-screens --capabilities`）が読み、アプリが受けない `custom`・書き忘れた `params` を使う画面を
 /// 知らせる。手で書くとアプリとずれるので、アプリのユニットテストで型と突き合わせる（ずれたらアプリの CI が落ちる）。

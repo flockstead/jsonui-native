@@ -154,5 +154,8 @@
   }
  ],
  "viewportWidth": 390,
- "viewportHeight": 800
+ "viewportHeight": 800,
+ "written": {
+  "width": "fixed"
+ }
 }

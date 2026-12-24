@@ -42,7 +42,7 @@ func publishedClientHeaders() -> [String: String] {
         bucket = UUID().uuidString
         UserDefaults.standard.set(bucket, forKey: key)
     }
-    // X-JsonUI-Library-Version はライブラリの版。配信はこの版で読めない新しい画面の代わりに、読める一番新しい公開済みの版を返す（#1068）。
+    // X-JsonUI-Library-Version はライブラリの版。配信はこの版で読めない新しい画面の代わりに、読める一番新しい公開済みの版を返す。
     var headers = ["X-JsonUI-Bucket": bucket, "X-JsonUI-Platform": "ios", "X-JsonUI-Library-Version": SduiNative.version]
     if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String { headers["X-JsonUI-App-Version"] = version }
     // 端末の言語。配信は画面に言語の版があれば、合う版を返す（無ければ元の日本語の画面。#1626・仕様 16 節）。

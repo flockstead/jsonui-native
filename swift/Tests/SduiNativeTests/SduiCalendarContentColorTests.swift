@@ -4,7 +4,7 @@ import XCTest
 @testable import SduiNative
 import SduiNativeCore
 
-/// `calendar` の選んだ日の丸の上の文字の色（仕様 13.1 節）。塗りの明るさで黒か白にする（Compose と同じ。#1478）。
+/// `calendar` の選んだ日の丸の上の文字の色（仕様 13.1 節）。塗りの明るさで黒か白にする（Compose と同じ）。
 @MainActor
 final class SduiCalendarContentColorTests: XCTestCase {
     func testBrightTintGetsBlackDigits() {

@@ -37,7 +37,7 @@
 ```
 
 - 回転などで画面を作り直すだけのときは、両 OS とも `onAppear`・`onDisappear` は走りません（Android で作り直した後に出直さなかった一覧の項目だけ、`onDisappear` が走ります）。
-- `presentation: "modal"` で上に画面を開いたとき、Android は下の画面の `onDisappear` が走りますが、iOS は走りません（仕様 8 節）。
+- `presentation` が `"sheet"`・`"modal"` の画面を上に開いても、下の画面の `onDisappear` は両 OS とも走りません（閉じて戻っても `onAppear` は走りません）。Android で画面の遷移を自前で描くアプリは、`LocalSduiScreenCover` で覆われていることを伝えてください。
 - `onDisappear` には計測（`track`）だけを置き、遷移（`navigate`・`back`）は置かないでください。閉じた後にも走るので、思わぬ画面で遷移します。アプリのハンドラは必ず返してください（返らないと、閉じた画面の列が残り続けます）。
 
 ### タップ

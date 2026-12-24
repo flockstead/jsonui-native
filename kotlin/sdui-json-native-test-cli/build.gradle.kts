@@ -1,6 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// 画面 JSON のユニットテストを画面のフォルダとテストのフォルダから回すコマンド（純 Kotlin/JVM。Android に依存しない。#1067）。
+// 画面 JSON のユニットテストを画面のフォルダとテストのフォルダから回すコマンド（純 Kotlin/JVM。Android に依存しない）。
 // 利用者の CI 向けに、依存を全部入れた jar 1 つ（build/libs/sdui-test.jar）を :sdui-json-native-test-cli:cliJar で作る。
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -27,10 +27,10 @@ tasks.test {
     // 共有の表 schema/samples/screen-tests を、ファイルに書き出してコマンドで回す（実行器のテストと同じ表）。
     systemProperty("sdui.samplesDir", rootProject.file("../schema/samples").absolutePath)
     inputs.dir(rootProject.file("../schema/samples/screen-tests")).withPathSensitivity(PathSensitivity.RELATIVE)
-    // `explore` で、ライブラリ自身の見本の画面（tools/editor/samples）をデータの契約の見本（examples/shared）とたどる（#1085）。
+    // `explore` で、ライブラリ自身の見本の画面（tools/editor/samples）をデータの契約の見本（examples/shared）とたどる。
     systemProperty("sdui.editorSamplesDir", rootProject.file("../tools/editor/samples").absolutePath)
     systemProperty("sdui.dataContract", rootProject.file("../examples/shared/data-contract.json").absolutePath)
-    // 見本の画面のユニットテスト（tools/editor/screen-tests）を、コマンドで回す（#1125）。
+    // 見本の画面のユニットテスト（tools/editor/screen-tests）を、コマンドで回す。
     systemProperty("sdui.editorScreenTestsDir", rootProject.file("../tools/editor/screen-tests").absolutePath)
     inputs.dir(rootProject.file("../tools/editor/screen-tests")).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.dir(rootProject.file("../tools/editor/samples")).withPathSensitivity(PathSensitivity.RELATIVE)

@@ -2993,6 +2993,31 @@
         "text": "50%OFF"
       },
       "issues": []
+    },
+    {
+      "name": "textScaling and textOverflow can be in a style, and the node wins",
+      "theme": {
+        "styles": {
+          "clock": {
+            "textScaling": "fixed",
+            "textOverflow": "clip",
+            "maxLines": 1
+          }
+        }
+      },
+      "type": "text",
+      "props": {
+        "style": "@style/clock",
+        "text": "9:41",
+        "textScaling": 1.3
+      },
+      "expect": {
+        "textScaling": 1.3,
+        "textOverflow": "clip",
+        "maxLines": 1,
+        "text": "9:41"
+      },
+      "issues": []
     }
   ]
 }

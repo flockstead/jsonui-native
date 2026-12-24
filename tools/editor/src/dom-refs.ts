@@ -1,5 +1,5 @@
 // 描いた要素を命令で動かす所（ダイアログを開く・ポップオーバーを出す・フォーカス・大きさを測る）を、effect でなく
-// ref のコールバックにする（#1730）。React 19 は ref のコールバックが片づけの関数を返せる。
+// ref のコールバックにする。React 19 は ref のコールバックが片づけの関数を返せる。
 import { useCallback, useRef, type RefCallback, type RefObject } from "react";
 
 /** <dialog> を描いたらすぐ showModal で開く ref と、閉じるときなどに使う ref.current。enabled が false なら開かない。 */
@@ -39,5 +39,26 @@ export function useSizeObserver(onSize: (size: { width: number; height: number }
       return () => observer.disconnect();
     },
     [onSize],
+  );
+}
+
+/** 描いたら（key を変えたら）、すぐ上の要素の中を頭まで戻す ref。 */
+export function scrollParentToTop(element: HTMLElement | null): void {
+  if (element?.parentElement) element.parentElement.scrollTop = 0;
+}
+
+/** 右の欄の「内容」の、[shown] と同じ文字の欄（無ければ初めの文字の欄）へカーソルを移す。[picks] なら、写真を選ぶボタンがあればそれを押す。選び直した後に描かれる欄を待つ。 */
+export function focusContentField(shown: string | null, picks = false): void {
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      const button = picks ? document.querySelector<HTMLButtonElement>('section[aria-label="内容"] [data-pick="image"]:enabled') : null;
+      if (button !== null) return button.click();
+      const fields = [...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('section[aria-label="内容"] :is(textarea, input:not([type]), input[type="text"])')].filter((field) => !field.disabled && field.offsetParent !== null);
+      const words = shown?.trim() ?? "";
+      const field = fields.find(({ value }) => words !== "" && value.trim() === words) ?? fields[0];
+      if (field === undefined) return;
+      field.focus();
+      field.setSelectionRange(field.value.length, field.value.length);
+    }),
   );
 }

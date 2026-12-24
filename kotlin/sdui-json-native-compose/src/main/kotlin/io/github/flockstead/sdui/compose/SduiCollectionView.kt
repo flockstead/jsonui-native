@@ -46,11 +46,14 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.flockstead.sdui.core.JsonValue
 import io.github.flockstead.sdui.core.action.SduiScrollRequest
+import io.github.flockstead.sdui.core.component.SduiAlignment
 import io.github.flockstead.sdui.core.component.SduiAsyncPhase
 import io.github.flockstead.sdui.core.component.SduiAxis
+import io.github.flockstead.sdui.core.component.SduiFlowLayout
 import io.github.flockstead.sdui.core.component.SduiListAnchor
 import io.github.flockstead.sdui.core.component.SduiListEntry
 import io.github.flockstead.sdui.core.component.SduiListSection
@@ -58,6 +61,7 @@ import io.github.flockstead.sdui.core.component.SduiSwipeSide
 import io.github.flockstead.sdui.core.data.SduiDataScope
 import io.github.flockstead.sdui.core.document.SduiMenuItem
 import io.github.flockstead.sdui.core.document.SduiNode
+import io.github.flockstead.sdui.core.document.SduiScrollAlign
 import io.github.flockstead.sdui.core.document.SduiSwipeActions
 import io.github.flockstead.sdui.core.style.SduiStyle
 import kotlinx.coroutines.launch
@@ -67,7 +71,8 @@ internal sealed interface SduiCollectionLayout {
     /** [anchor] は並べ始める端（コアが横なら `top` にする）。 */
     data class List(val axis: SduiAxis, val spacing: Double, val anchor: SduiListAnchor = SduiListAnchor.TOP) : SduiCollectionLayout
 
-    data class Grid(val columns: Int, val spacing: Double) : SduiCollectionLayout
+    /** [minColumnWidth] があれば、列の数を幅から決める（幅が決まらない所では [columns]）。 */
+    data class Grid(val columns: Int, val spacing: Double, val minColumnWidth: Double? = null) : SduiCollectionLayout
 }
 
 /**
@@ -126,6 +131,7 @@ internal fun SduiCollectionView(
     startReached: SduiEndReached? = null,
     sections: List<SduiListSection> = emptyList(),
     scrollState: SduiScrollStateSink? = null,
+    reorder: SduiReorder? = null,
 ) {
     // ノードの padding は、項目の並びの外側に、スクロールする範囲の内側として付ける（項目は枠の端までスクロールする。仕様 14.1 節）。
     // [modifier] には padding を入れずに来る。empty を描くときは、その周りに付ける。
@@ -239,19 +245,20 @@ internal fun SduiCollectionView(
                 else -> (lazyIndex[entries[index].key] ?: index) + headOffset
             }
             val offset = if (position is SduiScrollRequest.Position.Key) before else 0
+            val center = (position as? SduiScrollRequest.Position.Key)?.align == SduiScrollAlign.CENTER
             scope.launch {
                 if (layout is SduiCollectionLayout.Grid) {
-                    gridState.sduiScrollTo(target, offset, toEnd, animated, echo)
+                    gridState.sduiScrollTo(target, offset, toEnd, animated, echo, center)
                 } else {
                     // 下から並べる並びは、動き終わった位置で下端にいるかを覚え直す（下端へなら追い直し、ほかへなら追うのをやめる）。
-                    bottomRunner.programmatic { listState.sduiScrollTo(target, offset, toEnd, animated, echo, pinned) }
+                    bottomRunner.programmatic { listState.sduiScrollTo(target, offset, toEnd, animated, echo, pinned, center) }
                 }
             }
             true
         }
         // 下端に付けたままにする。自分でスクロールするとき（Lazy で描くとき）だけ。
         if (bottom && lazy) SduiBottomAnchorEffect(listState, bottomRunner, lastLazyIndex, entries.last().key, count, echo)
-        // onStartReached の無い並びは、先頭にいる間に前へ項目が入っても先頭に留める（#1555。SwiftUI と同じ）。
+        // onStartReached の無い並びは、先頭にいる間に前へ項目が入っても先頭に留める（SwiftUI と同じ）。
         if (lazy && startReached == null) {
             val firstKey = entries.firstOrNull()?.key
             if (layout is SduiCollectionLayout.Grid) {
@@ -299,8 +306,9 @@ internal fun SduiCollectionView(
                                 },
                             )
                         }
+                        val moving = rememberSduiReorderState(reorder, entries, listState, echo, bottomRunner.takeIf { bottom })
                         SduiRefreshBox(refresh, full) {
-                            LazyColumn(full.sduiScrollEcho(echo), state = listState, contentPadding = padding, verticalArrangement = gap, horizontalAlignment = Alignment.Start) {
+                            LazyColumn(full.sduiScrollEcho(echo).sduiReorder(moving, reorder, entries), state = listState, contentPadding = padding, verticalArrangement = gap, horizontalAlignment = Alignment.Start) {
                                 head?.let { item(key = HEADER_KEY, contentType = HEADER) { drawSlot(it, HEADER) } }
                                 if (header != null && groups.isNotEmpty()) {
                                     groups.forEach { group ->
@@ -312,6 +320,11 @@ internal fun SduiCollectionView(
                                             }
                                         }
                                         items(group.rows, key = { "r" + it.key }, contentType = { SECTION_ROW }) { drawEntry(it) }
+                                    }
+                                } else if (moving != null && reorder != null) {
+                                    // 指で並べ替えている間は、その間だけの並びで描く（仕様 14.1 節）。
+                                    items(moving.order ?: entries, key = { it.key }) { entry ->
+                                        SduiReorderRow(moving, reorder, entry, count, "$location.template") { drawEntry(entry) }
                                     }
                                 } else {
                                     items(entries, key = { it.key }) { drawEntry(it) }
@@ -345,7 +358,7 @@ internal fun SduiCollectionView(
                 val columns = maxOf(layout.columns, 1)
                 val gap = Arrangement.spacedBy(layout.spacing.dp)
                 if (lazy) {
-                    // list と同じく、onStartReached のある grid だけ、頭が見えていても頭の次の項目の位置を保つ（#807）。
+                    // list と同じく、onStartReached のある grid だけ、頭が見えていても頭の次の項目の位置を保つ。
                     if (head != null && startReached != null) {
                         SduiKeepUnderHead(
                             gridState,
@@ -355,7 +368,7 @@ internal fun SduiCollectionView(
                         )
                     }
                     SduiRefreshBox(refresh, full) {
-                        LazyVerticalGrid(GridCells.Fixed(columns), full.sduiScrollEcho(echo), state = gridState, contentPadding = padding, verticalArrangement = gap, horizontalArrangement = gap) {
+                        LazyVerticalGrid(layout.cells(columns), full.sduiScrollEcho(echo), state = gridState, contentPadding = padding, verticalArrangement = gap, horizontalArrangement = gap) {
                             head?.let { item(key = HEADER_KEY, span = { GridItemSpan(maxLineSpan) }, contentType = HEADER) { drawSlot(it, HEADER) } }
                             items(entries, key = { it.key }) { Box(Modifier.fillMaxWidth()) { drawEntry(it) } }
                             foot?.let { item(key = FOOTER_KEY, span = { GridItemSpan(maxLineSpan) }, contentType = FOOTER) { drawSlot(it, FOOTER) } }
@@ -366,13 +379,27 @@ internal fun SduiCollectionView(
                     val even = constraints.hasBoundedWidth
                     Column(Modifier.padding(padding), verticalArrangement = gap) {
                         head?.let { drawSlot(it, HEADER) }
-                        entries.chunked(columns).forEach { row ->
-                            Row(horizontalArrangement = gap, verticalAlignment = Alignment.Top) {
-                                row.forEach { entry ->
-                                    key(entry.key) { Box(if (even) Modifier.weight(1f) else Modifier) { drawEntry(entry) } }
+                        if (even && layout.minColumnWidth != null) {
+                            // 列の数を幅から決める。升は列の幅いっぱい（欠けた最後の行も同じ幅）。
+                            SduiWrapLayout(
+                                Modifier,
+                                layout.spacing.dp,
+                                layout.spacing.dp,
+                                SduiAlignment.START,
+                                minColumnWidth = layout.minColumnWidth,
+                                limitsColumnsToChildren = false,
+                            ) {
+                                entries.forEach { entry -> key(entry.key) { Box(Modifier.fillMaxWidth()) { drawEntry(entry) } } }
+                            }
+                        } else {
+                            entries.chunked(columns).forEach { row ->
+                                Row(horizontalArrangement = gap, verticalAlignment = Alignment.Top) {
+                                    row.forEach { entry ->
+                                        key(entry.key) { Box(if (even) Modifier.weight(1f) else Modifier) { drawEntry(entry) } }
+                                    }
+                                    // 最後の行が欠けても、1 列の幅は同じにする。
+                                    if (even) repeat(columns - row.size) { Box(Modifier.weight(1f)) }
                                 }
-                                // 最後の行が欠けても、1 列の幅は同じにする。
-                                if (even) repeat(columns - row.size) { Box(Modifier.weight(1f)) }
                             }
                         }
                         foot?.let { drawSlot(it, FOOTER) }
@@ -380,6 +407,22 @@ internal fun SduiCollectionView(
                 }
             }
         }
+    }
+}
+
+/** 自分でスクロールする `grid` の列。`minColumnWidth` があれば、幅からコアが決めた数にする（仕様 14.1 節）。 */
+private fun SduiCollectionLayout.Grid.cells(columns: Int): GridCells = minColumnWidth?.let { SduiMinWidthCells(it, spacing) } ?: GridCells.Fixed(columns)
+
+/** [minColumnWidth]（dp）以上の同じ幅の列。列の数は、画素に丸める前の間隔 [gap]（dp）で決める（スクロールしない `grid`・`row` と同じ数にする）。余りの画素は前の列から 1 つずつ配る（`GridCells.Fixed` と同じ）。 */
+internal data class SduiMinWidthCells(val minColumnWidth: Double, val gap: Double) : GridCells {
+    override fun Density.calculateCrossAxisCellSizes(
+        availableSize: Int,
+        spacing: Int,
+    ): List<Int> {
+        val width = availableSize.toDp().value.toDouble()
+        val count = SduiFlowLayout.columns(width, gap, minColumnWidth)?.count ?: 1
+        val cells = maxOf(0, availableSize - spacing * (count - 1))
+        return List(count) { cells / count + if (it < cells % count) 1 else 0 }
     }
 }
 
@@ -446,7 +489,7 @@ internal fun SduiAsyncView(
         when {
             // 高さを合わせる判定は row のすぐ中の子だけ（仕様 14.4 節）。async の中の山には渡さない。
             // 枠の大きさを決めるスタイル（[ownsFrame]）が無ければ、async は自分の枠を持たず、中身は親の並びに直に置いたように
-            // 大きさを決める（背景・枠線などの見た目は [decoration] に入っていて、中身の外枠に描く。仕様 14.2 節、#573）。
+            // 大きさを決める（背景・枠線などの見た目は [decoration] に入っていて、中身の外枠に描く。仕様 14.2 節）。
             // あれば、そのスタイルの枠で包む（Swift の ZStack と同じ）。
             slotNode != null -> if (style.ownsFrame) {
                 Box(modifier) { SduiNodeView(slotNode, "$location.${phase.rawValue}", locals, itemKeys, context) }
@@ -473,8 +516,8 @@ internal fun SduiAsyncView(
 
 /**
  * 項目の無い `list`・`grid`・`pager` の `empty` を描く。スタイルによらず、囲むノードの [modifier]（`id` の枠・読み上げ・タップ・
- * `padding`）を付けた枠で包む（SwiftUI では囲むノードの修飾が `empty` の外に付くのと同じ。#525）。
- * スタイルが既定でも修飾を捨てない。親の並びの印は渡さない。残りを分け合うか（自分か empty の主軸が fill。#554）は囲むノードが決め、
+ * `padding`）を付けた枠で包む（SwiftUI では囲むノードの修飾が `empty` の外に付くのと同じ）。
+ * スタイルが既定でも修飾を捨てない。親の並びの印は渡さない。残りを分け合うか（自分か empty の主軸が fill）は囲むノードが決め、
  * その weight は [modifier] に入っている（仕様 14 節。swipeCards の #481 と同じ形）。
  * 小さい `empty` は左上に置く（SwiftUI の既定の並べ方と同じ）。
  */

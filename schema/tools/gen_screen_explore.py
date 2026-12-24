@@ -1,4 +1,4 @@
-# 画面の状態をたどる検査（docs/spec/screen-explore.md、#1085）の表を書き出す。
+# 画面の状態をたどる検査（docs/spec/screen-explore.md）の表を書き出す。
 # 使い方: python3 schema/tools/gen_screen_explore.py schema/samples/screen-explore/basic.json
 import json, sys
 
@@ -326,13 +326,13 @@ cases += [
         ], "states": 3, "truncated": False},
     },
     {
-        "name": "textField は空・日本語・絵文字と上限ちょうどの文字。maxLength を超える候補（テスト＝3 文字）は入れない",
+        "name": "textField は空・日本語・絵文字と上限ちょうどの文字。maxLength を超える候補（テスト＝3 文字）と、今の表示と同じ文字（null の欄の空）は入れない",
         "screen": col({"type": "textField", "id": "q", "props": {"bind": "q", "maxLength": 2}},
                       text("n", "${state.q + 1}"), state={"q": None}),
         "expect": {"findings": [
             {"kind": "typeMismatch", "code": "+", "location": "body.children.1.props.text",
-             "steps": [step("q", "body.children.0", "input", value="")],
-             "test": {"steps": [{"input": {"id": "q", "value": ""}}, end({"q": ""})]}},
+             "steps": [step("q", "body.children.0", "input", value="❤️")],
+             "test": {"steps": [{"input": {"id": "q", "value": "❤️"}}, end({"q": "❤️"})]}},
         ], "states": 4, "truncated": False},
     },
     {
@@ -408,6 +408,17 @@ cases += [
         "expect": {"findings": [
             {"kind": "undefinedRead", "code": "state.picked.name", "location": "body.children.1.props.text",
              "steps": [step("row", "body.children.0.template")], "test": None},
+        ], "states": 2, "truncated": False},
+    },
+    {
+        "name": "描画で走らないイベントは手にしない（scroll の onTap、改行する入力欄の onSubmit）。押せるものにも数えない（出ない scroll の onTap は neverOperable でなく、scroll だけが残れば deadEnd）",
+        "screen": col(button("go", [{"type": "setState", "path": "done", "value": True}], visible="${!state.done}"),
+                      {"type": "scroll", "id": "area", "children": [], "onTap": [{"type": "setState", "path": "bad", "value": {}}]},
+                      {"type": "scroll", "id": "gone", "visible": "${state.done == null}", "children": [], "onTap": [{"type": "back"}]},
+                      text("name", "${state.bad.name}"), state={"done": False, "bad": None}),
+        "expect": {"findings": [
+            {"kind": "deadEnd", "code": "", "location": "body", "steps": [step("go", "body.children.0")],
+             "test": {"steps": [{"tap": "go"}, end({"done": True, "bad": None})]}},
         ], "states": 2, "truncated": False},
     },
     {

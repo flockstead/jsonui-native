@@ -1,6 +1,6 @@
 import Foundation
 
-/// 画面ドキュメントの `navigation`（仕様 1.4 節）。画面のタイトルと、ナビゲーションバーの出し方・右側のボタンを書く。
+/// 画面ドキュメントの `navigation`（仕様 1.4 節）。画面のタイトルと、ナビゲーションバーの出し方・左右のボタンを書く。
 ///
 /// ```json
 /// "navigation": {
@@ -51,8 +51,10 @@ public struct SduiNavigation: Sendable, Hashable {
         case large
     }
 
-    /// バーの右側のボタン（評価する前）。アプリは ``resolve(in:report:)`` の結果（``SduiNavigationBar/Item``）を使う。
+    /// バーのボタン（評価する前）。アプリは ``resolve(in:report:)`` の結果（``SduiNavigationBar/Item``）を使う。
     struct Action: Sendable, Hashable {
+        /// 書いてある列のキー（`actions` か `leadingActions`）。
+        let key: String
         let id: String
         let label: SduiBinding
         let icon: SduiBinding?
@@ -60,6 +62,15 @@ public struct SduiNavigation: Sendable, Hashable {
         let onTap: SduiActionList
         /// 元の JSON の添字（報告の場所に使う）。
         let index: Int
+
+        /// 報告・アクションの場所の頭（`navigation.actions.0`）。
+        var location: String { "navigation.\(key).\(index)" }
+    }
+
+    /// 題の代わりに出す画像（評価する前）。アプリは ``resolve(in:report:)`` の結果（``SduiNavigationBar/TitleImage``）を使う。
+    struct TitleImage: Sendable, Hashable {
+        let url: SduiBinding
+        let aspectRatio: Double
     }
 
     /// バーの検索欄（評価する前）。アプリは ``resolve(in:report:)`` の結果（``SduiNavigationBar/Search``）を使う。
@@ -78,10 +89,18 @@ public struct SduiNavigation: Sendable, Hashable {
     public let barStyle: BarStyle
     /// この画面を出している間の見た目（`system` なら固定しない。仕様 1.4 節）。
     public let appearance: SduiAppearance
-    /// タイトルの出し方（仕様 1.4 節）。
+    /// タイトルの出し方（仕様 1.4 節）。`titleImage` のある画面はいつも `inline`。
     public let titleDisplay: TitleDisplay
+    let titleImage: TitleImage?
     let actions: [Action]
+    let leadingActions: [Action]
     let search: Search?
+
+    /// 左のボタンがあるか（レンダラが、閉じるボタンとの並びを決めるのに使う）。
+    package var hasLeadingActions: Bool { !leadingActions.isEmpty }
+
+    /// 左右のボタンすべて（右側が先）。画面のテスト・たどる検査が使う。
+    var buttons: [Action] { actions + leadingActions }
 
     /// アイコンの名前の形（`share`・`heart.fill`）。名前があるかは描く側が決める（`schema/icons.json`）。
     static func isIconName(_ s: String) -> Bool {
@@ -123,13 +142,51 @@ public struct SduiNavigation: Sendable, Hashable {
         let appearance = choice(f["appearance"], default: SduiAppearance.system, at: "\(location).appearance", issues: &issues)
         let titleDisplay = choice(f["titleDisplay"], default: TitleDisplay.inline, at: "\(location).titleDisplay", issues: &issues)
 
+        let titleImage = parseTitleImage(f["titleImage"], location: "\(location).titleImage", issues: &issues)
+        // `id` は左右を合わせて一意。重なったら右側（`actions`）のものを使う。
+        var seen: [String] = []
+        let actions = parseActions(f["actions"], key: "actions", location: "\(location).actions", seen: &seen, issues: &issues)
+        let leadingActions = parseActions(
+            f["leadingActions"], key: "leadingActions", location: "\(location).leadingActions", seen: &seen, issues: &issues
+        )
+        let search = parseSearch(f["search"], location: "\(location).search", issues: &issues)
+        return SduiNavigation(
+            title: title, bar: bar, back: back, barStyle: barStyle, appearance: appearance,
+            titleDisplay: titleImage == nil ? titleDisplay : .inline, titleImage: titleImage, actions: actions, leadingActions: leadingActions,
+            search: search
+        )
+    }
+
+    /// `titleImage`（仕様 1.4 節）。無い・`null` なら `nil`。形の誤りは報告して `nil`（題の文字を出す）。
+    private static func parseTitleImage(_ value: JsonValue?, location: String, issues: inout [SduiIssue]) -> TitleImage? {
+        guard let value, value != .null else { return nil }
+        guard case let .object(f) = value else {
+            issues.append(SduiIssue(.invalidNavigation, at: location, "titleImage must be an object"))
+            return nil
+        }
+        guard let url = f["url"], url.stringValue != nil else {
+            issues.append(SduiIssue(.invalidNavigation, at: "\(location).url", Self.titleImageURLMessage))
+            return nil
+        }
+        guard let ratio = f["aspectRatio"]?.numberValue, ratio.isFinite, ratio > 0 else {
+            issues.append(SduiIssue(.invalidNavigation, at: "\(location).aspectRatio", "titleImage needs a positive number 'aspectRatio' (width / height)"))
+            return nil
+        }
+        return TitleImage(url: SduiNode.compileCollecting(url, location: "\(location).url", into: &issues), aspectRatio: ratio)
+    }
+
+    private static let titleImageURLMessage = "titleImage needs a string 'url'"
+
+    /// `actions`・`leadingActions` の列。読めないボタンは報告して読み飛ばす。`seen` は先に読んだボタンの `id`。
+    private static func parseActions(
+        _ value: JsonValue?, key: String, location: String, seen: inout [String], issues: inout [SduiIssue]
+    ) -> [Action] {
         var actions: [Action] = []
-        switch f["actions"] {
+        switch value {
         case nil, .null?: break
         case let .array(items)?:
-            var seen: [String] = []
             for (i, item) in items.enumerated() {
-                let at = "\(location).actions.\(i)"
+                let at = "\(location).\(i)"
                 guard case let .object(a) = item else {
                     issues.append(SduiIssue(.invalidNavigation, at: at, "an action must be an object"))
                     continue
@@ -167,16 +224,12 @@ public struct SduiNavigation: Sendable, Hashable {
                 }
                 seen.append(id)
                 let onTap = SduiActionList.parse(a["onTap"], location: "\(at).onTap", issues: &issues)
-                actions.append(Action(id: id, label: label, icon: icon, badge: badge, onTap: onTap, index: i))
+                actions.append(Action(key: key, id: id, label: label, icon: icon, badge: badge, onTap: onTap, index: i))
             }
         default:
-            issues.append(SduiIssue(.invalidNavigation, at: "\(location).actions", "actions must be an array"))
+            issues.append(SduiIssue(.invalidNavigation, at: location, "\(key) must be an array"))
         }
-        let search = parseSearch(f["search"], location: "\(location).search", issues: &issues)
-        return SduiNavigation(
-            title: title, bar: bar, back: back, barStyle: barStyle, appearance: appearance, titleDisplay: titleDisplay, actions: actions,
-            search: search
-        )
+        return actions
     }
 
     /// `search`（仕様 1.4 節）。無い・`null` なら `nil`。オブジェクトでない・`bind` が読めないときは報告して `nil`（検索欄を出さない）。
@@ -227,6 +280,7 @@ public struct SduiNavigation: Sendable, Hashable {
     /// 報告の場所は `navigation.…`（ドキュメントのルートの `navigation`）。
     ///
     /// - タイトル: 文字列・数値・bool は `${}` の埋め込みと同じ形。`null` はタイトル無し。配列・オブジェクトは報告してタイトル無し。
+    /// - 題の画像: `url` が空でない文字列のときだけ。`null`・空文字は報告せずに画像無し（題の文字を出す）。それ以外は報告して画像無し。
     /// - ボタンの文字: 同じ形。`null` は空文字。配列・オブジェクトは報告して空文字。
     /// - アイコン: アイコンの名前の形の文字列だけ。それ以外は報告してアイコン無し（文字で描く）。`null` は報告せずにアイコン無し。
     /// - バッジ: タブのバッジと同じ（``SduiAppDocument/resolve(in:report:)``）。`null`・`false`・空文字・1 未満の数・整数でない数は
@@ -244,8 +298,8 @@ public struct SduiNavigation: Sendable, Hashable {
             case let v: resolvedTitle = SduiTemplate.embed(v)
             }
         }
-        let items = actions.map { action -> SduiNavigationBar.Item in
-            let at = "navigation.actions.\(action.index)"
+        func item(_ action: Action) -> SduiNavigationBar.Item {
+            let at = action.location
             let label: String
             switch action.label.evaluate(in: scope, report: report) {
             case .array, .object:
@@ -272,9 +326,21 @@ public struct SduiNavigation: Sendable, Hashable {
             )
         }
         return SduiNavigationBar(
-            title: resolvedTitle, bar: bar, back: back, barStyle: barStyle, appearance: appearance, titleDisplay: titleDisplay, items: items,
+            title: resolvedTitle, bar: bar, back: back, barStyle: barStyle, appearance: appearance, titleDisplay: titleDisplay,
+            titleImage: titleImage.flatMap { resolveTitleImage($0, in: scope, report: report) },
+            centersTitle: titleImage != nil, items: actions.map(item), leadingItems: leadingActions.map(item),
             search: search.map { resolveSearch($0, in: scope, report: report) }
         )
+    }
+
+    private func resolveTitleImage(_ image: TitleImage, in scope: SduiScope, report: SduiIssueReporter?) -> SduiNavigationBar.TitleImage? {
+        switch image.url.evaluate(in: scope, report: report) {
+        case .null: return nil
+        case let .string(url): return url.isEmpty ? nil : SduiNavigationBar.TitleImage(url: url, aspectRatio: image.aspectRatio)
+        default:
+            report?(SduiIssue(.invalidNavigation, at: "navigation.titleImage.url", Self.titleImageURLMessage))
+            return nil
+        }
     }
 
     private func resolveSearch(_ search: Search, in scope: SduiScope, report: SduiIssueReporter?) -> SduiNavigationBar.Search {
@@ -303,7 +369,7 @@ public struct SduiNavigation: Sendable, Hashable {
 
 /// ``SduiNavigation`` の式を評価した、バーに描く値。Kotlin の `SduiNavigationBar` と同じ。
 public struct SduiNavigationBar: Sendable, Hashable {
-    /// バーの右側のボタン。
+    /// バーのボタン（右側の ``items`` と左側の ``leadingItems``）。
     public struct Item: Sendable, Hashable {
         /// 同じ画面の中で一意の名前。
         public let id: String
@@ -315,7 +381,7 @@ public struct SduiNavigationBar: Sendable, Hashable {
         public let badge: String?
         /// 押したときに実行するアクション列。
         public let onTap: SduiActionList
-        /// ``onTap`` の場所（`navigation.actions.<元の添字>.onTap`）。`SduiActionRunner` に渡すと、実行時の報告がパースと同じ場所になる。
+        /// ``onTap`` の場所（`navigation.actions.<元の添字>.onTap`。左側のボタンは `navigation.leadingActions.…`）。`SduiActionRunner` に渡すと、実行時の報告がパースと同じ場所になる。
         public let onTapLocation: String
 
         init(
@@ -330,6 +396,22 @@ public struct SduiNavigationBar: Sendable, Hashable {
         }
     }
 
+    /// 題の代わりに出す画像（仕様 1.4 節の `titleImage`）。読み上げと、画像を出せないときの文字は ``SduiNavigationBar/title``。
+    public struct TitleImage: Sendable, Hashable {
+        /// 画像の高さの上限（pt / dp）。バーの高さは変えない。幅は高さと ``aspectRatio`` で決め、入らなければ比を保って縮める。
+        public static let maxHeight: Double = 32
+
+        /// 画像の URL（空でない）。取得はアプリが `image` の部品と同じ仕組みで行う。
+        public let url: String
+        /// 幅 ÷ 高さ（0 より大きい）。
+        public let aspectRatio: Double
+
+        init(url: String, aspectRatio: Double) {
+            self.url = url
+            self.aspectRatio = aspectRatio
+        }
+    }
+
     /// 画面のタイトル。`nil` なら出さない。
     public let title: String?
     public let bar: SduiNavigation.Bar
@@ -341,7 +423,15 @@ public struct SduiNavigationBar: Sendable, Hashable {
     public let appearance: SduiAppearance
     /// タイトルの出し方（既定は `inline`）。
     public let titleDisplay: SduiNavigation.TitleDisplay
+    /// 題の代わりに出す画像。`nil` なら題の文字を出す。
+    public let titleImage: TitleImage?
+    /// 題をバーの真ん中に置くか（`titleImage` が読めた画面。画像を出せずに題の文字を出すときも動かさない。仕様 1.4 節）。
+    /// iOS の標準のバーは、いつも真ん中に置く。
+    public let centersTitle: Bool
+    /// バーの右側のボタン。
     public let items: [Item]
+    /// バーの左側のボタン（戻る・閉じるボタンの後ろに、並びどおりに出す）。
+    public let leadingItems: [Item]
     /// バーの検索欄。`nil` なら出さない。
     public let search: Search?
 
@@ -404,7 +494,8 @@ public struct SduiNavigationBar: Sendable, Hashable {
     init(
         title: String? = nil, bar: SduiNavigation.Bar = .visible, back: SduiNavigation.Back = .auto,
         barStyle: SduiNavigation.BarStyle = .automatic, appearance: SduiAppearance = .system,
-        titleDisplay: SduiNavigation.TitleDisplay = .inline, items: [Item] = [], search: Search? = nil
+        titleDisplay: SduiNavigation.TitleDisplay = .inline, titleImage: TitleImage? = nil,
+        centersTitle: Bool = false, items: [Item] = [], leadingItems: [Item] = [], search: Search? = nil
     ) {
         self.title = title
         self.bar = bar
@@ -412,7 +503,10 @@ public struct SduiNavigationBar: Sendable, Hashable {
         self.barStyle = barStyle
         self.appearance = appearance
         self.titleDisplay = titleDisplay
+        self.titleImage = titleImage
+        self.centersTitle = centersTitle
         self.items = items
+        self.leadingItems = leadingItems
         self.search = search
     }
 }

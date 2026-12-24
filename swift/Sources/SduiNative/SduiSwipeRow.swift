@@ -282,8 +282,8 @@ private struct SwipeAccessibility: ViewModifier {
         let entries = titles.leading.enumerated().map { (SduiSwipeSide.leading, $0.offset, $0.element) }
             + titles.trailing.enumerated().map { (SduiSwipeSide.trailing, $0.offset, $0.element) }
         // 行を 1 つの要素にまとめ、その要素に操作を載せる（まとめないと、行の中の要素ごとに分かれて操作が出ない。Compose と同じ）。
-        // 行の中の枠は読み上げの入れ物にしない（入れ物があると、まとまりが分かれて操作が出ない。#472）。
-        let combined = content.environment(\.sduiAccessibilityGrouped, true).accessibilityElement(children: .combine)
+        // 行の中の枠は読み上げの入れ物にしない（入れ物があると、まとまりが分かれて操作が出ない）。
+        let combined = content.environment(\.sduiAccessibilityGrouped, true).environment(\.sduiAccessibilityCombined, true).accessibilityElement(children: .combine)
         return entries.reduce(AnyView(combined)) { view, entry in
             AnyView(view.accessibilityAction(named: Text(verbatim: entry.2)) { select(entry.0, entry.1) })
         }

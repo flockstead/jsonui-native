@@ -1,6 +1,6 @@
 import org.gradle.api.artifacts.type.ArtifactTypeDefinition
 
-// 下限の Kotlin（libs.versions.toml の kotlin-floor）のアプリから、公開する成果物を読めるかを確かめる（#1751。公開しない）。
+// 下限の Kotlin（libs.versions.toml の kotlin-floor）のアプリから、公開する成果物を読めるかを確かめる（公開しない）。
 // src/floor の小さなアプリのコードを、下限の版の Kotlin のコンパイラ（Compose・serialization のプラグインも同じ版）で作る。依存はアプリと同じ「公開 API の側」だけを見る
 // （kotlin-stdlib や kotlinx の版も、アプリで Gradle が選ぶものと同じになる）。
 // Gradle のプラグインとしての古い Kotlin は、このビルドの AGP・Gradle では動かないので、コンパイラだけを直接呼ぶ。

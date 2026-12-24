@@ -1,0 +1,10 @@
+body scroll @0,116 402x675 w=fill h=fill bg=#1C1814
+body.children.0 column @0,116 402x621 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,128 370x577 w=fill
+body.children.0.children.0.children.0 text @16,128 12x16 | font=13 weight=600 color=#A89C8F ink=#B3A699
+body.children.0.children.0.children.1 column @16,152 370x436 pad=16,16,16,16 w=fill bg=#26211C r=12 fill=#25201B tl=#1C1814
+body.children.0.children.0.children.1.children.0 html @32,168 338x116 | font=14 color=#EDE6DC
+body.children.0.children.0.children.1.children.1 html @32,295 338x165 | font=14 color=#EDE6DC
+body.children.0.children.0.children.1.children.2 html @32,472 338x99 | font=14 color=#EDE6DC
+body.children.0.children.0.children.2 text @16,595 370x59 pad=8,10,8,10 w=fill bg=#332C25 r=8 | font=12 family=monospace color=#A89C8F fill=#322B24 ink=#B8AB9D
+body.children.0.children.0.children.3 text @16,662 361x43 | font=12 color=#A89C8F ink=#BAAD9F

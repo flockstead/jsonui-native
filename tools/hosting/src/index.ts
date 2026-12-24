@@ -32,7 +32,7 @@ export interface Env {
   PUBLIC_LIMITER?: RateLimiter;
   /** `insecure-local` にすると、localhost からの要求だけ認証を飛ばす（wrangler dev 用。.dev.vars に書く）。 */
   AUTH_MODE?: string;
-  /** 元の版（言語を付けずに作った画面）の言語（`ja` など。#1626）。言語の版を選ぶときに元の版もこの言語の候補にする。 */
+  /** 元の版（言語を付けずに作った画面）の言語（`ja` など）。言語の版を選ぶときに元の版もこの言語の候補にする。 */
   BASE_LOCALE?: string;
 }
 

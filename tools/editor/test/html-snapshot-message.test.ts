@@ -138,7 +138,7 @@ test("snapshotScript: 印・合言葉・待つ時間を埋め込み、関数の�
   function snapshotLike(): string {
     return "</script><p>";
   }
-  const source = snapshotScript(snapshotLike, "合言葉", 3000.4, -5);
+  const source = snapshotScript(snapshotLike, () => () => [], "合言葉", 3000.4, -5);
   assert.ok(source.includes(JSON.stringify(SNAPSHOT_MESSAGE_TYPE)));
   assert.ok(source.includes('"合言葉"'));
   assert.ok(source.includes("wait(3000)"));
@@ -181,7 +181,7 @@ test("parseSnapshotMessage: 締め切り・読んだ時刻は ±1e15 までの�
   }
 });
 
-// JS ありの取り込み（既定）は枠から届いた箱の木をこの検査で写すので、読み取りが残す項目を落とすと JS 無しの取り込みと形が変わる（#1042）。
+// JS ありの取り込み（既定）は枠から届いた箱の木をこの検査で写すので、読み取りが残す項目を落とすと JS 無しの取り込みと形が変わる。
 test("parseSnapshotMessage: 見本の読み取りの結果は、項目を 1 つも落とさずに写す", async () => {
   const { readdirSync, readFileSync } = await import("node:fs");
   const { join } = await import("node:path");
@@ -213,4 +213,19 @@ test("parseSnapshotMessage: 選択肢は上限ちょうどまで受け、超え�
   const choices = (n: number) => Array.from({ length: n }, (_, i) => ({ value: String(i), label: `選択肢${i}` }));
   for (const n of [MAX_CHOICES - 1, MAX_CHOICES]) assert.equal(parseSnapshotMessage(message(box([], { choices: choices(n) })), NONCE)?.kind, "box", String(n));
   assert.equal(parseSnapshotMessage(message(box([], { choices: choices(MAX_CHOICES + 1) })), NONCE)?.kind, "rejected");
+});
+
+test("parseSnapshotMessage: CSS に書いた幅の決め方（written）は、知っている値だけを残す", () => {
+  const read = (written: unknown) => {
+    const got = parseSnapshotMessage(message(box([], { written })), NONCE);
+    return got?.kind === "box" ? got.box.written : "捨てた";
+  };
+  assert.deepEqual(read({ width: "fixed", centerLimit: 600 }), { width: "fixed", centerLimit: 600 });
+  assert.deepEqual(read({ width: "ratio" }), { width: "ratio" });
+  assert.deepEqual(read({ width: "auto", centerLimit: 0 }), {});
+  assert.deepEqual(read({ centerLimit: -1 }), {});
+  assert.deepEqual(read({ centerLimit: "600" }), {});
+  assert.deepEqual(read({ minColumn: 160, columnsAt: [{ width: 768, count: 3 }, { width: 900 }, { width: 1000, count: 0 }] }), { minColumn: 160, columnsAt: [{ width: 768, count: 3 }] });
+  assert.deepEqual(read({ minColumn: 0.5, columnsAt: [{ count: 2 }] }), {});
+  assert.equal(read("fixed"), undefined);
 });

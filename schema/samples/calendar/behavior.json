@@ -1,5 +1,5 @@
 {
-  "description": "calendar の振る舞い（仕様 13.1 節）。fn ごとに: selection は bind の値 → 選んでいる日 {start, end}（null は無し。issues は場所を bind として報告）、selectable は押せるか、select は押したときに書く値（null は書かない）、mark は升目の印、weeks は month の升目（週ごとに 7 つ、日の数、月の外は null）、opening は初めに出す月（deviceToday は端末の今日）、move は month から delta か月送った月（送れなければ null）、names は曜日の見出し・month の見出し・day の読み上げ。props は calendar の props（bind は書かない。読むときに d を足す）",
+  "description": "calendar の振る舞い（仕様 13.1 節）。fn ごとに: selection は bind の値 → 選んでいる日 {start, end}（null は無し。issues は場所を bind として報告）、selectable は押せるか、select は押したときに書く値（null は書かない）、mark は升目の印、weeks は month の升目（週ごとに 7 つ、日の数、月の外は null）、opening は初めに出す月（deviceToday は端末の今日）、move は month から delta か月送った月（送れなければ null）、names は曜日の見出し・month の見出し・day の読み上げ・前の月と次の月へ送るボタンの読み上げ。props は calendar の props（bind は書かない。読むときに d を足す）",
   "cases": [
     {
       "fn": "selection",
@@ -1495,7 +1495,9 @@
           "Sat"
         ],
         "title": "December 2026",
-        "spoken": "Saturday, December 5, 2026"
+        "spoken": "Saturday, December 5, 2026",
+        "previous": "Previous month",
+        "next": "Next month"
       }
     },
     {
@@ -1517,7 +1519,9 @@
           "Sun"
         ],
         "title": "December 2026",
-        "spoken": "Monday, December 7, 2026"
+        "spoken": "Monday, December 7, 2026",
+        "previous": "Previous month",
+        "next": "Next month"
       }
     },
     {
@@ -1539,7 +1543,9 @@
           "土"
         ],
         "title": "2026年12月",
-        "spoken": "2026年12月5日(土)"
+        "spoken": "2026年12月5日(土)",
+        "previous": "前の月",
+        "next": "次の月"
       }
     },
     {
@@ -1562,7 +1568,106 @@
           "日"
         ],
         "title": "2027年1月",
-        "spoken": "2027年1月1日(金)"
+        "spoken": "2027年1月1日(金)",
+        "previous": "前の月",
+        "next": "次の月"
+      }
+    },
+    {
+      "fn": "names",
+      "name": "names: zh-Hant from Sunday",
+      "props": {
+        "locale": "zh-Hant"
+      },
+      "month": "2026-12",
+      "day": "2026-12-05",
+      "expect": {
+        "weekdays": [
+          "日",
+          "一",
+          "二",
+          "三",
+          "四",
+          "五",
+          "六"
+        ],
+        "title": "2026年12月",
+        "spoken": "2026年12月5日 星期六",
+        "previous": "上個月",
+        "next": "下個月"
+      }
+    },
+    {
+      "fn": "names",
+      "name": "names: zh-Hant from Monday",
+      "props": {
+        "locale": "zh-Hant",
+        "weekStart": "monday"
+      },
+      "month": "2027-01",
+      "day": "2027-01-01",
+      "expect": {
+        "weekdays": [
+          "一",
+          "二",
+          "三",
+          "四",
+          "五",
+          "六",
+          "日"
+        ],
+        "title": "2027年1月",
+        "spoken": "2027年1月1日 星期五",
+        "previous": "上個月",
+        "next": "下個月"
+      }
+    },
+    {
+      "fn": "names",
+      "name": "names: zh-Hans from Sunday",
+      "props": {
+        "locale": "zh-Hans"
+      },
+      "month": "2026-12",
+      "day": "2026-12-05",
+      "expect": {
+        "weekdays": [
+          "日",
+          "一",
+          "二",
+          "三",
+          "四",
+          "五",
+          "六"
+        ],
+        "title": "2026年12月",
+        "spoken": "2026年12月5日 星期六",
+        "previous": "上个月",
+        "next": "下个月"
+      }
+    },
+    {
+      "fn": "names",
+      "name": "names: ko from Sunday",
+      "props": {
+        "locale": "ko"
+      },
+      "month": "2026-12",
+      "day": "2026-12-05",
+      "expect": {
+        "weekdays": [
+          "일",
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토"
+        ],
+        "title": "2026년 12월",
+        "spoken": "2026년 12월 5일 토요일",
+        "previous": "이전 달",
+        "next": "다음 달"
       }
     },
     {
@@ -1587,7 +1692,9 @@
           "土"
         ],
         "title": "2026年12月",
-        "spoken": "2026年12月5日(土), ¥12,000"
+        "spoken": "2026年12月5日(土), ¥12,000",
+        "previous": "前の月",
+        "next": "次の月"
       }
     },
     {
@@ -1611,7 +1718,9 @@
           "Sat"
         ],
         "title": "December 2026",
-        "spoken": "Saturday, December 5, 2026"
+        "spoken": "Saturday, December 5, 2026",
+        "previous": "Previous month",
+        "next": "Next month"
       }
     },
     {
@@ -1635,7 +1744,9 @@
           "Sat"
         ],
         "title": "December 2026",
-        "spoken": "Saturday, December 5, 2026, 🍎 が"
+        "spoken": "Saturday, December 5, 2026, 🍎 が",
+        "previous": "Previous month",
+        "next": "Next month"
       }
     },
     {
@@ -1655,7 +1766,9 @@
           "Sat"
         ],
         "title": "January 1",
-        "spoken": "Monday, January 1, 1"
+        "spoken": "Monday, January 1, 1",
+        "previous": "Previous month",
+        "next": "Next month"
       }
     }
   ]

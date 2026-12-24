@@ -9,7 +9,7 @@ type Ast = ExpressionAst;
 /** 式の中の `名前.キー.キー…` の 1 段。`.` で書いた名前は key、`[ ]` の数値・文字列の定数は index・key、式で組み立てた所は null。 */
 export type ChainStep = { key: string; dotted: boolean } | { index: number } | null;
 
-/** 式の中の `名前.…` の並び（データの契約の検査が使う。#1070）。root は先頭の名前、steps はそこから先。 */
+/** 式の中の `名前.…` の並び（データの契約の検査が使う）。root は先頭の名前、steps はそこから先。 */
 export type MemberChain = { root: string; steps: ChainStep[] };
 
 /** 条件の式が読む値（`state.stock`・`item.soldOut` のような名前の並び）ごとの、比べている文字の値と、真偽として読むか。 */
@@ -120,6 +120,35 @@ export function memberChains(source: string, roots: readonly string[]): MemberCh
     }
   };
   visit(ast, 0);
+  return out;
+}
+
+/** 式が読む名前のうち roots にあるもの（null なら全部。名前だけ・名前.キー・添字の中のどれも。読めない式は空）。 */
+export function rootNames(source: string, roots: readonly string[] | null): Set<string> {
+  const ast = parseExpression(source);
+  const wanted = roots === null ? null : new Set(roots);
+  const out = new Set<string>();
+  const visit = (node: Ast, depth: number): void => {
+    if (depth > MAX_DEPTH) return;
+    if (node.kind === "name") {
+      if (wanted === null || wanted.has(node.name)) out.add(node.name);
+    } else if (node.kind === "member") {
+      visit(node.target, depth + 1);
+      if (typeof node.key !== "string") visit(node.key, depth + 1);
+    } else if (node.kind === "call") {
+      for (const arg of node.args) visit(arg, depth + 1);
+    } else if (node.kind === "unary") {
+      visit(node.operand, depth + 1);
+    } else if (node.kind === "binary") {
+      visit(node.left, depth + 1);
+      visit(node.right, depth + 1);
+    } else if (node.kind === "cond") {
+      visit(node.test, depth + 1);
+      visit(node.then, depth + 1);
+      visit(node.else, depth + 1);
+    }
+  };
+  if (ast !== null) visit(ast, 0);
   return out;
 }
 

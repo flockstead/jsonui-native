@@ -23,7 +23,7 @@ test("式の分かれ道が返す文字の名前も見る。比べる相手の�
       icon("${state.on ? 'star.fill' : 'star'}"),
       icon("${state.icon ?? 'bolt'}"),
       icon("${item.kind == 'coffee' ? 'cup' : 'takeout'}"),
-      // 分かれ道の値が文字をつなぐ式なら、その頭の文字は名前ではない（#1614）。
+      // 分かれ道の値が文字をつなぐ式なら、その頭の文字は名前ではない。
       icon("${(length(state.picked) > 1 ? ' / ' + state.picked[1] : '') == '' ? 'checkCircle.fill' : 'info'}"),
     ]),
     null,
@@ -54,6 +54,12 @@ test("menu・swipeActions の項目、バーのボタン、骨格のタブも見
   );
 });
 
+test("アイコンが画像だけのタブを知らせる（読み込むまで何も出ない。#1855）", () => {
+  const iconImage = { url: "https://example.com/a.png" };
+  const app = { tabs: [{ iconImage }, { icon: "home", iconImage }, { icon: null, iconImage: null }, { icon: null, iconImage }] } as Json;
+  assert.deepEqual(checkAppIcons(app, null).map((i) => i.path), ["/tabs/0/iconImage", "/tabs/3/iconImage"]);
+});
+
 test("公開前の検査に kind icon で出て、能力宣言の icons を読む", () => {
   const screens = [{ name: "s", document: screen([icon("brandLogo")]) }];
   assert.deepEqual(checkRelease(screens, null, { checkRoutes: false }).filter((i) => i.kind === "icon").map((i) => i.path), ["/body/children/0/props/name"]);
@@ -80,4 +86,9 @@ test("table のセルの icon も見る（配列の行・オブジェクトの�
     "/body/children/0/props/rows/2/badge/mark/icon",
   ]);
   assert.deepEqual(checkIcons(screen([table]), new Set(["checkmark", "truck", "flag"])), []);
+});
+
+test("左のボタンのアイコンも見る", () => {
+  const doc = { navigation: { leadingActions: [{ id: "a", label: "A", icon: "menu" }, { id: "b", label: "B", icon: "noSuchIcon" }] }, body: { type: "column" } } as unknown as Json;
+  assert.deepEqual(checkIcons(doc, null).map((i) => i.path), ["/navigation/leadingActions/1/icon"]);
 });

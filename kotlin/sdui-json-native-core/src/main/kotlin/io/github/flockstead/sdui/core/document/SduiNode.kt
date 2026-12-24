@@ -79,6 +79,9 @@ public data class SduiNode internal constructor(
      */
     public val readsNow: Boolean by lazy(LazyThreadSafetyMode.PUBLICATION) { SduiNowClock.reads(this) }
 
+    /** スロット `template` を `props.items` の数だけ繰り返す `row`・`column` か（このとき `children` は描かない。仕様 13 節「並びの繰り返し」）。 */
+    public val repeatsTemplate: Boolean get() = (type == "row" || type == "column") && "template" in slots
+
     /**
      * 描くときに読む `state` の範囲（[SduiStateReads.of]）。`state` が変わったときは、変わったキーを読むノードだけを描き直す
      * （仕様 2.2 節）。初めて読んだときに求めて覚える。
@@ -199,6 +202,7 @@ public data class SduiNode internal constructor(
             val swipeActions = SduiSwipeActions.parse(f["swipeActions"], "$location.swipeActions", issues)
             val scrollEffect = SduiScrollEffect.parse(f["scrollEffect"], "$location.scrollEffect", issues)
             checkRequired(type, slots, fields, location, issues)
+            checkRepeat(type, slots, children, location, issues)
             issues += collected
             return SduiNode(
                 type, id, props, propsBinding, children, visible, events, data, slots, fields, transition, sticky, menu,
@@ -311,6 +315,13 @@ public data class SduiNode internal constructor(
                 }
             }
             return menu
+        }
+
+        /** `template` を書いた `row`・`column` は子を描かないので、子も書いてあれば報告する（仕様 13 節「並びの繰り返し」）。 */
+        fun checkRepeat(type: String, slots: Map<String, SduiNode>, children: List<SduiNode>, location: String, issues: MutableList<SduiIssue>) {
+            if ((type == "row" || type == "column") && "template" in slots && children.isNotEmpty()) {
+                issues += SduiIssue(SduiIssue.Code.INVALID_NODE, "$location.children", "children are ignored on a $type with a 'template'")
+            }
         }
 
         /** 組み込みのノードに要るスロット・キーを確かめる。無くてもノードは読み、描くときはそこを空にする。 */

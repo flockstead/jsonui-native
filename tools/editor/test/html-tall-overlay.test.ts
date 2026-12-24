@@ -1,5 +1,5 @@
 // 長さの上限（スキーマの 10000）より高い枠に重ねた absolute の層（html-overlay-mapper.ts）と、可変の書体の太さ（html-field.ts）のテスト。
-// 実在のページの一括の取り込みで、ページ全体の包み（高さ 1 万を超える）に重ねた層の高さと、入力欄の太さ 450 がスキーマに通らなかった（#1204）。
+// 実在のページの一括の取り込みで、ページ全体の包み（高さ 1 万を超える）に重ねた層の高さと、入力欄の太さ 450 がスキーマに通らなかった。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

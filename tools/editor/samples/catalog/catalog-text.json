@@ -711,6 +711,245 @@
               {
                 "type": "text",
                 "props": {
+                  "text": "… を付けずに切る（textOverflow）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "夏の新作 Summer Collection のおしらせ 😀 くわしくは店頭で",
+                      "fontSize": 15,
+                      "color": "@color/text",
+                      "maxLines": 1,
+                      "width": 200
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "夏の新作 Summer Collection のおしらせ 😀 くわしくは店頭で",
+                      "fontSize": 15,
+                      "color": "@color/text",
+                      "maxLines": 1,
+                      "width": 200,
+                      "textOverflow": "clip"
+                    }
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "二行に収まらない長い案内文は、二行目に入る所までを描いて、続きは描きません。読み上げでは続きも全部読みます。二行目の終わりに点は付きません。",
+                      "fontSize": 15,
+                      "color": "@color/text",
+                      "maxLines": 2,
+                      "textOverflow": "clip"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill",
+                  "text": "\"maxLines\": 1, \"textOverflow\": \"clip\""
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "1 行目は書かないとき（末尾が …）。clip は、最後に見える行に入りきらない語を描かずに切ります。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "文字の大きさの設定に従う範囲（textScaling）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 12,
+                      "alignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "設定のとおり",
+                          "fontSize": 15,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "9:41",
+                          "fontSize": 15,
+                          "fontWeight": "bold",
+                          "color": "@color/text",
+                          "padding": {
+                            "horizontal": 8,
+                            "vertical": 4
+                          },
+                          "background": "@color/surfaceVariant",
+                          "cornerRadius": 6
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 12,
+                      "alignment": "center",
+                      "textScaling": 1.3
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "1.3 倍まで",
+                          "fontSize": 15,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "9:41",
+                          "fontSize": 15,
+                          "fontWeight": "bold",
+                          "color": "@color/text",
+                          "padding": {
+                            "horizontal": 8,
+                            "vertical": 4
+                          },
+                          "background": "@color/surfaceVariant",
+                          "cornerRadius": 6
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 12,
+                      "alignment": "center",
+                      "textScaling": "fixed"
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "拡大しない",
+                          "fontSize": 15,
+                          "color": "@color/text"
+                        }
+                      },
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "9:41",
+                          "fontSize": 15,
+                          "fontWeight": "bold",
+                          "color": "@color/text",
+                          "padding": {
+                            "horizontal": 8,
+                            "vertical": 4
+                          },
+                          "background": "@color/surfaceVariant",
+                          "cornerRadius": 6
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill",
+                  "text": "\"textScaling\": \"fixed\"  /  \"textScaling\": 1.3"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "端末の「文字の大きさ」を変えると違いが出ます。書いた部品の中の文字にも効きます。標準の設定では 3 つとも同じ大きさです。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
                   "text": "部分ごとの装飾とリンク（spans）",
                   "fontSize": 13,
                   "fontWeight": "semibold",

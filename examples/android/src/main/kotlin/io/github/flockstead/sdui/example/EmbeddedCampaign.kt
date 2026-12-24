@@ -55,7 +55,7 @@ import io.github.flockstead.sdui.core.document.SduiAction
 import io.github.flockstead.sdui.core.document.SduiDocument
 
 /**
- * 既存の Fragment のアプリに、sdui-json-native の画面を 1 つだけ入れる形の見本（#893。ガイドは `docs/guide/coexistence.md`）。
+ * 既存の Fragment のアプリに、sdui-json-native の画面を 1 つだけ入れる形の見本（ガイドは `docs/guide/coexistence.md`）。
  *
  * アプリの画面（[CampaignHostFragment]）から、JSON の画面（[EmbeddedCampaignFragment]。アセットの `embedded-campaign.json`。
  * iOS の `CampaignHostViewController` と同じ JSON）を Fragment の履歴に積む。JSON の `navigation` のタイトルとボタンは、

@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
@@ -65,6 +67,7 @@ import androidx.compose.ui.unit.isFinite
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import io.github.flockstead.sdui.core.component.SduiAlignment
+import io.github.flockstead.sdui.core.component.SduiAxis
 import io.github.flockstead.sdui.core.component.SduiStackAlignment
 import io.github.flockstead.sdui.core.style.SduiAspectRatioFit
 import io.github.flockstead.sdui.core.style.SduiColor
@@ -96,7 +99,9 @@ internal val SduiColor.compose: Color get() = Color(red, green, blue, alpha)
  * [fill] は、塗りを枠の外へ広げる高さ（`backgroundIgnoresSafeArea` と、上のバーを隠した画面のルートの状態バーの帯。
  * 仕様 1.4 節・12 節）。グラデーションは広げた範囲全体に 1 つ掛ける（iOS の背景を安全領域まで広げたのと同じ）。
  *
- * [press] は押したときの OS の反応（Android の波紋）。角丸で切り抜いた内側・背景の上に描き、角丸の外へはみ出させない（#1526）。
+ * [cappedAxis] は、残りを分け合う向きに上限（`maxWidth` / `maxHeight`）があるときのその向き。分けた長さと上限の小さい方ちょうどにする。
+ *
+ * [press] は押したときの OS の反応（Android の波紋）。角丸で切り抜いた内側・背景の上に描き、角丸の外へはみ出させない。
  *
  * 影は `alpha` の層の外に描き、色に不透明度を掛ける。1 未満の `alpha` の層は枠の大きさの画面外のバッファに描くので、
  * 中に置くと枠の外の影が切れる（SwiftUI の `opacity` は切らない）。
@@ -110,6 +115,7 @@ internal fun Modifier.sduiStyle(
     fill: SduiFillExtension = SduiFillExtension.NONE,
     press: SduiPressIndication? = null,
     sizeMemory: SduiSizeKindMemory? = null,
+    cappedAxis: SduiAxis? = null,
 ): Modifier {
     var m = this
     val opacity = (style.opacity?.toFloat() ?: 1f) * alpha
@@ -140,6 +146,7 @@ internal fun Modifier.sduiStyle(
     }
     // 数と数でないものの間で width / height が変わったら、背景ごと今の大きさから動かす（仕様 12 節。iOS と同じ）。
     m = m.sduiSizeKindAnimation(style, alignment, sizeMemory)
+    m = m.sduiLimits(style, maxLength, cappedAxis)
     m = when (val width = style.width) {
         is SduiSize.Fixed -> m.width(minOf(width.value.dp, maxLength))
         SduiSize.Fill -> m.fillMaxWidth()
@@ -151,18 +158,35 @@ internal fun Modifier.sduiStyle(
         null -> m
     }
     // 枠の中の置き場所（SwiftUI の frame の alignment と同じ）。
-    if (style.width != null || style.height != null) m = m.wrapContentSize(alignment)
+    val framed = style.width != null || style.height != null || style.minWidth != null || style.minHeight != null
+    if (framed) m = m.wrapContentSize(alignment)
     style.aspectRatio?.let { m = m.sduiAspectRatio(it) }
     style.padding?.let { m = m.padding(start = it.start.dp, top = it.top.dp, end = it.end.dp, bottom = it.bottom.dp) }
     return m
 }
 
 /**
+ * 幅・高さの下限と上限（仕様 12 節。SwiftUI の `SduiSizeLimits` と同じ）。親が渡す大きさより広げず、上限までの大きさを中へ渡す。
+ * 数の幅・高さには、読むときに当て終わっている。
+ */
+private fun Modifier.sduiLimits(style: SduiStyle, maxLength: Dp, cappedAxis: SduiAxis?): Modifier {
+    fun length(value: Double?): Dp = value?.let { minOf(it.dp, maxLength) } ?: Dp.Unspecified
+    var m = this
+    if (style.minWidth != null || style.maxWidth != null) m = m.widthIn(length(style.minWidth), length(style.maxWidth))
+    if (style.minHeight != null || style.maxHeight != null) m = m.heightIn(length(style.minHeight), length(style.maxHeight))
+    return when (cappedAxis) {
+        SduiAxis.HORIZONTAL -> m.fillMaxWidth()
+        SduiAxis.VERTICAL -> m.fillMaxHeight()
+        null -> m
+    }
+}
+
+/**
  * `aspectRatio` の枠（仕様 12 節）。大きさはコアの [SduiAspectRatioFit] で決める（SwiftUI と同じ）。foundation の `aspectRatio` は
- * 比を Float にして 0 になると落ち、比で決まる長さが制約で表せない大きさでも測ろうとして落ちるので使わない（#610）。
+ * 比を Float にして 0 になると落ち、比で決まる長さが制約で表せない大きさでも測ろうとして落ちるので使わない。
  * 長さの上限は 10000 dp と、px で [MAX_CONSTRAINT_PX] の小さい方。決めた大きさは親の制約に収める。
  */
-private fun Modifier.sduiAspectRatio(ratio: Double): Modifier = layout { measurable, constraints ->
+internal fun Modifier.sduiAspectRatio(ratio: Double): Modifier = layout { measurable, constraints ->
     val limit = minOf(SduiAspectRatioFit.LIMIT.dp.toPx().toDouble(), MAX_CONSTRAINT_PX.toDouble())
     val size = SduiAspectRatioFit.size(
         ratio,
@@ -349,7 +373,7 @@ private fun Modifier.sduiGradient(gradient: SduiGradient, shape: Shape): Modifie
  *
  * Compose は親の制約より大きな大きさを親に返せないので、親には制約に収めた大きさを返し、中身（スタイル全体）を固定の大きさで
  * 測って [overflow]（親の `column`・`row`・`stack` の揃え。SwiftUI の `frame` の `alignment` に当たる）の位置に置く。
- * SwiftUI の側は、並べるものを渡された大きさに収め（`SduiContainerFrame`）、中身を同じ揃えで置くので、同じ位置になる（#73）。
+ * SwiftUI の側は、並べるものを渡された大きさに収め（`SduiContainerFrame`）、中身を同じ揃えで置くので、同じ位置になる。
  * 一番外（背景・枠線・`opacity` より外）に掛け、背景もはみ出した大きさで描く。
  *
  * [animatesSize]（`animation` があり、数と数でないものの間で大きさを動かすことがある枠。[sduiSizeKindAnimation]）なら、
@@ -439,7 +463,7 @@ internal fun SduiTextStyle.compose(
 /**
  * 行どうしの揃え（仕様 12 節）。`start` / `end` は画面の向きで決める（SwiftUI の `.leading` と同じ）。
  * Compose の `TextAlign.Start` は段落の中身の向きで決まり、左から右の画面に右から左の段落を置くと、行だけが右に
- * 揃ってしまう（#92）。そこで左右を決めた `Left` / `Right` にする。段落の中の文字の並び（双方向のアルゴリズム）は
+ * 揃ってしまう。そこで左右を決めた `Left` / `Right` にする。段落の中の文字の並び（双方向のアルゴリズム）は
  * 変えない。
  */
 internal fun SduiTextAlign?.lineAlign(layoutDirection: LayoutDirection): TextAlign {

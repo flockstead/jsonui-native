@@ -29,7 +29,7 @@ struct SduiConfettiView: View {
             .clipped()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-            // 前もって組んだだけで見えていない間は舞わせない（#1046）。
+            // 前もって組んだだけで見えていない間は舞わせない。
             .modifier(SduiShownLifecycle(appear: { playIfNew(triggerKey) }, disappear: {}))
             // コードポイントの並びで変化を見る（文字列の `==` は NFC と NFD を同じとみなす）。
             // 新しい値は引数から取る（iOS 16 の `onChange` の閉包は前の描画の `self` を持つので、`triggerKey` を読むと古い値になる）。

@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import SduiNativeCore
 
-/// 能力表 `schema/capabilities.json`（#1065）と、コアの組み込み関数の表が一致することを確かめる。公開前の検査は能力表で
+/// 能力表 `schema/capabilities.json`と、コアの組み込み関数の表が一致することを確かめる。公開前の検査は能力表で
 /// 「知らない関数」「引数の数の違い」を知らせるので、表と実装がずれると検査が嘘をつく。Kotlin 側（`CapabilitiesTest`）と同じ判定。
 final class CapabilitiesTests: XCTestCase {
     private func table() throws -> JsonValue {
@@ -59,7 +59,7 @@ final class CapabilitiesTests: XCTestCase {
         XCTAssertEqual(failures, [])
     }
 
-    /// 能力表の部品の type は、どれも組み込みとして読める（カスタムコンポーネント扱いの unknown にならない。#1068）。Kotlin と同じ判定。
+    /// 能力表の部品の type は、どれも組み込みとして読める（カスタムコンポーネント扱いの unknown にならない）。Kotlin と同じ判定。
     func testBuiltinComponentsMatchTheTable() throws {
         let table = try XCTUnwrap(table()["components"]?.arrayValue, "components")
         var failures: [String] = []
@@ -76,7 +76,7 @@ final class CapabilitiesTests: XCTestCase {
         }
     }
 
-    /// 能力表のアクションの見本は、報告なしに組み込みのアクションとして読める（アプリに渡す unknown にならない。#1068）。
+    /// 能力表のアクションの見本は、報告なしに組み込みのアクションとして読める（アプリに渡す unknown にならない）。
     func testBuiltinActionsMatchTheTable() throws {
         let table = try XCTUnwrap(table()["actions"]?.arrayValue, "actions")
         var failures: [String] = []
@@ -94,7 +94,7 @@ final class CapabilitiesTests: XCTestCase {
         XCTAssertEqual(table.count, 21)
     }
 
-    /// 能力表の列挙（enums）の値は、どれも報告なしに読める（#1068）。アクションはパラメータに値を入れた見本、部品は props に値だけを
+    /// 能力表の列挙（enums）の値は、どれも報告なしに読める。アクションはパラメータに値を入れた見本、部品は props に値だけを
     /// 入れて、その props の場所に報告が出ないことを見る。表に無い値では報告が出ることも見る。共通の見た目（component "*"）は
     /// スタイルの表（style.json）が、追加の部品の見本はスタイル・部品の表が見る。Kotlin と同じ判定。
     func testEnumValuesAreReadWithoutReports() throws {
@@ -132,7 +132,7 @@ final class CapabilitiesTests: XCTestCase {
         XCTAssertEqual(failures, [])
     }
 
-    /// 能力表の追加（additions）のアクションの見本は、報告なしに読める（since の版のライブラリが読めるという約束。#1068）。Kotlin と同じ判定。
+    /// 能力表の追加（additions）のアクションの見本は、報告なしに読める（since の版のライブラリが読めるという約束）。Kotlin と同じ判定。
     func testActionAdditionsAreReadWithoutReports() throws {
         var failures: [String] = []
         for a in try XCTUnwrap(table()["additions"]?.arrayValue, "additions") where a["action"] != nil {

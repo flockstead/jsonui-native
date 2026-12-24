@@ -73,7 +73,7 @@ struct JsonParser {
             skipWhitespace()
             guard i < bytes.count, bytes[i] == UInt8(ascii: "\"") else { throw error("expected key") }
             let key = try parseString()
-            // 結合文字の長い並びのキーは断る（正規等価でキーをまとめる正規化が並びの長さの 2 乗の時間かかる。仕様 7 節、#544）。
+            // 結合文字の長い並びのキーは断る（正規等価でキーをまとめる正規化が並びの長さの 2 乗の時間かかる。仕様 7 節）。
             if JsonKeyLimits.exceedsCombiningRun(key) {
                 throw error("an object key has more than \(JsonKeyLimits.maxCombiningRun) combining marks in a row")
             }

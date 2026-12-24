@@ -16,10 +16,15 @@ struct SduiCollectionView: View {
     @StateObject private var bottomAnchor = SduiBottomAnchorBox()
     /// 前に項目が入っても見ている項目の位置を保つ材料（``SduiKeepPosition``）。箱は変化を知らせない。
     @StateObject private var keepPosition = SduiKeepPositionBox()
+    /// 指で動かしている行。
+    @StateObject private var reordering = SduiReorderBox()
+
+    /// 自分でスクロールする `grid` の幅（列の数を `minColumnWidth` から決めるときだけ測る。測るまでは `nil`）。
+    @State private var gridWidth: CGFloat?
 
     enum Layout {
         case list(axis: SduiAxis, spacing: Double)
-        case grid(columns: Int, spacing: Double)
+        case grid(columns: Int, minColumnWidth: Double?, spacing: Double)
     }
 
     let node: SduiNode
@@ -45,6 +50,8 @@ struct SduiCollectionView: View {
     var startReached: SduiEndReached?
     /// 並べ始める端（仕様 14.1 節。コアが横の `list` では `top` にする）。
     var anchor: SduiListAnchor = .top
+    /// 行を指で並べ替える（`reorder`）処理。`nil` なら並べ替えられない。区切らない縦の `list` が自分でスクロールするときだけ使う。
+    var reorder: SduiReorder?
 
     var body: some View {
         content
@@ -74,7 +81,7 @@ struct SduiCollectionView: View {
                 .padding(contentPadding)
             } else if let empty = node.slots["empty"] {
                 // 入れ物で包み、空の部品が付ける layoutValue（panel の「並べ方の外」など）を list・grid の外へ出さない。
-                // 出すと、親の並べ方が list・grid 自身を並べ方の外とみなし、間隔を取らずに重ねる（#524。#481 と同じ形）。
+                // 出すと、親の並べ方が list・grid 自身を並べ方の外とみなし、間隔を取らずに重ねる（#481 と同じ形）。
                 ZStack(alignment: .topLeading) {
                     AnyView(SduiNodeView(
                         node: empty, location: "\(location).empty", locals: locals, itemKeys: itemKeys, context: context
@@ -103,7 +110,7 @@ struct SduiCollectionView: View {
     private var slotSpacing: Double {
         switch layout {
         case let .list(_, spacing): spacing
-        case let .grid(_, spacing): spacing
+        case let .grid(_, _, spacing): spacing
         }
     }
 
@@ -142,6 +149,11 @@ struct SduiCollectionView: View {
         return keepPosition
     }
 
+    /// 行を指で並べ替える（区切らない縦の `list` が自分でスクロールするときだけ。コアが横・区切りでは `reorder` を渡さない）。
+    private var reorderBox: SduiReorderBox? {
+        reorder != nil && !unboundedAxes.contains(.vertical) ? reordering : nil
+    }
+
     /// 先頭に近づいたときの、`id` の項目の処理。位置を戻している間と、前に足したばかりの項目は、描かれたことを伝えない
     /// （``SduiKeepPositionBox/holds(_:)``）。下から並べる `list` は、開いて下端へ合わせ終えるまでも伝えない
     /// （``SduiBottomAnchorBox/holdsStart``。合わせ終えたら、見えている行で伝え直す＝``startEpoch``）。
@@ -162,7 +174,8 @@ struct SduiCollectionView: View {
     private func keepPositionModifier(_ proxy: ScrollViewProxy) -> SduiKeepPositionModifier {
         let box = keepPositionBox
         return SduiKeepPositionModifier(
-            box: box, ids: box == nil ? [] : entries.map(\.id), proxy: proxy, owner: owner, bottomAnchor: bottomAnchorBox
+            box: box, ids: box == nil ? [] : entries.map(\.id), proxy: proxy, owner: owner, bottomAnchor: bottomAnchorBox,
+            reordering: reorderBox
         )
     }
 
@@ -190,7 +203,7 @@ struct SduiCollectionView: View {
         }
     }
 
-    /// 外の縦の `scroll` の中の縦の `list`・`grid`。項目を全部描き、`grid` は `columns` ずつ横に並べる（最後の行が欠けても列の幅は同じ）。
+    /// 外の縦の `scroll` の中の縦の `list`・`grid`。項目を全部描き、`grid` は列の数ずつ横に並べる（最後の行が欠けても列の幅は同じ）。
     private func plainCollection(_ template: SduiNode) -> some View {
         VStack(alignment: .leading, spacing: slotSpacing) {
             slot("header")
@@ -202,7 +215,15 @@ struct SduiCollectionView: View {
                 } else {
                     ForEach(entries) { entry in row(template, entry) }
                 }
-            case let .grid(columns, spacing):
+            case let .grid(columns, .some(minColumnWidth), spacing) where !unboundedAxes.contains(.horizontal):
+                // 列の数を幅から決める。升は列の幅いっぱい（欠けた最後の行も同じ幅）。
+                SduiWrapLayout(
+                    spacing: spacing, lineSpacing: spacing, alignment: .start, minColumnWidth: CGFloat(minColumnWidth), limitsColumnsToChildren: false,
+                    unboundedColumns: columns
+                ) {
+                    ForEach(entries) { entry in row(template, entry).frame(maxWidth: .infinity, alignment: .topLeading) }
+                }
+            case let .grid(columns, _, spacing):
                 let count = max(columns, 1)
                 let rows = stride(from: 0, to: entries.count, by: count).map { Array(entries[$0 ..< min($0 + count, entries.count)]) }
                 ForEach(rows, id: \.first?.id) { cells in
@@ -280,6 +301,7 @@ struct SduiCollectionView: View {
                     .sduiScrollEdgeContent()
                     .sduiScrollStateContent(scrollState)
                     .modifier(SduiBottomAnchorContent(box: anchored.box))
+                    .modifier(SduiReorderContent(box: reorderBox, reorder: reorder, entries: entries, spacing: spacing))
                 }
                 .modifier(SduiAppearViewportModifier())
                 .sduiScrollStateGeometry()
@@ -289,12 +311,8 @@ struct SduiCollectionView: View {
                 .sduiScrollState(scrollState)
                 .sduiRefreshable(refresh)
             }
-        case let .grid(columns, spacing):
-            // columns はコアが 1〜12 に収める。ここの max は、0 列の LazyVGrid を作らないための念のため。
-            let grid = Array(
-                repeating: GridItem(.flexible(), spacing: spacing, alignment: .topLeading),
-                count: max(columns, 1)
-            )
+        case let .grid(columns, minColumnWidth, spacing):
+            let grid = gridItems(columns: columns, minColumnWidth: minColumnWidth, spacing: spacing)
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 0) {
                     SduiScrollAnchor.marker(owner: owner, .top)
@@ -303,6 +321,7 @@ struct SduiCollectionView: View {
                         slot("header")
                         LazyVGrid(columns: grid, alignment: .leading, spacing: spacing) { items(template) }
                             .modifier(SduiKeepPositionTargets(enabled: keepPositionBox != nil))
+                            .modifier(SduiGridWidthReader(enabled: minColumnWidth != nil && !unboundedAxes.contains(.horizontal), width: $gridWidth))
                         slot("footer")
                     }
                     .padding(contentPadding)
@@ -320,27 +339,54 @@ struct SduiCollectionView: View {
         }
     }
 
+    /// 自分でスクロールする `grid` の列。`minColumnWidth` があれば、測った幅からコアが決めた数にする。
+    private func gridItems(columns: Int, minColumnWidth: Double?, spacing: Double) -> [GridItem] {
+        // columns はコアが 1〜12 に収める。ここの max は、0 列の LazyVGrid を作らないための念のため。
+        var count = max(columns, 1)
+        if let minColumnWidth, !unboundedAxes.contains(.horizontal) {
+            guard let gridWidth else {
+                // 幅を測る前の 1 回は、SwiftUI に同じ決まり（最小の幅より広い列をいくつ並べられるか）で決めさせる。
+                let minimum = minColumnWidth - SduiFlowLayout.columnTolerance
+                return [GridItem(.adaptive(minimum: minimum), spacing: spacing, alignment: .topLeading)]
+            }
+            count = SduiFlowLayout.columns(width: Double(gridWidth), spacing: spacing, minColumnWidth: minColumnWidth)?.count ?? count
+        }
+        // 列の下限の既定（10）は外す（狭い所でも幅を等分する。書いた列の数なら今までどおり）。
+        let size: GridItem.Size = minColumnWidth == nil ? .flexible() : .flexible(minimum: 0)
+        return Array(repeating: GridItem(size, spacing: spacing, alignment: .topLeading), count: count)
+    }
+
     /// `scrollTo` の行き先へ動かす。`key` は項目のキー（`key` で引けた項目だけ）。無ければ `false`。
     private func scrollTo(_ position: SduiScrollRequest.Position, proxy: ScrollViewProxy, animated: Bool) -> Bool {
         let kind: SduiScrollAnchor.Kind
+        var anchor: UnitPoint?
         switch position {
         case .top: kind = .top
         case .bottom: kind = .bottom
-        case let .key(key):
+        case let .key(key, align):
             guard let index = SduiScrollRequest.entryIndex(of: key, in: entries) else { return false }
             kind = .entry(entries[index].id)
+            if align == .center { anchor = .center }
         }
         // 下から並べる並びは、動き終わった位置で下端にいるかを覚え直す（下端へなら追い直し、ほかへなら追うのをやめる）。
         bottomAnchorBox?.programmaticMove(animated: animated)
-        SduiScrollAnchor.scroll(proxy, owner: owner, to: kind, axis: axis, animated: animated)
+        SduiScrollAnchor.scroll(proxy, owner: owner, to: kind, axis: axis, animated: animated, anchor: anchor)
         return true
     }
 
     /// 項目を描く。`ForEach` の ID を `scrollTo` の印にする（まだ作っていない項目へも `ScrollViewReader` が動かせるように）。
     private func items(_ template: SduiNode) -> some View {
         let owner = owner
+        let box = reorderBox
+        // 並びを比べるのは項目の数に比例するので、行ごとでなくここで 1 回だけ。
+        let move = box?.move(for: entries)
+        let hidden = box?.hidden(in: entries)
         return ForEach(entries.map { (SduiScrollAnchor(owner: owner, kind: .entry($0.id)), $0) }, id: \.0) { _, entry in
             row(template, entry)
+                .modifier(SduiReorderRow(
+                    box: box, reorder: reorder, id: entry.id, index: entry.index, count: entries.count,
+                    shift: move?.shift(of: entry.index) ?? 0, hidden: hidden == entry.index, grouped: template.swipeActions != nil
+                ))
         }
     }
 

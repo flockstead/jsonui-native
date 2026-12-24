@@ -103,7 +103,7 @@ final class SduiScreenViewTests: XCTestCase {
         model.loader.stop()
     }
 
-    /// 言語を切り替えたら（アプリは `.id(locale)` で箱を作り直す）、その言語のリクエストで取り直す（#1626）。
+    /// 言語を切り替えたら（アプリは `.id(locale)` で箱を作り直す）、その言語のリクエストで取り直す。
     /// キャッシュの鍵もリクエストなので、前の言語の版を出さない。戻したときは前の言語の版を出す。
     func testSwitchingTheLocaleFetchesThatLanguage() async throws {
         final class Seen: @unchecked Sendable {

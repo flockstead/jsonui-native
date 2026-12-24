@@ -86,3 +86,31 @@ extension PropReader {
         }
     }
 }
+
+extension SduiTextSpan {
+    /// 読み上げの操作の一覧に載せるリンク。
+    package struct Link: Equatable {
+        /// 操作の名前（リンクの文字）。
+        package let name: String
+        /// `onLink` に渡す値。
+        package let value: JsonValue
+    }
+
+    /// `spans` のリンクを、書いた順に並べる。見た目の変わり目で分かれた、同じ値の隣り合う部分は 1 つにつなぐ
+    /// （`[**太字** の続き](url)`）。空白だけのリンクは、名前の無い操作になるので載せない。
+    package static func links(in spans: [SduiTextSpan]) -> [Link] {
+        var links: [(name: String, value: JsonValue)] = []
+        var last: JsonValue?
+        for span in spans {
+            if let link = span.link {
+                if let last, link.isIdentical(to: last), let end = links.indices.last {
+                    links[end].name += span.text
+                } else {
+                    links.append((span.text, link))
+                }
+            }
+            last = span.link
+        }
+        return links.filter { !$0.name.allSatisfy(\.isWhitespace) }.map { Link(name: $0.name, value: $0.value) }
+    }
+}

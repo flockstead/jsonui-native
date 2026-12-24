@@ -4,7 +4,7 @@ import XCTest
 @testable import SduiNative
 @testable import SduiNativeCore
 
-/// 同じ回に届いた見え方は、届いた順でなく仕様 13 節の順で選ぶ（#498）。動画ごとの見え方の届く順は決まらないので、
+/// 同じ回に届いた見え方は、届いた順でなく仕様 13 節の順で選ぶ。動画ごとの見え方の届く順は決まらないので、
 /// 順を固定して渡し、メインのキューの次の番を待って確かめる（Compose の `SduiVideoCoordinatorTest` と同じ項目）。
 @MainActor
 final class SduiVideoCoordinatorTests: XCTestCase {
@@ -40,6 +40,23 @@ final class SduiVideoCoordinatorTests: XCTestCase {
         XCTAssertEqual(videos.playing, "b")
         await endFrame()
         XCTAssertEqual(videos.playing, "b")
+    }
+
+    /// 上にシートの画面が乗っている間は、画面が出ていても何も再生しない（下の画面の onDisappear は来ない）。閉じたら続ける。
+    func testNothingPlaysUnderASheet() async {
+        let videos = SduiVideoCoordinator()
+        videos.setShown(true)
+        videos.send(visible("a", top: 0))
+        await endFrame()
+        XCTAssertEqual(videos.playing, "a")
+        videos.setOverlaid(true)
+        XCTAssertNil(videos.playing)
+        // 裏から戻っても、乗っている間は再生しない。
+        videos.setForeground(false)
+        videos.setForeground(true)
+        XCTAssertNil(videos.playing)
+        videos.setOverlaid(false)
+        XCTAssertEqual(videos.playing, "a")
     }
 
     func testOnlyTheLastVisibilityOfAVideoInAFrameCounts() async {

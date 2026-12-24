@@ -18,7 +18,7 @@ import java.io.PrintStream
 import kotlin.system.exitProcess
 
 /**
- * 画面 JSON のユニットテスト（仕様 `docs/spec/screen-tests.md`）を、画面のフォルダとテストのフォルダから回すコマンド（#1067）。
+ * 画面 JSON のユニットテスト（仕様 `docs/spec/screen-tests.md`）を、画面のフォルダとテストのフォルダから回すコマンド。
  *
  * ```
  * java -jar sdui-test.jar <画面のフォルダ> <テストのフォルダ> [--json] [--data <データの契約>] [--component-library <部品の束>]

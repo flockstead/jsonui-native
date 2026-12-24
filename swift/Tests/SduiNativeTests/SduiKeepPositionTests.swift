@@ -57,7 +57,7 @@ final class SduiKeepPositionTests: XCTestCase {
     }
 
     /// グリッドで同じ行に並ぶ項目（上端の差が 0.5pt 以内）は、枠を書き留めた順によらず、前の描画の並びのいちばん前を保つ
-    /// （Compose の Lazy の並びが覚える、見えている先頭の要素と同じ。#807）。
+    /// （Compose の Lazy の並びが覚える、見えている先頭の要素と同じ）。
     func testSameRowItemsKeepTheFirstInTheList() {
         for order in [["❤️", "か\u{3099}", "a"], ["a", "か\u{3099}", "❤️"], ["か\u{3099}", "❤️", "a"]] {
             var keeper = measured(keys)

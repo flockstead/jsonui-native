@@ -876,7 +876,7 @@
               {
                 "type": "text",
                 "props": {
-                  "text": "{ \"type\": \"table\", \"props\": { … }, \"onRowTap\": [{ \"type\": \"setState\", \"path\": \"pickedSize\", \"value\": \"${item.size}\" }] }",
+                  "text": "{ \"type\": \"table\", \"props\": { … }, \"onRowTap\": [{ \"type\": \"setState\", \"path\": \"pickedSize\", \"value\": \"$${item.size}\" }] }",
                   "fontFamily": "monospace",
                   "fontSize": 12,
                   "color": "@color/textSecondary",

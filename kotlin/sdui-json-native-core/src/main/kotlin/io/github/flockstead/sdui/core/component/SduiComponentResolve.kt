@@ -17,20 +17,30 @@ internal fun PropReader.component(
     when (type) {
         "text" -> textComponent()
         "markdown" -> markdown()
+        "html" -> html()
         "image" -> image()
         "video" -> video()
         "map" -> map()
         "icon" -> icon()
         "button" -> SduiComponent.Button(text("title"), bool("disabled") ?: false)
-        "column" -> SduiComponent.Column(length("spacing") ?: 0.0, choice("alignment", SduiAlignment.entries) { it.rawValue } ?: SduiAlignment.START)
+        "column" ->
+            SduiComponent.Column(
+                length("spacing") ?: 0.0,
+                choice("alignment", SduiAlignment.entries) { it.rawValue } ?: SduiAlignment.START,
+                repeatedEntries(),
+            )
         "row" ->
             SduiComponent.Row(
                 length("spacing") ?: 0.0,
                 choice("alignment", SduiAlignment.entries) { it.rawValue } ?: SduiAlignment.CENTER,
                 bool("wrap") ?: false,
                 length("lineSpacing") ?: 0.0,
+                repeatedEntries(),
+                minColumnWidth(),
+                choice("lineAlignment", SduiAlignment.entries) { it.rawValue } ?: SduiAlignment.START,
             )
         "stack" -> SduiComponent.Stack(choice("alignment", SduiStackAlignment.entries) { it.rawValue } ?: SduiStackAlignment.TOP_START)
+        "firstFit" -> SduiComponent.FirstFit(choice("axis", SduiAxis.entries) { it.rawValue } ?: SduiAxis.HORIZONTAL)
         "spacer" -> SduiComponent.Spacer(length("minLength") ?: 0.0)
         "scroll" -> scroll()
         "divider" -> SduiComponent.Divider(length("thickness") ?: 1.0, color("color"))

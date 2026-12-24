@@ -10,12 +10,16 @@
 // - 部品を使うノード（`@component/<名前>`）に書けるのは type・args・id・visible・sticky・transition・appear・swipeActions だけ（1.6 節）。
 //   ほかのキー（props・children・on*・expiresAt など）は読まない。
 // - `progress` の絵より小さい `width`・`height`: 絵の大きさは決まっていて（円は 40×40、バーは高さ 4）、枠を小さくしても縮まず、
-//   枠の左上からはみ出して隣と重なる（13 節の progress の読み方。#1538）。
+//   枠の左上からはみ出して隣と重なる（13 節の progress の読み方）。
+//
+// - `list` の `reorder`: 指で並べ替えられるのは見出しで区切らない縦の `list` だけ（14.1 節）。`items` が `bind` と別の配列だと行をつかめない。
+//   行（template のルート）の `onLongPress` とは、どちらが走るか決めない。`key` が無いと、動かした後に行の状態（入力中の文字など）が項目に付いていかない。
 //
 // 式で書いた値（axis が `${…}` など）は決められないので見ない。React に触れない。
 
 import { isObject, type Json } from "./json.ts";
 import { walkDocument } from "./release-types.ts";
+import { parseStatePath } from "./screen-doc.ts";
 
 export interface PlacementIssue {
   path: string;
@@ -85,6 +89,9 @@ export function checkPlacement(document: Json): PlacementIssue[] {
       if (node.onRefresh !== undefined && (type === "list" || type === "scroll") && axisOf(node) === "horizontal") {
         issues.push({ path: `${path}/onRefresh`, message: `横の ${type} の onRefresh は走らない（引っ張って更新は縦だけ）` });
       }
+      if (type === "list" && isObject(node.props) && isObject(node.props.reorder)) {
+        for (const issue of reorderIssues(node, node.props, node.props.reorder)) issues.push({ path: `${path}/${issue.path}`, message: issue.message });
+      }
       if (type === "progress" && isObject(node.props)) {
         const props = node.props;
         const shape = props.shape === undefined || props.shape === null ? "bar" : props.shape;
@@ -104,6 +111,24 @@ export function checkPlacement(document: Json): PlacementIssue[] {
       }
     },
   });
+  return issues;
+}
+
+/** 並べ替えられない・組み合わせの悪い `reorder`（path は list から）。 */
+function reorderIssues(node: Readonly<Record<string, Json>>, props: Readonly<Record<string, Json>>, reorder: Readonly<Record<string, Json>>): PlacementIssue[] {
+  if (axisOf(node) === "horizontal") return [{ path: "props/reorder", message: "横の list の reorder は効かない（指で並べ替えられるのは縦の list だけ）" }];
+  if (typeof props.section === "string" && parseStatePath(props.section) !== null) return [{ path: "props/reorder", message: "見出しで区切る（section）list の reorder は効かない（区切らない list に書く）" }];
+  const issues: PlacementIssue[] = [];
+  const read = typeof props.items === "string" ? /^\$\{\s*state\.([^\s{}()[\]?:|&!=<>+*/%-]+)\s*\}$/.exec(props.items)?.[1] : undefined;
+  const bind = reorder.bind;
+  if (typeof bind === "string" && !bind.includes("${") && (Array.isArray(props.items) || (typeof props.items === "string" && !/\bstate\b/.test(props.items)) || (read !== undefined && read !== bind))) {
+    issues.push({ path: "props/reorder/bind", message: `reorder の bind（${bind}）が items と別の配列で、行をつかめない（items に "\${state.${bind}}" を書く。data の値なら、先に setState で state に写す）` });
+  }
+  if (props.key === undefined || props.key === null) issues.push({ path: "props/reorder", message: "key の無い list を並べ替えると、行の状態（入力中の文字など）が項目に付いていかない（key に id などを書く）" });
+  const template = node.template;
+  if (isObject(template) && template.onLongPress !== undefined && template.onLongPress !== null) {
+    issues.push({ path: "template/onLongPress", message: "並べ替えられる list の行の onLongPress は、長押しが並べ替えと重なる（どちらが走るか決まらない。別の操作にする）" });
+  }
   return issues;
 }
 

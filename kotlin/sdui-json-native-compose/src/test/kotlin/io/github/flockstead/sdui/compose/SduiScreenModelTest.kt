@@ -199,7 +199,7 @@ class SduiScreenModelTest {
         assertEquals(listOf("custom", "track"), calls)
     }
 
-    /** debounceMs 付きの onEndReached を、前の列の実行中に期限で捨てたら、その列が終わったときに読み直す（#607。仕様 14.1 節）。 */
+    /** debounceMs 付きの onEndReached を、前の列の実行中に期限で捨てたら、その列が終わったときに読み直す（仕様 14.1 節）。 */
     @Test
     fun debouncedEndReachedDroppedAtTheDeadlineIsRetried() = screen(
         """{"state":{"n":0},"body":{"type":"list","onEndReached":{"do":[

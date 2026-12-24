@@ -227,7 +227,7 @@ private fun DayCell(
                 style = textStyle.copy(color = colors.subtle, fontSize = 10.sp, lineHeight = LABEL_LINE, textAlign = TextAlign.Center),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                // 升目の幅は 7 等分で決まるので、大きな文字の設定で入りきらない値段は半分まで縮めて入れる（#1100。iOS と同じ）。
+                // 升目の幅は 7 等分で決まるので、大きな文字の設定で入りきらない値段は半分まで縮めて入れる（iOS と同じ）。
                 // 下限は端末の設定で大きくする前の大きさの半分（大きくする前に入っていた値段が切れないように）。
                 autoSize = TextAutoSize.StepBased(minFontSize = with(LocalDensity.current) { minOf(5.dp.toSp().value, 5f).sp }, maxFontSize = 10.sp, stepSize = 0.25.sp),
             )

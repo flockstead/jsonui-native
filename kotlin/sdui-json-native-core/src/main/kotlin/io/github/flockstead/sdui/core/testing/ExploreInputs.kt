@@ -44,7 +44,7 @@ internal object ExploreInputs {
                 values = c.options.take(MAX_OPTIONS).map { it.value }
             }
             is SduiComponent.Slider -> {
-                // 範囲の slider（`{lower, upper}` を書く）は段 2 では入れない。
+                // 範囲の slider（`[下限, 上限]` を書く）は段 2 では入れない。
                 if (c.isRange) return null
                 bind = c.bind ?: return null
                 values = listOf(JsonValue.Number(c.min), JsonValue.Number(c.max)).distinctBy { it.canonicalJson }

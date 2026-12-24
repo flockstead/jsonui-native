@@ -15,7 +15,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -74,11 +76,19 @@ internal fun BarAndContent(
     // 縮める上限は 0 から始める（`LargeTopAppBar` が測ったときに入る）。既定の上限なしのままだと、大きなタイトルを描かない
     // 自前のバーの画面で、上へのスクロールを縮み方がすべて受けてしまい、中身が動かなくなる。
     val largeTitle = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState(initialHeightOffsetLimit = 0f))
-    // 大きなタイトルに替わったら、広げた形から始める（前に縮めた分を残さない）。
-    LaunchedEffect(large) {
-        if (large) {
+    // 大きなタイトルに替わった・中身を作り直した（スクロールの先頭から始まる）ら、広げた形から始める（前に縮めた分を残さない）。
+    // 別の画面から戻ったときは中身のスクロール位置が残るので、縮めたまま（広げ終わった中身の印を、縮み具合と一緒に保存して見分ける。
+    // 戻った直後は、中の画面が書き込むまで印も bar も無い）。
+    var expandedFor by rememberSaveable { mutableStateOf<String?>(null) }
+    val contentId = barState.contentId
+    LaunchedEffect(large, contentId) {
+        if (contentId == null) return@LaunchedEffect
+        if (!large) {
+            expandedFor = null
+        } else if (expandedFor != contentId) {
             largeTitle.state.heightOffset = 0f
             largeTitle.state.contentOffset = 0f
+            expandedFor = contentId
         }
     }
     Layout(

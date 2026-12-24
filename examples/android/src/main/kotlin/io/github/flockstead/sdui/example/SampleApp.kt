@@ -76,7 +76,7 @@ private const val PUBLISHED = "公開した画面"
 @Composable
 fun SampleApp(link: String? = null, onLink: (url: String, opened: Boolean) -> Unit = { _, _ -> }) {
     val context = LocalContext.current
-    // toast などの短い知らせは、アプリの中の画面の上端に出す（#765）。
+    // toast などの短い知らせは、アプリの中の画面の上端に出す。
     val messages = remember { SampleMessages() }
     val links = remember(context) { exampleLinks(context) }
     val linkHandled: (String, Boolean) -> Unit = { url, opened ->

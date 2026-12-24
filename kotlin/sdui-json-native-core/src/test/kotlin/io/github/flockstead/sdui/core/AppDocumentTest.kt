@@ -85,6 +85,16 @@ class AppDocumentTest {
                                 "label" to JsonValue.Str(t.label),
                                 "icon" to (t.icon?.let(JsonValue::Str) ?: JsonValue.Null),
                                 "selectedIcon" to (t.selectedIcon?.let(JsonValue::Str) ?: JsonValue.Null),
+                                "iconImage" to (
+                                    t.iconImage?.let { image ->
+                                        JsonValue.Object(
+                                            mapOf(
+                                                "url" to JsonValue.Str(image.url),
+                                                "selectedUrl" to (image.selectedUrl?.let(JsonValue::Str) ?: JsonValue.Null),
+                                            ),
+                                        )
+                                    } ?: JsonValue.Null
+                                    ),
                                 "route" to JsonValue.Str(t.route),
                                 "params" to t.params,
                                 "badge" to (t.badge?.let(JsonValue::Str) ?: JsonValue.Null),
@@ -251,6 +261,30 @@ class AppDocumentTest {
         val exists = { name: String -> name == "home.fill" }
         assertEquals(listOf("home.fill", "heart", "mine", null), tabs.map { it.iconName(true, exists) })
         assertEquals(listOf("home", "star", "mine", null), tabs.map { it.iconName(false, exists) })
+    }
+
+    /** 描く画像: 選んでいれば selectedUrl → url → 名前の絵。読めたものだけを使う。Swift と同じ。 */
+    @Test
+    fun tabIconImageUrl() {
+        val app =
+            SduiAppDocument.parse(
+                """{"tabs":[{"id":"x","label":"X"},{"id":"a","label":"A","route":"a","iconImage":{"url":"u","selectedUrl":"s"}},""" +
+                    """{"id":"b","label":"B","route":"b","iconImage":{"url":"u","selectedUrl":"u"}},{"id":"c","label":"C","route":"c"}]}""",
+            )
+        val tabs = app.resolve(SduiScope(emptyMap())) { }
+        assertEquals(listOf("tabs.1", "tabs.2", "tabs.3"), tabs.map { it.location })
+        assertEquals(listOf(listOf("u", "s"), listOf("u"), null), tabs.map { it.iconImage?.urls })
+
+        fun drawn(
+            selected: Boolean,
+            vararg loaded: String,
+        ) = tabs.map { it.iconImageUrl(selected) { url -> url in loaded } }
+        assertEquals(listOf("s", "u", null), drawn(true, "u", "s"))
+        assertEquals(listOf("u", "u", null), drawn(false, "u", "s"))
+        assertEquals(listOf("u", "u", null), drawn(true, "u"))
+        assertEquals(listOf("s", null, null), drawn(true, "s"))
+        assertEquals(listOf<String?>(null, null, null), drawn(false, "s"))
+        assertEquals(listOf<String?>(null, null, null), drawn(true))
     }
 
     private fun apply(

@@ -1,4 +1,4 @@
-// 両端に配る横並び（justify-content: space-between）の、地の色の無い 1 行の短い文字（値段）は中身なりにし、並びは描いた幅を残す（#866）。
+// 両端に配る横並び（justify-content: space-between）の、地の色の無い 1 行の短い文字（値段）は中身なりにし、並びは描いた幅を残す。
 // 描いた幅に決めると端末の字が少し広いだけで「$2 / 8」と折れ、並びを中身なりにすると子の間の空きが消えて値段が題の隣に寄る。
 // test/html/spaced-text.html を Chromium で描いた結果（spaced-text.snapshot.json）で確かめる。
 import assert from "node:assert/strict";

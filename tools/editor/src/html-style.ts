@@ -118,7 +118,7 @@ function opaqueGradient(layer: string): boolean {
  * 重ねた背景（上の層ほど先に書く）を、見える層 1 枚にする。CSS は層を下から順に塗るので、枠を覆う不透明な層より下の層と
  * background-color は見えない。いちばん上の不透明な層を描き、その上に重ねた透ける層（光を当てたような放射のグラデーション）は
  * 1 枚の background に重ねられないので飛ばして知らせる。不透明な層が無い・上に画像の層があるなら error（今までどおり飛ばす）。
- * 地の濃いグラデーションの上に白い文字を置いたヒーローで、地が消えて白い文字が白い地に乗っていた（#790）。
+ * 地の濃いグラデーションの上に白い文字を置いたヒーローで、地が消えて白い文字が白い地に乗っていた。
  */
 function topOpaqueLayer(layers: string[], layerSizes: string | undefined, aspect: number, size?: { width: number; height: number }): GradientResult {
   const sizes = splitTopLevel((layerSizes ?? "auto").trim(), ",");
@@ -338,7 +338,7 @@ function cornerOf(box: SnapshotBox, key: (typeof CORNER_KEYS)[number]): number {
 }
 
 /**
- * 角ごとの丸み（左上・右上・右下・左下）を、CSS と同じく隣り合う 2 つの和が辺の長さを超えないように同じ割合で縮めたもの（#826）。
+ * 角ごとの丸み（左上・右上・右下・左下）を、CSS と同じく隣り合う 2 つの和が辺の長さを超えないように同じ割合で縮めたもの。
  * 4 隅が同じ（丸み無しを含む）なら undefined（`radius` の 1 つの値で書く）。左右は左から右へ書くページとして、左を start にする。
  */
 export function corners(box: SnapshotBox): { topStart: number; topEnd: number; bottomEnd: number; bottomStart: number } | undefined {

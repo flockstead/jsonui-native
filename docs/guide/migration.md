@@ -30,7 +30,7 @@
 | `ScrollView`／`verticalScroll`・`NestedScrollView` | `scroll` |
 | `List`・`UICollectionView`／`LazyColumn`・`RecyclerView` | `list`（格子なら `grid`） |
 | `TabView(.page)`・`UIPageViewController`／`HorizontalPager`・`ViewPager2` | `pager` |
-| `Text`・`UILabel`／`Text`・`TextView` | `text`（部分ごとの装飾は `spans`、記事は `markdown`） |
+| `Text`・`UILabel`／`Text`・`TextView` | `text`（部分ごとの装飾は `spans`、記事は `markdown`、サーバの HTML の文は `html`） |
 | `AsyncImage`・`UIImageView`／`AsyncImage`・`ImageView` | `image`（取得はアプリの画像ライブラリ） |
 | `TextField`・`Toggle`・`Slider`・`Picker`・`DatePicker` | `textField`・`toggle`・`slider`・`picker`・`datePicker` |
 | `.sheet`・`.alert`・`.confirmationDialog`／`ModalBottomSheet`・`AlertDialog` | `navigate`（`presentation: "sheet"`・`"modal"`）・`alert` アクション（`style: "actionSheet"`） |

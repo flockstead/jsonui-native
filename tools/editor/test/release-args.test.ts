@@ -33,6 +33,44 @@ test("部品の中で使う部品の args の値は、外の部品の args と�
   assert.deepEqual(found({ components: { outer, inner }, body: { type: "@component/outer" } }), ["/components/outer/body/args/text 部品 outer は引数 lable を宣言していないので、args.lable はいつも null"]);
 });
 
+test("引数の種類の宣言（argTypes）に合わない固定の値・空の必須・相手の無い宣言を知らせる（#1856）", () => {
+  const shelf = {
+    args: { title: "", sort: "new", count: 10, "色/~": null },
+    argTypes: {
+      title: { type: "text", label: "見出し", required: true },
+      sort: { type: "choice", options: [["new", "新しい順"], ["best", "売れている順"]] },
+      count: { type: "number", min: 1, max: 20 },
+      "色/~": { type: "color" },
+      gone: { type: "text" },
+    },
+    body: { type: "text", props: { text: "${args}" } },
+  };
+  const use = (args?: unknown) => ({ type: "@component/shelf", ...(args === undefined ? {} : { args }) });
+  const children = [
+    use(),
+    use({ title: "か\u3099❤️", sort: "popular", count: 21, "色/~": "赤" }),
+    use({ title: "a", sort: "best", count: 20, "色/~": "@color/ink" }),
+    use({ title: "${item.t}", sort: "${state.s}", count: "${state.n}", "色/~": null }),
+    use({ title: null, sort: null }),
+    use({ title: "a", count: 0 }),
+  ];
+  const paths = [
+    "/components/shelf/argTypes/gone",
+    "/body/children/0",
+    "/body/children/1/args/sort",
+    "/body/children/1/args/count",
+    "/body/children/1/args/色~1~0",
+    "/body/children/4/args/title",
+    "/body/children/5/args/count",
+  ];
+  assert.deepEqual(checkArgs({ components: { shelf }, body: { type: "column", children } } as Json).map((i) => i.path), paths);
+  // 束の部品も同じ。既定値も宣言と比べる。
+  const library = { components: { shelf: { ...shelf, args: { ...shelf.args, count: 0, gone: "" } } } } as Json;
+  assert.deepEqual(checkArgs({ body: { type: "column", children } } as Json, library).map((i) => i.path), paths.slice(1));
+  assert.deepEqual(checkLibraryArgs(library).map((i) => i.path), ["(束)/components/shelf/args/count"]);
+  assert.match(checkArgs({ components: { shelf }, body: use() } as Json)[1]?.message ?? "", /引数 title（見出し）：必須なのに空/);
+});
+
 test("無い部品は束を渡したときだけ知らせ、画面の部品が束の部品より先に当たる", () => {
   const doc = { body: { type: "column", children: [{ type: "@component/photo", args: { url: "u" } }, { type: "@component/phtoo" }] } };
   assert.deepEqual(found(doc), []);

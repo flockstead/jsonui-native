@@ -1,4 +1,4 @@
-// absolute の要素を包含ブロックへ移す前処理（html-hoist.ts）のテスト（#790）。
+// absolute の要素を包含ブロックへ移す前処理（html-hoist.ts）のテスト。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -83,7 +83,7 @@ test("取り込み：包みの外へ上げた写真の層は、relative の文�
   assert.ok(text.indexOf("#C8503C") >= 0 && text.indexOf("#C8503C") < text.indexOf("冬のセール"), text);
 });
 
-// 上の形の前に、はみ出さない 0×0 の absolute の包み（狭い画面では使わない広い画面向けの写真）がある形（#790）。
+// 上の形の前に、はみ出さない 0×0 の absolute の包み（狭い画面では使わない広い画面向けの写真）がある形。
 const unused = box({ name: "div.wide-photo", x: 0, y: 0, width: 0, height: 0, style: { position: "absolute" } });
 const insetWide = box({ ...inset, children: [unused, photo, words, cover] });
 const pageWide = box({ ...page, children: [box({ ...section, children: [insetWide] })] });

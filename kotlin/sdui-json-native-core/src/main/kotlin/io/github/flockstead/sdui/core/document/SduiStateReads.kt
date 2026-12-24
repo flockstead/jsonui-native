@@ -146,7 +146,7 @@ public class SduiStateReads internal constructor(
                 child.visible?.let { reads = reads.union(of(it, scope)) }
                 child.sticky?.let { reads = reads.union(of(it, scope)) }
             }
-            // 空の並びは empty の主軸の大きさで残りを分け合うかを決めるので、empty の props・部品の args も読む（仕様 14.1 節。#554）。
+            // 空の並びは empty の主軸の大きさで残りを分け合うかを決めるので、empty の props・部品の args も読む（仕様 14.1 節）。
             node.slots["empty"]?.let { empty ->
                 reads = reads.union(of(empty.propsBinding, scope))
                 empty.componentArgs?.let { reads = reads.union(of(it.binding, scope)) }
@@ -183,7 +183,7 @@ public class SduiStateReads internal constructor(
         /**
          * テンプレートの部分が読む [scope]（`state`・`data`・`env`）の範囲（[SduiTemplate.stateReads]・[SduiTemplate.dataReads]・
          * [SduiTemplate.envReads]）。
-         * 式ごとに範囲を作ってつなぐと `${}` の多い文字列で遅いので、キーを集めてから 1 回で作る（#543。Swift と同じ）。
+         * 式ごとに範囲を作ってつなぐと `${}` の多い文字列で遅いので、キーを集めてから 1 回で作る（Swift と同じ）。
          */
         internal fun of(parts: List<SduiTemplate.Part>, scope: String = SduiStore.STATE_SCOPE): SduiStateReads {
             val keys = HashSet<String>()

@@ -13,6 +13,7 @@ import io.github.flockstead.sdui.core.action.SduiActionRunner
 import io.github.flockstead.sdui.core.action.SduiDataFetcher
 import io.github.flockstead.sdui.core.action.SduiError
 import io.github.flockstead.sdui.core.component.SduiAsyncPhase
+import io.github.flockstead.sdui.core.component.SduiComponent
 import io.github.flockstead.sdui.core.component.SduiSwipeDeck
 import io.github.flockstead.sdui.core.component.parseStatePath
 import io.github.flockstead.sdui.core.data.SduiDataSourceState
@@ -33,7 +34,7 @@ import io.github.flockstead.sdui.core.valueAt
 
 /**
  * 画面ドキュメントを描かずに、コアの Store・アクションの実行・式の評価だけで「操作 → 状態・アクション・表示」を確かめる
- * （仕様 `docs/spec/screen-tests.md`、#1066）。Swift の `SduiScreenTest` と同じ書式・同じ判定。
+ * （仕様 `docs/spec/screen-tests.md`）。Swift の `SduiScreenTest` と同じ書式・同じ判定。
  *
  * アプリのハンドラ・取得は、テストの `given` に書いた返事を返す偽物に置き換える（ネットワークに出ない）。
  */
@@ -77,7 +78,7 @@ public object SduiScreenTest {
             functions = functions,
             report = { issues += it },
             strings = strings,
-            // reload・loadMore は取得をせず、アプリに渡ったアクションと同じく actions に記録する（#1456）。
+            // reload・loadMore は取得をせず、アプリに渡ったアクションと同じく actions に記録する。
             reload = { source -> recording.dataAction("reload", source) },
             loadMore = { source -> recording.dataAction("loadMore", source) },
         )
@@ -132,6 +133,17 @@ public object SduiScreenTest {
                         context.swipeAction(id, side, item, fail)
                     }
                 }
+                "reorder" -> {
+                    val reorder = value.objectValue
+                    val id = reorder?.get("id")?.stringValue
+                    val from = reorder?.get("from")?.let(::itemIndex)
+                    val to = reorder?.get("to")?.let(::itemIndex)
+                    if (id == null || from == null || to == null) {
+                        fail(SduiScreenTestFailure.Check.STEP, "", "reorder は {id, from: 0 からの番号, to: 0 からの番号} で書く")
+                    } else {
+                        context.reorder(id, from, to, fail)
+                    }
+                }
                 "data" -> value.objectValue?.forEach { (source, data) -> store.setData(data, source) }
                     ?: fail(SduiScreenTestFailure.Check.STEP, "", "data はデータソースの名前 → 値 のオブジェクトで書く")
                 "env" -> if (value is JsonValue.Object) store.updateEnv(value) else fail(SduiScreenTestFailure.Check.STEP, "", "env はオブジェクトで書く")
@@ -144,7 +156,7 @@ public object SduiScreenTest {
                     context.expect(expect, calls, requests, seen, fail)
                 }
             }
-            // 開いた画面が返した結果（given.actions の navigate の handled）で、手順の後に onResult を走らせる（#1483）。
+            // 開いた画面が返した結果（given.actions の navigate の handled）で、手順の後に onResult を走らせる。
             var delivered = 0
             while (recording.results.isNotEmpty()) {
                 val (onResult, result) = recording.results.removeFirst()
@@ -232,7 +244,7 @@ public object SduiScreenTest {
     /** onResult の報告の場所（描画の SduiView と同じ）。 */
     private const val RESULT_LOCATION = "onResult"
     private val GIVEN_KEYS = setOf("state", "data", "env", "actions", "fetch")
-    private val STEP_KINDS = listOf("tap", "event", "input", "swipe", "menu", "swipeAction", "data", "env", "expect")
+    private val STEP_KINDS = listOf("tap", "event", "input", "swipe", "menu", "swipeAction", "reorder", "data", "env", "expect")
 }
 
 /** 1 つのテストの実行中に使うもの。 */
@@ -281,6 +293,12 @@ private class Context(
         is NodeIndex.Hit.Found -> hit.target
     }
 
+    /** 描画でも [event] が走るノードか（枠を押せない部品の `onTap` などは走らない）。 */
+    private fun Target.Node.canRun(event: String, locals: Map<String, JsonValue>): Boolean {
+        val props = found.node.propsBinding.evaluate(scope().adding(locals), null).objectValue.orEmpty()
+        return !ScreenTestEvents.isSilent(event, found.node.type, props)
+    }
+
     suspend fun fire(id: String, event: String, fail: ScreenTestFail) {
         val (target, locals) = operable(id, event, fail) ?: return
         val (list, location) = when (target) {
@@ -291,31 +309,39 @@ private class Context(
             fail(SduiScreenTestFailure.Check.STEP, id, "$id に $event が無い")
             return
         }
+        if (target is Target.Node && !target.canRun(event, locals)) {
+            fail(SduiScreenTestFailure.Check.STEP, id, "$id（${target.found.node.type}）の $event は、描画では走らない")
+            return
+        }
         runner.run(list, "$location.$event", locals)
     }
 
-    /** 入力部品に値を入れたのと同じ: 評価した `bind` の先に書き、`onChange` を走らせる（部品ごとの値の変換はしない）。 */
+    /** 入力部品に値を入れたのと同じ: 評価した `bind` の先に書き、`onChange` を走らせる。部品に入らない値は手順の失敗、今と同じ値は何もしない（[ScreenTestInput]）。 */
     suspend fun input(id: String, value: JsonValue, fail: ScreenTestFail) {
         val (target, locals) = operable(id, "onChange", fail) ?: return
-        var unselectable: String? = null
+        var entered: ScreenTestInput = ScreenTestInput.Write
         val (bind, location, onChange) = when (target) {
             is Target.Node -> {
                 val props = target.found.node.propsBinding.evaluate(scope().adding(locals), null).objectValue.orEmpty()
                 val path = props["bind"]?.stringValue?.let(::parseStatePath)?.let { JsonPath(listOf(SduiStore.STATE_SCOPE) + it.segments) }
-                unselectable = unselectableDate(target.found.node.type, props, target.found.location, value)
+                if (path != null) entered = ScreenTestInput.of(target.found.node.type, props, target.found.location, value, store.value(path))
                 Triple(path, target.found.location, target.found.node.events["onChange"])
             }
             // 検索欄の bind は読んだときに `state.` から始まる Store のパスになっている。
-            is Target.Bar -> Triple(target.bind, target.location, target.events["onChange"])
+            is Target.Bar -> {
+                if (target.bind != null) entered = ScreenTestInput.search(value, store.value(target.bind))
+                Triple(target.bind, target.location, target.events["onChange"])
+            }
         }
         if (bind == null) {
             fail(SduiScreenTestFailure.Check.STEP, id, "$id に読める bind が無い")
             return
         }
-        // 描画で押せない日（calendar の範囲の外・disabledDates、datePicker の min〜max の外）は入らない（#1479）。
-        unselectable?.let {
-            fail(SduiScreenTestFailure.Check.STEP, id, "$id に $it は入れられない（選べない日）")
-            return
+        // 描画の部品に入らない値（選べない日 #1479、選択肢に無い値・刻みの外の数・上限より長い文字 #1845）は手順の失敗。
+        when (val result = entered) {
+            is ScreenTestInput.Refused -> return fail(SduiScreenTestFailure.Check.STEP, id, "$id に入れられない（${result.reason}）")
+            ScreenTestInput.Unchanged -> return
+            ScreenTestInput.Write -> Unit
         }
         val bindAt = if (target is Target.Node) "$location.props.bind" else "$location.bind"
         try {
@@ -423,6 +449,29 @@ private class Context(
         // 部品を使う行の swipeActions は使う側に書くので、行の item・index のスコープで実行する（部品の args は入れない）。
         val rowLocals = found.locals(scope(), node.indices, ownArgs = false) ?: locals
         runner.run(chosen.onTap, "${found.location}.swipeActions.$side.$item.onTap", rowLocals)
+    }
+
+    /** 縦の `list` の [from] 番の行を長押しして [to] 番の場所で離したのと同じ（仕様 14.1 節の `reorder`、[ScreenTestReorder]）。 */
+    suspend fun reorder(id: String, from: Int, to: Int, fail: ScreenTestFail) {
+        val (target, locals) = operable(id, "onReorder", fail) ?: return
+        val node = (target as? Target.Node)?.found ?: return fail(SduiScreenTestFailure.Check.STEP, id, "$id は list でない")
+        val props = node.node.propsBinding.evaluate(scope().adding(locals), null).objectValue.orEmpty()
+        val moved = when (val result = ScreenTestReorder.of(node.node.type, props, from, to, store::value)) {
+            is ScreenTestReorder.Refused -> return fail(SduiScreenTestFailure.Check.STEP, id, "$id の行を動かせない（${result.reason}）")
+            ScreenTestReorder.Unchanged -> return
+            is ScreenTestReorder.Write -> result
+        }
+        val bindAt = "${node.location}.props.reorder.bind"
+        try {
+            store.set(moved.value, moved.bind)
+        } catch (e: JsonPathException) {
+            issues += SduiIssue(SduiIssue.Code.INVALID_PROP, bindAt, "cannot write the reordered items: ${e.message}")
+            return
+        } catch (e: SduiStoreException) {
+            issues += SduiIssue(SduiIssue.Code.INVALID_PROP, bindAt, "cannot write the reordered items: ${e.message}")
+            return
+        }
+        node.node.events["onReorder"]?.let { runner.run(it, "${node.location}.onReorder", locals + moved.locals) }
     }
 
     /**
@@ -657,6 +706,8 @@ private class FoundNode(val node: SduiNode, val location: String, val path: List
                 val owner = path[i - 1]
                 val here = if (locals.isEmpty()) scope else scope.adding(locals)
                 val index = indices.getOrNull(level++) ?: return null
+                // row・column が並べるのは 100 個まで（仕様 13 節）。
+                if (owner.repeatsTemplate && index >= SduiComponent.Row.MAX_ITEMS) return null
                 val item = owner.propsBinding.evaluate(here, null)["items"]?.arrayValue?.getOrNull(index) ?: return null
                 locals = locals + mapOf("item" to item, "index" to JsonValue.Number(index.toDouble()))
             }
@@ -680,7 +731,8 @@ private fun slotShown(owner: SduiNode, slot: String?, scope: SduiScope): Boolean
         val bind = owner.propsBinding.evaluate(scope, null).objectValue?.get("bind")?.stringValue?.let(::parseStatePath)
         bind != null && scope.values[SduiStore.STATE_SCOPE]?.valueAt(bind) == JsonValue.Bool(true)
     }
-    slot == null -> true
+    // template を繰り返す row・column は、子を描かない（仕様 13 節）。
+    slot == null -> !owner.repeatsTemplate
     owner.type == "async" && slot in ASYNC_SLOTS -> {
         val source = owner.fields["source"]?.stringValue
         val published = source?.let { scope.values[SduiStore.DATA_SCOPE]?.objectValue?.get(it) }
@@ -721,8 +773,8 @@ private class NodeIndex(root: SduiNode, navigation: SduiNavigation?) {
         visit(root, "body", emptyList(), listOf(null), emptyList(), 0)
         // `bar: hidden` の画面はバーを描かない（仕様 1.4 節）ので、ボタン・検索欄は出ていないとみなす。
         val shown = navigation?.bar != SduiNavigation.Bar.HIDDEN
-        navigation?.actions?.forEach { action ->
-            add(action.id, Target.Bar("navigation.actions.${action.index}", mapOf("onTap" to action.onTap), null, action.label, shown))
+        navigation?.buttons?.forEach { action ->
+            add(action.id, Target.Bar(action.location, mapOf("onTap" to action.onTap), null, action.label, shown))
         }
         navigation?.search?.let { search ->
             val events = mapOf("onChange" to search.onChange, "onSubmit" to search.onSubmit, "onCancel" to search.onCancel)
@@ -787,7 +839,7 @@ private class NodeIndex(root: SduiNode, navigation: SduiNavigation?) {
         }
     }
 
-    /** 無い id の報告。近い id を 3 つまで添える（#1405。TS・Swift の実行器と同じ）。 */
+    /** 無い id の報告。近い id を 3 つまで添える（TS・Swift の実行器と同じ）。 */
     private fun missing(target: String, base: String): String {
         val near = screenTestNearIds(base, byId.keys)
         return "id が $target のものが無い" + if (near.isEmpty()) "" else "（近い id: ${near.joinToString("・")}）"
@@ -838,7 +890,7 @@ private fun idEditDistance(a: IntArray, b: IntArray): Int {
 
 /**
  * アプリに渡ったアクションを記録し、`given.actions` の返事を返すハンドラ。返事が配列なら、同じキーのアクションが来るたびに順に使い、
- * 尽きたら書かなかったときと同じにする（#1375）。
+ * 尽きたら書かなかったときと同じにする。
  */
 private class RecordingHandler(
     private val calls: MutableList<JsonValue>,

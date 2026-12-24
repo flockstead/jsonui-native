@@ -1,5 +1,5 @@
 body scroll @0,64 360x656 w=fill h=fill bg=#FAF7F2 fill=#FAF7F2 tl=#FAF7F2
-body.children.0 column @0,64 360x673 pad=12,16,32,16 w=fill
+body.children.0 column @0,64 360x687 pad=12,16,32,16 w=fill
 body.children.0.children.0 column @16,76 328x177 w=fill
 body.children.0.children.0.children.0 text @16,76 191x19 | font=13 weight=600 color=#8A7E72
 body.children.0.children.0.children.1 column @16,103 328x73 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
@@ -12,13 +12,13 @@ body.children.0.children.1.children.1 column @16,304 328x73 pad=16,16,16,16 w=fi
 body.children.0.children.1.children.1.children.0 button @32,320 296x41 pad=10,24,10,24 w=fill bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#FFFFFF
 body.children.0.children.1.children.2 text @16,385 328x44 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#F3EBE2 tl=#FAF7F2
 body.children.0.children.1.children.3 text @16,437 323x18 | font=12 color=#8A7E72
-body.children.0.children.2 column @16,479 328x226 w=fill
+body.children.0.children.2 column @16,479 328x240 w=fill
 body.children.0.children.2.children.0 text @16,479 170x19 | font=13 weight=600 color=#8A7E72
 body.children.0.children.2.children.1 column @16,505 328x103 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
 body.children.0.children.2.children.1.children.0 button @32,521 296x41 pad=10,24,10,24 w=fill bg=#6750A4 r=20 | font=14 weight=500 color=#FFFFFF align=center fill=#6750A4 tl=#FFFFFF
 body.children.0.children.2.children.1.children.1 text @32,574 57x19 | font=13 color=#8A7E72
-body.children.0.children.2.children.2 text @16,617 328x44 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#F3EBE2 tl=#FAF7F2
-body.children.0.children.2.children.3 text @16,669 313x36 | font=12 color=#8A7E72
+body.children.0.children.2.children.2 text @16,617 328x58 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#F3EBE2 tl=#FAF7F2
+body.children.0.children.2.children.3 text @16,683 313x36 | font=12 color=#8A7E72
 text "アプリに任せる" @56,15 154x33 size=22 weight=400 family=FontFamily.SansSerif color=#1D1B20 lh=28 ls=0 lines=1
 text "外部のページを開く（openURL）" @16,76 191x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
 text "example.com を開く" @32,119 296x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
@@ -31,8 +31,8 @@ text "名前と値をアプリの計測（解析サービスなど）に渡し�
 text "アプリ独自の処理（custom）" @16,479 170x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
 text "アプリの処理を呼ぶ" @32,521 296x41 size=14 weight=500 color=#FFFFFF align=Center lines=1
 text "結果: まだ" @32,574 57x19 size=13 color=#8A7E72 align=Left lines=1
-text "{ \"type\": \"custom\", \"name\": \"showToast\",…" @26,625 308x28 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=2
-text "ログイン・決済・共有など、アプリにしかできないことは custom でアプリのコ…" @16,669 328x36 size=12 color=#8A7E72 align=Left lines=2
+text "{ \"type\": \"custom\", \"name\": \"showToast\",…" @26,625 308x42 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=3
+text "ログイン・決済・共有など、アプリにしかできないことは custom でアプリのコ…" @16,683 328x36 size=12 color=#8A7E72 align=Left lines=2
 text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#C8873A lh=16 ls=0.5 lines=1
 text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
 text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1

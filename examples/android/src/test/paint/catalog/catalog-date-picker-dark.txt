@@ -26,16 +26,12 @@ body.children.0.children.1.children.1.children.2 button @32,659 100x25 pad=0,0,0
 text "日付" @56,15 44x33 size=22 weight=400 family=FontFamily.SansSerif color=#E6E0E9 lh=28 ls=0 lines=1
 text "日付を選ぶ" @16,76 63x19 size=13 weight=600 color=#A89C8F align=Left lines=1
 text "受け取り日" @32,119 73x22 size=15 color=#EDE6DC align=Left lines=1
-text "▾" @322,147 6x23 size=17 color=#FFFFFF align=Left lines=1
 text "2026-12-10" @32,148 282x20 size=17 color=#FFFFFF align=Left lines=1
 text "誕生日（未選択）" @32,181 117x22 size=15 color=#EDE6DC align=Left lines=1
 text "選ぶ" @32,209 282x25 size=17 color=#FFFFFF align=Left lines=1
-text "▾" @322,211 6x23 size=17 color=#FFFFFF align=Left lines=1
 text "書式を決める" @32,246 88x22 size=15 color=#EDE6DC align=Left lines=1
 text "12月10日(木)" @32,274 282x25 size=17 color=#FFFFFF align=Left lines=1
-text "▾" @322,275 6x23 size=17 color=#FFFFFF align=Left lines=1
 text "選べない" @32,311 59x22 size=15 color=#A89C8F align=Left lines=1
-text "▾" @322,339 6x23 size=17 color=#FFFFFF align=Left lines=1
 text "2026-12-01" @32,340 282x20 size=17 color=#FFFFFF align=Left lines=1
 text "{ \"type\": \"datePicker\", \"props\": { \"bind…" @26,393 308x42 size=12 family=FontFamily.Monospace color=#A89C8F align=Left lines=3
 text "値は 2026-12-24 の形の文字列で state に入ります。min・ma…" @16,451 328x54 size=12 color=#A89C8F align=Left lines=3

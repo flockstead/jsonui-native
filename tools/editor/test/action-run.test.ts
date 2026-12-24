@@ -5,6 +5,7 @@ import { isObject, type Json, type JsonObject } from "../src/json.ts";
 import { canonicalJson } from "../src/canonical-json.ts";
 import { mergeEquivalentKeys } from "../src/json-keys.ts";
 import { parseActionList, type ActionList, type Issue } from "../src/action-parse.ts";
+import { overlayData } from "../src/explore-nodes.ts";
 import { ActionRunner, describeAppAction, FetchError, type ActionResult } from "../src/action-run.ts";
 
 // 両実装の ActionTableTest と同じ形で、共有の表 schema/samples/actions を回す。
@@ -23,6 +24,13 @@ function result(response: Json | undefined): ActionResult {
   if (Object.hasOwn(response, "handled")) return { handled: response.handled as Json };
   if (typeof response.failed === "string") return { failed: response.failed, data: (response.data ?? null) as Json };
   return "notHandled";
+}
+
+/** 表の画面の data に、ノードの data（layers）を重ねた、いちばん内側から見える data。 */
+function visibleData(c: JsonObject): Json {
+  const layers = ((c.layers ?? []) as JsonObject[]).flatMap((layer) => Object.entries(layer) as Array<[string, Json]>);
+  const screen = (c.data ?? {}) as Json;
+  return overlayData(screen, layers);
 }
 
 type Case = JsonObject & { name: string; expect: JsonObject };
@@ -58,6 +66,8 @@ test("共有の表（アクションの実行）を見本の実行器で回す",
         setState: (next) => {
           state = next;
         },
+        // data は画面の data、layers は外側から順のノードの data（11.1 節）。たどる検査と同じ重ね方で渡す。
+        scope: () => ({ data: visibleData(c) }),
         actions,
         functions: APP_FUNCTIONS,
         strings: (key) => (Object.hasOwn(strings, key) ? (strings[key] as string) : null),
@@ -99,7 +109,7 @@ test("共有の表（アクションの実行）を見本の実行器で回す",
         ...(c.scroll === undefined
           ? {}
           : {
-              scroll: (request: { target: string; to?: string; key?: string; animated: boolean }) => {
+              scroll: (request: { target: string; to?: string; key?: string; align?: string; animated: boolean }) => {
                 calls.push(`scrollTo ${canonicalJson(request as JsonObject)}`);
                 return result(c.scroll);
               },

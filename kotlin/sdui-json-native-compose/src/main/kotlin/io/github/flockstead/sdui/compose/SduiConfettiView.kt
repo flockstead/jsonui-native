@@ -53,7 +53,8 @@ internal fun SduiConfettiView(confetti: SduiComponent.Confetti, sizedWidth: Bool
     // 舞い始めてからのミリ秒（`delay` を引いた後）。負は何も描かない。
     val elapsed = remember { mutableDoubleStateOf(-1.0) }
     var still by remember { mutableStateOf(false) }
-    if (!reduceMotion) {
+    // 大きさを測るだけの写し（firstFit）は描かないので、舞わせない。
+    if (!reduceMotion && !LocalSduiMeasureOnly.current) {
         LaunchedEffect(trigger) {
             if (coroutineContext[InfiniteAnimationPolicy] != null) {
                 still = true

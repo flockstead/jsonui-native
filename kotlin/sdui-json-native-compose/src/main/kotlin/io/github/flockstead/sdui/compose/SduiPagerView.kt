@@ -14,8 +14,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,23 +67,33 @@ internal fun SduiPagerView(
     val store = context.model.store
     val value = pager.bind?.let { store.value(it) } ?: JsonValue.Null
     val page = SduiComponent.Pager.page(value, entries.size, "$propsLocation.bind", context.report)
-    // 保存しない（rememberPagerState は保存するが、Store は保存しないので、戻したページを Store と違う値として書いてしまう）。
     val latestCount by rememberUpdatedState(entries.size)
-    val state = remember { PagerState(currentPage = page) { latestCount } }
+    val bound = pager.bind != null
+    // bind が無いときの、止まったページ。別の画面・一覧の外から戻ったときに、そのページから始める（SwiftUI の @State と同じ）。
+    // 画面のモデルが替わったとき（文書の差し替え・プロセスの作り直し）は、保存した値は使われず最初から。
+    var localPage by rememberSaveable { mutableIntStateOf(0) }
+    // bind があるときは保存したページを使わない（rememberPagerState は使う。Store と違うページを、めくったものとして書いてしまう）。
+    val state = remember {
+        PagerState(currentPage = if (bound) page else localPage.coerceIn(entries.indices)) { latestCount }
+    }
     val latestCommit by rememberUpdatedState(commit)
     // 今の Store の値から決めたページ（描き直しを待たずに読む）。
     val latestValue by rememberUpdatedState { pager.bind?.let { store.value(it) } ?: JsonValue.Null }
-    val bound = pager.bind != null
-    // Store の値が変わったら、そのページへ動かす。
-    LaunchedEffect(state, page) {
-        if (state.currentPage != page) state.animateScrollToPage(page)
+    // Store の値が変わったら、そのページへ動かす（bind が無ければ、いつも利用者がめくったページのまま）。
+    // 大きさを測るだけの写し（firstFit）は、動かしも書きもしない。
+    val measureOnly = LocalSduiMeasureOnly.current
+    LaunchedEffect(state, page, bound) {
+        if (measureOnly) return@LaunchedEffect
+        if (bound && state.currentPage != page) state.animateScrollToPage(page)
     }
     // めくって止まったページを書くか、コアの settle で決める（Store から動かしたときは同じなので書かない）。
     // 動いている間（setState が続いて途中で止められたときを含む）の値は見ず、止まったページが変わったときだけ見る。
     // 1 つ目の値は始めのページなので捨てる（settledPage は止まる直前に変わりうるので、動いているかと組で読む）。
     LaunchedEffect(state, bound) {
+        if (measureOnly) return@LaunchedEffect
         val settledPages = snapshotFlow { if (state.isScrollInProgress) null else state.settledPage }
         settledPages.filterNotNull().distinctUntilChanged().drop(1).collect { settled ->
+            localPage = settled
             val write = SduiComponent.Pager.settle(settled, latestValue(), latestCount, bound) ?: return@collect
             latestCommit(write)
             // onChange が同じ値を書き戻したとき・書けなかったときは、Store の値のページへ戻す（表示と Store をずらさない）。

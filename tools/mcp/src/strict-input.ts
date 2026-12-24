@@ -1,4 +1,4 @@
-// 道具が知らない引数を黙って捨てずに誤りにする（#1373）。SDK は引数の形（zod の shape）を z.object にして読むので、
+// 道具が知らない引数を黙って捨てずに誤りにする。SDK は引数の形（zod の shape）を z.object にして読むので、
 // 知らないキーは落ちて、綴りを違えた引数（given を givens と書くなど）が効かないまま結果だけ返る。shape で登録する道具を
 // strict な z.object に包み、知らないキーは引数の誤り（InvalidParams）にする。道具の一覧の inputSchema にも
 // additionalProperties: false が出るので、客の AI が前もって分かる。

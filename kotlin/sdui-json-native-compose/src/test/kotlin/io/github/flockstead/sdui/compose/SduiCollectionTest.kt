@@ -1,6 +1,9 @@
 package io.github.flockstead.sdui.compose
 
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import io.github.flockstead.sdui.core.component.SduiAxis
+import io.github.flockstead.sdui.core.component.SduiFlowLayout
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -23,5 +26,15 @@ class SduiCollectionTest {
     @Test
     fun gridNeedsBothBounds() {
         assertEquals(listOf(true, false, false, false), lazyCases(SduiCollectionLayout.Grid(2, 0.0)))
+    }
+
+    /** 列の数は、画素に丸める前の間隔で決める（コア・スクロールしない `grid` と同じ数。丸めた間隔で数えると、この幅では 4 列になる）。 */
+    @Test
+    fun gridCountsColumnsWithTheWrittenSpacing() {
+        val density = Density(2.625f)
+        val spacing = with(density) { 15.dp.roundToPx() }
+        val expected = SduiFlowLayout.columns(745 / 2.625, 15.0, 60.0)?.count
+        assertEquals(3, expected)
+        assertEquals(expected, with(SduiMinWidthCells(60.0, 15.0)) { density.calculateCrossAxisCellSizes(745, spacing) }.size)
     }
 }

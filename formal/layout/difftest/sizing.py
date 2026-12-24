@@ -11,7 +11,8 @@ def main() -> None:
     w = sys.stdout
     desc = ("column / row の中で子の大きさをどう決めるかの判定（仕様 13 節。コアの SduiMainAxisSizing）。"
             "Lean の模型（formal/layout の Sizing.lean）が、部品の種類・width・height・aspectRatio・並べる向き（axis）・"
-            "親の主軸に上限が無いか（mainUnbounded）・空の並びの empty の主軸が fill か（emptyFills）の全部の組み合わせで期待値を決めた。"
+            "親の主軸に上限が無いか（mainUnbounded）・空の並びの empty の主軸が fill か（emptyFills）の全部の組み合わせで期待値を決めた"
+            "（maxWidth・maxHeight は、aspectRatio が無く親の主軸に上限がある組だけに足す）。"
             "stretches は残りを分け合うか、hugsCrossAxis は交わる向きの scroll が中身の大きさを取るか、followsCrossAxis は交わる向きをほかの子に合わせるか")
     w.write("{\n")
     w.write(f'  "description": {json.dumps(desc, ensure_ascii=False)},\n')

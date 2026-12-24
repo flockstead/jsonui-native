@@ -4,7 +4,7 @@
 // 描いた大きさが最小の大きさちょうどなら、中身は最小より小さい（大きければ箱も大きく描く）ので、描いた大きさに決めてよい。
 import type { SnapshotBox } from "./html-snapshot-types.ts";
 import { mainAlign } from "./html-geometry.ts";
-import { innerWidth, px } from "./html-style.ts";
+import { border, innerWidth, px } from "./html-style.ts";
 
 /** 最小の大きさと描いた大きさの差がこれ以内なら、最小の大きさで決まったとみなす（px。小数の丸め）。 */
 const SLACK = 0.5;
@@ -16,6 +16,24 @@ export function heldByMin(box: Pick<SnapshotBox, "width" | "height" | "style">):
     return value !== undefined && value > 0 && size > 0 && Math.abs(size - value) <= SLACK;
   };
   return { width: held(box.style["min-width"], box.width), height: held(box.style["min-height"], box.height) };
+}
+
+/**
+ * 箱の幅が max-width で決まっているか（描いた幅が上限ちょうど）。上限より親が広いだけ中身の左右が空くが、その空きは親の幅で変わる。
+ * content-box の箱の上限は余白・枠線を含まないので、除いた幅でも比べる。割合の上限（max-width: 80%）は px でないので数えない。
+ */
+export function heldByMax(box: Pick<SnapshotBox, "width" | "style">): boolean {
+  const limit = px(box.style["max-width"]);
+  if (limit === undefined || limit <= 0) return false;
+  const edges = (px(box.style["padding-left"]) ?? 0) + (px(box.style["padding-right"]) ?? 0) + border(box.style, "left") + border(box.style, "right");
+  return Math.abs(box.width - limit) <= SLACK || (edges > 0 && Math.abs(box.width - edges - limit) <= SLACK);
+}
+
+/** 幅の上限で決まり、左右の同じ空き（margin: 0 auto）で、中身の幅 `room` の親の真ん中に置いた箱か。 */
+export function centeredByMargins(box: Pick<SnapshotBox, "width" | "style">, room: number): boolean {
+  const left = px(box.style["margin-left"]) ?? 0;
+  const right = px(box.style["margin-right"]) ?? 0;
+  return heldByMax(box) && left >= 1 && Math.abs(left - right) <= 1.5 && Math.abs(box.width + left + right - room) <= 1.5;
 }
 
 /** 1 つだけの子を、主軸の揃え（justify-content）で置いた位置。間に空きを配る揃えは、子が 1 つなら真ん中か先頭。 */

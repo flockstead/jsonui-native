@@ -131,10 +131,13 @@ internal fun SduiSwipeRow(
     }
 
     // 読み上げの操作は、行のルートのノード（押せる行なら、その押せる要素）に載せる（外側の枠に載せると、行の要素とは別になり選べない）。
-    val accessibility = remember(titles, rowLocation) {
+    // 並べ替えられる行（SduiReorderRow）なら、その操作の後に並べる。
+    val outer = LocalSduiSwipeSemantics.current?.takeIf { it.location == rowLocation }
+    val accessibility = remember(titles, rowLocation, outer) {
         SduiSwipeSemantics(
             rowLocation,
-            titles.leading.mapIndexed { i, title -> CustomAccessibilityAction(title) { press(SduiSwipeSide.LEADING, i); true } } +
+            outer?.actions.orEmpty() +
+                titles.leading.mapIndexed { i, title -> CustomAccessibilityAction(title) { press(SduiSwipeSide.LEADING, i); true } } +
                 titles.trailing.mapIndexed { i, title -> CustomAccessibilityAction(title) { press(SduiSwipeSide.TRAILING, i); true } },
         )
     }

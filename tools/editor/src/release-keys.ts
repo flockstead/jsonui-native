@@ -52,13 +52,15 @@ for (const rule of (schema as unknown as { $defs: { nodeRules: { allOf: NodeRule
     NODE_KEYS.set(name, set);
   }
 }
+/** `list` の `reorder` のキー（仕様 14.1 節）。 */
+const REORDER_KEYS: ReadonlySet<string> = new Set(["bind", "locale"]);
 const EVENT_KEY = /^on[A-Z]/;
 /**
  * 両実装がノードから読むイベントの名前（仕様 schema-v1 の各節。スキーマは ^on[A-Z] で受けるだけなので綴り違いを止めない）。
  * 結果を受ける onSuccess・onFailure・onResult はアクションのキー、onCancel は検索欄（navigation.search）のキーで、ノードには書かない。
  */
 export const NODE_EVENTS: ReadonlySet<string> = new Set([
-  "onTap", "onLongPress", "onAppear", "onDisappear", "onChange", "onSubmit", "onBlur", "onRefresh", "onEndReached", "onStartReached",
+  "onTap", "onLongPress", "onAppear", "onDisappear", "onChange", "onSubmit", "onBlur", "onRefresh", "onEndReached", "onStartReached", "onReorder",
   "onExpire", "onDismiss", "onLink", "onPinTap", "onRowTap", "onSwipeLeft", "onSwipeRight",
 ]);
 
@@ -84,6 +86,12 @@ export function checkKeys(document: Json): KeyIssue[] {
       for (const key of Object.keys(node.props)) {
         if (known.has(key)) continue;
         issues.push({ path: `${path}/props/${pointerKey(key)}`, message: `${node.type as string} の props に知らないキー ${key} がある（両 OS で読み飛ばす）${suggestion(key, known)}` });
+      }
+      if (node.type === "list" && isObject(node.props.reorder)) {
+        for (const key of Object.keys(node.props.reorder)) {
+          if (REORDER_KEYS.has(key)) continue;
+          issues.push({ path: `${path}/props/reorder/${pointerKey(key)}`, message: `list の reorder に知らないキー ${key} がある（両 OS で報告して読み飛ばす）${suggestion(key, REORDER_KEYS)}` });
+        }
       }
     },
     action: (action, path) => {

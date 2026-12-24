@@ -45,10 +45,12 @@ class SduiPickerTest {
         rule.onNodeWithText("size=l changes=1").assertExists()
         rule.onNodeWithText("サイズを選ぶ").assertDoesNotExist()
 
-        // 開くと、選んでいる文字と一覧の項目の 2 つが出る。選んでいるものに印を付け、選び直しても書かない。
+        // 開くと、選んでいる文字と一覧の項目の 2 つが出る。選んでいるものは「選択済み」と読み上げ、選び直しても書かない。
         rule.onNodeWithText("L（大きめ）👕").performClick()
         assertEquals(2, rule.onAllNodes(hasText("L（大きめ）👕")).fetchSemanticsNodes().size)
-        rule.onNodeWithText("✓").assertExists()
+        // 飾りの印は読み上げない。
+        rule.onNodeWithText("✓", useUnmergedTree = true).assertDoesNotExist()
+        rule.onNodeWithText("▾", useUnmergedTree = true).assertDoesNotExist()
         rule.onNode(hasText("L（大きめ）👕") and isSelected()).performClick()
         rule.onNodeWithText("size=l changes=1").assertExists()
         assertEquals(1, rule.onAllNodes(hasText("L（大きめ）👕")).fetchSemanticsNodes().size)

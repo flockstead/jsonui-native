@@ -1,7 +1,7 @@
 import XCTest
 @testable import SduiNativeCore
 
-/// `slider` の刻みへの合わせ方（仕様 13.1 節）が、位置の順を保つこと（#456）。`min`・`max` が上限（±1e15）で刻みが小数のとき、
+/// `slider` の刻みへの合わせ方（仕様 13.1 節）が、位置の順を保つこと。`min`・`max` が上限（±1e15）で刻みが小数のとき、
 /// 刻みの数が 2^53 を超えて倍精度のまま数え、途中の刻みが `max` に合わさって順が逆になり、範囲の `slider` が描くだけで落ちていた。
 /// 期待値は合わせ方の細部で変わるので共有の表にはせず、「順を保つ・落ちない」という性質で確かめる（Kotlin の `SliderOrderTest` と同じ）。
 final class SliderOrderTests: XCTestCase {

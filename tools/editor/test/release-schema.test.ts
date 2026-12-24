@@ -1,4 +1,4 @@
-// 公開の前の検査のスキーマの検査（src/release-schema.ts、#1397）。check-screens がスキーマに通らない画面を「問題なし」にしない。
+// 公開の前の検査のスキーマの検査（src/release-schema.ts）。check-screens がスキーマに通らない画面を「問題なし」にしない。
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";

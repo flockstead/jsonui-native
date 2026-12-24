@@ -9,6 +9,7 @@ import { after, before, test } from "node:test";
 import type { Browser } from "playwright-core";
 import { htmlToDocument, SNAPSHOT_STYLES, type SnapshotBox } from "../../editor/src/html-import.ts";
 import { SNAPSHOT_WIDTH, snapshotBody } from "../../editor/src/html-snapshot.ts";
+import { readWiderColumns } from "../../editor/src/html-snapshot-columns.ts";
 import { launchBrowser, pageTexts, renderSnapshot, type RenderRequest } from "../src/browser.ts";
 import { importSnapshot, parseSnapshotJson } from "../src/convert.ts";
 
@@ -52,7 +53,7 @@ test("エディタの見本の HTML は、エディタの見本の読み取り�
       const html = readFileSync(join(samples, file), "utf8");
       const { outcome } = await render({ html });
       await page.setContent(html, { waitUntil: "load" });
-      const editor = (await page.evaluate(`(${snapshotBody.toString()})(document, ${JSON.stringify(SNAPSHOT_STYLES)})`)) as SnapshotBox;
+      const editor = (await page.evaluate(`(${snapshotBody.toString()})(document, ${JSON.stringify(SNAPSHOT_STYLES)}, ${readWiderColumns.toString()})`)) as SnapshotBox;
       assert.deepEqual(outcome.document, htmlToDocument(editor).document, file);
     }
   } finally {
@@ -102,6 +103,30 @@ test("既定では手元の機械へ読みに行かず、許せば読む（ペ�
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
+});
+
+test("画面の幅で列の数が変わるカードは、書いた最小の幅・メディアクエリから同じ幅の列に並べる", { timeout: 60_000 }, async (t) => {
+  if (skip) return t.skip(skip);
+  const cards = (style: string, count = 4, card = "") => `<body style="margin:0"><div style="padding:20px"><div class="g" style="gap:16px;${style}">${`<div style="background:#eee;padding:12px;box-sizing:border-box;${card}"><p>カード</p></div>`.repeat(count)}</div></div>`;
+  const columns = async (html: string) => [...textOf((await render({ html })).outcome.document).matchAll(/"minColumnWidth":([\d.]+)/g)].map((m) => Number(m[1]));
+  const media = (css: string) => `<style>.g{display:grid}${css}</style>${cards("")}`;
+  assert.deepEqual(await columns(cards("display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))")), [240]);
+  assert.deepEqual(await columns(cards("display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))")), [150]);
+  assert.deepEqual(await columns(cards("display:flex;flex-wrap:wrap", 4, "flex:1 1 150px")), [150]);
+  // 768px から 3 列：中身の幅 728 に、間 16 を 2 つ引いた 3 等分。
+  assert.deepEqual(await columns(media("@media (min-width:768px){.g{grid-template-columns:repeat(3,1fr)}}")), [232]);
+  assert.deepEqual(await columns(media("@media screen and (width >= 48em){.g{grid-template-columns:repeat(3,minmax(0,1fr))}}")), [232]);
+  // 広い画面の列を先に書き、狭い画面で 1 列にする書き方。
+  assert.deepEqual(await columns(media(".g{grid-template-columns:1fr 1fr 1fr}@media (max-width:767px){.g{grid-template-columns:1fr}}")), [232]);
+  assert.deepEqual(await columns(media("@layer base{.g{@media (min-width:768px){grid-template-columns:repeat(3,1fr)}}}")), [232]);
+  assert.deepEqual(await columns(media("@supports (display:grid){@media (min-width:768px){.g{grid-template-columns:repeat(3,1fr)}}}")), [232]);
+  // 広い画面でも勝つ規則（詳細度・style 属性・!important・層）が 1 列のまま・当たらない @supports・印刷用のスタイルシート。
+  const three = "@media (min-width:768px){.g{grid-template-columns:repeat(3,1fr)}}";
+  for (const css of [`div.g{grid-template-columns:1fr}${three}`, `.g{grid-template-columns:1fr!important}${three}`, `.g{grid-template-columns:1fr}@layer a{${three}}`, `@supports not (display:grid){${three}}`]) assert.deepEqual(await columns(media(css)), [], css);
+  assert.deepEqual(await columns(`<style>${three}</style>${cards("display:grid;grid-template-columns:1fr")}`), []);
+  assert.deepEqual(await columns(`<style media="print">.g{grid-template-columns:repeat(2,1fr)}</style>${media(three)}`), [232]);
+  // 同じ幅の列でない・画面の幅で決まらない・印刷の規則は読まない。
+  for (const css of ["@media (min-width:768px){.g{grid-template-columns:200px 1fr}}", "@container (min-width:768px){.g{grid-template-columns:repeat(3,1fr)}}", "@media print and (min-width:768px){.g{grid-template-columns:repeat(3,1fr)}}", ""]) assert.deepEqual(await columns(media(css)), [], css);
 });
 
 test("相対の URL を持つ HTML を baseUrl 無しで渡したら、メモで知らせる", { timeout: 30_000 }, async (t) => {

@@ -37,6 +37,9 @@ structure Style where
   width : Size := .none
   height : Size := .none
   aspectRatio : Bool := false
+  /-- 上限（`maxWidth`・`maxHeight`）を書いたか。下限は判定に効かないので持たない。 -/
+  maxWidth : Bool := false
+  maxHeight : Bool := false
   deriving DecidableEq, Repr
 
 def Style.main (s : Style) : Axis → Size
@@ -52,6 +55,11 @@ def ratioSizesPager (k : Kind) (s : Style) (axis : Axis) : Bool :=
   match k with
   | .pager _ => axis == .vertical && s.height == .none && s.aspectRatio
   | _ => false
+
+/-- 交わる向きに上限があるか。 -/
+def Style.crossMax (s : Style) : Axis → Bool
+  | .horizontal => s.maxHeight
+  | .vertical => s.maxWidth
 
 def stretches (k : Kind) (s : Style) (axis : Axis) (unbounded emptyFills : Bool) : Bool :=
   let main := s.main axis
@@ -79,7 +87,7 @@ def hugsCrossAxis (k : Kind) (s : Style) (axis : Axis) : Bool :=
   | _ => false
 
 def followsCrossAxis (k : Kind) (s : Style) (axis : Axis) : Bool :=
-  if s.aspectRatio then false else
+  if s.aspectRatio || s.crossMax axis then false else
   match s.cross axis with
   | .fill => true
   | .fixed => false
@@ -113,6 +121,16 @@ theorem unbounded_hugs (k : Kind) (s : Style) (axis : Axis) (e : Bool)
 theorem aspect_never_follows (k : Kind) (s : Style) (axis : Axis) (h : s.aspectRatio = true) :
     followsCrossAxis k s axis = false := by
   simp [followsCrossAxis, h]
+
+/-- 交わる向きに上限があれば、ほかの子に合わせない（上限までの自分の大きさを取る）。 -/
+theorem cross_max_never_follows (k : Kind) (s : Style) (axis : Axis) (h : s.crossMax axis = true) :
+    followsCrossAxis k s axis = false := by
+  simp [followsCrossAxis, h]
+
+/-- 上限は、残りを分け合うかの判定を変えない（分けた長さと上限の小さい方にするだけ）。 -/
+theorem max_keeps_stretches (k : Kind) (s : Style) (axis : Axis) (u e w h : Bool) :
+    stretches k { s with maxWidth := w, maxHeight := h } axis u e = stretches k s axis u e := by
+  cases axis <;> rfl
 
 /-- `column` の中の `height` の無い `pager` は、`aspectRatio` があれば残りを分け合わない（高さは幅と比で決まる）。 -/
 theorem ratio_pager_not_stretches (n : Bool) (s : Style) (u e : Bool) (hh : s.height = .none) (ha : s.aspectRatio = true) :

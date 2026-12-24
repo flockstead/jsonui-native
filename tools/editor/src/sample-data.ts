@@ -2,16 +2,16 @@
 // エディタは取得しないので、`data.<名前>` は「取得できた（success）・値は initial（無ければ null）」として式に見せる。
 // 値が無い所は空にせず、「取得したデータの何を出すか」が分かる目印（product.name など）にする。React に触れない（Node のテストで確かめる）。
 
-import { argLabel } from "./arg-labels.ts";
+import { dataLabel, envLabel } from "./arg-labels.ts";
 import { isObject, type Json, type JsonObject } from "./json.ts";
 import { markValue } from "./inline-markdown.ts";
-import { embedText, evaluate, segments, type Scope } from "./sample.ts";
+import { embedText, evaluate, MAX_DEPTH, parseExpression, segments, type ExpressionAst, type Scope } from "./sample.ts";
 
 /** 文字の中の 1 片。text はそのまま、data は取得したデータ（item を含む）の目印、missing は値の無い式（‹名前›）。 */
 export type SamplePart = { kind: "text"; text: string } | { kind: "data"; label: string } | { kind: "missing"; name: string };
 
 /**
- * 絵の道具（MCP の render_sdui_screen）が、データソースの宣言に書き足す「取得の様子」のキー（#1457）。
+ * 絵の道具（MCP の render_sdui_screen）が、データソースの宣言に書き足す「取得の様子」のキー。
  * 値は `{status, error}`（画面のテストの given.data と同じ名前）で、あれば success の代わりにそれを式に見せる。`$` で始まるので式からは引けない。
  */
 export const PREVIEW_DATA_STATE = "$previewState";
@@ -44,7 +44,7 @@ export function withDataSources(outer: Json | undefined, declarations: Json | un
 }
 
 /**
- * 右の欄の async の「描く見た目」で選んだ、データソースの見せ方（#1528）。content は取得後（success）、loading は初めての読み込み中（値なし）、
+ * 右の欄の async の「描く見た目」で選んだ、データソースの見せ方。content は取得後（success）、loading は初めての読み込み中（値なし）、
  * reloading は値を残した読み直し（status が loading で value はそのまま。仕様 14.2 節の表の右の列）、error は失敗（値なし）。
  */
 export type ChosenDataState = "content" | "loading" | "reloading" | "error";
@@ -97,7 +97,7 @@ export function pendingSource(source: string, scope: Scope): string | null {
 
 /**
  * データソースに値（initial・契約の見本）があるか。値があれば、その中の null・無いキーは本当に null なので、目印にせず式のまま評価する
- * （`x != null` と `x == null` の出し分けが両方出ないように。#1501）。値がまだ無い（エディタの initial なし）ときだけ目印にする。
+ * （`x != null` と `x == null` の出し分けが両方出ないように）。値がまだ無い（エディタの initial なし）ときだけ目印にする。
  */
 function hasValue(name: string | null, scope: Scope): boolean {
   if (name === null || !isObject(scope.data)) return false;
@@ -107,7 +107,7 @@ function hasValue(name: string | null, scope: Scope): boolean {
 
 /**
  * 取得の様子を渡されたデータソース（絵の道具の読み込み中・失敗。status が loading か error）か。値が無いのはその様子のためなので、
- * 目印にせず式の値（null など）のまま描く（#1457）。エディタではいつも success なので、今までどおり目印にする。
+ * 目印にせず式の値（null など）のまま描く。エディタではいつも success なので、今までどおり目印にする。
  */
 function givenState(name: string | null, scope: Scope): boolean {
   if (name === null || !isObject(scope.data)) return false;
@@ -140,15 +140,80 @@ export function pendingValue(value: Json | undefined, scope: Scope): string | nu
 export function sampleParts(value: Json | undefined, scope: Scope): SamplePart[] {
   if (typeof value !== "string") return [];
   if (!value.includes("${")) return value === "" ? [] : [{ kind: "text", text: value }];
-  return segments(value).map((part): SamplePart => (part.kind === "text" ? { kind: "text", text: part.text } : expressionPart(part.source, scope)));
+  const written = segments(value);
+  const parts = written.map((part): SamplePart => (part.kind === "text" ? { kind: "text", text: part.text } : expressionPart(part.source, scope)));
+  // ほかの文字に添える「+」などは、目印にすると同じ名前が 2 つ並ぶので出さない。ほかに見える物が無ければ、押して選べるように残す。
+  const extra = written.map((part, i) => part.kind !== "text" && parts[i]?.kind === "data" && addsWords(part.source));
+  if (!parts.some((part, i) => extra[i] !== true && (part.kind !== "text" || part.text.trim() !== ""))) return parts;
+  return parts.map((part, i) => (extra[i] === true ? { kind: "text", text: "" } : part));
+}
+
+/** 取得したデータ（`data.…`・`item.…`）の中の所なら、添字を外した名前（`screen.product.byTitle.price`）。ほかは null。 */
+function dataLabelOf(node: ExpressionAst): string | null {
+  const names: string[] = [];
+  let at = node;
+  for (; at.kind === "member"; at = at.target) if (typeof at.key === "string" && !/^\d+$/.test(at.key)) names.unshift(at.key);
+  if (names.length === 0) return null;
+  // 関数が返した物の中（`find(…).price`）は、最後の名前で呼ぶ。
+  if (at.kind === "call") return names[names.length - 1] ?? null;
+  if (at.kind !== "name") return null;
+  // アプリが渡す値は、左の一覧と同じ呼び名にできるように `env.` を付けて返す。
+  if (at.name === "env") return `env.${names.join(".")}`;
+  if (at.name === "item") return names.join(".");
+  if (at.name !== "data") return null;
+  return (names[1] === "value" ? [names[0], ...names.slice(2)] : names).join(".");
+}
+
+/**
+ * 式 [node] が出すデータの、目印の名前。出し分けの条件や、添字の中で読むデータ（割引があるか・選んだ色など）の名前を目印にすると、
+ * 出る物（値段など）と違う呼び名になるので、値として出る所だけを見る。無ければ null。
+ */
+function shownLabel(node: ExpressionAst, depth = 0): string | null {
+  if (depth > MAX_DEPTH) return null;
+  const first = (...nodes: ExpressionAst[]): string | null => {
+    for (const child of nodes) {
+      const label = shownLabel(child, depth + 1);
+      if (label !== null) return label;
+    }
+    return null;
+  };
+  switch (node.kind) {
+    case "lit":
+    case "name":
+      return null;
+    case "member":
+      return dataLabelOf(node);
+    case "cond":
+      return first(node.then, node.else);
+    case "call":
+      return first(...node.args);
+    case "unary":
+      return first(node.operand);
+    case "binary":
+      return first(node.left, node.right);
+  }
+}
+
+/** データしだいで、決まった文字を足すか足さないかの式か（`もっとある ? '+' : ''`）。 */
+function addsWords(source: string): boolean {
+  const ast = parseExpression(source);
+  if (ast?.kind !== "cond" || ast.then.kind !== "lit" || ast.else.kind !== "lit") return false;
+  return ast.then.value === "" || ast.else.value === "";
+}
+
+function shownOf(source: string): string | null {
+  const ast = parseExpression(source);
+  return ast === null ? null : shownLabel(ast);
 }
 
 /** `${}` の中身 1 つの見本の片。 */
 function expressionPart(source: string, scope: Scope): SamplePart {
   const reference = dataReference(source);
-  if (reference !== null && !givenState(reference.source, scope) && evaluate(reference.expression, scope) === null) return { kind: "data", label: reference.label };
+  if (reference !== null && !givenState(reference.source, scope) && evaluate(reference.expression, scope) === null) return { kind: "data", label: shownOf(source) ?? reference.label };
   const result = evaluate(source, scope);
   if (typeof result === "string" || typeof result === "number" || typeof result === "boolean") return { kind: "text", text: embedText(result) };
+  const shown = shownOf(source);
+  if (shown?.startsWith("env.") === true) return { kind: "missing", name: shown };
   const name = /([A-Za-z_$][\w$]*)\s*$/.exec(source.trim());
   return { kind: "missing", name: name?.[1] ?? "…" };
 }
@@ -179,7 +244,11 @@ export function partsText(parts: readonly SamplePart[]): string {
  * その呼び名（`price` → 値段）、そうでなければ「読み込む中身」。中の名前は呼ぶ側が title などで開発する人に見せる。
  */
 export function friendlyDataLabel(label: string): string {
-  const last = label.split(".").pop() ?? label;
-  const word = argLabel(last);
-  return word === last ? "読み込む中身" : word;
+  const [root, first, ...rest] = label.split(".");
+  const app = root === "env" && first !== undefined ? envLabel(first) : null;
+  if (app !== null) return app;
+  const last = rest[rest.length - 1] ?? first ?? label;
+  const word = dataLabel(last);
+  if (word !== last) return word;
+  return root === "env" && first !== undefined ? "アプリが渡す値" : "読み込む中身";
 }

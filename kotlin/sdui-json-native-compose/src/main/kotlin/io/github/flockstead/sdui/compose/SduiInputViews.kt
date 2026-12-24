@@ -106,7 +106,7 @@ internal fun SduiTextFieldView(
     keepsKeyboard: Boolean = false,
 ) {
     val focusManager = LocalFocusManager.current
-    // 確定キーは onSubmit を実行してキーボードを下げる。onSubmit に focus があれば、下げずに次の欄へ移す（仕様 13.1 節・9 節。#846）。
+    // 確定キーは onSubmit を実行してキーボードを下げる。onSubmit に focus があれば、下げずに次の欄へ移す（仕様 13.1 節・9 節）。
     // KeyboardActions に onDone などを渡すと Compose の既定（キーボードを下げる）は走らないので、ここで外す。
     val confirm: () -> Unit = {
         submit()
@@ -129,7 +129,7 @@ internal fun SduiTextFieldView(
         }
     }
     val color = textStyle.color
-    // 自動修正を切った欄は、候補の帯と打った語の下線も出さない（`autoCorrectEnabled` だけでは IME が候補を出す。仕様 13.1 節。#820）。
+    // 自動修正を切った欄は、候補の帯と打った語の下線も出さない（`autoCorrectEnabled` だけでは IME が候補を出す。仕様 13.1 節）。
     SduiNoSuggestions(enabled = !field.autocorrects) {
         BasicTextField(
             value = shown,
@@ -193,12 +193,13 @@ internal fun SduiTextFieldView(
             decorationBox = { inner ->
                 Box {
                     if (shown.text.isEmpty()) {
-                        // 入力した文字と同じ幅に広げ、textAlign の揃え（textStyle）を効かせる（iOS の UITextField と同じ。#96）
+                        // 入力した文字と同じ幅に広げ、textAlign の揃え（textStyle）を効かせる（iOS の UITextField と同じ）
                         BasicText(
                             field.placeholder,
                             Modifier.fillMaxWidth(),
                             style = textStyle.copy(color = color.copy(alpha = PLACEHOLDER_ALPHA)),
-                            maxLines = 1,
+                            // 空の欄の高さ（minRows 行）に入るだけ折り返す（iOS と同じ。欄を伸ばさない）。
+                            maxLines = field.minRows,
                         )
                     }
                     inner()

@@ -9,8 +9,10 @@
 // - `actions.<名前>` の中で `args.<キー>` を読むのに、その名前を呼ぶ `call` のどれも args にそのキーを渡さない。
 //   呼ぶ所が無い・args を式 1 つで渡す所がある・部品の束の中から呼ぶ名前は見ない。
 // - 部品の中でも `actions` の中でもない所で `args` を読む（いつも null）。
+// - 引数の種類の宣言（argTypes）があるとき、使う所の固定の値と既定値が宣言に合わない・必須の値が空・宣言の相手の引数が無い。
 // `args` を丸ごと・式の添字で読む部品・アクションは、どのキーも読むとみなす。部品の引数の既定値の `${}` は評価しないので見ない。
 
+import { argTypesOf, argValueProblem, missingArg } from "./arg-types.ts";
 import { isObject, type Json } from "./json.ts";
 import { segments } from "./sample.ts";
 import { memberChains } from "./expression-reads.ts";
@@ -152,6 +154,44 @@ function componentIssues(
   return issues;
 }
 
+/** 引数の種類の宣言（argTypes）と、既定値・使う所で渡す固定の値を比べる。own はこの JSON の部品、definitionOf は使う所の名前から定義を引く。 */
+function typeIssues(found: Collected, own: Json | undefined, definitionOf: (name: string) => Json | undefined, prefix: string): ArgsIssue[] {
+  const issues: ArgsIssue[] = [];
+  const defaults = (definition: Json | undefined) => (isObject(definition) && isObject(definition.args) ? definition.args : {});
+  const shown = (name: string, label: string | undefined) => (label === undefined ? name : `${name}（${label}）`);
+  for (const [name, definition] of Object.entries(isObject(own) ? own : {})) {
+    const args = defaults(definition as Json);
+    for (const [arg, type] of argTypesOf(definition as Json)) {
+      const at = `${prefix}/components/${pointerKey(name)}`;
+      if (!Object.hasOwn(args, arg)) {
+        issues.push({ path: `${at}/argTypes/${pointerKey(arg)}`, message: `部品 ${name} の args に引数 ${arg} が無い（種類だけを宣言しても、渡した値は中身から見えない）` });
+        continue;
+      }
+      const problem = args[arg] === "" ? null : argValueProblem(type, args[arg]);
+      if (problem !== null) issues.push({ path: `${at}/args/${pointerKey(arg)}`, message: `部品 ${name} の引数 ${shown(arg, type.label)} の既定値が、宣言した種類に合わない：${problem}` });
+    }
+  }
+  for (const use of found.uses) {
+    const definition = definitionOf(use.name);
+    // args が式 1 つなど、オブジェクトでない使い方は見ない（読み飛ばされて既定値になることは、パースの報告に出る）。
+    if (definition === undefined || (use.args !== undefined && use.args !== null && !isObject(use.args))) continue;
+    const given = isObject(use.args) ? use.args : {};
+    const args = defaults(definition);
+    for (const [arg, type] of argTypesOf(definition)) {
+      if (!Object.hasOwn(args, arg)) continue;
+      const value = Object.hasOwn(given, arg) ? given[arg] : undefined;
+      const problem = missingArg(type, value, args[arg]) ? "必須なのに空のまま" : argValueProblem(type, value);
+      if (problem === null) continue;
+      const path = value === undefined ? use.path : `${use.path}/args/${pointerKey(arg)}`;
+      issues.push({ path: `${prefix}${path}`, message: `部品 ${use.name} の引数 ${shown(arg, type.label)}：${problem}` });
+    }
+  }
+  return issues;
+}
+
+/** 部品の定義（無ければ undefined）。 */
+const definitionIn = (components: Json | undefined, name: string): Json | undefined => (isObject(components) && Object.hasOwn(components, name) ? components[name] : undefined);
+
 /**
  * 画面の部品・名前付きのアクションの引数の食い違いを見つける。library は部品の束の JSON（`{ components }`）か null。
  * 束を渡したときだけ、無い部品を知らせる。
@@ -162,6 +202,7 @@ export function checkArgs(document: Json, library: Json | null = null): ArgsIssu
   const libraryComponents = isObject(library) ? library.components : undefined;
   const lookup = (name: string): Set<string> | null | undefined => declared(document.components, name) ?? declared(libraryComponents, name);
   const issues = componentIssues(found, document.components, lookup, isObject(library), "");
+  issues.push(...typeIssues(found, document.components, (name) => definitionIn(document.components, name) ?? definitionIn(libraryComponents, name), ""));
   for (const path of found.stray) issues.push({ path, message: "部品の中でも actions の中でもない所で args を読んでいる（いつも null）" });
   const actions = isObject(document.actions) ? document.actions : {};
   const libraryCalls = new Set(isObject(library) ? collect(library).calls.map((c) => c.name) : []);
@@ -185,5 +226,8 @@ export function checkArgs(document: Json, library: Json | null = null): ArgsIssu
 export function checkLibraryArgs(library: Json): ArgsIssue[] {
   if (!isObject(library)) return [];
   const found = collect({ components: library.components ?? null });
-  return componentIssues(found, library.components, (name) => declared(library.components, name), true, "(束)");
+  return [
+    ...componentIssues(found, library.components, (name) => declared(library.components, name), true, "(束)"),
+    ...typeIssues(found, library.components, (name) => definitionIn(library.components, name), "(束)"),
+  ];
 }

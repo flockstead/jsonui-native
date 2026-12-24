@@ -23,7 +23,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * プロセスの作り直しで `state` を戻す（仕様 2.1 節、#78）。ViewModel（画面のモデル）も消えた後に、保存した状態から作り直す。
+ * プロセスの作り直しで `state` を戻す（仕様 2.1 節）。ViewModel（画面のモデル）も消えた後に、保存した状態から作り直す。
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])

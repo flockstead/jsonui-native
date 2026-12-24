@@ -208,7 +208,7 @@ struct Parser {
         }
         var lexer = Lexer(source)
         let tokens = try lexer.tokenize()
-        // 入れ子になりうる記号が多い式は、再帰（上限 256 段）が深くなるので、大きいスタックのスレッドで読む（#449）。
+        // 入れ子になりうる記号が多い式は、再帰（上限 256 段）が深くなるので、大きいスタックのスレッドで読む。
         let nesting = tokens.filter { token in
             if case let .punct(p) = token.kind { return ["(", "[", "?", "!", "-"].contains(p) }
             return false

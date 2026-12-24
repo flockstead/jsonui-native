@@ -1,4 +1,4 @@
-// MCP の道具の定義（#1038）。ブラウザは外から渡す（テストでは偽物にできる）。
+// MCP の道具の定義。ブラウザは外から渡す（テストでは偽物にできる）。
 
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -359,7 +359,7 @@ export function createServer(deps: ToolDeps, version: string): McpServer {
           const stateNotes = stated === null ? [] : [`state に重ねたキー: ${Object.keys(args.state ?? {}).join("・") || "なし"}`, ...(stated.added.length > 0 ? [`画面の state に無いキー（足して描いた）: ${stated.added.join("・")}`] : [])];
           const appearNotes = appeared === null || appeared.written.length === 0 ? [] : [`onAppear で state に書いたキー（見本のデータ・env で当てた）: ${appeared.written.join("・")}`, ...appeared.errors.map((e) => `onAppear: ${e}`)];
           const loadedNotes = loaded === null ? [] : [...(loaded.used.length > 0 ? [`取得の様子で描いたデータソース: ${loaded.used.join("・")}`] : []), ...(loaded.unknown.length > 0 ? [`dataStates の名前が画面の data に無い: ${loaded.unknown.join("・")}`] : []), ...loaded.errors.map((e) => `dataStates: ${e}`)];
-          // テーマに無い名前のトークンは、描画では指定なし（色は既定の色）になって気づけないので知らせる（#1506）。
+          // テーマに無い名前のトークンは、描画では指定なし（色は既定の色）になって気づけないので知らせる。
           const themeNotes = isObject(args.theme) ? checkThemeTokens(screen, args.theme as Json).map((t) => `テーマ: ${t.path} ${t.message}`) : [];
           const envNotes = args.env === undefined && readsEnv(screen) ? ["env を読む式は目印で描いた（env を渡すとその値で描く）"] : [];
           const summary = [`${result.images.length} 枚（幅 390・高さ 844）`, ...dataNotes, ...loadedNotes, ...appearNotes, ...stateNotes, ...themeNotes, ...envNotes, ...result.notes].join("\n");

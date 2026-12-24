@@ -38,7 +38,7 @@ public enum SduiNowClock {
             return true
         }
         let placedReads = { (child: SduiNode) in child.visible.map(readsNow) == true || child.sticky.map(readsNow) == true }
-        // 空の並びは empty の主軸の大きさで残りを分け合うかを決めるので、empty の props・部品の args も見る（仕様 14.1 節。#554）。
+        // 空の並びは empty の主軸の大きさで残りを分け合うかを決めるので、empty の props・部品の args も見る（仕様 14.1 節）。
         let emptyReads = node.slots["empty"].map { empty in
             readsNow(empty.propsBinding) || empty.componentArgs.map({ readsNow($0.binding) }) == true
         } ?? false

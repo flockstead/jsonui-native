@@ -5,7 +5,7 @@ import XCTest
 @testable import SduiNative
 @testable import SduiNativeCore
 
-/// `env.now` だけが進んだときは、`env.now` を読むノードだけを描き直す（仕様 5.4 節。#368。Compose の `SduiNowRedrawTest` と同じ項目）。
+/// `env.now` だけが進んだときは、`env.now` を読むノードだけを描き直す（仕様 5.4 節。Compose の `SduiNowRedrawTest` と同じ項目）。
 /// 画面のモデルの `revision`（画面全体を描き直す合図）は進めず、`nowTicker`（時刻を読むノードだけが購読する）だけを進める。
 @MainActor
 final class SduiNowRedrawTests: XCTestCase {

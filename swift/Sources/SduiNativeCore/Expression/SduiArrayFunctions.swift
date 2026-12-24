@@ -164,7 +164,7 @@ enum SduiArrayFunctions {
         /// 同じまとまりの 2 つの値の順（-1・0・1）。それ以外のまとまりは 0（元の並び）。
         func order(_ l: JsonValue, _ r: JsonValue) -> Int {
             switch (l, r) {
-            // 有限な数どうしだけ比べる。±Infinity は NaN・null と同じまとまりなので、大小で比べると順が推移的でなくなる（#446）。
+            // 有限な数どうしだけ比べる。±Infinity は NaN・null と同じまとまりなので、大小で比べると順が推移的でなくなる。
             case let (.number(x), .number(y)) where x.isFinite && y.isFinite: x < y ? -1 : (x > y ? 1 : 0)
             case let (.string(x), .string(y)): JsonValue.utf16Less(x, y) ? -1 : (JsonValue.utf16Less(y, x) ? 1 : 0)
             default: 0

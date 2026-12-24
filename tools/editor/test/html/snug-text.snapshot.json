@@ -143,9 +143,15 @@
        "text": "Wide button",
        "textWidth": 64.05
       }
-     ]
+     ],
+     "written": {
+      "width": "fixed"
+     }
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "ul",
@@ -313,7 +319,10 @@
       }
      ]
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "div",
@@ -402,7 +411,10 @@
       }
      ]
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   }
  ],
  "viewportWidth": 390,

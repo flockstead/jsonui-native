@@ -53,6 +53,8 @@ class CalendarTest {
                         "weekdays" to JsonValue.Array(calendar.weekdayNames.map { JsonValue.Str(it) }),
                         "title" to JsonValue.Str(calendar.title(month("month"))),
                         "spoken" to JsonValue.Str(calendar.accessibilityLabel(day("day"))),
+                        "previous" to JsonValue.Str(calendar.previousMonthLabel),
+                        "next" to JsonValue.Str(calendar.nextMonthLabel),
                     ),
                 )
                 else -> fail("$name: unknown fn")

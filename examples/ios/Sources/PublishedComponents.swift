@@ -1,7 +1,7 @@
 import Foundation
 import SduiNative
 
-/// 見本のアプリが使う部品の束（仕様 1.6 節、#757）。配信の manifest の `components` に載った束をみな取り、1 つの束にまとめる
+/// 見本のアプリが使う部品の束（仕様 1.6 節）。配信の manifest の `components` に載った束をみな取り、1 つの束にまとめる
 /// （どの画面がどの束を使うかは見本では決めず、まとめて引く。Android のサンプルの `PublishedComponents` と同じ）。
 ///
 /// 読むのはアプリを開いて最初に画面を読むときの 1 回だけ。保存した版（manifest と、それに載った束のすべて）があれば、それを

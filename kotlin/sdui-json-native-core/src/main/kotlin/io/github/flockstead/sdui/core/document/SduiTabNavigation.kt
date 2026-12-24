@@ -121,7 +121,7 @@ public data class SduiTabNavigation private constructor(
         val stack = stacks[index]
         val first = stack.entries.first()
         // `params` を渡していない（`null`）か空（`{}`。JSON の `navigate` で `params` を書かないとパーサーが `{}` にする）なら、
-        // 最初の画面に戻る（作り直さない。18.1 節。#521）。
+        // 最初の画面に戻る（作り直さない。18.1 節）。
         val given = if (params.objectValue?.isEmpty() == true) JsonValue.Null else params
         if (given == JsonValue.Null && first.route == root.route && first.params.canonicalJson == root.params.canonicalJson) return stack.popTo(first.id)
         return stack.reset(root.route, if (given == JsonValue.Null) root.params else given)

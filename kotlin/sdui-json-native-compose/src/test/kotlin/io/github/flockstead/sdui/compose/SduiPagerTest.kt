@@ -77,7 +77,7 @@ class SduiPagerTest {
         assertEquals(1, tracked.size)
     }
 
-    /** 縦の scroll の中で高さを aspectRatio で決めた pager は、幅と比の大きさで出て、めくれる（#1752）。 */
+    /** 縦の scroll の中で高さを aspectRatio で決めた pager は、幅と比の大きさで出て、めくれる。 */
     @Test
     fun anAspectRatioGivesThePagerItsHeightInsideAVerticalScroll() {
         val ratio = SduiDocument.parse(

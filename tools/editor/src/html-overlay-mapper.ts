@@ -7,7 +7,8 @@ import { anchorOf } from "./html-style.ts";
 import { FIGMA_ONLY } from "./html-tables.ts";
 import { shareRow, stretchedPanel, stretchedRow, textSide } from "./html-stretch.ts";
 import { clips, emptyLayer } from "./html-geometry.ts";
-import { MapperBase } from "./html-mapper-base.ts";
+import { FrameMapper } from "./html-frame-mapper.ts";
+import { applyLimits } from "./html-limits.ts";
 import { flowLayerZ, insertByZ, zIndexOf } from "./html-z-order.ts";
 import type { SnapshotBox } from "./html-snapshot-types.ts";
 
@@ -38,7 +39,7 @@ function sideOfText(anchor: ReturnType<typeof anchorOf>, box: SnapshotBox, node:
   return { ...anchor, alignment: vertical === "" ? side : `${vertical}${word}`, padding };
 }
 
-export class OverlayMapper extends MapperBase {
+export class OverlayMapper extends FrameMapper {
   /** 中身なりの幅の枠に重ねた層を足した stack の、流れの子（外で幅いっぱいにされたら、一緒に幅いっぱいにする）。 */
   private readonly hugFlows = new WeakSet<object>();
 
@@ -81,6 +82,7 @@ export class OverlayMapper extends MapperBase {
       // 両端へ配る横並びを持つ板（浮かせたヘッダーの帯）も、同じく層いっぱいにして左右の空きを余白にする。
       const inset = row ?? stretchedPanel(item.box, item.node, area);
       if (inset !== null) item.node.layoutSizingHorizontal = "FILL";
+      applyLimits(item.node, this.limits);
       const converted = convert(item.node, { screen: false, decorate: this.decorate });
       if (emptyLayer(converted.document.body)) continue;
       // 重ねた要素のいちばん外が幅いっぱい（幅 100% の包み）なら、重ねる層（幅いっぱいの stack）いっぱいにする。単独で変換すると親が無いので
@@ -129,6 +131,11 @@ export class OverlayMapper extends MapperBase {
       if (size.width === "fill" || flowProps.width !== undefined) {
         stackProps.width = size.width ?? flowProps.width ?? null;
         flowProps.width = "fill";
+        // 幅の上限も包む stack に移す（中の枠に残すと、重ねる層だけが上限を越えて広がる）。
+        if (flowProps.maxWidth !== undefined) {
+          stackProps.maxWidth = flowProps.maxWidth;
+          delete flowProps.maxWidth;
+        }
       } else {
         // 幅が中身なりの枠では、重ねる層を枠の幅に決める（fill だと外の stack が親いっぱいに広がる）。
         for (const layer of [...back, ...layers]) (layer.props as JsonObject).width = Math.round(area.width * 100) / 100;

@@ -1,0 +1,2676 @@
+{
+  "description": "一覧の行を指で並べ替える操作の判定（仕様 14.1 節の reorder。SduiListReorder）。kind ごとに: parse は list の props → {bind, up, down}（並べ替えないなら null）、target は index の行を start〜end へ動かしたときに置く番号（rows は [番号, 始まり, 終わり]）、speed は指の位置とつかんだ所 → 流れる速さ、moved は bind の今の値 current と描いている項目 items → 書く値（書かないなら null）と、別の並びだったか。生成は schema/tools/gen_reorder.py",
+  "rows": [
+    {
+      "name": "parse: missing",
+      "kind": "parse",
+      "props": {},
+      "issues": [],
+      "expect": null
+    },
+    {
+      "name": "parse: null",
+      "kind": "parse",
+      "props": {
+        "reorder": null
+      },
+      "issues": [],
+      "expect": null
+    },
+    {
+      "name": "parse: bind only",
+      "kind": "parse",
+      "props": {
+        "reorder": {
+          "bind": "blocks"
+        }
+      },
+      "issues": [],
+      "expect": {
+        "bind": "state.blocks",
+        "up": "Move up",
+        "down": "Move down"
+      }
+    },
+    {
+      "name": "parse: a nested path",
+      "kind": "parse",
+      "props": {
+        "reorder": {
+          "bind": "home.blocks"
+        }
+      },
+      "issues": [],
+      "expect": {
+        "bind": "state.home.blocks",
+        "up": "Move up",
+        "down": "Move down"
+      }
+    },
+    {
+      "name": "parse: locale ja-JP",
+      "kind": "parse",
+      "props": {
+        "reorder": {
+          "bind": "blocks",
+          "locale": "ja-JP"
+        }
+      },
+      "issues": [],
+      "expect": {
+        "bind": "state.blocks",
+        "up": "上へ移動",
+        "down": "下へ移動"
+      }
+    },
+    {
+      "name": "parse: locale zh-TW",
+      "kind": "parse",
+      "props": {
+        "reorder": {
+          "bind": "blocks",
+          "locale": "zh-TW"
+        }
+      },
+      "issues": [],
+      "expect": {
+        "bind": "state.blocks",
+        "up": "上移",
+        "down": "下移"
+      }
+    },
+    {
+      "name": "parse: locale zh-CN",
+      "kind": "parse",
+      "props": {
+        "reorder": {
+          "bind": "blocks",
+          "locale": "zh-CN"
+        }
+      },
+      "issues": [],
+      "expect": {
+        "bind": "state.blocks",
+        "up": "上移",
+        "down": "下移"
+      }
+    },
+    {
+      "name": "parse: locale ko",
+      "kind": "parse",
+      "props": {
+        "reorder": {
+          "bind": "blocks",
+          "locale": "ko"
+        }
+      },
+      "issues": [],
+      "expect": {
+        "bind": "state.blocks",
+        "up": "위로 이동",
+        "down": "아래로 이동"
+      }
+    },
+    {
+      "name": "parse: an unknown locale is reported and en is used",
+      "kind": "parse",
+      "props": {
+        "reorder": {
+          "bind": "blocks",
+          "locale": "fr"
+        }
+      },
+      "issues": [
+        "invalidProp@props.reorder.locale"
+      ],
+      "expect": {
+        "bind": "state.blocks",
+        "up": "Move up",
+        "down": "Move down"
+      }
+    },
+    {
+      "name": "parse: bind is required",
+      "kind": "parse",
+      "props": {
+        "reorder": {}
+      },
+      "issues": [
+        "invalidProp@props.reorder.bind"
+      ],
+      "expect": null
+    },
+    {
+      "name": "parse: a null bind is missing",
+      "kind": "parse",
+      "props": {
+        "reorder": {
+          "bind": null
+        }
+      },
+      "issues": [
+        "invalidProp@props.reorder.bind"
+      ],
+      "expect": null
+    },
+    {
+      "name": "parse: bind is not a path",
+      "kind": "parse",
+      "props": {
+        "reorder": {
+          "bind": "a..b"
+        }
+      },
+      "issues": [
+        "invalidProp@props.reorder.bind"
+      ],
+      "expect": null
+    },
+    {
+      "name": "parse: bind is not a string",
+      "kind": "parse",
+      "props": {
+        "reorder": {
+          "bind": 3
+        }
+      },
+      "issues": [
+        "invalidProp@props.reorder.bind"
+      ],
+      "expect": null
+    },
+    {
+      "name": "parse: not an object",
+      "kind": "parse",
+      "props": {
+        "reorder": true
+      },
+      "issues": [
+        "invalidProp@props.reorder"
+      ],
+      "expect": null
+    },
+    {
+      "name": "parse: an unknown key is reported",
+      "kind": "parse",
+      "props": {
+        "reorder": {
+          "bind": "blocks",
+          "handle": true
+        }
+      },
+      "issues": [
+        "invalidProp@props.reorder.handle"
+      ],
+      "expect": {
+        "bind": "state.blocks",
+        "up": "Move up",
+        "down": "Move down"
+      }
+    },
+    {
+      "name": "parse: a horizontal list is not reordered",
+      "kind": "parse",
+      "props": {
+        "reorder": {
+          "bind": "blocks"
+        },
+        "axis": "horizontal"
+      },
+      "issues": [],
+      "expect": null
+    },
+    {
+      "name": "parse: a horizontal list still reports",
+      "kind": "parse",
+      "props": {
+        "reorder": {},
+        "axis": "horizontal"
+      },
+      "issues": [
+        "invalidProp@props.reorder.bind"
+      ],
+      "expect": null
+    },
+    {
+      "name": "parse: a sectioned list is not reordered",
+      "kind": "parse",
+      "props": {
+        "reorder": {
+          "bind": "blocks"
+        },
+        "section": "date"
+      },
+      "issues": [],
+      "expect": null
+    },
+    {
+      "name": "target: not moved",
+      "kind": "target",
+      "index": 1,
+      "start": 60,
+      "end": 110,
+      "rows": [
+        [
+          0,
+          0,
+          50
+        ],
+        [
+          1,
+          60,
+          110
+        ],
+        [
+          2,
+          120,
+          170
+        ],
+        [
+          3,
+          180,
+          230
+        ],
+        [
+          4,
+          240,
+          290
+        ]
+      ],
+      "expect": 1
+    },
+    {
+      "name": "target: just before the next center",
+      "kind": "target",
+      "index": 1,
+      "start": 94,
+      "end": 144,
+      "rows": [
+        [
+          0,
+          0,
+          50
+        ],
+        [
+          1,
+          60,
+          110
+        ],
+        [
+          2,
+          120,
+          170
+        ],
+        [
+          3,
+          180,
+          230
+        ],
+        [
+          4,
+          240,
+          290
+        ]
+      ],
+      "expect": 1
+    },
+    {
+      "name": "target: at the next center",
+      "kind": "target",
+      "index": 1,
+      "start": 95,
+      "end": 145,
+      "rows": [
+        [
+          0,
+          0,
+          50
+        ],
+        [
+          1,
+          60,
+          110
+        ],
+        [
+          2,
+          120,
+          170
+        ],
+        [
+          3,
+          180,
+          230
+        ],
+        [
+          4,
+          240,
+          290
+        ]
+      ],
+      "expect": 2
+    },
+    {
+      "name": "target: just after the previous center",
+      "kind": "target",
+      "index": 1,
+      "start": 26,
+      "end": 76,
+      "rows": [
+        [
+          0,
+          0,
+          50
+        ],
+        [
+          1,
+          60,
+          110
+        ],
+        [
+          2,
+          120,
+          170
+        ],
+        [
+          3,
+          180,
+          230
+        ],
+        [
+          4,
+          240,
+          290
+        ]
+      ],
+      "expect": 1
+    },
+    {
+      "name": "target: at the previous center",
+      "kind": "target",
+      "index": 1,
+      "start": 25,
+      "end": 75,
+      "rows": [
+        [
+          0,
+          0,
+          50
+        ],
+        [
+          1,
+          60,
+          110
+        ],
+        [
+          2,
+          120,
+          170
+        ],
+        [
+          3,
+          180,
+          230
+        ],
+        [
+          4,
+          240,
+          290
+        ]
+      ],
+      "expect": 1
+    },
+    {
+      "name": "target: just past the previous center",
+      "kind": "target",
+      "index": 1,
+      "start": 24,
+      "end": 74,
+      "rows": [
+        [
+          0,
+          0,
+          50
+        ],
+        [
+          1,
+          60,
+          110
+        ],
+        [
+          2,
+          120,
+          170
+        ],
+        [
+          3,
+          180,
+          230
+        ],
+        [
+          4,
+          240,
+          290
+        ]
+      ],
+      "expect": 0
+    },
+    {
+      "name": "target: flush rows: exactly at the next center",
+      "kind": "target",
+      "index": 1,
+      "start": 75,
+      "end": 125,
+      "rows": [
+        [
+          0,
+          0,
+          50
+        ],
+        [
+          1,
+          50,
+          100
+        ],
+        [
+          2,
+          100,
+          150
+        ],
+        [
+          3,
+          150,
+          200
+        ],
+        [
+          4,
+          200,
+          250
+        ]
+      ],
+      "expect": 2
+    },
+    {
+      "name": "target: flush rows: does not go back right after the swap",
+      "kind": "target",
+      "index": 2,
+      "start": 75,
+      "end": 125,
+      "rows": [
+        [
+          0,
+          0,
+          50
+        ],
+        [
+          1,
+          50,
+          100
+        ],
+        [
+          2,
+          100,
+          150
+        ],
+        [
+          3,
+          150,
+          200
+        ],
+        [
+          4,
+          200,
+          250
+        ]
+      ],
+      "expect": 2
+    },
+    {
+      "name": "target: two rows down at once",
+      "kind": "target",
+      "index": 1,
+      "start": 160,
+      "end": 210,
+      "rows": [
+        [
+          0,
+          0,
+          50
+        ],
+        [
+          1,
+          60,
+          110
+        ],
+        [
+          2,
+          120,
+          170
+        ],
+        [
+          3,
+          180,
+          230
+        ],
+        [
+          4,
+          240,
+          290
+        ]
+      ],
+      "expect": 3
+    },
+    {
+      "name": "target: past the end",
+      "kind": "target",
+      "index": 1,
+      "start": 900,
+      "end": 950,
+      "rows": [
+        [
+          0,
+          0,
+          50
+        ],
+        [
+          1,
+          60,
+          110
+        ],
+        [
+          2,
+          120,
+          170
+        ],
+        [
+          3,
+          180,
+          230
+        ],
+        [
+          4,
+          240,
+          290
+        ]
+      ],
+      "expect": 4
+    },
+    {
+      "name": "target: past the start",
+      "kind": "target",
+      "index": 3,
+      "start": -900,
+      "end": -850,
+      "rows": [
+        [
+          0,
+          0,
+          50
+        ],
+        [
+          1,
+          60,
+          110
+        ],
+        [
+          2,
+          120,
+          170
+        ],
+        [
+          3,
+          180,
+          230
+        ],
+        [
+          4,
+          240,
+          290
+        ]
+      ],
+      "expect": 0
+    },
+    {
+      "name": "target: the first row up",
+      "kind": "target",
+      "index": 0,
+      "start": -40,
+      "end": 10,
+      "rows": [
+        [
+          0,
+          0,
+          50
+        ],
+        [
+          1,
+          60,
+          110
+        ],
+        [
+          2,
+          120,
+          170
+        ],
+        [
+          3,
+          180,
+          230
+        ],
+        [
+          4,
+          240,
+          290
+        ]
+      ],
+      "expect": 0
+    },
+    {
+      "name": "target: the last row down",
+      "kind": "target",
+      "index": 4,
+      "start": 300,
+      "end": 350,
+      "rows": [
+        [
+          0,
+          0,
+          50
+        ],
+        [
+          1,
+          60,
+          110
+        ],
+        [
+          2,
+          120,
+          170
+        ],
+        [
+          3,
+          180,
+          230
+        ],
+        [
+          4,
+          240,
+          290
+        ]
+      ],
+      "expect": 4
+    },
+    {
+      "name": "target: the order of the rows does not matter",
+      "kind": "target",
+      "index": 1,
+      "start": 160,
+      "end": 210,
+      "rows": [
+        [
+          4,
+          240,
+          290
+        ],
+        [
+          3,
+          180,
+          230
+        ],
+        [
+          2,
+          120,
+          170
+        ],
+        [
+          1,
+          60,
+          110
+        ],
+        [
+          0,
+          0,
+          50
+        ]
+      ],
+      "expect": 3
+    },
+    {
+      "name": "target: only the drawn rows",
+      "kind": "target",
+      "index": 7,
+      "start": 400,
+      "end": 450,
+      "rows": [
+        [
+          6,
+          330,
+          380
+        ],
+        [
+          7,
+          380,
+          430
+        ],
+        [
+          8,
+          430,
+          480
+        ]
+      ],
+      "expect": 7
+    },
+    {
+      "name": "target: no rows",
+      "kind": "target",
+      "index": 2,
+      "start": 0,
+      "end": 50,
+      "rows": [],
+      "expect": 2
+    },
+    {
+      "name": "target: a short row over a tall one, before its center",
+      "kind": "target",
+      "index": 0,
+      "start": 99,
+      "end": 139,
+      "rows": [
+        [
+          0,
+          0,
+          40
+        ],
+        [
+          1,
+          40,
+          240
+        ],
+        [
+          2,
+          240,
+          280
+        ]
+      ],
+      "expect": 0
+    },
+    {
+      "name": "target: a short row over a tall one, at its center",
+      "kind": "target",
+      "index": 0,
+      "start": 100,
+      "end": 140,
+      "rows": [
+        [
+          0,
+          0,
+          40
+        ],
+        [
+          1,
+          40,
+          240
+        ],
+        [
+          2,
+          240,
+          280
+        ]
+      ],
+      "expect": 1
+    },
+    {
+      "name": "target: right after that swap it stays",
+      "kind": "target",
+      "index": 1,
+      "start": 100,
+      "end": 140,
+      "rows": [
+        [
+          0,
+          0,
+          200
+        ],
+        [
+          1,
+          200,
+          240
+        ],
+        [
+          2,
+          240,
+          280
+        ]
+      ],
+      "expect": 1
+    },
+    {
+      "name": "target: a tall row over a short one",
+      "kind": "target",
+      "index": 1,
+      "start": 60,
+      "end": 260,
+      "rows": [
+        [
+          0,
+          0,
+          40
+        ],
+        [
+          1,
+          40,
+          240
+        ],
+        [
+          2,
+          240,
+          280
+        ]
+      ],
+      "expect": 2
+    },
+    {
+      "name": "target: a row without a height",
+      "kind": "target",
+      "index": 0,
+      "start": 10,
+      "end": 10,
+      "rows": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          20
+        ],
+        [
+          2,
+          20,
+          40
+        ]
+      ],
+      "expect": 1
+    },
+    {
+      "name": "target: random 0",
+      "kind": "target",
+      "index": 0,
+      "start": -229,
+      "end": -88,
+      "rows": [
+        [
+          0,
+          0,
+          141
+        ],
+        [
+          1,
+          144,
+          274
+        ],
+        [
+          2,
+          277,
+          448
+        ],
+        [
+          3,
+          451,
+          469
+        ],
+        [
+          4,
+          472,
+          615
+        ],
+        [
+          5,
+          618,
+          806
+        ]
+      ],
+      "expect": 0
+    },
+    {
+      "name": "target: random 1",
+      "kind": "target",
+      "index": 2,
+      "start": 378,
+      "end": 510,
+      "rows": [
+        [
+          0,
+          0,
+          167
+        ],
+        [
+          1,
+          177,
+          248
+        ],
+        [
+          2,
+          258,
+          390
+        ],
+        [
+          3,
+          400,
+          408
+        ],
+        [
+          4,
+          418,
+          600
+        ]
+      ],
+      "expect": 4
+    },
+    {
+      "name": "target: random 2",
+      "kind": "target",
+      "index": 4,
+      "start": 248,
+      "end": 268,
+      "rows": [
+        [
+          4,
+          0,
+          20
+        ]
+      ],
+      "expect": 4
+    },
+    {
+      "name": "target: random 3",
+      "kind": "target",
+      "index": 4,
+      "start": 324,
+      "end": 344,
+      "rows": [
+        [
+          2,
+          0,
+          88
+        ],
+        [
+          3,
+          93,
+          286
+        ],
+        [
+          4,
+          291,
+          311
+        ]
+      ],
+      "expect": 4
+    },
+    {
+      "name": "target: random 4",
+      "kind": "target",
+      "index": 2,
+      "start": 247,
+      "end": 272,
+      "rows": [
+        [
+          0,
+          0,
+          132
+        ],
+        [
+          1,
+          147,
+          153
+        ],
+        [
+          2,
+          168,
+          193
+        ]
+      ],
+      "expect": 2
+    },
+    {
+      "name": "target: random 5",
+      "kind": "target",
+      "index": 1,
+      "start": 261,
+      "end": 269,
+      "rows": [
+        [
+          1,
+          0,
+          8
+        ]
+      ],
+      "expect": 1
+    },
+    {
+      "name": "target: random 6",
+      "kind": "target",
+      "index": 0,
+      "start": 205,
+      "end": 281,
+      "rows": [
+        [
+          0,
+          0,
+          76
+        ],
+        [
+          1,
+          79,
+          271
+        ],
+        [
+          2,
+          274,
+          435
+        ],
+        [
+          3,
+          438,
+          504
+        ]
+      ],
+      "expect": 1
+    },
+    {
+      "name": "target: random 7",
+      "kind": "target",
+      "index": 5,
+      "start": 398,
+      "end": 421,
+      "rows": [
+        [
+          4,
+          0,
+          78
+        ],
+        [
+          5,
+          96,
+          119
+        ],
+        [
+          6,
+          137,
+          272
+        ],
+        [
+          7,
+          290,
+          486
+        ],
+        [
+          8,
+          504,
+          651
+        ],
+        [
+          9,
+          669,
+          700
+        ]
+      ],
+      "expect": 7
+    },
+    {
+      "name": "target: random 8",
+      "kind": "target",
+      "index": 6,
+      "start": 178,
+      "end": 239,
+      "rows": [
+        [
+          3,
+          0,
+          102
+        ],
+        [
+          4,
+          114,
+          236
+        ],
+        [
+          5,
+          248,
+          391
+        ],
+        [
+          6,
+          403,
+          464
+        ]
+      ],
+      "expect": 5
+    },
+    {
+      "name": "target: random 9",
+      "kind": "target",
+      "index": 4,
+      "start": 236,
+      "end": 393,
+      "rows": [
+        [
+          3,
+          0,
+          65
+        ],
+        [
+          4,
+          70,
+          227
+        ],
+        [
+          5,
+          232,
+          356
+        ]
+      ],
+      "expect": 5
+    },
+    {
+      "name": "target: random 10",
+      "kind": "target",
+      "index": 3,
+      "start": -347,
+      "end": -174,
+      "rows": [
+        [
+          3,
+          0,
+          173
+        ]
+      ],
+      "expect": 3
+    },
+    {
+      "name": "target: random 11",
+      "kind": "target",
+      "index": 5,
+      "start": 148,
+      "end": 331,
+      "rows": [
+        [
+          4,
+          0,
+          40
+        ],
+        [
+          5,
+          41,
+          224
+        ],
+        [
+          6,
+          225,
+          242
+        ],
+        [
+          7,
+          243,
+          421
+        ]
+      ],
+      "expect": 6
+    },
+    {
+      "name": "target: random 12",
+      "kind": "target",
+      "index": 3,
+      "start": 86,
+      "end": 129,
+      "rows": [
+        [
+          2,
+          0,
+          64
+        ],
+        [
+          3,
+          80,
+          123
+        ]
+      ],
+      "expect": 3
+    },
+    {
+      "name": "target: random 13",
+      "kind": "target",
+      "index": 3,
+      "start": 162,
+      "end": 276,
+      "rows": [
+        [
+          3,
+          0,
+          114
+        ]
+      ],
+      "expect": 3
+    },
+    {
+      "name": "target: random 14",
+      "kind": "target",
+      "index": 2,
+      "start": 151,
+      "end": 305,
+      "rows": [
+        [
+          1,
+          0,
+          17
+        ],
+        [
+          2,
+          32,
+          186
+        ]
+      ],
+      "expect": 2
+    },
+    {
+      "name": "target: random 15",
+      "kind": "target",
+      "index": 4,
+      "start": 584,
+      "end": 728,
+      "rows": [
+        [
+          0,
+          0,
+          36
+        ],
+        [
+          1,
+          52,
+          185
+        ],
+        [
+          2,
+          201,
+          260
+        ],
+        [
+          3,
+          276,
+          280
+        ],
+        [
+          4,
+          296,
+          440
+        ],
+        [
+          5,
+          456,
+          617
+        ],
+        [
+          6,
+          633,
+          749
+        ]
+      ],
+      "expect": 6
+    },
+    {
+      "name": "target: random 16",
+      "kind": "target",
+      "index": 0,
+      "start": 63,
+      "end": 131,
+      "rows": [
+        [
+          0,
+          0,
+          68
+        ],
+        [
+          1,
+          68,
+          246
+        ],
+        [
+          2,
+          246,
+          324
+        ],
+        [
+          3,
+          324,
+          369
+        ],
+        [
+          4,
+          369,
+          508
+        ],
+        [
+          5,
+          508,
+          552
+        ]
+      ],
+      "expect": 0
+    },
+    {
+      "name": "target: random 17",
+      "kind": "target",
+      "index": 2,
+      "start": -97,
+      "end": -14,
+      "rows": [
+        [
+          2,
+          0,
+          83
+        ],
+        [
+          3,
+          85,
+          103
+        ],
+        [
+          4,
+          105,
+          289
+        ],
+        [
+          5,
+          291,
+          327
+        ],
+        [
+          6,
+          329,
+          511
+        ],
+        [
+          7,
+          513,
+          585
+        ],
+        [
+          8,
+          587,
+          780
+        ]
+      ],
+      "expect": 2
+    },
+    {
+      "name": "target: random 18",
+      "kind": "target",
+      "index": 2,
+      "start": -353,
+      "end": -183,
+      "rows": [
+        [
+          2,
+          0,
+          170
+        ]
+      ],
+      "expect": 2
+    },
+    {
+      "name": "target: random 19",
+      "kind": "target",
+      "index": 5,
+      "start": 503,
+      "end": 512,
+      "rows": [
+        [
+          2,
+          0,
+          118
+        ],
+        [
+          3,
+          118,
+          215
+        ],
+        [
+          4,
+          215,
+          304
+        ],
+        [
+          5,
+          304,
+          313
+        ],
+        [
+          6,
+          313,
+          495
+        ],
+        [
+          7,
+          495,
+          600
+        ],
+        [
+          8,
+          600,
+          773
+        ]
+      ],
+      "expect": 6
+    },
+    {
+      "name": "target: random 20",
+      "kind": "target",
+      "index": 2,
+      "start": -217,
+      "end": -59,
+      "rows": [
+        [
+          1,
+          0,
+          26
+        ],
+        [
+          2,
+          33,
+          191
+        ],
+        [
+          3,
+          198,
+          275
+        ],
+        [
+          4,
+          282,
+          471
+        ],
+        [
+          5,
+          478,
+          512
+        ]
+      ],
+      "expect": 1
+    },
+    {
+      "name": "target: random 21",
+      "kind": "target",
+      "index": 3,
+      "start": 489,
+      "end": 644,
+      "rows": [
+        [
+          2,
+          0,
+          86
+        ],
+        [
+          3,
+          104,
+          259
+        ]
+      ],
+      "expect": 3
+    },
+    {
+      "name": "target: random 22",
+      "kind": "target",
+      "index": 3,
+      "start": 571,
+      "end": 619,
+      "rows": [
+        [
+          1,
+          0,
+          39
+        ],
+        [
+          2,
+          56,
+          219
+        ],
+        [
+          3,
+          236,
+          284
+        ],
+        [
+          4,
+          301,
+          392
+        ]
+      ],
+      "expect": 4
+    },
+    {
+      "name": "target: random 23",
+      "kind": "target",
+      "index": 4,
+      "start": -73,
+      "end": -48,
+      "rows": [
+        [
+          3,
+          0,
+          182
+        ],
+        [
+          4,
+          191,
+          216
+        ]
+      ],
+      "expect": 3
+    },
+    {
+      "name": "target: random 24",
+      "kind": "target",
+      "index": 2,
+      "start": -91,
+      "end": -17,
+      "rows": [
+        [
+          0,
+          0,
+          53
+        ],
+        [
+          1,
+          55,
+          80
+        ],
+        [
+          2,
+          82,
+          156
+        ],
+        [
+          3,
+          158,
+          221
+        ]
+      ],
+      "expect": 0
+    },
+    {
+      "name": "target: random 25",
+      "kind": "target",
+      "index": 4,
+      "start": 185,
+      "end": 327,
+      "rows": [
+        [
+          4,
+          0,
+          142
+        ],
+        [
+          5,
+          151,
+          252
+        ]
+      ],
+      "expect": 5
+    },
+    {
+      "name": "target: random 26",
+      "kind": "target",
+      "index": 4,
+      "start": -24,
+      "end": 8,
+      "rows": [
+        [
+          2,
+          0,
+          164
+        ],
+        [
+          3,
+          170,
+          334
+        ],
+        [
+          4,
+          340,
+          372
+        ],
+        [
+          5,
+          378,
+          442
+        ],
+        [
+          6,
+          448,
+          541
+        ],
+        [
+          7,
+          547,
+          689
+        ]
+      ],
+      "expect": 2
+    },
+    {
+      "name": "target: random 27",
+      "kind": "target",
+      "index": 0,
+      "start": 238,
+      "end": 417,
+      "rows": [
+        [
+          0,
+          0,
+          179
+        ]
+      ],
+      "expect": 0
+    },
+    {
+      "name": "target: random 28",
+      "kind": "target",
+      "index": 2,
+      "start": 354,
+      "end": 548,
+      "rows": [
+        [
+          1,
+          0,
+          65
+        ],
+        [
+          2,
+          78,
+          272
+        ],
+        [
+          3,
+          285,
+          295
+        ]
+      ],
+      "expect": 3
+    },
+    {
+      "name": "target: random 29",
+      "kind": "target",
+      "index": 4,
+      "start": 80,
+      "end": 99,
+      "rows": [
+        [
+          0,
+          0,
+          14
+        ],
+        [
+          1,
+          24,
+          221
+        ],
+        [
+          2,
+          231,
+          280
+        ],
+        [
+          3,
+          290,
+          395
+        ],
+        [
+          4,
+          405,
+          424
+        ],
+        [
+          5,
+          434,
+          519
+        ],
+        [
+          6,
+          529,
+          594
+        ]
+      ],
+      "expect": 1
+    },
+    {
+      "name": "target: random 30",
+      "kind": "target",
+      "index": 2,
+      "start": -230,
+      "end": -194,
+      "rows": [
+        [
+          2,
+          0,
+          36
+        ],
+        [
+          3,
+          55,
+          249
+        ],
+        [
+          4,
+          268,
+          334
+        ],
+        [
+          5,
+          353,
+          529
+        ],
+        [
+          6,
+          548,
+          565
+        ]
+      ],
+      "expect": 2
+    },
+    {
+      "name": "target: random 31",
+      "kind": "target",
+      "index": 2,
+      "start": -213,
+      "end": -212,
+      "rows": [
+        [
+          2,
+          0,
+          1
+        ]
+      ],
+      "expect": 2
+    },
+    {
+      "name": "target: random 32",
+      "kind": "target",
+      "index": 3,
+      "start": 75,
+      "end": 99,
+      "rows": [
+        [
+          0,
+          0,
+          24
+        ],
+        [
+          1,
+          41,
+          59
+        ],
+        [
+          2,
+          76,
+          144
+        ],
+        [
+          3,
+          161,
+          185
+        ]
+      ],
+      "expect": 2
+    },
+    {
+      "name": "target: random 33",
+      "kind": "target",
+      "index": 3,
+      "start": 114,
+      "end": 155,
+      "rows": [
+        [
+          2,
+          0,
+          125
+        ],
+        [
+          3,
+          142,
+          183
+        ],
+        [
+          4,
+          200,
+          241
+        ],
+        [
+          5,
+          258,
+          377
+        ],
+        [
+          6,
+          394,
+          450
+        ]
+      ],
+      "expect": 3
+    },
+    {
+      "name": "target: random 34",
+      "kind": "target",
+      "index": 1,
+      "start": -195,
+      "end": -125,
+      "rows": [
+        [
+          0,
+          0,
+          26
+        ],
+        [
+          1,
+          45,
+          115
+        ],
+        [
+          2,
+          134,
+          196
+        ],
+        [
+          3,
+          215,
+          310
+        ]
+      ],
+      "expect": 0
+    },
+    {
+      "name": "target: random 35",
+      "kind": "target",
+      "index": 1,
+      "start": -93,
+      "end": -33,
+      "rows": [
+        [
+          1,
+          0,
+          60
+        ]
+      ],
+      "expect": 1
+    },
+    {
+      "name": "target: random 36",
+      "kind": "target",
+      "index": 2,
+      "start": -38,
+      "end": 13,
+      "rows": [
+        [
+          2,
+          0,
+          51
+        ]
+      ],
+      "expect": 2
+    },
+    {
+      "name": "target: random 37",
+      "kind": "target",
+      "index": 1,
+      "start": 57,
+      "end": 157,
+      "rows": [
+        [
+          0,
+          0,
+          42
+        ],
+        [
+          1,
+          51,
+          151
+        ]
+      ],
+      "expect": 1
+    },
+    {
+      "name": "target: random 38",
+      "kind": "target",
+      "index": 4,
+      "start": 252,
+      "end": 330,
+      "rows": [
+        [
+          2,
+          0,
+          19
+        ],
+        [
+          3,
+          20,
+          88
+        ],
+        [
+          4,
+          89,
+          167
+        ]
+      ],
+      "expect": 4
+    },
+    {
+      "name": "target: random 39",
+      "kind": "target",
+      "index": 4,
+      "start": 110,
+      "end": 308,
+      "rows": [
+        [
+          4,
+          0,
+          198
+        ],
+        [
+          5,
+          199,
+          275
+        ],
+        [
+          6,
+          276,
+          455
+        ],
+        [
+          7,
+          456,
+          600
+        ]
+      ],
+      "expect": 5
+    },
+    {
+      "name": "speed: the middle",
+      "kind": "speed",
+      "position": 300,
+      "picked": 300.0,
+      "start": 0,
+      "end": 600,
+      "expect": 0.0
+    },
+    {
+      "name": "speed: at the top edge",
+      "kind": "speed",
+      "position": 60,
+      "picked": 300.0,
+      "start": 0,
+      "end": 600,
+      "expect": 0.0
+    },
+    {
+      "name": "speed: inside the top edge",
+      "kind": "speed",
+      "position": 59,
+      "picked": 300.0,
+      "start": 0,
+      "end": 600,
+      "expect": -15.0
+    },
+    {
+      "name": "speed: half way",
+      "kind": "speed",
+      "position": 30,
+      "picked": 300.0,
+      "start": 0,
+      "end": 600,
+      "expect": -450.0
+    },
+    {
+      "name": "speed: the top",
+      "kind": "speed",
+      "position": 0,
+      "picked": 300.0,
+      "start": 0,
+      "end": 600,
+      "expect": -900.0
+    },
+    {
+      "name": "speed: above the top",
+      "kind": "speed",
+      "position": -100,
+      "picked": 300.0,
+      "start": 0,
+      "end": 600,
+      "expect": -900.0
+    },
+    {
+      "name": "speed: at the bottom edge",
+      "kind": "speed",
+      "position": 540,
+      "picked": 300.0,
+      "start": 0,
+      "end": 600,
+      "expect": 0.0
+    },
+    {
+      "name": "speed: inside the bottom edge",
+      "kind": "speed",
+      "position": 541,
+      "picked": 300.0,
+      "start": 0,
+      "end": 600,
+      "expect": 15.0
+    },
+    {
+      "name": "speed: the bottom",
+      "kind": "speed",
+      "position": 600,
+      "picked": 300.0,
+      "start": 0,
+      "end": 600,
+      "expect": 900.0
+    },
+    {
+      "name": "speed: below the bottom",
+      "kind": "speed",
+      "position": 900,
+      "picked": 300.0,
+      "start": 0,
+      "end": 600,
+      "expect": 900.0
+    },
+    {
+      "name": "speed: a viewport that does not start at 0",
+      "kind": "speed",
+      "position": 110,
+      "picked": 400.0,
+      "start": 100,
+      "end": 700,
+      "expect": -750.0
+    },
+    {
+      "name": "speed: a short viewport uses a quarter",
+      "kind": "speed",
+      "position": 20,
+      "picked": 50.0,
+      "start": 0,
+      "end": 100,
+      "expect": -180.0
+    },
+    {
+      "name": "speed: a short viewport, the middle",
+      "kind": "speed",
+      "position": 50,
+      "picked": 50.0,
+      "start": 0,
+      "end": 100,
+      "expect": 0.0
+    },
+    {
+      "name": "speed: no height",
+      "kind": "speed",
+      "position": 0,
+      "picked": 0.0,
+      "start": 0,
+      "end": 0,
+      "expect": 0.0
+    },
+    {
+      "name": "speed: upside down",
+      "kind": "speed",
+      "position": 5,
+      "picked": 5.0,
+      "start": 10,
+      "end": 0,
+      "expect": 0.0
+    },
+    {
+      "name": "speed: picked up at the top",
+      "kind": "speed",
+      "position": 30,
+      "picked": 30,
+      "start": 0,
+      "end": 600,
+      "expect": 0.0
+    },
+    {
+      "name": "speed: picked up at the top, moved down",
+      "kind": "speed",
+      "position": 40,
+      "picked": 30,
+      "start": 0,
+      "end": 600,
+      "expect": 0.0
+    },
+    {
+      "name": "speed: picked up at the top, moved up",
+      "kind": "speed",
+      "position": 29,
+      "picked": 30,
+      "start": 0,
+      "end": 600,
+      "expect": -465.00000000000006
+    },
+    {
+      "name": "speed: picked up at the bottom",
+      "kind": "speed",
+      "position": 580,
+      "picked": 580,
+      "start": 0,
+      "end": 600,
+      "expect": 0.0
+    },
+    {
+      "name": "speed: picked up at the bottom, moved up",
+      "kind": "speed",
+      "position": 570,
+      "picked": 580,
+      "start": 0,
+      "end": 600,
+      "expect": 0.0
+    },
+    {
+      "name": "speed: picked up at the bottom, moved down",
+      "kind": "speed",
+      "position": 581,
+      "picked": 580,
+      "start": 0,
+      "end": 600,
+      "expect": 615.0
+    },
+    {
+      "name": "speed: moved from the top to the bottom",
+      "kind": "speed",
+      "position": 590,
+      "picked": 10,
+      "start": 0,
+      "end": 600,
+      "expect": 750.0
+    },
+    {
+      "name": "moved: down",
+      "kind": "moved",
+      "current": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "items": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "from": 0,
+      "to": 2,
+      "expect": {
+        "value": [
+          {
+            "id": "b"
+          },
+          {
+            "id": "c"
+          },
+          {
+            "id": "a"
+          }
+        ],
+        "mismatched": false
+      }
+    },
+    {
+      "name": "moved: up",
+      "kind": "moved",
+      "current": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "items": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "from": 2,
+      "to": 0,
+      "expect": {
+        "value": [
+          {
+            "id": "c"
+          },
+          {
+            "id": "a"
+          },
+          {
+            "id": "b"
+          }
+        ],
+        "mismatched": false
+      }
+    },
+    {
+      "name": "moved: next",
+      "kind": "moved",
+      "current": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "items": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "from": 0,
+      "to": 1,
+      "expect": {
+        "value": [
+          {
+            "id": "b"
+          },
+          {
+            "id": "a"
+          },
+          {
+            "id": "c"
+          }
+        ],
+        "mismatched": false
+      }
+    },
+    {
+      "name": "moved: the same place",
+      "kind": "moved",
+      "current": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "items": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "from": 1,
+      "to": 1,
+      "expect": {
+        "value": null,
+        "mismatched": false
+      }
+    },
+    {
+      "name": "moved: from is out of range",
+      "kind": "moved",
+      "current": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "items": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "from": 3,
+      "to": 0,
+      "expect": {
+        "value": null,
+        "mismatched": false
+      }
+    },
+    {
+      "name": "moved: to is out of range",
+      "kind": "moved",
+      "current": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "items": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "from": 0,
+      "to": 3,
+      "expect": {
+        "value": null,
+        "mismatched": false
+      }
+    },
+    {
+      "name": "moved: negative",
+      "kind": "moved",
+      "current": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "items": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "from": 0,
+      "to": -1,
+      "expect": {
+        "value": null,
+        "mismatched": false
+      }
+    },
+    {
+      "name": "moved: one was added meanwhile",
+      "kind": "moved",
+      "current": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        },
+        {
+          "id": "d"
+        }
+      ],
+      "items": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "from": 0,
+      "to": 1,
+      "expect": {
+        "value": null,
+        "mismatched": true
+      }
+    },
+    {
+      "name": "moved: one was changed meanwhile",
+      "kind": "moved",
+      "current": [
+        {
+          "id": "a",
+          "n": 1
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "items": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "from": 0,
+      "to": 1,
+      "expect": {
+        "value": null,
+        "mismatched": true
+      }
+    },
+    {
+      "name": "moved: bind is not there",
+      "kind": "moved",
+      "current": null,
+      "items": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "from": 0,
+      "to": 1,
+      "expect": {
+        "value": null,
+        "mismatched": true
+      }
+    },
+    {
+      "name": "moved: bind is not an array",
+      "kind": "moved",
+      "current": {
+        "0": 1
+      },
+      "items": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "from": 0,
+      "to": 1,
+      "expect": {
+        "value": null,
+        "mismatched": true
+      }
+    },
+    {
+      "name": "moved: the items are a filtered view",
+      "kind": "moved",
+      "current": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        },
+        {
+          "id": "c"
+        }
+      ],
+      "items": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        }
+      ],
+      "from": 0,
+      "to": 1,
+      "expect": {
+        "value": null,
+        "mismatched": true
+      }
+    },
+    {
+      "name": "moved: equal items",
+      "kind": "moved",
+      "current": [
+        "x",
+        "x",
+        "y"
+      ],
+      "items": [
+        "x",
+        "x",
+        "y"
+      ],
+      "from": 0,
+      "to": 2,
+      "expect": {
+        "value": [
+          "x",
+          "y",
+          "x"
+        ],
+        "mismatched": false
+      }
+    },
+    {
+      "name": "moved: true is not 1",
+      "kind": "moved",
+      "current": [
+        true,
+        2
+      ],
+      "items": [
+        1,
+        2
+      ],
+      "from": 0,
+      "to": 1,
+      "expect": {
+        "value": null,
+        "mismatched": true
+      }
+    },
+    {
+      "name": "moved: NFC is not NFD",
+      "kind": "moved",
+      "current": [
+        "が",
+        "a"
+      ],
+      "items": [
+        "が",
+        "a"
+      ],
+      "from": 0,
+      "to": 1,
+      "expect": {
+        "value": null,
+        "mismatched": true
+      }
+    },
+    {
+      "name": "moved: emoji and NFD stay as they are",
+      "kind": "moved",
+      "current": [
+        "が",
+        "❤️",
+        "日本"
+      ],
+      "items": [
+        "が",
+        "❤️",
+        "日本"
+      ],
+      "from": 0,
+      "to": 1,
+      "expect": {
+        "value": [
+          "❤️",
+          "が",
+          "日本"
+        ],
+        "mismatched": false
+      }
+    }
+  ]
+}

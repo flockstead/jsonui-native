@@ -1,4 +1,4 @@
-// JS を動かして描いたページ（#717）で崩れた所を、架空の箱で確かめる。流れる帯・星の評価・グリッドの最後の行・中身の無い棒。
+// JS を動かして描いたページで崩れた所を、架空の箱で確かめる。流れる帯・星の評価・グリッドの最後の行・中身の無い棒。
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { htmlToDocument, type SnapshotBox } from "../src/html-import.ts";

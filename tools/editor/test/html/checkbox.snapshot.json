@@ -93,6 +93,9 @@
         "type": "checkbox",
         "name": "opt-in",
         "checked": ""
+       },
+       "written": {
+        "width": "fixed"
        }
       },
       {
@@ -145,7 +148,10 @@
          "fontSize": "13px",
          "decoration": "none"
         }
-       ]
+       ],
+       "written": {
+        "width": "fixed"
+       }
       }
      ]
     },
@@ -202,6 +208,9 @@
         "type": "checkbox",
         "disabled": "",
         "checked": ""
+       },
+       "written": {
+        "width": "fixed"
        }
       },
       {
@@ -227,7 +236,10 @@
        },
        "children": [],
        "text": "受け取らない",
-       "textWidth": 79.22
+       "textWidth": 79.22,
+       "written": {
+        "width": "fixed"
+       }
       }
      ]
     },
@@ -661,6 +673,9 @@
      "field": {
       "type": "checkbox",
       "name": "tiny"
+     },
+     "written": {
+      "width": "fixed"
      }
     }
    ]

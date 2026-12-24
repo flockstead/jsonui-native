@@ -1,4 +1,4 @@
-// 画像・動画・リンクの相対 URL を、ページの URL から絶対 URL にする（#814）。実在ページの一括変換で、画像の 3 割近くが相対の URL のせいで出ていなかったもの。
+// 画像・動画・リンクの相対 URL を、ページの URL から絶対 URL にする。実在ページの一括変換で、画像の 3 割近くが相対の URL のせいで出ていなかったもの。
 // test/html/base-*.html を Chromium で描いた結果（*.snapshot.json。描き直しは scripts/html-snapshots.ts）で、ページの URL の見つけ方の順を確かめる。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

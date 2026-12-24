@@ -1,4 +1,4 @@
-// 画面の状態をたどる検査（docs/spec/screen-explore.md）を MCP から回す（#1354）。探索器は Kotlin・Swift のコアにだけあるので、
+// 画面の状態をたどる検査（docs/spec/screen-explore.md）を MCP から回す。探索器は Kotlin・Swift のコアにだけあるので、
 // sdui-test.jar の explore を子のプロセスで呼ぶ（jar・両実装と同じ判定）。画面・データの契約・部品の束は一時のフォルダに書いて渡す。
 
 import { spawn } from "node:child_process";

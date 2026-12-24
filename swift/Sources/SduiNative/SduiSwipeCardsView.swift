@@ -56,7 +56,7 @@ struct SduiSwipeCardsView: View {
             if current >= count {
                 if let empty = node.slots["empty"] {
                     // 入れ物で包み、空の部品が付ける layoutValue（親の並べ方の外にいるので「分け合わない」）を外へ出さない。
-                    // 出すと、column の並べ方が swipeCards の「分け合う」の代わりにそれを読み、残りを全部渡して下の子を押し出す（#481）。
+                    // 出すと、column の並べ方が swipeCards の「分け合う」の代わりにそれを読み、残りを全部渡して下の子を押し出す。
                     // 項目が 1 つ以上あるとき（払い切った後も）は、枠をカードの分岐と同じにする（主軸は分け合いの取り分、交わる向きは
                     // 親いっぱい）。小さい空の部品は左上に置き、枠より大きければ枠を広げずにはみ出す（column の中でも row の中でも。
                     // 仕様 14.4 節）。項目が無いときは分け合わないので（list と同じ）、空の部品の大きさを取る。Compose の空の分岐も同じ。
@@ -132,8 +132,8 @@ struct SduiSwipeCardsView: View {
         .allowsHitTesting(isTop && !flying)
         .zIndex(Double(-depth))
         // いちばん上のカードを 1 つの要素として読み上げ、払う操作を付ける。下のカードは読み上げない。
-        // カードの中の枠は読み上げの入れ物にしない（入れ物があると、まとまりが分かれて払う操作が出ない。#472）。
-        .environment(\.sduiAccessibilityGrouped, true)
+        // カードの中の枠は読み上げの入れ物にしない（入れ物があると、まとまりが分かれて払う操作が出ない）。
+        .environment(\.sduiAccessibilityGrouped, true).environment(\.sduiAccessibilityCombined, true)
         .accessibilityElement(children: .combine)
         .accessibilityHidden(!isTop)
         .accessibilityAction(named: Text(cards.leftLabel)) { if isTop { fly(.left, entry, width: width, from: drag) } }

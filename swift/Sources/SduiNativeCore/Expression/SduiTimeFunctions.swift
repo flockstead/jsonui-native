@@ -145,24 +145,15 @@ enum SduiTimeFunctions {
         let diff = time - now
         let future = diff > 0
         let t = Int((abs(diff) / 1000).rounded(.down))
-        if t < 60 {
-            switch language {
-            case .ja: return .string(future ? "まもなく" : "たった今")
-            case .en: return .string(future ? "in a moment" : "just now")
-            }
-        }
+        let words = SduiDateWords.of(language)
+        if t < 60 { return .string(future ? words.soon : words.justNow) }
         let days = t / 86400
-        let (n, ja, en): (Int, String, String) =
-            if t < 3600 { (t / 60, "分", "minute") }
-            else if t < 86400 { (t / 3600, "時間", "hour") }
-            else if days < 30 { (days, "日", "day") }
-            else if days < 365 { (days / 30, "か月", "month") }
-            else { (days / 365, "年", "year") }
-        switch language {
-        case .ja: return .string("\(n)\(ja)\(future ? "後" : "前")")
-        case .en:
-            let unit = n == 1 ? en : en + "s"
-            return .string(future ? "in \(n) \(unit)" : "\(n) \(unit) ago")
-        }
+        let (n, unit): (Int, Int) =
+            if t < 3600 { (t / 60, 0) }
+            else if t < 86400 { (t / 3600, 1) }
+            else if days < 30 { (days, 2) }
+            else if days < 365 { (days / 30, 3) }
+            else { (days / 365, 4) }
+        return .string(words.relative(n, unit: unit, isFuture: future))
     }
 }

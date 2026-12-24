@@ -792,6 +792,500 @@
               {
                 "type": "text",
                 "props": {
+                  "text": "row の minColumnWidth（幅で列の数が変わる）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "wrap": true,
+                      "minColumnWidth": 130,
+                      "spacing": 8,
+                      "lineSpacing": 8,
+                      "alignment": "start",
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "column",
+                        "props": {
+                          "width": "fill",
+                          "spacing": 4,
+                          "padding": 10,
+                          "background": "#C8873A33",
+                          "cornerRadius": 10
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "コーヒー☕",
+                              "fontSize": 14,
+                              "fontWeight": "bold",
+                              "color": "@color/text"
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "深煎り・200g",
+                              "fontSize": 12,
+                              "color": "@color/textSecondary"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "width": "fill",
+                          "spacing": 4,
+                          "padding": 10,
+                          "background": "#C8873A33",
+                          "cornerRadius": 10
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "紅茶",
+                              "fontSize": 14,
+                              "fontWeight": "bold",
+                              "color": "@color/text"
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "アールグレイ",
+                              "fontSize": 12,
+                              "color": "@color/textSecondary"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "width": "fill",
+                          "spacing": 4,
+                          "padding": 10,
+                          "background": "#C8873A33",
+                          "cornerRadius": 10
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "抹茶",
+                              "fontSize": 14,
+                              "fontWeight": "bold",
+                              "color": "@color/text"
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "宇治の一番茶",
+                              "fontSize": 12,
+                              "color": "@color/textSecondary"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "width": "fill",
+                          "spacing": 4,
+                          "padding": 10,
+                          "background": "#C8873A33",
+                          "cornerRadius": 10
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "ココア",
+                              "fontSize": 14,
+                              "fontWeight": "bold",
+                              "color": "@color/text"
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "冬だけの味❄️",
+                              "fontSize": 12,
+                              "color": "@color/textSecondary"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "width": "fill",
+                          "spacing": 4,
+                          "padding": 10,
+                          "background": "#C8873A33",
+                          "cornerRadius": 10
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "ほうじ茶",
+                              "fontSize": 14,
+                              "fontWeight": "bold",
+                              "color": "@color/text"
+                            }
+                          },
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "香ばしい",
+                              "fontSize": 12,
+                              "color": "@color/textSecondary"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "row",
+                    "props": {
+                      "wrap": true,
+                      "lineAlignment": "center",
+                      "spacing": 8,
+                      "lineSpacing": 8,
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "horizontal": 12,
+                            "vertical": 8
+                          },
+                          "background": "#C8873A33",
+                          "cornerRadius": 16
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "コーヒー☕",
+                              "fontSize": 13,
+                              "color": "@color/text"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "horizontal": 12,
+                            "vertical": 8
+                          },
+                          "background": "#C8873A33",
+                          "cornerRadius": 16
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "カフェラテ",
+                              "fontSize": 13,
+                              "color": "@color/text"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "horizontal": 12,
+                            "vertical": 8
+                          },
+                          "background": "#C8873A33",
+                          "cornerRadius": 16
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "抹茶",
+                              "fontSize": 13,
+                              "color": "@color/text"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "horizontal": 12,
+                            "vertical": 8
+                          },
+                          "background": "#C8873A33",
+                          "cornerRadius": 16
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "季節限定🍂",
+                              "fontSize": 13,
+                              "color": "@color/text"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "horizontal": 12,
+                            "vertical": 8
+                          },
+                          "background": "#C8873A33",
+                          "cornerRadius": 16
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "テイクアウト",
+                              "fontSize": 13,
+                              "color": "@color/text"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "horizontal": 12,
+                            "vertical": 8
+                          },
+                          "background": "#C8873A33",
+                          "cornerRadius": 16
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "デカフェ",
+                              "fontSize": 13,
+                              "color": "@color/text"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"row\", \"props\": { \"wrap\": true, \"minColumnWidth\": 130, \"spacing\": 8, \"lineSpacing\": 8 }, \"children\": [ … ] }\n\"wrap\": true, \"lineAlignment\": \"center\"",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "1 列が 130 より狭くならない数だけ、同じ幅の列に並べます（スマートフォンでは 2 列、タブレットでは 5 列）。中のカードは width: fill にします。grid にも同じ指定があります。下は、折り返した行を真ん中に寄せる lineAlignment です。",
+                  "fontSize": 13,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "row の template（項目の数だけ並べる）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "items": [
+                        "#C8873A",
+                        "#4F7F6B",
+                        "#5B6C9C",
+                        "#A65A6E"
+                      ],
+                      "spacing": 8
+                    },
+                    "template": {
+                      "type": "column",
+                      "props": {
+                        "width": 24,
+                        "height": 24,
+                        "cornerRadius": 12,
+                        "background": "${item}"
+                      }
+                    }
+                  },
+                  {
+                    "type": "row",
+                    "props": {
+                      "items": [
+                        {
+                          "id": "s",
+                          "name": "S"
+                        },
+                        {
+                          "id": "m",
+                          "name": "M"
+                        },
+                        {
+                          "id": "l",
+                          "name": "L"
+                        }
+                      ],
+                      "key": "id",
+                      "spacing": 8,
+                      "width": "fill"
+                    },
+                    "template": {
+                      "type": "text",
+                      "props": {
+                        "text": "${item.name}",
+                        "fontSize": 13,
+                        "color": "@color/text",
+                        "padding": {
+                          "horizontal": 12,
+                          "vertical": 10
+                        },
+                        "background": "#C8873A33",
+                        "cornerRadius": 8,
+                        "textAlign": "center",
+                        "width": "fill"
+                      }
+                    }
+                  },
+                  {
+                    "type": "row",
+                    "props": {
+                      "items": [
+                        "新着",
+                        "再入荷",
+                        "ギフト向き",
+                        "数量限定",
+                        "おすすめ ☕️"
+                      ],
+                      "spacing": 8,
+                      "lineSpacing": 8,
+                      "wrap": true
+                    },
+                    "template": {
+                      "type": "text",
+                      "props": {
+                        "text": "${item}",
+                        "fontSize": 13,
+                        "color": "@color/text",
+                        "padding": {
+                          "horizontal": 12,
+                          "vertical": 10
+                        },
+                        "background": "#C8873A33",
+                        "cornerRadius": 8
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"items\": [\"新着\", \"再入荷\"],\n\"template\": { … }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "template の式は、項目を item、番号を index で読みます。数の決まっていない小さな並びに使い、スクロールさせる長い並びは list・grid にします。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
                   "text": "spacer と fill（残りを分ける）",
                   "fontSize": 13,
                   "fontWeight": "semibold",
@@ -1073,6 +1567,195 @@
               {
                 "type": "text",
                 "props": {
+                  "text": "minWidth と maxWidth（下限と上限）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "row",
+                    "props": {
+                      "spacing": 8,
+                      "wrap": true,
+                      "lineSpacing": 8
+                    },
+                    "children": [
+                      {
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "horizontal": 12,
+                            "vertical": 10
+                          },
+                          "background": "#C8873A33",
+                          "cornerRadius": 8,
+                          "minWidth": 72,
+                          "alignment": "center"
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "S",
+                              "fontSize": 13,
+                              "color": "@color/text"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "horizontal": 12,
+                            "vertical": 10
+                          },
+                          "background": "#C8873A33",
+                          "cornerRadius": 8,
+                          "minWidth": 72,
+                          "alignment": "center"
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "M",
+                              "fontSize": 13,
+                              "color": "@color/text"
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "horizontal": 12,
+                            "vertical": 10
+                          },
+                          "background": "#C8873A33",
+                          "cornerRadius": 8,
+                          "minWidth": 72,
+                          "alignment": "center"
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "フリーサイズ",
+                              "fontSize": 13,
+                              "color": "@color/text"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "width": "fill",
+                      "alignment": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "column",
+                        "props": {
+                          "padding": {
+                            "horizontal": 12,
+                            "vertical": 10
+                          },
+                          "background": "#3E9B5F33",
+                          "cornerRadius": 8,
+                          "width": "fill",
+                          "maxWidth": 220
+                        },
+                        "children": [
+                          {
+                            "type": "text",
+                            "props": {
+                              "text": "いっぱい、ただし 220 まで",
+                              "fontSize": 13,
+                              "color": "@color/text"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "column",
+                    "props": {
+                      "padding": {
+                        "horizontal": 12,
+                        "vertical": 10
+                      },
+                      "background": "#C8873A33",
+                      "cornerRadius": 8,
+                      "width": "fill",
+                      "minHeight": 64
+                    },
+                    "children": [
+                      {
+                        "type": "text",
+                        "props": {
+                          "text": "高さは 64 から",
+                          "fontSize": 13,
+                          "color": "@color/text"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "\"minWidth\": 72 / \"width\": \"fill\", \"maxWidth\": 220",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
+                }
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "短い文字のタブを同じ幅にそろえる、タブレットで広がりすぎないようにする、などに使います。",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
                   "text": "余白（padding）",
                   "fontSize": 13,
                   "fontWeight": "semibold",
@@ -1148,6 +1831,511 @@
                   "text": "左右は start / end で書きます。アラビア語などの右から左の画面では入れ替わります。",
                   "fontSize": 12,
                   "color": "@color/textSecondary"
+                }
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "props": {
+              "spacing": 8,
+              "width": "fill"
+            },
+            "children": [
+              {
+                "type": "text",
+                "props": {
+                  "text": "firstFit（入るほうを描く）",
+                  "fontSize": 13,
+                  "fontWeight": "semibold",
+                  "color": "@color/textSecondary",
+                  "accessibilityHeading": true
+                }
+              },
+              {
+                "type": "column",
+                "props": {
+                  "spacing": 12,
+                  "padding": 16,
+                  "background": "@color/surface",
+                  "cornerRadius": 12,
+                  "width": "fill"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "全部入るので、幅を等分する",
+                      "fontSize": 12,
+                      "color": "@color/textSecondary"
+                    }
+                  },
+                  {
+                    "type": "firstFit",
+                    "props": {
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "row",
+                        "props": {
+                          "spacing": 8
+                        },
+                        "children": [
+                          {
+                            "type": "column",
+                            "props": {
+                              "width": "fill",
+                              "alignment": "center",
+                              "padding": {
+                                "horizontal": 12,
+                                "vertical": 10
+                              },
+                              "background": "#C8873A33",
+                              "cornerRadius": 8
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "新着",
+                                  "fontSize": 13,
+                                  "color": "@color/text",
+                                  "maxLines": 1
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "column",
+                            "props": {
+                              "width": "fill",
+                              "alignment": "center",
+                              "padding": {
+                                "horizontal": 12,
+                                "vertical": 10
+                              },
+                              "background": "#C8873A33",
+                              "cornerRadius": 8
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "人気",
+                                  "fontSize": 13,
+                                  "color": "@color/text",
+                                  "maxLines": 1
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "column",
+                            "props": {
+                              "width": "fill",
+                              "alignment": "center",
+                              "padding": {
+                                "horizontal": 12,
+                                "vertical": 10
+                              },
+                              "background": "#C8873A33",
+                              "cornerRadius": 8
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "セール",
+                                  "fontSize": 13,
+                                  "color": "@color/text",
+                                  "maxLines": 1
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "scroll",
+                        "props": {
+                          "axis": "horizontal",
+                          "showsIndicators": false
+                        },
+                        "children": [
+                          {
+                            "type": "row",
+                            "props": {
+                              "spacing": 8
+                            },
+                            "children": [
+                              {
+                                "type": "column",
+                                "props": {
+                                  "alignment": "center",
+                                  "padding": {
+                                    "horizontal": 12,
+                                    "vertical": 10
+                                  },
+                                  "background": "#C8873A33",
+                                  "cornerRadius": 8
+                                },
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "props": {
+                                      "text": "新着",
+                                      "fontSize": 13,
+                                      "color": "@color/text",
+                                      "maxLines": 1
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "column",
+                                "props": {
+                                  "alignment": "center",
+                                  "padding": {
+                                    "horizontal": 12,
+                                    "vertical": 10
+                                  },
+                                  "background": "#C8873A33",
+                                  "cornerRadius": 8
+                                },
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "props": {
+                                      "text": "人気",
+                                      "fontSize": 13,
+                                      "color": "@color/text",
+                                      "maxLines": 1
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "column",
+                                "props": {
+                                  "alignment": "center",
+                                  "padding": {
+                                    "horizontal": 12,
+                                    "vertical": 10
+                                  },
+                                  "background": "#C8873A33",
+                                  "cornerRadius": 8
+                                },
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "props": {
+                                      "text": "セール",
+                                      "fontSize": 13,
+                                      "color": "@color/text",
+                                      "maxLines": 1
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "text": "入らないので、横に流す",
+                      "fontSize": 12,
+                      "color": "@color/textSecondary"
+                    }
+                  },
+                  {
+                    "type": "firstFit",
+                    "props": {
+                      "width": "fill"
+                    },
+                    "children": [
+                      {
+                        "type": "row",
+                        "props": {
+                          "spacing": 8
+                        },
+                        "children": [
+                          {
+                            "type": "column",
+                            "props": {
+                              "width": "fill",
+                              "alignment": "center",
+                              "padding": {
+                                "horizontal": 12,
+                                "vertical": 10
+                              },
+                              "background": "#C8873A33",
+                              "cornerRadius": 8
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "おすすめ",
+                                  "fontSize": 13,
+                                  "color": "@color/text",
+                                  "maxLines": 1
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "column",
+                            "props": {
+                              "width": "fill",
+                              "alignment": "center",
+                              "padding": {
+                                "horizontal": 12,
+                                "vertical": 10
+                              },
+                              "background": "#C8873A33",
+                              "cornerRadius": 8
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "新着アイテム",
+                                  "fontSize": 13,
+                                  "color": "@color/text",
+                                  "maxLines": 1
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "column",
+                            "props": {
+                              "width": "fill",
+                              "alignment": "center",
+                              "padding": {
+                                "horizontal": 12,
+                                "vertical": 10
+                              },
+                              "background": "#C8873A33",
+                              "cornerRadius": 8
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "ランキング",
+                                  "fontSize": 13,
+                                  "color": "@color/text",
+                                  "maxLines": 1
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "column",
+                            "props": {
+                              "width": "fill",
+                              "alignment": "center",
+                              "padding": {
+                                "horizontal": 12,
+                                "vertical": 10
+                              },
+                              "background": "#C8873A33",
+                              "cornerRadius": 8
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "期間限定セール",
+                                  "fontSize": 13,
+                                  "color": "@color/text",
+                                  "maxLines": 1
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "type": "column",
+                            "props": {
+                              "width": "fill",
+                              "alignment": "center",
+                              "padding": {
+                                "horizontal": 12,
+                                "vertical": 10
+                              },
+                              "background": "#C8873A33",
+                              "cornerRadius": 8
+                            },
+                            "children": [
+                              {
+                                "type": "text",
+                                "props": {
+                                  "text": "特集",
+                                  "fontSize": 13,
+                                  "color": "@color/text",
+                                  "maxLines": 1
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "scroll",
+                        "props": {
+                          "axis": "horizontal",
+                          "showsIndicators": false
+                        },
+                        "children": [
+                          {
+                            "type": "row",
+                            "props": {
+                              "spacing": 8
+                            },
+                            "children": [
+                              {
+                                "type": "column",
+                                "props": {
+                                  "alignment": "center",
+                                  "padding": {
+                                    "horizontal": 12,
+                                    "vertical": 10
+                                  },
+                                  "background": "#C8873A33",
+                                  "cornerRadius": 8
+                                },
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "props": {
+                                      "text": "おすすめ",
+                                      "fontSize": 13,
+                                      "color": "@color/text",
+                                      "maxLines": 1
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "column",
+                                "props": {
+                                  "alignment": "center",
+                                  "padding": {
+                                    "horizontal": 12,
+                                    "vertical": 10
+                                  },
+                                  "background": "#C8873A33",
+                                  "cornerRadius": 8
+                                },
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "props": {
+                                      "text": "新着アイテム",
+                                      "fontSize": 13,
+                                      "color": "@color/text",
+                                      "maxLines": 1
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "column",
+                                "props": {
+                                  "alignment": "center",
+                                  "padding": {
+                                    "horizontal": 12,
+                                    "vertical": 10
+                                  },
+                                  "background": "#C8873A33",
+                                  "cornerRadius": 8
+                                },
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "props": {
+                                      "text": "ランキング",
+                                      "fontSize": 13,
+                                      "color": "@color/text",
+                                      "maxLines": 1
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "column",
+                                "props": {
+                                  "alignment": "center",
+                                  "padding": {
+                                    "horizontal": 12,
+                                    "vertical": 10
+                                  },
+                                  "background": "#C8873A33",
+                                  "cornerRadius": 8
+                                },
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "props": {
+                                      "text": "期間限定セール",
+                                      "fontSize": 13,
+                                      "color": "@color/text",
+                                      "maxLines": 1
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "column",
+                                "props": {
+                                  "alignment": "center",
+                                  "padding": {
+                                    "horizontal": 12,
+                                    "vertical": 10
+                                  },
+                                  "background": "#C8873A33",
+                                  "cornerRadius": 8
+                                },
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "props": {
+                                      "text": "特集",
+                                      "fontSize": 13,
+                                      "color": "@color/text",
+                                      "maxLines": 1
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "props": {
+                  "text": "{ \"type\": \"firstFit\", \"children\": [\n  { \"type\": \"row\", … },\n  { \"type\": \"scroll\", … }\n] }",
+                  "fontFamily": "monospace",
+                  "fontSize": 12,
+                  "color": "@color/textSecondary",
+                  "padding": {
+                    "horizontal": 10,
+                    "vertical": 8
+                  },
+                  "background": "@color/surfaceVariant",
+                  "cornerRadius": 8,
+                  "width": "fill"
                 }
               }
             ]

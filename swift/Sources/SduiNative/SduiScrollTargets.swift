@@ -14,6 +14,13 @@ final class SduiScrollTargets {
     /// 行き先へ動かし始めたら `true`。行き先が無ければ `false`。
     typealias Scroller = @MainActor (SduiScrollRequest.Position, _ animated: Bool) -> Bool
 
+    /// 出ていない `id` の並びが、`firstFit` の下にあるか（``SduiHiddenScrollTargets``）。
+    private let hidden: (String) -> Bool
+
+    init(hidden: @escaping (String) -> Bool = { _ in false }) {
+        self.hidden = hidden
+    }
+
     /// `id` ごとの、出た順の並び（最後のものを動かす）。
     private var entries: [[Unicode.Scalar]: [(token: UUID, scroll: Scroller)]] = [:]
 
@@ -43,14 +50,17 @@ final class SduiScrollTargets {
     /// 次の描画を待ってから、今出ている [request] の `target` の並びを動かす。
     func scroll(_ request: SduiScrollRequest) async -> SduiActionResult {
         await Self.nextFrame()
+        // 待つ間に列が取り消されたら動かさない（ランナーは取り消しとして抜ける。`SduiSwipeTargets`・Kotlin と同じ）。
+        if Task.isCancelled { return .notHandled }
         return scrollNow(request)
     }
 
-    /// 待たずに、今出ている並びを動かす。
+    /// 待たずに、今出ている並びを動かす。`firstFit` の下の並びが出ていないだけなら、何もせずに済んだことにする（報告しない）。
     func scrollNow(_ request: SduiScrollRequest) -> SduiActionResult {
-        guard let entry = entries[Array(request.target.unicodeScalars)]?.last,
-              entry.scroll(request.position, request.animated) else { return .notHandled }
-        return .handled()
+        guard let entry = entries[Array(request.target.unicodeScalars)]?.last else {
+            return hidden(request.target) ? .handled() : .notHandled
+        }
+        return entry.scroll(request.position, request.animated) ? .handled() : .notHandled
     }
 
     /// 書いた state が描かれるまで待つ。SwiftUI には描画の時計が無いので、モデルの購読が回るのを譲ってから、
@@ -68,6 +78,8 @@ struct SduiScrollAnchor: Hashable {
         case bottom
         /// `scroll` の何番目の子か（同じ `id` の子が 2 つあっても、先の子だけを指す）。
         case child(Int)
+        /// `scroll` の何番目の子の、子そのものの枠（真ん中に合わせるとき。`child` の印は、止める位置を決めるために子の枠と違うことがある）。
+        case body(Int)
         /// `list`・`grid` の項目（`SduiListEntry.id`）。
         case entry([Unicode.Scalar])
     }
@@ -137,7 +149,7 @@ struct SduiScrollTargetModifier: ViewModifier {
             let started = scroll(position, animated)
             if started {
                 // 節へなら着くまで行き先を書き、先頭・末尾へなら前の行き先を外す（`visible` が偽の子は節にならないので書かない）。
-                if case let .key(key) = position { hold(key) } else { hold(nil) }
+                if case let .key(key, _) = position { hold(key) } else { hold(nil) }
             }
             return started
         }
@@ -200,6 +212,7 @@ struct SduiStickyScrollContent<Row: View>: View {
                                 SduiStickyStops.marker(owner: owner, index: -1 - item)
                             } else {
                                 row(item)
+                                    .modifier(SduiScrollAnchorModifier(owner: owner, kind: .body(item)))
                                     // 見出しの貼り付かなかったときの位置を、すぐ後の子（かたまりの最初の子）の上端から知る。
                                     .background(SduiStickyFrameMarker(index: item, tracker: inset > 0 && item == section.rows.first ? tracker : nil))
                                     // 印の行の高さだけ子を上に重ね、並びを変えない（子の描く位置・全体の高さは印が無いときと同じ）。

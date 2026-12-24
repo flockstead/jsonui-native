@@ -1,4 +1,4 @@
-// 言葉から画面を組む手順（#1262）を MCP の prompt として出す。本文は skills/sdui-compose/SKILL.md と同じもの
+// 言葉から画面を組む手順を MCP の prompt として出す。本文は skills/sdui-compose/SKILL.md と同じもの
 // （Claude Code の Skill として写して使う人と、prompt を使う客で、手順を 1 つに保つ）。
 
 import { readFileSync } from "node:fs";

@@ -1,4 +1,4 @@
-// flex・grid でない枠の中の inline の行を text-align に合わせて寄せる（#854）。中央揃えの見出しの行が左に寄ると、
+// flex・grid でない枠の中の inline の行を text-align に合わせて寄せる。中央揃えの見出しの行が左に寄ると、
 // 端末・プレビューで文字が左へずれる。test/html/text-align.html を Chromium で描いた結果（text-align.snapshot.json）で確かめる。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

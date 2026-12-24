@@ -1,4 +1,4 @@
-// 画面に要るライブラリの版（src/release-library.ts、#1068）。能力表の since を、画面が使う能力について集めて最大を取る。
+// 画面に要るライブラリの版（src/release-library.ts）。能力表の since を、画面が使う能力について集めて最大を取る。
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import capabilities from "../../../schema/capabilities.json" with { type: "json" };
@@ -17,7 +17,7 @@ import {
 const doc = (value: unknown): Json => value as Json;
 const additions = capabilities.additions as unknown as Array<Addition & { example: Json }>;
 const screenOf = (a: Addition & { example: Json }): Json =>
-  doc(a.action !== undefined ? { version: 1, body: { type: "button", props: { title: "x" }, onTap: [a.example] } } : { version: 1, body: a.example });
+  doc(a.navigation !== undefined ? { version: 1, navigation: a.example, body: { type: "column" } } : a.action !== undefined ? { version: 1, body: { type: "button", props: { title: "x" }, onTap: [a.example] } } : { version: 1, body: a.example });
 
 /** 版を変えた小さな表（本物の表は全部 0.1.0 なので、最大を取る所はこれで確かめる）。 */
 const table: LibraryTable = {
@@ -52,7 +52,7 @@ test("能力表の追加の見本は、どれも自分の能力で版を決め�
   assert.ok(additions.length >= 7);
   for (const a of additions) {
     const req = requiredLibrary(screenOf(a));
-    const name = `${a.action !== undefined ? `action:${a.action}.${a.param}` : `prop:${a.component}.${a.prop}`}${a.value !== undefined ? `=${a.value}` : ""}${a.shape !== undefined ? `(${a.shape})` : ""}`;
+    const name = a.navigation !== undefined ? `navigation:${a.navigation}` : `${a.action !== undefined ? `action:${a.action}.${a.param}` : `prop:${a.component}.${a.prop}`}${a.value !== undefined ? `=${a.value}` : ""}${a.shape !== undefined ? `(${a.shape})` : ""}${a.languages !== undefined ? `(${a.languages.join("・")})` : ""}`;
     const feature = req.needs.find((n) => n.feature === name);
     assert.ok(feature, JSON.stringify(a));
     assert.equal(feature.since, a.since);
@@ -131,7 +131,7 @@ test("unsupportedFeatures は library より新しい能力だけ。境界は同
   const screen = doc({ version: 1, body: { type: "calendar" } });
   assert.deepEqual(unsupportedFeatures(screen, "0.3.0", table), []);
   assert.deepEqual(unsupportedFeatures(screen, "0.2.9", table)?.map((n) => n.feature), ["component:calendar"]);
-  assert.deepEqual(unsupportedFeatures(screen, "0.3.1", table), []);
+  assert.deepEqual(unsupportedFeatures(screen, "0.4.0", table), []);
   assert.equal(unsupportedFeatures(screen, "latest", table), null);
 });
 
@@ -191,4 +191,11 @@ test("checkRelease の library が読めない版なら、1 件だけ知らせ�
   const found = checkRelease(screens, null, { checkRoutes: false, library: "latest" }).filter((i) => i.kind === "library");
   assert.equal(found.length, 1);
   assert.match(found[0]?.message ?? "", /latest を読めない/);
+});
+
+test("datePicker・calendar の locale は、中国語・韓国語だけ 0.3.0 が要る（地域付き・大文字小文字も）", () => {
+  const version = (type: string, locale: unknown) => requiredLibrary({ body: { type, props: { bind: "day", locale } } } as Json).version;
+  for (const tag of ["zh-Hant", "zh_TW", "ZH", "ko", "ko-KR"]) assert.equal(version("datePicker", tag), "0.3.0", tag);
+  assert.equal(version("calendar", "ko"), "0.3.0");
+  for (const tag of ["ja-JP", "en", "kok", "${env.locale}", null]) assert.equal(version("calendar", tag), "0.1.0", String(tag));
 });

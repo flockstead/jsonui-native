@@ -55,7 +55,7 @@ struct SduiKeepPosition {
     /// 見えている先頭の項目（下端が枠の上端より下にある項目のうち、いちばん上）を、並び `order`（前の描画の並び）の中から選ぶ。
     /// 足したばかりの項目をもう測っていても、`order` に無いので選ばない。並びの前から回し、いま選んでいるものより 0.5pt を超えて
     /// 上にあるものが来たときだけ選び直すので、グリッドで同じ高さに並ぶ項目は並びのいちばん前（Compose の Lazy の並びが覚える、
-    /// 見えている先頭の要素と同じ）を選ぶ。辞書を回す順に頼ると、同じ行のどの項目を選ぶかが描くたびに変わる（#807）。
+    /// 見えている先頭の要素と同じ）を選ぶ。辞書を回す順に頼ると、同じ行のどの項目を選ぶかが描くたびに変わる。
     func top(in order: [ID]) -> (id: ID, row: Row)? {
         var best: (id: ID, row: Row)?
         for id in order {
@@ -167,6 +167,8 @@ struct SduiKeepPositionModifier: ViewModifier {
     let owner: String
     /// 下から並べる並びの下端の追いかけ。項目の変化ですぐ下端へ動かすなら、そちらに任せる。
     let bottomAnchor: SduiBottomAnchorBox?
+    /// 行の並べ替え。自分の並べ替えで替わった並びでは戻さない（見ていた行を置いた先へ、並びごと流れてしまう）。
+    let reordering: SduiReorderBox?
     /// iOS 17 以降の、SwiftUI が覚える見えている項目（``SduiKeepPositionNative``）。
     @State private var position: SduiScrollAnchor?
 
@@ -186,7 +188,8 @@ struct SduiKeepPositionModifier: ViewModifier {
                 } action: { box.keeper.frame = $0 }
                 .onAppear { _ = box.keeper.entries(ids) }
                 .onChange(of: ids) { next in
-                    guard let restore = box.keeper.entries(next) else { return }
+                    let moved = reordering?.arrived(next) == true
+                    guard let restore = box.keeper.entries(next), !moved else { return }
                     // 下端へすぐ動かすなら任せる（下端に付いたまま前に足しても、見えている項目は動かない）。
                     if let bottomAnchor, bottomAnchor.followsEntries { return }
                     let scroll: @MainActor (Double) -> Void = { anchorY in
@@ -206,7 +209,7 @@ struct SduiKeepPositionModifier: ViewModifier {
                         if !native { move() }
                         // iOS 17 以降は SwiftUI が覚えた項目で保つので、すぐには `scrollTo` で重ねて動かさない（指で動かしている最中も保てる）。
                         // ただ、並びの上端にいる間（`header` が見えている・先頭の項目が上端にある）は、SwiftUI は覚えた項目でなく
-                        // スクロール量 0 を保ち、前に足した項目のぶん見ていた項目が下へずれる（#761）。並べ直した後の枠で
+                        // スクロール量 0 を保ち、前に足した項目のぶん見ていた項目が下へずれる。並べ直した後の枠で
                         // 保てていなければ、そのときだけ `scrollTo` で戻す。
                         Task { @MainActor in
                             try? await Task.sleep(nanoseconds: UInt64(SduiKeepPositionBox.check * 1_000_000_000))

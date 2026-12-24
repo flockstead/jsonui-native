@@ -26,16 +26,20 @@ extension View {
     /// ``SduiAccessibilityContainer`` がノードの定義から決める）。
     /// [followsCross] があれば、その向きに並べる親の交わる向き（横なら高さ、縦なら幅）で、外枠（`padding` を含む）を親の提案
     /// ちょうどにする（交わる向きをほかの子に合わせる子。中身は 0 まで縮む。仕様 13 節）。
+    /// [limits] が真なら、幅・高さの下限・上限の枠で包む（``SduiStyle/writesLimits(_:)``）。
     func sduiStyle(
-        _ style: SduiStyle, alignment: Alignment = .topLeading, containsAccessibility: Bool = false, followsCross: SduiAxis? = nil
+        _ style: SduiStyle, alignment: Alignment = .topLeading, containsAccessibility: Bool = false, followsCross: SduiAxis? = nil,
+        limits: Bool = false
     ) -> some View {
-        modifier(SduiStyleModifier(style: style, alignment: alignment, containsAccessibility: containsAccessibility, followsCross: followsCross))
+        modifier(SduiStyleModifier(
+            style: style, alignment: alignment, containsAccessibility: containsAccessibility, followsCross: followsCross, limits: limits
+        ))
     }
 
     /// 文字の見た目を掛ける。指定なしのものはプラットフォームの既定のまま。
     /// [paintsGradient] が真なら、`color` のグラデーションで文字の枠全体を塗る（`text`・`button`・`markdown`。仕様 12 節）。
     /// 偽なら、グラデーションでも最初の色の 1 色で塗る（入力・選択の部品）。
-    /// [shrinks] が真なら、`maxLines` に入りきらない文字を `minimumScaleFactor` まで縮める（`text`・`button` だけ。仕様 12 節）。
+    /// [shrinks] が真なら、`maxLines` に入りきらない文字を `minimumScaleFactor` まで縮め、`textOverflow: "clip"` なら … なしで切る（`text`・`button` だけ。仕様 12 節）。
     func sduiTextStyle(_ style: SduiTextStyle, paintsGradient: Bool = false, shrinks: Bool = false) -> some View {
         modifier(SduiTextStyleModifier(style: style, paintsGradient: paintsGradient, shrinks: shrinks))
     }
@@ -48,19 +52,31 @@ private struct SduiTextStyleModifier: ViewModifier {
     let paintsGradient: Bool
     let shrinks: Bool
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.sduiFonts) private var fonts
 
     func body(content: Content) -> some View {
         content
             .font(style.font(scale: scaled, fonts: fonts))
-            .modifier(SduiTextFill(color: style.color, gradient: paintsGradient ? style.colorGradient : nil))
+            .modifier(SduiTextFill(color: style.color, gradient: paintsGradient ? style.colorGradient : nil, skips: clips && clipGradient != nil))
             .multilineTextAlignment(style.textAlign?.swiftUI ?? .leading)
             // maxLines が無いときは掛けない（nil を掛けると、外側の picker などが掛けた 1 行の指定を内側から打ち消す）。
-            .modifier(SduiLineLimit(maxLines: style.maxLines, minimumScaleFactor: shrinks ? style.minimumScaleFactor : nil))
+            .modifier(SduiLineLimit(
+                maxLines: style.maxLines, minimumScaleFactor: shrinks ? style.minimumScaleFactor : nil, clips: clips, clipGradient: clipGradient
+            ))
             .lineSpacing(lineSpacing)
             .tracking(style.letterSpacing.map { CGFloat(scaled($0)) } ?? 0)
             .underline(style.textDecoration == .underline)
             .strikethrough(style.textDecoration == .strikethrough)
+    }
+
+    /// 入りきらない文字を … なしで切るか（仕様 12 節の textOverflow）。
+    private var clips: Bool { shrinks && style.clipsOverflow }
+
+    /// … なしで切る文字のグラデーション（切った後の範囲に掛ける。``SduiTextClip``）。
+    private var clipGradient: AnyShapeStyle? {
+        guard clips, paintsGradient, let gradient = style.colorGradient, gradient.stops.count >= 2 else { return nil }
+        return gradient.swiftUI(rightToLeft: layoutDirection == .rightToLeft)
     }
 
     /// 行の高さを、SwiftUI の行の間隔（行と行の間に足す量）に直す。1 行目の上と最後の行の下には足さない（Compose も同じ形）。
@@ -128,6 +144,8 @@ private struct SduiStyleModifier: ViewModifier {
     let containsAccessibility: Bool
     /// 外枠の交わる向きの長さを親の提案ちょうどにするときの、親の並べる向き（``SduiProposedCross``）。
     let followsCross: SduiAxis?
+    /// 幅・高さの下限・上限の枠で包むか。
+    let limits: Bool
     /// 上のバーを隠した画面のルートか（背景を状態バーの帯まで広げる。``SwiftUI/EnvironmentValues/sduiExtendsBackgroundToTop``）。
     @Environment(\.sduiExtendsBackgroundToTop) private var extendsToTop
     @Environment(\.layoutDirection) private var layoutDirection
@@ -155,6 +173,7 @@ private struct SduiStyleModifier: ViewModifier {
         let framed = padded
             .frame(width: width, height: height, alignment: alignment)
             .frame(maxWidth: maxWidth, maxHeight: maxHeight, alignment: alignment)
+            .modifier(SduiSizeLimits(enabled: limits, style: style, alignment: alignment))
             .modifier(SduiProposedCross(parentAxis: followsCross))
         let filled = framed
             .background(BackgroundFill(color: style.background, gradient: style.backgroundGradient).modifier(BackgroundIgnoresSafeArea(edges: fillEdges)))
@@ -168,6 +187,86 @@ private struct SduiStyleModifier: ViewModifier {
             .modifier(BoxShadow(shadow: style.shadow, shape: shape))
             .opacity(opacity)
             .modifier(IgnoresSafeArea(edges: style.ignoresSafeArea))
+    }
+}
+
+/// 幅・高さの下限と上限（仕様 12 節。Compose の `sduiLimits` と同じ）。親が渡す大きさより広げず、上限までの大きさを中へ提案する。
+/// 中身が下限より小さければ [alignment] で置く。数の幅・高さには、読むときに当て終わっている。
+private struct SduiSizeLimits: ViewModifier {
+    let enabled: Bool
+    let style: SduiStyle
+    let alignment: Alignment
+
+    // 掛けないときは包まない（``SduiProposedCross`` と同じ理由）。
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if enabled {
+            Frame(
+                width: Limit(min: style.minWidth, max: style.maxWidth), height: Limit(min: style.minHeight, max: style.maxHeight),
+                alignment: alignment
+            ) { content }
+        } else {
+            content
+        }
+    }
+
+    /// 1 つの向きの下限と上限。
+    private struct Limit {
+        let min: CGFloat?
+        let max: CGFloat?
+
+        init(min: Double?, max: Double?) {
+            self.min = min.map { CGFloat($0) }
+            self.max = max.map { CGFloat($0) }
+        }
+
+        /// 中へ提案する長さ。
+        func proposal(_ offered: CGFloat?) -> CGFloat? {
+            guard let max else { return offered }
+            return offered.map { Swift.min($0, max) } ?? max
+        }
+
+        /// 中身の長さ [length] を、下限（親が渡す長さ [offered] まで）と上限に収めた長さ。
+        func length(_ length: CGFloat, offered: CGFloat?) -> CGFloat {
+            let floor = Swift.min(min ?? 0, offered ?? .infinity)
+            return Swift.max(Swift.min(length, max ?? .infinity), floor)
+        }
+    }
+
+    private struct Frame: Layout {
+        let width: Limit
+        let height: Limit
+        let alignment: Alignment
+
+        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+            guard let child = subviews.first else { return .zero }
+            let size = child.sizeThatFits(inner(proposal))
+            return CGSize(
+                width: width.length(size.width, offered: proposal.width), height: height.length(size.height, offered: proposal.height)
+            )
+        }
+
+        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+            guard let child = subviews.first else { return }
+            // 測ったときと同じ提案で置く（下限まで広げた枠を提案し直すと、fill の子が広がる）。
+            let proposal = inner(proposal)
+            let size = child.sizeThatFits(proposal)
+            let x: CGFloat = switch alignment.horizontal {
+            case .center: bounds.midX - size.width / 2
+            case .trailing: bounds.maxX - size.width
+            default: bounds.minX
+            }
+            let y: CGFloat = switch alignment.vertical {
+            case .center: bounds.midY - size.height / 2
+            case .bottom: bounds.maxY - size.height
+            default: bounds.minY
+            }
+            child.place(at: CGPoint(x: x, y: y), anchor: .topLeading, proposal: proposal)
+        }
+
+        private func inner(_ proposal: ProposedViewSize) -> ProposedViewSize {
+            ProposedViewSize(width: width.proposal(proposal.width), height: height.proposal(proposal.height))
+        }
     }
 }
 
@@ -265,9 +364,16 @@ private struct BackgroundIgnoresSafeArea: ViewModifier {
 private struct SduiTextFill: ViewModifier {
     let color: SduiColor?
     let gradient: SduiGradient?
+    /// 色を掛けない（外側の ``SduiTextClip`` が塗る）。
+    let skips: Bool
     @Environment(\.layoutDirection) private var layoutDirection
 
     func body(content: Content) -> some View {
+        if skips { content } else { filled(content) }
+    }
+
+    @ViewBuilder
+    private func filled(_ content: Content) -> some View {
         // 2 色未満はグラデーションにしない（Compose と同じ。JSON の読み方では 2 色以上）。
         if let gradient, gradient.stops.count >= 2 {
             content.foregroundStyle(gradient.swiftUI(rightToLeft: layoutDirection == .rightToLeft))
@@ -353,7 +459,7 @@ private struct MaterialBackground: ViewModifier {
     }
 }
 
-/// [enabled] なら枠を読み上げの入れ物にする（#472）。掛けるかは ``SduiAccessibilityContainer`` がノードの定義から決める
+/// [enabled] なら枠を読み上げの入れ物にする。掛けるかは ``SduiAccessibilityContainer`` がノードの定義から決める
 /// （式の値では変わらないので、付け外しで子が作り直されない）。要素はまとめないので、読み上げる順番と内容は変わらない。
 private struct AccessibilityContainer: ViewModifier {
     let enabled: Bool
@@ -371,7 +477,17 @@ private struct AccessibilityGroupedKey: EnvironmentKey {
     static let defaultValue = false
 }
 
+private struct AccessibilityCombinedKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 extension EnvironmentValues {
+    /// ライブラリが行・カードを 1 つの読み上げの要素にまとめている（`.combine`）か。`sduiAccessibilityGrouped` は `onTap` などでも真になる。
+    var sduiAccessibilityCombined: Bool {
+        get { self[AccessibilityCombinedKey.self] }
+        set { self[AccessibilityCombinedKey.self] = newValue }
+    }
+
     /// 祖先が子孫の読み上げをまとめる・役割を足すか（子孫の枠を読み上げの入れ物にしない。``SduiAccessibilityContainer``）。
     var sduiAccessibilityGrouped: Bool {
         get { self[AccessibilityGroupedKey.self] }
@@ -494,7 +610,7 @@ private struct AspectRatio: ViewModifier {
         if let ratio {
             // 中身を伸び縮みする枠に入れてから比の枠に置き、文字などでも枠の大きさが比になるようにする（Compose と同じ）。
             // 枠の大きさはコアの `SduiAspectRatioFit` で決める（`aspectRatio(_:contentMode: .fit)` と同じ決め方で、比で決まる長さを
-            // 長さの上限までに抑える。#610）。
+            // 長さの上限までに抑える）。
             AspectRatioFrame(ratio: ratio) {
                 content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
             }
@@ -506,7 +622,7 @@ private struct AspectRatio: ViewModifier {
 
 /// 比の枠（``AspectRatio``）。提案された幅・高さ（無い・無限は決まっていない）から、コアの `SduiAspectRatioFit` で大きさを決め、
 /// 中身をその大きさちょうどで左上に置く。
-private struct AspectRatioFrame: Layout {
+struct AspectRatioFrame: Layout {
     let ratio: Double
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -607,9 +723,14 @@ extension SduiTextStyle {
 private struct SduiLineLimit: ViewModifier {
     let maxLines: Int?
     let minimumScaleFactor: Double?
+    /// 入りきらない文字を … なしで切るか（`textOverflow`）。
+    let clips: Bool
+    let clipGradient: AnyShapeStyle?
 
     func body(content: Content) -> some View {
-        if let maxLines {
+        if clips {
+            content.modifier(SduiTextClip(maxLines: maxLines, gradient: clipGradient))
+        } else if let maxLines {
             // 縮める割合は常に掛ける（nil は 1 = 縮めない。外側の指定を受け継がず、値の有無でビューの形を変えない）。
             content.lineLimit(maxLines).minimumScaleFactor(CGFloat(minimumScaleFactor ?? 1))
         } else {

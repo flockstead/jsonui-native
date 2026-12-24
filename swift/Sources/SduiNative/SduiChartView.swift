@@ -20,6 +20,8 @@ struct SduiChartView: View {
     let chart: SduiComponent.Chart
     /// 高さを共通のスタイル（`height`・`aspectRatio`）で決めているか。
     let sizedHeight: Bool
+    /// 高さを決めていないときの高さ（既定の高さを上限に収めたもの）。
+    let defaultHeight: CGFloat
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.colorScheme) private var colorScheme
@@ -80,7 +82,7 @@ struct SduiChartView: View {
             including: chart.tooltip ? .all : .subviews
         )
         .frame(maxWidth: .infinity)
-        .frame(height: sizedHeight ? nil : SduiComponent.Chart.defaultHeight)
+        .frame(height: sizedHeight ? nil : defaultHeight)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: chart.spokenSummary))
         // 読むものが無い（項目も alt も無い）なら、名前の無い要素を残さない。

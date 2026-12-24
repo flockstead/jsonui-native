@@ -4,7 +4,7 @@ import SwiftUI
 import UIKit
 import XCTest
 
-/// 既存の UIKit のアプリに sdui-json-native の画面を 1 つ入れる見本（`CampaignHostViewController`。#893）を、本物の
+/// 既存の UIKit のアプリに sdui-json-native の画面を 1 つ入れる見本（`CampaignHostViewController`）を、本物の
 /// `UINavigationController` で確かめる。Android は `EmbeddedCampaignFragmentTest` が同じ JSON（`embedded-campaign.json`）で見る。
 @MainActor
 final class UIKitHostingTests: XCTestCase {
@@ -60,12 +60,17 @@ final class UIKitHostingTests: XCTestCase {
         return condition()
     }
 
-    private static func element(labeled label: String, in root: NSObject) -> NSObject? {
+    static func element(labeled label: String, in root: NSObject) -> NSObject? {
+        element(in: root) { $0.accessibilityLabel == label }
+    }
+
+    /// 窓の中の、[matches] に当たる読み上げの要素（入れ物の中もたどる）。
+    static func element(in root: NSObject, where matches: (NSObject) -> Bool) -> NSObject? {
         var seen: Set<ObjectIdentifier> = []
         var stack: [NSObject] = [root]
         while let node = stack.popLast(), seen.count < 10_000 {
             guard seen.insert(ObjectIdentifier(node)).inserted else { continue }
-            if node.isAccessibilityElement, node.accessibilityLabel == label { return node }
+            if node.isAccessibilityElement, matches(node) { return node }
             if let children = node.accessibilityElements as? [NSObject], !children.isEmpty {
                 stack.append(contentsOf: children)
                 continue

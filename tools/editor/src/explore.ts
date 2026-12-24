@@ -1,4 +1,4 @@
-// 画面の状態をたどる検査（仕様 docs/spec/screen-explore.md、#1085）。両実装の SduiScreenExplorer と同じ決まりで、共有の表
+// 画面の状態をたどる検査（仕様 docs/spec/screen-explore.md）。両実装の SduiScreenExplorer と同じ決まりで、共有の表
 // schema/samples/screen-explore で一致を確かめる。画面の state・data・env を、押す・入れる・データの応答・アプリの返事の組で幅優先に
 // たどり、黙って崩れる所（報告・無いキーの読み・型の合わない演算・行き止まり・出し分けの重なり・押せないノード）を集める。
 // 描かずに、アクションの実行器（action-run.ts）と式の評価（sample.ts）だけを使う。公開の窓が裏で回す。React に触れない。
@@ -26,6 +26,9 @@ import {
   texts,
   type SkippedInput,
 } from "./explore-inputs.ts";
+import { eventRuns, isSilentEvent } from "./screen-test-events.ts";
+import { screenTestInput, searchInput } from "./screen-test-inputs.ts";
+import { screenTestReorder } from "./screen-test-reorder.ts";
 import { asyncPhase, collect, dataVisibleAt, idleData, setData } from "./explore-nodes.ts";
 import {
   Chooser,
@@ -489,7 +492,8 @@ class Exploration {
       if (input !== null) {
         const current = valueAt(snapshot.state, input.bind) ?? null;
         for (const value of input.values) {
-          if (strictlyEqual(value, current)) continue;
+          // 今の表示と同じ値なら何も起きないので除く（描画と同じ判定）。
+          if (screenTestInput(node.type, props, value, current) !== "write") continue;
           out.push({ entry, event: INPUT, list: node.events.onChange, locals, value, bind: input.bind, free: FREE_INPUT_TYPES.has(node.type) });
         }
       }
@@ -497,8 +501,12 @@ class Exploration {
         if (INPUT_TYPES.has(node.type) && event === "onChange") continue;
         // 表の onChange は見出しの並べ替えの後に走る。並べ替えは手にしないので、単独でも起こさない（screen-explore.md）。
         if (node.type === "table" && event === "onChange") continue;
+        // 並べ替えは、行を動かす手としてだけ起こす（下）。
+        if (node.type === "list" && event === "onReorder") continue;
         // menu を持つノードを押すとメニューが開き、onTap・onLongPress は走らない。
         if (node.hasMenu && (event === "onTap" || event === "onLongPress")) continue;
+        // 枠を押せない部品の onTap など、描画では走らないイベントは手にしない（screen-tests.md と同じ）。
+        if (isSilentEvent(event, node.type, props)) continue;
         if (node.type === "swipeCards" && SWIPE_EVENTS.includes(event)) {
           const deck = this.deckSwipe(entry, event, props, locals, snapshot);
           if (deck !== null) out.push(deck);
@@ -515,23 +523,25 @@ class Exploration {
           if (deck !== null) out.push(deck);
         }
       }
+      const reorder = this.reorder(entry, props, locals, snapshot);
+      if (reorder !== null) out.push(reorder);
       node.menu.forEach((list, i) => out.push({ entry, event: `menu.${i}.onTap`, list, locals, pick: i }));
-      const canSwipe = out.slice(first).some((o) => o.deck !== undefined);
-      if (this.isUserOperable(node, canSwipe) || swipes.length > 0) this.lastUserOperable++;
+      const canMove = out.slice(first).some((o) => o.deck !== undefined || o.reorders === true);
+      if (this.isUserOperable(node, canMove) || swipes.length > 0) this.lastUserOperable++;
       out.push(...swipes);
     }
     const nav = this.doc.navigation;
     if (nav !== null) {
       for (const a of nav.actions) {
         this.lastUserOperable++;
-        out.push({ entry: null, event: "onTap", list: a.onTap, locals: {}, place: `navigation.actions.${a.index}`, placeId: a.id });
+        out.push({ entry: null, event: "onTap", list: a.onTap, locals: {}, place: a.place, placeId: a.id });
       }
       const search = nav.search;
       if (search !== null) {
         this.lastUserOperable++;
         const current = valueAt(snapshot.state, search.bind) ?? null;
         for (const text of texts(this.compared)) {
-          if (strictlyEqual(text, current)) continue;
+          if (searchInput(text, current) !== "write") continue;
           out.push({ entry: null, event: INPUT, list: search.onChange, locals: {}, value: text, bind: search.bind, place: SEARCH, free: true });
         }
         out.push({ entry: null, event: "onCancel", list: search.onCancel, locals: {}, place: SEARCH });
@@ -557,6 +567,16 @@ class Exploration {
       }
     }
     return out;
+  }
+
+  /**
+   * list の 1 行目を 2 行目の後ろへ動かす手（画面のテストの reorder と同じ。もう一度起こすと並びは元に戻るので、並びの状態は 2 倍までしか増えない）。
+   * 動かせなければ null。ほかの並びはたどらないので、書く state は neverOperable で確かめられない値とみなす（free）。
+   */
+  private reorder(entry: ExploreNode, props: JsonObject, locals: Readonly<Record<string, Json>>, snapshot: Snapshot): Operation | null {
+    const moved = screenTestReorder(entry.node.type, props, 0, 1, snapshot.state);
+    if (moved === "unchanged" || "refused" in moved) return null;
+    return { entry, event: "onReorder", list: entry.node.events.onReorder, locals: { ...locals, ...moved.locals }, value: moved.value, bind: moved.bind, free: true, reorders: true };
   }
 
   /** swipeCards のいちばん上のカードを event の向きに払う手（残りのカードが無ければ null）。 */
@@ -612,6 +632,7 @@ class Exploration {
     let state = snapshot.state;
     let data = snapshot.data;
     const env = snapshot.env;
+    let nodeData = op.locals.data;
     const issues: Array<{ code: string; location: string }> = [];
     const testCodes: string[] = [];
     const slots: number[] = [];
@@ -661,7 +682,7 @@ class Exploration {
         state = next;
       },
       // ノードの data を隠した data は、call の先からも見える（11.1 節）。
-      scope: () => ({ data: op.locals.data ?? data, env }),
+      scope: () => ({ data: nodeData ?? data, env }),
       actions: this.doc.actions,
       ...(this.options.functions === undefined ? {} : { functions: this.options.functions }),
       ...(this.options.strings === undefined ? {} : { strings: this.options.strings }),
@@ -710,10 +731,12 @@ class Exploration {
       const written = op.bind === null || op.bind === undefined || write(op.bind, op.value ?? null, `${at}.props.bind`);
       if (written && op.list !== undefined) await runner.run(op.list, `${at}.${op.event}`, op.locals);
     } else if (op.bind !== undefined && op.bind !== null) {
-      const written = write(op.bind, op.value ?? null, op.entry !== null ? `${at}.props.bind` : `${at}.bind`);
-      if (written && op.list !== undefined) await runner.run(op.list, `${at}.onChange`, op.locals);
+      const written = write(op.bind, op.value ?? null, op.reorders === true ? `${at}.props.reorder.bind` : op.entry !== null ? `${at}.props.bind` : `${at}.bind`);
+      if (written && op.list !== undefined) await runner.run(op.list, `${at}.${op.reorders === true ? op.event : "onChange"}`, op.locals);
     } else if (op.list !== undefined) await runner.run(op.list, `${at}.${op.event}`, op.locals);
     // 開いた画面が返した値で onResult を走らせる（画面のユニットテストの実行器と同じ順・場所・上限）。
+    // onResult は画面の data で走る（送ったノードの data は、call の先からも見えない。仕様 1.5 節・11.1 節。jar と同じ）。
+    nodeData = undefined;
     let count = 0;
     while (++count <= MAX_RESULTS_PER_STEP) {
       const next = delivered.shift();
@@ -793,16 +816,16 @@ class Exploration {
 
   /** 人が押す・入れるノードか（neverOperable で見るもの）。 */
   private isTappable(node: ScreenNode): boolean {
-    return INPUT_TYPES.has(node.type) || USER_EVENTS.some((e) => Object.hasOwn(node.events, e) && !(node.hasMenu && e !== "onSubmit"));
+    return INPUT_TYPES.has(node.type) || USER_EVENTS.some((e) => Object.hasOwn(node.events, e) && eventRuns(e, node.type) && !(node.hasMenu && e !== "onSubmit"));
   }
 
   /** 押せるものに数えるノードか（deadEnd で見るもの）。 */
-  private isUserOperable(node: ScreenNode, canSwipe: boolean): boolean {
+  private isUserOperable(node: ScreenNode, canMove: boolean): boolean {
     return (
       this.isTappable(node) ||
       node.hasMenu ||
-      canSwipe ||
-      OTHER_USER_EVENTS.some((e) => Object.hasOwn(node.events, e) && !(node.type === "swipeCards" && SWIPE_EVENTS.includes(e)))
+      canMove ||
+      OTHER_USER_EVENTS.some((e) => Object.hasOwn(node.events, e) && eventRuns(e, node.type) && !(node.type === "swipeCards" && SWIPE_EVENTS.includes(e)))
     );
   }
 
@@ -892,6 +915,7 @@ class Exploration {
       const id = op.entry === null ? undefined : this.testIds.get(op.entry.location);
       if (id === undefined) return null;
       if (op.deck !== undefined) steps.push({ swipe: { id, direction: op.event === "onSwipeLeft" ? "left" : "right" } });
+      else if (op.reorders === true) steps.push({ reorder: { id, from: 0, to: 1 } });
       else if (op.side !== undefined && op.pick !== undefined) steps.push({ swipeAction: { id, side: op.side, item: op.pick } });
       else if (op.pick !== undefined) steps.push({ menu: { id, item: op.pick } });
       else if (op.event === INPUT) steps.push({ input: { id, value: op.value ?? null } });

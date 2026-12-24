@@ -69,19 +69,14 @@ final class NavigationTests: XCTestCase {
             "titleDisplay": .string(bar.titleDisplay.rawValue),
             "appearance": .string(bar.appearance.rawValue),
             "paintsStatusBarBand": .bool(bar.paintsStatusBarBand),
-            "items": .array(bar.items.map { item in
-                var fields: [String: JsonValue] = [
-                    "id": .string(item.id),
-                    "label": .string(item.label),
-                    "icon": item.icon.map(JsonValue.string) ?? .null,
-                    "onTap": .string(SduiDocument.outlineList(item.onTap)),
-                    "onTapLocation": .string(item.onTapLocation),
-                ]
-                // バッジは、出すときだけ badge を足す（無い行の期待値は書かない）。
-                if let badge = item.badge { fields["badge"] = .string(badge) }
-                return .object(fields)
-            }),
+            "items": .array(bar.items.map(describe)),
         ]
+        // 左のボタン・題の画像も、あるときだけ足す。
+        if !bar.leadingItems.isEmpty { fields["leadingItems"] = .array(bar.leadingItems.map(describe)) }
+        if let image = bar.titleImage {
+            fields["titleImage"] = .object(["url": .string(image.url), "aspectRatio": .number(image.aspectRatio)])
+        }
+        if bar.centersTitle { fields["centersTitle"] = .bool(true) }
         // 検索欄は、あるときだけ search を足す（無い行の期待値は書かない）。
         if let s = bar.search {
             fields["search"] = .object([
@@ -93,6 +88,19 @@ final class NavigationTests: XCTestCase {
                 "onCancel": .string(SduiDocument.outlineList(s.onCancel)),
             ])
         }
+        return .object(fields)
+    }
+
+    private static func describe(_ item: SduiNavigationBar.Item) -> JsonValue {
+        var fields: [String: JsonValue] = [
+            "id": .string(item.id),
+            "label": .string(item.label),
+            "icon": item.icon.map(JsonValue.string) ?? .null,
+            "onTap": .string(SduiDocument.outlineList(item.onTap)),
+            "onTapLocation": .string(item.onTapLocation),
+        ]
+        // バッジは、出すときだけ badge を足す（無い行の期待値は書かない）。
+        if let badge = item.badge { fields["badge"] = .string(badge) }
         return .object(fields)
     }
 }

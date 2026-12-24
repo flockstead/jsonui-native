@@ -68,7 +68,7 @@ final class ExploreSink: @unchecked Sendable {
         lock.unlock()
     }
 
-    /// 画面のテストの実行器が同じ手で報告する `code` の列（#1484）。報告のほかに、実行器ではレンダラが無いので報告になる
+    /// 画面のテストの実行器が同じ手で報告する `code` の列。報告のほかに、実行器ではレンダラが無いので報告になる
     /// `scrollTo`・`focus`・`swipeCard` の `actionNotHandled` も入る。`slots` は `issues` のそれぞれの、この列の中の位置。
     var testCodes: [String] {
         lock.lock()

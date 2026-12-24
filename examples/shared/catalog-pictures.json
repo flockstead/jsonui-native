@@ -3,6 +3,7 @@
   "screens": {
     "catalog-appearance": "画面ごとのライト・ダークの固定（OS のバーと標準の部品の色）",
     "catalog-background-safe-area": "安全な所の外へ伸ばす塗り・グラデーション",
+    "catalog-bar-logo": "OS のバーの題の画像と左のボタン",
     "catalog-bar-search": "OS のバーの検索欄",
     "catalog-bar-style": "OS のバーの色・グラデーション",
     "catalog-barcode": "バーコードの絵",
@@ -14,6 +15,8 @@
     "catalog-date-picker": "OS 標準の日付の選び方",
     "catalog-display": "OS 標準の絵（SF Symbols・Material Symbols）",
     "catalog-divider": "OS 標準の区切り線",
+    "catalog-html": "文の中の飾り（太字・リンク・コード）と、文の間の画像（記録は部品ごとで、中の並びを書けない）",
+    "catalog-html-table": "表の列の幅・線・結合したマスの置き場所（記録は部品ごとで、中の並びを書けない）",
     "catalog-icon": "アイコンの形",
     "catalog-image": "画像の切り抜き・合わせ方",
     "catalog-image-gallery": "画像の並び（記録が絵から色を読めない。壊した版で赤にならなかった）",

@@ -1,22 +1,20 @@
-// HTML の取り込み（#343）の、ブラウザに描かせて読む薄い部分。
-// 見えない iframe（sandbox で JS は止める）に描き、要素ごとの箱の位置と計算済みのスタイルを html-import.ts の形に写す。
+// HTML の取り込みの、ブラウザが描いたページを読む部分。要素ごとの箱の位置と計算済みのスタイルを html-import.ts の形に写す。
+// 見えない iframe に描かせるのは html-snapshot-load.ts。
 // `snapshotBody` はテストの見本作り（scripts/html-snapshots.ts。Playwright の Chromium）でも同じものを使うので、
 // 外の名前を使わない 1 つの関数に閉じる（文字列にしてページに渡す）。
 
-import { SNAPSHOT_STYLES, type SnapshotBox } from "./html-import.ts";
-import { parseSnapshotMessage, snapshotScript } from "./html-snapshot-message.ts";
+import type { SnapshotBox } from "./html-import.ts";
+import type { ColumnsReader } from "./html-snapshot-columns.ts";
 
 /** 描く幅（CSS の px）。ランディングページのスマホ向けの見た目で読む。 */
 export const SNAPSHOT_WIDTH = 390;
 
-/** 画像の読み込みを待つ上限（ミリ秒）。届かない画像は大きさの分かる範囲で読む。 */
-const LOAD_TIMEOUT = 5000;
-
 /**
  * 文書の body を読む。外の名前を参照しない（Playwright の evaluate に文字列で渡す）。
+ * `columnsReader` は grid の列の数の読み手（html-snapshot-columns.ts の `readWiderColumns`。同じく文字列で渡せる）。
  * 中身が文字とインラインの要素だけの要素は 1 つの文字（kind: text）にまとめ、ブロックの間の文字は #text にする。
  */
-export function snapshotBody(doc: Document, styleNames: readonly string[]): SnapshotBox | null {
+export function snapshotBody(doc: Document, styleNames: readonly string[], columnsReader: ColumnsReader): SnapshotBox | null {
   const view = doc.defaultView;
   if (view === null || doc.body === null) return null;
   const DEFAULTS = new Set(["0px", "none", "normal", "static", "visible", "rgba(0, 0, 0, 0)", "0s", "auto", "nowrap", "1", "start", "row", "border-box"]);
@@ -64,7 +62,7 @@ export function snapshotBody(doc: Document, styleNames: readonly string[]): Snap
     }
   }
   // タブ（role="tablist" の中の role="tab" と、aria-controls で指す role="tabpanel"）は、選ばれていない板が隠れていて描かれないので、
-  // 出して読む（どのタブ・板かは tab・panel で渡し、取り込みが state と visible で切り替える。#786）。
+  // 出して読む（どのタブ・板かは tab・panel で渡し、取り込みが state と visible で切り替える）。
   const tabs = new Map<Element, { group: number; index: number; selected: boolean }>();
   const panels = new Map<Element, { group: number; index: number }>();
   let tabGroups = 0;
@@ -86,7 +84,7 @@ export function snapshotBody(doc: Document, styleNames: readonly string[]): Snap
       if (view.getComputedStyle(panel).display === "none") (panel as HTMLElement).style.setProperty("display", "block", "important");
     });
   }
-  // カウントダウンの締め切り（#787）: 名前に end・deadline などを含む data 属性か、time の datetime の値で、
+  // カウントダウンの締め切り: 名前に end・deadline などを含む data 属性か、time の datetime の値で、
   // 時差の付いた日時（Z か ±HH:MM）かエポックの数（10 桁は秒、13 桁はミリ秒）だけを読む（時差の無い日時は、読む人の時差で変わるので読まない）。
   const DEADLINE_NAME = /^data-.*(end|deadline|expire|countdown|limit|until|target|finish|close)/i;
   const DEADLINE_DATE = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)(Z|[+-]\d{2}:?\d{2})$/;
@@ -114,7 +112,7 @@ export function snapshotBody(doc: Document, styleNames: readonly string[]): Snap
     return undefined;
   };
   let sawDeadline = false;
-  // 相対の URL を解く基準（#814）。base 要素 → 文書の URL（http・https のときだけ。エディタの srcdoc の枠は about:srcdoc）→
+  // 相対の URL を解く基準。base 要素 → 文書の URL（http・https のときだけ。エディタの srcdoc の枠は about:srcdoc）→
   // 保存したページの「saved from url」の印 → canonical → og:url の順。分からなければ無い（取り込みが相対の URL を捨てて知らせる）。
   const httpUrl = (value: string | null | undefined): string | undefined => {
     const v = (value ?? "").trim();
@@ -141,7 +139,7 @@ export function snapshotBody(doc: Document, styleNames: readonly string[]): Snap
     httpUrl(doc.querySelector('link[rel~="canonical"][href]')?.getAttribute("href")) ??
     httpUrl(doc.querySelector('meta[property="og:url"][content]')?.getAttribute("content"));
   // 計算済みの background-image の url(…) は、文書の基準で解いた絶対の URL になる。エディタの srcdoc の枠（base 要素なし）では
-  // 基準がエディタの URL なので、エディタの場所からの相対の URL に戻す（取り込みが baseUrl から解く。#838）。
+  // 基準がエディタの URL なので、エディタの場所からの相対の URL に戻す（取り込みが baseUrl から解く）。
   const borrowed = doc.URL === "about:srcdoc" && doc.querySelector("base[href]") === null ? httpUrl(doc.baseURI) : undefined;
   const unborrow = (value: string): string => {
     if (borrowed === undefined) return value;
@@ -196,6 +194,41 @@ export function snapshotBody(doc: Document, styleNames: readonly string[]): Snap
       if (value !== "" && (!DEFAULTS.has(value) || name === "font-size" || name === "color" || name === "-webkit-text-fill-color")) out[name] = value;
     }
     return out;
+  };
+  /** 左右の余白と枠線の和（px）。 */
+  const edgesOf = (own: CSSStyleDeclaration): number => [own.paddingLeft, own.paddingRight, own.borderLeftWidth, own.borderRightWidth].reduce((n, text) => n + (Number.parseFloat(text) || 0), 0);
+  const columnsWider = columnsReader(doc);
+  /**
+   * 計算した px でなく、CSS に書いた幅の決め方。描いた幅だけでは、決まった幅（150px）と割合の幅（calc(50% - 4px)）、auto の左右の margin と
+   * px の margin を見分けられない。読めないブラウザ（computedStyleMap が無い）では付けない。
+   */
+  const writtenOf = (el: Element): SnapshotBox["written"] => {
+    if (typeof el.computedStyleMap !== "function") return undefined;
+    const map = el.computedStyleMap();
+    const value = (name: string): string => String(map.get(name) ?? "");
+    const parent = el.parentElement === null ? null : view.getComputedStyle(el.parentElement);
+    const inRow = parent !== null && parent.display.endsWith("flex") && !parent.flexDirection.startsWith("column");
+    const basis = inRow ? value("flex-basis") : "auto";
+    const width = basis === "auto" || basis === "content" || basis === "" ? value("width") : basis;
+    const out: NonNullable<SnapshotBox["written"]> = {};
+    if (/^[\d.]+px$/.test(width)) out.width = "fixed";
+    else if (width.includes("%")) out.width = "ratio";
+    const own = view.getComputedStyle(el);
+    if (value("margin-left") === "auto" && value("margin-right") === "auto" && /^[\d.]+px$/.test(own.maxWidth)) {
+      out.centerLimit = Math.round((Number.parseFloat(own.maxWidth) + (own.boxSizing === "border-box" ? 0 : edgesOf(own))) * 100) / 100;
+    }
+    if (own.display.endsWith("grid")) {
+      const auto = /^repeat\(auto-fi(?:t|ll), minmax\((?:min\(100%, ([\d.]+)px\)|min\(([\d.]+)px, 100%\)|([\d.]+)px), [\d.]+fr\)\)$/.exec(value("grid-template-columns"));
+      if (auto !== null) out.minColumn = Number.parseFloat(auto[1] ?? auto[2] ?? auto[3] ?? "");
+      else {
+        const wider = columnsWider(el);
+        if (wider.length > 0) out.columnsAt = wider;
+      }
+    } else if (inRow && parent.flexWrap === "wrap" && Number.parseFloat(own.flexGrow) > 0 && /^[\d.]+px$/.test(basis)) {
+      const size = Number.parseFloat(basis) + (own.boxSizing === "border-box" ? 0 : edgesOf(own));
+      if (size >= 1) out.minColumn = Math.round(size * 100) / 100;
+    }
+    return Object.keys(out).length === 0 ? undefined : out;
   };
   const nameOf = (el: Element): string => {
     const tag = el.tagName.toLowerCase();
@@ -581,7 +614,7 @@ export function snapshotBody(doc: Document, styleNames: readonly string[]): Snap
     return markup.length <= SVG_LIMIT ? markup : null;
   };
 
-  // clip・clip-path で描く所が無くなる要素（読み上げだけに残す sr-only の書き方）。clip は absolute・fixed にだけ効く（#791）。
+  // clip・clip-path で描く所が無くなる要素（読み上げだけに残す sr-only の書き方）。clip は absolute・fixed にだけ効く。
   const LENGTH = /^(-?[\d.]+)(px|%)?$/;
   const lengthOf = (value: string, whole: number): number | null => {
     const m = LENGTH.exec(value.trim());
@@ -624,9 +657,11 @@ export function snapshotBody(doc: Document, styleNames: readonly string[]): Snap
     if (style.display === "none") return null;
     const box: SnapshotBox = { tag, name: nameOf(el), kind: "element", ...rectOf(el.getBoundingClientRect()), style, children: [] };
     if (clippedAway(el, box.width, box.height)) return null;
+    const written = writtenOf(el);
+    if (written !== undefined) box.written = written;
     if (tag === "a" && el.getAttribute("href") !== null) {
       box.href = el.getAttribute("href") ?? undefined;
-      // 読み上げの名前（#1263）。見えないように切った「読み上げ専用の文字」も textContent には残る。
+      // 読み上げの名前。見えないように切った「読み上げ専用の文字」も textContent には残る。
       const label = (el.getAttribute("aria-label") || el.getAttribute("title") || el.textContent || "").replace(/\s+/g, " ").trim();
       if (label !== "") box.label = Array.from(label).slice(0, 200).join("");
     }
@@ -644,7 +679,7 @@ export function snapshotBody(doc: Document, styleNames: readonly string[]): Snap
       // 遅れて読む画像の控えの data: の画素（1 画素の gif・空の svg）は、data-src を先に見る。
       const own = (img.getAttribute("src") ?? "").trim();
       const src = (fromSrcset(img) || (/^data:/i.test(own) ? img.getAttribute("data-src") || own : own || img.getAttribute("data-src")) || "").trim();
-      // 相対の URL はそのまま渡す（取り込みが body の baseUrl から解く。#814）。
+      // 相対の URL はそのまま渡す（取り込みが body の baseUrl から解く）。
       if (src !== "") box.src = src;
       box.alt = img.getAttribute("alt") ?? undefined;
       return box;
@@ -652,7 +687,7 @@ export function snapshotBody(doc: Document, styleNames: readonly string[]): Snap
     if (tag === "video") {
       // 動画の URL（読み込んだもの・src・最初の source）と、ポスター・再生の属性。
       const video = el as HTMLVideoElement;
-      // currentSrc は使わない（エディタの srcdoc の枠では、相対の URL をエディタの URL から解いてしまう）。相対の URL は取り込みが解く（#814）。
+      // currentSrc は使わない（エディタの srcdoc の枠では、相対の URL をエディタの URL から解いてしまう）。相対の URL は取り込みが解く。
       const source = (video.getAttribute("src") || video.querySelector("source[src]")?.getAttribute("src") || "").trim();
       if (source !== "") box.src = source;
       const media: Record<string, string> = {};
@@ -884,7 +919,7 @@ export function snapshotBody(doc: Document, styleNames: readonly string[]): Snap
         if (text === "") continue;
         const range = doc.createRange();
         range.selectNodeContents(node);
-        // text-transform の upper・lower は文字に当てる（部分の文字・innerText と同じ。#823）。
+        // text-transform の upper・lower は文字に当てる（部分の文字・innerText と同じ）。
         // 小文字を大文字の形で描く書体も同じ。
         const host = slotOf(node) ?? node.parentElement;
         const shown = host === null ? text : casedText(text, view.getComputedStyle(host));
@@ -923,84 +958,4 @@ export function snapshotBody(doc: Document, styleNames: readonly string[]): Snap
     if (transparent(body.style["background-color"]) && !transparent(rootColor)) body.style["background-color"] = rootColor;
   }
   return body;
-}
-
-/**
- * HTML を見えない iframe に描いて読む（ブラウザのエディタから使う）。JS は動かさない（sandbox に allow-scripts を付けない）。
- * 画像は読み込みを待つ（上限 LOAD_TIMEOUT）。時間切れなら timedOut（外の CSS・画像が効いていない形かもしれない）。読めないときは box が null。
- */
-export async function snapshotHtml(html: string): Promise<{ box: SnapshotBox | null; timedOut: boolean }> {
-  const frame = document.createElement("iframe");
-  // allow-same-origin だけ: 中の DOM を読めるが、スクリプト・フォームの送信・ポップアップは動かない。
-  frame.setAttribute("sandbox", "allow-same-origin");
-  frame.setAttribute("aria-hidden", "true");
-  frame.tabIndex = -1;
-  frame.style.cssText = `position:fixed;left:-10000px;top:0;width:${SNAPSHOT_WIDTH}px;height:800px;border:0;visibility:hidden;pointer-events:none`;
-  const timers: ReturnType<typeof setTimeout>[] = [];
-  const timeout = (): Promise<"timeout"> => new Promise((resolve) => timers.push(setTimeout(() => resolve("timeout"), LOAD_TIMEOUT)));
-  try {
-    const loaded = new Promise<"loaded">((resolve) => frame.addEventListener("load", () => resolve("loaded"), { once: true }));
-    // 取り込むページの画像・CSS の取得に、エディタの場所をリファラとして付けない。
-    frame.srcdoc = `<meta name="referrer" content="no-referrer">${html}`;
-    document.body.append(frame);
-    let timedOut = (await Promise.race([loaded, timeout()])) === "timeout";
-    const doc = frame.contentDocument;
-    // 読み込む前の空の文書（about:blank）を読んで、空の画面で上書きしない。
-    if (doc === null || doc.URL !== "about:srcdoc") return { box: null, timedOut };
-    // 遅れて読む画像（loading="lazy"）は見えない枠では読まれないので、先に読ませる。
-    for (const img of Array.from(doc.images)) img.loading = "eager";
-    const images = Promise.all(Array.from(doc.images).map((img) => (img.complete ? Promise.resolve() : img.decode().catch(() => undefined)))).then(() => "loaded" as const);
-    if ((await Promise.race([images, timeout()])) === "timeout") timedOut = true;
-    return { box: snapshotBody(doc, SNAPSHOT_STYLES), timedOut };
-  } finally {
-    for (const timer of timers) clearTimeout(timer);
-    frame.remove();
-  }
-}
-
-/** JS を動かして読むとき、読み込みのあとページの JS が中身を入れ終わるのを待つ時間（ミリ秒）。 */
-const SCRIPTED_SETTLE = 3000;
-/** JS を動かして読むときの全体の上限（ミリ秒）。ページの JS が止まらなくても、ここで枠を捨てる。 */
-const SCRIPTED_TIMEOUT = 30000;
-
-/**
- * HTML を、ページの JS を動かして読む（#717。警告に同意したときだけ使う）。
- * 枠は sandbox="allow-scripts" だけ（allow-same-origin を付けない）なので、中は不透明なオリジンになり、エディタの DOM・Cookie・
- * localStorage・下書きの API の応答には触れない。フォームの送信・ポップアップ・上の窓の移動も止まる。
- * 親から中は読めないので、ページの末尾に読み取りのスクリプトを足し、postMessage で届く箱の木を検査して使う。
- * 届かないまま上限を過ぎたら timedOut。届いたが使えないときは reason。
- * ページの JS が止まらないとき、枠がエディタと同じスレッドで動くブラウザではこのタブも止まる（上限の時計も動かない）。確かめの窓で知らせる。
- */
-export async function snapshotHtmlWithScripts(html: string): Promise<{ box: SnapshotBox | null; timedOut: boolean; reason?: string }> {
-  const frame = document.createElement("iframe");
-  frame.setAttribute("sandbox", "allow-scripts");
-  frame.setAttribute("aria-hidden", "true");
-  frame.tabIndex = -1;
-  frame.style.cssText = `position:fixed;left:-10000px;top:0;width:${SNAPSHOT_WIDTH}px;height:800px;border:0;visibility:hidden;pointer-events:none`;
-  // 毎回の合言葉。前に開いた枠の遅れた message を取り違えない。
-  const nonce = crypto.randomUUID();
-  let settle: (value: { box: SnapshotBox | null; timedOut: boolean; reason?: string }) => void = () => undefined;
-  const result = new Promise<{ box: SnapshotBox | null; timedOut: boolean; reason?: string }>((resolve) => {
-    settle = resolve;
-  });
-  const onMessage = (event: MessageEvent) => {
-    // その枠の窓から届いたものだけ（不透明なオリジンなので event.origin は "null" で見分けられない）。
-    if (event.source !== frame.contentWindow) return;
-    const parsed = parseSnapshotMessage(event.data, nonce);
-    if (parsed === null) return;
-    settle(parsed.kind === "box" ? { box: parsed.box, timedOut: false } : { box: null, timedOut: false, reason: parsed.reason });
-  };
-  const timer = setTimeout(() => settle({ box: null, timedOut: true }), SCRIPTED_TIMEOUT);
-  try {
-    window.addEventListener("message", onMessage);
-    // 読み取りのスクリプトはページより前に置く（閉じていない <!-- や <textarea> などに飲まれないように）。load を待ってから読むので、前に置いても中身は描き終わっている。
-    // エディタに CSP を付けるときは、srcdoc が引き継ぐので script-src にこのスクリプトを許すこと（許さないと毎回時間切れになる）。
-    frame.srcdoc = `<meta name="referrer" content="no-referrer"><script>${snapshotScript(snapshotBody, nonce, SCRIPTED_SETTLE, LOAD_TIMEOUT)}</script>${html}`;
-    document.body.append(frame);
-    return await result;
-  } finally {
-    clearTimeout(timer);
-    window.removeEventListener("message", onMessage);
-    frame.remove();
-  }
 }

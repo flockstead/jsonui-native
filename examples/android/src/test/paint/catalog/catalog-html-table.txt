@@ -1,0 +1,50 @@
+body scroll @0,64 360x656 w=fill h=fill bg=#FAF7F2 fill=#FAF6F1 tl=#FAF7F2
+body.children.0 column @0,64 360x720 pad=12,16,32,16 w=fill
+body.children.0.children.0 column @16,76 328x676 w=fill
+body.children.0.children.0.children.0 text @16,76 13x19 | font=13 weight=600 color=#8A7E72
+body.children.0.children.0.children.1 column @16,103 328x521 pad=16,16,16,16 w=fill bg=#FFFFFF r=12 fill=#FFFFFF tl=#FAF7F2
+body.children.0.children.0.children.1.children.0 html @32,119 296x151 | font=14 color=#3A3A3A
+body.children.0.children.0.children.1.children.1 html @32,282 296x204 | font=14 color=#3A3A3A
+body.children.0.children.0.children.1.children.2 html @32,498 296x110 | font=14 color=#3A3A3A
+body.children.0.children.0.children.2 text @16,632 328x58 pad=8,10,8,10 w=fill bg=#F3ECE3 r=8 | font=12 family=monospace color=#8A7E72 fill=#F3EBE2 tl=#FAF7F2
+body.children.0.children.0.children.3 text @16,698 324x54 | font=12 color=#8A7E72
+text "おすすめの淹れ方" @0,0 0x0 size=14 color=#3A3A3A align=Left lines=1
+text "しっかり" @0,0 0x0 size=14 color=#3A3A3A align=Left lines=1
+text "はっきり" @0,0 0x0 size=14 color=#3A3A3A align=Left lines=1
+text "ひかえめ" @0,0 0x0 size=14 color=#3A3A3A align=Left lines=1
+text "ほとんど無い" @0,0 0x0 size=14 color=#3A3A3A align=Left lines=1
+text "ネルドリップでゆっくり" @0,0 0x0 size=14 color=#3A3A3A align=Left lines=1
+text "ペーパードリップで手早く" @0,0 0x0 size=14 color=#3A3A3A align=Left lines=1
+text "苦味" @0,0 0x0 size=14 color=#3A3A3A align=Left lines=1
+text "酸味" @0,0 0x0 size=14 color=#3A3A3A align=Left lines=1
+text "HTML の表" @56,15 110x33 size=22 weight=400 family=FontFamily.SansSerif color=#1D1B20 lh=28 ls=0 lines=1
+text "表" @16,76 13x19 size=13 weight=600 color=#8A7E72 align=Left lines=1
+text "産地" @44,127 28x21 size=14 color=#3A3A3A align=Left lines=1
+text "エチオピア・ブラジル" @124,127 140x21 size=14 color=#3A3A3A align=Left lines=1
+text "内容量" @44,163 42x21 size=14 color=#3A3A3A align=Left lines=1
+text "200 g（約 13 杯分）" @124,163 128x21 size=14 color=#3A3A3A align=Left lines=1
+text "直射日光を避け、開けたあとは 冷蔵庫で保存してください。" @124,200 182x62 size=14 color=#3A3A3A align=Left lines=3
+text "保存方法" @44,221 56x21 size=14 color=#3A3A3A align=Left lines=1
+text "送料" @230,290 28x21 size=14 color=#3A3A3A align=Center lines=1
+text "配送先" @44,309 42x21 size=14 color=#3A3A3A align=Left lines=1
+text "通常" @198,327 28x21 size=14 color=#3A3A3A align=Right lines=1
+text "冷蔵 🧊" @267,327 49x21 size=14 color=#3A3A3A align=Right lines=1
+text "本州" @44,363 28x21 size=14 color=#3A3A3A align=Left lines=1
+text "550 円" @185,363 41x21 size=14 color=#3A3A3A align=Right lines=1
+text "770 円" @275,363 41x21 size=14 color=#3A3A3A align=Right lines=1
+text "北海道・九州" @44,400 84x21 size=14 color=#3A3A3A align=Left lines=1
+text "880 円" @185,400 41x21 size=14 color=#3A3A3A align=Right lines=1
+text "1,100 円" @264,400 52x21 size=14 color=#3A3A3A align=Right lines=1
+text "5,000 円以上のお買い上げで、送料は無料です。" @44,437 263x41 size=14 color=#3A3A3A align=Left lines=2
+text "豆" @44,506 14x21 size=14 color=#3A3A3A align=Left lines=1
+text "香り" @194,506 28x21 size=14 color=#3A3A3A align=Left lines=1
+text "深煎りのブレンド" @44,543 112x21 size=14 color=#3A3A3A align=Left lines=1
+text "チョコレートのような香り" @194,543 134x21 size=14 color=#3A3A3A align=Left lines=1
+text "浅煎りのエチオピア" @44,579 126x21 size=14 color=#3A3A3A align=Left lines=1
+text "かんきつと花の香り" @194,579 126x21 size=14 color=#3A3A3A align=Left lines=1
+text "{ \"type\": \"html\", \"props\": { \"text\": \"<t…" @26,640 308x42 size=12 family=FontFamily.Monospace color=#8A7E72 align=Left lines=3
+text "マスの結合と揃えを読みます。列が多くて読みにくくなる表は、表だけを横に送れます。…" @16,698 328x22 size=12 color=#8A7E72 align=Left lines=3
+text "表示" @29,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#C8873A lh=16 ls=0.5 lines=1
+text "並べ方" @115,767 39x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "入力" @213,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1
+text "動き" @305,767 26x19 size=12 weight=500 family=FontFamily.SansSerif color=#49454F lh=16 ls=0.5 lines=1

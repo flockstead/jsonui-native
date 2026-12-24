@@ -1,4 +1,4 @@
-// 配信（tools/hosting の管理 API）に下書きを置く（#1262）。公開はしない（エディタで人が中身を見てから押す）。
+// 配信（tools/hosting の管理 API）に下書きを置く。公開はしない（エディタで人が中身を見てから押す）。
 // 認証は既存の Cloudflare Access のまま：使う人の Access のトークン（`cloudflared access token -app=<住所>` で取れる、本人のログインの証明）を
 // `cf-access-token` の見出しで送り、Access が本人のメールアドレスの署名を付けて Worker に渡す。鍵を新しく作らない。
 

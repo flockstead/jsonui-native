@@ -1,4 +1,4 @@
-// 公開の前に、画面ドキュメントの式（`${…}`）を読み、両実装で必ず null になる書き方を見つける純粋な関数（#1065）。
+// 公開の前に、画面ドキュメントの式（`${…}`）を読み、両実装で必ず null になる書き方を見つける純粋な関数。
 // React・D1 に触れない。release-check.ts から呼ぶ。
 //
 // 今見るもの:
@@ -8,7 +8,7 @@
 // - 引数の数の違い: 組み込みの関数を、能力表の minArgs〜maxArgs の外の数で呼んでいる。両実装は報告なしで null にする。
 // - 閉じていない `${`: 両実装は `${` から後ろを文字のまま描き、`expressionSyntax` を報告する（3 節）。`$${` は文字の `${`。
 // - 言語を省いた formatDate: 日本語の文字のある画面で、月の名前・曜日・午前午後（`MMM`・`E`・`a`）を出す書式を言語なしで
-//   呼んでいる。両実装は英語（`Dec`・`Sat`・`PM`）で出す（5.4 節。誤りではないが、日本語の画面ではたいてい書き忘れ。#1544）。
+//   呼んでいる。両実装は英語（`Dec`・`Sat`・`PM`）で出す（5.4 節。誤りではないが、日本語の画面ではたいてい書き忘れ）。
 //
 // 両実装が式として読まない所（state の初めの値・部品の args の既定値・scrollTo/swipeCard の target・alert/haptic の style）は見ない。
 
@@ -56,7 +56,7 @@ const pointerKey = (key: string): string => key.replace(/~/g, "~0").replace(/\//
 const argsText = (f: FunctionCapability): string =>
   f.maxArgs === null ? `${f.minArgs} 個以上` : f.minArgs === f.maxArgs ? `${f.minArgs} 個` : `${f.minArgs}〜${f.maxArgs} 個`;
 
-/** 読めない式の理由。構文の誤りは、見つかった所（何文字目の何）と、よくある書き違いの手がかりを添える（#1482）。 */
+/** 読めない式の理由。構文の誤りは、見つかった所（何文字目の何）と、よくある書き違いの手がかりを添える。 */
 function unreadable(source: string): string {
   const problem = expressionProblem(source);
   if (problem === null || problem.code === "tooLong") return `長さが上限（${MAX_LENGTH}）を超えている`;

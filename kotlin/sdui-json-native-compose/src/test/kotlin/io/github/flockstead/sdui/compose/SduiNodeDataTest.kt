@@ -6,7 +6,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.flockstead.sdui.core.JsonValue
 import io.github.flockstead.sdui.core.SduiIssue
+import io.github.flockstead.sdui.core.action.SduiActionHandler
+import io.github.flockstead.sdui.core.action.SduiActionResult
 import io.github.flockstead.sdui.core.action.SduiDataFetcher
+import io.github.flockstead.sdui.core.document.SduiAction
 import io.github.flockstead.sdui.core.document.SduiDocument
 import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.assertEquals
@@ -18,7 +21,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * ノードに書いた `data`（仕様 11.1 節）をレンダラがつなぐこと（#85）。見える範囲の決まりはコアの表
+ * ノードに書いた `data`（仕様 11.1 節）をレンダラがつなぐこと。見える範囲の決まりはコアの表
  * （`schema/samples/datascope/`）で確かめるので、ここではノードごとのデータソース・`reload`・`async` のつなぎ方を見る。
  */
 @RunWith(RobolectricTestRunner::class)
@@ -54,6 +57,33 @@ class SduiNodeDataTest {
         rule.onNodeWithText("がき🍑: がき🍑#1").assertExists()
         rule.waitForIdle()
         assertEquals(emptyList<String>(), issues.map { it.key })
+    }
+
+    /** 子孫のイベント（出たとき・押したとき）の式からも、ノードの data が見える。そのノード自身のイベントからは見えない。 */
+    @Test
+    fun descendantEventsReadTheNodeData() {
+        val seen = mutableListOf<String>()
+        val handler = SduiActionHandler { action ->
+            if (action is SduiAction.Custom) seen += "${action.name} ${action.params.canonicalJson}"
+            SduiActionResult.Handled()
+        }
+        val document = SduiDocument.parse(
+            """{"body": {"type": "column", "data": {"fav": {"request": "はい❤️"}},
+              "onTap": {"type": "custom", "name": "own", "params": {"now": "${'$'}{data.fav.value}"}}, "children": [
+                {"type": "text", "props": {"text": "表示: ${'$'}{data.fav.value}"}},
+                {"type": "text", "visible": "${'$'}{data.fav.status == 'success'}", "props": {"text": "出た"},
+                 "onAppear": {"type": "custom", "name": "appear", "params": {"now": "${'$'}{data.fav.value}"}}},
+                {"type": "button", "props": {"title": "押す"}, "onTap": {"type": "custom", "name": "tap", "params": {"now": "${'$'}{data.fav.value}"}}}
+              ]}}""",
+        )
+        rule.setContent { SduiConfiguration(dataFetcher = { it }, actionHandler = handler) { SduiView(document) } }
+        rule.waitUntil(2_000) { rule.onAllNodes(hasText("表示: はい❤️")).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitForIdle()
+        rule.onNodeWithText("押す").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("表示: はい❤️").performClick()
+        rule.waitForIdle()
+        assertEquals(listOf("""appear {"now":"はい❤️"}""", """tap {"now":"はい❤️"}""", """own {"now":null}"""), seen)
     }
 
     /** `async` の `source` は外側のノードの data を引ける。自分の data は子孫だけに見えるので、自分の `source` には使えない。 */

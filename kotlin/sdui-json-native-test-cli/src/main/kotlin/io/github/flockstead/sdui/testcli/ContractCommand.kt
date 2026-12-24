@@ -9,7 +9,7 @@ import java.text.Normalizer
 
 /**
  * 本番（かステージング）の API の応答が、データの契約（`schema/data-contract.schema.json`）の見本の応答と同じ形かを比べる
- * （`sdui-test.jar contract`。#1246）。
+ * （`sdui-test.jar contract`）。
  *
  * ```
  * java -jar sdui-test.jar contract <データの契約> <応答のファイルかフォルダ…> [--json]

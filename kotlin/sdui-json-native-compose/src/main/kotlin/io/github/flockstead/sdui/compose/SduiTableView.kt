@@ -17,6 +17,8 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -111,7 +113,8 @@ internal fun SduiTableView(
     val lines = remember(table) { table.lines() }
     // 書いた止める列（列の数 − 1 まで）。実際に止める数は測る時に幅から決める（[TableScroll.frozen]）。
     val frozen = table.frozenColumns.coerceIn(0, columns.size - 1)
-    val scroll = remember(columns) { TableScroll() }
+    // 別の画面・一覧の外から戻っても、端末を回転しても、横に送った所のまま（SwiftUI の ScrollView と同じ）。
+    val scroll = rememberSaveable(columns, saver = TABLE_SCROLL_SAVER) { TableScroll() }
     // 地の既定は画面の見た目（テーマの appearance で固定していればそれ）に合わせる。
     val dark = sduiColorScheme(currentSduiTheme()) == SduiColorScheme.DARK
     val frozenBase = table.frozenBackground?.compose ?: if (dark) Color.Black else Color.White
@@ -234,10 +237,14 @@ internal fun SduiTableView(
         // コアには dp で渡す（下限の 48 は dp。SwiftUI の pt と同じ）。
         val fixed = columns.map { it.width }
         val natural = DoubleArray(columnCount)
+        // 途中で折り返さないセル（数・サイズなど）だけの幅。列をこれより狭くしない（コアの keepsOneLine・columnWidths）。
+        val words = DoubleArray(columnCount)
         for (i in 0 until rowCount * columnCount) {
             val c = i % columnCount
             if (fixed[c] != null) continue
-            natural[c] = maxOf(natural[c], measurables[i].maxIntrinsicWidth(Constraints.Infinity) / density.toDouble())
+            val width = measurables[i].maxIntrinsicWidth(Constraints.Infinity) / density.toDouble()
+            natural[c] = maxOf(natural[c], width)
+            if (lines.getOrNull(i / columnCount)?.getOrNull(c)?.keepsOneLine == true) words[c] = maxOf(words[c], width)
         }
         val available = if (constraints.hasBoundedWidth) constraints.maxWidth / density.toDouble() else null
         // 止める表は、中身の幅（固定の列は固定の幅）の和が使える幅に収まらなければ、上限なしの幅で並べて横にスクロールする。
@@ -246,14 +253,14 @@ internal fun SduiTableView(
         val plan = if (frozen > 0) SduiTableLayout.frozenColumns(unboundedDp, available, frozen) else null
         val scrolls = plan != null
         val frozenCount = plan ?: 0
-        val widthsDp = if (scrolls) unboundedDp else SduiTableLayout.columnWidths(natural.toList(), fixed, available)
+        val widthsDp = if (scrolls) unboundedDp else SduiTableLayout.columnWidths(natural.toList(), words.toList(), fixed, available)
         // 列の境目を画素に丸めてから幅にする（幅を 1 つずつ丸めると、和が 1 画素ずれる）。測った幅を切り捨てて折り返し直さないよう、
-        // 境目は四捨五入する。
+        // 境目は四捨五入する。境目が .5 のとき、割り算と掛け算の誤差で始まりと終わりの丸めが分かれて 1 画素細くならないよう、少し足す。
         var edge = 0.0
         val widths = widthsDp.map { w ->
-            val start = (edge * density).roundToInt()
+            val start = (edge * density + 1e-6).roundToInt()
             edge += w
-            ((edge * density).roundToInt() - start).coerceIn(0, MAX_CONSTRAINT_PX)
+            ((edge * density + 1e-6).roundToInt() - start).coerceIn(0, MAX_CONSTRAINT_PX)
         }
         val heights = IntArray(rowCount) { r ->
             (0 until columnCount).maxOf { c -> measurables[r * columnCount + c].maxIntrinsicHeight(widths[c]) }
@@ -327,8 +334,8 @@ private fun TableCellContent(
  * 止める表の横のスクロール。[offset] は書き始め側へ動かした量（px、0〜[max]）。[active] は今スクロールしているか（中身が収まらない）、
  * [frozen] は今止めている列の数。どれも置く時に書き、置く時・描く時・読み上げが読む。
  */
-private class TableScroll {
-    private val offsetState = mutableFloatStateOf(0f)
+internal class TableScroll(offset: Float = 0f) {
+    private val offsetState = mutableFloatStateOf(offset)
     private val activeState = mutableStateOf(false)
     private val maxState = mutableFloatStateOf(0f)
     private val frozenState = mutableIntStateOf(0)
@@ -358,6 +365,9 @@ private class TableScroll {
     }
 }
 
+/** 横に送った量だけを残す（幅などは置く時に決まり、送りすぎは [TableScroll.update] が収める）。 */
+internal val TABLE_SCROLL_SAVER: Saver<TableScroll, Float> = Saver(save = { it.offset }, restore = { TableScroll(it) })
+
 /** 止めた列の地（スクロールしていて、[column] が今止めている列のときだけ）。 */
 private fun Modifier.frozenBase(scroll: TableScroll, column: Int, color: Color): Modifier = drawBehind {
     if (scroll.active && column < scroll.frozen) drawRect(color)
@@ -372,7 +382,7 @@ private fun Modifier.frozenEdge(scroll: TableScroll, column: Int, color: Color, 
 }
 
 /** `layout` に渡せる大きさの上限（24 ビット）。 */
-private const val MAX_LAYOUT_PX: Long = 0xFFFFFF
+internal const val MAX_LAYOUT_PX: Long = 0xFFFFFF
 
 /** セルの塗りを下から重ねる（行・列・セル）。 */
 private fun Modifier.tableFills(cell: SduiTableCellAppearance): Modifier =
@@ -386,7 +396,7 @@ private val SduiTextDecoration.compose: TextDecoration
     }
 
 /** セルの下（[bottom]）と書き終わり側（[end]）に、太さ 1 の線を引く。 */
-private fun Modifier.tableLines(bottom: Boolean, end: Boolean, color: Color, layoutDirection: LayoutDirection): Modifier {
+internal fun Modifier.tableLines(bottom: Boolean, end: Boolean, color: Color, layoutDirection: LayoutDirection): Modifier {
     if (!bottom && !end) return this
     return drawBehind {
         val stroke = 1.dp.toPx()
@@ -405,7 +415,7 @@ private val SduiAlignment.cellAlignment: Alignment
         SduiAlignment.END -> Alignment.CenterEnd
     }
 
-private val SduiAlignment.textAlign: SduiTextAlign
+internal val SduiAlignment.textAlign: SduiTextAlign
     get() = when (this) {
         SduiAlignment.START -> SduiTextAlign.START
         SduiAlignment.CENTER -> SduiTextAlign.CENTER

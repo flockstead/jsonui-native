@@ -60,7 +60,7 @@ internal fun rememberSduiTextGradient(gradient: SduiGradient?): SduiTextGradient
 /** 測った後なら、文字の色をグラデーションのブラシに替える。 */
 internal fun TextStyle.withGradient(gradient: SduiTextGradient?): TextStyle = gradient?.brush?.let { copy(brush = it) } ?: this
 
-/** 文字を描く。[gradient]（`color` のグラデーション）があれば、描いた行の範囲に掛ける（[SduiTextGradient]）。 */
+/** 文字を描く。[gradient]（`color` のグラデーション）があれば、描いた行の範囲に掛ける（[SduiTextGradient]）。[clips] なら、入りきらない文字を … なしで切る（[SduiTextLineClip]）。 */
 @Composable
 internal fun SduiBasicText(
     text: AnnotatedString,
@@ -70,19 +70,22 @@ internal fun SduiBasicText(
     overflow: TextOverflow = TextOverflow.Clip,
     maxLines: Int = Int.MAX_VALUE,
     autoSize: TextAutoSize? = null,
+    clips: Boolean = false,
 ) {
     val fill = rememberSduiTextGradient(gradient)
     // 折り返した文字の枠は、いちばん長い行の幅に詰める（SwiftUI と同じ。SduiTextHug）。
     val hug = rememberSduiTextHug()
+    val clip = rememberSduiTextLineClip(clips)
     BasicText(
         text,
-        modifier.then(hug.modifier),
+        modifier.then(hug.modifier).then(clip?.modifier ?: Modifier),
         style = style.withGradient(fill),
         onTextLayout = { layout ->
             hug.onTextLayout(layout)
             fill?.onTextLayout(layout)
+            clip?.onTextLayout(layout)
         },
-        overflow = overflow,
+        overflow = if (clips) TextOverflow.Clip else overflow,
         maxLines = maxLines,
         autoSize = autoSize,
     )
@@ -98,19 +101,22 @@ internal fun SduiBasicText(
     overflow: TextOverflow = TextOverflow.Clip,
     maxLines: Int = Int.MAX_VALUE,
     autoSize: TextAutoSize? = null,
+    clips: Boolean = false,
 ) {
     val fill = rememberSduiTextGradient(gradient)
     // 折り返した文字の枠は、いちばん長い行の幅に詰める（SwiftUI と同じ。SduiTextHug）。
     val hug = rememberSduiTextHug()
+    val clip = rememberSduiTextLineClip(clips)
     BasicText(
         text,
-        modifier.then(hug.modifier),
+        modifier.then(hug.modifier).then(clip?.modifier ?: Modifier),
         style = style.withGradient(fill),
         onTextLayout = { layout ->
             hug.onTextLayout(layout)
             fill?.onTextLayout(layout)
+            clip?.onTextLayout(layout)
         },
-        overflow = overflow,
+        overflow = if (clips) TextOverflow.Clip else overflow,
         maxLines = maxLines,
         autoSize = autoSize,
     )

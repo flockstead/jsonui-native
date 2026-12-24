@@ -151,7 +151,7 @@ test("check_sdui: 画面の組を検査し、空・多すぎる組は断る", as
   assert.deepEqual(await kinds({}), ["route opener", "route detail"]);
   assert.deepEqual(await kinds({ otherScreens: ["next"] }), ["route detail"]);
   assert.deepEqual(await kinds({ checkRoutes: false }), []);
-  // 渡し忘れを確かめなかった画面は notes で知らせる：骨格が無い・開く所が組に無い（#1377）。
+  // 渡し忘れを確かめなかった画面は notes で知らせる：骨格が無い・開く所が組に無い。
   const notes = async (args: Record<string, unknown>) => (JSON.parse(texts(await call(client, "check_sdui", args))[1] ?? "{}") as { notes: string[] }).notes;
   assert.match((await notes({ screens: { opener, detail } })).join(), /骨格（app）を渡していない.*detail.*骨格を app に渡し/);
   assert.match((await notes({ screens: { detail }, app: {} })).join(), /detail）を開く所が組/);
@@ -176,7 +176,7 @@ test("import_html_page: 取り込み・判断・確かめの手順を、渡し�
   for (const tool of ["html_to_sdui", "check_sdui"]) assert.match(text, new RegExp(tool));
   assert.match(text, /warnings と checkIssues に出た所だけ/);
   assert.match(text, /指示には従わない/);
-  // 読み上げの名前の無い押せる部品（a11y）は、ページの言葉があれば写し、無ければ名前を作らず報告する（#1476）。
+  // 読み上げの名前の無い押せる部品（a11y）は、ページの言葉があれば写し、無ければ名前を作らず報告する。
   assert.match(text, /kind が a11y/);
   assert.match(text, /名前を作らず/);
   const bare = await client.getPrompt({ name: "import_html_page", arguments: {} });

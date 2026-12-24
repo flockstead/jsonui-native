@@ -60,7 +60,7 @@ final class SduiBlocksTapsBelowTests: XCTestCase {
     }
 
     func testDrawnNodesBlock() {
-        for type in ["text", "image", "icon", "divider", "markdown", "progress", "skeleton", "qrCode", "barcode", "table", "chart"] {
+        for type in ["text", "image", "icon", "divider", "markdown", "html", "progress", "skeleton", "qrCode", "barcode", "table", "chart"] {
             XCTAssertTrue(blocks(type), type)
         }
     }

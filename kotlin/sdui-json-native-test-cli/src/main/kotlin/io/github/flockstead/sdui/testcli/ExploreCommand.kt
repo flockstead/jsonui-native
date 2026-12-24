@@ -17,7 +17,7 @@ import java.io.IOException
 import java.io.PrintStream
 
 /**
- * 画面のフォルダの画面を 1 つずつ、状態をたどって確かめる（`sdui-test.jar explore`。仕様 `docs/spec/screen-explore.md`、#1085）。
+ * 画面のフォルダの画面を 1 つずつ、状態をたどって確かめる（`sdui-test.jar explore`。仕様 `docs/spec/screen-explore.md`）。
  *
  * ```
  * java -jar sdui-test.jar explore <画面のフォルダ> [--data <データの契約>] [--component-library <部品の束>] [--given <初めの様子>]
@@ -126,7 +126,7 @@ internal object ExploreCommand {
             }
         }
         val outcomes = screensRead.map { (relative, _, document) -> relative to explore(document, emptyMap()) }.toMutableList()
-        // navigate の onResult を、同じフォルダの行き先の画面（名前 = ファイル名から .json を除いたもの）が back で返した値でたどり直す（#1483）。
+        // navigate の onResult を、同じフォルダの行き先の画面（名前 = ファイル名から .json を除いたもの）が back で返した値でたどり直す。
         val returns = outcomes.associate { (relative, result) -> relative.removeSuffix(".json") to result?.returns.orEmpty() }
         for ((i, screen) in screensRead.withIndex()) {
             val (relative, value, document) = screen

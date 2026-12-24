@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 import kotlin.test.fail
 
 /**
- * 画面の状態をたどる検査（`SduiScreenExplorer`、#1085）を、共有の表 `schema/samples/screen-explore/` で確かめる。
+ * 画面の状態をたどる検査（`SduiScreenExplorer`）を、共有の表 `schema/samples/screen-explore/` で確かめる。
  * 見つけたものは種類・コード・場所・手順・テストで比べる（文言は比べない）。
  */
 class ScreenExploreTableTest {
@@ -72,7 +72,7 @@ class ScreenExploreTableTest {
                     failures += "$name: findings ${actual.canonicalJson} (${result.findings.map { it.message }}), expected ${want.canonicalJson}"
                 }
                 // 出したテストは、画面のユニットテストの実行器でそのまま手順を走らせられる（手順の失敗が無い）。報告を確かめるテスト
-                // （expect.issues）は、直す前のこの画面では報告の確かめだけで落ちる（#1484）。
+                // （expect.issues）は、直す前のこの画面では報告の確かめだけで落ちる。
                 for (f in result.findings) {
                     val test = f.test ?: continue
                     val replay = withTimeout(10_000) { SduiScreenTest.run(document, test) }

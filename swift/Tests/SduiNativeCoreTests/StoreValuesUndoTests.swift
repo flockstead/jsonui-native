@@ -1,7 +1,7 @@
 import XCTest
 @testable import SduiNativeCore
 
-/// `SduiStore.values(at:)` の約束「今の値を最初に流し、その後は値が変わったときだけ流します」（#458）。
+/// `SduiStore.values(at:)` の約束「今の値を最初に流し、その後は値が変わったときだけ流します」。
 /// 購読者が次の値を受け取る前に値を変えて元に戻す（まとめていない 2 回の書き込み）と、購読者が持っている値と同じ値が
 /// もう一度流れていた（Kotlin の `values` は流さない。Kotlin の `StoreValuesUndoTest` と同じ約束）。
 final class StoreValuesUndoTests: XCTestCase {

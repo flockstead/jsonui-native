@@ -88,5 +88,36 @@ final class SduiNavigationResultRenderTests: XCTestCase {
         // 受け取らなかった結果は、履歴に残る（入れ子でない画面が受け取る）。
         XCTAssertEqual(nav.stack.pendingResult?.result, "x")
     }
+
+    /// 上にシートの画面が乗っている間は、下の画面の動画を止める（仕様 13 節）。シートの中の画面・push した画面は止めない。
+    func testVideosUnderASheetStop() async throws {
+        let nav = SduiNavigationModel(stack: SduiNavigationStack(root: "home"))
+        let below = SduiVideoCoordinator()
+        let above = SduiVideoCoordinator()
+        for videos in [below, above] {
+            videos.setShown(true)
+            videos.send(.visible(id: "a", fraction: 1, top: 0, leading: 0, autoplay: true))
+        }
+        let (window, _) = host(VStack {
+            Text("下").modifier(SduiVideoOverlay(videos: below)).modifier(SduiScreenOverlaidModifier(model: nav, layer: 0))
+            Text("上").modifier(SduiVideoOverlay(videos: above)).modifier(SduiScreenOverlaidModifier(model: nav, layer: 1))
+        })
+        defer { window.close() }
+        await wait(5) { below.playing == "a" && above.playing == "a" }
+        XCTAssertEqual(below.playing, "a")
+
+        _ = await nav.handle(.navigate(route: "積む", params: .null, presentation: .push()), from: 0)
+        await wait(0.3) { false }
+        XCTAssertEqual(below.playing, "a")
+
+        _ = await nav.handle(.navigate(route: "シート", params: .null, presentation: .modal()), from: 1)
+        await wait(5) { below.playing == nil }
+        XCTAssertNil(below.playing)
+        XCTAssertEqual(above.playing, "a")
+
+        nav.remove(from: 2)
+        await wait(5) { below.playing == "a" }
+        XCTAssertEqual(below.playing, "a")
+    }
 }
 #endif

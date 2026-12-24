@@ -68,7 +68,10 @@
    },
    "children": [],
    "text": "見せる-rect1px",
-   "textWidth": 93.23
+   "textWidth": 93.23,
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "span",
@@ -93,7 +96,10 @@
    },
    "children": [],
    "text": "見せる-rectauto",
-   "textWidth": 97.91
+   "textWidth": 97.91,
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "span",
@@ -117,7 +123,10 @@
    },
    "children": [],
    "text": "見せる-static",
-   "textWidth": 80
+   "textWidth": 80,
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "span",
@@ -141,7 +150,10 @@
    },
    "children": [],
    "text": "見せる-inset49",
-   "textWidth": 92.47
+   "textWidth": 92.47,
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "span",
@@ -165,7 +177,10 @@
    },
    "children": [],
    "text": "見せる-inset9px",
-   "textWidth": 99.47
+   "textWidth": 99.47,
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "span",
@@ -189,7 +204,10 @@
    },
    "children": [],
    "text": "見せる-circle1",
-   "textWidth": 87.78
+   "textWidth": 87.78,
+   "written": {
+    "width": "fixed"
+   }
   }
  ],
  "viewportWidth": 390,

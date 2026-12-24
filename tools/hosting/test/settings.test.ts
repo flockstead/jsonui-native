@@ -4,8 +4,8 @@ import { test } from "node:test";
 import { DEFAULT_SETTINGS, deploySettings } from "../scripts/settings.mjs";
 
 test("設定が無ければ既定の名前で、D1 の書き出しの口は開かない", () => {
-  assert.deepEqual(deploySettings(null), { ...DEFAULT_SETTINGS, exportVars: {} });
-  assert.deepEqual(deploySettings("{}"), { ...DEFAULT_SETTINGS, exportVars: {} });
+  assert.deepEqual(deploySettings(null), { ...DEFAULT_SETTINGS, exportVars: {}, retiredWorkers: [] });
+  assert.deepEqual(deploySettings("{}"), { ...DEFAULT_SETTINGS, exportVars: {}, retiredWorkers: [] });
 });
 
 test("名前と、書き出しを読んでよいリポジトリを変えられる", () => {
@@ -14,7 +14,16 @@ test("名前と、書き出しを読んでよいリポジトリを変えられ�
     adminWorker: DEFAULT_SETTINGS.adminWorker,
     publicWorker: "screens-a1",
     exportVars: { EXPORT_REPOSITORY: "someone/app", EXPORT_REPOSITORY_ID: "42" },
+    retiredWorkers: [],
   });
+});
+
+test("使い終わった Worker は、いま使う名前と重ならないときだけ受ける", () => {
+  assert.deepEqual(deploySettings('{"publicWorker":"screens-a1","retiredWorkers":["screens"]}').retiredWorkers, ["screens"]);
+  const { adminWorker, publicWorker } = DEFAULT_SETTINGS;
+  for (const retiredWorkers of [[publicWorker], [adminWorker], ["screens", publicWorker], "screens", null, [""], [1], ["a/b"]]) {
+    assert.throws(() => deploySettings(JSON.stringify({ retiredWorkers })), JSON.stringify(retiredWorkers));
+  }
 });
 
 test("形の違う設定は、既定に戻さずに止める", () => {

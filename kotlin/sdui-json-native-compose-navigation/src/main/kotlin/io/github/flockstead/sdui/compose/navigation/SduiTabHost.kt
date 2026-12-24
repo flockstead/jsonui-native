@@ -21,6 +21,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -32,11 +33,14 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -45,12 +49,15 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.rememberNavigationEventState
+import io.github.flockstead.sdui.compose.LocalSduiScreenVisibility
 import io.github.flockstead.sdui.compose.SduiFixedAppearance
+import io.github.flockstead.sdui.compose.SduiScreenVisibility
 import io.github.flockstead.sdui.compose.currentSduiActionHandler
 import io.github.flockstead.sdui.compose.currentSduiTheme
 import io.github.flockstead.sdui.compose.rememberSduiAppNavigationBar
 import io.github.flockstead.sdui.compose.rememberSduiAppTabBar
 import io.github.flockstead.sdui.compose.rememberSduiAppTabs
+import io.github.flockstead.sdui.compose.rememberSduiTabIconImages
 import io.github.flockstead.sdui.compose.sduiIconLookup
 import io.github.flockstead.sdui.core.JsonValue
 import io.github.flockstead.sdui.core.SduiStateSnapshot
@@ -201,7 +208,8 @@ public fun SduiTabHost(
                                 // 並びが変わったら、同じ id のタブでも画面と保存した状態を作り直す（古い state を掴んだハンドラを残さない）。
                                 key(shape, tab.id) {
                                     // 薄れていく前のタブは、押せず・読み上げにも出さない（不透明度では当たり判定も意味の木も切れない）。
-                                    Box(Modifier.layoutId(tab.id).then(if (tab.id == leavingId) InactiveTab else Modifier)) {
+                                    val input = endInputOnLeave(selected = tab.id == selectedId)
+                                    Box(Modifier.layoutId(tab.id).then(input).then(if (tab.id == leavingId) InactiveTab else Modifier)) {
                                         TabBackScope(enabled = tab.id == selectedId) {
                                             holder.SaveableStateProvider("$TAB_KEY_PREFIX$generation:${tab.id}") {
                                                 // 画面の見た目をホストに伝えるのは、選んでいるタブだけ。
@@ -258,6 +266,7 @@ public fun SduiTabHost(
                         }
                     // キーボードを出している間は、タブのバーを出さない（キーボードの上に乗せない。iOS のタブのバーはキーボードの下に隠れる）。
                     // 入力欄の下にバーが重なって隠したり、打っている途中にタブを押してしまったりしないように。
+                    val iconImages = rememberSduiTabIconImages(items, tabs.selected)
                     if (!WindowInsets.isImeVisible) {
                         NavigationBar(containerColor = background ?: NavigationBarDefaults.containerColor) {
                             items.forEachIndexed { i, item ->
@@ -265,7 +274,7 @@ public fun SduiTabHost(
                                 NavigationBarItem(
                                     selected = selected,
                                     onClick = { state.value.select(i)?.let { state.value = it } },
-                                    icon = { TabIcon(item, selected) },
+                                    icon = { TabIcon(item, selected, iconImages(item, selected)) },
                                     label = { Text(item.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                     colors = itemColors,
                                 )
@@ -276,6 +285,19 @@ public fun SduiTabHost(
             }
         }
     }
+}
+
+/**
+ * 選ばれなくなったタブの中の欄に入力していたら、入力を終える。タブの画面は残すので、放っておくと見えない欄がフォーカスを持ち続け、
+ * キーボードが新しいタブの上に残る（キーボードを出している間はタブのバーも出ない）。iOS は画面が窓から外れて閉じる。
+ * フォーカスが中に残っているときだけ外すので、移った先の画面がすぐに欄へフォーカスを移していても邪魔しない。
+ */
+@Composable
+private fun endInputOnLeave(selected: Boolean): Modifier {
+    val focus = LocalFocusManager.current
+    val holding = remember { booleanArrayOf(false) }
+    LaunchedEffect(selected) { if (!selected && holding[0]) focus.clearFocus() }
+    return Modifier.onFocusChanged { holding[0] = it.hasFocus }
 }
 
 /**
@@ -301,24 +323,28 @@ private fun TabContent(
 ) {
     val intercept = remember(state, index) { tabIntercept(state, index) }
     val navigator = remember(state, index) { tabNavigator(state, index, intercept) }
-    NavigationHostContent(
-        { state.value.stacks[index] },
-        navigator,
-        Modifier.fillMaxSize(),
-        topBar,
-        screen,
-        latestCanOpen,
-        latestOuter,
-        intercept,
-        // 選んでいないタブのシートは出さない（シートは別のウィンドウなので、タブを置かなくても画面に出てしまう）。
-        showSheets = selected,
-    )
+    // 選んでいないタブの画面は残すが、消えたことにする（iOS の TabView と同じ。仕様 1.1・11 節）。
+    val visibility = if (selected) LocalSduiScreenVisibility.current else SduiScreenVisibility.HIDDEN
+    CompositionLocalProvider(LocalSduiScreenVisibility provides visibility) {
+        NavigationHostContent(
+            { state.value.stacks[index] },
+            navigator,
+            Modifier.fillMaxSize(),
+            topBar,
+            screen,
+            latestCanOpen,
+            latestOuter,
+            intercept,
+            // 選んでいないタブのシートは出さない（シートは別のウィンドウなので、タブを置かなくても画面に出てしまう）。
+            showSheets = selected,
+        )
+    }
 }
 
 /**
  * タブの移動になるか（root でタブの最初の画面）はコアが決める。JSON の navigate も、アプリのコードの navigator も、届いた URL も、
  * 同じ判定を通す。選んでいない [index] のタブの画面からの navigate も、コアが選んでいるタブに当てる（18.1 節。完了のモーダルの
- * 「root でマイページ → 注文の履歴」の 2 つ目は、移った先のタブに積む。#1238）。
+ * 「root でマイページ → 注文の履歴」の 2 つ目は、移った先のタブに積む）。
  */
 private fun tabIntercept(state: MutableState<SduiTabNavigation>, index: Int): SduiNavigateIntercept =
     { route, params, presentation ->
@@ -342,15 +368,19 @@ internal fun tabNavigator(
         intercept,
     )
 
-/** タブのアイコンとバッジ。アイコンの名前の決め方はコアの [SduiAppTab.iconName]（アプリの絵か組み込みにあるか）。 */
+/** タブのアイコンとバッジ。取れた画像 [image]（骨格の `iconImage`）があればそれ、無ければ名前の絵。アイコンの名前の決め方はコアの [SduiAppTab.iconName]（アプリの絵か組み込みにあるか）。 */
 @Composable
-private fun TabIcon(item: SduiAppTab, selected: Boolean) {
+private fun TabIcon(item: SduiAppTab, selected: Boolean, image: ImageBitmap?) {
     val lookup = sduiIconLookup()
     val vector = item.iconName(selected) { lookup(it) != null }?.let(lookup)
     val badge = item.badge
     BadgedBox(badge = { if (badge != null) (if (badge.isEmpty()) Badge() else Badge { Text(badge, maxLines = 1, overflow = TextOverflow.Ellipsis) }) }) {
         // 絵が無いときも、場所を空けて並びを揃える（ラベルは読み上げに使うので、絵には付けない）。
-        if (vector != null) Icon(vector, contentDescription = null) else Box(Modifier.size(24.dp))
+        when {
+            image != null -> Icon(image, contentDescription = null, modifier = Modifier.size(24.dp))
+            vector != null -> Icon(vector, contentDescription = null)
+            else -> Box(Modifier.size(24.dp))
+        }
     }
 }
 

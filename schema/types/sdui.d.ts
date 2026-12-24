@@ -87,6 +87,15 @@ export type SduiNavigation = {
   titleDisplay?: ("inline" | "large") | null;
   /** この画面を出している間の見た目。system（既定。テーマ・骨格・端末に従う）・light・dark。中の既定の色・テーマの色・バー・タブのバー・状態バーの文字をこの見た目にする。黒い背景の 1 画面だけを暗くするときなどに使う。 */
   appearance?: ("system" | "light" | "dark") | null;
+  /** 題の代わりにバーの真ん中に出す画像（ブランドのロゴなど。仕様 1.4 節）。高さはバーに収め、バーの高さは変えない。title は読み上げと、画像を出せないときの文字に使う。書くと titleDisplay は inline になる。 */
+  titleImage?: {
+    /** 画像の URL。${式} を書ける。空文字・null になったら title の文字を出す。 */
+    url: string;
+    /** 画像の幅 ÷ 高さ。 */
+    aspectRatio: number;
+  } | null;
+  /** バーの左側のボタン（戻る・閉じるボタンがあれば、その右に並べる）。形は actions と同じで、id は actions と合わせて一意にする。 */
+  leadingActions?: SduiNavigationAction[] | null;
   /** バーの右側のボタン。id が同じものは先のものを使う。 */
   actions?: SduiNavigationAction[] | null;
   /** バーの検索欄（仕様 1.4 節）。タイトルの下にいつも出す（iOS は searchable、Android は Material 3 の検索欄）。入力は textField と同じく bind に書き、その後で onChange を実行する。 */
@@ -173,6 +182,11 @@ export interface SduiMarkdownNode extends SduiNodeBase {
   props?: (SduiProps & SduiMarkdownProps) | null;
 }
 
+export interface SduiHtmlNode extends SduiNodeBase {
+  type: "html";
+  props?: (SduiProps & SduiHtmlProps) | null;
+}
+
 export interface SduiImageNode extends SduiNodeBase {
   type: "image";
   props: (SduiProps & SduiImageProps) | null;
@@ -196,16 +210,25 @@ export interface SduiButtonNode extends SduiNodeBase {
 export interface SduiColumnNode extends SduiNodeBase {
   type: "column";
   props?: (SduiProps & SduiLinearProps) | null;
+  /** props.items の数だけ繰り返して並べるノード。中の式は item・index を読める。書いたときは children を書かない（仕様 13 節「並びの繰り返し」）。 */
+  template?: SduiNode | null;
 }
 
 export interface SduiRowNode extends SduiNodeBase {
   type: "row";
   props?: (SduiProps & SduiRowProps) | null;
+  /** props.items の数だけ繰り返して並べるノード。中の式は item・index を読める。書いたときは children を書かない（仕様 13 節「並びの繰り返し」）。 */
+  template?: SduiNode | null;
 }
 
 export interface SduiStackNode extends SduiNodeBase {
   type: "stack";
   props?: (SduiProps & SduiStackProps) | null;
+}
+
+export interface SduiFirstFitNode extends SduiNodeBase {
+  type: "firstFit";
+  props?: (SduiProps & SduiFirstFitProps) | null;
 }
 
 export interface SduiSpacerNode extends SduiNodeBase {
@@ -364,6 +387,7 @@ export type SduiNode =
   | SduiComponentUseNode
   | SduiTextNode
   | SduiMarkdownNode
+  | SduiHtmlNode
   | SduiImageNode
   | SduiVideoNode
   | SduiIconNode
@@ -371,6 +395,7 @@ export type SduiNode =
   | SduiColumnNode
   | SduiRowNode
   | SduiStackNode
+  | SduiFirstFitNode
   | SduiSpacerNode
   | SduiScrollNode
   | SduiDividerNode
@@ -407,11 +432,33 @@ export interface SduiComponentLibrary {
   } | null;
 }
 
+/** 部品の引数 1 つの種類（仕様 1.6 節の argTypes）。 */
+export interface SduiComponentArgType {
+  /** 値の種類。choice は options から選ぶ。image・url は URL、screen は画面の名前（navigate の route）、product・collection はアプリの決めた商品・コレクションの名前（文字列）。 */
+  type: "text" | "number" | "boolean" | "choice" | "color" | "image" | "url" | "screen" | "product" | "collection";
+  /** エディタの欄に出す名前。 */
+  label?: string;
+  /** エディタの欄に添える説明。 */
+  description?: string;
+  /** 値が要るか。既定は false。真なら、既定値も渡した値も空（null・空文字）の所を検査が知らせる。 */
+  required?: boolean;
+  /** choice の選択肢（[値, 呼び名] の並び）。 */
+  options?: string[][];
+  /** number の下限（この値を含む）。 */
+  min?: number;
+  /** number の上限（この値を含む）。 */
+  max?: number;
+}
+
 /** 画面の components の部品の定義（仕様 1.6 節）。使う所に body を展開する。 */
 export interface SduiComponentDefinition {
   /** 受け取る引数の名前と既定値。使う側が書かなかった引数は既定値になる（既定値の ${} は評価しない）。 */
   args?: {
     [key: string]: unknown;
+  } | null;
+  /** 引数の種類の宣言（引数の名前 → 宣言）。エディタが欄を出し、公開前の検査が渡した値を確かめるのに使う。描画には効かない。 */
+  argTypes?: {
+    [key: string]: SduiComponentArgType;
   } | null;
   /** 部品の中身。ルートは部品にできず（ほかのノードで包む）、visible・sticky・swipeActions は使う側に書く。 */
   body: SduiNode;
@@ -429,6 +476,10 @@ export interface SduiProps {
   };
   width?: SduiLengthValue | "fill";
   height?: SduiLengthValue | "fill";
+  minWidth?: SduiLengthValue;
+  maxWidth?: SduiLengthValue;
+  minHeight?: SduiLengthValue;
+  maxHeight?: SduiLengthValue;
   aspectRatio?: number | SduiUnset;
   background?: SduiBackgroundValue;
   cornerRadius?: SduiCornerRadiusValue;
@@ -457,6 +508,10 @@ export interface SduiProps {
   maxLines?: number | SduiUnset;
   /** maxLines の行に入りきらない文字を、字の大きさをこの割合まで縮めて入れる（仕様の 12 節）。 */
   minimumScaleFactor?: number | SduiUnset;
+  /** 入りきらない文字の切り方（仕様の 12 節）。ellipsis は末尾を …、clip は … を付けずに入る行だけを描く。 */
+  textOverflow?: ("ellipsis" | "clip") | SduiUnset;
+  /** 利用者の文字の大きさの設定に従う範囲（仕様の 12 節）。system は設定のとおり、fixed は拡大しない、数は標準の大きさの何倍までか。子孫の文字にも効く。 */
+  textScaling?: ("system" | "fixed") | number | SduiUnset;
   /** 書体（仕様の 12 節）。system・serif・monospace・rounded、またはアプリが登録した @font/名前。 */
   fontFamily?: ("system" | "serif" | "monospace" | "rounded") | string | SduiUnset;
   italic?: boolean | SduiUnset;
@@ -493,6 +548,14 @@ export interface SduiTextProps {
 
 /** Markdown の文字（仕様の 13.7 節）。見出し・段落・箇条書き・コード・区切り線・強調・取り消し線・リンクを描く。リンクを押すとノードの onLink を、一時スコープ link に URL の文字列を入れて実行する。 */
 export interface SduiMarkdownProps {
+  text?: string | (number | boolean) | SduiUnset;
+  spacing?: SduiLengthValue;
+  linkColor?: SduiColorValue;
+  codeBackground?: SduiColorValue;
+}
+
+/** HTML の文字（仕様の 13.7.1 節）。段落・見出し・太字・斜体・下線・取り消し線・箇条書き・引用・コード・区切り線・表・リンク・画像を、OS の文字と画像で描く（スクリプト・フォーム・埋め込みは動かさず、知らないタグは中の文字だけを描く）。リンクを押すとノードの onLink を、一時スコープ link に URL の文字列を入れて実行する。 */
+export interface SduiHtmlProps {
   text?: string | (number | boolean) | SduiUnset;
   spacing?: SduiLengthValue;
   linkColor?: SduiColorValue;
@@ -552,19 +615,36 @@ export interface SduiButtonProps {
 }
 
 export interface SduiLinearProps {
+  /** template を繰り返す項目。100 個まで（仕様 13 節「並びの繰り返し」）。 */
+  items?: unknown[] | SduiUnset;
+  /** 項目を見分けるキーのパス（list の key と同じ）。 */
+  key?: SduiPath | null;
   spacing?: SduiLengthValue;
   alignment?: ("start" | "center" | "end") | SduiUnset;
 }
 
 export interface SduiRowProps {
+  /** template を繰り返す項目。100 個まで（仕様 13 節「並びの繰り返し」）。 */
+  items?: unknown[] | SduiUnset;
+  /** 項目を見分けるキーのパス（list の key と同じ）。 */
+  key?: SduiPath | null;
   spacing?: SduiLengthValue;
   alignment?: ("start" | "center" | "end") | SduiUnset;
   wrap?: boolean | SduiUnset;
   lineSpacing?: SduiLengthValue;
+  /** wrap のときの、行の幅の中での行の寄せ方。既定 start。minColumnWidth があれば効かない（仕様 13 節「折り返しの並び」）。 */
+  lineAlignment?: ("start" | "center" | "end") | SduiUnset;
+  /** wrap のときの 1 列の最小の幅。子を同じ幅の列に並べ、列の数は幅で変わる（子の数まで。仕様 13 節「折り返しの並び」）。 */
+  minColumnWidth?: SduiColumnWidthValue;
 }
 
 export interface SduiStackProps {
   alignment?: ("topStart" | "top" | "topEnd" | "start" | "center" | "end" | "bottomStart" | "bottom" | "bottomEnd") | SduiUnset;
+}
+
+export interface SduiFirstFitProps {
+  /** 入るかを見る向き。既定は horizontal。 */
+  axis?: ("horizontal" | "vertical") | SduiUnset;
 }
 
 export interface SduiSpacerProps {
@@ -665,7 +745,7 @@ export interface SduiDatePickerProps {
   disabled?: boolean | SduiUnset;
   /** 選んでいる日の出し方（例: "M月d日(E)"）。y（1〜4 文字）・M（1〜4）・d（1〜2）・E（1〜4）と、'…' で囲んだ文字（'' は ' 1 つ）と、英字でない文字。読めなければ YYYY-MM-DD で出す（仕様の 13.1 節）。${式} でも書ける。 */
   format?: string | SduiExpression | SduiUnset;
-  /** format の月・曜日の名前の言語。ja か en（ja-JP・en_US のような地域つきも可。大文字小文字は区別しない）。省略時は en。端末に合わせるときは ${env.locale}。 */
+  /** format の月・曜日の名前の言語。ja・en・zh-Hant（zh-TW・zh-HK・zh-MO も）・zh-Hans（ほかの zh）・ko（ja-JP・en_US のような地域つきも可。大文字小文字は区別しない）。省略時は en。端末に合わせるときは ${env.locale}。 */
   locale?: string | SduiExpression | SduiUnset;
 }
 
@@ -682,7 +762,7 @@ export interface SduiCalendarProps {
   labels?: {} | SduiUnset;
   /** 週の始まりの曜日。省略時は sunday。 */
   weekStart?: ("sunday" | "monday") | SduiUnset;
-  /** 月・曜日の名前の言語。datePicker の locale と同じ（ja か en。省略時は en）。 */
+  /** 月・曜日の名前の言語。datePicker の locale と同じ（省略時は en）。 */
   locale?: string | SduiExpression | SduiUnset;
   /** 今日の印を付ける日。省略時は端末の今日（端末のタイムゾーン）。 */
   today?: SduiDate | SduiUnset;
@@ -729,12 +809,21 @@ export interface SduiListProps {
   startThreshold?: number | SduiUnset;
   scrollState?: SduiScrollState;
   scrollThreshold?: SduiScrollThreshold;
+  /** 行を長押しして指で動かし、並べ替える。離すと新しい並びの配列を bind に書き、onReorder を実行する。見出しで区切らない縦の list だけ（仕様 14.1 節）。 */
+  reorder?: {
+    /** 並べ替えた後の配列を書く state の下のパス。items と同じ配列を指す。 */
+    bind: SduiBind;
+    /** 読み上げの「上へ移動」「下へ移動」の言語。既定 en。 */
+    locale?: string | SduiExpression | SduiUnset;
+  } | SduiUnset;
 }
 
 export interface SduiGridProps {
   items?: unknown[] | SduiUnset;
   key?: SduiPath | null;
   columns?: number | SduiUnset;
+  /** 1 列の最小の幅。列の数を grid の幅から決める（columns は使わない。仕様 14.1 節）。 */
+  minColumnWidth?: SduiColumnWidthValue;
   spacing?: SduiLengthValue;
   /** 末尾から何個以内の項目が描かれたら onEndReached を実行するか。既定 5（仕様 14.1 節）。 */
   endThreshold?: number | SduiUnset;
@@ -1061,6 +1150,13 @@ export interface SduiApp {
     icon?: string | null;
     /** 選んでいるときのアイコンの名前。省略なら icon + .fill が組み込みにあればそれ、無ければ icon。 */
     selectedIcon?: string | null;
+    /** アイコンの画像（絵の形だけを使い、名前のアイコンと同じ色で塗る）。取るのはアプリ。取れるまで・取れないときは icon の絵で描くので、icon も書く。 */
+    iconImage?: {
+      /** 画像の URL。 */
+      url: string;
+      /** 選んでいるときの画像の URL。省略なら url。 */
+      selectedUrl?: string | null;
+    } | null;
     /** タブの最初の画面の route（navigate の route と同じ）。 */
     route: string;
     /** 最初の画面の params（env.route に入る）。 */
@@ -1118,6 +1214,10 @@ export type SduiTheme = {
       };
       width?: SduiLengthValue | "fill";
       height?: SduiLengthValue | "fill";
+      minWidth?: SduiLengthValue;
+      maxWidth?: SduiLengthValue;
+      minHeight?: SduiLengthValue;
+      maxHeight?: SduiLengthValue;
       aspectRatio?: number | SduiUnset;
       background?: SduiBackgroundValue;
       cornerRadius?: SduiCornerRadiusValue;
@@ -1142,6 +1242,10 @@ export type SduiTheme = {
       maxLines?: number | SduiUnset;
       /** maxLines の行に入りきらない文字を、字の大きさをこの割合まで縮めて入れる（仕様の 12 節）。 */
       minimumScaleFactor?: number | SduiUnset;
+      /** 入りきらない文字の切り方（仕様の 12 節）。ellipsis は末尾を …、clip は … を付けずに入る行だけを描く。 */
+      textOverflow?: ("ellipsis" | "clip") | SduiUnset;
+      /** 利用者の文字の大きさの設定に従う範囲（仕様の 12 節）。system は設定のとおり、fixed は拡大しない、数は標準の大きさの何倍までか。子孫の文字にも効く。 */
+      textScaling?: ("system" | "fixed") | number | SduiUnset;
       /** 書体（仕様の 12 節）。system・serif・monospace・rounded、またはアプリが登録した @font/名前。 */
       fontFamily?: ("system" | "serif" | "monospace" | "rounded") | string | SduiUnset;
       italic?: boolean | SduiUnset;
@@ -1171,6 +1275,9 @@ export type SduiCornerRadiusValue = SduiLengthValue | {
 
 /** 長さ（iOS は pt、Android は dp）。0〜10000、またはテーマの @space/名前・@radius/名前（仕様の 15 節）。 */
 export type SduiLengthValue = number | (`@space/${string}` | `@radius/${string}`) | SduiUnset;
+
+/** 1 列の最小の幅（iOS は pt、Android は dp）。1〜10000、またはテーマの @space/名前・@radius/名前。 */
+export type SduiColumnWidthValue = number | (`@space/${string}` | `@radius/${string}`) | SduiUnset;
 
 /** #RGB・#RGBA・#RRGGBB・#RRGGBBAA、またはテーマの @color/名前（仕様の 15 節）。 */
 export type SduiColorValue = `@color/${string}` | `#${string}` | SduiUnset;
@@ -1387,6 +1494,8 @@ export interface SduiScrollToAction extends SduiActionBase {
   to?: "top" | "bottom" | null;
   /** scroll のすぐ中の子の id、list・grid の項目のキー（key で引いた値）。文字列か数値。${式} を書ける。 */
   key?: unknown;
+  /** key の先を、並びの枠のどこに合わせるか。start は先頭の側、center は真ん中（端まで動ききる項目は端で止まる）。既定 start。key のときだけ効く。 */
+  align?: "start" | "center" | null;
   /** 動きを付けるか。 */
   animated?: boolean | null;
 }

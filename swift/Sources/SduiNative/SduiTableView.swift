@@ -65,7 +65,8 @@ struct SduiTableView: View {
     /// セル（`cells` を 1 回だけ作って渡す）を並べたもの。[unbounded] なら列は上限なしの幅（中身の幅）、[visibleColumns] なら枠の幅をその数の列の和にする。
     private func grid(_ cells: [Cell], unbounded: Bool = false, visibleColumns: Int? = nil) -> some View {
         SduiTableGrid(
-            columnCount: table.columns.count, fixed: table.columns.map(\.width), unbounded: unbounded, visibleColumns: visibleColumns
+            columnCount: table.columns.count, fixed: table.columns.map(\.width), oneLine: cells.map(\.appearance.keepsOneLine),
+            unbounded: unbounded, visibleColumns: visibleColumns
         ) {
             ForEach(cells) { cell in
                 cellView(cell)
@@ -272,11 +273,19 @@ extension SduiAlignment {
 private struct SduiTableGrid: Layout {
     let columnCount: Int
     let fixed: [Double?]
+    /// 子ごとの、途中で折り返さないセルか（``SduiTableCellAppearance/keepsOneLine``。並びは子と同じ）。
+    let oneLine: [Bool]
     /// 提案の幅を見ず、列をいつも上限なしの幅（中身の幅）にする（横にスクロールする表）。
     var unbounded = false
     /// 止めた列を切り出す写しにする。書いた `frozenColumns` を渡すと、提案の幅（下のスクロールする表の幅）でコアの
     /// `SduiTableLayout.frozenColumns` が決めた数の列の幅の和を枠の幅にする（中身はその外にも置く）。
     var visibleColumns: Int?
+
+    /// 列ごとの中身の幅と、途中で折り返さないセルだけの幅（どちらも 1 行で描いた幅のうち最も広いもの。固定の列は 0）。
+    struct ColumnWidths {
+        var natural: [Double]
+        var words: [Double]
+    }
 
     struct Grid {
         var widths: [CGFloat]
@@ -285,7 +294,7 @@ private struct SduiTableGrid: Layout {
 
     /// 中身の幅（提案に関係しないので 1 回だけ測る）と、提案の幅ごとの結果。子が変われば `updateCache` で捨てる。
     struct Cache {
-        var natural: [Double]?
+        var natural: ColumnWidths?
         var grids: [CGFloat?: Grid] = [:]
     }
 
@@ -337,24 +346,28 @@ private struct SduiTableGrid: Layout {
     }
 
     /// 中身から決める列の、見出しとセルを 1 行で描いた幅のうち最も広いもの（固定の列は 0）。
-    private func naturalWidths(subviews: Subviews) -> [Double] {
-        guard columnCount > 0 else { return [] }
+    private func naturalWidths(subviews: Subviews) -> ColumnWidths {
+        guard columnCount > 0 else { return ColumnWidths(natural: [], words: []) }
         let rowCount = subviews.count / columnCount
         var natural = [Double](repeating: 0, count: columnCount)
+        var words = natural
         for (i, subview) in subviews.enumerated() where i < rowCount * columnCount {
             let c = i % columnCount
             guard fixed.indices.contains(c), fixed[c] == nil else { continue }
-            natural[c] = max(natural[c], Double(subview.sizeThatFits(.unspecified).width))
+            let width = Double(subview.sizeThatFits(.unspecified).width)
+            natural[c] = max(natural[c], width)
+            if oneLine.indices.contains(i), oneLine[i] { words[c] = max(words[c], width) }
         }
-        return natural
+        return ColumnWidths(natural: natural, words: words)
     }
 
     /// 列の幅（コアが決める）と行の高さ。[width] が無ければ上限なし。
-    private func measure(width: CGFloat?, natural: [Double], subviews: Subviews) -> Grid {
+    private func measure(width: CGFloat?, natural: ColumnWidths, subviews: Subviews) -> Grid {
         guard columnCount > 0 else { return Grid(widths: [], heights: []) }
         let rowCount = subviews.count / columnCount
-        let widths = SduiTableLayout.columnWidths(natural: natural, fixed: fixed, available: width.map { Double($0) })
-            .map { CGFloat($0) }
+        let widths = SduiTableLayout.columnWidths(
+            natural: natural.natural, words: natural.words, fixed: fixed, available: width.map { Double($0) }
+        ).map { CGFloat($0) }
         var heights = [CGFloat](repeating: 0, count: rowCount)
         for r in 0..<rowCount {
             for c in 0..<columnCount where c < widths.count {

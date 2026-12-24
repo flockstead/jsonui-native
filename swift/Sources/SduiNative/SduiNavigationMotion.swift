@@ -67,7 +67,7 @@ enum SduiNavigationMotion {
 
     #if canImport(UIKit) && !os(watchOS)
     /// 窓の今の見た目の写しを上に重ね、``fadeDuration`` で薄くして外す。モーダル・シートを閉じる UIKit の dismiss は次の回の
-    /// 描き直しで走るので、窓の層の `CATransition` では変化を拾えず 1 コマで消える（#1559）。写しなら、いつ変わっても前の
+    /// 描き直しで走るので、窓の層の `CATransition` では変化を拾えず 1 コマで消える。写しなら、いつ変わっても前の
     /// 見た目から薄れて入れ替わる。写しは押す操作を受けない（下の画面に届く）。開くときは使わない（出てくるシートが写しの
     /// 上に重なり、薄れずに出るため）。
     private static func coverWithFadingSnapshot(_ window: UIWindow) {

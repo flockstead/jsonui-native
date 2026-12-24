@@ -25,12 +25,24 @@ import io.github.flockstead.sdui.core.style.SduiStyle
 import io.github.flockstead.sdui.core.style.SduiTheme
 
 /**
- * スタイルが自分の枠の大きさを決めるか（`width`・`height`・`aspectRatio`・`padding`・`ignoresSafeArea` のどれかがある）。
+ * スタイルが自分の枠の大きさを決めるか（`width`・`height` とその下限・上限、`aspectRatio`・`padding`・`ignoresSafeArea` のどれかがある）。
  * 無ければ（背景・枠線・角丸・影・opacity などの見た目だけなら）、`async` は自分の枠を持たず、中身が親の並びに直に置いたように
  * 大きさを決める（仕様 14.2 節。SwiftUI の `ownsFrame` と同じ判定）。
  */
 internal val SduiStyle.ownsFrame: Boolean
-    get() = width != null || height != null || aspectRatio != null || padding != null || ignoresSafeArea != null
+    get() = width != null || height != null || minWidth != null || maxWidth != null || minHeight != null || maxHeight != null ||
+        aspectRatio != null || padding != null || ignoresSafeArea != null
+
+/** 残りを分け合う子（[stretches]）が、分けた長さを使い切らない（主軸に `maxWidth` / `maxHeight` がある）ときの、その向き。 */
+internal fun SduiStyle.cappedAxis(slot: SduiChildSlot, stretches: Boolean): SduiAxis? = slot.axis?.takeIf { axis ->
+    stretches && capped(axis)
+}
+
+/** [axis] の向きに上限（`maxWidth` / `maxHeight`）があるか。 */
+internal fun SduiStyle.capped(axis: SduiAxis): Boolean = (if (axis == SduiAxis.HORIZONTAL) maxWidth else maxHeight) != null
+
+/** [axis] の向きにいっぱいに広げる（上限のある `scroll` は、外側に上限が無くても上限の長さを取る。仕様 13 節）。 */
+internal fun Modifier.fillMain(axis: SduiAxis): Modifier = if (axis == SduiAxis.HORIZONTAL) fillMaxWidth() else fillMaxHeight()
 
 /**
  * `column` / `row`（[slot] の向き）の中で、ほかの子を測った残りを分け合うか。判定はコアの [io.github.flockstead.sdui.core.component.stretches]
@@ -92,7 +104,7 @@ internal val SduiComponent.tapsByFrame: Boolean
         this is SduiComponent.Column || this is SduiComponent.Row || this is SduiComponent.Stack
 
 /**
- * 押した場所で、`stack` の下に重なった兄弟へ押す操作を通さないもの: 自分で何かを描くもの（`text`・`image`・`video`・`map`・`icon`・`divider`・`markdown`・`progress`・`skeleton`・`qrCode`・`barcode`・`table`・`chart`）と、
+ * 押した場所で、`stack` の下に重なった兄弟へ押す操作を通さないもの: 自分で何かを描くもの（`text`・`image`・`video`・`map`・`icon`・`divider`・`markdown`・`html`・`progress`・`skeleton`・`qrCode`・`barcode`・`table`・`chart`）と、
  * 塗り・すりガラスのあるもの。止めるのは枠全体で、SwiftUI の側も同じ判定で枠全体を当たりにする（`contentShape`）。
  * 塗りの無い `column`・`row`・`stack`・`spacer` の空いた所は通す（SwiftUI でも透明な所は当たらない）。`border` だけの枠も
  * 通す（SwiftUI は線を上に重ねて描くので、内側は当たらない）。止めるのはノードの枠全体（`padding` を含む）。
@@ -124,7 +136,7 @@ private fun mainFill(axis: SduiAxis?, style: SduiStyle): Boolean = when (axis) {
 
 /**
  * 項目の無い `list`・`grid`・`pager` の `empty`（[node] のスロット）が、親の並べる向き（[slot] の向き）に `fill` か（仕様 14.1 節）。
- * 真なら、主軸の大きさの無い空の並びは残りを分け合う（`empty` を親の並びに直に置いたときと同じ大きさ。#554）。
+ * 真なら、主軸の大きさの無い空の並びは残りを分け合う（`empty` を親の並びに直に置いたときと同じ大きさ）。
  * [base] は子を評価する文脈の範囲で、[locals] を足して `empty` の `visible`・`props` を評価する（部品なら `args` を評価して差し替える）。
  * `panel`（開閉によらず並べ方の外）・隠れた `empty` は場所を取らないので偽。報告は `empty` を描くときに出すので、ここでは出さない（SwiftUI の `emptySlotFills` と同じ）。
  */
@@ -164,7 +176,7 @@ internal val LocalSduiUnboundedAxes = staticCompositionLocalOf { emptySet<SduiAx
 internal val LocalSduiScrollingAxes = staticCompositionLocalOf { emptySet<SduiAxis>() }
 
 /**
- * 固定の大きさで上限ができる向き（`width` の数は横、`height` の数は縦、`aspectRatio` は両方。SwiftUI の `boundedAxes` と同じ）。
+ * 固定の大きさで上限ができる向き（`width` の数・`maxWidth` は横、`height` の数・`maxHeight` は縦、`aspectRatio` は両方。SwiftUI の `boundedAxes` と同じ）。
  * 外側の `scroll` の中でも、このノードの中はその向きに上限がある（仕様 13 節）。
  */
 private val SduiStyle.boundedAxes: Set<SduiAxis>
@@ -172,8 +184,8 @@ private val SduiStyle.boundedAxes: Set<SduiAxis>
         setOf(SduiAxis.HORIZONTAL, SduiAxis.VERTICAL)
     } else {
         setOfNotNull(
-            SduiAxis.HORIZONTAL.takeIf { width is SduiSize.Fixed },
-            SduiAxis.VERTICAL.takeIf { height is SduiSize.Fixed },
+            SduiAxis.HORIZONTAL.takeIf { width is SduiSize.Fixed || maxWidth != null },
+            SduiAxis.VERTICAL.takeIf { height is SduiSize.Fixed || maxHeight != null },
         )
     }
 
@@ -186,7 +198,10 @@ private val SduiStyle.boundedAxes: Set<SduiAxis>
 internal fun BoundedAxes(style: SduiStyle, scrolls: SduiAxis? = null, content: @Composable (unbounded: Set<SduiAxis>) -> Unit) {
     // 上限の無い向きが無くても、いつも同じ形で包む（自分か先祖の大きさの指定が変わったときに包み方が変わると、中身の状態が作り直される）。
     val inner = LocalSduiUnboundedAxes.current - style.boundedAxes + setOfNotNull(scrolls)
-    CompositionLocalProvider(LocalSduiUnboundedAxes provides inner) { content(inner) }
+    CompositionLocalProvider(
+        LocalSduiUnboundedAxes provides inner,
+        LocalSduiFitAxes provides LocalSduiFitAxes.current - setOfNotNull(scrolls),
+    ) { content(inner) }
 }
 
 /**

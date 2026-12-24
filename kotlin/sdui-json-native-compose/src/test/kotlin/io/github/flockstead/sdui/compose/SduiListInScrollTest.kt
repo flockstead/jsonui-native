@@ -19,7 +19,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * 縦の `scroll` の中の `column` に置いた、高さを書かない `list`・`grid` は、中身の大きさを取る（仕様 14.1 節。#677・#755）。
+ * 縦の `scroll` の中の `column` に置いた、高さを書かない `list`・`grid` は、中身の大きさを取る（仕様 14.1 節）。
  * 横の `list` は項目の高さ、縦の `grid` は全部の行を並べた高さ。残りを分け合う（weight）と、上限の無い向きでは高さ 0 になって消える。
  */
 @RunWith(RobolectricTestRunner::class)

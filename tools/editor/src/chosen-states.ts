@@ -2,8 +2,8 @@ import { useSyncExternalStore } from "react";
 import type { ChosenDataState } from "./sample-data.ts";
 
 /**
- * 画面ごとの、キャンバスで描くデータソースの見せ方（{ データソースの名前: 見せ方 }。#1528）。右の欄の async の「描く見た目」で選び、
- * キャンバスの画面が読む（キャンバスの部品の上には切り替えを置かない。#1625）。保存する JSON には入れない。
+ * 画面ごとの、キャンバスで描くデータソースの見せ方（{ データソースの名前: 見せ方 }）。右の欄の async の「描く見た目」で選び、
+ * キャンバスの画面が読む（キャンバスの部品の上には切り替えを置かない）。保存する JSON には入れない。
  */
 export type ChosenStates = Readonly<Record<string, ChosenDataState>>;
 

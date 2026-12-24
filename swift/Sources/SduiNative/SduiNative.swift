@@ -7,5 +7,5 @@
 /// `sduiIssueReporter`・`sduiFunctions`・`sduiTheme`・`sduiImageProvider`・`sduiAsyncPlaceholder`）で渡します。
 public enum SduiNative {
     /// ライブラリのバージョン。Kotlin 側 (`SduiNative.VERSION`) と揃えて管理します。
-    public static let version = "0.2.0"
+    public static let version = "0.3.0"
 }

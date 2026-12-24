@@ -76,6 +76,9 @@
       "loop": "true",
       "muted": "true",
       "playsinline": "true"
+     },
+     "written": {
+      "width": "ratio"
      }
     },
     {
@@ -167,6 +170,9 @@
    "src": "https://example.com/how-to.mp4",
    "media": {
     "controls": "true"
+   },
+   "written": {
+    "width": "fixed"
    }
   }
  ],

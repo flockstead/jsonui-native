@@ -56,7 +56,11 @@ final class AppDocumentTests: XCTestCase {
             let described: [JsonValue] = tabs.map { t in
                 .object([
                     "id": .string(t.id), "label": .string(t.label), "icon": t.icon.map(JsonValue.string) ?? .null,
-                    "selectedIcon": t.selectedIcon.map(JsonValue.string) ?? .null, "route": .string(t.route),
+                    "selectedIcon": t.selectedIcon.map(JsonValue.string) ?? .null,
+                    "iconImage": t.iconImage.map { image -> JsonValue in
+                        .object(["url": .string(image.url), "selectedUrl": image.selectedUrl.map(JsonValue.string) ?? .null])
+                    } ?? .null,
+                    "route": .string(t.route),
                     "params": t.params, "badge": t.badge.map(JsonValue.string) ?? .null,
                 ])
             }
@@ -187,6 +191,28 @@ final class AppDocumentTests: XCTestCase {
         let exists: (String) -> Bool = { $0 == "home.fill" }
         XCTAssertEqual(tabs.map { $0.iconName(selected: true, exists: exists) }, ["home.fill", "heart", "mine", nil])
         XCTAssertEqual(tabs.map { $0.iconName(selected: false, exists: exists) }, ["home", "star", "mine", nil])
+    }
+
+    /// 描く画像: 選んでいれば selectedUrl → url → 名前の絵。読めたものだけを使う。Kotlin と同じ。
+    func testTabIconImageUrl() throws {
+        let app = try SduiAppDocument.parse(#"""
+        {"tabs":[{"id":"x","label":"X"},
+                 {"id":"a","label":"A","route":"a","iconImage":{"url":"u","selectedUrl":"s"}},
+                 {"id":"b","label":"B","route":"b","iconImage":{"url":"u","selectedUrl":"u"}},
+                 {"id":"c","label":"C","route":"c"}]}
+        """#)
+        let tabs = app.resolve(in: SduiScope(values: [:]), report: { _ in })
+        XCTAssertEqual(tabs.map(\.location), ["tabs.1", "tabs.2", "tabs.3"])
+        XCTAssertEqual(tabs.map { $0.iconImage?.urls }, [["u", "s"], ["u"], nil])
+        func drawn(_ selected: Bool, _ loaded: Set<String>) -> [String?] {
+            tabs.map { $0.iconImageUrl(selected: selected) { loaded.contains($0) } }
+        }
+        XCTAssertEqual(drawn(true, ["u", "s"]), ["s", "u", nil])
+        XCTAssertEqual(drawn(false, ["u", "s"]), ["u", "u", nil])
+        XCTAssertEqual(drawn(true, ["u"]), ["u", "u", nil])
+        XCTAssertEqual(drawn(true, ["s"]), ["s", nil, nil])
+        XCTAssertEqual(drawn(false, ["s"]), [nil, nil, nil])
+        XCTAssertEqual(drawn(true, []), [nil, nil, nil])
     }
 
     private func apply(_ tabs: inout SduiTabNavigation, _ event: [JsonValue]) -> Bool {

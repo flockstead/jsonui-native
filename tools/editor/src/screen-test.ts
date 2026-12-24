@@ -1,5 +1,5 @@
 // 画面ドキュメントのユニットテストの実行器（仕様 docs/spec/screen-tests.md）。両実装の SduiScreenTest と同じ書式・同じ判定で、
-// 共有の表 schema/samples/screen-tests と見本のテスト tools/editor/screen-tests で一致を確かめる（#1067）。
+// 共有の表 schema/samples/screen-tests と見本のテスト tools/editor/screen-tests で一致を確かめる。
 // 描かずに、state・data・env とアクションの実行器（action-run.ts）と式の評価（sample.ts）だけで「操作 → 状態・アクション・表示」を見る。
 // アプリのハンドラ・取得は、テストの given に書いた返事を返す偽物に置き換える。React に触れない。
 
@@ -8,10 +8,13 @@ import { existingKey } from "./json-keys.ts";
 import { canonicalJson } from "./canonical-json.ts";
 import { valueAt } from "./array-functions.ts";
 import { embedText, resolveReporting, type Scope } from "./sample.ts";
+import { MAX_ITEMS } from "./preview-repeat.ts";
 import type { ActionList, Issue } from "./action-parse.ts";
 import { ActionRunner, FetchError, onResultOf, setting, type ActionResult, type AppAction } from "./action-run.ts";
 import { parseStatePath, type ScreenDocument, type ScreenNode } from "./screen-doc.ts";
-import { unselectableDate } from "./screen-test-dates.ts";
+import { screenTestInput, searchInput, type ScreenTestInput } from "./screen-test-inputs.ts";
+import { screenTestReorder } from "./screen-test-reorder.ts";
+import { isSilentEvent } from "./screen-test-events.ts";
 import type { Result } from "./result.ts";
 
 /** 1 つの失敗。step は手順の番号（テスト全体・given の誤りは -1）、check は確かめの名前か step、target は確かめた先。 */
@@ -42,7 +45,7 @@ const TEST_KEYS = new Set(["name", "given", "steps"]);
 /** 1 つの手順の後に走らせる onResult の数の上限（onResult の中の navigate が結果を返し続けても止まる）。 */
 const MAX_RESULTS_PER_STEP = 16;
 const GIVEN_KEYS = new Set(["state", "data", "env", "actions", "fetch"]);
-const STEP_KINDS = ["tap", "event", "input", "swipe", "menu", "swipeAction", "data", "env", "expect"];
+const STEP_KINDS = ["tap", "event", "input", "swipe", "menu", "swipeAction", "reorder", "data", "env", "expect"];
 const EXPECT_KEYS = new Set(["state", "visible", "hidden", "enabled", "disabled", "text", "props", "actions", "requests", "issues"]);
 /** 文字として比べる props のキー。 */
 const TEXT_KEYS = ["text", "title", "label"];
@@ -50,6 +53,9 @@ const SEARCH = "navigation.search";
 /** 部品の使う側の `id` と中の `id` をつなぐ文字。 */
 const SCOPE = "/";
 const ASYNC_SLOTS = new Set(["content", "loading", "error"]);
+/** `template` を繰り返す `row`・`column` か（tree.ts の repeatsTemplate の、読んだ画面のノード版）。 */
+const repeats = (node: ScreenNode): boolean => (node.type === "row" || node.type === "column") && node.slots.some(([slot]) => slot === "template");
+
 const COLLECTIONS = new Set(["list", "grid", "pager", "swipeCards"]);
 
 /** async が描くスロット（両実装の SduiAsyncPhase.of と同じ。仕様 14.2 節）。 */
@@ -170,7 +176,7 @@ class NodeIndex {
     const nav = doc.navigation;
     if (nav !== null) {
       const shown = !nav.barHidden;
-      for (const a of nav.actions) this.add(a.id, { kind: "bar", location: `navigation.actions.${a.index}`, events: { onTap: a.onTap }, bind: null, label: a.label, shown });
+      for (const a of nav.actions) this.add(a.id, { kind: "bar", location: a.place, events: { onTap: a.onTap }, bind: null, label: a.label, shown });
       if (nav.search !== null) {
         const s = nav.search;
         this.add(SEARCH, { kind: "bar", location: SEARCH, events: { onChange: s.onChange, onSubmit: s.onSubmit, onCancel: s.onCancel }, bind: s.bind, label: undefined, shown });
@@ -200,7 +206,7 @@ class NodeIndex {
     for (const [key, slot] of node.slots) this.visit(slot, `${location}.${key}`, path, [...via, key], inner, depth + 1);
   }
 
-  /** 無い id の報告。近い id（部品を使う側の id・最後の区切りが同じ・綴りが 2 文字以内で違う）を 3 つまで添える（#1405）。 */
+  /** 無い id の報告。近い id（部品を使う側の id・最後の区切りが同じ・綴りが 2 文字以内で違う）を 3 つまで添える。 */
   private missing(target: string, base: string = target): string {
     const near = nearIds(base, [...this.byId.keys()]);
     return `id が ${target} のものが無い${near.length > 0 ? `（近い id: ${near.join("・")}）` : ""}`;
@@ -269,7 +275,7 @@ class Run {
     for (const [name, value] of Object.entries(given.data)) this.setData(name, value as Json);
     const fetchQueue = [...given.fetch];
     const responses = given.actions;
-    // 返事が配列なら、同じキーのアクションが来るたびに順に使い、尽きたら書かなかったときと同じにする（#1375）。
+    // 返事が配列なら、同じキーのアクションが来るたびに順に使い、尽きたら書かなかったときと同じにする。
     const used = new Map<string, number>();
     const answer = (key: string, unwritten: ActionResult): ActionResult => {
       let r: Json | undefined = Object.hasOwn(responses, key) ? responses[key] : undefined;
@@ -283,7 +289,7 @@ class Run {
       if (isObject(r) && typeof r.failed === "string") return { failed: r.failed, data: (r.data ?? null) as Json };
       return "notHandled";
     };
-    // reload・loadMore は取得をせず、アプリに渡ったアクションと同じく calls に {type, source} で記録する（#1456。両実装と同じ）。
+    // reload・loadMore は取得をせず、アプリに渡ったアクションと同じく calls に {type, source} で記録する（両実装と同じ）。
     // given.actions の同じ type の返事を返し、書かなければ成功。データソースの値は変わらない。
     const dataAction = (type: "reload" | "loadMore", source: string): ActionResult => {
       this.calls.push({ type, source });
@@ -307,7 +313,7 @@ class Run {
         this.calls.push(action.type === "navigate" ? (recorded as JsonObject) : action);
         const key = action.type === "custom" ? `custom:${action.name as string}` : action.type;
         const reply = answer(key, action.type === "alert" ? "notHandled" : { handled: null });
-        // navigate の handled の値（null でないもの）は、開いた画面が back の result で返した値とみなす（#1483。両実装と同じ）。
+        // navigate の handled の値（null でないもの）は、開いた画面が back の result で返した値とみなす（両実装と同じ）。
         // root の onResult は読むときに捨てているので、ここには来ない。
         const onResult = onResultOf(action);
         if (onResult !== undefined && typeof reply === "object" && "handled" in reply && reply.handled !== null) this.results.push([onResult, reply.handled]);
@@ -365,7 +371,8 @@ class Run {
   private slotShown(owner: ScreenNode, slot: string | null, locals: Readonly<Record<string, Json>>): boolean {
     if (slot === null) {
       // panel の中身は bind が true の間だけ描く（13 節。null・bool 以外は閉じている）。
-      if (owner.type !== "panel") return true;
+      // template を繰り返す row・column は、子を描かない。
+      if (owner.type !== "panel") return !repeats(owner);
       const raw = this.props(owner, locals).bind;
       const bind = typeof raw === "string" ? parseStatePath(raw) : null;
       return bind !== null && valueAt(this.state, bind) === true;
@@ -399,6 +406,8 @@ class Run {
         const owner = found.path[i - 1] as ScreenNode;
         const index = indices[level++];
         if (index === undefined) return null;
+        // row・column が並べるのは 100 個まで（仕様 13 節）。
+        if (repeats(owner) && index >= MAX_ITEMS) return null;
         const items = this.props(owner, locals).items;
         if (!Array.isArray(items) || index >= items.length) return null;
         locals = { ...locals, item: items[index] as Json, index };
@@ -461,10 +470,15 @@ class Run {
       fail("step", id, `${id} に ${event} が無い`);
       return;
     }
+    // 枠を押せない部品の onTap など、描画では走らないイベントは起こさない。
+    if (target.kind === "node" && isSilentEvent(event, target.found.node.type, this.props(target.found.node, locals))) {
+      fail("step", id, `${id}（${target.found.node.type}）の ${event} は、描画では走らない`);
+      return;
+    }
     await this.runner.run(list, `${location}.${event}`, locals);
   }
 
-  /** 入力部品に値を入れたのと同じ：評価した bind の先に書き、onChange を走らせる（部品ごとの値の変換はしない）。 */
+  /** 入力部品に値を入れたのと同じ：評価した bind の先に書き、onChange を走らせる。部品に入らない値は手順の失敗、今と同じ値は何もしない（screenTestInput）。 */
   async input(id: string, value: Json, fail: Fail): Promise<void> {
     const op = this.operable(id, "onChange", fail);
     if (op === null) return;
@@ -472,16 +486,17 @@ class Run {
     let bind: string[] | null;
     let location: string;
     let onChange: ActionList | undefined;
-    let unselectable: string | null = null;
+    let entered: ScreenTestInput = "write";
     if (target.kind === "node") {
       const props = this.props(target.found.node, locals);
       const raw = props.bind;
       bind = typeof raw === "string" ? parseStatePath(raw) : null;
-      unselectable = unselectableDate(target.found.node.type, props, value);
+      if (bind !== null) entered = screenTestInput(target.found.node.type, props, value, valueAt(this.state, bind) ?? null);
       location = target.found.location;
       onChange = Object.hasOwn(target.found.node.events, "onChange") ? target.found.node.events.onChange : undefined;
     } else {
       bind = target.bind;
+      if (bind !== null) entered = searchInput(value, valueAt(this.state, bind) ?? null);
       location = target.location;
       onChange = target.events.onChange;
     }
@@ -489,11 +504,9 @@ class Run {
       fail("step", id, `${id} に読める bind が無い`);
       return;
     }
-    // 描画で押せない日（calendar の範囲の外・disabledDates、datePicker の min〜max の外）は入らない（#1479）。
-    if (unselectable !== null) {
-      fail("step", id, `${id} に ${unselectable} は入れられない（選べない日）`);
-      return;
-    }
+    // 描画の部品に入らない値（選べない日 #1479、選択肢に無い値・刻みの外の数・上限より長い文字 #1845）は手順の失敗。
+    if (typeof entered === "object") fail("step", id, `${id} に入れられない（${entered.refused}）`);
+    if (entered !== "write") return;
     try {
       this.state = setting(this.state, bind, value);
     } catch {
@@ -599,6 +612,31 @@ class Run {
     // 部品を使う行の swipeActions は使う側に書くので、行の item・index のスコープで実行する（部品の args は入れない）。
     const rowLocals = this.locals(target as NodeTarget, false, false) ?? locals;
     await this.runner.run(buttons[item] as ActionList, `${found.location}.swipeActions.${side}.${item}.onTap`, rowLocals);
+  }
+
+  /** 縦の list の from 番の行を長押しして to 番の場所で離したのと同じ（仕様 14.1 節の reorder、screenTestReorder）。両実装と同じ。 */
+  async reorder(id: string, from: number, to: number, fail: Fail): Promise<void> {
+    const op = this.operable(id, "onReorder", fail);
+    if (op === null) return;
+    const { target, locals } = op;
+    if (target.kind !== "node") {
+      fail("step", id, `${id} は list でない`);
+      return;
+    }
+    const { node, location } = target.found;
+    const moved = screenTestReorder(node.type, this.props(node, locals), from, to, this.state);
+    if (moved === "unchanged") return;
+    if ("refused" in moved) {
+      fail("step", id, `${id} の行を動かせない（${moved.refused}）`);
+      return;
+    }
+    try {
+      this.state = setting(this.state, moved.bind, moved.value);
+    } catch {
+      this.issues.push("invalidProp");
+      return;
+    }
+    if (Object.hasOwn(node.events, "onReorder")) await this.runner.run(node.events.onReorder as ActionList, `${location}.onReorder`, { ...locals, ...moved.locals });
   }
 
   expect(expect: JsonObject, fail: Fail): void {
@@ -791,6 +829,13 @@ export async function runScreenTest(doc: ScreenDocument, test: Json, options: Sc
         const side = isObject(value) && (value.side === "leading" || value.side === "trailing") ? value.side : null;
         if (isObject(value) && typeof value.id === "string" && side !== null && itemIndex(value.item) !== null) await run.swipeAction(value.id, side, itemIndex(value.item) as number, fail);
         else fail("step", "", "swipeAction は {id, side: leading か trailing, item: 0 からの番号} で書く");
+        break;
+      }
+      case "reorder": {
+        const from = isObject(value) ? itemIndex(value.from) : null;
+        const to = isObject(value) ? itemIndex(value.to) : null;
+        if (isObject(value) && typeof value.id === "string" && from !== null && to !== null) await run.reorder(value.id, from, to, fail);
+        else fail("step", "", "reorder は {id, from: 0 からの番号, to: 0 からの番号} で書く");
         break;
       }
       case "data":

@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import SduiNativeCore
 
-/// 結合文字の長い並び（並べ替えが要る順）を持つ入力でも、長さにほぼ比例する時間で終わること（Kotlin の `CombiningRunTest` と同じ入力。#544）。
+/// 結合文字の長い並び（並べ替えが要る順）を持つ入力でも、長さにほぼ比例する時間で終わること（Kotlin の `CombiningRunTest` と同じ入力）。
 ///
 /// Swift の `String` はハッシュのたびに正規化し、Kotlin の `JsonKeys.canonical` は `Normalizer` で NFD にする。どちらも、
 /// 基底文字の後ろに結合クラスの違う結合文字が並べ替えの要る順で続くと、並びの長さの 2 乗の時間がかかる。

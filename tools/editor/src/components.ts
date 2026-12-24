@@ -5,8 +5,10 @@
 
 import { copyObject, isObject, put, type Json, type JsonObject } from "./json.ts";
 import { isNode, nodeAt, rootOf, updateAt, type Path } from "./tree.ts";
+import { UNKNOWN_ENV } from "./pending-visible.ts";
 import { withSampledShape } from "./preview-props.ts";
 import { resolve, type Scope } from "./sample.ts";
+import { liftChangeable } from "./component-args.ts";
 import { CALLER_LOCALS, callerLocals, outerArgReads, rewriteLocals, type CallerLocal } from "./caller-locals.ts";
 
 export const COMPONENT_PREFIX = "@component/";
@@ -84,7 +86,8 @@ export function expandForPreview(components: JsonObject, use: JsonObject, scope:
     if (!Object.hasOwn(args, key)) put(args, key, value);
   }
   const inner: Record<string, Json> = { args };
-  for (const key of SCREEN_SCOPE_KEYS) {
+  // env が端末でないと分からない印（pending-visible.ts）は、env と一緒に渡す。
+  for (const key of [...SCREEN_SCOPE_KEYS, UNKNOWN_ENV]) {
     const value = scope[key];
     if (value !== undefined) inner[key] = value;
   }
@@ -105,8 +108,8 @@ export function componentTable(table: JsonObject, library: JsonObject, name: str
 
 /**
  * 親が子の大きさ（`fill`・広がる部品か）で並べ方を決めるときに見る形。部品の使い方は部品の body の形で見る
- * （両実装は展開した後の木で並べるので、使う側に書いていない body の `fill` も親を満たす。#1537）。大きさの式は、端末と同じく
- * 評価した値にする（部品の body は `args` を足した範囲で。#1762）。
+ * （両実装は展開した後の木で並べるので、使う側に書いていない body の `fill` も親を満たす）。大きさの式は、端末と同じく
+ * 評価した値にする（部品の body は `args` を足した範囲で）。
  * 部品が無い・body が読めないときは使い方のまま返す。中の部品の使い方は展開しない（大きさは body の根で決まる）。
  */
 export function layoutShape(child: Json, table: JsonObject, library: JsonObject, scope: Scope): Json {
@@ -115,9 +118,9 @@ export function layoutShape(child: Json, table: JsonObject, library: JsonObject,
   return expanded === null ? withSampledShape(child, scope) : withSampledShape(expanded.body, expanded.scope);
 }
 
-/** [document] に無い部品の名前（[base]、使われていれば base2, base3 …）。 */
-export function uniqueComponentName(document: Json, base: string): string {
-  const taken = componentsOf(document);
+/** [document] にも店の共通のもの [library] にも無い部品の名前（[base]、使われていれば base2, base3 …）。 */
+export function uniqueComponentName(document: Json, base: string, library: JsonObject = {}): string {
+  const taken = { ...library, ...componentsOf(document) };
   const stem = base === "" ? "component" : base;
   if (!Object.hasOwn(taken, stem)) return stem;
   for (let i = 2; ; i++) {
@@ -133,6 +136,7 @@ export function uniqueComponentName(document: Json, base: string): string {
  * `"${item}"`・`"${index}"` で渡し、中の式を `args.item`・`args.index` に書き換える（一覧の行ごと部品にできる）。
  * [options] の outerArgs が真（部品の中身を直している間の写し）なら、中の式が読む外側の部品の `args.<名前>` も、同じ名前の
  * 引数を宣言して使う側から `"${args.<名前>}"` で渡す（外側の args は新しい部品の中から見えない。仕様 1.6 節）。
+ * changeable が真なら、中の決まった文字・写真・行き先も、使う所ごとに変えられる引数にする（component-args.ts）。
  * 根のノード・ノード単体のドキュメント・既にある名前・部品の使い方は部品にできない（null）。写しで、外側の args を名前で
  * 引かずに読む・外側の args の名前が item・index と重なるときも null。
  */
@@ -140,7 +144,7 @@ export function makeComponent(
   document: Json,
   path: Path,
   name: string,
-  options: { outerArgs?: boolean } = {},
+  options: { outerArgs?: boolean; changeable?: boolean } = {},
 ): { document: JsonObject; path: Path } | null {
   const found = rootOf(document);
   if (found === null || found.form !== "document" || !isObject(document) || path.length === 0) return null;
@@ -160,10 +164,11 @@ export function makeComponent(
   if (outer === null) return null;
   // 中の式が読む item・index は、同じ名前の引数で渡す（中は args.item・args.index で読む。使う側に残した visible などはそのまま）。
   const lifted = new Set<CallerLocal>();
-  const body = rewriteLocals(moved, lifted, (local) => `args.${local}`);
+  const rewritten = rewriteLocals(moved, lifted, (local) => `args.${local}`);
   if (outer.some((arg) => lifted.has(arg as CallerLocal))) return null;
+  const { body, args: own } = options.changeable === true && isObject(rewritten) ? liftChangeable(rewritten, [...outer, ...CALLER_LOCALS]) : { body: rewritten, args: {} };
   const definition: JsonObject = {};
-  if (lifted.size > 0 || outer.length > 0) {
+  if (lifted.size > 0 || outer.length > 0 || Object.keys(own).length > 0) {
     const declared: JsonObject = {};
     const given: JsonObject = {};
     for (const local of CALLER_LOCALS) {
@@ -174,6 +179,11 @@ export function makeComponent(
     for (const arg of outer) {
       put(declared, arg, null);
       put(given, arg, "${args." + arg + "}");
+    }
+    // 元の値は既定値にも入れる（部品のタブから置いた 2 つ目も、空で出ない）。
+    for (const [arg, value] of Object.entries(own)) {
+      put(declared, arg, value);
+      put(given, arg, value);
     }
     put(definition, "args", declared);
     put(use, "args", given);

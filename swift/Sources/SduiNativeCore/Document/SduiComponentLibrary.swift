@@ -54,7 +54,7 @@ public struct SduiComponentLibrary: Sendable, Hashable {
 
     /// JSON のバイト列からパースします。JSON として不正・ルートがオブジェクトでないときだけエラーになります。
     public static func parse(_ data: Data) throws -> SduiComponentLibrary {
-        // 読んだ JSON の値も大きいスタックのスレッドで作って捨てる（#449）。
+        // 読んだ JSON の値も大きいスタックのスレッドで作って捨てる。
         try SduiDeepStack.runThrowing(deep: true) { try parseOnThisThread(JsonParser.parse(Array(data))) }
     }
 
@@ -65,7 +65,7 @@ public struct SduiComponentLibrary: Sendable, Hashable {
 
     /// 読んだ JSON の値からパースします。ルートがオブジェクトでなければ ``SduiDocumentError/rootIsNotAnObject`` を投げます。
     public static func parse(_ json: JsonValue) throws -> SduiComponentLibrary {
-        // 部品の木を再帰で確かめるので、画面と同じく大きいスタックのスレッドで読む（#449）。
+        // 部品の木を再帰で確かめるので、画面と同じく大きいスタックのスレッドで読む。
         try SduiDeepStack.runThrowing(deep: true) { try parseOnThisThread(json) }
     }
 

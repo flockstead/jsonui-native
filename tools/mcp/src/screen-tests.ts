@@ -1,4 +1,4 @@
-// 画面のテスト（docs/spec/screen-tests.md）を MCP から回す（#1262）。実行器はエディタの TS の実装（screen-test.ts）をそのまま使い、
+// 画面のテスト（docs/spec/screen-tests.md）を MCP から回す。実行器はエディタの TS の実装（screen-test.ts）をそのまま使い、
 // sdui-test.jar・両実装と同じ判定にする。データの契約を渡すと、jar の --data と同じく見本の応答を given.data の既定にする。
 
 import type { Json } from "../../editor/src/json.ts";

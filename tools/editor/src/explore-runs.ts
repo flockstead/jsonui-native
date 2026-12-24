@@ -52,6 +52,8 @@ export interface Operation {
   readonly pick?: number;
   readonly side?: string;
   readonly deck?: DeckSwipe;
+  /** list の行を並べ替える手（1 行目を 2 行目の後ろへ）か。bind に value を書いてから list を実行する。 */
+  readonly reorders?: boolean;
 }
 
 /** 手の場所（ノード・バーは場所、データの応答は `data.<名前>`）。 */
@@ -143,8 +145,8 @@ export function traceStep(t: Trace): ExploreStep {
     location: opAt(op),
     event: op.event,
     outcomes: t.choices.filter((c) => c.arity > 1 || c.kind !== "navigate").map(choiceLabel),
-    // swipeCards を払う手の value は bind に書く次の番号（探索の中のこと）なので出さない。
-    value: op.deck !== undefined ? null : (op.value ?? null),
+    // swipeCards を払う手・行を並べ替える手の value は bind に書く値（探索の中のこと）なので出さない。
+    value: op.deck !== undefined || op.reorders === true ? null : (op.value ?? null),
   };
 }
 

@@ -8,7 +8,7 @@ import { entryView, parseReleaseInput } from "../src/release-api.ts";
 import { Store } from "../src/store.ts";
 import { createTestDatabase } from "./sqlite-d1.ts";
 
-// 部品の束（仕様 1.6 節の JSON）の下書き・公開・配信。アプリの骨格と同じ仕組みで、札は画面の一覧・manifest の画面には出ない（#757）。
+// 部品の束（仕様 1.6 節の JSON）の下書き・公開・配信。アプリの骨格と同じ仕組みで、札は画面の一覧・manifest の画面には出ない。
 
 const ORIGIN = "https://hosting.example";
 const library = JSON.stringify({

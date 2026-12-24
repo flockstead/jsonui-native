@@ -5,7 +5,7 @@ package io.github.flockstead.sdui.core.style
  *
  * 親が使わせてよい幅・高さ（決まっていなければ `null`）を、それぞれ `limit`（長さの上限 10000）までに抑え、その中に比を保ったまま
  * 収まるいちばん大きい枠にする（SwiftUI の `aspectRatio(_:contentMode: .fit)` と同じ。まず幅いっぱいにし、高さが足りなければ
- * 高さいっぱいにする）。とても細い・平たい比でも、比で決まる長さが上限を越えない（Compose の制約で表せない大きさで落ちない。#610）。
+ * 高さいっぱいにする）。とても細い・平たい比でも、比で決まる長さが上限を越えない（Compose の制約で表せない大きさで落ちない）。
  * 表は `schema/samples/layout/aspect-fit.json`。Swift の `SduiAspectRatioFit` と同じ。
  */
 public object SduiAspectRatioFit {

@@ -9,7 +9,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * SVG の画像を描く（#679）。ライブラリは画像を取得しないので、アプリの画像ローダー（`imageProvider`）が取得したバイト列を渡す。
+ * SVG の画像を描く。ライブラリは画像を取得しないので、アプリの画像ローダー（`imageProvider`）が取得したバイト列を渡す。
  *
  * ```kotlin
  * val bitmap = if (SduiSvg.isSvg(bytes)) {

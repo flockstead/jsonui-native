@@ -61,7 +61,7 @@ test("はみ出す横並びは子を描いた幅に決めて横の scroll にし
   const { document } = htmlToDocument(pitfalls);
   const scrolls = nodes(document).filter((n) => n.type === "scroll" && (n.props as JsonObject | undefined)?.axis === "horizontal");
   assert.equal(scrolls.length, 1);
-  // 帯（overflow-x: hidden）は 2 つの言葉を 2 回繰り返しているので、1 周ぶんの marquee（#785）。
+  // 帯（overflow-x: hidden）は 2 つの言葉を 2 回繰り返しているので、1 周ぶんの marquee。
   const [band] = nodes(document).filter((n) => n.type === "marquee");
   assert.deepEqual(nodes(band).filter((n) => n.type === "text").map(textOf), ["本日限り 送料無料", "まとめ買いで 10% 引き"]);
   // カード（overflow-x: auto）は 3 つとも残し、縮めずに 160 の幅。

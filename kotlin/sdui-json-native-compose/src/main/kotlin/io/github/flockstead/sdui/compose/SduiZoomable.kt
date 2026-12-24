@@ -12,6 +12,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
@@ -33,11 +36,12 @@ import kotlinx.coroutines.launch
  * ピンチ・ずらしは指に付いてすぐ動かす。
  */
 @Composable
-internal fun Modifier.sduiZoomable(enabled: Boolean, key: Any?): Modifier {
+internal fun Modifier.sduiZoomable(enabled: Boolean, key: String?): Modifier {
     if (!enabled) return this
     // zoom は押す操作が読む行き先、shown は描く値（動かしている間だけ zoom と違う）。
-    var zoom by remember(key) { mutableStateOf(SduiImageZoom.IDENTITY) }
-    var shown by remember(key) { mutableStateOf(Shown(1.0, 0.0, 0.0)) }
+    // zoom は、別の画面・一覧の外から戻ったときも残す（SwiftUI の @State と同じ）。
+    var zoom by rememberSaveable(key, stateSaver = zoomSaver(key)) { mutableStateOf(SduiImageZoom.IDENTITY) }
+    var shown by remember(key) { mutableStateOf(Shown(zoom)) }
     var size by remember { mutableStateOf(IntSize.Zero) }
     val density = LocalDensity.current.density.toDouble()
     val scope = rememberCoroutineScope()
@@ -99,6 +103,24 @@ internal fun Modifier.sduiZoomable(enabled: Boolean, key: Any?): Modifier {
             translationY = (shown.offsetY * density).toFloat()
         }
 }
+
+/**
+ * 倍率とずらしの保存（元の大きさなら何も保存しない）。戻す時に鍵は比べられないので [key]（画像の URL）の印も入れ、離れている間に
+ * 別の画像になっていれば元の大きさから。`data:` の URL は大きく、保存できる量の上限（約 1 MB）を超えうるので、URL そのものは入れない。
+ */
+internal fun zoomSaver(key: String?): Saver<SduiImageZoom, Any> = listSaver(
+    save = { if (it == SduiImageZoom.IDENTITY) emptyList() else listOf(mark(key), it.scale, it.offsetX, it.offsetY) },
+    restore = { saved ->
+        val numbers = saved.drop(1).filterIsInstance<Double>()
+        if (saved.firstOrNull() == mark(key) && numbers.size == 3) {
+            SduiImageZoom.of(numbers[0], numbers[1], numbers[2])
+        } else {
+            SduiImageZoom.IDENTITY
+        }
+    },
+)
+
+private fun mark(key: String?): String = "${key?.length}:${key.hashCode()}"
 
 /** 描く倍率とずらし（dp）。動かす途中の値は、倍率とずらしをそれぞれまっすぐ間を取る（SwiftUI の `scaleEffect`・`offset` と同じ）。 */
 private data class Shown(val scale: Double, val offsetX: Double, val offsetY: Double) {

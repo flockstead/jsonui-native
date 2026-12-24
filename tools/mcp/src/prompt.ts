@@ -1,4 +1,4 @@
-// 決めきれないものだけを AI に判断させる手順（#1038）。MCP の prompt として出す。
+// 決めきれないものだけを AI に判断させる手順。MCP の prompt として出す。
 // 基本は機械的な変換（html_to_sdui）で、AI が手を入れるのは warnings と checkIssues に出た所だけ。直したら check_sdui で確かめる。
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";

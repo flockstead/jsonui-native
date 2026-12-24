@@ -6,6 +6,7 @@ import {
   appearanceOf,
   colorNames,
   colorPair,
+  colorUses,
   colorValue,
   isColorName,
   nextColorName,
@@ -19,6 +20,7 @@ import {
   themeColors,
   withNamedThemeColors,
   withThemeColors,
+  type ColorSource,
   type Scheme,
 } from "../src/theme.ts";
 
@@ -155,4 +157,23 @@ test("名前付きのテーマの色をキャンバスの表に足す：既定�
   // 足すものが無ければ同じ表（キャンバスを描き直さない）。
   assert.equal(withNamedThemeColors(base, [], "light"), base);
   assert.equal(base.has("shopBg"), false);
+});
+
+test("色を使っている所を、式の中も含めて数える（名前は全部が合うときだけ）", () => {
+  const sources: ColorSource[] = [
+    ["ホーム", { body: { type: "column", props: { background: "@color/text2" }, children: [{ type: "text", props: { color: "${state.on ? '@color/text' : '@color/夜の色'}" } }] } }],
+    ["カート", { a: ["@color/text", "@color/text", "@color/none", "@color/余り物", "@color/"] }],
+    ["カート", { a: "説明の文字 @color/余り" }],
+    ["壊れた画面", null],
+  ];
+  assert.deepEqual([...colorUses(["text", "text2", "夜の色", "余り"], sources)].sort((a, b) => (a[0] < b[0] ? -1 : 1)), [
+    ["text", ["ホーム", "カート"]],
+    ["text2", ["ホーム"]],
+    ["夜の色", ["ホーム"]],
+  ]);
+  assert.equal(colorUses([], sources).size, 0);
+  assert.equal(colorUses([""], [["a", "@color/none"]]).size, 0);
+  // テーマの中の名前付きのスタイル・部品の既定値が使う色も数える（色の表そのものは数えない）。
+  const theme: Json = { colors: { a: "#000000", b: "@color/a" }, styles: { card: { background: "@color/b" } }, defaults: { text: { color: "@color/c" } } };
+  assert.deepEqual([...colorUses(["a", "b", "c"], [], theme).keys()], ["b", "c"]);
 });

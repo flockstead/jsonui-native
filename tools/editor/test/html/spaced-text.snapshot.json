@@ -87,7 +87,10 @@
        "text": "リップと口紅のセット",
        "textWidth": 152.81
       }
-     ]
+     ],
+     "written": {
+      "width": "fixed"
+     }
     },
     {
      "tag": "div",
@@ -136,7 +139,10 @@
       }
      ]
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "div",
@@ -204,7 +210,10 @@
        "text": "左に寄せた行",
        "textWidth": 91.06
       }
-     ]
+     ],
+     "written": {
+      "width": "fixed"
+     }
     },
     {
      "tag": "div",
@@ -253,7 +262,10 @@
       }
      ]
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   }
  ],
  "viewportWidth": 390,

@@ -34,6 +34,9 @@ targets:
       # 既存の UIKit のアプリに入れる JSON の画面（UIKitEmbedding。Android の Fragment の見本と同じ）。
       - path: ../shared/embedded-campaign.json
         buildPhase: resources
+      # 利用ガイドの「1 画面の完成形」（GuideCoffeeScreen）。
+      - path: ../shared/guide-coffee.json
+        buildPhase: resources
     dependencies:
       - package: SduiNative
       # SVG の画像（SampleImage）。
@@ -67,5 +70,5 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         # スクショの比べは 1 枚ごとに 140 万画素ほどを何度も画素ごとに比べる。最適化なし（Debug の既定）だと
         # この繰り返しが CI の iOS のジョブのほとんどを占めるので、テストのコードだけ最適化してビルドする
-        # （アプリとライブラリは Debug のまま。@testable import はアプリの側のテストできるビルドで足りる）
+        # （アプリとライブラリは、Xcode から回すときは Debug のまま。CI の台本 scripts/ci-ios-lib.sh は全部を最適化する。@testable import はアプリの側のテストできるビルドで足りる）
         SWIFT_OPTIMIZATION_LEVEL: "-O"

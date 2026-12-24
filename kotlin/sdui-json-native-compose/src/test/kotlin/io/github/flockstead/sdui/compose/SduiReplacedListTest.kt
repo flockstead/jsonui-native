@@ -21,7 +21,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * 読むデータソースの 1 ページ目が別の `request` の結果に替わったら、`list`・`grid` を先頭に戻す（仕様 14.1 節。#768）。
+ * 読むデータソースの 1 ページ目が別の `request` の結果に替わったら、`list`・`grid` を先頭に戻す（仕様 14.1 節）。
  * 同じ `request` の取り直しでは位置を変えない。iOS は見本アプリの `ReplacedListTests` が同じ JSON で見る。
  */
 @RunWith(RobolectricTestRunner::class)

@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 import XCTest
 
-/// 上のバーを隠した画面（`bar: hidden`）の縦の `scroll` は、`barStyle` によらず安全領域の上の線で中身を切る（仕様 1.4 節、#370）。
+/// 上のバーを隠した画面（`bar: hidden`）の縦の `scroll` は、`barStyle` によらず安全領域の上の線で中身を切る（仕様 1.4 節）。
 /// 窓に描いて末尾までスクロールし、状態バーの帯にスクロールの中身（赤）が映らず、ルートの背景（黒）のままかを画素で見る。
 /// Android は Compose のスクロールが自分の枠で切るので、同じ JSON で帯は黒のまま（見本のランディングページ `sale-lp` の形）。
 @MainActor

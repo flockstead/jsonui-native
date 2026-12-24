@@ -3,7 +3,7 @@ import Foundation
 import XCTest
 @testable import SduiNative
 
-/// 画面のモデルが `data` のデータソースを持ち、アプリの fetcher・文言の表を通して読むこと（#85）。
+/// 画面のモデルが `data` のデータソースを持ち、アプリの fetcher・文言の表を通して読むこと。
 /// データソースの状態の移り変わりはコアの表（`schema/samples/data/`）で確かめるので、ここではつなぎ方を見る。
 @MainActor
 final class SduiDataWiringTests: XCTestCase {
@@ -46,6 +46,29 @@ final class SduiDataWiringTests: XCTestCase {
         model.retry("greeting", in: SduiDataScope())
         try await waitUntil { self.greeting(model) == ["status": "success", "value": "か\u{3099}❤️", "error": .null] }
         XCTAssertEqual(fetcher.count, 1)
+    }
+
+    /// 前面にいない間は、画面の `data` もノードの `data` も `refreshInterval` で取得し直さない。戻ると、時が来ていればすぐ取得し直す。
+    /// 間隔の下限が 5 秒なので、本当に待つ。
+    func testRefreshPausesForTheScreenAndTheNodes() async throws {
+        let json = #"{"data":{"screen":{"request":"s","refreshInterval":5}},"body":{"type":"text"}}"#
+        let model = SduiScreenModel(document: try SduiDocument.parse(json), env: .object([:]))
+        let screen = EchoFetcher(prefix: "")
+        model.services.update(fetcher: screen, strings: SduiStrings([:]), report: nil)
+        model.prepareDataSources(functions: SduiFunctions())
+        model.start()
+        defer { model.stop() }
+        try await waitUntil { screen.count == 1 }
+        model.pauseRefresh(true)
+        // 止めている間に作ったノードのデータソースも止まっている。
+        model.prepareNodeData(owner: "node", sources: model.document.data, outer: SduiDataScope(), locals: [:], location: "body.data")
+        model.startNodeData("node")
+        defer { model.stopNodeData("node") }
+        try await waitUntil { screen.count == 2 }
+        try await Task.sleep(for: .seconds(6))
+        XCTAssertEqual(screen.count, 2)
+        model.pauseRefresh(false)
+        try await waitUntil { screen.count == 4 }
     }
 
     /// `data` に無い名前の `reload`、`data` の無い画面の `reload` は `notHandled`（アプリのハンドラと同じ扱い）。

@@ -1,10 +1,13 @@
 // エディタが知っているコンポーネントの一覧。スキーマ（schema/sdui.schema.json）の組み込みに合わせる。
 // React に触れない（判定・テストからも読む）。
 
+import { matchesQuery, matchRank, searchWords } from "./part-words.ts";
+
 /** 組み込みのコンポーネントの type（仕様の 13・14 節）。 */
 export const BUILTIN_TYPES = [
   "text",
   "markdown",
+  "html",
   "image",
   "video",
   "map",
@@ -13,6 +16,7 @@ export const BUILTIN_TYPES = [
   "column",
   "row",
   "stack",
+  "firstFit",
   "spacer",
   "scroll",
   "divider",
@@ -68,6 +72,10 @@ export const STYLE_PROPS = [
   "padding",
   "width",
   "height",
+  "minWidth",
+  "maxWidth",
+  "minHeight",
+  "maxHeight",
   "aspectRatio",
   "background",
   "cornerRadius",
@@ -87,6 +95,8 @@ export const STYLE_PROPS = [
   "textAlign",
   "maxLines",
   "minimumScaleFactor",
+  "textOverflow",
+  "textScaling",
   "fontFamily",
   "italic",
   "lineHeight",
@@ -99,6 +109,7 @@ export const STYLE_PROPS = [
 export const COMPONENT_PROPS: Readonly<Record<BuiltinType, readonly string[]>> = {
   text: ["text"],
   markdown: ["text", "spacing", "linkColor", "codeBackground"],
+  html: ["text", "spacing", "linkColor", "codeBackground"],
   image: ["url", "contentMode", "alt", "zoomable"],
   video: ["url", "poster", "autoplay", "loop", "muted", "controls", "contentMode", "alt"],
   map: ["latitude", "longitude", "zoom", "pins", "interactive", "alt"],
@@ -107,6 +118,7 @@ export const COMPONENT_PROPS: Readonly<Record<BuiltinType, readonly string[]>> =
   column: ["spacing", "alignment"],
   row: ["spacing", "alignment"],
   stack: ["alignment"],
+  firstFit: ["axis"],
   spacer: ["minLength"],
   scroll: ["axis", "showsIndicators", "alignment", "scrollState", "scrollThreshold"],
   divider: ["thickness", "color"],
@@ -125,8 +137,8 @@ export const COMPONENT_PROPS: Readonly<Record<BuiltinType, readonly string[]>> =
   datePicker: ["bind", "placeholder", "min", "max", "disabled"],
   calendar: ["bind", "range", "min", "max", "disabledDates", "labels", "weekStart", "locale", "today", "disabled", "tint"],
   slider: ["bind", "min", "max", "step", "range", "disabled", "tint"],
-  list: ["items", "key", "axis", "anchor", "spacing", "endThreshold", "startThreshold", "section", "scrollState", "scrollThreshold"],
-  grid: ["items", "key", "columns", "spacing", "endThreshold", "startThreshold", "scrollState", "scrollThreshold"],
+  list: ["items", "key", "axis", "anchor", "spacing", "endThreshold", "startThreshold", "section", "scrollState", "scrollThreshold", "reorder"],
+  grid: ["items", "key", "columns", "minColumnWidth", "spacing", "endThreshold", "startThreshold", "scrollState", "scrollThreshold"],
   pager: ["items", "key", "bind", "showsIndicator", "indicatorColor", "indicatorActiveColor"],
   swipeCards: ["items", "key", "bind", "visibleCount", "threshold", "leftLabel", "rightLabel"],
   async: [],
@@ -150,13 +162,14 @@ export const PART_GROUPS: ReadonlyArray<{ title: string; parts: readonly PartInf
     parts: [
       { type: "text", label: "テキスト", icon: "T", description: "文字を出す" },
       { type: "markdown", label: "Markdown", icon: "M↓", description: "見出し・箇条書きのある長い文（チャットの回答など）" },
-      { type: "button", label: "ボタン", icon: "▭", description: "押すと動く（遷移・送信など）" },
-      { type: "image", label: "画像", icon: "▨", description: "URL の画像を出す" },
-      { type: "video", label: "動画", icon: "▶", description: "URL の動画を流す（見えたら自動で再生もできる。同時に流れるのは 1 本だけ）" },
+      { type: "html", label: "HTML", icon: "<>", description: "店の管理画面などで書いた HTML の文を出す（商品の説明・お知らせなど）" },
+      { type: "button", label: "ボタン", icon: "▭", description: "タップすると動く（ほかの画面を開く・送るなど）" },
+      { type: "image", label: "画像", icon: "▨", description: "写真や絵を出す" },
+      { type: "video", label: "動画", icon: "▶", description: "動画を流す（見えたら自動で再生もできる。同時に流れるのは 1 本だけ）" },
       { type: "qrCode", label: "QR コード", icon: "⌗", description: "文字や URL を QR コードにして出す（チケット・会員証など。明るい背景と余白を付ける）" },
       { type: "barcode", label: "バーコード", icon: "┃", description: "英数字を横に並ぶ線のバーコードにして出す（会員証・引換券など。明るい背景と余白を付ける）" },
-      { type: "table", label: "表", icon: "⊟", description: "行と列のある表を出す（サイズ表・仕様・料金の比べなど。データの配列からも作れる）" },
-      { type: "chart", label: "グラフ", icon: "📊", description: "数の並びを棒・折れ線・面・円のグラフで出す（売上の推移・アンケートの割合など。データの配列からも作れる）" },
+      { type: "table", label: "表", icon: "⊟", description: "行と列のある表を出す（サイズ表・仕様・料金の比べなど。読み込んだ数や文字からも作れる）" },
+      { type: "chart", label: "グラフ", icon: "📊", description: "数の並びを棒・折れ線・面・円のグラフで出す（売上の推移・アンケートの割合など。読み込んだ数や文字からも作れる）" },
       { type: "map", label: "地図", icon: "⌖", description: "真ん中と縮尺で地図を出し、ピンを立てる（ピンをタップしたときの動きも決められる）" },
       { type: "icon", label: "アイコン", icon: "★", description: "名前で選ぶ標準の絵（ホーム・検索・ハートなど）" },
       { type: "textField", label: "入力欄", icon: "⌨", description: "文字を打ってもらう" },
@@ -197,6 +210,7 @@ export const PART_GROUPS: ReadonlyArray<{ title: string; parts: readonly PartInf
       { type: "column", label: "縦に並べる", icon: "☰", description: "中の部品を上から下へ" },
       { type: "row", label: "横に並べる", icon: "⫼", description: "中の部品を左から右へ" },
       { type: "stack", label: "重ねる", icon: "❐", description: "中の部品を同じ場所に重ねる" },
+      { type: "firstFit", label: "入るほうを出す", icon: "⇥", description: "中の部品を上から順に見て、幅に入る最初の 1 つだけを出す（入ればタブを等分、入らなければ横に流す、など）" },
       { type: "scroll", label: "スクロール", icon: "⇕", description: "はみ出す分をスクロールで見せる" },
       { type: "marquee", label: "流れる帯", icon: "⇠", description: "中の部品を横に流し続ける（お知らせ・キャンペーンの帯）" },
     ],
@@ -219,18 +233,15 @@ export function partInfo(type: string): PartInfo | null {
   return partByType.get(type) ?? null;
 }
 
-/** 探すときの形にそろえる（NFKC で全角・半角・結合文字をそろえ、大文字小文字を区別しない。ロケールに依らない）。 */
-function fold(text: string): string {
-  return text.normalize("NFKC").toLowerCase();
+/** 名前を見ても何をするのか分かりにくい部品。選んだときに、右の欄に説明を添える。 */
+const EXPLAINED: ReadonlySet<string> = new Set(["firstFit", "async", "skeleton", "panel", "spacer", "scroll", "marquee", "confetti", "swipeCards"]);
+
+/** 右の欄に添える部品の説明。名前で分かる部品は null。 */
+export function partNote(type: string): string | null {
+  return EXPLAINED.has(type) ? (partInfo(type)?.description ?? null) : null;
 }
 
-/** 部品を探す（名前・type・説明に、打った言葉がすべて含まれるもの）。 */
+/** 部品を探す（名前・type・説明・ほかの言い方に、打った言葉がすべて含まれるもの）。 */
 export function searchParts(query: string): PartInfo[] {
-  const words = fold(query).trim().split(/\s+/).filter(Boolean);
-  const all = PART_GROUPS.flatMap((group) => group.parts);
-  if (words.length === 0) return all;
-  return all.filter((part) => {
-    const text = fold(`${part.label} ${part.type} ${part.description}`);
-    return words.every((word) => text.includes(word));
-  });
+  return PART_GROUPS.flatMap((group) => group.parts).filter((part) => matchesQuery(`${part.label} ${part.type} ${part.description} ${searchWords("part", part.type)}`, query)).sort((a, b) => matchRank(a.label, query) - matchRank(b.label, query));
 }

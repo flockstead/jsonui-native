@@ -14,15 +14,13 @@ import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from date_words import WORDS, language
+
 OUT = Path(__file__).resolve().parents[1] / "samples" / "expressions" / "format-date.json"
 SCOPE = {
     "state": {"createdAt": "2026-11-23T10:00:00Z", "birthday": "2026-02-01", "count": 3},
     "env": {"locale": "ja-JP", "timeZone": "+09:00"},
 }
-EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
-             "November", "December"]
-EN_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-JA_DAYS = ["日", "月", "火", "水", "木", "金", "土"]
 LIMITS = {"y": 4, "M": 4, "d": 2, "E": 4, "H": 2, "h": 2, "m": 2, "s": 2, "a": 1}
 DATETIME = re.compile(r"(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?(Z|[+-]\d{2}:\d{2})?)?", re.ASCII)
 
@@ -34,12 +32,6 @@ def offset(zone):
     if not m or int(m[2]) > 23 or int(m[3]) > 59:
         return None
     return (-1 if m[1] == "-" else 1) * (int(m[2]) * 60 + int(m[3]))
-
-
-def language(tag):
-    primary = re.split(r"[-_]", tag, maxsplit=1)[0]
-    primary = "".join(c.lower() if "A" <= c <= "Z" else c for c in primary)
-    return primary if primary in ("en", "ja") else "en"
 
 
 def tokens(pattern):
@@ -102,7 +94,7 @@ def format_date(value, pattern, tag=None, zone=None):
     # 値の時差に UTC は書けない（Z か ±HH:MM）。
     if m[7] is not None and offset(m[7]) is None:
         return None
-    lang = language(tag) if tag is not None else "en"
+    words = WORDS[(language(tag) if tag is not None else None) or "en"]
     if zone is not None:
         target = offset(zone)
         if target is None:
@@ -130,14 +122,11 @@ def format_date(value, pattern, tag=None, zone=None):
             if n <= 2:
                 out += str(when.month).zfill(n)
             else:
-                out += f"{when.month}月" if lang == "ja" else (EN_MONTHS[when.month - 1] if n == 4 else EN_MONTHS[when.month - 1][:3])
+                out += words["longMonths" if n == 4 else "months"][when.month - 1]
         elif kind == "d":
             out += str(when.day).zfill(n)
         elif kind == "E":
-            if lang == "ja":
-                out += JA_DAYS[weekday] + ("曜日" if n == 4 else "")
-            else:
-                out += EN_DAYS[weekday] if n == 4 else EN_DAYS[weekday][:3]
+            out += words["longDays" if n == 4 else "days"][weekday]
         elif kind == "H":
             out += str(when.hour).zfill(n)
         elif kind == "h":
@@ -147,7 +136,7 @@ def format_date(value, pattern, tag=None, zone=None):
         elif kind == "s":
             out += str(when.second).zfill(n)
         elif kind == "a":
-            out += ("午前" if when.hour < 12 else "午後") if lang == "ja" else ("AM" if when.hour < 12 else "PM")
+            out += words["half"][0 if when.hour < 12 else 1]
     return out
 
 
@@ -210,6 +199,22 @@ case("2026-11-23", "''yy''", "en")
 case("2026-11-23", "EEE", "fr")
 case("2026-11-23", "EEE", "JA_jp")
 case("2026-11-23", "EEE", "")
+# 繁体字・簡体字・韓国語（月・曜日・午前午後の全部と、中国語のタグの読み方）。
+for tag in ("zh-Hant", "zh-Hans", "ko"):
+    for month in range(1, 13):
+        case(f"2026-{month:02}-01", "MMM|MMMM", tag)
+    for day in range(20, 27):
+        case(f"2026-12-{day}", "E|EEEE", tag)
+    case("2026-11-23T00:05", "ah:mm", tag)
+    case("2026-11-23T11:59", "a h:mm", tag)
+    case("2026-11-23T12:00", "ah:mm", tag)
+case("2026-12-20", "M月d日(E)", "zh-Hant")
+case("2026-12-20", "y년 M월 d일 (E)", "ko-KR")
+for tag in ["zh", "ZH", "zh-TW", "zh_tw", "zh-HK", "zh-MO", "zh-Hant-TW", "zh-HANT", "zh_TW_#Hant", "zh-CN", "zh-SG", "zh-Hans-HK", "zh-Hans-TW", "zh-",
+            "zh-x-tw", "zhx-TW", "zh–TW", "Zh-hAnT-hk", "kok", "ko_KR", "KO", "-zh", "zh--TW", "zh-cmn-Hant", "zh__#Hant",
+            # 書記素で割る・正規等価や Unicode の小文字化で比べる実装だと変わる端（結合文字・CRLF・ケルビン記号）。
+            "zh-TW\u0301", "zh-\u0301TW", "zh\u0301-TW", "zh-TW\r\n", "zh\r\n", "\u212ao"]:
+    case("2026-12-20", "EEE", tag)
 raw("${formatDate('2026-11-23', 'EEE', null)}", "Mon")
 raw("${formatDate('2026-11-23', 'EEE', null, null)}", "Mon")
 # 暦の端（年は 1〜9999）。
@@ -248,7 +253,7 @@ raw("${formatDate(state.missing, 'yyyy') ?? '未定'}", "未定")
 table = {
     "description": "日付と時刻の整形（formatDate(値, 書式, 言語, 時差)。仕様 5.4 節）。値は YYYY-MM-DD か "
     "YYYY-MM-DDTHH:mm[:ss[.小数]][Z|±HH:MM]。時差は Z・UTC・±HH:MM で、値に時差があるときだけ直す（無ければ書いたまま）。"
-    "書式は datePicker の y・M・d・E に H・h・m・s・a を足したもの。言語は ja・en（ほかは en）。読めない値は null。"
+    "書式は datePicker の y・M・d・E に H・h・m・s・a を足したもの。言語は ja・en・zh-Hant・zh-Hans・ko（ほかは en）。読めない値は null。"
     "生成は schema/tools/gen_format_date.py",
     "scope": SCOPE,
     "cases": cases,

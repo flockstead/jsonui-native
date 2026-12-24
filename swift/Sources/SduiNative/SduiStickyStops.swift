@@ -5,7 +5,7 @@ import SduiNativeCore
 /// （と `stickyInset`）の直下に止める。Compose と同じ止め方。SwiftUI に依存しないので Linux でも回る。
 ///
 /// `LazyVStack` の中では、`ScrollViewReader` は行き先の印の枠ではなく行の枠を表示域に合わせる（印の枠を `padding` で上に
-/// 延ばしても効かない。#470）。そこで、子の直前に高さ ``markerHeight`` の行を置いてそれを印にし、`scrollTo` の `anchor` を
+/// 延ばしても効かない）。そこで、子の直前に高さ ``markerHeight`` の行を置いてそれを印にし、`scrollTo` の `anchor` を
 /// 「印の上端が表示域の上端から止める長さだけ下に来る点」にする（高さ 0 の行は、`LazyVStack` が中身ごと描かなくなるので使わない）。
 /// 見出しは、そのかたまりの最初の子の印へ、見出しの高さだけ下に止める（見出しの上端が貼り付く位置に来る）。後に子の無い見出しは、
 /// 印が無いので見出しそのもの（`id` が付く）を `stickyInset` だけ下に止める。
@@ -23,7 +23,7 @@ struct SduiStickyStop: Equatable {
     /// [index] 番目の子へ動かすときの行き先。
     /// - 見出しの後の子: その子の印へ、`stickyInset`（[inset]）と見出しの高さだけ下に止める。見出しの無いかたまりの子は [inset] だけ下。
     /// - 見出し: そのかたまりの最初の子の印へ、[inset] と見出しの高さだけ下に止める。後に子が無ければ、見出しそのものを [inset] だけ下に
-    ///   止める（見出しの高さは足さない。仕様 9 節。Compose と同じ。#529）。
+    ///   止める（見出しの高さは足さない。仕様 9 節。Compose と同じ）。
     /// - 区切りに無い子: その子へ、上端に合わせる。
     ///
     /// 見出しの高さは [headerHeights]（見出しの添字ごとの測った高さ）から取る。まだ測れていなければ（描いていない見出し）、
@@ -42,6 +42,15 @@ struct SduiStickyStop: Equatable {
             }
         }
         return SduiStickyStop(index: index, offset: 0)
+    }
+
+    /// 見出し [header] を枠の真ん中に合わせるときの行き先。貼り付いている見出しは本当の位置に描いていないので、そのかたまりの
+    /// 最初の子の印を、見出しの下端が来る所（枠の真ん中から見出しの高さの半分だけ下）に止める。後に子が無ければ `nil`
+    /// （見出しそのものの枠を真ん中に合わせる）。高さが測れていない見出しの扱いは ``target(of:sections:inset:headerHeights:)`` と同じ。
+    static func centered(header: Int, sections: [SduiScrollSection], viewport: Double, headerHeights: [Int: Double]) -> SduiStickyStop? {
+        guard let first = sections.first(where: { $0.header == header })?.rows.first else { return nil }
+        let height = headerHeights[header] ?? headerHeights.values.max() ?? 0
+        return SduiStickyStop(index: first, offset: (viewport + height) / 2)
     }
 
     /// 印の上端を表示域の上端から [offset] だけ下に止める `anchor` の y（0 から 1）。`anchor` は印の中の点を表示域の同じ割合の点に
@@ -84,6 +93,13 @@ final class SduiStickyStops {
         let isHeader = sections.contains { $0.header == stop.index }
         let height = isHeader ? headerHeights[stop.index].map { Double($0) } ?? SduiStickyStop.markerHeight : SduiStickyStop.markerHeight
         return (stop.index, UnitPoint(x: 0.5, y: SduiStickyStop.anchorY(offset: stop.offset, viewport: Double(viewport), height: height)))
+    }
+
+    /// 見出し [header] を枠の真ん中に合わせるときの行き先と `anchor`（``SduiStickyStop/centered(header:sections:viewport:headerHeights:)``）。
+    func centered(header: Int, sections: [SduiScrollSection]) -> (index: Int, anchor: UnitPoint)? {
+        SduiStickyStop.centered(
+            header: header, sections: sections, viewport: Double(viewport), headerHeights: headerHeights.mapValues { Double($0) }
+        ).map { ($0.index, UnitPoint(x: 0.5, y: SduiStickyStop.anchorY(offset: $0.offset, viewport: Double(viewport)))) }
     }
 
     /// 子の区切りが組み替わったとき、見出しでなくなった子の高さを落とす（見出しのままの子の測った高さは残す。

@@ -1,4 +1,4 @@
-// 横並びで残りを取る子を 1 つにする（#848）。いいねの数の組と著者名の組がどちらも残りを取ると、端末・プレビューで等分に広がり、
+// 横並びで残りを取る子を 1 つにする。いいねの数の組と著者名の組がどちらも残りを取ると、端末・プレビューで等分に広がり、
 // いいねの組が広い枠の真ん中に寄って右へずれる。test/html/one-rest.html を Chromium で描いた結果（one-rest.snapshot.json）で確かめる。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

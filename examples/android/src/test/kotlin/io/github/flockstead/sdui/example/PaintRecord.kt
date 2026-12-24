@@ -17,7 +17,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * 描画の記録（#1107）。見本の画面で、部品が実際に使った大きさ・位置・塗り・角丸・枠線・余白・文字の見た目を、絵でなく
+ * 描画の記録。見本の画面で、部品が実際に使った大きさ・位置・塗り・角丸・枠線・余白・文字の見た目を、絵でなく
  * 文字で書き出し、前に書き出したもの（`src/test/paint/<アプリ>/<画面>.txt`）と比べる。絵の比べ（Roborazzi）と違い、どの部品の
  * 何が変わったかがそのまま差分に出て、画素のゆらぎで落ちない。
  *
@@ -177,6 +177,7 @@ internal object PaintRecord {
         style.letterSpacing?.let { "ls=${num(it)}" },
         style.textDecoration?.let { "deco=${it.rawValue}" },
         style.minimumScaleFactor?.let { "minScale=${num(it)}" },
+        "clip".takeIf { style.clipsOverflow },
     ).joinToString(" ")
 
     /**

@@ -1,4 +1,4 @@
-// 公開の前に、画面ドキュメントの組（リリース）の「スキーマには通るが、画面が成り立たない」所を見つける純粋な関数（#881）。
+// 公開の前に、画面ドキュメントの組（リリース）の「スキーマには通るが、画面が成り立たない」所を見つける純粋な関数。
 // React・D1 に触れない。エディタの公開の前と、CLI（scripts/check-screens.ts）の両方で同じ関数を回す。
 //
 // 今見るもの:
@@ -7,6 +7,7 @@
 // - 書かれていない state を読む式: `state.x` を読むのに、その画面の `state` にも、`setState` の `path`・入力の `bind`・
 //   `scrollState` にも `x` が無い（綴り違い・消した値）。`setState` の `path` の頭を式で組み立てる画面は、書く先が分からないので見ない。
 // - 無いデータソースを読む式: `data.x` を読むのに、画面の `data` にもノードに書いた `data`（11.1 節）にも `x` が無い。
+//   ノードに書いた `data` を、そのノードの子孫でない所（自分の props・イベントなど）から読む式も（release-node-data.ts）。
 // - data.<名前> の下の知らないキー（`moreErorr`）と、paging を書いていないデータソースの loadingMore・hasMore・moreError（release-data.ts）。
 // - 無い画面への遷移: `navigate` の `route`（式でない文字）・骨格のタブの `route`・`links` の `route` が、組の中の画面の名前に無い。
 // - 捨てられる結果: `onResult` 付きで開く画面が `back` の `result` を返さない。逆に `result` を返す画面を、組の中で開く所が
@@ -21,7 +22,7 @@
 //   swipeActions、横の list・scroll の onRefresh、拡大できる image の onTap・onLongPress、progress の絵より小さい width・height、組になっていない expiresAt・onExpire、部品を使うノードに書けないキー（release-placement.ts）。
 // - スクロールの入れ子と組み合わせで効かないキー: 縦に自分でスクロールする scroll のすぐ中でない sticky・scrollEffect、
 //   同じ向きの scroll の中の scroll・list・grid の scrollState・onRefresh・anchor・stickyInset、sheet でない navigate の detents、
-//   panel の appear・transition、wrap でない row の lineSpacing（release-scroll-places.ts）。
+//   panel の appear・transition、wrap でない row の lineSpacing・minColumnWidth・lineAlignment、minColumnWidth と一緒の lineAlignment（release-scroll-places.ts）。
 // - 文字を出さない部品（column・image など）に書いた文字の見た目（fontSize・color など。子へ受け継がない。release-text-style.ts）。
 // - load が manual なのに、読み始める reload が画面と束のどこにも無いデータソース（いつまでも idle。release-manual-load.ts）。
 // - 知らない部品・アクションの type: 組み込みにもアプリの登録にも無い（release-types.ts。能力表で引く）。綴り違いは両 OS で何も起きない。
@@ -38,6 +39,10 @@
 // - 部品・名前付きのアクションの引数の食い違い: 部品が宣言していない引数を読む・渡す、無い部品を使う（束を渡したときだけ）、無い名前を
 //   call で呼ぶ、actions の中で呼ぶ所のどれも渡さない args を読む、部品・actions の外で args を読む（release-args.ts）。
 // - 読み上げで名前の無い押せる部品: 中に文字も alt も accessibilityLabel も無い button・onTap の枠（release-a11y.ts）。
+// - 見えない所で読む一時スコープ: template の外の item・index、onSuccess などの外の result、部品の中の item など（いつも null。release-scopes.ts）。
+//   アプリの骨格で env でないものを読む label・badge と、式として読まない route・params などの ${}。
+// - その部品では走らないイベント: 枠を押せない部品の onTap、改行する textField の onSubmit、bind の無い pager・table の onChange など（release-events.ts）。
+// - 入力部品の範囲・選択肢・はじめの値の食い違い: max が min 以下の slider、picker の選択肢に無い state の初めの値など（release-inputs.ts）。
 // - 組み込みの部品の props・組み込みのアクションの知らないキー: 綴り違いは両 OS で黙って読み飛ばす（release-keys.ts）。
 // - 入力を変えるたびに保存する onChange の連打の扱いの書き忘れ: onChange の列に request があり concurrency が無い（既定の drop は
 //   保存の途中の 2 回目を捨てる。release-saves.ts）。
@@ -49,6 +54,8 @@
 //
 // 決めきれないもの（式の route・式で組み立てた setState の path）は黙って通す。報告は場所（JSON Pointer）付きで、保存も公開も止めない。
 
+import { scanNavigations, valueAt } from "./board.ts";
+import { withoutHidden } from "./hidden-visible.ts";
 import { isObject, type Json, type JsonObject } from "./json.ts";
 import { checkAccessibility } from "./release-a11y.ts";
 import { type AppCapabilities, checkAppCapabilities, declaredNames } from "./release-app.ts";
@@ -61,9 +68,13 @@ import { checkKeys } from "./release-keys.ts";
 import { checkLayout } from "./release-layout.ts";
 import { checkSaves } from "./release-saves.ts";
 import { checkAppIcons, checkIcons } from "./release-icons.ts";
+import { checkEvents } from "./release-events.ts";
+import { checkInputs } from "./release-inputs.ts";
+import { appExpressions, checkAppScopes, checkScopes } from "./release-scopes.ts";
 import { checkPlacement } from "./release-placement.ts";
 import { checkScrollPlaces } from "./release-scroll-places.ts";
 import { checkTextStyle } from "./release-text-style.ts";
+import { isSingleNode, nodeDataMayBeVisible } from "./release-node-data.ts";
 import { checkManualLoad } from "./release-manual-load.ts";
 import { mergeLibraries } from "./component-library.ts";
 import { checkStates } from "./release-states.ts";
@@ -177,6 +188,9 @@ function collect(document: Json): Collected {
 
 const keysOf = (value: Json | undefined): string[] => (isObject(value) ? Object.keys(value) : []);
 
+/** 行き先が空の navigate の知らせ（エディタの公開の窓は、行き先を選んでいない部品として出すので、同じ物を 2 度出さない）。 */
+export const UNSET_ROUTE = "行き先の画面がまだ決まっていない（route が空）";
+
 /**
  * 画面の組と骨格（無ければ null）を検査する。screens に無い画面への遷移を報告するので、組は公開する画面をすべて含める。
  * 1 画面だけを見るとき（組が分からないとき）は checkRoutes を false にする（遷移・結果の受け渡し・渡す値の検査をみな止める）。
@@ -199,7 +213,7 @@ export function checkRelease(
     actions?: ReadonlySet<string> | null;
     library?: string | null;
     app?: AppCapabilities | null;
-    /** データの契約（#1070）。見本の応答に無いパスを読む式を知らせる。 */
+    /** データの契約。見本の応答に無いパスを読む式を知らせる。 */
     data?: DataContract | null;
     /** 部品の束（`{ components }`）。データの契約で、画面が使う束の部品の中身も見る。 */
     componentLibrary?: Json | null;
@@ -245,7 +259,9 @@ export function checkRelease(
     collected.set(screen.name, found);
     const doc: JsonObject = isObject(screen.document) ? screen.document : {};
     const stateKeys = new Set([...keysOf(doc.state), ...found.writes]);
-    const dataKeys = new Set([...keysOf(doc.data), ...found.sources]);
+    // ノード 1 つだけの画面のルートの data は、そのノードの data（子孫からだけ見える）。
+    const screenData = new Set(isSingleNode(doc) ? [] : keysOf(doc.data));
+    const dataKeys = new Set([...screenData, ...found.sources]);
     const reported = new Set<string>();
     for (const read of found.reads) {
       const once = `${read.scope}.${read.key}@${read.path}`;
@@ -256,6 +272,9 @@ export function checkRelease(
       } else if (read.scope === "data" && !dataKeys.has(read.key)) {
         reported.add(once);
         issues.push({ screen: screen.name, path: read.path, kind: "data", message: `data.${read.key} を読んでいるが、その名前のデータソースが無い（いつも null）` });
+      } else if (read.scope === "data" && !screenData.has(read.key) && !nodeDataMayBeVisible(screen.document, read.path, read.key)) {
+        reported.add(once);
+        issues.push({ screen: screen.name, path: read.path, kind: "data", message: `data.${read.key} を読んでいるが、ここからは見えない（ノードに書いた data は、そのノードの子孫からだけ読める。いつも null）` });
       }
     }
     // 書くだけで読まない state（setState の綴り違い・使い忘れ）。入力の bind・scrollState は部品が読むので数えない。
@@ -277,6 +296,9 @@ export function checkRelease(
     for (const found of checkAccessibility(screen.document, options.componentLibrary ?? null)) issues.push({ screen: screen.name, ...found });
     for (const found of checkKeys(screen.document)) issues.push({ screen: screen.name, kind: "key", ...found });
     for (const found of checkPlacement(screen.document)) issues.push({ screen: screen.name, kind: "place", ...found });
+    for (const found of checkEvents(screen.document)) issues.push({ screen: screen.name, kind: "place", ...found });
+    for (const found of checkInputs(screen.document)) issues.push({ screen: screen.name, kind: "place", ...found });
+    for (const found of checkScopes(screen.document)) issues.push({ screen: screen.name, kind: "args", ...found });
     for (const found of checkScrollPlaces(screen.document)) issues.push({ screen: screen.name, kind: "place", ...found });
     for (const found of checkTextStyle(screen.document)) issues.push({ screen: screen.name, kind: "place", ...found });
     for (const found of checkManualLoad(screen.document, options.componentLibrary ?? null)) issues.push({ screen: screen.name, kind: "target", ...found });
@@ -285,19 +307,28 @@ export function checkRelease(
     for (const found of checkIcons(screen.document, appIcons)) issues.push({ screen: screen.name, kind: "icon", ...found });
     for (const found of checkTargets(screen.document, options.componentLibrary ?? null)) issues.push({ screen: screen.name, kind: "target", ...found });
     if (isObject(options.theme)) for (const found of checkThemeTokens(screen.document, options.theme)) issues.push({ screen: screen.name, kind: "theme", ...found });
-    if (isObject(contrastTheme)) for (const found of checkContrast(screen.document, contrastTheme)) issues.push({ screen: screen.name, kind: "theme", ...found });
+    if (isObject(contrastTheme)) for (const { path, message } of checkContrast(screen.document, contrastTheme)) issues.push({ screen: screen.name, kind: "theme", path, message });
     tooNew(screen.document, screen.name);
     if (declaration !== null) for (const found of checkAppCapabilities(screen.document, declaration)) issues.push({ screen: screen.name, kind: "app", ...found });
     if (options.data) for (const found of checkDataContract(screen.document, options.data, options.componentLibrary ?? null)) issues.push({ screen: screen.name, kind: "contract", ...found });
     if (checkRoutes) {
+      const seen = withoutHidden(screen.document);
       for (const nav of found.navigations) {
-        if (!names.has(nav.route)) issues.push({ screen: screen.name, path: nav.path, kind: "route", message: `行き先の画面 ${nav.route} が公開する画面の中に無い` });
+        // 隠してある作りかけの部品は、行き先を選んでいなくてもよい。
+        if (nav.route === "" && valueAt(seen, nav.path) === undefined) continue;
+        if (!names.has(nav.route)) issues.push({ screen: screen.name, path: nav.path, kind: "route", message: nav.route === "" ? UNSET_ROUTE : `行き先の画面 ${nav.route} が公開する画面の中に無い` });
+      }
+      // コンポーネントに引数で渡した行き先（渡していなければもとの値）。空は、まだ選んでいないものとしてエディタが知らせる。
+      const shared = isObject(options.componentLibrary) && isObject(options.componentLibrary.components) ? options.componentLibrary.components : null;
+      for (const nav of scanNavigations(screen.document, shared).navigations) {
+        if (nav.via === "args" && !names.has(nav.route)) issues.push({ screen: screen.name, path: nav.path, kind: "route", message: `行き先の画面 ${nav.route} が公開する画面の中に無い` });
       }
     }
   }
-  if (isObject(app)) for (const found of checkExpressions(app, functions)) issues.push({ screen: null, ...found });
+  if (isObject(app)) for (const found of checkExpressions(appExpressions(app), functions)) issues.push({ screen: null, ...found });
+  if (isObject(app)) for (const found of checkAppScopes(app)) issues.push({ screen: null, kind: "args", ...found });
   if (isObject(app)) for (const found of checkTypes(app, components, actions)) issues.push({ screen: null, ...found });
-  if (isObject(app)) tooNew(app, null);
+  if (isObject(app)) tooNew(appExpressions(app), null);
   if (isObject(app)) for (const found of checkAppIcons(app, appIcons)) issues.push({ screen: null, kind: "icon", ...found });
   if (isObject(app) && declaration !== null) for (const found of checkAppCapabilities(app, declaration)) issues.push({ screen: null, kind: "app", ...found });
   if (checkRoutes && isObject(app)) {
@@ -338,6 +369,9 @@ export function checkRelease(
   }
   if (isObject(options.componentLibrary)) for (const found of checkLibraryArgs(options.componentLibrary)) issues.push({ screen: null, kind: "args", ...found });
   if (isObject(options.componentLibrary)) for (const found of checkPlacement(options.componentLibrary)) issues.push({ screen: null, kind: "place", ...found, path: `(束)${found.path}` });
+  if (isObject(options.componentLibrary)) for (const found of checkEvents(options.componentLibrary)) issues.push({ screen: null, kind: "place", ...found, path: `(束)${found.path}` });
+  if (isObject(options.componentLibrary)) for (const found of checkInputs(options.componentLibrary)) issues.push({ screen: null, kind: "place", ...found, path: `(束)${found.path}` });
+  if (isObject(options.componentLibrary)) for (const found of checkScopes(options.componentLibrary)) issues.push({ screen: null, kind: "args", ...found, path: `(束)${found.path}` });
   if (isObject(options.componentLibrary)) for (const found of checkScrollPlaces(options.componentLibrary)) issues.push({ screen: null, kind: "place", ...found, path: `(束)${found.path}` });
   if (isObject(options.componentLibrary)) for (const found of checkTextStyle(options.componentLibrary)) issues.push({ screen: null, kind: "place", ...found, path: `(束)${found.path}` });
   if (isObject(options.componentLibrary)) for (const found of checkLayout(options.componentLibrary)) issues.push({ screen: null, kind: "layout", ...found, path: `(束)${found.path}` });
@@ -348,7 +382,7 @@ export function checkRelease(
     if (isObject(options.componentLibrary)) for (const found of checkThemeTokens(options.componentLibrary, options.theme)) issues.push({ screen: null, kind: "theme", ...found, path: `(束)${found.path}` });
   }
   if (isObject(contrastTheme) && isObject(options.componentLibrary)) {
-    for (const found of checkContrast(options.componentLibrary, contrastTheme)) issues.push({ screen: null, kind: "theme", ...found, path: `(束)${found.path}` });
+    for (const { path, message } of checkContrast(options.componentLibrary, contrastTheme)) issues.push({ screen: null, kind: "theme", path: `(束)${path}`, message });
   }
   return issues;
 }

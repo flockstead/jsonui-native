@@ -61,7 +61,7 @@ final class SduiLayoutTests: XCTestCase {
         }
     }
 
-    /// 右から左の画面では、`start` の column にはみ出す子は左へはみ出す（右端をそろえる。#73）。
+    /// 右から左の画面では、`start` の column にはみ出す子は左へはみ出す（右端をそろえる）。
     /// 並べるものを収める Layout（`SduiContainerFrame`）は leading を左に置いて書いており、SwiftUI が向きに合わせて反転することに頼る。
     /// 表には向きの列が無いので、Swift だけで確かめる。
     func testOverflowFollowsTheRightToLeftLayout() throws {

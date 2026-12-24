@@ -87,7 +87,10 @@
         "font-weight": "400",
         "list-style-type": "disc"
        },
-       "children": []
+       "children": [],
+       "written": {
+        "width": "fixed"
+       }
       },
       {
        "tag": "div",
@@ -171,7 +174,10 @@
       }
      ]
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "div",
@@ -248,7 +254,10 @@
      "text": "3日前",
      "textWidth": 30.69
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "div",
@@ -326,7 +335,10 @@
      "text": "右",
      "textWidth": 12
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "div",
@@ -376,7 +388,10 @@
      },
      "children": [],
      "text": "一つ目のとても長い名前",
-     "textWidth": 133.69
+     "textWidth": 133.69,
+     "written": {
+      "width": "ratio"
+     }
     },
     {
      "tag": "span",
@@ -405,9 +420,15 @@
      },
      "children": [],
      "text": "二つ目のとても長い名前",
-     "textWidth": 133.69
+     "textWidth": 133.69,
+     "written": {
+      "width": "ratio"
+     }
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   },
   {
    "tag": "div",
@@ -454,7 +475,10 @@
      },
      "children": [],
      "text": "ヘルプ",
-     "textWidth": 36.84
+     "textWidth": 36.84,
+     "written": {
+      "width": "ratio"
+     }
     },
     {
      "tag": "span",
@@ -480,7 +504,10 @@
      "text": "+",
      "textWidth": 7.02
     }
-   ]
+   ],
+   "written": {
+    "width": "fixed"
+   }
   }
  ],
  "viewportWidth": 390,

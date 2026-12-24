@@ -22,7 +22,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * レンダラが画面の `data`・`request`・`reload`・`t()` を、アプリの fetcher と文言の表につなぐこと（#85）。
+ * レンダラが画面の `data`・`request`・`reload`・`t()` を、アプリの fetcher と文言の表につなぐこと。
  * データソースの状態の移り変わりはコアの表（`schema/samples/data/`）で確かめるので、ここではつなぎ方を見る。
  */
 @RunWith(RobolectricTestRunner::class)

@@ -41,7 +41,7 @@ internal object SampleScreens {
     /**
      * 期待画像を撮り続ける画面か。部品カタログの `examples/shared/catalog-pictures.json` に書いた画面だけ（OS 標準の部品・絵の
      * 中身・影・ぼかし・グラデーションなど、描画の記録 [PaintRecord] が書けない見た目を見せる画面）。ほかのカタログの画面と
-     * アプリの見本は、記録と配置・色の検査で確かめる（#1107・#1075。iOS の `SampleScreens.pictured` と同じ表）。
+     * アプリの見本は、記録と配置・色の検査で確かめる（iOS の `SampleScreens.pictured` と同じ表）。
      */
     fun pictured(app: String, screen: String): Boolean = app == "catalog" && screen in catalogPictures
 

@@ -1,4 +1,4 @@
-// 公開の前の type の検査（src/release-types.ts、#1068）。知らない部品・アクションの type を、能力表とアプリの登録で見つける。
+// 公開の前の type の検査（src/release-types.ts）。知らない部品・アクションの type を、能力表とアプリの登録で見つける。
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
